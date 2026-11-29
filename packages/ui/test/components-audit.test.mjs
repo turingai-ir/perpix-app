@@ -26,6 +26,7 @@ const REQUIRED_COMPONENTS = [
   "slider.tsx",
   "switch.tsx",
   "tabs.tsx",
+  "textarea.tsx",
   "toast.tsx",
   "tooltip.tsx",
 ];
@@ -96,6 +97,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           pattern: /pointer-coarse:(h-11|min-h-11|size-11)/,
         },
         { file: "input.tsx", pattern: /pointer-coarse:(h-11|min-h-11)/ },
+        { file: "textarea.tsx", pattern: /pointer-coarse:before:min-h-11/ },
         { file: "select.tsx", pattern: /pointer-coarse:(h-11|min-h-11)/ },
         { file: "checkbox.tsx", pattern: /pointer-coarse:size-6/ },
         { file: "switch.tsx", pattern: /pointer-coarse:(h-7|size-6)/ },
@@ -285,6 +287,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       for (const file of [
         "button.tsx",
         "input.tsx",
+        "textarea.tsx",
         "select.tsx",
         "checkbox.tsx",
         "switch.tsx",
@@ -306,6 +309,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
     test("icons are marked aria-hidden", () => {
       for (const file of [
         "input.tsx",
+        "textarea.tsx",
         "select.tsx",
         "dialog.tsx",
         "sheet.tsx",
@@ -760,6 +764,43 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         skeletonContent.includes("forced-colors:") &&
           skeletonContent.includes("motion-reduce:"),
         "skeleton.tsx must support forced-colors and prefers-reduced-motion",
+      );
+    });
+
+    test("Textarea exposes cva variants, autoResize, clearable, showCount, and accessibility contracts", () => {
+      const textareaContent = fs.readFileSync(
+        path.join(componentsDir, "textarea.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        textareaContent.includes("textareaVariants") &&
+          textareaContent.includes('data-slot="textarea"') &&
+          textareaContent.includes("data-variant") &&
+          textareaContent.includes("data-size"),
+        "textarea.tsx must export textareaVariants and expose data-slot, data-variant, and data-size",
+      );
+      assert.ok(
+        textareaContent.includes("field-sizing-content") &&
+          textareaContent.includes("scrollHeight") &&
+          textareaContent.includes("clearLabel") &&
+          textareaContent.includes("showCount") &&
+          textareaContent.includes("aria-describedby") &&
+          textareaContent.includes("aria-invalid"),
+        "textarea.tsx must support cross-browser autoResize, clearable, showCount, and aria-describedby/aria-invalid",
+      );
+      assert.ok(
+        textareaContent.includes("overscroll-contain") &&
+          textareaContent.includes("pointer-coarse:text-base") &&
+          textareaContent.includes("forced-colors:") &&
+          textareaContent.includes("motion-reduce:transition-none"),
+        "textarea.tsx must support overscroll-contain, iOS 16px text-base, forced-colors, and reduced motion",
+      );
+      assert.ok(
+        !textareaContent.includes("transition-all") &&
+          !textareaContent.includes("backdrop-blur-") &&
+          !textareaContent.includes("min-h-[44px]") &&
+          !textareaContent.includes("text-["),
+        "textarea.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
       );
     });
   });

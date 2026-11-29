@@ -26,7 +26,7 @@ This skill defines the mandatory 6-pillar standard for every UI component built 
   ```css
   pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-[44px] pointer-coarse:before:min-w-[44px]
   ```
-  This preserves compact visual aesthetics on desktop while making mobile tapping effortless.
+  This preserves compact visual aesthetics on desktop while making mobile tapping effortless. Add `relative` when the button is not `absolute` so the `before:` hit box stays scoped to the button.
 - **Safe Area Insets:** Fixed or sliding bottom elements (sheets, toast viewports, floating bars) must respect `env(safe-area-inset-bottom)` and `env(safe-area-inset-top)`.
 - **Overscroll Containment:** All scrollable overlays, dropdowns, dialogs, and sheets must declare `overscroll-contain` to prevent page bounce and scroll-chaining.
 
@@ -44,11 +44,13 @@ This skill defines the mandatory 6-pillar standard for every UI component built 
 - **Click Swallowing on Drag:** When the user drags across interactive items with the mouse (movement > 4px), subsequent click events must be swallowed so dragging does not accidentally trigger tab switches or button clicks.
 - **Snap Management:** Horizontal tracks must disable CSS scroll-snap during active mouse dragging (`snap-none`) to prevent violent stutter, re-enabling snapping on release.
 - **Hidden Scrollbars with Visual Affordance:** Use `no-scrollbar` for a clean app-like surface, but always pair it with visual cues: frosted glass edge fade masks (`mask-image`) and floating glass navigation arrows.
+- **`thin-scrollbar` for Scrollable Inputs:** Use `thin-scrollbar` (`native.css`) on vertical `<textarea>`s and scrollboxes instead of raw browser scrollbars; prefer native inputs over `ScrollArea` when caret scrolling, selection, or `resize-y` is needed.
 - **No Text Selection During Gesture:** Use `select-none` on draggable and pressable controls so text does not highlight while panning.
 - **Spring Motion:** Transitions must use CSS spring easing (`var(--ease-spring)`), durations between 150ms–300ms, and animate only `transform` and `opacity`. Never introduce JS animation libraries into `packages/ui`.
 
 ### Pillar 4: Universal RTL & Bidirectional Compatibility
 - **Strict Logical CSS Properties:** Absolutely no bare physical properties (`left-`, `right-`, `ml-`, `mr-`, `pl-`, `pr-`). Always use logical CSS: `start-`, `end-`, `ms-`, `me-`, `ps-`, `pe-`, `inset-inline-*`, `rounded-s-*`, `rounded-e-*`.
+- **Non-Overlapping Action Slots:** On multi-line or scrollable inputs, place clear/action buttons in a dedicated `flex` slot inside a `focus-within` shell instead of `absolute end-*` + `pe-*` overlays, preventing scrollbar/text collisions and RTL cascade issues.
 - **Group Overlaps & Crescent Margins:** In overlapping groups (such as `AvatarGroup`), avoid broken physical `-space-x-* rtl:space-x-reverse`. Use logical sibling offset `[&>*+*]:-ms-2.5` to ensure consistent circular crescent overlap in both LTR and RTL.
 - **Cross-Engine RTL Normalization:** Use `getRtlScrollType()` when computing scroll offsets or programmatic scrolling to normalize between Chromium/Firefox negative `scrollLeft`, WebKit/Safari positive `scrollLeft`, and legacy reverse engines.
 - **Direct Drag Manipulation:** Dragging mouse to the right must move content to the right in both LTR and RTL.
@@ -126,6 +128,11 @@ Every component must fulfill the **Complete Component Contract** before being co
    - [x] Full keyboard navigation and focus management via Base UI
    - [x] Selection checkmark indicator logically positioned at `end-2.5`
    - [x] Mobile touch item height (`pointer-coarse:min-h-11` >= 44px)
+
+9. **Textarea (`textarea.tsx`):**
+   - [x] Cross-browser `autoResize` (`scrollHeight` + `ResizeObserver` + `field-sizing-content`)
+   - [x] Non-overlapping `clearable` flex shell (`textarea-field`) with `clearLabel` and 44px coarse hit target
+   - [x] Localized `showCount`, `helperText`/`errorText`, `thin-scrollbar`, `overscroll-contain`, `pointer-coarse:text-base`
 
 ---
 

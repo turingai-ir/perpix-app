@@ -125,6 +125,8 @@ export { Popover, PopoverContent, PopoverTrigger };
 - Compose other parts through Base UI's `render` prop (`render={<Button variant="glass" size="icon-sm" />}`), not by wrapping in an extra element.
 - Keep each file focused and under about 100 logical lines. Put behaviour hooks in `src/hooks/` (for example `use-sheet-drag.ts`).
 - **API-first:** before writing a new component, confirm its compound parts, `cva` variants, and prop types against Base UI and an existing component in `packages/ui/src/components/`.
+- **Non-overlapping input actions & scrollbars:** for multi-line/scrollable fields with actions (`clearable`), use a `flex` surface shell (`focus-within` + `has-[...:focus-visible]`) instead of `absolute` overlays, add `relative` on coarse-pointer buttons using `pointer-coarse:before:absolute`, and use `thin-scrollbar` for vertical inputs.
+- **Cross-browser auto-sizing:** pair `field-sizing-content` with a `useLayoutEffect` (`scrollHeight` + `ResizeObserver`) fallback.
 
 ### 3.3 Inputs a component receives, and what stays outside it
 - All user-visible text comes in through props (`closeLabel`, `label`, `placeholder`). The kit has no i18n, API calls, stores, routing, feature flags or business logic.
@@ -138,6 +140,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `glass-surface` | `intensity`: `soft` (Liquid Glass blur) or `flat` (no blur for playing canvas/busy). Floating chrome container. |
 | `toast` | Stacked deck collapse (`stacked`), pause on hover, visual countdown bar (`ToastProgress`), exit transitions (`data-[ending-style]`), drop-in `<Toaster />`, and imperative API: `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.promise()`, `toast.dismiss()`. |
 | `input` | Clearable button slot (`clearable`, `onClear`), password reveal eye toggle (`showPasswordToggle` on `type="password"`), neutral `helperText` alongside destructive `errorText`, symmetrical `startIcon` / `endIcon` slots, 44px touch targets. |
+| `textarea` | `default` / `glass` variants, `sm`–`lg` sizes, cross-browser `autoResize`, `clearable` flex shell (`textarea-field`), localized `showCount`, `helperText` / `errorText`, `thin-scrollbar`. |
 | `avatar` | Outer wrapper `rounded-full`, automatic initials generator (`name` prop) supporting Persian/Arabic and Latin, status dots (`online`, `busy`, `away`, `offline`), `AvatarGroup` with logical crescent overlap (`[&>*+*]:-ms-2.5`). |
 | `badge` | Status dots (`dot`, `dotVariant`), removable chips (`removable`, `onRemove`) with 44px coarse hit target, interactive pressable chip styling (`interactive`), numeric `count` with localized Persian numerals and `overflowCount` (`+۹۹`). |
 | `dialog` | Centered glass modal, `glass-scrim`, `closeLabel`, dedicated `DialogBody` scroll container with pinned header/footer, `overscroll-contain`. |
