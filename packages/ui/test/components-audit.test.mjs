@@ -11,13 +11,17 @@ const stylesDir = path.resolve(__dirname, "../src/styles");
 const REQUIRED_COMPONENTS = [
   "avatar.tsx",
   "badge.tsx",
+  "breadcrumb.tsx",
   "button.tsx",
+  "chart.tsx",
   "checkbox.tsx",
   "dialog.tsx",
   "direction-provider.tsx",
   "dropdown-menu.tsx",
   "glass-surface.tsx",
   "input.tsx",
+  "link.tsx",
+  "menubar.tsx",
   "popover.tsx",
   "progress.tsx",
   "select.tsx",
@@ -25,10 +29,12 @@ const REQUIRED_COMPONENTS = [
   "skeleton.tsx",
   "slider.tsx",
   "switch.tsx",
+  "table.tsx",
   "tabs.tsx",
   "textarea.tsx",
   "toast.tsx",
   "tooltip.tsx",
+  "typography.tsx",
 ];
 
 describe("PerPix Component Audit - 6 Pillars", () => {
@@ -103,8 +109,14 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         { file: "switch.tsx", pattern: /pointer-coarse:(h-7|size-6)/ },
         { file: "slider.tsx", pattern: /pointer-coarse:(size-7|h-2\.5)/ },
         { file: "tabs.tsx", pattern: /pointer-coarse:(h-12|min-h-11)/ },
+        { file: "table.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "chart.tsx", pattern: /pointer-coarse:min-h-11/ },
         { file: "sheet.tsx", pattern: /pointer-coarse:min-h-11/ },
         { file: "dropdown-menu.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "menubar.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "link.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
+        { file: "breadcrumb.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
+        { file: "typography.tsx", pattern: /pointer-coarse:before:min-h-11/ },
         { file: "toast.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
       ];
 
@@ -288,6 +300,8 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "button.tsx",
         "input.tsx",
         "textarea.tsx",
+        "table.tsx",
+        "chart.tsx",
         "select.tsx",
         "checkbox.tsx",
         "switch.tsx",
@@ -296,6 +310,10 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "toast.tsx",
         "popover.tsx",
         "dropdown-menu.tsx",
+        "menubar.tsx",
+        "link.tsx",
+        "breadcrumb.tsx",
+        "typography.tsx",
         "dialog.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
@@ -310,11 +328,17 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       for (const file of [
         "input.tsx",
         "textarea.tsx",
+        "table.tsx",
+        "chart.tsx",
         "select.tsx",
         "dialog.tsx",
         "sheet.tsx",
         "toast.tsx",
         "dropdown-menu.tsx",
+        "menubar.tsx",
+        "link.tsx",
+        "breadcrumb.tsx",
+        "typography.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
@@ -801,6 +825,198 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           !textareaContent.includes("min-h-[44px]") &&
           !textareaContent.includes("text-["),
         "textarea.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Table exposes cva variants, density, sorting accessibility, thin-scrollbar, and logical alignment", () => {
+      const tableContent = fs.readFileSync(
+        path.join(componentsDir, "table.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        tableContent.includes("tableVariants") &&
+          tableContent.includes("DataTable") &&
+          tableContent.includes('data-slot="data-table"') &&
+          tableContent.includes('data-slot="table-container"') &&
+          tableContent.includes('data-slot="table"') &&
+          tableContent.includes('data-slot="table-row"') &&
+          tableContent.includes('data-slot="table-head"') &&
+          tableContent.includes('data-slot="table-cell"') &&
+          tableContent.includes('data-slot="table-toolbar"') &&
+          tableContent.includes('data-slot="table-empty"') &&
+          tableContent.includes('data-slot="table-loading"') &&
+          tableContent.includes('data-slot="table-pagination"'),
+        "table.tsx must export tableVariants and declare semantic table and helper data-slots",
+      );
+      assert.ok(
+        tableContent.includes("thin-scrollbar") &&
+          tableContent.includes("overscroll-x-contain") &&
+          tableContent.includes("aria-sort") &&
+          tableContent.includes("aria-selected") &&
+          tableContent.includes("tabular-nums") &&
+          tableContent.includes("rtl:rotate-180"),
+        "table.tsx must support thin-scrollbar, overscroll-x-contain, aria-sort, aria-selected, tabular-nums, and RTL pagination arrows",
+      );
+      assert.ok(
+        !tableContent.includes("transition-all") &&
+          !tableContent.includes("backdrop-blur-") &&
+          !tableContent.includes("text-["),
+        "table.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Chart exposes cva variants, semantic slots, theme/RTL sync, and loading/error/empty states", () => {
+      const chartContent = fs.readFileSync(
+        path.join(componentsDir, "chart.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        chartContent.includes("chartVariants") &&
+          chartContent.includes("chartCanvasVariants") &&
+          chartContent.includes('data-slot="chart"') &&
+          chartContent.includes('data-slot="chart-header"') &&
+          chartContent.includes('data-slot="chart-title"') &&
+          chartContent.includes('data-slot="chart-description"') &&
+          chartContent.includes('data-slot="chart-toolbar"') &&
+          chartContent.includes('data-slot="chart-canvas"') &&
+          chartContent.includes('data-slot="chart-legend"') &&
+          chartContent.includes('data-slot="chart-footer"') &&
+          chartContent.includes('data-slot="chart-error"') &&
+          chartContent.includes('data-slot="chart-empty"'),
+        "chart.tsx must export chartVariants/chartCanvasVariants and declare semantic data-slots",
+      );
+      assert.ok(
+        chartContent.includes("useChartTheme") &&
+          chartContent.includes("aria-pressed") &&
+          chartContent.includes("triggerHaptic") &&
+          chartContent.includes("reducedMotion") &&
+          chartContent.includes("role=\"img\""),
+        "chart.tsx must support theme/RTL sync, interactive legend aria-pressed + haptics, reducedMotion, and accessible canvas role",
+      );
+      assert.ok(
+        !chartContent.includes("transition-all") &&
+          !chartContent.includes("backdrop-blur-") &&
+          !chartContent.includes("text-["),
+        "chart.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Menubar builds on Base UI Menubar/Menu, supports RTL submenus/shortcuts, haptics, and forced-colors", () => {
+      const menubarContent = fs.readFileSync(
+        path.join(componentsDir, "menubar.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        menubarContent.includes("@base-ui/react/menubar") &&
+          menubarContent.includes("@base-ui/react/menu") &&
+          menubarContent.includes("menubarVariants") &&
+          menubarContent.includes('data-slot="menubar"') &&
+          menubarContent.includes('data-slot="menubar-trigger"') &&
+          menubarContent.includes('data-slot="menubar-content"') &&
+          menubarContent.includes('data-slot="menubar-item"') &&
+          menubarContent.includes('data-slot="menubar-checkbox-item"') &&
+          menubarContent.includes('data-slot="menubar-radio-item"') &&
+          menubarContent.includes('data-slot="menubar-sub-trigger"') &&
+          menubarContent.includes('data-slot="menubar-shortcut"'),
+        "menubar.tsx must wrap Base UI Menubar/Menu primitives and declare semantic data-slots",
+      );
+      assert.ok(
+        menubarContent.includes("rtl:rotate-180") &&
+          menubarContent.includes('dir = "ltr"') &&
+          menubarContent.includes("end-2.5") &&
+          menubarContent.includes("overscroll-contain") &&
+          menubarContent.includes("triggerHaptic") &&
+          menubarContent.includes("forced-colors:"),
+        "menubar.tsx must support RTL submenus/shortcuts, logical indicators, overscroll-contain, haptics, and forced-colors",
+      );
+      assert.ok(
+        !menubarContent.includes("transition-all") &&
+          !menubarContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(menubarContent),
+        "menubar.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Link uses Base UI useRender, supports external safety, disabled aria-disabled, RTL external icon, and forced-colors", () => {
+      const linkContent = fs.readFileSync(
+        path.join(componentsDir, "link.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        linkContent.includes("@base-ui/react/use-render") &&
+          linkContent.includes("linkVariants") &&
+          linkContent.includes('"data-slot": "link"') &&
+          linkContent.includes("aria-disabled") &&
+          linkContent.includes('noopener noreferrer') &&
+          linkContent.includes("rtl:-scale-x-100") &&
+          linkContent.includes("forced-colors:"),
+        "link.tsx must use Base UI useRender, expose linkVariants, and support external rel, aria-disabled, RTL icon mirroring, and forced-colors",
+      );
+      assert.ok(
+        !linkContent.includes("transition-all") &&
+          !linkContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(linkContent),
+        "link.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Breadcrumb exposes semantic nav/list/page slots, useRender link, RTL separator, and forced-colors", () => {
+      const breadcrumbContent = fs.readFileSync(
+        path.join(componentsDir, "breadcrumb.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        breadcrumbContent.includes("@base-ui/react/use-render") &&
+          breadcrumbContent.includes("breadcrumbVariants") &&
+          breadcrumbContent.includes('data-slot="breadcrumb"') &&
+          breadcrumbContent.includes('data-slot="breadcrumb-list"') &&
+          breadcrumbContent.includes('data-slot="breadcrumb-item"') &&
+          breadcrumbContent.includes('"data-slot": "breadcrumb-link"') &&
+          breadcrumbContent.includes('data-slot="breadcrumb-page"') &&
+          breadcrumbContent.includes('data-slot="breadcrumb-separator"') &&
+          breadcrumbContent.includes('data-slot="breadcrumb-ellipsis"') &&
+          breadcrumbContent.includes('aria-current="page"') &&
+          breadcrumbContent.includes("rtl:rotate-180") &&
+          breadcrumbContent.includes("forced-colors:"),
+        "breadcrumb.tsx must expose semantic parts, useRender on BreadcrumbLink, aria-current, RTL separator, and forced-colors",
+      );
+      assert.ok(
+        !breadcrumbContent.includes("transition-all") &&
+          !breadcrumbContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(breadcrumbContent),
+        "breadcrumb.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Typography exposes Apple HIG role variants, rich prose parts, Base UI useRender, tabular-nums, and copyable code", () => {
+      const typographyContent = fs.readFileSync(
+        path.join(componentsDir, "typography.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        typographyContent.includes("@base-ui/react/use-render") &&
+          typographyContent.includes("typographyVariants") &&
+          typographyContent.includes("typographyListVariants") &&
+          typographyContent.includes('"data-slot": "typography"') &&
+          typographyContent.includes('data-slot="typography-lead"') &&
+          typographyContent.includes('data-slot="typography-blockquote"') &&
+          typographyContent.includes('"data-slot": "typography-list"') &&
+          typographyContent.includes('data-slot="typography-code"') &&
+          typographyContent.includes('data-slot="typography-kbd"') &&
+          typographyContent.includes('data-slot="typography-mark"') &&
+          typographyContent.includes("large-title") &&
+          typographyContent.includes("tabular-nums") &&
+          typographyContent.includes("text-start") &&
+          typographyContent.includes('dir = "ltr"') &&
+          typographyContent.includes("triggerHaptic") &&
+          typographyContent.includes("forced-colors:"),
+        "typography.tsx must use Base UI useRender, expose rich parts/variants, Apple HIG roles, tabular-nums, logical alignment, copyable code, and forced-colors",
+      );
+      assert.ok(
+        !typographyContent.includes("transition-all") &&
+          !typographyContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(typographyContent),
+        "typography.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
       );
     });
   });

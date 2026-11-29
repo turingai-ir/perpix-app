@@ -89,7 +89,7 @@ Nested radii must look concentric: an inner radius is the outer radius minus the
 ## 3. Components: Base UI with shadcn conventions
 
 ### 3.1 Primitives
-- Build on `@base-ui/react/<part>` (`button`, `dialog`, `popover`, `menu`, `tooltip`, `select`, `switch`, `tabs`, `toast` and so on).
+- Build on `@base-ui/react/<part>` (`button`, `dialog`, `popover`, `menu`, `menubar`, `tooltip`, `select`, `switch`, `tabs`, `toast` and so on). For semantic components without a dedicated primitive (`link`, `breadcrumb`, `typography`), compose with `@base-ui/react/use-render` + `mergeProps` so `render` prop composition (e.g., React Router `<Link>`) works without wrapper elements.
 - Never copy shadcn component source, and never add Radix, Headless UI or React Aria.
 - Base UI already handles focus traps, `aria-*`, portals, positioning, dismissal and `data-open`, `data-starting-style`, `data-ending-style`, `data-side`. Use them; do not reimplement them.
 
@@ -151,8 +151,16 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `slider` | Base UI slider, live value bubble (`showValueBubble`), tactile step haptics, 44px coarse touch area. |
 | `select` | Base UI select, custom dropdown popup with checked indicators at `end-2.5`, 44px item height on mobile (`pointer-coarse:min-h-11`). |
 | `dropdown-menu` | Base UI menu, items with icons, checked state (`DropdownMenuCheckboxItem`), destructive variant, shortcut slot (`DropdownMenuShortcut`). |
+| `menubar` | Base UI `Menubar` + `Menu`, `glass` / `flat` / `solid` bar, roving focus, submenus (`rtl:rotate-180`), `CheckboxItem`, `RadioGroup`, `MenubarShortcut` (`dir="ltr"`). |
 | `popover` | Base UI popover, glass overlay with spring animation (`motion-pop`), collision padding. |
 | `tooltip` | Base UI tooltip, night surface (`bg-night`), hidden on mobile touch devices (`pointer-coarse:hidden`). |
+| `table` | `Table` + `DataTable` (`default` / `plain` / `glass`), `density`, `striped`, `stickyHeader`, sortable `TableHead` (`aria-sort`), selectable rows (`aria-selected`), custom `cell` renderers, `TableToolbar`, `TablePagination` (`rtl:rotate-180`). |
+| `chart` | Canvas charts via `react-chartjs-2` + `chart.js`, `useChartTheme` (live `--chart-1..5`, light/dark, RTL, `prefers-reduced-motion`), `ChartLegend` toggle (`aria-pressed`), `loading`/`error`/`empty` states. |
+| `link` | `useRender` (`<a>` or React Router), `default`/`muted`/`foreground`/`destructive`/`plain`/`glass`, `underline`, `external` (`rel="noopener noreferrer"`, `ArrowUpRightIcon`), `disabled` (`aria-disabled`). |
+| `breadcrumb` | Semantic `<nav>`/`<ol>`, `plain`/`solid`/`glass`, `BreadcrumbLink` (`useRender`), `BreadcrumbPage` (`aria-current="page"`), `BreadcrumbSeparator` (`rtl:rotate-180`), `BreadcrumbEllipsis`. |
+| `typography` | Apple HIG roles (`large-title`–`caption`), `useRender`, `tone`, `align`, `numeric` (`tabular-nums`), `gradient`, `truncate`/`lineClamp`, plus `TypographyLead`, `TypographyBlockquote`, `TypographyList`, `TypographyCode` (`copyable`), `TypographyKbd`, `TypographyMark`. |
+| `progress` | Base UI progress, `brand` / `tinted` / `glass` / status variants, determinate & indeterminate states. |
+| `skeleton` | `glass` / `subtle` / `card` / `tinted`, `shimmer` / `pulse` / `none`, `SkeletonText` preset. |
 | `direction-provider` | Direction context for synchronous RTL and LTR subtrees. |
 
 ## 4. Icons

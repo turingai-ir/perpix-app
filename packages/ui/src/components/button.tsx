@@ -26,7 +26,7 @@ import { triggerHaptic, type HapticFeedbackType } from "@perpix/ui/lib/haptic";
  *  - icon-xs, icon-sm, icon, icon-lg, icon-xl
  */
 const buttonVariants = cva(
-  "relative inline-flex shrink-0 pressable items-center justify-center gap-2 text-body font-semibold whitespace-nowrap focus-ring transition-[filter,background-color,transform] duration-(--duration-press) select-none motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-45 data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+  "relative inline-flex shrink-0 align-middle pressable items-center justify-center gap-2 text-body font-semibold whitespace-nowrap focus-ring transition-[filter,background-color,transform] duration-(--duration-press) select-none motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-45 data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
   {
     variants: {
       variant: {

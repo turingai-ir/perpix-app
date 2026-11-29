@@ -1,0 +1,145 @@
+import type { MouseEvent, ReactNode } from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { cn } from "@perpix/ui/lib/utils";
+
+const linkVariants = cva(
+  "relative inline-flex items-center gap-1.5 rounded-control font-medium focus-ring transition-[color,background-color,opacity,transform] duration-(--duration-tap) ease-(--ease-spring) motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default:
+          "text-primary hover:text-primary/85 active:opacity-80 forced-colors:text-[LinkText]",
+        muted:
+          "text-muted-foreground hover:text-foreground active:opacity-80 forced-colors:text-[LinkText]",
+        foreground:
+          "text-foreground hover:text-primary active:opacity-80 forced-colors:text-[LinkText]",
+        destructive:
+          "text-destructive hover:text-destructive/85 active:opacity-80 forced-colors:text-[LinkText]",
+        plain:
+          "text-inherit hover:opacity-80 active:opacity-65 forced-colors:text-[LinkText]",
+        glass:
+          "glass-subtle pressable px-3 py-1.5 text-foreground hover:bg-foreground/10 pointer-coarse:min-h-11 forced-colors:border forced-colors:border-[LinkText] forced-colors:text-[LinkText]",
+      },
+      underline: {
+        hover: "no-underline hover:underline underline-offset-4",
+        always: "underline underline-offset-4",
+        none: "no-underline",
+      },
+      size: {
+        inherit: "text-inherit",
+        xs: "text-caption [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "text-footnote [&_svg:not([class*='size-'])]:size-3.5",
+        default: "text-body",
+        lg: "text-headline [&_svg:not([class*='size-'])]:size-4.5",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      underline: "hover",
+      size: "inherit",
+    },
+  },
+);
+
+type LinkProps = useRender.ComponentProps<"a"> &
+  VariantProps<typeof linkVariants> & {
+    /** Marks the link as external, applying safe `target="_blank"` and `rel` defaults */
+    external?: boolean;
+    /** Displays a directional external-link icon (`ArrowUpRightIcon`) */
+    showExternalIcon?: boolean;
+    /** Disables navigation and interaction cleanly with `aria-disabled` */
+    disabled?: boolean;
+    /** Leading icon slot */
+    startIcon?: ReactNode;
+    /** Trailing icon slot */
+    endIcon?: ReactNode;
+    /** Triggers light tactile haptic feedback on click */
+    haptic?: boolean;
+  };
+
+/**
+ * Navigation link supporting inline and floating glass variants, external link safety,
+ * disabled states, and direct composition with React Router via Base UI `render` prop.
+ */
+function Link({
+  className,
+  variant = "default",
+  underline = "hover",
+  size = "inherit",
+  external = false,
+  showExternalIcon = false,
+  disabled = false,
+  startIcon,
+  endIcon,
+  haptic,
+  render,
+  href,
+  target,
+  rel,
+  tabIndex,
+  onClick,
+  children,
+  ...props
+}: LinkProps) {
+  const resolvedVariant = variant ?? "default";
+  const resolvedTarget = target ?? (external ? "_blank" : undefined);
+  const resolvedRel =
+    rel ?? (resolvedTarget === "_blank" ? "noopener noreferrer" : undefined);
+  const shouldHaptic = haptic ?? resolvedVariant === "glass";
+
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (disabled) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (shouldHaptic) {
+      triggerHaptic("light");
+    }
+    onClick?.(event);
+  };
+
+  return useRender({
+    defaultTagName: "a",
+    render,
+    props: mergeProps<"a">(
+      {
+        "data-slot": "link",
+        "data-variant": resolvedVariant,
+        "data-disabled": disabled ? "true" : undefined,
+        "aria-disabled": disabled ? "true" : undefined,
+        href: disabled ? undefined : href,
+        target: resolvedTarget,
+        rel: resolvedRel,
+        tabIndex: disabled ? -1 : tabIndex,
+        onClick: handleClick,
+        className: cn(
+          linkVariants({ variant: resolvedVariant, underline, size }),
+          disabled && "pointer-events-none opacity-45",
+          className,
+        ),
+        children: (
+          <>
+            {startIcon}
+            {children}
+            {endIcon}
+            {showExternalIcon ? (
+              <ArrowUpRightIcon
+                className="rtl:-scale-x-100"
+                aria-hidden="true"
+              />
+            ) : null}
+          </>
+        ),
+      } as useRender.ComponentProps<"a">,
+      props,
+    ),
+  });
+}
+
+export { Link, linkVariants };
+export type { LinkProps };

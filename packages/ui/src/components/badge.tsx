@@ -5,7 +5,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors select-none forced-colors:border forced-colors:border-[ButtonText] [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex shrink-0 align-middle items-center gap-1.5 font-medium whitespace-nowrap transition-colors select-none forced-colors:border forced-colors:border-[ButtonText] [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {

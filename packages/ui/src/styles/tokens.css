@@ -98,7 +98,9 @@
   --glass-brand-shine:
     inset 0 1px 0 oklch(1 0 0 / 50%), inset 0 -1px 0 oklch(0 0 0 / 22%);
   --glass-outline-shine: inset 0 1px 0 oklch(1 0 0 / 30%);
-  --glass-subtle-border: oklch(1 0 0 / 14%);
+  --glass-subtle-fill: color-mix(in oklch, var(--foreground) 5%, transparent);
+  --glass-subtle-hover: color-mix(in oklch, var(--foreground) 9%, transparent);
+  --glass-subtle-border: color-mix(in oklch, var(--foreground) 12%, transparent);
   --glass-subtle-shine: inset 0 1px 0 oklch(1 0 0 / 20%);
   --liquid-tint: var(--violet-brand);
   --liquid-tint-foreground: var(--night-foreground);
@@ -197,6 +199,8 @@
   --glass-brand-shine:
     inset 0 1px 0 oklch(1 0 0 / 18%), inset 0 -1px 0 oklch(0 0 0 / 35%);
   --glass-outline-shine: inset 0 1px 0 oklch(1 0 0 / 10%);
+  --glass-subtle-fill: color-mix(in oklch, var(--card) 45%, transparent);
+  --glass-subtle-hover: color-mix(in oklch, var(--card) 65%, transparent);
   --glass-subtle-border: oklch(1 0 0 / 7%);
   --glass-subtle-shine: inset 0 1px 0 oklch(1 0 0 / 8%);
   --image-accent-soft: color-mix(in srgb, var(--image-accent) 16%, transparent);
