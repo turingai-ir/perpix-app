@@ -1,35 +1,64 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
-import { cn } from "@perpix/ui/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { cn } from "@perpix/ui/lib/utils";
 
-type CheckboxProps = CheckboxPrimitive.Root.Props & {
-  /** Visual error state. Sets border to destructive. */
-  error?: boolean;
-  /** Whether to trigger tactile haptic vibration on toggle. Defaults to true. */
-  haptic?: boolean;
-};
+const checkboxVariants = cva(
+  "peer relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center rounded-control border focus-ring transition-[background-color,border-color,box-shadow,transform] duration-(--duration-press) outline-none motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-55 data-disabled:cursor-not-allowed data-disabled:opacity-55 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-checked:shadow-raised data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground data-indeterminate:shadow-raised forced-colors:border-[ButtonText] forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText] forced-colors:data-indeterminate:border-[Highlight] forced-colors:data-indeterminate:bg-[Highlight] forced-colors:data-indeterminate:text-[HighlightText]",
+  {
+    variants: {
+      variant: {
+        default: "border-foreground/30 bg-card/85 hover:border-foreground/45",
+        glass: "glass-flat border-glass-edge-light",
+      },
+      size: {
+        sm: "size-4 pointer-coarse:size-6",
+        default: "size-5 pointer-coarse:size-6",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+);
+
+type CheckboxProps = CheckboxPrimitive.Root.Props &
+  VariantProps<typeof checkboxVariants> & {
+    /** Visual error state. Sets destructive border and aria-invalid. */
+    error?: boolean;
+    /** Whether to trigger tactile haptic vibration on toggle. Defaults to true. */
+    haptic?: boolean;
+  };
 
 function Checkbox({
   className,
+  variant = "default",
+  size = "default",
   error = false,
   haptic = true,
   onCheckedChange,
+  "aria-invalid": ariaInvalid,
   ...props
 }: CheckboxProps) {
+  const resolvedVariant = variant ?? "default";
+  const resolvedSize = size ?? "default";
+
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
+      data-variant={resolvedVariant}
       data-error={error ? "" : undefined}
+      aria-invalid={ariaInvalid ?? (error ? true : undefined)}
       onCheckedChange={(checked, event) => {
         if (haptic) triggerHaptic("selection");
         onCheckedChange?.(checked, event);
       }}
       className={cn(
-        "peer relative inline-flex size-5 shrink-0 pressable items-center justify-center rounded-control border border-glass-edge-light bg-card/60 focus-ring backdrop-blur-md transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:size-6 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:min-h-[44px] pointer-coarse:before:min-w-[44px] pointer-coarse:before:content-['']",
-        "data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-checked:shadow-[0_0_10px_-2px_var(--primary)]",
-        "data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground data-indeterminate:shadow-[0_0_10px_-2px_var(--primary)]",
-        error && "border-destructive focus-ring-destructive",
+        checkboxVariants({ variant: resolvedVariant, size: resolvedSize }),
+        error &&
+          "border-destructive bg-destructive/10 data-checked:border-destructive",
         className,
       )}
       {...props}
@@ -39,12 +68,10 @@ function Checkbox({
         className="flex motion-pop items-center justify-center text-current"
       >
         <CheckIcon
-          weight="bold"
           aria-hidden="true"
           className="size-3.5 pointer-coarse:size-4 [[data-indeterminate]_&]:hidden"
         />
         <MinusIcon
-          weight="bold"
           aria-hidden="true"
           className="hidden size-3.5 pointer-coarse:size-4 [[data-indeterminate]_&]:block"
         />
@@ -53,4 +80,4 @@ function Checkbox({
   );
 }
 
-export { Checkbox, type CheckboxProps };
+export { Checkbox, checkboxVariants, type CheckboxProps };

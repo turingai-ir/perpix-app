@@ -1,29 +1,56 @@
 import type { ComponentProps } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { CheckIcon } from "@phosphor-icons/react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
-const itemClasses =
-  "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 text-body outline-none select-none pointer-coarse:min-h-11 data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-foreground/8 active:bg-foreground/12 active:scale-[0.98] transition-transform duration-75 [&_svg]:size-4 [&_svg]:shrink-0";
+type DropdownMenuProps = MenuPrimitive.Root.Props;
 
-function DropdownMenu(props: MenuPrimitive.Root.Props) {
+function DropdownMenu(props: DropdownMenuProps) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
-function DropdownMenuTrigger(props: MenuPrimitive.Trigger.Props) {
+type DropdownMenuTriggerProps = MenuPrimitive.Trigger.Props;
+
+function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
+const dropdownMenuVariants = cva(
+  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop overflow-y-auto overscroll-contain rounded-overlay p-1.5 shadow-modal focus-ring outline-none",
+  {
+    variants: {
+      variant: {
+        glass: "glass",
+        flat: "glass-flat",
+      },
+    },
+    defaultVariants: {
+      variant: "glass",
+    },
+  },
+);
+
 type DropdownMenuContentProps = MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "side" | "align" | "sideOffset">;
+  VariantProps<typeof dropdownMenuVariants> &
+  Pick<
+    MenuPrimitive.Positioner.Props,
+    "side" | "align" | "sideOffset" | "alignOffset" | "collisionPadding"
+  >;
 
 function DropdownMenuContent({
   className,
+  variant = "glass",
   side = "bottom",
   align = "start",
   sideOffset = 6,
+  alignOffset = 0,
+  collisionPadding = 12,
   ...props
 }: DropdownMenuContentProps) {
+  const resolvedVariant = variant ?? "glass";
+
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
@@ -31,12 +58,14 @@ function DropdownMenuContent({
         side={side}
         align={align}
         sideOffset={sideOffset}
-        collisionPadding={12}
+        alignOffset={alignOffset}
+        collisionPadding={collisionPadding}
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
+          data-variant={resolvedVariant}
           className={cn(
-            "relative isolate max-h-[calc(100dvh-2.5rem)] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop overflow-y-auto overscroll-contain rounded-overlay glass p-1.5 outline-none",
+            dropdownMenuVariants({ variant: resolvedVariant }),
             className,
           )}
           {...props}
@@ -46,23 +75,48 @@ function DropdownMenuContent({
   );
 }
 
-type DropdownMenuItemProps = MenuPrimitive.Item.Props & {
-  variant?: "default" | "destructive";
-};
+const dropdownMenuItemVariants = cva(
+  "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 text-body transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none motion-reduce:transition-none active:scale-[0.98] pointer-coarse:min-h-11 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText]",
+  {
+    variants: {
+      variant: {
+        default:
+          "text-foreground data-highlighted:bg-primary/10 data-highlighted:text-primary active:bg-primary/15",
+        destructive:
+          "text-destructive data-highlighted:bg-destructive/12 active:bg-destructive/18",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  },
+);
+
+type DropdownMenuItemProps = MenuPrimitive.Item.Props &
+  VariantProps<typeof dropdownMenuItemVariants> & {
+    /** Whether to trigger tactile haptic vibration when clicked. Defaults to true. */
+    haptic?: boolean;
+  };
 
 function DropdownMenuItem({
   className,
   variant = "default",
+  haptic = true,
+  onClick,
   ...props
 }: DropdownMenuItemProps) {
+  const resolvedVariant = variant ?? "default";
+
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      data-variant={variant}
+      data-variant={resolvedVariant}
+      onClick={(event) => {
+        if (haptic) triggerHaptic("selection");
+        onClick?.(event);
+      }}
       className={cn(
-        itemClasses,
-        variant === "destructive" &&
-          "text-destructive data-highlighted:bg-destructive/10",
+        dropdownMenuItemVariants({ variant: resolvedVariant }),
         className,
       )}
       {...props}
@@ -70,33 +124,50 @@ function DropdownMenuItem({
   );
 }
 
+type DropdownMenuCheckboxItemProps = MenuPrimitive.CheckboxItem.Props & {
+  /** Whether to trigger tactile haptic vibration when toggled. Defaults to true. */
+  haptic?: boolean;
+};
+
 function DropdownMenuCheckboxItem({
   className,
   children,
+  haptic = true,
+  onCheckedChange,
   ...props
-}: MenuPrimitive.CheckboxItem.Props) {
+}: DropdownMenuCheckboxItemProps) {
   return (
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
-      className={cn(itemClasses, "pe-8", className)}
+      onCheckedChange={(checked, event) => {
+        if (haptic) triggerHaptic("selection");
+        onCheckedChange?.(checked, event);
+      }}
+      className={cn(
+        dropdownMenuItemVariants({ variant: "default" }),
+        "pe-8",
+        className,
+      )}
       {...props}
     >
       {children}
-      <MenuPrimitive.CheckboxItemIndicator className="absolute end-2.5">
-        <CheckIcon aria-hidden />
+      <MenuPrimitive.CheckboxItemIndicator className="absolute end-2.5 flex items-center justify-center text-primary">
+        <CheckIcon aria-hidden="true" />
       </MenuPrimitive.CheckboxItemIndicator>
     </MenuPrimitive.CheckboxItem>
   );
 }
 
-function DropdownMenuGroup(props: MenuPrimitive.Group.Props) {
+type DropdownMenuGroupProps = MenuPrimitive.Group.Props;
+
+function DropdownMenuGroup(props: DropdownMenuGroupProps) {
   return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
 }
 
-function DropdownMenuLabel({
-  className,
-  ...props
-}: MenuPrimitive.GroupLabel.Props) {
+type DropdownMenuLabelProps = MenuPrimitive.GroupLabel.Props;
+
+/** Group heading for menu items. Must be rendered inside `DropdownMenuGroup`. */
+function DropdownMenuLabel({ className, ...props }: DropdownMenuLabelProps) {
   return (
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
@@ -109,10 +180,12 @@ function DropdownMenuLabel({
   );
 }
 
+type DropdownMenuSeparatorProps = MenuPrimitive.Separator.Props;
+
 function DropdownMenuSeparator({
   className,
   ...props
-}: MenuPrimitive.Separator.Props) {
+}: DropdownMenuSeparatorProps) {
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
@@ -122,10 +195,17 @@ function DropdownMenuSeparator({
   );
 }
 
-function DropdownMenuShortcut({ className, ...props }: ComponentProps<"span">) {
+type DropdownMenuShortcutProps = ComponentProps<"span">;
+
+function DropdownMenuShortcut({
+  className,
+  dir = "ltr",
+  ...props
+}: DropdownMenuShortcutProps) {
   return (
     <span
       data-slot="dropdown-menu-shortcut"
+      dir={dir}
       className={cn("ms-auto text-footnote text-muted-foreground", className)}
       {...props}
     />
@@ -142,4 +222,15 @@ export {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
+  dropdownMenuItemVariants,
+  dropdownMenuVariants,
+  type DropdownMenuCheckboxItemProps,
+  type DropdownMenuContentProps,
+  type DropdownMenuGroupProps,
+  type DropdownMenuItemProps,
+  type DropdownMenuLabelProps,
+  type DropdownMenuProps,
+  type DropdownMenuSeparatorProps,
+  type DropdownMenuShortcutProps,
+  type DropdownMenuTriggerProps,
 };

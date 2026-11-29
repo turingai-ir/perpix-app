@@ -102,6 +102,8 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         { file: "slider.tsx", pattern: /pointer-coarse:(size-7|h-2\.5)/ },
         { file: "tabs.tsx", pattern: /pointer-coarse:(h-12|min-h-11)/ },
         { file: "sheet.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "dropdown-menu.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "toast.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
       ];
 
       for (const { file, pattern } of coarseChecks) {
@@ -114,7 +116,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
     });
 
     test("sheet and dialog overlays declare overscroll-contain", () => {
-      for (const file of ["dialog.tsx", "sheet.tsx", "select.tsx"]) {
+      for (const file of ["dialog.tsx", "sheet.tsx", "select.tsx", "popover.tsx", "dropdown-menu.tsx"]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
           content.includes("overscroll-contain"),
@@ -133,6 +135,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "slider.tsx",
         "checkbox.tsx",
         "tabs.tsx",
+        "dropdown-menu.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
@@ -162,6 +165,72 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         tabsContent.includes("getMaskImage") &&
           tabsContent.includes("showArrows"),
         "tabs.tsx must provide edge dissolution mask and floating navigation arrows",
+      );
+      assert.ok(
+        tabsContent.includes("tabsListVariants") &&
+          tabsContent.includes("data-variant") &&
+          tabsContent.includes("previousLabel") &&
+          tabsContent.includes("nextLabel"),
+        "tabs.tsx must expose tabsListVariants, data-variant, and localized arrow labels",
+      );
+      assert.ok(
+        !tabsContent.includes("transition-all") &&
+          !tabsContent.includes('weight="bold"'),
+        "tabs.tsx must not use transition-all or weight='bold' on Phosphor icons",
+      );
+      assert.ok(
+        tabsContent.includes("onFocus") &&
+          tabsContent.includes("prefers-reduced-motion: reduce"),
+        "tabs.tsx must scroll focused tabs into view and respect prefers-reduced-motion",
+      );
+    });
+
+    test("Switch exposes cva variants, forced-colors, and avoids transition-all or hardcoded white", () => {
+      const switchContent = fs.readFileSync(
+        path.join(componentsDir, "switch.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        switchContent.includes("switchVariants") &&
+          switchContent.includes("data-variant") &&
+          switchContent.includes('data-slot="switch"'),
+        "switch.tsx must export switchVariants and expose data-variant and data-slot",
+      );
+      assert.ok(
+        !switchContent.includes("transition-all") &&
+          !switchContent.includes("bg-white") &&
+          !switchContent.includes("shadow-["),
+        "switch.tsx must not use transition-all, bg-white, or arbitrary shadow values",
+      );
+      assert.ok(
+        switchContent.includes("forced-colors:") &&
+          switchContent.includes("pointer-coarse:before:min-h-11"),
+        "switch.tsx must support forced-colors and 44px coarse pointer hit target",
+      );
+    });
+
+    test("Slider exposes cva variants, ink-alpha tracks, disabled/forced-colors states, and multi-thumb support", () => {
+      const sliderContent = fs.readFileSync(
+        path.join(componentsDir, "slider.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        sliderContent.includes("sliderTrackVariants") &&
+          sliderContent.includes("data-variant") &&
+          sliderContent.includes('data-slot="slider"'),
+        "slider.tsx must export sliderTrackVariants and expose data-variant and data-slot",
+      );
+      assert.ok(
+        !sliderContent.includes("bg-white") &&
+          !sliderContent.includes("border-white") &&
+          !sliderContent.includes("min-h-[44px]"),
+        "slider.tsx must avoid hardcoded white and pixel arbitrary 44px values",
+      );
+      assert.ok(
+        sliderContent.includes("data-disabled:") &&
+          sliderContent.includes("forced-colors:") &&
+          sliderContent.includes("thumbValues.map"),
+        "slider.tsx must style disabled and forced-colors states and support range thumbs",
       );
     });
   });
@@ -219,7 +288,12 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "select.tsx",
         "checkbox.tsx",
         "switch.tsx",
+        "slider.tsx",
         "tabs.tsx",
+        "toast.tsx",
+        "popover.tsx",
+        "dropdown-menu.tsx",
+        "dialog.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
@@ -235,6 +309,8 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "select.tsx",
         "dialog.tsx",
         "sheet.tsx",
+        "toast.tsx",
+        "dropdown-menu.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
@@ -262,8 +338,49 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "dialog.tsx must export DialogBody for long content with pinned header/footer",
       );
       assert.ok(
+        dialogContent.includes("dialogVariants") &&
+          dialogContent.includes("data-variant") &&
+          dialogContent.includes("data-size"),
+        "dialog.tsx must export dialogVariants and expose data-variant and data-size",
+      );
+      assert.ok(
         sheetContent.includes("SheetBody"),
         "sheet.tsx must export SheetBody for long bottom-sheet content",
+      );
+      assert.ok(
+        sheetContent.includes("sheetVariants") &&
+          sheetContent.includes("data-variant") &&
+          sheetContent.includes("forced-colors:bg-[ButtonText]"),
+        "sheet.tsx must export sheetVariants, data-variant, and forced-colors grabber handle",
+      );
+      assert.ok(
+        sheetContent.includes("safe-area-inset-bottom") &&
+          sheetContent.includes("safe-area-inset-top"),
+        "sheet.tsx must apply safe-area insets across edge sides",
+      );
+    });
+
+    test("Select exposes cva variants, auto aria-invalid, forced-colors, and avoids transition-all or weight='bold'", () => {
+      const selectContent = fs.readFileSync(
+        path.join(componentsDir, "select.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        selectContent.includes("selectTriggerVariants") &&
+          selectContent.includes("data-variant") &&
+          selectContent.includes("aria-invalid"),
+        "select.tsx must export selectTriggerVariants, data-variant, and set aria-invalid on error",
+      );
+      assert.ok(
+        !selectContent.includes("transition-all") &&
+          !selectContent.includes("focus-ring-destructive") &&
+          !selectContent.includes('weight="bold"'),
+        "select.tsx must not use transition-all, non-existent focus-ring-destructive, or weight='bold'",
+      );
+      assert.ok(
+        selectContent.includes("min-w-(--anchor-width)") &&
+          selectContent.includes("forced-colors:"),
+        "select.tsx must match trigger anchor width and support forced-colors",
       );
     });
 
@@ -310,6 +427,47 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           toastContent.includes("globalToastManager"),
         "toast.tsx must export Toaster and globalToastManager for imperative toast calls",
       );
+      assert.ok(
+        toastContent.includes("closeLabel") &&
+          toastContent.includes("aria-label"),
+        "toast.tsx must expose closeLabel and aria-label on ToastClose",
+      );
+      assert.ok(
+        toastContent.includes("safe-area-inset-bottom"),
+        "toast.tsx viewport must respect safe-area-inset-bottom",
+      );
+      assert.ok(
+        !toastContent.includes("transition-all"),
+        "toast.tsx must not use transition-all",
+      );
+      assert.ok(
+        toastContent.includes("ltr:origin-left") &&
+          toastContent.includes("rtl:origin-right") &&
+          toastContent.includes("group-focus-within/toast-viewport:[animation-play-state:paused]"),
+        "ToastProgress must use bidirectional transform-origin and pause on focus-within",
+      );
+    });
+
+    test("Tooltip exposes cva variants, dark/forced-colors borders, and hides on coarse pointers", () => {
+      const tooltipContent = fs.readFileSync(
+        path.join(componentsDir, "tooltip.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        tooltipContent.includes("tooltipVariants") &&
+          tooltipContent.includes("data-variant") &&
+          tooltipContent.includes('data-slot="tooltip-content"'),
+        "tooltip.tsx must export tooltipVariants and expose data-variant and data-slot",
+      );
+      assert.ok(
+        tooltipContent.includes("dark:border-glass-edge-light") &&
+          tooltipContent.includes("forced-colors:border-[CanvasText]"),
+        "tooltip.tsx must define visible edges in dark mode and forced-colors mode",
+      );
+      assert.ok(
+        tooltipContent.includes("pointer-coarse:hidden"),
+        "tooltip.tsx must hide hover tooltips on coarse touch devices",
+      );
     });
 
     test("Input supports startIcon, endIcon, clearable, passwordToggle, and helperText", () => {
@@ -337,6 +495,19 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         inputContent.includes("helperText"),
         "input.tsx must support helperText",
       );
+      assert.ok(
+        inputContent.includes("inputVariants") &&
+          inputContent.includes("aria-describedby") &&
+          inputContent.includes("clearLabel"),
+        "input.tsx must export inputVariants, link helper/error via aria-describedby, and expose clearLabel",
+      );
+      assert.ok(
+        !inputContent.includes("transition-all") &&
+          !inputContent.includes("backdrop-blur-") &&
+          !inputContent.includes("tabIndex={-1}") &&
+          !inputContent.includes("min-h-[44px]"),
+        "input.tsx must avoid transition-all, manual blur, tabIndex={-1}, and arbitrary 44px values",
+      );
     });
 
     test("Button supports loadingText", () => {
@@ -347,6 +518,18 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       assert.ok(
         buttonContent.includes("loadingText"),
         "button.tsx must support loadingText for status during busy operations",
+      );
+      assert.ok(
+        buttonContent.includes("buttonVariants") &&
+          buttonContent.includes("data-variant") &&
+          buttonContent.includes("aria-busy") &&
+          buttonContent.includes("focusableWhenDisabled"),
+        "button.tsx must export buttonVariants, data-variant, aria-busy, and focusableWhenDisabled during loading",
+      );
+      assert.ok(
+        buttonContent.includes("motion-reduce:transition-none") &&
+          buttonContent.includes("forced-colors:"),
+        "button.tsx must respect prefers-reduced-motion and forced-colors",
       );
     });
 
@@ -359,6 +542,22 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         checkboxContent.includes("MinusIcon") &&
           checkboxContent.includes("data-indeterminate"),
         "checkbox.tsx must support indeterminate tri-state with MinusIcon",
+      );
+      assert.ok(
+        checkboxContent.includes("checkboxVariants") &&
+          checkboxContent.includes("data-variant") &&
+          checkboxContent.includes("aria-invalid") &&
+          checkboxContent.includes("forced-colors:"),
+        "checkbox.tsx must export checkboxVariants, data-variant, auto aria-invalid, and forced-colors",
+      );
+      assert.ok(
+        !checkboxContent.includes("transition-all") &&
+          !checkboxContent.includes("backdrop-blur-") &&
+          !checkboxContent.includes("focus-ring-destructive") &&
+          !checkboxContent.includes('weight="bold"') &&
+          !checkboxContent.includes("min-h-[44px]") &&
+          !checkboxContent.includes("shadow-["),
+        "checkbox.tsx must avoid transition-all, manual blur, focus-ring-destructive, weight='bold', and arbitrary 44px/shadow values",
       );
     });
 
@@ -375,6 +574,19 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         badgeContent.includes("formatBadgeCount") &&
           badgeContent.includes("overflowCount"),
         "badge.tsx must support localized numeric counts with overflowCount",
+      );
+      assert.ok(
+        badgeContent.includes("badgeVariants") &&
+          badgeContent.includes("focus-ring") &&
+          badgeContent.includes("triggerHaptic") &&
+          badgeContent.includes("motion-reduce:animate-none"),
+        "badge.tsx must support focus-ring for interactive badges, haptic feedback, and reduced motion",
+      );
+      assert.ok(
+        !badgeContent.includes("transition-all") &&
+          !badgeContent.includes("min-h-[44px]") &&
+          badgeContent.includes("min-h-11"),
+        "badge.tsx must avoid transition-all and arbitrary 44px values",
       );
     });
 
@@ -394,6 +606,19 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       assert.ok(
         avatarContent.includes("getInitials"),
         "avatar.tsx must export getInitials for name prop",
+      );
+      assert.ok(
+        avatarContent.includes("avatarVariants") &&
+          avatarContent.includes("data-variant") &&
+          avatarContent.includes("data-size") &&
+          avatarContent.includes('role={role ?? (resolvedLabel ? "img" : undefined)}'),
+        "avatar.tsx must expose avatarVariants, data-variant, data-size, and img role when labeled",
+      );
+      assert.ok(
+        !avatarContent.includes("text-[10px]") &&
+          !avatarContent.includes("border-[1px]") &&
+          !avatarContent.includes("border-[3px]"),
+        "avatar.tsx must not use arbitrary pixel font sizes or border widths",
       );
     });
 
@@ -430,6 +655,77 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         progressContent.includes('data-slot="progress"'),
         "progress.tsx must declare data-slot='progress'",
       );
+      assert.ok(
+        progressContent.includes("data-indeterminate:") &&
+          !progressContent.includes("data-[status=indeterminate]"),
+        "progress.tsx must target Base UI's data-indeterminate attribute",
+      );
+      assert.ok(
+        !progressContent.includes("transition-all") &&
+          !progressContent.includes("backdrop-blur-") &&
+          !progressContent.includes("rgba(") &&
+          !progressContent.includes("neutral-"),
+        "progress.tsx must avoid transition-all, manual blur, rgba shadows, and hardcoded neutral colors",
+      );
+      assert.ok(
+        progressContent.includes("forced-colors:") &&
+          progressContent.includes("indeterminateLabel"),
+        "progress.tsx must support forced-colors and localized indeterminateLabel",
+      );
+    });
+
+    test("Popover exposes cva variants, closeLabel, and available-height sizing", () => {
+      const popoverContent = fs.readFileSync(
+        path.join(componentsDir, "popover.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        popoverContent.includes("popoverVariants") &&
+          popoverContent.includes("data-variant") &&
+          popoverContent.includes("closeLabel"),
+        "popover.tsx must export popoverVariants, data-variant, and optional closeLabel",
+      );
+      assert.ok(
+        popoverContent.includes("--available-height") &&
+          popoverContent.includes("aria-hidden"),
+        "popover.tsx must bound height to --available-height and mark close icon aria-hidden",
+      );
+    });
+
+    test("GlassSurface exposes cva variants and soft/flat intensities", () => {
+      const glassContent = fs.readFileSync(
+        path.join(componentsDir, "glass-surface.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        glassContent.includes("glassSurfaceVariants") &&
+          glassContent.includes('data-slot="glass-surface"') &&
+          glassContent.includes("data-intensity"),
+        "glass-surface.tsx must export glassSurfaceVariants and expose data-slot and data-intensity",
+      );
+      assert.ok(
+        glassContent.includes('"glass"') && glassContent.includes('"glass-flat"'),
+        "glass-surface.tsx must map soft/flat intensities to glass and glass-flat utilities",
+      );
+    });
+
+    test("DropdownMenu exposes cva variants, forced-colors, and LTR shortcuts", () => {
+      const menuContent = fs.readFileSync(
+        path.join(componentsDir, "dropdown-menu.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        menuContent.includes("dropdownMenuVariants") &&
+          menuContent.includes("dropdownMenuItemVariants") &&
+          menuContent.includes("data-variant"),
+        "dropdown-menu.tsx must export dropdownMenuVariants, dropdownMenuItemVariants, and data-variant",
+      );
+      assert.ok(
+        menuContent.includes("forced-colors:") &&
+          menuContent.includes("--available-height") &&
+          menuContent.includes('dir = "ltr"'),
+        "dropdown-menu.tsx must support forced-colors, --available-height, and LTR shortcuts",
+      );
     });
 
     test("Skeleton supports shapes, shimmer animation, and compound text/card presets", () => {
@@ -452,6 +748,18 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       assert.ok(
         skeletonContent.includes('data-slot="skeleton"'),
         "skeleton.tsx must declare data-slot='skeleton'",
+      );
+      assert.ok(
+        !skeletonContent.includes("bg-black") &&
+          !skeletonContent.includes("bg-white") &&
+          !skeletonContent.includes("rgba(") &&
+          !skeletonContent.includes("rounded-md"),
+        "skeleton.tsx must use semantic ink-alpha and radius tokens instead of hardcoded colors",
+      );
+      assert.ok(
+        skeletonContent.includes("forced-colors:") &&
+          skeletonContent.includes("motion-reduce:"),
+        "skeleton.tsx must support forced-colors and prefers-reduced-motion",
       );
     });
   });

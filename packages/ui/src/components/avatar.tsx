@@ -4,11 +4,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@perpix/ui/lib/utils";
 
 const avatarVariants = cva(
-  "relative flex shrink-0 overflow-hidden rounded-full border border-glass-edge-light shadow-raised",
+  "relative flex shrink-0 overflow-hidden rounded-full border shadow-raised forced-colors:border-[ButtonText]",
   {
     variants: {
+      variant: {
+        default: "border-foreground/15 bg-muted",
+        glass: "glass border-glass-edge-light",
+      },
       size: {
-        xs: "size-6 text-[10px]",
+        xs: "size-6 text-caption",
         sm: "size-8 text-caption",
         default: "size-10 text-body pointer-coarse:size-11",
         lg: "size-12 text-headline pointer-coarse:size-14",
@@ -16,6 +20,7 @@ const avatarVariants = cva(
       },
     },
     defaultVariants: {
+      variant: "default",
       size: "default",
     },
   },
@@ -30,9 +35,11 @@ const statusClasses: Record<AvatarStatus, string> = {
   away: "bg-warning",
 };
 
+const ARABIC_SCRIPT_RE = /[\u0600-\u06FF]/;
+
 /**
  * Extracts compact 1-2 letter initials from a person or entity name.
- * Cleanly handles Persian/Arabic and Latin characters.
+ * Cleanly handles Persian/Arabic (with ZWNJ separation) and Latin characters.
  */
 function getInitials(name: string): string {
   const trimmed = name.trim();
@@ -43,37 +50,63 @@ function getInitials(name: string): string {
   }
   const first = Array.from(words[0])[0] ?? "";
   const last = Array.from(words[words.length - 1])[0] ?? "";
-  return `${first}${last}`.toUpperCase();
+  const separator =
+    ARABIC_SCRIPT_RE.test(first) || ARABIC_SCRIPT_RE.test(last) ? "\u200c" : "";
+  return `${first}${separator}${last}`.toUpperCase();
 }
 
 type AvatarProps = AvatarPrimitive.Root.Props &
   VariantProps<typeof avatarVariants> & {
     /** Status indicator dot shown at the bottom-end corner. */
     status?: AvatarStatus;
+    /** Accessible, localized description for the status indicator (e.g. "آنلاین"). */
+    statusLabel?: string;
     /**
      * User or entity name. Automatically generates fallback initials
-     * and populates aria-label when children is omitted.
+     * and populates an accessible label when children are omitted.
      */
     name?: string;
   };
 
 function Avatar({
   className,
-  size,
+  variant = "default",
+  size = "default",
   status,
+  statusLabel,
   name,
+  role,
+  "aria-label": ariaLabel,
   children,
   ...props
 }: AvatarProps) {
+  const resolvedVariant = variant ?? "default";
+  const resolvedSize = size ?? "default";
+  const resolvedLabel =
+    ariaLabel ??
+    (statusLabel && name ? `${name} (${statusLabel})` : (name ?? statusLabel));
+
   const content =
-    children ?? (name ? <AvatarFallback>{getInitials(name)}</AvatarFallback> : null);
+    children ??
+    (name ? (
+      <AvatarFallback aria-hidden="true">{getInitials(name)}</AvatarFallback>
+    ) : null);
 
   return (
-    <div className="relative inline-flex shrink-0 rounded-full">
+    <div
+      data-slot="avatar-wrapper"
+      className="relative inline-flex shrink-0 rounded-full"
+    >
       <AvatarPrimitive.Root
         data-slot="avatar"
-        aria-label={name}
-        className={cn(avatarVariants({ size }), className)}
+        data-variant={resolvedVariant}
+        data-size={resolvedSize}
+        role={role ?? (resolvedLabel ? "img" : undefined)}
+        aria-label={resolvedLabel}
+        className={cn(
+          avatarVariants({ variant: resolvedVariant, size: resolvedSize }),
+          className,
+        )}
         {...props}
       >
         {content}
@@ -82,14 +115,14 @@ function Avatar({
         <span
           data-slot="avatar-status"
           data-status={status}
-          aria-hidden
+          aria-hidden="true"
           className={cn(
-            "absolute bottom-0 end-0 rounded-full border-2 border-background ring-1 ring-glass-edge-light",
-            size === "xs" && "size-2 border-[1px]",
-            size === "sm" && "size-2.5",
-            (!size || size === "default") && "size-3",
-            size === "lg" && "size-3.5",
-            size === "xl" && "size-4 border-[3px]",
+            "absolute end-0 bottom-0 rounded-full border-2 border-background ring-1 ring-glass-edge-light forced-colors:border-[Canvas] forced-colors:bg-[Highlight]",
+            resolvedSize === "xs" && "size-2 border",
+            resolvedSize === "sm" && "size-2.5",
+            resolvedSize === "default" && "size-3",
+            resolvedSize === "lg" && "size-3.5",
+            resolvedSize === "xl" && "size-4",
             statusClasses[status],
           )}
         />
@@ -98,7 +131,9 @@ function Avatar({
   );
 }
 
-function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
+type AvatarImageProps = AvatarPrimitive.Image.Props;
+
+function AvatarImage({ className, ...props }: AvatarImageProps) {
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
@@ -108,15 +143,14 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   );
 }
 
-function AvatarFallback({
-  className,
-  ...props
-}: AvatarPrimitive.Fallback.Props) {
+type AvatarFallbackProps = AvatarPrimitive.Fallback.Props;
+
+function AvatarFallback({ className, ...props }: AvatarFallbackProps) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-full glass font-semibold text-foreground select-none",
+        "flex size-full items-center justify-center rounded-full font-semibold text-foreground select-none",
         className,
       )}
       {...props}
@@ -124,7 +158,9 @@ function AvatarFallback({
   );
 }
 
-function AvatarGroup({ className, children, ...props }: ComponentProps<"div">) {
+type AvatarGroupProps = ComponentProps<"div">;
+
+function AvatarGroup({ className, children, ...props }: AvatarGroupProps) {
   return (
     <div
       data-slot="avatar-group"
@@ -146,6 +182,9 @@ export {
   AvatarImage,
   avatarVariants,
   getInitials,
+  type AvatarFallbackProps,
+  type AvatarGroupProps,
+  type AvatarImageProps,
   type AvatarProps,
   type AvatarStatus,
 };

@@ -1,29 +1,89 @@
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-import { cn } from "@perpix/ui/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { cn } from "@perpix/ui/lib/utils";
 
-type SwitchProps = SwitchPrimitive.Root.Props;
+const switchVariants = cva(
+  "peer relative inline-flex shrink-0 pressable cursor-pointer items-center rounded-full border p-0.5 focus-ring transition-[background-color,border-color,opacity,transform] duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-55 data-disabled:cursor-not-allowed data-disabled:opacity-55 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:shadow-raised forced-colors:border-[ButtonText] forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight]",
+  {
+    variants: {
+      variant: {
+        default: "border-foreground/30 bg-foreground/25",
+        glass: "border-foreground/25 bg-foreground/18 shadow-raised",
+      },
+      size: {
+        sm: "h-5 w-9 pointer-coarse:h-7 pointer-coarse:w-13",
+        default: "h-6 w-11 pointer-coarse:h-7 pointer-coarse:w-13",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+);
 
-function Switch({ className, onCheckedChange, ...props }: SwitchProps) {
+const switchThumbVariants = cva(
+  "pointer-events-none block rounded-full border border-foreground/12 bg-night-foreground shadow-raised ring-0 transition-transform duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none dark:border-glass-edge-light forced-colors:bg-[ButtonText]",
+  {
+    variants: {
+      size: {
+        sm: "size-4 data-checked:translate-x-4 rtl:data-checked:-translate-x-4 pointer-coarse:size-6 pointer-coarse:data-checked:translate-x-6 rtl:pointer-coarse:data-checked:-translate-x-6",
+        default:
+          "size-5 data-checked:translate-x-5 rtl:data-checked:-translate-x-5 pointer-coarse:size-6 pointer-coarse:data-checked:translate-x-6 rtl:pointer-coarse:data-checked:-translate-x-6",
+      },
+    },
+    defaultVariants: {
+      size: "default",
+    },
+  },
+);
+
+type SwitchProps = SwitchPrimitive.Root.Props &
+  VariantProps<typeof switchVariants> & {
+    /** Visual error state. Sets destructive border and aria-invalid. */
+    error?: boolean;
+    /** Whether to trigger tactile haptic vibration on toggle. Defaults to true. */
+    haptic?: boolean;
+  };
+
+function Switch({
+  className,
+  variant = "default",
+  size = "default",
+  error = false,
+  haptic = true,
+  onCheckedChange,
+  "aria-invalid": ariaInvalid,
+  ...props
+}: SwitchProps) {
+  const resolvedVariant = variant ?? "default";
+  const resolvedSize = size ?? "default";
+
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
+      data-variant={resolvedVariant}
+      data-error={error ? "" : undefined}
+      aria-invalid={ariaInvalid ?? (error ? true : undefined)}
       onCheckedChange={(checked, event) => {
-        triggerHaptic("selection");
+        if (haptic) triggerHaptic("selection");
         onCheckedChange?.(checked, event);
       }}
       className={cn(
-        "peer relative inline-flex h-6 w-11 shrink-0 pressable cursor-pointer items-center rounded-full glass p-0.5 focus-ring transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-7 pointer-coarse:w-13 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-[44px] pointer-coarse:before:min-w-[44px] pointer-coarse:before:content-[''] data-checked:border-primary/50 data-checked:bg-primary data-checked:shadow-[0_0_14px_-2px_var(--primary)]",
+        switchVariants({ variant: resolvedVariant, size: resolvedSize }),
+        error &&
+          "border-destructive bg-destructive/15 data-checked:border-destructive",
         className,
       )}
       {...props}
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none block size-5 rounded-full border border-white/50 bg-white shadow-raised ring-0 transition-transform duration-200 ease-in-out pointer-coarse:size-6 data-checked:translate-x-5 rtl:data-checked:-translate-x-5 pointer-coarse:data-checked:translate-x-6 rtl:pointer-coarse:data-checked:-translate-x-6"
+        className={switchThumbVariants({ size: resolvedSize })}
       />
     </SwitchPrimitive.Root>
   );
 }
 
-export { Switch, type SwitchProps };
+export { Switch, switchVariants, type SwitchProps };

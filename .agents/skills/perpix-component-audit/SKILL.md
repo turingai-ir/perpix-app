@@ -14,6 +14,7 @@ This skill defines the mandatory 6-pillar standard for every UI component built 
 ### Pillar 1: Dual-Theme Liquid Glass Fidelity
 - **Light & Dark Theme Parity:** Test the component against both dark and light backdrops over mesh gradients, solid backgrounds, and canvas grids.
 - **Translucent Glass Contrast Rule (Never Use Solid-Fill Foreground Tokens):** NEVER use `text-*-foreground` tokens (`text-success-foreground`, `text-destructive-foreground`, `text-primary-foreground`) on translucent glass surfaces (`glass-tinted`, `glass`). In dark mode, solid foreground tokens resolve to dark ink (`oklch(0.17 ...)` = near black). Always use `text-foreground` or allow inheritance of `color: var(--liquid-tint-foreground)` (crisp white `oklch(0.985 ...)` on tinted glass) to guarantee high contrast (> 7:1) in both themes.
+- **Light-Mode Control & Track Separation (WCAG 1.4.11):** Never use `glass` or `glass-flat` (50%–90% white `--card` in light mode) as an unchecked track or inactive backdrop behind a white thumb/indicator (`bg-night-foreground`), and never pair `bg-night` surfaces in dark mode without a `dark:border-glass-edge-light` edge. Unchecked tracks (`Switch`, `Slider`, `Checkbox`) must use neutral foreground ink fills/borders (e.g. `bg-foreground/20–25 border-foreground/25–30`) and `disabled:opacity-55` so both active, unchecked, and disabled states remain clearly legible over bright `mesh` and `plain` light backdrops.
 - **Concentric Radii & Wrapper Full-Round:** Outer wrapper containers around circular elements (such as `Avatar`) must declare `rounded-full`. Never leave outer wrappers square or unstyled, which causes square focus rings or clipping boxes around round avatars or pills.
 - **Subtle Glass Highlights:** In dark mode (`.dark`), ensure borders use softened opacity (`oklch(1 0 0 / 10%)` or `color-mix(in oklch, var(--foreground) 10%, transparent)`). Never introduce stark, bright white wireframe borders on dark surfaces.
 - **Apple & 2020+ Device Compatibility:** Ensure blur rules include `-webkit-backdrop-filter` alongside standard `backdrop-filter` in both declarations and `@supports` queries for iOS 14–17 Safari compatibility.
@@ -51,7 +52,7 @@ This skill defines the mandatory 6-pillar standard for every UI component built 
 - **Group Overlaps & Crescent Margins:** In overlapping groups (such as `AvatarGroup`), avoid broken physical `-space-x-* rtl:space-x-reverse`. Use logical sibling offset `[&>*+*]:-ms-2.5` to ensure consistent circular crescent overlap in both LTR and RTL.
 - **Cross-Engine RTL Normalization:** Use `getRtlScrollType()` when computing scroll offsets or programmatic scrolling to normalize between Chromium/Firefox negative `scrollLeft`, WebKit/Safari positive `scrollLeft`, and legacy reverse engines.
 - **Direct Drag Manipulation:** Dragging mouse to the right must move content to the right in both LTR and RTL.
-- **Bidirectional Icons:** Directional icons (like navigation chevrons) must rotate 180 degrees in RTL (`rtl:rotate-180`) so they point toward their logical destination.
+- **Bidirectional Icons:** Directional icons (like navigation chevrons and arrows) must mirror in RTL with `rtl:rotate-180` (or `rtl:-scale-x-100` for asymmetric icons) so they point toward their logical destination.
 - **Synchronous RTL Resolution:** Components must resolve direction synchronously from Base UI `useDirection()` or `document.documentElement.dir` on the initial render to prevent inverted first-frame masks.
 
 ### Pillar 5: Accessibility (WCAG 2.2 AA & Semantics)
@@ -59,9 +60,20 @@ This skill defines the mandatory 6-pillar standard for every UI component built 
 - **Visible Focus States:** All interactive controls must define accessible focus rings (`focus-ring`: `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40`).
 - **Accessible Names:** Icon-only buttons must declare an `aria-label` or localized label prop (e.g. `closeLabel`).
 - **Decorative Icons:** All non-interactive icons must declare `aria-hidden="true"`.
-- **Color Contrast:** Foreground text and labels on glass must meet WCAG 2.2 AA contrast standards (minimum 4.5:1 for normal text against the rendered backdrop).
+- **Color Contrast:** Foreground text and labels on glass must meet WCAG 2.2 AA contrast standards (minimum 4.5:1 for normal text against the rendered backdrop), and interactive UI boundaries/tracks/thumbs/disabled controls must remain clearly distinguishable (>= 3:1 UI component contrast per WCAG 1.4.11) in both Light and Dark themes across `mesh`, `photo`, and `plain` backdrops.
 
 ### Pillar 6: State Completeness & Essential Feature Checklist
+
+#### Universal New Component Contract
+Any new component added to `packages/ui/src/components/<name>.tsx` must satisfy all of the following before merging:
+- [ ] Built on `@base-ui/react/<part>` with compound shadcn part naming (`X`, `XTrigger`, `XContent`, etc.) and `render` prop composition
+- [ ] Every rendered part sets `data-slot="<component>-<part>"`, merges `className` last via `cn(...)`, and spreads remaining primitive props (no `any`)
+- [ ] Variants managed via `cva` + exported `xVariants` + `data-variant` attribute
+- [ ] Supports controlled & uncontrolled modes where stateful, plus `disabled` / `aria-invalid` states where applicable
+- [ ] Zero hardcoded user-visible strings: all labels and `aria-label`s (e.g. `closeLabel`) come from props
+- [ ] Registered in `packages/ui/test/components-audit.test.mjs` (`REQUIRED_COMPONENTS`) with a Storybook story in `apps/storybook/stories/<name>.stories.tsx`
+
+#### Existing Component Contracts
 Every component must fulfill the **Complete Component Contract** before being considered ready:
 
 1. **Toast & Notifications (`toast.tsx`):**

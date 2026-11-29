@@ -1,8 +1,10 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "@perpix/ui/components/button";
 import {
   Sheet,
   SheetBody,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetFooter,
@@ -14,7 +16,25 @@ import {
 
 const meta = {
   title: "Components/Sheet",
-  component: Sheet,
+  component: SheetContent,
+  args: {
+    side: "bottom",
+    variant: "glass",
+    closeLabel: "بستن",
+  },
+  argTypes: {
+    side: {
+      control: "select",
+      options: ["bottom", "top", "inline-start", "inline-end"],
+    },
+    variant: {
+      control: "inline-radio",
+      options: ["glass", "flat"],
+    },
+    closeLabel: {
+      control: "text",
+    },
+  },
   decorators: [
     (Story) => (
       <div className="flex min-h-[70vh] items-center justify-center gap-group p-inset-lg">
@@ -22,40 +42,81 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Sheet>;
+} satisfies Meta<typeof SheetContent>;
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
 const sides: SheetSide[] = ["bottom", "inline-end", "inline-start", "top"];
 
+export const Playground: Story = {
+  render: (args) => (
+    <Sheet>
+      <SheetTrigger render={<Button variant="tinted" />}>
+        باز کردن پنل کشویی (Playground)
+      </SheetTrigger>
+      <SheetContent
+        side={args.side}
+        variant={args.variant}
+        closeLabel={args.closeLabel}
+      >
+        <SheetHeader>
+          <SheetTitle>تنظیمات قالب زیرنویس</SheetTitle>
+          <SheetDescription>
+            برای بستن در حالت پایین می‌توانید دستگیره بالا را به سمت پایین بکشید
+            یا از دکمه بستن و کلید Escape استفاده کنید.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="flex flex-col gap-group py-inset">
+          <Button variant="glass" className="justify-start">
+            استایل فونت وزیرمتن با وزن نیمه‌پر
+          </Button>
+          <Button variant="glass" className="justify-start">
+            انیمیشن کلمات به سبک تیک‌تاک
+          </Button>
+          <Button variant="glass" className="justify-start">
+            رنگ گرادیان برند پرپیکس
+          </Button>
+        </div>
+        <SheetFooter>
+          <SheetClose render={<Button variant="brand" />}>
+            اعمال روی تمام کلیپ‌ها
+          </SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  ),
+};
+
 export const BottomSheet: Story = {
+  name: "پنل پایین (Bottom Sheet)",
   render: () => (
     <Sheet>
       <SheetTrigger render={<Button variant="tinted" />}>
-        تنظیمات پروژه (Bottom Sheet)
+        تنظیمات پروژه
       </SheetTrigger>
       <SheetContent side="bottom" closeLabel="بستن">
         <SheetHeader>
           <SheetTitle>تنظیمات قالب زیرنویس</SheetTitle>
           <SheetDescription>
-            برای بستن می‌توانید دستگیره بالا را به سمت پایین بکشید (Swipe down to
-            dismiss).
+            دستگیره بالا را به پایین بکشید یا از دکمه بستن استفاده کنید.
           </SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-group py-inset">
           <Button variant="glass" className="justify-start">
-            استایل فونت وزیرمتن با وزن نیمه‌پر (SemiBold)
+            فونت وزیرمتن نیمه‌پر
           </Button>
           <Button variant="glass" className="justify-start">
-            انیمیشن کلمات به سبک تیک‌تاک (Pop Animation)
+            انیمیشن پاپ کلمات
           </Button>
           <Button variant="glass" className="justify-start">
-            رنگ گرادیان بنفش-سرخابی برند پرپیکس
+            پالت برند پرپیکس
           </Button>
         </div>
         <SheetFooter>
-          <Button variant="brand">اعمال روی تمام کلیپ‌ها</Button>
+          <SheetClose render={<Button variant="brand" />}>
+            اعمال روی تمام کلیپ‌ها
+          </SheetClose>
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -63,31 +124,32 @@ export const BottomSheet: Story = {
 };
 
 export const LongScrollableWithPinnedHeaderFooter: Story = {
+  name: "لیست طولانی با هدر و فوتر ثابت (Scrollable Body)",
   render: () => (
     <Sheet>
       <SheetTrigger render={<Button variant="glass" />}>
-        لیست طولانی با بدنه اسکرولی (Long Content Sheet)
+        لیست طولانی با بدنه اسکرولی
       </SheetTrigger>
       <SheetContent side="bottom" closeLabel="بستن">
         <SheetHeader>
           <SheetTitle>انتخاب پالت رنگ و انیمیشن</SheetTitle>
           <SheetDescription>
-            دستگیره بالا و دکمه‌های پایین ثابت می‌مانند؛ لیست طولانی در بدنه اسکرول
-            می‌خورد.
+            دستگیره بالا و دکمه‌های پایین ثابت می‌مانند؛ لیست طولانی داخل بدنه
+            اسکرول می‌خورد.
           </SheetDescription>
         </SheetHeader>
-        <SheetBody className="flex flex-col gap-2 py-2">
+        <SheetBody className="flex flex-col gap-group py-inset-sm">
           {Array.from({ length: 15 }, (_, i) => (
             <div
               key={i}
-              className="flex items-center justify-between p-3 rounded-control glass-subtle"
+              className="flex items-center justify-between rounded-control border border-border/50 bg-muted/60 p-inset-sm"
             >
               <div className="flex flex-col">
-                <span className="font-medium text-body">
+                <span className="text-body font-medium text-foreground">
                   قالب پریست شماره {i + 1}
                 </span>
                 <span className="text-caption text-muted-foreground">
-                  سرعت انیمیشن: {100 + i * 20}ms | کنتراست شیشه: عالی
+                  سرعت انیمیشن: {100 + i * 20}ms • خوانایی بالا
                 </span>
               </div>
               <Button size="sm" variant="tinted">
@@ -97,36 +159,55 @@ export const LongScrollableWithPinnedHeaderFooter: Story = {
           ))}
         </SheetBody>
         <SheetFooter>
-          <Button variant="brand">ذخیره و اعمال نهایی</Button>
+          <SheetClose render={<Button variant="brand" />}>
+            ذخیره و اعمال نهایی
+          </SheetClose>
         </SheetFooter>
       </SheetContent>
     </Sheet>
   ),
 };
 
+function DestructiveSheetDemo() {
+  const [status, setStatus] = useState<string | null>(null);
+
+  return (
+    <div className="flex flex-col items-center gap-group">
+      <Sheet>
+        <SheetTrigger render={<Button variant="destructive" />}>
+          تایید حذف در موبایل
+        </SheetTrigger>
+        <SheetContent side="bottom" closeLabel="بستن">
+          <SheetHeader>
+            <SheetTitle>حذف لایه زیرنویس فعلی</SheetTitle>
+            <SheetDescription>
+              در طراحی‌های بومی موبایل، تاییدیه‌های حساس به صورت Bottom Sheet در
+              دسترس انگشت شست قرار می‌گیرند.
+            </SheetDescription>
+          </SheetHeader>
+          <SheetFooter>
+            <SheetClose
+              render={<Button variant="destructive" />}
+              onClick={() => setStatus("لایه زیرنویس حذف شد.")}
+            >
+              تایید حذف قطعی لایه
+            </SheetClose>
+            <SheetClose render={<Button variant="glass" />}>انصراف</SheetClose>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+      {status ? <p className="text-footnote text-destructive">{status}</p> : null}
+    </div>
+  );
+}
+
 export const DestructiveConfirmationSheet: Story = {
-  render: () => (
-    <Sheet>
-      <SheetTrigger render={<Button variant="destructive" />}>
-        تایید حذف در موبایل (Bottom Sheet Action)
-      </SheetTrigger>
-      <SheetContent side="bottom" closeLabel="بستن">
-        <SheetHeader>
-          <SheetTitle>حذف لایه زیرنویس فعلی</SheetTitle>
-          <SheetDescription>
-            در طراحی‌های بومی موبایل، تاییدیه‌های مهم و حذف به صورت Bottom Sheet
-            در دسترس انگشت شست قرار می‌گیرند.
-          </SheetDescription>
-        </SheetHeader>
-        <div className="flex flex-col gap-group py-2">
-          <Button variant="destructive">تایید حذف قطعی لایه</Button>
-        </div>
-      </SheetContent>
-    </Sheet>
-  ),
+  name: "تایید حذف در موبایل (Destructive Sheet)",
+  render: () => <DestructiveSheetDemo />,
 };
 
 export const AllSides: Story = {
+  name: "همه جهات منطقی (All Sides)",
   render: () => (
     <div className="flex flex-wrap gap-group">
       {sides.map((side) => (

@@ -16,20 +16,19 @@ const ProgressContext = createContext<ProgressContextValue>({
 });
 
 const progressTrackVariants = cva(
-  "relative w-full overflow-hidden transition-all backdrop-blur-sm border border-glass-edge-light/60 shadow-[inset_0_1px_2px_rgba(0,0,0,0.14)] dark:shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)]",
+  "relative w-full overflow-hidden border transition-colors forced-colors:border-[ButtonText]",
   {
     variants: {
       variant: {
-        brand: "bg-primary/[0.08] dark:bg-primary/[0.18] border-primary/25",
-        tinted: "bg-primary/[0.08] dark:bg-primary/[0.18] border-primary/25",
-        glass:
-          "bg-foreground/[0.06] dark:bg-foreground/[0.12] border-glass-edge-light/60",
-        success: "bg-success/[0.08] dark:bg-success/[0.18] border-success/25",
-        warning: "bg-warning/[0.08] dark:bg-warning/[0.18] border-warning/25",
+        brand: "border-primary/25 bg-primary/12 dark:bg-primary/20",
+        tinted: "border-primary/25 bg-primary/12 dark:bg-primary/20",
+        glass: "border-foreground/20 bg-foreground/15",
+        success: "border-success/25 bg-success/12 dark:bg-success/20",
+        warning: "border-warning/25 bg-warning/15 dark:bg-warning/20",
         destructive:
-          "bg-destructive/[0.08] dark:bg-destructive/[0.18] border-destructive/25",
+          "border-destructive/25 bg-destructive/12 dark:bg-destructive/20",
         accent:
-          "bg-accent-violet/[0.08] dark:bg-accent-violet/[0.18] border-accent-violet/25",
+          "border-accent-violet/25 bg-accent-violet/12 dark:bg-accent-violet/20",
       },
       size: {
         xs: "h-1.5",
@@ -53,24 +52,24 @@ const progressTrackVariants = cva(
 const progressVariants = progressTrackVariants;
 
 const progressIndicatorVariants = cva(
-  "relative h-full transition-all duration-300 ease-out shadow-[inset_0_1px_1px_rgba(255,255,255,0.45)] data-[status=indeterminate]:animate-indeterminate-progress motion-reduce:animate-none",
+  "relative h-full shadow-raised transition-[width,transform] duration-(--duration-enter) ease-(--ease-enter) motion-reduce:transition-none data-indeterminate:animate-indeterminate-progress motion-reduce:data-indeterminate:animate-none motion-reduce:data-indeterminate:w-2/5 forced-colors:bg-[Highlight]",
   {
     variants: {
       variant: {
         brand:
-          "bg-gradient-to-r from-magenta-brand via-violet-brand to-cyan-brand rtl:bg-gradient-to-l shadow-[0_0_14px_oklch(0.65_0.22_310_/_45%)]",
+          "bg-linear-to-r from-magenta-brand via-violet-brand to-cyan-brand rtl:bg-linear-to-l",
         tinted:
-          "bg-gradient-to-r from-violet-brand via-primary to-accent-violet rtl:bg-gradient-to-l shadow-[0_0_12px_oklch(0.55_0.22_305_/_40%)]",
+          "bg-linear-to-r from-violet-brand via-primary to-accent-violet rtl:bg-linear-to-l",
         glass:
-          "bg-gradient-to-r from-neutral-700 via-neutral-800 to-neutral-900 dark:from-neutral-200 dark:via-white dark:to-neutral-100 shadow-[0_0_8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_8px_rgba(255,255,255,0.35)]",
+          "bg-linear-to-r from-foreground/75 via-foreground to-foreground/85 rtl:bg-linear-to-l",
         success:
-          "bg-gradient-to-r from-accent-teal via-success to-accent-emerald rtl:bg-gradient-to-l shadow-[0_0_12px_oklch(0.85_0.14_165_/_40%)]",
+          "bg-linear-to-r from-accent-teal via-success to-accent-emerald rtl:bg-linear-to-l",
         warning:
-          "bg-gradient-to-r from-accent-orange via-warning to-accent-gold rtl:bg-gradient-to-l shadow-[0_0_12px_oklch(0.85_0.12_85_/_40%)]",
+          "bg-linear-to-r from-accent-orange via-warning to-accent-gold rtl:bg-linear-to-l",
         destructive:
-          "bg-gradient-to-r from-destructive via-accent-rose to-accent-pink rtl:bg-gradient-to-l shadow-[0_0_12px_oklch(0.71_0.17_12_/_45%)]",
+          "bg-linear-to-r from-destructive via-accent-rose to-accent-pink rtl:bg-linear-to-l",
         accent:
-          "bg-gradient-to-r from-accent-violet via-accent-blue to-accent-sky rtl:bg-gradient-to-l shadow-[0_0_12px_oklch(0.72_0.12_250_/_45%)]",
+          "bg-linear-to-r from-accent-violet via-accent-blue to-accent-sky rtl:bg-linear-to-l",
       },
       shape: {
         rounded: "rounded-control",
@@ -91,8 +90,10 @@ type ProgressProps = Omit<ProgressPrimitive.Root.Props, "value"> &
      * @default null
      */
     value?: number | null;
-    /** Optional class name for the indicator element when using standalone Progress */
+    /** Optional class name for the indicator element when using standalone Progress. */
     indicatorClassName?: string;
+    /** Accessible value text used when value is null (indeterminate). Defaults to "در حال پردازش". */
+    indeterminateLabel?: string;
   };
 
 /**
@@ -109,28 +110,48 @@ function Progress({
   locale = "fa-IR",
   value = null,
   indicatorClassName,
+  indeterminateLabel = "در حال پردازش",
+  getAriaValueText,
   ...props
 }: ProgressProps) {
+  const resolvedVariant = variant ?? "brand";
+  const resolvedSize = size ?? "default";
+  const resolvedShape = shape ?? "pill";
+
   const contextValue = useMemo(
-    () => ({ variant, size, shape }),
-    [variant, size, shape],
+    () => ({
+      variant: resolvedVariant,
+      size: resolvedSize,
+      shape: resolvedShape,
+    }),
+    [resolvedVariant, resolvedSize, resolvedShape],
   );
+
+  const resolvedGetAriaValueText: ProgressPrimitive.Root.Props["getAriaValueText"] =
+    getAriaValueText ??
+    ((formattedValue, currentValue) =>
+      currentValue === null ? indeterminateLabel : formattedValue);
 
   return (
     <ProgressPrimitive.Root
       value={value}
       data-slot="progress"
-      data-variant={variant ?? "brand"}
+      data-variant={resolvedVariant}
       locale={locale}
+      getAriaValueText={resolvedGetAriaValueText}
       className={cn("flex w-full flex-col gap-1.5", className)}
       {...props}
     >
       <ProgressContext.Provider value={contextValue}>
         {children ?? (
-          <ProgressTrack variant={variant} size={size} shape={shape}>
+          <ProgressTrack
+            variant={resolvedVariant}
+            size={resolvedSize}
+            shape={resolvedShape}
+          >
             <ProgressIndicator
-              variant={variant}
-              shape={shape}
+              variant={resolvedVariant}
+              shape={resolvedShape}
               className={indicatorClassName}
             />
           </ProgressTrack>
@@ -151,14 +172,14 @@ function ProgressTrack({
   ...props
 }: ProgressTrackProps) {
   const context = useContext(ProgressContext);
-  const variant = variantProp ?? context.variant;
-  const size = sizeProp ?? context.size;
-  const shape = shapeProp ?? context.shape;
+  const variant = variantProp ?? context.variant ?? "brand";
+  const size = sizeProp ?? context.size ?? "default";
+  const shape = shapeProp ?? context.shape ?? "pill";
 
   return (
     <ProgressPrimitive.Track
       data-slot="progress-track"
-      data-variant={variant ?? undefined}
+      data-variant={variant}
       className={cn(progressTrackVariants({ variant, size, shape }), className)}
       {...props}
     />
@@ -175,20 +196,22 @@ function ProgressIndicator({
   ...props
 }: ProgressIndicatorProps) {
   const context = useContext(ProgressContext);
-  const variant = variantProp ?? context.variant;
-  const shape = shapeProp ?? context.shape;
+  const variant = variantProp ?? context.variant ?? "brand";
+  const shape = shapeProp ?? context.shape ?? "pill";
 
   return (
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
-      data-variant={variant ?? undefined}
+      data-variant={variant}
       className={cn(progressIndicatorVariants({ variant, shape }), className)}
       {...props}
     />
   );
 }
 
-function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
+type ProgressLabelProps = ProgressPrimitive.Label.Props;
+
+function ProgressLabel({ className, ...props }: ProgressLabelProps) {
   return (
     <ProgressPrimitive.Label
       data-slot="progress-label"
@@ -198,7 +221,9 @@ function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
   );
 }
 
-function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
+type ProgressValueProps = ProgressPrimitive.Value.Props;
+
+function ProgressValue({ className, ...props }: ProgressValueProps) {
   return (
     <ProgressPrimitive.Value
       data-slot="progress-value"
@@ -213,12 +238,16 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
 
 export {
   Progress,
-  ProgressTrack,
   ProgressIndicator,
   ProgressLabel,
+  ProgressTrack,
   ProgressValue,
-  progressVariants,
-  progressTrackVariants,
   progressIndicatorVariants,
+  progressTrackVariants,
+  progressVariants,
+  type ProgressIndicatorProps,
+  type ProgressLabelProps,
+  type ProgressProps,
+  type ProgressTrackProps,
+  type ProgressValueProps,
 };
-export type { ProgressProps, ProgressTrackProps, ProgressIndicatorProps };

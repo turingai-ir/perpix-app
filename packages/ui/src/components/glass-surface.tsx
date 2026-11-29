@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@perpix/ui/lib/utils";
 
 /**
@@ -7,27 +8,48 @@ import { cn } from "@perpix/ui/lib/utils";
  * dragged; inside a `data-canvas-busy` ancestor soft turns flat automatically.
  * Floating layers only (toolbar, panel over content); cards and lists stay solid.
  */
-export type GlassIntensity = "soft" | "flat";
+type GlassIntensity = "soft" | "flat";
 
-export type GlassSurfaceProps = ComponentProps<"div"> & {
-  intensity?: GlassIntensity;
-};
+const glassSurfaceVariants = cva("rounded-card", {
+  variants: {
+    intensity: {
+      soft: "glass",
+      flat: "glass-flat",
+    },
+  },
+  defaultVariants: {
+    intensity: "soft",
+  },
+});
 
-export function GlassSurface({
+type GlassSurfaceProps = ComponentProps<"div"> &
+  VariantProps<typeof glassSurfaceVariants> & {
+    intensity?: GlassIntensity;
+  };
+
+function GlassSurface({
   intensity = "soft",
   className,
   ...props
 }: GlassSurfaceProps) {
+  const resolvedIntensity = intensity ?? "soft";
+
   return (
     <div
       data-slot="glass-surface"
-      data-intensity={intensity}
+      data-intensity={resolvedIntensity}
       className={cn(
-        "rounded-card",
-        intensity === "soft" ? "glass" : "glass-flat",
+        glassSurfaceVariants({ intensity: resolvedIntensity }),
         className,
       )}
       {...props}
     />
   );
 }
+
+export {
+  GlassSurface,
+  glassSurfaceVariants,
+  type GlassIntensity,
+  type GlassSurfaceProps,
+};

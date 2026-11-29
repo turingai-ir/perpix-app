@@ -1,22 +1,21 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
-  XIcon,
   CheckCircleIcon,
-  XCircleIcon,
-  WarningCircleIcon,
   InfoIcon,
+  WarningCircleIcon,
+  XCircleIcon,
+  XIcon,
 } from "@phosphor-icons/react";
-import { cn } from "@perpix/ui/lib/utils";
+import { Button } from "@perpix/ui/components/button";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { cn } from "@perpix/ui/lib/utils";
 
 const useToastManager = ToastPrimitive.useToastManager;
 const createToastManager = ToastPrimitive.createToastManager;
 
-/**
- * Global toast manager instance for imperative toast calls outside or inside React.
- */
+/** Global toast manager instance for imperative toast calls outside or inside React. */
 const globalToastManager = createToastManager();
 
 type ToastVariant = "default" | "success" | "destructive" | "warning" | "info";
@@ -32,17 +31,35 @@ type ToastOptions = {
   /** Auto-remove timeout in milliseconds. Set to 0 to disable auto-dismiss. Defaults to 5000. */
   duration?: number;
   action?: ToastActionOption;
+  closeLabel?: string;
   onClose?: () => void;
+};
+
+type ToastItemData = {
+  variant?: ToastVariant;
+  action?: ToastActionOption;
+  closeLabel?: string;
+};
+
+const statusIconMap: Partial<
+  Record<ToastVariant, { Icon: typeof CheckCircleIcon; className: string }>
+> = {
+  success: { Icon: CheckCircleIcon, className: "text-success" },
+  destructive: { Icon: XCircleIcon, className: "text-destructive" },
+  warning: { Icon: WarningCircleIcon, className: "text-warning" },
+  info: { Icon: InfoIcon, className: "text-info" },
+};
+
+const progressVariantClasses: Record<ToastVariant, string> = {
+  default: "bg-primary/75",
+  success: "bg-success",
+  destructive: "bg-destructive",
+  warning: "bg-warning",
+  info: "bg-info",
 };
 
 /**
  * Imperative toast function to trigger notifications from anywhere.
- *
- * @example
- * toast("تغییرات ذخیره شد");
- * toast.success("عملیات با موفقیت انجام شد", { description: "فایل ویدیویی آماده است" });
- * toast.error("خطا در برقراری ارتباط");
- * toast.promise(saveData(), { loading: "در حال ذخیره...", success: "ذخیره شد", error: "خطا رخ داد" });
  */
 const toast = (title: ReactNode, options?: ToastOptions) => {
   const variant = options?.variant ?? "default";
@@ -55,7 +72,8 @@ const toast = (title: ReactNode, options?: ToastOptions) => {
     data: {
       variant,
       action: options?.action,
-    },
+      closeLabel: options?.closeLabel,
+    } satisfies ToastItemData,
   });
 };
 
@@ -87,6 +105,7 @@ toast.promise = async <T,>(
     variant: "info",
     duration: 0,
   });
+  const timeout = options?.duration !== undefined ? options.duration : 5000;
   try {
     const data = await promise;
     const successTitle =
@@ -95,8 +114,12 @@ toast.promise = async <T,>(
         : messages.success;
     globalToastManager.update(id, {
       title: successTitle,
-      timeout: options?.duration !== undefined ? options.duration : 5000,
-      data: { variant: "success", action: options?.action },
+      timeout,
+      data: {
+        variant: "success",
+        action: options?.action,
+        closeLabel: options?.closeLabel,
+      } satisfies ToastItemData,
     });
     return data;
   } catch (err) {
@@ -106,15 +129,19 @@ toast.promise = async <T,>(
         : messages.error;
     globalToastManager.update(id, {
       title: errorTitle,
-      timeout: options?.duration !== undefined ? options.duration : 5000,
-      data: { variant: "destructive", action: options?.action },
+      timeout,
+      data: {
+        variant: "destructive",
+        action: options?.action,
+        closeLabel: options?.closeLabel,
+      } satisfies ToastItemData,
     });
     throw err;
   }
 };
 
 function ToastProvider({
-  limit = 3,
+  limit = 4,
   toastManager = globalToastManager,
   ...props
 }: ToastPrimitive.Provider.Props) {
@@ -135,7 +162,7 @@ function ToastPortal(props: ToastPrimitive.Portal.Props) {
 type ToastViewportProps = ToastPrimitive.Viewport.Props & {
   /**
    * When true (default), collapses multiple toasts into an iOS-style stacked deck at the bottom.
-   * Expands into a full list on hover, focus or click, saving up to 80% screen height.
+   * Expands into a full list on hover or focus-within.
    */
   stacked?: boolean;
 };
@@ -145,29 +172,14 @@ function ToastViewport({
   stacked = true,
   ...props
 }: ToastViewportProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-
   return (
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       data-stacked={stacked ? "" : undefined}
-      data-expanded={isExpanded ? "" : undefined}
-      onMouseEnter={() => {
-        if (stacked) setIsExpanded(true);
-      }}
-      onMouseLeave={() => {
-        if (stacked) setIsExpanded(false);
-      }}
-      onClick={() => {
-        if (stacked) setIsExpanded((prev) => !prev);
-      }}
       className={cn(
-        "group/toast-viewport pointer-events-none fixed bottom-0 z-[100] flex w-full flex-col-reverse p-4 gap-2.5 sm:end-0 sm:max-w-md has-[[data-slot=toast]]:pointer-events-auto",
+        "group/toast-viewport pointer-events-none fixed bottom-0 z-100 flex w-full flex-col-reverse gap-2.5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:end-0 sm:max-w-md has-([[data-slot=toast]]:pointer-events-auto)",
         stacked
-          ? cn(
-              "h-20 hover:h-auto focus-within:h-auto data-[expanded]:h-auto transition-[height] duration-300",
-              isExpanded && "h-auto",
-            )
+          ? "h-20 hover:h-auto focus-within:h-auto data-expanded:h-auto"
           : "max-h-dvh",
         className,
       )}
@@ -177,18 +189,15 @@ function ToastViewport({
 }
 
 const toastVariants = cva(
-  "pointer-events-auto relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-overlay glass p-inset-sm shadow-modal outline-none transition-all duration-300 ease-[var(--ease-spring)] text-foreground data-[starting-style]:opacity-0 data-[starting-style]:translate-y-4 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-90 data-[ending-style]:translate-y-4",
+  "group/toast pointer-events-auto relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-overlay glass p-inset-sm text-foreground shadow-modal outline-none transition-[transform,opacity] duration-(--duration-enter) ease-(--ease-spring) motion-reduce:transition-[opacity] motion-reduce:duration-(--duration-exit) data-starting-style:opacity-0 data-starting-style:translate-y-4 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-90 data-ending-style:translate-y-4",
   {
     variants: {
       variant: {
-        default: "border-border/40",
-        success:
-          "glass-tinted text-foreground glass-tint-success border-success/35 bg-success/10 dark:bg-success/15",
-        destructive:
-          "glass-tinted text-foreground glass-tint-destructive border-destructive/35 bg-destructive/10 dark:bg-destructive/15",
-        info: "glass-tinted text-foreground glass-tint-info border-info/35 bg-info/10 dark:bg-info/15",
-        warning:
-          "glass-tinted text-foreground glass-tint-warning border-warning/35 bg-warning/10 dark:bg-warning/15",
+        default: "",
+        success: "",
+        destructive: "",
+        info: "",
+        warning: "",
       },
       stacked: {
         true: [
@@ -200,14 +209,14 @@ const toastVariants = cva(
           "data-limited:opacity-0 data-limited:pointer-events-none data-limited:scale-90",
           "group-hover/toast-viewport:relative group-hover/toast-viewport:translate-y-0 group-hover/toast-viewport:scale-100 group-hover/toast-viewport:opacity-100",
           "group-focus-within/toast-viewport:relative group-focus-within/toast-viewport:translate-y-0 group-focus-within/toast-viewport:scale-100 group-focus-within/toast-viewport:opacity-100",
-          "group-data-[expanded]/toast-viewport:relative group-data-[expanded]/toast-viewport:translate-y-0 group-data-[expanded]/toast-viewport:scale-100 group-data-[expanded]/toast-viewport:opacity-100",
+          "group-data-expanded/toast-viewport:relative group-data-expanded/toast-viewport:translate-y-0 group-data-expanded/toast-viewport:scale-100 group-data-expanded/toast-viewport:opacity-100",
         ],
         false: "relative",
       },
     },
     defaultVariants: {
       variant: "default",
-      stacked: true,
+      stacked: false,
     },
   },
 );
@@ -217,17 +226,27 @@ type ToastProps = Omit<ToastPrimitive.Root.Props, "toast"> &
     toast?: ToastPrimitive.Root.Props["toast"];
   };
 
-function Toast({ className, variant, stacked, toast, ...props }: ToastProps) {
+function Toast({
+  className,
+  variant = "default",
+  stacked = false,
+  toast,
+  ...props
+}: ToastProps) {
   const resolvedToast: ToastPrimitive.Root.Props["toast"] = toast ?? {
     id: "toast-standalone",
   };
+  const resolvedVariant = variant ?? "default";
 
   return (
     <ToastPrimitive.Root
       data-slot="toast"
-      data-variant={variant ?? "default"}
+      data-variant={resolvedVariant}
       toast={resolvedToast}
-      className={cn(toastVariants({ variant, stacked }), className)}
+      className={cn(
+        toastVariants({ variant: resolvedVariant, stacked }),
+        className,
+      )}
       {...props}
     />
   );
@@ -256,26 +275,42 @@ function ToastDescription({
   );
 }
 
-function ToastClose({ className, onClick, ...props }: ToastPrimitive.Close.Props) {
+type ToastCloseProps = ToastPrimitive.Close.Props & {
+  /** Accessible, localized label for the close button. Defaults to "بستن". */
+  closeLabel?: string;
+};
+
+function ToastClose({
+  className,
+  closeLabel = "بستن",
+  "aria-label": ariaLabel,
+  onClick,
+  ...props
+}: ToastCloseProps) {
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
+      aria-label={ariaLabel ?? closeLabel}
       onClick={(e) => {
         e.stopPropagation();
         onClick?.(e);
       }}
       className={cn(
-        "pressable rounded-control p-1 text-muted-foreground focus-ring transition-colors hover:text-foreground",
+        "relative shrink-0 pressable rounded-control p-1 text-muted-foreground transition-colors hover:text-foreground focus-ring pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11",
         className,
       )}
       {...props}
     >
-      <XIcon aria-hidden className="size-4" />
+      <XIcon aria-hidden="true" className="size-4" />
     </ToastPrimitive.Close>
   );
 }
 
-function ToastAction({ className, onClick, ...props }: ToastPrimitive.Action.Props) {
+function ToastAction({
+  className,
+  onClick,
+  ...props
+}: ToastPrimitive.Action.Props) {
   return (
     <ToastPrimitive.Action
       data-slot="toast-action"
@@ -283,7 +318,7 @@ function ToastAction({ className, onClick, ...props }: ToastPrimitive.Action.Pro
         e.stopPropagation();
         onClick?.(e);
       }}
-      className={cn("shrink-0", className)}
+      className={cn("shrink-0 focus-ring pointer-coarse:min-h-11", className)}
       {...props}
     />
   );
@@ -292,6 +327,7 @@ function ToastAction({ className, onClick, ...props }: ToastPrimitive.Action.Pro
 type ToastProgressProps = {
   /** Duration of auto-remove timer in milliseconds. Defaults to 5000. */
   duration?: number;
+  variant?: ToastVariant;
   className?: string;
 };
 
@@ -299,24 +335,43 @@ type ToastProgressProps = {
  * Visual countdown progress bar indicating time remaining before auto-remove.
  * Pauses automatically when hovered or focused.
  */
-function ToastProgress({ duration = 5000, className }: ToastProgressProps) {
+function ToastProgress({
+  duration = 5000,
+  variant = "default",
+  className,
+}: ToastProgressProps) {
   if (duration <= 0) return null;
   return (
     <div
       data-slot="toast-progress"
-      aria-hidden
+      aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute bottom-0 inset-x-0 h-0.5 bg-foreground/15 overflow-hidden",
+        "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-foreground/12",
         className,
       )}
     >
       <div
-        className="size-full bg-primary/75 origin-start group-hover/toast-viewport:[animation-play-state:paused]"
-        style={{
-          animation: `toast-countdown ${duration}ms linear forwards`,
-        }}
+        className={cn(
+          "size-full ltr:origin-left rtl:origin-right animate-[toast-countdown_linear_forwards] motion-reduce:animate-none group-hover/toast-viewport:[animation-play-state:paused] group-focus-within/toast-viewport:[animation-play-state:paused]",
+          progressVariantClasses[variant],
+        )}
+        style={{ animationDuration: `${duration}ms` }}
       />
     </div>
+  );
+}
+
+function ToastStatusIcon({ variant }: { variant: ToastVariant }) {
+  const entry = statusIconMap[variant];
+  if (!entry) return null;
+  const { Icon, className } = entry;
+  return (
+    <Icon
+      size={20}
+      weight="fill"
+      aria-hidden="true"
+      className={cn("mt-0.5 shrink-0", className)}
+    />
   );
 }
 
@@ -329,62 +384,34 @@ type ToasterProps = {
   timeout?: number;
   /** Whether to show a countdown progress bar on auto-dismissing toasts. Defaults to true. */
   showProgress?: boolean;
+  /** Default accessible label for the toast close button. Defaults to "بستن". */
+  closeLabel?: string;
   className?: string;
 };
 
 function ToasterView({
   stacked = true,
   showProgress = true,
-}: {
-  stacked?: boolean;
-  showProgress?: boolean;
-}) {
+  closeLabel = "بستن",
+  className,
+}: Pick<ToasterProps, "stacked" | "showProgress" | "closeLabel" | "className">) {
   const manager = useToastManager();
 
   return (
     <ToastPortal>
-      <ToastViewport stacked={stacked}>
+      <ToastViewport stacked={stacked} className={className}>
         {manager.toasts.map((item) => {
-          const data = item.data as
-            | {
-                variant?: ToastVariant;
-                action?: ToastActionOption;
-              }
-            | undefined;
-          const variant = data?.variant ?? (item.type as ToastVariant) ?? "default";
+          const data = item.data as ToastItemData | undefined;
+          const variant =
+            data?.variant ?? (item.type as ToastVariant | undefined) ?? "default";
           const action = data?.action;
           const duration = item.timeout ?? 5000;
 
           return (
             <Toast key={item.id} toast={item} variant={variant} stacked={stacked}>
-              <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                {variant === "success" ? (
-                  <CheckCircleIcon
-                    size={20}
-                    weight="fill"
-                    className="mt-0.5 shrink-0 text-success"
-                  />
-                ) : variant === "destructive" ? (
-                  <XCircleIcon
-                    size={20}
-                    weight="fill"
-                    className="mt-0.5 shrink-0 text-destructive"
-                  />
-                ) : variant === "warning" ? (
-                  <WarningCircleIcon
-                    size={20}
-                    weight="fill"
-                    className="mt-0.5 shrink-0 text-warning"
-                  />
-                ) : variant === "info" ? (
-                  <InfoIcon
-                    size={20}
-                    weight="fill"
-                    className="mt-0.5 shrink-0 text-primary"
-                  />
-                ) : null}
-
-                <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                <ToastStatusIcon variant={variant} />
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <ToastTitle>{item.title}</ToastTitle>
                   {item.description ? (
                     <ToastDescription>{item.description}</ToastDescription>
@@ -394,16 +421,16 @@ function ToasterView({
 
               {action ? (
                 <ToastAction
+                  render={<Button variant="glass" size="xs" />}
                   onClick={action.onClick}
-                  className="px-2.5 py-1 text-caption font-semibold rounded-control glass hover:brightness-110 active:brightness-95"
                 >
                   {action.label}
                 </ToastAction>
               ) : null}
 
-              <ToastClose />
+              <ToastClose closeLabel={data?.closeLabel ?? closeLabel} />
               {showProgress && duration > 0 ? (
-                <ToastProgress duration={duration} />
+                <ToastProgress duration={duration} variant={variant} />
               ) : null}
             </Toast>
           );
@@ -422,6 +449,8 @@ function Toaster({
   limit = 4,
   timeout = 5000,
   showProgress = true,
+  closeLabel = "بستن",
+  className,
 }: ToasterProps) {
   return (
     <ToastProvider
@@ -429,7 +458,12 @@ function Toaster({
       limit={limit}
       timeout={timeout}
     >
-      <ToasterView stacked={stacked} showProgress={showProgress} />
+      <ToasterView
+        stacked={stacked}
+        showProgress={showProgress}
+        closeLabel={closeLabel}
+        className={className}
+      />
     </ToastProvider>
   );
 }
@@ -450,6 +484,7 @@ export {
   toastVariants,
   useToastManager,
   type ToastActionOption,
+  type ToastCloseProps,
   type ToastOptions,
   type ToastProgressProps,
   type ToastProps,

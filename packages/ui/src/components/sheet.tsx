@@ -1,38 +1,76 @@
-import { useRef, type ComponentProps, type RefObject } from "react";
+import { useRef, type ComponentProps, type Ref, type RefObject } from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "@phosphor-icons/react";
-import { cn } from "@perpix/ui/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "@perpix/ui/components/button";
 import { useSheetDrag } from "@perpix/ui/hooks/use-sheet-drag";
+import { cn } from "@perpix/ui/lib/utils";
 
 /* Sheet = a Base UI dialog that slides from an edge. `bottom` is the mobile default. */
 type SheetSide = "bottom" | "top" | "inline-start" | "inline-end";
 
-const sideClasses: Record<SheetSide, string> = {
-  bottom:
-    "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-panel pb-[max(env(safe-area-inset-bottom),1.5rem)]",
-  top: "inset-x-0 top-0 max-h-[92dvh] rounded-b-panel pt-[max(env(safe-area-inset-top),1.5rem)]",
-  "inline-start": "inset-y-0 start-0 w-[min(85vw,24rem)] rounded-e-panel",
-  "inline-end": "inset-y-0 end-0 w-[min(85vw,24rem)] rounded-s-panel",
-};
+const sheetVariants = cva(
+  "fixed isolate z-50 flex motion-sheet flex-col gap-block overflow-y-auto has-([data-slot=sheet-body]):overflow-hidden overscroll-contain p-inset-lg outline-none",
+  {
+    variants: {
+      variant: {
+        glass: "glass",
+        flat: "glass-flat",
+      },
+      side: {
+        bottom:
+          "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-panel pb-[max(env(safe-area-inset-bottom),1.5rem)]",
+        top: "inset-x-0 top-0 max-h-[92dvh] rounded-b-panel pt-[max(env(safe-area-inset-top),1.5rem)]",
+        "inline-start":
+          "inset-y-0 start-0 w-[min(85vw,24rem)] rounded-e-panel pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]",
+        "inline-end":
+          "inset-y-0 end-0 w-[min(85vw,24rem)] rounded-s-panel pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]",
+      },
+    },
+    defaultVariants: {
+      variant: "glass",
+      side: "bottom",
+    },
+  },
+);
 
-function Sheet(props: SheetPrimitive.Root.Props) {
+type SheetProps = SheetPrimitive.Root.Props;
+
+function Sheet(props: SheetProps) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
-function SheetTrigger(props: SheetPrimitive.Trigger.Props) {
+type SheetTriggerProps = SheetPrimitive.Trigger.Props;
+
+function SheetTrigger(props: SheetTriggerProps) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
 }
 
-function SheetClose(props: SheetPrimitive.Close.Props) {
+type SheetCloseProps = SheetPrimitive.Close.Props;
+
+function SheetClose(props: SheetCloseProps) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
-type SheetContentProps = SheetPrimitive.Popup.Props & {
-  side?: SheetSide;
-  /** Accessible, localized label for the corner close button; omit to hide the button. */
-  closeLabel?: string;
-};
+type SheetOverlayProps = SheetPrimitive.Backdrop.Props;
+
+function SheetOverlay({ className, ...props }: SheetOverlayProps) {
+  return (
+    <SheetPrimitive.Backdrop
+      data-slot="sheet-overlay"
+      className={cn("fixed inset-0 z-50 glass-scrim motion-fade", className)}
+      {...props}
+    />
+  );
+}
+
+type SheetContentProps = SheetPrimitive.Popup.Props &
+  VariantProps<typeof sheetVariants> & {
+    side?: SheetSide;
+    /** Accessible, localized label for the corner close button; omit to hide the button (provide an explicit SheetClose instead). */
+    closeLabel?: string;
+    ref?: Ref<HTMLDivElement>;
+  };
 
 /* Grab handle of a bottom sheet: swipe down to dismiss (touch-action none keeps the page still). */
 function SheetGrabber({
@@ -44,11 +82,11 @@ function SheetGrabber({
   const handlers = useSheetDrag(sheetRef, () => closeRef.current?.click());
   return (
     <div
-      aria-hidden
-      className="-mx-inset-lg -mt-inset-lg flex shrink-0 cursor-grab touch-none items-center justify-center pt-3.5 pb-2.5 active:cursor-grabbing pointer-coarse:min-h-11"
+      aria-hidden="true"
+      className="group -mx-inset-lg -mt-inset-lg flex shrink-0 cursor-grab touch-none items-center justify-center pt-3.5 pb-2.5 active:cursor-grabbing pointer-coarse:min-h-11"
       {...handlers}
     >
-      <span className="h-1.5 w-11 rounded-full bg-foreground/25 transition-colors group-active:bg-foreground/45" />
+      <span className="h-1.5 w-11 rounded-full bg-foreground/25 transition-colors group-active:bg-foreground/45 forced-colors:bg-[ButtonText]" />
       <SheetPrimitive.Close ref={closeRef} hidden tabIndex={-1} />
     </div>
   );
@@ -57,29 +95,40 @@ function SheetGrabber({
 function SheetContent({
   className,
   children,
+  variant = "glass",
   side = "bottom",
   closeLabel,
+  ref,
   ...props
 }: SheetContentProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
+  const resolvedVariant = variant ?? "glass";
+  const resolvedSide = side ?? "bottom";
+
+  const setRefs = (node: HTMLDivElement | null) => {
+    sheetRef.current = node;
+    if (typeof ref === "function") {
+      ref(node);
+    } else if (ref) {
+      ref.current = node;
+    }
+  };
+
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Backdrop
-        data-slot="sheet-overlay"
-        className="fixed inset-0 z-50 glass-scrim motion-fade"
-      />
+      <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
-        data-side={side}
-        ref={sheetRef}
+        data-side={resolvedSide}
+        data-variant={resolvedVariant}
+        ref={setRefs}
         className={cn(
-          "fixed isolate z-50 flex motion-sheet flex-col gap-block overflow-y-auto has-([data-slot=sheet-body]):overflow-hidden overscroll-contain glass p-inset-lg outline-none",
-          sideClasses[side],
+          sheetVariants({ variant: resolvedVariant, side: resolvedSide }),
           className,
         )}
         {...props}
       >
-        {side === "bottom" ? <SheetGrabber sheetRef={sheetRef} /> : null}
+        {resolvedSide === "bottom" ? <SheetGrabber sheetRef={sheetRef} /> : null}
         {children}
         {closeLabel ? (
           <SheetPrimitive.Close
@@ -89,11 +138,16 @@ function SheetContent({
               <Button
                 variant="glass"
                 size="icon-sm"
-                className="absolute end-4 top-4"
+                className={cn(
+                  "absolute end-4 pointer-coarse:end-2",
+                  resolvedSide === "top"
+                    ? "top-[max(env(safe-area-inset-top),1rem)]"
+                    : "top-4 pointer-coarse:top-2",
+                )}
               />
             }
           >
-            <XIcon aria-hidden />
+            <XIcon aria-hidden="true" />
           </SheetPrimitive.Close>
         ) : null}
       </SheetPrimitive.Popup>
@@ -128,7 +182,10 @@ function SheetFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex shrink-0 flex-col gap-group pt-2", className)}
+      className={cn(
+        "mt-auto flex shrink-0 flex-col gap-group pt-2 *:w-full",
+        className,
+      )}
       {...props}
     />
   );
@@ -165,7 +222,14 @@ export {
   SheetDescription,
   SheetFooter,
   SheetHeader,
+  SheetOverlay,
   SheetTitle,
   SheetTrigger,
+  sheetVariants,
+  type SheetCloseProps,
+  type SheetContentProps,
+  type SheetOverlayProps,
+  type SheetProps,
   type SheetSide,
+  type SheetTriggerProps,
 };

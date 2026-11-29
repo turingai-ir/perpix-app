@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useRef,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -31,6 +32,16 @@ export function useSheetDrag(
   onDismiss: () => void,
 ) {
   const drag = useRef<DragState | null>(null);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearResetTimer = () => {
+    if (resetTimer.current !== null) {
+      clearTimeout(resetTimer.current);
+      resetTimer.current = null;
+    }
+  };
+
+  useEffect(() => clearResetTimer, []);
 
   const setOffset = (offset: number) => {
     sheetRef.current?.style.setProperty(
@@ -41,6 +52,7 @@ export function useSheetDrag(
 
   const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.button !== 0 || !sheetRef.current) return;
+    clearResetTimer();
     event.currentTarget.setPointerCapture(event.pointerId);
     sheetRef.current.toggleAttribute("data-dragging", true);
     const now = performance.now();
@@ -83,7 +95,11 @@ export function useSheetDrag(
     const dismiss = delta > distance || flicked;
     if (dismiss) {
       onDismiss();
-      setTimeout(() => setOffset(0), 350);
+      clearResetTimer();
+      resetTimer.current = setTimeout(() => {
+        setOffset(0);
+        resetTimer.current = null;
+      }, 350);
       return;
     }
     setOffset(0);

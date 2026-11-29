@@ -19,7 +19,7 @@ description: The PerPix UI standard. Use before building, changing or reviewing 
 ### 1.1 Where glass goes
 - **Glass:** chrome that floats over content: top bars, tab bars, toolbars, menus, popovers, tooltips, dialogs, sheets, floating status cards and buttons.
 - **Solid:** content: lists, cards in a grid, forms on a page, tables, media. Content runs edge to edge under the floating chrome. Pad scroll areas so the chrome does not cover the first or last item.
-- Never stack glass on glass more than one level. A button on a glass sheet is fine; a glass card inside a glass panel is not.
+- Never stack glass on glass more than one level. A button on a glass sheet is fine; a glass card inside a glass panel is not. Similarly, form tracks (`Switch`, `Slider`, `Checkbox`) that sit inside cards or panels must use neutral ink-alpha tracks (`bg-foreground/20–25 border-foreground/25–30`), never `glass` / `glass-flat`, so white thumbs stay legible in light mode.
 
 ### 1.2 Utilities (defined in `src/styles/theme.css`)
 
@@ -124,6 +124,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 - Props use the primitive's own types (`PopoverPrimitive.Popup.Props`), extended by intersection. Do not use `any`.
 - Compose other parts through Base UI's `render` prop (`render={<Button variant="glass" size="icon-sm" />}`), not by wrapping in an extra element.
 - Keep each file focused and under about 100 logical lines. Put behaviour hooks in `src/hooks/` (for example `use-sheet-drag.ts`).
+- **API-first:** before writing a new component, confirm its compound parts, `cva` variants, and prop types against Base UI and an existing component in `packages/ui/src/components/`.
 
 ### 3.3 Inputs a component receives, and what stays outside it
 - All user-visible text comes in through props (`closeLabel`, `label`, `placeholder`). The kit has no i18n, API calls, stores, routing, feature flags or business logic.
@@ -155,7 +156,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 - Use `@phosphor-icons/react` with the `XIcon` names (`XIcon`, `CheckIcon`, `CaretLeftIcon`). Do not use lucide or inline SVG for UI icons.
 - Decorative icons get `aria-hidden`. Size comes from the parent (buttons set `size-4.5` by default) or a `size-*` class.
 - Weight is `regular` by default. Use `fill` only for the active or selected state (active tab, selected item); do not use `bold`, `duotone` or `thin`.
-- Directional icons (carets, arrows) mirror in RTL with `ltr:rotate-180` or `rtl:-scale-x-100`.
+- Directional icons (carets, arrows) mirror in RTL with `rtl:rotate-180` (or `rtl:-scale-x-100` for asymmetric icons).
 - Every tsconfig that type-checks Phosphor needs the `paths` entry `"react": ["./node_modules/@types/react"]`, `"react/*": ["./node_modules/@types/react/*"]`. Copy it from `packages/ui/tsconfig.json`.
 
 ## 5. Motion
@@ -222,23 +223,22 @@ The product is mobile-first and must feel like a native app, not a website. Desi
 ## 7. Accessibility (required, not optional)
 - **Keyboard:** everything works by keyboard. Focus is visible through `focus-ring`, which survives forced colours. Do not use `outline-none` without `focus-ring`.
 - **Names and semantics:** every control has an accessible name. Dialogs and sheets have a `Title` (visually hidden is allowed) and, ideally, a `Description`.
-- **Contrast:** text on glass is at least 4.5:1 (3:1 for large text and icons). Measure it over the real backdrop in light and dark with `better-colors`.
+- **Contrast:** text on glass is at least 4.5:1 (3:1 for large text, icons, and interactive UI boundaries/tracks/thumbs per WCAG 1.4.11). Measure over the real backdrop (`mesh`, `photo`, `plain`) in both light and dark with `better-colors`, and ensure `disabled` states and dark-mode `bg-night` surfaces (`dark:border-glass-edge-light`) do not disappear into the backdrop.
 - **State:** never shown only through colour. Use weight, icon fill or text as well.
 - **Direction:** RTL is the default locale direction. Check every component in both `dir="rtl"` and `dir="ltr"`.
 
 ## 8. Definition of done
-1. **Story:** a story in `apps/storybook/stories/<name>.stories.tsx` shows every variant and state (default, hover, focus, disabled, open, loading or empty where relevant), over a busy colourful backdrop and a plain one, in light, dark, RTL and LTR.
-2. **Visual:** checked at 390px width and on desktop. When unsure, compare options with `variant`.
-3. **Reviews:** `better-accessibility` for keyboard and names; `better-colors` for measured contrast; `review-animations` if the change moves anything; `perpix-responsive-qa` when an app screen changes.
-4. **Behaviour:** behavioural logic (gestures, hooks) has a test or a Playwright check.
-5. **Checks:** `pnpm --filter @perpix/ui typecheck`, `pnpm --filter @perpix/ui test`, and the storybook typecheck pass. Then run `graphify update .`.
+1. **Story:** a story in `apps/storybook/stories/<name>.stories.tsx` using `@storybook/react-vite` (`Meta`, `StoryObj`, `satisfies Meta<typeof X>`) with `title: "Components/<Name>"`, `argTypes` for all variants/states, and a centered decorator (`min-h-[70vh] p-inset-lg`). `.storybook/preview.tsx` already provides global toolbar controls for `theme` (`light`/`dark`), `backdrop` (`mesh`/`photo`/`plain`), `direction` (`rtl`/`ltr`), and mobile viewports (`390px` baseline)—do not wrap stories in a duplicate `DirectionProvider` or hardcoded theme wrapper. Cover every variant and state (`Playground`/`Default`, `AllVariants`, `disabled`, `loading`, `error`, `open`).
+2. **Visual:** checked at `390px` mobile baseline and desktop across light/dark, `rtl`/`ltr`, and all 3 backdrops.
+3. **Reviews:** `better-accessibility` for keyboard and names; `better-colors` for measured contrast; `animate` if the change moves anything; `perpix-responsive-qa` when an app screen changes.
+4. **Tests:** register new components in `packages/ui/test/components-audit.test.mjs` (`REQUIRED_COMPONENTS`) and add behavioural assertions using `node:test` + `node:assert/strict` (selecting by role, text, or `data-slot`, never styling classes).
+5. **Checks:** `pnpm --filter @perpix/ui typecheck`, `pnpm --filter @perpix/ui test`, `pnpm --filter perpix-storybook typecheck` pass. Then run `graphify update .`.
 
 ## Related skills
 - **Surfaces and polish:** `better-ui`
 - **Layout and text:** `better-layout`, `better-typography`, `better-writing`
-- **Motion:** `animate`, `review-animations`
+- **Motion:** `animate`
 - **Canvas studio only:** `gsap-web`
-- **Comparing design options:** `variant`
 - **React structure:** `vercel-composition-patterns` (compound components, prop design, React 19), which matches §3
 - **React performance:** `vercel-react-best-practices`. Ignore its Next.js-only rules (RSC, `next/*`, server actions); this is a Vite SPA
 - **Accessibility audit:** `accessibility` (WCAG 2.2 checklist) with `better-accessibility`

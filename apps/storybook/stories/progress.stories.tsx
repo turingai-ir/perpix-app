@@ -1,23 +1,55 @@
 import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  SparkleIcon,
+  ArrowClockwiseIcon,
   CheckCircleIcon,
   PlayIcon,
-  ArrowClockwiseIcon,
+  SparkleIcon,
 } from "@phosphor-icons/react";
+import { Button } from "@perpix/ui/components/button";
+import { GlassSurface } from "@perpix/ui/components/glass-surface";
 import {
   Progress,
-  ProgressTrack,
   ProgressIndicator,
   ProgressLabel,
+  ProgressTrack,
   ProgressValue,
 } from "@perpix/ui/components/progress";
-import { Button } from "@perpix/ui/components/button";
 
 const meta = {
   title: "Components/Progress",
   component: Progress,
+  args: {
+    variant: "brand",
+    size: "default",
+    shape: "pill",
+    value: 65,
+  },
+  argTypes: {
+    variant: {
+      control: "select",
+      options: [
+        "brand",
+        "tinted",
+        "glass",
+        "success",
+        "warning",
+        "destructive",
+        "accent",
+      ],
+    },
+    size: {
+      control: "inline-radio",
+      options: ["xs", "sm", "default", "lg"],
+    },
+    shape: {
+      control: "inline-radio",
+      options: ["pill", "rounded"],
+    },
+    value: {
+      control: { type: "range", min: 0, max: 100, step: 5 },
+    },
+  },
   decorators: [
     (Story) => (
       <div className="flex min-h-[50vh] w-full max-w-md flex-col items-center justify-center gap-6 p-inset-lg">
@@ -30,34 +62,74 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+export const Playground: Story = {
+  render: (args) => (
+    <GlassSurface className="w-full rounded-card p-inset-lg">
+      <Progress
+        variant={args.variant}
+        size={args.size}
+        shape={args.shape}
+        value={args.value}
+      >
+        <div className="flex items-center justify-between">
+          <ProgressLabel>پیشرفت پردازش پروژه</ProgressLabel>
+          <ProgressValue />
+        </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+    </GlassSurface>
+  ),
+};
+
 export const Default: Story = {
   render: () => (
-    <div className="w-full space-y-4 rounded-card glass p-5">
-      <div className="space-y-1.5">
-        <span className="text-caption text-muted-foreground">
-          پیش‌فرض برند (۶۵٪)
-        </span>
-        <Progress value={65} />
-      </div>
-      <div className="space-y-1.5">
-        <span className="text-caption text-muted-foreground">شروع کار (۲۰٪)</span>
-        <Progress value={20} />
-      </div>
-      <div className="space-y-1.5">
-        <span className="text-caption text-muted-foreground">تکمیل موفق (۱۰۰٪)</span>
-        <Progress value={100} variant="success" />
-      </div>
-    </div>
+    <GlassSurface className="w-full space-y-4 rounded-card p-inset-lg">
+      <Progress value={65}>
+        <div className="flex items-center justify-between">
+          <ProgressLabel>پیش‌فرض برند</ProgressLabel>
+          <ProgressValue />
+        </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+
+      <Progress value={20}>
+        <div className="flex items-center justify-between">
+          <ProgressLabel>شروع کار</ProgressLabel>
+          <ProgressValue />
+        </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+
+      <Progress value={100} variant="success">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>تکمیل موفق</ProgressLabel>
+          <ProgressValue />
+        </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+    </GlassSurface>
   ),
 };
 
 export const WithLabels: Story = {
+  name: "همراه با برچسب و مقدار (With Labels)",
   render: () => (
-    <div className="w-full space-y-5 rounded-card glass p-6">
+    <GlassSurface className="w-full space-y-5 rounded-card p-inset-lg">
       <Progress value={72} variant="tinted">
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5">
-            <SparkleIcon className="size-4 text-primary animate-pulse" />
+            <SparkleIcon
+              aria-hidden="true"
+              className="size-4 animate-pulse text-primary motion-reduce:animate-none"
+            />
             تولید زیرنویس با هوش مصنوعی
           </ProgressLabel>
           <ProgressValue />
@@ -80,7 +152,7 @@ export const WithLabels: Story = {
       <Progress value={100} variant="success">
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5 text-success">
-            <CheckCircleIcon className="size-4" />
+            <CheckCircleIcon aria-hidden="true" className="size-4" />
             ذخیره‌سازی در فضای ابری
           </ProgressLabel>
           <ProgressValue />
@@ -89,20 +161,26 @@ export const WithLabels: Story = {
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-    </div>
+    </GlassSurface>
   ),
 };
 
 export const Indeterminate: Story = {
+  name: "حالت نامعین (Indeterminate)",
   render: () => (
-    <div className="w-full space-y-5 rounded-card glass p-6">
+    <GlassSurface className="w-full space-y-5 rounded-card p-inset-lg">
       <Progress value={null} variant="brand">
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5">
-            <SparkleIcon className="size-4 text-accent-violet animate-pulse" />
+            <SparkleIcon
+              aria-hidden="true"
+              className="size-4 animate-pulse text-accent-violet motion-reduce:animate-none"
+            />
             اتصال به خوشه پردازشی GPU...
           </ProgressLabel>
-          <span className="text-caption text-muted-foreground">در حال انتظار</span>
+          <span className="text-caption text-muted-foreground">
+            در حال انتظار
+          </span>
         </div>
         <ProgressTrack size="default">
           <ProgressIndicator />
@@ -118,92 +196,131 @@ export const Indeterminate: Story = {
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-    </div>
+    </GlassSurface>
   ),
 };
 
 export const AllVariants: Story = {
+  name: "تمام متریال‌ها (All Variants)",
   render: () => (
-    <div className="w-full space-y-4 rounded-card glass p-6">
-      <div className="space-y-1.5">
-        <div className="flex justify-between text-caption font-medium">
-          <span className="text-foreground">Brand (گرادیان ماژنتا به آبی نئونی)</span>
-          <span className="text-primary font-semibold">۸۰٪</span>
+    <GlassSurface className="w-full space-y-4 rounded-card p-inset-lg">
+      <Progress value={80} variant="brand">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>Brand (گرادیان برند)</ProgressLabel>
+          <ProgressValue />
         </div>
-        <Progress value={80} variant="brand" />
-      </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
 
-      <div className="space-y-1.5">
-        <div className="flex justify-between text-caption font-medium">
-          <span className="text-foreground">Tinted (بنفش سیگنچر پرپیکس)</span>
-          <span className="text-primary font-semibold">۶۵٪</span>
+      <Progress value={65} variant="tinted">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>Tinted (بنفش پرپیکس)</ProgressLabel>
+          <ProgressValue />
         </div>
-        <Progress value={65} variant="tinted" />
-      </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
 
-      <div className="space-y-1.5">
-        <div className="flex justify-between text-caption font-medium">
-          <span className="text-foreground">Success (سبز زمردی روشن)</span>
-          <span className="text-success font-semibold">۱۰۰٪</span>
+      <Progress value={100} variant="success">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>Success (موفقیت)</ProgressLabel>
+          <ProgressValue />
         </div>
-        <Progress value={100} variant="success" />
-      </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
 
-      <div className="space-y-1.5">
-        <div className="flex justify-between text-caption font-medium">
-          <span className="text-foreground">Warning (کهربایی طلایی گرم)</span>
-          <span className="text-warning font-semibold">۸۵٪</span>
+      <Progress value={85} variant="warning">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>Warning (هشدار)</ProgressLabel>
+          <ProgressValue />
         </div>
-        <Progress value={85} variant="warning" />
-      </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
 
-      <div className="space-y-1.5">
-        <div className="flex justify-between text-caption font-medium">
-          <span className="text-foreground">Destructive (قرمز رُز نئونی)</span>
-          <span className="text-destructive font-semibold">۹۵٪</span>
+      <Progress value={95} variant="destructive">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>Destructive (خطا / ظرفیت)</ProgressLabel>
+          <ProgressValue />
         </div>
-        <Progress value={95} variant="destructive" />
-      </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
 
-      <div className="space-y-1.5">
-        <div className="flex justify-between text-caption font-medium">
-          <span className="text-foreground">Accent (سایان و آسمانی درخشان)</span>
-          <span className="text-accent-sky font-semibold">۵۵٪</span>
+      <Progress value={55} variant="accent">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>Accent (آسمانی درخشان)</ProgressLabel>
+          <ProgressValue />
         </div>
-        <Progress value={55} variant="accent" />
-      </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
 
-      <div className="space-y-1.5">
-        <div className="flex justify-between text-caption font-medium">
-          <span className="text-muted-foreground">Glass (کریستالی نقره‌ای خنثی)</span>
-          <span className="text-muted-foreground font-semibold">۴۰٪</span>
+      <Progress value={40} variant="glass">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>Glass (خنثی خوانا)</ProgressLabel>
+          <ProgressValue />
         </div>
-        <Progress value={40} variant="glass" />
-      </div>
-    </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+    </GlassSurface>
   ),
 };
 
 export const AllSizes: Story = {
+  name: "همه سایزها (All Sizes)",
   render: () => (
-    <div className="w-full space-y-4 rounded-card glass p-6">
-      <div className="space-y-1">
-        <span className="text-caption text-muted-foreground">باریک (xs - 4px)</span>
-        <Progress value={60} size="xs" variant="tinted" />
-      </div>
-      <div className="space-y-1">
-        <span className="text-caption text-muted-foreground">کوچک (sm - 6px)</span>
-        <Progress value={60} size="sm" variant="brand" />
-      </div>
-      <div className="space-y-1">
-        <span className="text-caption text-muted-foreground">استاندارد (default - 10px)</span>
-        <Progress value={60} size="default" variant="tinted" />
-      </div>
-      <div className="space-y-1">
-        <span className="text-caption text-muted-foreground">بزرگ (lg - 16px)</span>
-        <Progress value={60} size="lg" variant="brand" />
-      </div>
-    </div>
+    <GlassSurface className="w-full space-y-4 rounded-card p-inset-lg">
+      <Progress value={60} size="xs" variant="tinted">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>باریک (xs - 6px)</ProgressLabel>
+          <ProgressValue />
+        </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+
+      <Progress value={60} size="sm" variant="brand">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>کوچک (sm - 8px)</ProgressLabel>
+          <ProgressValue />
+        </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+
+      <Progress value={60} size="default" variant="tinted">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>استاندارد (default - 12px)</ProgressLabel>
+          <ProgressValue />
+        </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+
+      <Progress value={60} size="lg" variant="brand">
+        <div className="flex items-center justify-between">
+          <ProgressLabel>بزرگ (lg - 18px)</ProgressLabel>
+          <ProgressValue />
+        </div>
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      </Progress>
+    </GlassSurface>
   ),
 };
 
@@ -233,16 +350,24 @@ function SimulationDemo() {
   const isDone = val === 100;
 
   return (
-    <div className="w-full space-y-5 rounded-card glass p-6">
+    <GlassSurface className="w-full space-y-5 rounded-card p-inset-lg">
       <Progress value={val} variant={isDone ? "success" : "brand"}>
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5">
             {isDone ? (
-              <CheckCircleIcon className="size-4 text-success" />
+              <CheckCircleIcon
+                aria-hidden="true"
+                className="size-4 text-success"
+              />
             ) : (
-              <SparkleIcon className="size-4 text-primary animate-pulse" />
+              <SparkleIcon
+                aria-hidden="true"
+                className="size-4 animate-pulse text-primary motion-reduce:animate-none"
+              />
             )}
-            {isDone ? "پردازش با موفقیت انجام شد" : "شبیه‌سازی آپلود و پردازش مدیا"}
+            {isDone
+              ? "پردازش با موفقیت انجام شد"
+              : "شبیه‌سازی آپلود و پردازش مدیا"}
           </ProgressLabel>
           <ProgressValue />
         </div>
@@ -251,25 +376,26 @@ function SimulationDemo() {
         </ProgressTrack>
       </Progress>
 
-      <div className="flex gap-2.5">
+      <div className="flex gap-group">
         <Button
           variant="tinted"
           size="sm"
           disabled={running || isDone}
           onClick={() => setRunning(true)}
         >
-          <PlayIcon className="size-4" />
+          <PlayIcon aria-hidden="true" className="size-4" />
           شروع پردازش
         </Button>
         <Button variant="outline" size="sm" onClick={handleReset}>
-          <ArrowClockwiseIcon className="size-4" />
+          <ArrowClockwiseIcon aria-hidden="true" className="size-4" />
           بازنشانی
         </Button>
       </div>
-    </div>
+    </GlassSurface>
   );
 }
 
 export const InteractiveSimulation: Story = {
+  name: "شبیه‌سازی تعاملی (Interactive Simulation)",
   render: () => <SimulationDemo />,
 };

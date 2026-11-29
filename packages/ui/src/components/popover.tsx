@@ -1,32 +1,66 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { XIcon } from "@phosphor-icons/react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { Button } from "@perpix/ui/components/button";
 import { cn } from "@perpix/ui/lib/utils";
 
-function Popover(props: PopoverPrimitive.Root.Props) {
+type PopoverProps = PopoverPrimitive.Root.Props;
+
+function Popover(props: PopoverProps) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
-function PopoverTrigger(props: PopoverPrimitive.Trigger.Props) {
+type PopoverTriggerProps = PopoverPrimitive.Trigger.Props;
+
+function PopoverTrigger(props: PopoverTriggerProps) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
-function PopoverClose(props: PopoverPrimitive.Close.Props) {
+type PopoverCloseProps = PopoverPrimitive.Close.Props;
+
+function PopoverClose(props: PopoverCloseProps) {
   return <PopoverPrimitive.Close data-slot="popover-close" {...props} />;
 }
 
+const popoverVariants = cva(
+  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] w-72 max-w-[calc(100vw-1.5rem)] motion-pop overflow-y-auto overscroll-contain rounded-overlay p-inset focus-ring outline-none",
+  {
+    variants: {
+      variant: {
+        glass: "glass",
+        flat: "glass-flat",
+      },
+    },
+    defaultVariants: {
+      variant: "glass",
+    },
+  },
+);
+
 type PopoverContentProps = PopoverPrimitive.Popup.Props &
+  VariantProps<typeof popoverVariants> &
   Pick<
     PopoverPrimitive.Positioner.Props,
-    "side" | "align" | "sideOffset" | "alignOffset"
-  >;
+    "side" | "align" | "sideOffset" | "alignOffset" | "collisionPadding"
+  > & {
+    /** Accessible, localized label for the corner close button; omit to hide the button. */
+    closeLabel?: string;
+  };
 
 function PopoverContent({
   className,
+  children,
+  variant = "glass",
   side = "bottom",
   align = "center",
   sideOffset = 8,
   alignOffset = 0,
+  collisionPadding = 12,
+  closeLabel,
   ...props
 }: PopoverContentProps) {
+  const resolvedVariant = variant ?? "glass";
+
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -35,35 +69,55 @@ function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         alignOffset={alignOffset}
-        collisionPadding={12}
+        collisionPadding={collisionPadding}
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
+          data-variant={resolvedVariant}
           className={cn(
-            "relative isolate max-h-[calc(100dvh-2.5rem)] w-72 max-w-[calc(100vw-1.5rem)] motion-pop overflow-y-auto overscroll-contain rounded-overlay glass p-inset outline-none",
+            popoverVariants({ variant: resolvedVariant }),
+            closeLabel && "pe-10",
             className,
           )}
           {...props}
-        />
+        >
+          {children}
+          {closeLabel ? (
+            <PopoverPrimitive.Close
+              data-slot="popover-close"
+              aria-label={closeLabel}
+              render={
+                <Button
+                  variant="glass"
+                  size="icon-xs"
+                  className="absolute end-3 top-3 pointer-coarse:end-2 pointer-coarse:top-2"
+                />
+              }
+            >
+              <XIcon aria-hidden="true" />
+            </PopoverPrimitive.Close>
+          ) : null}
+        </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>
   );
 }
 
-function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+type PopoverTitleProps = PopoverPrimitive.Title.Props;
+
+function PopoverTitle({ className, ...props }: PopoverTitleProps) {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={cn("text-headline font-semibold", className)}
+      className={cn("text-headline font-semibold text-foreground", className)}
       {...props}
     />
   );
 }
 
-function PopoverDescription({
-  className,
-  ...props
-}: PopoverPrimitive.Description.Props) {
+type PopoverDescriptionProps = PopoverPrimitive.Description.Props;
+
+function PopoverDescription({ className, ...props }: PopoverDescriptionProps) {
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
@@ -80,4 +134,11 @@ export {
   PopoverDescription,
   PopoverTitle,
   PopoverTrigger,
+  popoverVariants,
+  type PopoverCloseProps,
+  type PopoverContentProps,
+  type PopoverDescriptionProps,
+  type PopoverProps,
+  type PopoverTitleProps,
+  type PopoverTriggerProps,
 };

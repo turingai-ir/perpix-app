@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  PlusIcon,
-  SparkleIcon,
-  TrashIcon,
   ArrowLeftIcon,
   CheckIcon,
   PlayIcon,
+  PlusIcon,
   SlidersHorizontalIcon,
+  SparkleIcon,
+  TrashIcon,
 } from "@phosphor-icons/react";
 import { Button } from "@perpix/ui/components/button";
 
@@ -70,27 +70,27 @@ export const AllVariants: Story = {
     <div className="flex flex-col items-center gap-section">
       <div className="flex flex-wrap items-center justify-center gap-group">
         <Button variant="brand">
-          <SparkleIcon size={18} />
+          <SparkleIcon aria-hidden="true" />
           شروع پروژه (Brand)
         </Button>
         <Button variant="tinted">
-          <SparkleIcon size={18} />
+          <SparkleIcon aria-hidden="true" />
           ادامه کار (Tinted)
         </Button>
         <Button variant="glass">ذخیره تغییرات (Glass)</Button>
         <Button variant="outline">کریستالی (Outline)</Button>
         <Button variant="subtle">ابری مات (Subtle)</Button>
         <Button variant="success">
-          <CheckIcon size={18} />
+          <CheckIcon aria-hidden="true" />
           تایید موفق (Success)
         </Button>
         <Button variant="destructive">
-          <TrashIcon size={18} />
+          <TrashIcon aria-hidden="true" />
           حذف (Destructive)
         </Button>
         <Button variant="plain">
-          انصراف (Plain)
-          <ArrowLeftIcon size={16} />
+          ادامه (Plain)
+          <ArrowLeftIcon aria-hidden="true" className="rtl:rotate-180" />
         </Button>
       </div>
     </div>
@@ -110,7 +110,7 @@ export const ShapesAndPills: Story = {
           <Button variant="tinted">دکمه تینت</Button>
           <Button variant="glass">دکمه شیشه</Button>
           <Button variant="glass" size="icon" aria-label="افزودن">
-            <PlusIcon size={18} />
+            <PlusIcon aria-hidden="true" />
           </Button>
         </div>
       </div>
@@ -120,7 +120,7 @@ export const ShapesAndPills: Story = {
         </span>
         <div className="flex flex-wrap items-center gap-group">
           <Button variant="brand" shape="pill">
-            <SparkleIcon size={18} />
+            <SparkleIcon aria-hidden="true" />
             تولید هوشمند
           </Button>
           <Button variant="tinted" shape="pill">
@@ -130,10 +130,15 @@ export const ShapesAndPills: Story = {
             پیش‌نمایش
           </Button>
           <Button variant="glass" shape="pill" size="icon" aria-label="پخش">
-            <PlayIcon size={18} />
+            <PlayIcon aria-hidden="true" />
           </Button>
-          <Button variant="brand" shape="pill" size="icon" aria-label="تنظیمات">
-            <SlidersHorizontalIcon size={18} />
+          <Button
+            variant="brand"
+            shape="pill"
+            size="icon"
+            aria-label="تنظیمات"
+          >
+            <SlidersHorizontalIcon aria-hidden="true" />
           </Button>
         </div>
       </div>
@@ -159,22 +164,22 @@ export const SizesScale: Story = {
           بزرگ (lg)
         </Button>
         <Button size="xl" variant="brand">
-          <SparkleIcon size={22} />
+          <SparkleIcon aria-hidden="true" />
           خیلی بزرگ (xl)
         </Button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-group">
         <Button size="icon-xs" variant="glass" aria-label="آیکون xs">
-          <PlusIcon size={14} />
+          <PlusIcon aria-hidden="true" />
         </Button>
         <Button size="icon-sm" variant="glass" aria-label="آیکون sm">
-          <PlusIcon size={16} />
+          <PlusIcon aria-hidden="true" />
         </Button>
         <Button size="icon" variant="glass" aria-label="آیکون default">
-          <PlusIcon size={18} />
+          <PlusIcon aria-hidden="true" />
         </Button>
         <Button size="icon-lg" variant="glass" aria-label="آیکون lg">
-          <PlusIcon size={22} />
+          <PlusIcon aria-hidden="true" />
         </Button>
         <Button
           size="icon-xl"
@@ -182,7 +187,7 @@ export const SizesScale: Story = {
           shape="pill"
           aria-label="آیکون xl"
         >
-          <PlayIcon size={24} />
+          <PlayIcon aria-hidden="true" />
         </Button>
       </div>
     </div>
@@ -193,7 +198,11 @@ export const LoadingStates: Story = {
   name: "وضعیت در حال بارگذاری (Loading)",
   render: () => (
     <div className="flex flex-wrap items-center justify-center gap-group">
-      <Button variant="brand" loading loadingText="در حال آماده‌سازی مدل AI...">
+      <Button
+        variant="brand"
+        loading
+        loadingText="در حال آماده‌سازی مدل AI..."
+      >
         شروع تولید ویدیو
       </Button>
       <Button variant="tinted" loading loadingText="در حال ذخیره‌سازی...">
@@ -202,7 +211,11 @@ export const LoadingStates: Story = {
       <Button variant="glass" loading>
         پردازش هوش مصنوعی
       </Button>
-      <Button variant="destructive" loading loadingText="در حال پاک‌سازی...">
+      <Button
+        variant="destructive"
+        loading
+        loadingText="در حال پاک‌سازی..."
+      >
         حذف پروژه
       </Button>
       <Button
@@ -218,6 +231,38 @@ export const LoadingStates: Story = {
         loading
         aria-label="در حال بارگذاری"
       />
+    </div>
+  ),
+};
+
+export const DisabledStates: Story = {
+  name: "وضعیت غیرفعال (Disabled)",
+  render: () => (
+    <div className="flex flex-wrap items-center justify-center gap-group">
+      <Button variant="brand" disabled>
+        شروع پروژه (Brand)
+      </Button>
+      <Button variant="tinted" disabled>
+        ادامه کار (Tinted)
+      </Button>
+      <Button variant="glass" disabled>
+        ذخیره (Glass)
+      </Button>
+      <Button variant="outline" disabled>
+        کریستالی (Outline)
+      </Button>
+      <Button variant="subtle" disabled>
+        ابری مات (Subtle)
+      </Button>
+      <Button variant="success" disabled>
+        تایید موفق (Success)
+      </Button>
+      <Button variant="destructive" disabled>
+        حذف (Destructive)
+      </Button>
+      <Button variant="plain" disabled>
+        انصراف (Plain)
+      </Button>
     </div>
   ),
 };

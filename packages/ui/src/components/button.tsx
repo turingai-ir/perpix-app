@@ -26,7 +26,7 @@ import { triggerHaptic, type HapticFeedbackType } from "@perpix/ui/lib/haptic";
  *  - icon-xs, icon-sm, icon, icon-lg, icon-xl
  */
 const buttonVariants = cva(
-  "relative inline-flex shrink-0 pressable items-center justify-center gap-2 text-body font-semibold whitespace-nowrap focus-ring transition-[filter,background-color,transform] duration-(--duration-press) select-none data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+  "relative inline-flex shrink-0 pressable items-center justify-center gap-2 text-body font-semibold whitespace-nowrap focus-ring transition-[filter,background-color,transform] duration-(--duration-press) select-none motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-45 data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
   {
     variants: {
       variant: {
@@ -39,7 +39,8 @@ const buttonVariants = cva(
           "glass-tinted glass-tint-destructive hover:brightness-110 active:brightness-95",
         outline: "glass-outline active:brightness-95",
         subtle: "glass-subtle active:brightness-95",
-        plain: "text-primary hover:bg-foreground/6 active:bg-foreground/10",
+        plain:
+          "text-primary hover:bg-foreground/6 active:bg-foreground/10 forced-colors:text-[ButtonText]",
       },
       shape: {
         rounded: "rounded-control",
@@ -82,12 +83,16 @@ function Button({
   loading = false,
   loadingText,
   disabled,
+  focusableWhenDisabled,
   children,
   haptic,
   onClick,
   ...props
 }: ButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
+
   const handleClick: ButtonPrimitive.Props["onClick"] = (event) => {
+    if (isDisabled) return;
     if (haptic !== false) {
       if (typeof haptic === "string") {
         triggerHaptic(haptic);
@@ -111,7 +116,8 @@ function Button({
       data-size={size ?? "default"}
       data-loading={loading ? "" : undefined}
       aria-busy={loading ? "true" : undefined}
-      disabled={disabled || loading}
+      disabled={isDisabled}
+      focusableWhenDisabled={focusableWhenDisabled ?? loading}
       onClick={handleClick}
       className={cn(buttonVariants({ variant, shape, size }), className)}
       {...props}
@@ -119,7 +125,7 @@ function Button({
       {loading ? (
         <CircleNotchIcon
           aria-hidden="true"
-          className="shrink-0 animate-spin text-current"
+          className="shrink-0 animate-spin text-current motion-reduce:animate-pulse"
         />
       ) : null}
       {loading && loadingText ? loadingText : children}

@@ -1,25 +1,31 @@
 import type { ComponentProps } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "@phosphor-icons/react";
-import { cn } from "@perpix/ui/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "@perpix/ui/components/button";
+import { cn } from "@perpix/ui/lib/utils";
 
-function Dialog(props: DialogPrimitive.Root.Props) {
+type DialogProps = DialogPrimitive.Root.Props;
+
+function Dialog(props: DialogProps) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
-function DialogTrigger(props: DialogPrimitive.Trigger.Props) {
+type DialogTriggerProps = DialogPrimitive.Trigger.Props;
+
+function DialogTrigger(props: DialogTriggerProps) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
-function DialogClose(props: DialogPrimitive.Close.Props) {
+type DialogCloseProps = DialogPrimitive.Close.Props;
+
+function DialogClose(props: DialogCloseProps) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-function DialogOverlay({
-  className,
-  ...props
-}: DialogPrimitive.Backdrop.Props) {
+type DialogOverlayProps = DialogPrimitive.Backdrop.Props;
+
+function DialogOverlay({ className, ...props }: DialogOverlayProps) {
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
@@ -31,36 +37,57 @@ function DialogOverlay({
 
 type DialogSize = "sm" | "default" | "lg" | "xl" | "full";
 
-const sizeClasses: Record<DialogSize, string> = {
-  sm: "max-w-sm",
-  default: "max-w-md",
-  lg: "max-w-lg",
-  xl: "max-w-xl",
-  full: "max-w-[calc(100vw-2rem)] sm:max-w-3xl",
-};
+const dialogVariants = cva(
+  "fixed top-1/2 left-1/2 isolate z-50 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section overflow-y-auto has-([data-slot=dialog-body]):overflow-hidden overscroll-contain rounded-panel p-inset-lg focus-ring outline-none",
+  {
+    variants: {
+      variant: {
+        glass: "glass",
+        flat: "glass-flat",
+      },
+      size: {
+        sm: "max-w-sm",
+        default: "max-w-md",
+        lg: "max-w-lg",
+        xl: "max-w-xl",
+        full: "max-w-[calc(100vw-2rem)] sm:max-w-3xl",
+      },
+    },
+    defaultVariants: {
+      variant: "glass",
+      size: "sm",
+    },
+  },
+);
 
-type DialogContentProps = DialogPrimitive.Popup.Props & {
-  /** Accessible, localized label for the corner close button; omit to hide the button. */
-  closeLabel?: string;
-  /** Max-width size profile for the modal. Defaults to "sm". */
-  size?: DialogSize;
-};
+type DialogContentProps = DialogPrimitive.Popup.Props &
+  VariantProps<typeof dialogVariants> & {
+    /** Accessible, localized label for the corner close button; omit to hide the button. */
+    closeLabel?: string;
+    /** Max-width size profile for the modal. Defaults to "sm". */
+    size?: DialogSize;
+  };
 
 function DialogContent({
   className,
   children,
   closeLabel,
+  variant = "glass",
   size = "sm",
   ...props
 }: DialogContentProps) {
+  const resolvedVariant = variant ?? "glass";
+  const resolvedSize = size ?? "sm";
+
   return (
     <DialogPrimitive.Portal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-variant={resolvedVariant}
+        data-size={resolvedSize}
         className={cn(
-          "fixed top-1/2 left-1/2 isolate z-50 flex flex-col max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 gap-section overflow-y-auto has-([data-slot=dialog-body]):overflow-hidden overscroll-contain rounded-panel glass p-inset-lg outline-none",
-          sizeClasses[size],
+          dialogVariants({ variant: resolvedVariant, size: resolvedSize }),
           className,
         )}
         {...props}
@@ -78,7 +105,7 @@ function DialogContent({
               />
             }
           >
-            <XIcon aria-hidden />
+            <XIcon aria-hidden="true" />
           </DialogPrimitive.Close>
         ) : null}
       </DialogPrimitive.Popup>
@@ -119,20 +146,21 @@ function DialogFooter({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+type DialogTitleProps = DialogPrimitive.Title.Props;
+
+function DialogTitle({ className, ...props }: DialogTitleProps) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-title-3 font-semibold", className)}
+      className={cn("text-title-3 font-semibold text-foreground", className)}
       {...props}
     />
   );
 }
 
-function DialogDescription({
-  className,
-  ...props
-}: DialogPrimitive.Description.Props) {
+type DialogDescriptionProps = DialogPrimitive.Description.Props;
+
+function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
@@ -153,6 +181,13 @@ export {
   DialogOverlay,
   DialogTitle,
   DialogTrigger,
+  dialogVariants,
+  type DialogCloseProps,
   type DialogContentProps,
+  type DialogDescriptionProps,
+  type DialogOverlayProps,
+  type DialogProps,
   type DialogSize,
+  type DialogTitleProps,
+  type DialogTriggerProps,
 };

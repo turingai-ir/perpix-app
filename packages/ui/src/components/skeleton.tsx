@@ -3,26 +3,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@perpix/ui/lib/utils";
 
 const skeletonVariants = cva(
-  "relative overflow-hidden transition-colors select-none",
+  "relative overflow-hidden transition-colors select-none forced-colors:border forced-colors:border-[GrayText]",
   {
     variants: {
       variant: {
         glass:
-          "bg-black/[0.07] dark:bg-white/[0.12] border border-glass-edge-light/30 shadow-[inset_0_1px_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06)]",
-        subtle: "bg-black/[0.04] dark:bg-white/[0.06]",
-        card: "glass-flat bg-card/85 border border-glass-edge-light/50 shadow-inner",
-        tinted:
-          "bg-primary/[0.12] dark:bg-primary/[0.22] border border-primary/25",
+          "border border-foreground/10 bg-foreground/12 dark:border-glass-edge-light dark:bg-foreground/15",
+        subtle: "bg-foreground/8 dark:bg-foreground/10",
+        card: "border border-foreground/10 bg-muted shadow-raised",
+        tinted: "border border-primary/25 bg-primary/15 dark:bg-primary/22",
       },
       shape: {
         rounded: "rounded-control",
         card: "rounded-card",
         pill: "rounded-full",
-        text: "h-4 rounded-md",
+        text: "h-4 rounded-control",
       },
       animation: {
         shimmer:
-          "after:absolute after:inset-y-0 after:w-full after:animate-shimmer after:bg-gradient-to-r after:from-transparent after:via-white/60 after:to-transparent dark:after:via-white/20 rtl:after:bg-gradient-to-l after:pointer-events-none motion-reduce:after:animate-none",
+          "after:pointer-events-none after:absolute after:inset-y-0 after:w-full after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-night-foreground/65 after:to-transparent dark:after:via-night-foreground/18 rtl:after:bg-linear-to-l motion-reduce:after:animate-none",
         pulse: "animate-pulse motion-reduce:animate-none",
         none: "animate-none",
       },
@@ -43,18 +42,28 @@ type SkeletonProps = ComponentProps<"div"> &
  */
 function Skeleton({
   className,
-  variant,
-  shape,
-  animation,
+  variant = "glass",
+  shape = "rounded",
+  animation = "shimmer",
   ...props
 }: SkeletonProps) {
+  const resolvedVariant = variant ?? "glass";
+  const resolvedShape = shape ?? "rounded";
+
   return (
     <div
       data-slot="skeleton"
-      data-variant={variant ?? "glass"}
-      data-shape={shape ?? "rounded"}
+      data-variant={resolvedVariant}
+      data-shape={resolvedShape}
       aria-hidden="true"
-      className={cn(skeletonVariants({ variant, shape, animation }), className)}
+      className={cn(
+        skeletonVariants({
+          variant: resolvedVariant,
+          shape: resolvedShape,
+          animation,
+        }),
+        className,
+      )}
       {...props}
     />
   );
@@ -87,7 +96,7 @@ function SkeletonText({
   return (
     <div
       data-slot="skeleton-text"
-      className={cn("flex flex-col w-full", gap, className)}
+      className={cn("flex w-full flex-col", gap, className)}
       {...props}
     >
       {lineArray.map((_, idx) => {
@@ -113,5 +122,10 @@ function SkeletonText({
   );
 }
 
-export { Skeleton, SkeletonText, skeletonVariants };
-export type { SkeletonProps, SkeletonTextProps };
+export {
+  Skeleton,
+  SkeletonText,
+  skeletonVariants,
+  type SkeletonProps,
+  type SkeletonTextProps,
+};
