@@ -1,4 +1,4 @@
-import { format } from "oxfmt";
+import { format } from "vite-plus/fmt";
 import config from "./oxfmt.mjs";
 
 /**

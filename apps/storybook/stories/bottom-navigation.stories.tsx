@@ -67,7 +67,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
-  render: (args) => {
+  render: function PlaygroundRender(args) {
     const [tab, setTab] = useState("home");
 
     return (

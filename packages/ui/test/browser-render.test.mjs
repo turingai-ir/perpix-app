@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test, describe } from "node:test";
+import { describe, test } from "vite-plus/test";
 import { chromium } from "../../../node_modules/.pnpm/@playwright+test@1.64.1/node_modules/@playwright/test/index.mjs";
 
 describe("Browser Multi-Device & Theme Render Audit", () => {

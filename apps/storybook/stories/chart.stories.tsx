@@ -111,7 +111,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
-  render: (args) => {
+  render: function PlaygroundRender(args) {
     const [range, setRange] = useState<"6m" | "3m">("6m");
     const activeData =
       range === "3m"

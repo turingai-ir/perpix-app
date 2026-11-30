@@ -3,7 +3,8 @@ import path from "node:path";
 import { chromium } from "../../../node_modules/.pnpm/@playwright+test@1.64.1/node_modules/@playwright/test/index.mjs";
 
 const STORYBOOK_URL = "http://127.0.0.1:6006";
-const EVIDENCE_DIR = "/home/attila/.gemini/antigravity/brain/07cc1a3c-a4d1-49bc-99ad-d69014a4413c/storybook-audit";
+const EVIDENCE_DIR =
+  "/home/attila/.gemini/antigravity/brain/07cc1a3c-a4d1-49bc-99ad-d69014a4413c/storybook-audit";
 
 if (!fs.existsSync(EVIDENCE_DIR)) {
   fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
@@ -11,7 +12,8 @@ if (!fs.existsSync(EVIDENCE_DIR)) {
 
 async function fetchAllStories() {
   const res = await fetch(`${STORYBOOK_URL}/index.json`);
-  if (!res.ok) throw new Error(`Failed to fetch Storybook index: ${res.statusText}`);
+  if (!res.ok)
+    throw new Error(`Failed to fetch Storybook index: ${res.statusText}`);
   const data = await res.json();
   return Object.values(data.entries).map((e) => ({
     id: e.id,
@@ -43,7 +45,9 @@ async function runComprehensiveAudit() {
   for (let idx = 0; idx < stories.length; idx++) {
     const story = stories[idx];
     const storyIssues = [];
-    process.stdout.write(`[${idx + 1}/${stories.length}] Auditing: ${story.title} > ${story.name}... `);
+    process.stdout.write(
+      `[${idx + 1}/${stories.length}] Auditing: ${story.title} > ${story.name}... `,
+    );
 
     for (const vp of VIEWPORTS) {
       for (const theme of THEMES) {
@@ -106,7 +110,9 @@ async function runComprehensiveAudit() {
               if (cs.boxShadow && cs.boxShadow.includes("0px 0px 0px 2px")) {
                 const borderRadius = parseFloat(cs.borderRadius);
                 // Check if element contains a rounded-full child
-                const hasRoundChild = el.querySelector(".rounded-full, img, [data-slot='avatar']");
+                const hasRoundChild = el.querySelector(
+                  ".rounded-full, img, [data-slot='avatar']",
+                );
                 if (hasRoundChild && borderRadius < 10) {
                   issues.push({
                     type: "square_ring_on_round_content",
@@ -120,7 +126,7 @@ async function runComprehensiveAudit() {
             // B. Mobile touch target size check
             if (isMobile) {
               const touchTargets = document.querySelectorAll(
-                'button:not([tabindex="-1"]), [role="button"], [role="tab"], [role="switch"], [role="checkbox"], select, input:not([type="hidden"]):not([aria-hidden="true"]):not([tabindex="-1"])'
+                'button:not([tabindex="-1"]), [role="button"], [role="tab"], [role="switch"], [role="checkbox"], select, input:not([type="hidden"]):not([aria-hidden="true"]):not([tabindex="-1"])',
               );
               touchTargets.forEach((t) => {
                 const cs = window.getComputedStyle(t);
@@ -132,15 +138,27 @@ async function runComprehensiveAudit() {
                   return;
                 }
                 // Ignore Base UI hidden inputs or offscreen inputs
-                if (t.tagName === "INPUT" && (t.offsetWidth <= 1 || t.offsetHeight <= 1 || t.getAttribute("aria-hidden") === "true")) {
+                if (
+                  t.tagName === "INPUT" &&
+                  (t.offsetWidth <= 1 ||
+                    t.offsetHeight <= 1 ||
+                    t.getAttribute("aria-hidden") === "true")
+                ) {
                   return;
                 }
                 const rect = t.getBoundingClientRect();
                 const beforeStyle = window.getComputedStyle(t, "::before");
-                const hasExpandedHitTarget = beforeStyle && beforeStyle.content !== "none" && beforeStyle.position === "absolute";
+                const hasExpandedHitTarget =
+                  beforeStyle &&
+                  beforeStyle.content !== "none" &&
+                  beforeStyle.position === "absolute";
 
                 // Ignore invisible or hidden elements
-                if (rect.width > 0 && rect.height > 0 && !hasExpandedHitTarget) {
+                if (
+                  rect.width > 0 &&
+                  rect.height > 0 &&
+                  !hasExpandedHitTarget
+                ) {
                   // If height is below 32px
                   if (rect.height < 32 || rect.width < 32) {
                     issues.push({
@@ -171,12 +189,21 @@ async function runComprehensiveAudit() {
 
           // 4. Interactive triggers check (Dialog, Sheet, Dropdown, Popover, Select)
           if (vp.name === "desktop" && theme === "light") {
-            const trigger = page.locator('button:has-text("باز کردن"), button:has-text("نمایش"), button:has-text("اجرا"), [role="combobox"]').first();
+            const trigger = page
+              .locator(
+                'button:has-text("باز کردن"), button:has-text("نمایش"), button:has-text("اجرا"), [role="combobox"]',
+              )
+              .first();
             if (await trigger.isVisible().catch(() => false)) {
               await trigger.click({ timeout: 1000 }).catch(() => {});
               await page.waitForTimeout(150);
               // Verify overlay opened without error
-              const hasOverlay = await page.locator('[role="dialog"], [role="listbox"], [role="menu"], [role="region"]').isVisible().catch(() => false);
+              const hasOverlay = await page
+                .locator(
+                  '[role="dialog"], [role="listbox"], [role="menu"], [role="region"]',
+                )
+                .isVisible()
+                .catch(() => false);
               // Press Escape to cleanly close
               await page.keyboard.press("Escape").catch(() => {});
               await page.waitForTimeout(100);
@@ -209,10 +236,22 @@ async function runComprehensiveAudit() {
       });
 
       // Capture screenshot of failing story
-      const failContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const failContext = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+      });
       const failPage = await failContext.newPage();
-      await failPage.goto(`${STORYBOOK_URL}/iframe.html?id=${story.id}&viewMode=story&globals=direction:rtl`, { waitUntil: "networkidle" }).catch(() => {});
-      await failPage.screenshot({ path: path.join(EVIDENCE_DIR, `FAIL_${story.id}.png`), fullPage: true }).catch(() => {});
+      await failPage
+        .goto(
+          `${STORYBOOK_URL}/iframe.html?id=${story.id}&viewMode=story&globals=direction:rtl`,
+          { waitUntil: "networkidle" },
+        )
+        .catch(() => {});
+      await failPage
+        .screenshot({
+          path: path.join(EVIDENCE_DIR, `FAIL_${story.id}.png`),
+          fullPage: true,
+        })
+        .catch(() => {});
       await failContext.close();
     }
   }
@@ -229,7 +268,7 @@ async function runComprehensiveAudit() {
   fs.writeFileSync(
     path.join(EVIDENCE_DIR, "audit-summary.json"),
     JSON.stringify(summary, null, 2),
-    "utf8"
+    "utf8",
   );
 
   if (summary.failed > 0) {

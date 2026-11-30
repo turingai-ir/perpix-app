@@ -60,7 +60,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
-  render: (args) => {
+  render: function PlaygroundRender(args) {
     const [showGrid, setShowGrid] = useState(true);
     const [showRulers, setShowRulers] = useState(false);
     const [zoom, setZoom] = useState("100");

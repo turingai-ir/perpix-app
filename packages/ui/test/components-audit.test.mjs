@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { test, describe } from "node:test";
+import { describe, test } from "vite-plus/test";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -115,11 +115,20 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         { file: "sheet.tsx", pattern: /pointer-coarse:min-h-11/ },
         { file: "dropdown-menu.tsx", pattern: /pointer-coarse:min-h-11/ },
         { file: "menubar.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "link.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
-        { file: "breadcrumb.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
+        {
+          file: "link.tsx",
+          pattern: /pointer-coarse:(before:min-h-11|min-h-11)/,
+        },
+        {
+          file: "breadcrumb.tsx",
+          pattern: /pointer-coarse:(before:min-h-11|min-h-11)/,
+        },
         { file: "typography.tsx", pattern: /pointer-coarse:before:min-h-11/ },
         { file: "bottom-navigation.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "toast.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
+        {
+          file: "toast.tsx",
+          pattern: /pointer-coarse:(before:min-h-11|min-h-11)/,
+        },
       ];
 
       for (const { file, pattern } of coarseChecks) {
@@ -132,7 +141,13 @@ describe("PerPix Component Audit - 6 Pillars", () => {
     });
 
     test("sheet and dialog overlays declare overscroll-contain", () => {
-      for (const file of ["dialog.tsx", "sheet.tsx", "select.tsx", "popover.tsx", "dropdown-menu.tsx"]) {
+      for (const file of [
+        "dialog.tsx",
+        "sheet.tsx",
+        "select.tsx",
+        "popover.tsx",
+        "dropdown-menu.tsx",
+      ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
           content.includes("overscroll-contain"),
@@ -474,7 +489,9 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       assert.ok(
         toastContent.includes("ltr:origin-left") &&
           toastContent.includes("rtl:origin-right") &&
-          toastContent.includes("group-focus-within/toast-viewport:[animation-play-state:paused]"),
+          toastContent.includes(
+            "group-focus-within/toast-viewport:[animation-play-state:paused]",
+          ),
         "ToastProgress must use bidirectional transform-origin and pause on focus-within",
       );
     });
@@ -642,7 +659,9 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         avatarContent.includes("avatarVariants") &&
           avatarContent.includes("data-variant") &&
           avatarContent.includes("data-size") &&
-          avatarContent.includes('role={role ?? (resolvedLabel ? "img" : undefined)}'),
+          avatarContent.includes(
+            'role={role ?? (resolvedLabel ? "img" : undefined)}',
+          ),
         "avatar.tsx must expose avatarVariants, data-variant, data-size, and img role when labeled",
       );
       assert.ok(
@@ -735,7 +754,8 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "glass-surface.tsx must export glassSurfaceVariants and expose data-slot and data-intensity",
       );
       assert.ok(
-        glassContent.includes('"glass"') && glassContent.includes('"glass-flat"'),
+        glassContent.includes('"glass"') &&
+          glassContent.includes('"glass-flat"'),
         "glass-surface.tsx must map soft/flat intensities to glass and glass-flat utilities",
       );
     });
@@ -893,7 +913,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           chartContent.includes("aria-pressed") &&
           chartContent.includes("triggerHaptic") &&
           chartContent.includes("reducedMotion") &&
-          chartContent.includes("role=\"img\""),
+          chartContent.includes('role="img"'),
         "chart.tsx must support theme/RTL sync, interactive legend aria-pressed + haptics, reducedMotion, and accessible canvas role",
       );
       assert.ok(
@@ -950,7 +970,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           linkContent.includes("linkVariants") &&
           linkContent.includes('"data-slot": "link"') &&
           linkContent.includes("aria-disabled") &&
-          linkContent.includes('noopener noreferrer') &&
+          linkContent.includes("noopener noreferrer") &&
           linkContent.includes("rtl:-scale-x-100") &&
           linkContent.includes("forced-colors:"),
         "link.tsx must use Base UI useRender, expose linkVariants, and support external rel, aria-disabled, RTL icon mirroring, and forced-colors",

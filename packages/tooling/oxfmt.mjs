@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "oxfmt";
 
-export default defineConfig({
+/** Shared Oxfmt options, used as the root `vite.config.ts` `fmt` block. */
+export default {
   singleQuote: false,
   printWidth: 80,
   trailingComma: "all",
@@ -40,4 +40,4 @@ export default defineConfig({
     "**/pnpm-lock.yaml",
     "**/skills-lock.json",
   ],
-});
+};

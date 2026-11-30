@@ -4,13 +4,13 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import test from "node:test";
+import { test } from "vite-plus/test";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
 test("shared Vite configuration transforms and minifies TypeScript with Oxc", async () => {
   const { createViteConfig } = await import("../vite.mjs");
-  const { build } = await import("vite");
+  const { build } = await import("vite-plus");
   const config = createViteConfig({ react: false });
   assert.equal(config.build.minify, "oxc");
   assert.equal(config.build.target, "baseline-widely-available");
@@ -42,7 +42,7 @@ test("shared Vite configuration transforms and minifies TypeScript with Oxc", as
   }
 });
 
-test("Oxc runner supports TypeScript enums and extensionless imports", () => {
+test("vpx runner supports TypeScript enums and extensionless imports", () => {
   const directory = mkdtempSync(join(tmpdir(), "perpix-runner-"));
   writeFileSync(
     join(directory, "value.ts"),
@@ -54,12 +54,14 @@ test("Oxc runner supports TypeScript enums and extensionless imports", () => {
   );
   try {
     const result = spawnSync(
-      process.execPath,
-      [
-        join(root, "packages/tooling/run-typescript.mjs"),
-        join(directory, "main.mts"),
-      ],
-      { cwd: root, encoding: "utf8" },
+      "pnpm",
+      ["exec", "vpx", "--silent", join(directory, "main.mts")],
+      // vp run forces colour; console.log would wrap the number in ANSI codes.
+      {
+        cwd: root,
+        encoding: "utf8",
+        env: { ...process.env, FORCE_COLOR: "0" },
+      },
     );
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout.trim(), "42");

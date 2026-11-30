@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { defineConfig, loadEnv, mergeConfig, type UserConfig } from "vite";
+import { defineConfig, loadEnv, mergeConfig, type UserConfig } from "vite-plus";
 import { createViteConfig } from "@perpix/tooling/vite";
 import { frontendQaGuard } from "./scripts/frontend-qa-guard.ts";
 

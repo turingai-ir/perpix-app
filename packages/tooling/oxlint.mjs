@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "oxlint";
 
-const config = defineConfig({
+/** Shared Oxlint rules, merged into the root `vite.config.ts` `lint` block. */
+const config = {
   plugins: [
     "eslint",
     "typescript",
@@ -64,7 +64,7 @@ const config = defineConfig({
     "jsx-a11y/no-static-element-interactions": "warn",
     "jsx-a11y/label-has-associated-control": [
       "error",
-      { controlComponents: ["Input"] },
+      { controlComponents: ["Input", "Checkbox"] },
     ],
     "typescript/no-explicit-any": "warn",
     "eslint/no-unused-vars": [
@@ -95,14 +95,6 @@ const config = defineConfig({
       rules: { "react/no-unknown-property": "off" },
     },
   ],
-});
+};
 
 export default config;
-
-export const appConfig = defineConfig({
-  ...config,
-  overrides: config.overrides.map((override) => ({
-    ...override,
-    files: override.files.map((pattern) => pattern.replace(/^apps\/app\//, "")),
-  })),
-});

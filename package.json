@@ -1,25 +1,24 @@
 {
   "name": "perpix-web",
   "private": true,
-  "packageManager": "pnpm@11.4.0",
   "scripts": {
-    "dev": "turbo run dev",
-    "dev:app": "turbo run dev --filter=perpix-app",
-    "dev:admin": "turbo run dev --filter=perpix-admin-panel",
-    "build": "turbo run build",
-    "lint": "oxlint .",
-    "typecheck": "turbo run typecheck",
-    "storybook": "pnpm --filter perpix-storybook dev",
-    "lint:fix": "oxlint --fix .",
-    "format": "oxfmt --write .",
-    "format:check": "oxfmt --check .",
-    "test:tooling": "pnpm --filter @perpix/tooling test"
+    "dev": "vp run -r --parallel --no-cache dev",
+    "dev:app": "vp run --no-cache perpix-app#dev",
+    "dev:admin": "vp run --no-cache perpix-admin-panel#dev",
+    "build": "vp run -r build",
+    "lint": "vp lint .",
+    "typecheck": "vp run -r typecheck",
+    "test": "vp run -r test",
+    "storybook": "vp run --no-cache perpix-storybook#dev",
+    "lint:fix": "vp lint --fix .",
+    "format": "vp fmt --write .",
+    "format:check": "vp fmt --check .",
+    "test:tooling": "vp run @perpix/tooling#test"
   },
   "devDependencies": {
-    "turbo": "^2.11.13",
     "@perpix/tooling": "workspace:*",
-    "oxlint": "catalog:",
-    "oxfmt": "catalog:",
-    "tsrs": "catalog:"
-  }
+    "tsrs": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "pnpm@11.4.0"
 }

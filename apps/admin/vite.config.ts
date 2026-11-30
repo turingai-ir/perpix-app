@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { defineConfig, mergeConfig } from "vite";
+import { defineConfig, mergeConfig } from "vite-plus";
 import { createViteConfig } from "@perpix/tooling/vite";
 
 const srcPath = fileURLToPath(new URL("./src", import.meta.url));

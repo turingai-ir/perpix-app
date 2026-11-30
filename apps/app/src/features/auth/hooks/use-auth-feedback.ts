@@ -56,7 +56,9 @@ export function useAuthFeedback<Values extends FieldValues>(
     (error: unknown) => {
       if (isErrorAbortError(error)) return;
       const failure = failureOf(error);
-      const text = messageFor(failure, context, t as Translate);
+      const text = messageFor(failure, context, (key, options = {}) =>
+        t(key, options),
+      );
       if (failure.kind === "rate-limited" && failure.retryAfterSeconds) {
         setSeconds(Math.ceil(failure.retryAfterSeconds));
       }

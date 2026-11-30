@@ -6,26 +6,25 @@
     "dev": "storybook dev -p 6006",
     "build": "storybook build -o dist",
     "typecheck": "tsrs --noEmit",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
-    "format": "oxfmt --write .",
-    "format:check": "oxfmt --check ."
+    "lint": "vp lint .",
+    "lint:fix": "vp lint --fix .",
+    "format": "vp fmt --write .",
+    "format:check": "vp fmt --check ."
   },
   "devDependencies": {
+    "@perpix/tooling": "workspace:*",
     "@perpix/ui": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
-    "@storybook/react-vite": "11.0.0-beta.3",
-    "@types/react": "^19.3.0",
+    "@storybook/react-vite": "11.0.0-rc.1",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "lucide-react": "^1.68.0",
+    "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "storybook": "11.0.0-beta.3",
-    "tailwindcss": "^4.3.4",
+    "storybook": "11.0.0-rc.1",
+    "tailwindcss": "^4.3.5",
+    "tsrs": "catalog:",
     "vite": "catalog:",
-    "@perpix/tooling": "workspace:*",
-    "oxlint": "catalog:",
-    "oxfmt": "catalog:",
-    "tsrs": "catalog:"
+    "vite-plus": "catalog:"
   }
 }

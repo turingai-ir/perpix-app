@@ -14,17 +14,18 @@ One repository for PerPix's web frontends and the code they share.
 pnpm install              # once, at the root
 pnpm dev:app              # the app, http://localhost:5173
 pnpm dev:admin            # the admin panel
-pnpm build                # build everything (Turborepo caches unchanged work)
-pnpm lint                 # Oxlint across the workspace
+pnpm build                # build everything (vp run caches unchanged work)
+pnpm lint                 # vp lint (Oxlint) across the workspace
 pnpm lint:fix
-pnpm format               # Oxfmt, including Tailwind class sorting
+pnpm format               # vp fmt (Oxfmt), including Tailwind class sorting
 pnpm format:check
+pnpm test                 # vp test (Vitest) in every package
 pnpm test:tooling
 pnpm typecheck
 pnpm --filter perpix-app <script>   # any script of one app, e.g. scripts:generate-api
 ```
 
-[Turborepo](https://turborepo.dev/) runs the tasks in `turbo.json`; `pnpm-workspace.yaml` lists the workspaces and holds the pnpm settings both apps share.
+[Vite+](https://viteplus.dev/) (`vp`) is the single toolchain: `vp dev`/`vp build` (Vite 8 + Rolldown + Oxc), `vp test` (Vitest 5), `vp lint` (Oxlint), `vp fmt` (Oxfmt) and `vp run`, the task runner that replaced Turborepo. `vp run -r <task>` runs a script in every package in workspace-dependency order and caches the result (`run.cache` in the root `vite.config.ts`). `pnpm-workspace.yaml` lists the workspaces and holds the pnpm settings both apps share. Vite+ needs Node `^22.18 || ^24.11 || >=26` (`.nvmrc` pins 24).
 
 ## Adding shared code
 
@@ -39,9 +40,11 @@ Anything that deploys these apps (Komodo stacks, CI) must point at `apps/<name>/
 ## Linting and formatting
 
 `packages/tooling` (`@perpix/tooling`) owns the Oxlint and Oxfmt rules, ignores,
-Tailwind sorting, and the custom design-token rule. Workspace config files only
-import these presets, so editors and package commands use the same rules. Tool
-versions are pinned once in the pnpm catalog. ESLint and Prettier are no longer
+Tailwind sorting, and the custom design-token rule. The root `vite.config.ts`
+loads them into its `lint` and `fmt` blocks; `vp lint` and `vp fmt` use that root
+config from any package directory, so there are no per-package config files.
+Path-specific rules are `overrides` with workspace paths. The `vite-plus` version
+in the pnpm catalog pins Vite, Vitest, Oxlint, Oxfmt and tsrs together. ESLint and Prettier are no longer
 invoked or installed directly by the workspace.
 
 Every app and shared package has `lint`, `lint:fix`, `format`, and `format:check`
@@ -71,14 +74,14 @@ beta, so compiler upgrades require the workspace typechecks and tooling tests.
 The TypeScript package remains only in the two apps for the AST API required by
 `openapi-typescript` and the API generators, not for checking or transpiling apps.
 
-The `perpix-ts` executable from `@perpix/tooling` runs TypeScript scripts through
-Oxc's Node register hook, replacing `tsx`. It supports `--tsconfig <path>` and
-forwards Node flags (including `--test`) and script arguments. For example:
+`vpx` (from Vite+) runs TypeScript scripts, replacing `tsx` and the former
+`perpix-ts` wrapper. It supports `--tsconfig <path>` and forwards Node flags
+(including `--test`) and script arguments. For example:
 
 ```sh
-pnpm --filter perpix-app exec perpix-ts --tsconfig scripts/tsconfig.json --test scripts/generate-api/public-schema.test.ts
+pnpm --filter perpix-app exec vpx --tsconfig scripts/tsconfig.json --test scripts/generate-api/public-schema.test.ts
 ```
 
-Caption-renderer unit tests use Vitest 5 with Vite 8. Browser end-to-end tests
-continue to use Playwright; native JavaScript tooling tests use Node's test
-runner. These runners exercise the same Vite/Oxc-built code.
+Unit and tooling tests in every package run on Vitest 5 through `vp test`;
+import test APIs from `vite-plus/test`. Browser end-to-end tests continue to use
+Playwright.

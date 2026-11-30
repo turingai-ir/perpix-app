@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { buildPages, pageAt, type CaptionWord } from "../words";
 
 const w = (startMs: number, endMs: number): CaptionWord => ({

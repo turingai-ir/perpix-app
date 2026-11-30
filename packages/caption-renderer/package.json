@@ -1,10 +1,10 @@
 {
   "name": "@perpix/caption-renderer",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
+  "description": "How a caption looks at a moment in time. Shared by the app, which exports the video, and the admin panel, which previews the presets, so the two can never differ.",
   "type": "module",
   "sideEffects": false,
-  "description": "How a caption looks at a moment in time. Shared by the app, which exports the video, and the admin panel, which previews the presets, so the two can never differ.",
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react.tsx",
@@ -12,22 +12,20 @@
   },
   "scripts": {
     "typecheck": "tsrs -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
-    "format": "oxfmt --write .",
-    "format:check": "oxfmt --check ."
-  },
-  "devDependencies": {
-    "@types/react": "^19",
-    "vitest": "catalog:",
-    "@perpix/tooling": "workspace:*",
-    "oxlint": "catalog:",
-    "oxfmt": "catalog:",
-    "tsrs": "catalog:"
+    "test": "vp test run",
+    "lint": "vp lint .",
+    "lint:fix": "vp lint --fix .",
+    "format": "vp fmt --write .",
+    "format:check": "vp fmt --check ."
   },
   "dependencies": {
-    "konva": "^10.9.1"
+    "konva": "^10.11.0"
+  },
+  "devDependencies": {
+    "@perpix/tooling": "workspace:*",
+    "@types/react": "^19.3.3",
+    "tsrs": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "react": "^19"

@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import test from "node:test";
+import { test } from "vite-plus/test";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const fixture = mkdtempSync(join(tmpdir(), "perpix-tooling-"));
@@ -12,11 +12,10 @@ process.on("exit", () => rmSync(fixture, { recursive: true, force: true }));
 function lint(source) {
   const file = join(fixture, "example.tsx");
   writeFileSync(file, source);
-  return spawnSync(
-    "pnpm",
-    ["exec", "oxlint", "-c", "oxlint.config.mts", "--no-ignore", file],
-    { cwd: root, encoding: "utf8" },
-  );
+  return spawnSync("pnpm", ["exec", "vp", "lint", "--no-ignore", file], {
+    cwd: root,
+    encoding: "utf8",
+  });
 }
 test("lint rejects broken hooks", () => {
   const result = lint(
@@ -48,7 +47,7 @@ test("design-token rule runs from the root and the app directory", () => {
   );
   try {
     for (const cwd of [root, join(root, "apps/app")]) {
-      const result = spawnSync("pnpm", ["exec", "oxlint", file], {
+      const result = spawnSync("pnpm", ["exec", "vp", "lint", file], {
         cwd,
         encoding: "utf8",
       });
@@ -74,10 +73,14 @@ test("lint accepts valid React code", () => {
 
 test("lint excludes generated clients from root and app commands", () => {
   for (const cwd of [root, join(root, "apps/app"), join(root, "apps/admin")]) {
-    const result = spawnSync("pnpm", ["exec", "oxlint", "--debug", "files"], {
-      cwd,
-      encoding: "utf8",
-    });
+    const result = spawnSync(
+      "pnpm",
+      ["exec", "vp", "lint", "--debug", "files"],
+      {
+        cwd,
+        encoding: "utf8",
+      },
+    );
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.doesNotMatch(
       result.stdout,
