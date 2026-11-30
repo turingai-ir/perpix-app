@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@perpix/ui/components/card";
 import { Slider } from "@perpix/ui/components/slider";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Slider",
@@ -15,7 +16,7 @@ const meta = {
     disabled: false,
     error: false,
     showValueBubble: false,
-    "aria-label": "مقدار اسلایدر",
+    "aria-label": m["slider.sliderValue"](),
   },
   argTypes: {
     variant: {
@@ -51,7 +52,7 @@ function SliderDemo() {
     <Card variant="glass" className="w-full space-y-2 rounded-card p-inset">
       <div className="flex justify-between text-footnote">
         <span id={labelId} className="text-muted-foreground">
-          اندازه فونت زیرنویس
+          {m["slider.captionFontSize"]()}
         </span>
         <span dir="ltr" className="font-semibold text-primary">
           {value}px
@@ -80,15 +81,18 @@ function SliderBubbleDemo() {
     <Card variant="glass" className="w-full space-y-6 rounded-card p-inset-lg">
       <div className="flex justify-between text-footnote">
         <span id={labelId} className="text-muted-foreground">
-          میزان شفافیت شیشه (با حباب شناور)
+          {m["slider.glassOpacityBubble"]()}
         </span>
-        <span className="font-semibold text-primary">{val}٪</span>
+        <span className="font-semibold text-primary">
+          {val}
+          {m["common.active"]()}
+        </span>
       </div>
       <Slider
         aria-labelledby={labelId}
         value={val}
         showValueBubble
-        formatValue={(v) => `${v}٪`}
+        formatValue={(v) => m["slider.percentValue"]({ v })}
         onValueChange={(newVal) => typeof newVal === "number" && setVal(newVal)}
         min={0}
         max={100}
@@ -98,7 +102,7 @@ function SliderBubbleDemo() {
 }
 
 export const WithValueBubble: Story = {
-  name: "حباب مقدار شناور (Live Value Bubble)",
+  name: m["slider.liveValueBubbleStory"](),
   render: () => <SliderBubbleDemo />,
 };
 
@@ -110,7 +114,7 @@ function RangeSliderDemo() {
     <Card variant="glass" className="w-full space-y-6 rounded-card p-inset-lg">
       <div className="flex justify-between text-footnote">
         <span id={labelId} className="text-muted-foreground">
-          بازه زمانی برش ویدیو
+          {m["slider.videoTrimRange"]()}
         </span>
         <span dir="ltr" className="font-semibold text-primary">
           {range[0]}s – {range[1]}s
@@ -134,32 +138,58 @@ function RangeSliderDemo() {
 }
 
 export const RangeSlider: Story = {
-  name: "انتخاب بازه (Range Slider)",
+  name: m["slider.rangeSliderStory"](),
   render: () => <RangeSliderDemo />,
 };
 
 export const States: Story = {
-  name: "همه حالت‌ها (States & Variants)",
+  name: m["slider.statesVariantsStory"](),
   render: () => (
-    <Card variant="glass" className="flex w-full flex-col gap-block rounded-card p-inset-lg">
+    <Card
+      variant="glass"
+      className="flex w-full flex-col gap-block rounded-card p-inset-lg"
+    >
       <div className="space-y-1.5">
-        <span className="text-footnote text-muted-foreground">پیش‌فرض (Default)</span>
-        <Slider defaultValue={55} aria-label="اسلایدر پیش‌فرض" />
+        <span className="text-footnote text-muted-foreground">
+          {m["slider.defaultLabel"]()}
+        </span>
+        <Slider
+          defaultValue={55}
+          aria-label={m["slider.defaultSliderAriaLabel"]()}
+        />
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-footnote text-muted-foreground">شیشه‌ای (Glass)</span>
-        <Slider variant="glass" defaultValue={40} aria-label="اسلایدر شیشه‌ای" />
+        <span className="text-footnote text-muted-foreground">
+          {m["common.glass"]()}
+        </span>
+        <Slider
+          variant="glass"
+          defaultValue={40}
+          aria-label={m["slider.glassSliderAriaLabel"]()}
+        />
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-footnote text-muted-foreground">غیرفعال (Disabled)</span>
-        <Slider disabled defaultValue={65} aria-label="اسلایدر غیرفعال" />
+        <span className="text-footnote text-muted-foreground">
+          {m["slider.disabledLabel"]()}
+        </span>
+        <Slider
+          disabled
+          defaultValue={65}
+          aria-label={m["slider.disabledSliderAriaLabel"]()}
+        />
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-footnote text-destructive">خطا (Error)</span>
-        <Slider error defaultValue={85} aria-label="اسلایدر با خطا" />
+        <span className="text-footnote text-destructive">
+          {m["slider.errorLabel"]()}
+        </span>
+        <Slider
+          error
+          defaultValue={85}
+          aria-label={m["slider.errorSliderAriaLabel"]()}
+        />
       </div>
     </Card>
   ),

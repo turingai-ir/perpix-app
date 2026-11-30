@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
   type DropdownMenuContentProps,
 } from "@perpix/ui/components/dropdown-menu";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/DropdownMenu",
@@ -65,7 +66,7 @@ function MenuDemo(args: DropdownMenuContentProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="glass" />}>
-        منوی عملیات
+        {m["dropdownMenu.actionsMenu"]()}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         variant={args.variant}
@@ -74,32 +75,34 @@ function MenuDemo(args: DropdownMenuContentProps) {
         sideOffset={args.sideOffset}
       >
         <DropdownMenuGroup>
-          <DropdownMenuLabel>عملیات استودیو</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            {m["dropdownMenu.studioActions"]()}
+          </DropdownMenuLabel>
           <DropdownMenuItem>
             <PencilSimpleIcon size={16} aria-hidden="true" />
-            ویرایش پروژه
+            {m["dropdownMenu.editProject"]()}
           </DropdownMenuItem>
           <DropdownMenuItem>
             <CopyIcon size={16} aria-hidden="true" />
-            تکثیر لایه
+            {m["dropdownMenu.duplicateLayer"]()}
             <DropdownMenuShortcut>Ctrl+D</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem disabled>
             <SparkleIcon size={16} aria-hidden="true" />
-            خروجی ۴K (نیازمند اشتراک)
+            {m["dropdownMenu.export4kPremium"]()}
           </DropdownMenuItem>
           <DropdownMenuCheckboxItem
             checked={showGuides}
             onCheckedChange={setShowGuides}
           >
             <EyeIcon size={16} aria-hidden="true" />
-            نمایش خطوط راهنما
+            {m["dropdownMenu.showGuides"]()}
           </DropdownMenuCheckboxItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive">
           <TrashIcon size={16} aria-hidden="true" />
-          حذف دائمی
+          {m["common.deletePermanently"]()}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -122,43 +125,43 @@ export const Default: Story = {
 };
 
 export const OpenVariants: Story = {
-  name: "حالت باز و متریال‌ها (Open & Variants)",
+  name: m["common.openAndVariants"](),
   render: () => (
     <div className="flex flex-wrap items-center justify-center gap-36 py-16">
       <DropdownMenu open>
         <DropdownMenuTrigger render={<Button variant="glass" />}>
-          شیشه‌ای (Glass)
+          {m["common.glass"]()}
         </DropdownMenuTrigger>
         <DropdownMenuContent variant="glass" side="bottom">
           <DropdownMenuItem>
             <PencilSimpleIcon size={16} aria-hidden="true" />
-            ویرایش عنوان
+            {m["dropdownMenu.editTitle"]()}
           </DropdownMenuItem>
           <DropdownMenuItem>
             <CopyIcon size={16} aria-hidden="true" />
-            کپی لینک
+            {m["dropdownMenu.copyLink"]()}
             <DropdownMenuShortcut>⌘C</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive">
             <TrashIcon size={16} aria-hidden="true" />
-            حذف
+            {m["common.delete"]()}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       <DropdownMenu open>
         <DropdownMenuTrigger render={<Button variant="glass" />}>
-          مات (Flat)
+          {m["dropdownMenu.flatVariant"]()}
         </DropdownMenuTrigger>
         <DropdownMenuContent variant="flat" side="bottom">
           <DropdownMenuItem>
             <PencilSimpleIcon size={16} aria-hidden="true" />
-            ویرایش عنوان
+            {m["dropdownMenu.editTitle"]()}
           </DropdownMenuItem>
           <DropdownMenuCheckboxItem defaultChecked>
             <EyeIcon size={16} aria-hidden="true" />
-            پیش‌نمایش زنده
+            {m["dropdownMenu.livePreview"]()}
           </DropdownMenuCheckboxItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -167,20 +170,26 @@ export const OpenVariants: Story = {
 };
 
 export const PlacementsAndRTL: Story = {
-  name: "جهت‌یابی منطقی و RTL (Logical Placements)",
+  name: m["common.logicalPlacements"](),
   render: () => (
     <div className="grid grid-cols-2 gap-group sm:grid-cols-4">
       {(["top", "bottom", "inline-start", "inline-end"] as const).map(
         (side) => (
           <DropdownMenu key={side}>
             <DropdownMenuTrigger render={<Button variant="glass" size="sm" />}>
-              جهت {side}
+              {m["common.side"]()} {side}
             </DropdownMenuTrigger>
             <DropdownMenuContent side={side}>
               <DropdownMenuGroup>
-                <DropdownMenuLabel>جهت {side}</DropdownMenuLabel>
-                <DropdownMenuItem>گزینه اول</DropdownMenuItem>
-                <DropdownMenuItem>گزینه دوم</DropdownMenuItem>
+                <DropdownMenuLabel>
+                  {m["common.side"]()} {side}
+                </DropdownMenuLabel>
+                <DropdownMenuItem>
+                  {m["dropdownMenu.optionOne"]()}
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  {m["dropdownMenu.optionTwo"]()}
+                </DropdownMenuItem>
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>

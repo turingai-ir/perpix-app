@@ -13,6 +13,7 @@ import {
   CardMedia,
   CardTitle,
 } from "@perpix/ui/components/card";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Card",
@@ -61,28 +62,25 @@ export const Playground: Story = {
   render: (args) => (
     <Card {...args} className="mx-auto max-w-md">
       <CardHeader>
-        <CardTitle>پروژه زیرنویس هوشمند</CardTitle>
-        <CardDescription>
-          آخرین به‌روزرسانی: ۵ دقیقه پیش
-        </CardDescription>
+        <CardTitle>{m["card.smartSubtitleProject"]()}</CardTitle>
+        <CardDescription>{m["card.lastUpdated"]()}</CardDescription>
         <CardAction>
           <Badge variant="success" dot>
-            آماده
+            {m["common.ready"]()}
           </Badge>
         </CardAction>
       </CardHeader>
       <CardContent>
         <p className="text-subhead text-muted-foreground">
-          همگام‌سازی خودکار زیرنویس فارسی و انگلیسی با فونت وزیرمتن و خروجی
-          استاندارد استودیویی.
+          {m["card.projectDescription"]()}
         </p>
       </CardContent>
       <CardFooter className="justify-end">
         <Button type="button" variant="subtle" size="sm">
-          پیش‌نمایش
+          {m["common.preview"]()}
         </Button>
         <Button type="button" variant="tinted" size="sm">
-          باز کردن استودیو
+          {m["card.openStudio"]()}
         </Button>
       </CardFooter>
     </Card>
@@ -97,12 +95,11 @@ export const AllVariants: Story = {
           <Card key={variant} variant={variant}>
             <CardHeader>
               <CardTitle>{variant}</CardTitle>
-              <CardDescription>سطح بصری کارت</CardDescription>
+              <CardDescription>{m["card.surfaceTitle"]()}</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-footnote text-muted-foreground">
-                محتوای نمونه برای نمایش خوانایی و کنتراست در هر دو تم روشن و
-                تاریک.
+                {m["card.readabilityNote"]()}
               </p>
             </CardContent>
           </Card>
@@ -119,8 +116,16 @@ export const InteractiveAndSelectable: Story = {
     return (
       <div className="grid grid-cols-1 gap-block sm:grid-cols-3">
         {[
-          { id: "starter", title: "پایه", desc: "مناسب شروع سریع" },
-          { id: "pro", title: "حرفه‌ای", desc: "امکانات کامل استودیو" },
+          {
+            id: "starter",
+            title: m["card.starterPlan"](),
+            desc: m["card.starterDescription"](),
+          },
+          {
+            id: "pro",
+            title: m["card.proPlan"](),
+            desc: m["card.proDescription"](),
+          },
         ].map((plan) => (
           <Card
             key={plan.id}
@@ -139,7 +144,7 @@ export const InteractiveAndSelectable: Story = {
               <CardDescription>{plan.desc}</CardDescription>
               <CardAction>
                 {selectedPlan === plan.id ? (
-                  <Badge variant="tinted">انتخاب‌شده</Badge>
+                  <Badge variant="tinted">{m["common.selected"]()}</Badge>
                 ) : null}
               </CardAction>
             </CardHeader>
@@ -152,8 +157,8 @@ export const InteractiveAndSelectable: Story = {
           render={<button type="button" className="text-start" />}
         >
           <CardHeader>
-            <CardTitle>سازمانی</CardTitle>
-            <CardDescription>به‌زودی فعال می‌شود</CardDescription>
+            <CardTitle>{m["card.enterprisePlan"]()}</CardTitle>
+            <CardDescription>{m["card.comingSoon"]()}</CardDescription>
           </CardHeader>
         </Card>
       </div>
@@ -168,13 +173,15 @@ export const MediaCard: Story = {
         <SparkleIcon className="size-8 text-primary" aria-hidden="true" />
       </CardMedia>
       <CardHeader>
-        <CardTitle>افزایش کیفیت تصویر</CardTitle>
-        <CardDescription>وضوح 4K با حفظ جزئیات طبیعی</CardDescription>
+        <CardTitle>{m["card.imageEnhancement"]()}</CardTitle>
+        <CardDescription>{m["card.resolutionDescription"]()}</CardDescription>
       </CardHeader>
       <CardFooter className="justify-between">
-        <span className="text-footnote text-muted-foreground">۱۲۰ اعتبار</span>
+        <span className="text-footnote text-muted-foreground">
+          {m["card.creditCost"]()}
+        </span>
         <Button type="button" variant="tinted" size="sm">
-          شروع پردازش
+          {m["common.startProcessing"]()}
         </Button>
       </CardFooter>
     </Card>

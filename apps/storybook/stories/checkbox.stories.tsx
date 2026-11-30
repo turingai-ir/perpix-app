@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import { Card } from "@perpix/ui/components/card";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Checkbox",
@@ -13,7 +14,7 @@ const meta = {
     error: false,
     indeterminate: false,
     defaultChecked: true,
-    "aria-label": "انتخاب گزینه",
+    "aria-label": m["checkbox.selectOption"](),
   },
   argTypes: {
     variant: {
@@ -54,7 +55,7 @@ function CheckboxDemo() {
     >
       <Checkbox id={id} checked={checked} onCheckedChange={setChecked} />
       <span className="text-body font-medium text-foreground">
-        اعمال افکت رنگی روی کلمه فعال
+        {m["checkbox.activeWordColorEffect"]()}
       </span>
     </label>
   );
@@ -66,9 +67,9 @@ export const Default: Story = {
 
 function LayerSelectionTree() {
   const [layers, setLayers] = useState([
-    { id: "1", label: "زیرنویس عنوان اصلی", checked: true },
-    { id: "2", label: "انیمیشن ورود متن", checked: false },
-    { id: "3", label: "افکت هایلایت کلمات", checked: true },
+    { id: "1", label: m["checkbox.mainTitleSubtitle"](), checked: true },
+    { id: "2", label: m["checkbox.textEntryAnimation"](), checked: false },
+    { id: "3", label: m["checkbox.wordHighlightEffect"](), checked: true },
   ]);
 
   const allChecked = layers.every((l) => l.checked);
@@ -87,14 +88,17 @@ function LayerSelectionTree() {
   };
 
   return (
-    <Card variant="glass" className="flex w-full max-w-xs flex-col gap-group rounded-panel p-inset">
+    <Card
+      variant="glass"
+      className="flex w-full max-w-xs flex-col gap-group rounded-panel p-inset"
+    >
       <label className="flex cursor-pointer items-center gap-3 border-b border-glass-edge-light pb-2 text-body font-semibold text-foreground select-none">
         <Checkbox
           checked={allChecked}
           indeterminate={isIndeterminate}
           onCheckedChange={handleToggleAll}
         />
-        <span>انتخاب همه لایه‌ها (Tri-State)</span>
+        <span>{m["checkbox.selectAllLayers"]()}</span>
       </label>
       <div className="flex flex-col gap-2.5 ps-6">
         {layers.map((layer) => (
@@ -115,7 +119,7 @@ function LayerSelectionTree() {
 }
 
 export const TriStateIndeterminate: Story = {
-  name: "حالت سه‌گانه (Tri-State Indeterminate)",
+  name: m["checkbox.triState"](),
   render: () => <LayerSelectionTree />,
 };
 
@@ -131,42 +135,50 @@ function ErrorCheckboxDemo() {
       >
         <Checkbox id={id} error aria-describedby={errorId} />
         <span className="text-body font-medium text-destructive">
-          شرایط و حریم خصوصی را می‌پذیرم
+          {m["checkbox.acceptTerms"]()}
         </span>
       </label>
       <span id={errorId} className="ps-8 text-caption text-destructive">
-        پذیرش قوانین جهت ادامه فرایند الزامی است.
+        {m["checkbox.termsRequired"]()}
       </span>
     </div>
   );
 }
 
 export const WithError: Story = {
-  name: "حالت خطا (Validation Error)",
+  name: m["common.validationError"](),
   render: () => <ErrorCheckboxDemo />,
 };
 
 export const States: Story = {
-  name: "همه حالت‌ها و سایزها (States & Sizes)",
+  name: m["checkbox.statesAndSizes"](),
   render: () => (
     <div className="flex flex-col gap-section">
       <div className="flex flex-wrap items-center gap-6">
-        <Checkbox defaultChecked aria-label="انتخاب‌شده" />
-        <Checkbox aria-label="انتخاب‌نشده" />
-        <Checkbox indeterminate aria-label="حالت نامشخص" />
-        <Checkbox disabled defaultChecked aria-label="غیرفعال انتخاب‌شده" />
-        <Checkbox disabled aria-label="غیرفعال انتخاب‌نشده" />
-        <Checkbox error aria-label="دارای خطا" />
+        <Checkbox defaultChecked aria-label={m["common.selected"]()} />
+        <Checkbox aria-label={m["checkbox.unselected"]()} />
+        <Checkbox indeterminate aria-label={m["checkbox.indeterminate"]()} />
+        <Checkbox
+          disabled
+          defaultChecked
+          aria-label={m["checkbox.disabledChecked"]()}
+        />
+        <Checkbox disabled aria-label={m["checkbox.disabledUnchecked"]()} />
+        <Checkbox error aria-label={m["checkbox.hasError"]()} />
       </div>
 
       <div className="flex flex-wrap items-center gap-6">
-        <Checkbox size="sm" defaultChecked aria-label="کوچک انتخاب‌شده" />
-        <Checkbox size="sm" aria-label="کوچک انتخاب‌نشده" />
-        <Checkbox variant="glass" aria-label="شیشه‌ای انتخاب‌نشده" />
+        <Checkbox
+          size="sm"
+          defaultChecked
+          aria-label={m["checkbox.smallChecked"]()}
+        />
+        <Checkbox size="sm" aria-label={m["checkbox.smallUnchecked"]()} />
+        <Checkbox variant="glass" aria-label={m["checkbox.glassUnchecked"]()} />
         <Checkbox
           variant="glass"
           defaultChecked
-          aria-label="شیشه‌ای انتخاب‌شده"
+          aria-label={m["checkbox.glassChecked"]()}
         />
       </div>
     </div>

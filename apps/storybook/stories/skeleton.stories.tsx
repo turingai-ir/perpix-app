@@ -10,6 +10,7 @@ import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Skeleton, SkeletonText } from "@perpix/ui/components/skeleton";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Skeleton",
@@ -64,29 +65,35 @@ export const Default: Story = {
 };
 
 export const ShimmerAndPulse: Story = {
-  name: "حالت‌های انیمیشن (Shimmer & Pulse)",
+  name: m["skeleton.animationModesStory"](),
   render: () => (
     <Card variant="glass" className="w-full space-y-6 rounded-card p-inset-lg">
       <div className="space-y-2">
         <div className="flex justify-between text-caption font-medium text-foreground">
-          <span>شیمر شیشه‌ای (Shimmer - پیش‌فرض)</span>
-          <span className="text-primary">موج بازتاب نور</span>
+          <span>{m["skeleton.glassShimmerDefault"]()}</span>
+          <span className="text-primary">
+            {m["skeleton.lightReflectionWave"]()}
+          </span>
         </div>
         <Skeleton shape="card" animation="shimmer" className="h-16 w-full" />
       </div>
 
       <div className="space-y-2">
         <div className="flex justify-between text-caption font-medium text-foreground">
-          <span>پالس نرم (Pulse)</span>
-          <span className="text-muted-foreground">تغییر نرم شفافیت</span>
+          <span>{m["skeleton.softPulse"]()}</span>
+          <span className="text-muted-foreground">
+            {m["skeleton.softOpacityChange"]()}
+          </span>
         </div>
         <Skeleton shape="card" animation="pulse" className="h-16 w-full" />
       </div>
 
       <div className="space-y-2">
         <div className="flex justify-between text-caption font-medium text-foreground">
-          <span>بدون انیمیشن (Static)</span>
-          <span className="text-muted-foreground">حالت ثابت</span>
+          <span>{m["skeleton.noAnimation"]()}</span>
+          <span className="text-muted-foreground">
+            {m["skeleton.staticMode"]()}
+          </span>
         </div>
         <Skeleton shape="card" animation="none" className="h-16 w-full" />
       </div>
@@ -95,33 +102,33 @@ export const ShimmerAndPulse: Story = {
 };
 
 export const Variants: Story = {
-  name: "تمام متریال‌ها (Variants)",
+  name: m["skeleton.allVariantsStory"](),
   render: () => (
     <Card variant="glass" className="w-full space-y-4 rounded-card p-inset-lg">
       <div className="space-y-1.5">
         <span className="text-caption font-medium text-foreground">
-          Glass (پیش‌فرض)
+          {m["skeleton.glassDefault"]()}
         </span>
         <Skeleton variant="glass" className="h-12 w-full" />
       </div>
 
       <div className="space-y-1.5">
         <span className="text-caption font-medium text-foreground">
-          Tinted (تینت برند پرپیکس)
+          {m["skeleton.tintedBrand"]()}
         </span>
         <Skeleton variant="tinted" className="h-12 w-full" />
       </div>
 
       <div className="space-y-1.5">
         <span className="text-caption font-medium text-foreground">
-          Card (سطح کارت)
+          {m["skeleton.cardSurface"]()}
         </span>
         <Skeleton variant="card" className="h-12 w-full" />
       </div>
 
       <div className="space-y-1.5">
         <span className="text-caption font-medium text-foreground">
-          Subtle (ملایم)
+          {m["skeleton.subtle"]()}
         </span>
         <Skeleton variant="subtle" className="h-12 w-full" />
       </div>
@@ -130,12 +137,15 @@ export const Variants: Story = {
 };
 
 export const VideoProjectCardSkeleton: Story = {
-  name: "پیش‌نمایش کارت ویدیو (Project Card Skeleton)",
+  name: m["skeleton.projectCardStory"](),
   render: () => (
-    <Card variant="glass" className="w-full max-w-sm space-y-3.5 rounded-card p-inset">
+    <Card
+      variant="glass"
+      className="w-full max-w-sm space-y-3.5 rounded-card p-inset"
+    >
       <div className="relative aspect-video w-full overflow-hidden rounded-control">
         <Skeleton shape="rounded" className="size-full" />
-        <div className="absolute top-2.5 end-2.5">
+        <div className="absolute end-2.5 top-2.5">
           <Skeleton shape="pill" className="h-6 w-16" />
         </div>
       </div>
@@ -149,10 +159,7 @@ export const VideoProjectCardSkeleton: Story = {
       </div>
 
       <div className="flex items-center gap-2 pt-1">
-        <Skeleton
-          shape="rounded"
-          className="h-9 flex-1 pointer-coarse:h-11"
-        />
+        <Skeleton shape="rounded" className="h-9 flex-1 pointer-coarse:h-11" />
         <Skeleton shape="rounded" className="size-9 pointer-coarse:size-11" />
       </div>
     </Card>
@@ -166,25 +173,26 @@ function LoadingToggleDemo() {
     <div className="w-full space-y-4">
       <div className="flex items-center justify-between">
         <span className="text-footnote font-medium text-muted-foreground">
-          شبیه‌سازی دریافت اطلاعات از سرور
+          {m["skeleton.simulateServerFetch"]()}
         </span>
-        <Button
-          variant="tinted"
-          size="sm"
-          onClick={() => setLoading(!loading)}
-        >
+        <Button variant="tinted" size="sm" onClick={() => setLoading(!loading)}>
           <ArrowsClockwiseIcon aria-hidden="true" className="size-4" />
-          {loading ? "نمایش محتوای واقعی" : "مشاهده حالت لودینگ"}
+          {loading
+            ? m["skeleton.showRealContent"]()
+            : m["skeleton.showLoadingState"]()}
         </Button>
       </div>
 
-      <Card variant="glass"
+      <Card
+        variant="glass"
         aria-busy={loading}
         className="rounded-card p-inset-lg"
       >
         {loading ? (
           <div role="status" className="space-y-4">
-            <span className="sr-only">در حال بارگذاری اطلاعات پروژه...</span>
+            <span className="sr-only">
+              {m["skeleton.loadingProjectInfo"]()}
+            </span>
             <div className="flex items-center gap-3.5">
               <Skeleton shape="pill" className="size-14" />
               <div className="flex-1 space-y-2">
@@ -213,31 +221,30 @@ function LoadingToggleDemo() {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-headline font-semibold text-foreground">
-                    پروژه استودیو ویدیو
+                    {m["skeleton.sampleProjectTitle"]()}
                   </h3>
                   <Badge variant="brand" size="sm">
-                    هوش مصنوعی
+                    {m["skeleton.artificialIntelligence"]()}
                   </Badge>
                 </div>
                 <p className="text-caption text-muted-foreground">
-                  ایجاد شده در ۲۴ نوامبر ۲۰۲۶ • نسخه ۱.۴
+                  {m["skeleton.sampleProjectMeta"]()}
                 </p>
               </div>
             </div>
 
             <p className="text-footnote leading-relaxed text-foreground/90">
-              این پروژه شامل تولید خودکار زیرنویس هوشمند و همگام‌سازی کلمه‌ها
-              در میلی‌ثانیه برای شبکه‌های اجتماعی است.
+              {m["skeleton.sampleProjectDescription"]()}
             </p>
 
             <div className="flex gap-2 pt-1">
               <Button variant="brand" size="sm">
                 <PlayIcon aria-hidden="true" className="size-4" />
-                اجرای پیش‌نمایش
+                {m["skeleton.playPreview"]()}
               </Button>
               <Button variant="outline" size="sm">
                 <CheckCircleIcon aria-hidden="true" className="size-4" />
-                دانلود زیرنویس
+                {m["skeleton.downloadCaptions"]()}
               </Button>
             </div>
           </div>
@@ -248,6 +255,6 @@ function LoadingToggleDemo() {
 }
 
 export const InteractiveToggle: Story = {
-  name: "تغییر وضعیت بارگذاری (Interactive Toggle)",
+  name: m["skeleton.interactiveToggleStory"](),
   render: () => <LoadingToggleDemo />,
 };

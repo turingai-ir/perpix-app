@@ -11,6 +11,7 @@ import {
   PopoverTrigger,
 } from "@perpix/ui/components/popover";
 import { Switch } from "@perpix/ui/components/switch";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Popover",
@@ -20,7 +21,7 @@ const meta = {
     side: "bottom",
     align: "center",
     sideOffset: 8,
-    closeLabel: "بستن",
+    closeLabel: m["common.close"](),
   },
   argTypes: {
     variant: {
@@ -58,7 +59,7 @@ export const Playground: Story = {
   render: (args) => (
     <Popover>
       <PopoverTrigger render={<Button variant="glass" />}>
-        نمایش اطلاعات حساب
+        {m["popover.showAccountInfo"]()}
       </PopoverTrigger>
       <PopoverContent
         variant={args.variant}
@@ -67,10 +68,9 @@ export const Playground: Story = {
         sideOffset={args.sideOffset}
         closeLabel={args.closeLabel}
       >
-        <PopoverTitle>اعتبار باقی‌مانده حساب</PopoverTitle>
+        <PopoverTitle>{m["popover.remainingCreditTitle"]()}</PopoverTitle>
         <PopoverDescription className="mt-1">
-          شما ۱۲۰ دقیقه اعتبار پردازش زیرنویس هوشمند تا پایان ماه جاری در اختیار
-          دارید.
+          {m["popover.remainingCreditDescription"]()}
         </PopoverDescription>
       </PopoverContent>
     </Popover>
@@ -81,13 +81,12 @@ export const Default: Story = {
   render: () => (
     <Popover>
       <PopoverTrigger render={<Button variant="glass" />}>
-        نمایش اطلاعات شیشه‌ای
+        {m["popover.showGlassInfo"]()}
       </PopoverTrigger>
-      <PopoverContent closeLabel="بستن">
-        <PopoverTitle>اعتبار باقی‌مانده حساب</PopoverTitle>
+      <PopoverContent closeLabel={m["common.close"]()}>
+        <PopoverTitle>{m["popover.remainingCreditTitle"]()}</PopoverTitle>
         <PopoverDescription className="mt-1">
-          شما ۱۲۰ دقیقه اعتبار پردازش زیرنویس هوشمند تا پایان ماه جاری در اختیار
-          دارید.
+          {m["popover.remainingCreditDescription"]()}
         </PopoverDescription>
       </PopoverContent>
     </Popover>
@@ -95,29 +94,37 @@ export const Default: Story = {
 };
 
 export const OpenVariants: Story = {
-  name: "حالت باز و متریال‌ها (Open & Variants)",
+  name: m["common.openAndVariants"](),
   render: () => (
     <div className="flex flex-wrap items-center justify-center gap-24 py-12">
       <Popover open>
         <PopoverTrigger render={<Button variant="glass" />}>
-          متریال شیشه‌ای (Glass)
+          {m["common.percent"]()}
         </PopoverTrigger>
-        <PopoverContent variant="glass" side="top" closeLabel="بستن">
-          <PopoverTitle>پنجره شیشه‌ای</PopoverTitle>
+        <PopoverContent
+          variant="glass"
+          side="top"
+          closeLabel={m["common.close"]()}
+        >
+          <PopoverTitle>{m["popover.glassPanelTitle"]()}</PopoverTitle>
           <PopoverDescription className="mt-1">
-            نمایش روی پس‌زمینه مش و عکس برای بررسی کنتراست در دو تم.
+            {m["popover.glassPanelDescription"]()}
           </PopoverDescription>
         </PopoverContent>
       </Popover>
 
       <Popover open>
         <PopoverTrigger render={<Button variant="glass" />}>
-          متریال مات (Flat)
+          {m["common.flatMaterial"]()}
         </PopoverTrigger>
-        <PopoverContent variant="flat" side="bottom" closeLabel="بستن">
-          <PopoverTitle>پنجره بدون بلور</PopoverTitle>
+        <PopoverContent
+          variant="flat"
+          side="bottom"
+          closeLabel={m["common.close"]()}
+        >
+          <PopoverTitle>{m["popover.flatPanelTitle"]()}</PopoverTitle>
           <PopoverDescription className="mt-1">
-            مناسب برای نمایش روی ویدیو یا بوم در حال پخش.
+            {m["popover.flatPanelDescription"]()}
           </PopoverDescription>
         </PopoverContent>
       </Popover>
@@ -126,19 +133,22 @@ export const OpenVariants: Story = {
 };
 
 export const PlacementsAndRTL: Story = {
-  name: "جهت‌یابی منطقی و RTL (Logical Placements)",
+  name: m["common.logicalPlacements"](),
   render: () => (
     <div className="grid grid-cols-2 gap-group sm:grid-cols-4">
       {(["top", "bottom", "inline-start", "inline-end"] as const).map(
         (side) => (
           <Popover key={side}>
             <PopoverTrigger render={<Button variant="glass" size="sm" />}>
-              جهت {side}
+              {m["common.side"]()} {side}
             </PopoverTrigger>
-            <PopoverContent side={side} closeLabel="بستن">
-              <PopoverTitle>جایگیری {side}</PopoverTitle>
+            <PopoverContent side={side} closeLabel={m["common.close"]()}>
+              <PopoverTitle>
+                {m["popover.placement"]()} {side}
+              </PopoverTitle>
               <PopoverDescription className="mt-1">
-                پاپ‌اور در جهت منطقی {side} باز می‌شود.
+                {m["popover.placementDescriptionStart"]()} {side}{" "}
+                {m["popover.placementDescriptionEnd"]()}
               </PopoverDescription>
             </PopoverContent>
           </Popover>
@@ -156,19 +166,19 @@ function InteractiveSettingsPopover() {
     <Popover>
       <PopoverTrigger render={<Button variant="tinted" />}>
         <SlidersHorizontalIcon aria-hidden="true" />
-        تنظیمات سریع خروجی
+        {m["popover.quickExportSettings"]()}
       </PopoverTrigger>
-      <PopoverContent closeLabel="بستن">
-        <PopoverTitle>تنظیمات سریع</PopoverTitle>
+      <PopoverContent closeLabel={m["common.close"]()}>
+        <PopoverTitle>{m["popover.quickSettingsTitle"]()}</PopoverTitle>
         <PopoverDescription className="mt-1">
-          تنظیمات خروجی زیرنویس را بدون ترک تایم‌لاین تغییر دهید.
+          {m["popover.quickSettingsDescription"]()}
         </PopoverDescription>
         <div className="mt-4 flex items-center justify-between gap-group">
           <label
             htmlFor={autoSyncId}
             className="cursor-pointer text-body font-medium text-foreground"
           >
-            همگام‌سازی خودکار
+            {m["popover.autoSync"]()}
           </label>
           <Switch
             id={autoSyncId}
@@ -178,7 +188,7 @@ function InteractiveSettingsPopover() {
         </div>
         <div className="mt-4 flex justify-end gap-group">
           <PopoverClose render={<Button variant="brand" size="sm" />}>
-            تایید و بستن
+            {m["popover.confirmAndClose"]()}
           </PopoverClose>
         </div>
       </PopoverContent>
@@ -187,6 +197,6 @@ function InteractiveSettingsPopover() {
 }
 
 export const InteractiveSettings: Story = {
-  name: "فرم و اکشن تعاملی (Interactive Form)",
+  name: m["popover.interactiveFormStory"](),
   render: () => <InteractiveSettingsPopover />,
 };

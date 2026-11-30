@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineConfig, loadEnv, mergeConfig, type UserConfig } from "vite-plus";
+import { perpixI18n } from "@perpix/i18n/vite";
 import { createViteConfig } from "@perpix/tooling/vite";
 import { frontendQaGuard } from "./scripts/frontend-qa-guard.ts";
 
@@ -30,7 +31,7 @@ export default defineConfig(({ mode }) => {
     define: {
       __APP_RELEASE__: JSON.stringify(appRelease),
     },
-    plugins: frontendQa ? [frontendQaGuard()] : [],
+    plugins: [perpixI18n(), ...(frontendQa ? [frontendQaGuard()] : [])],
     server: {
       host: "localhost",
       port: 5173,
@@ -109,12 +110,12 @@ export default defineConfig(({ mode }) => {
               },
               {
                 name: "framework-vendor",
-                test: /node_modules[\\/](?:@tanstack|jotai|jotai-immer|immer|i18next|react-i18next|dayjs|jalali-plugin-dayjs)[\\/]/,
+                test: /node_modules[\\/](?:@tanstack|jotai|jotai-immer|immer|dayjs|jalali-plugin-dayjs)[\\/]/,
                 priority: 20,
               },
               {
                 name: "locale-fa",
-                test: /[\\/]locales[\\/]fa\.json$/,
+                test: /[\\/]src[\\/]paraglide[\\/]/,
                 priority: 20,
               },
               {

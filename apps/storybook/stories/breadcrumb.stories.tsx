@@ -16,6 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@perpix/ui/components/dropdown-menu";
+import { m } from "../i18n";
 
 function MockRouterLink({
   to,
@@ -47,7 +48,7 @@ const meta = {
   args: {
     variant: "plain",
     size: "default",
-    label: "مسیر ناوبری",
+    label: m["breadcrumb.navigationPath"](),
   },
 } satisfies Meta<typeof Breadcrumb>;
 
@@ -59,23 +60,20 @@ export const Playground: Story = {
     <Breadcrumb {...args}>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink
-            render={<MockRouterLink to="/" />}
-            className="gap-1"
-          >
+          <BreadcrumbLink render={<MockRouterLink to="/" />} className="gap-1">
             <HouseIcon className="size-3.5" aria-hidden="true" />
-            خانه
+            {m["common.home"]()}
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
           <BreadcrumbLink render={<MockRouterLink to="/projects" />}>
-            پروژه‌ها
+            {m["common.projects"]()}
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>تنظیمات زیرنویس</BreadcrumbPage>
+          <BreadcrumbPage>{m["breadcrumb.subtitleSettings"]()}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -88,18 +86,25 @@ export const AllVariants: Story = {
       {(["plain", "solid", "glass"] as const).map((variant) => (
         <div key={variant} className="flex flex-col gap-1.5">
           <span className="text-caption text-muted-foreground">{variant}</span>
-          <Breadcrumb variant={variant} label="مسیر ناوبری">
+          <Breadcrumb
+            variant={variant}
+            label={m["breadcrumb.navigationPath"]()}
+          >
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#home">خانه</BreadcrumbLink>
+                <BreadcrumbLink href="#home">
+                  {m["common.home"]()}
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink href="#studio">استودیو</BreadcrumbLink>
+                <BreadcrumbLink href="#studio">
+                  {m["common.studio"]()}
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>خروجی نهایی</BreadcrumbPage>
+                <BreadcrumbPage>{m["common.finalOutput"]()}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -111,33 +116,39 @@ export const AllVariants: Story = {
 
 export const CollapsedWithDropdown: Story = {
   render: () => (
-    <Breadcrumb variant="solid" label="مسیر ناوبری">
+    <Breadcrumb variant="solid" label={m["breadcrumb.navigationPath"]()}>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#home">خانه</BreadcrumbLink>
+          <BreadcrumbLink href="#home">{m["common.home"]()}</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
           <DropdownMenu>
             <DropdownMenuTrigger
-              aria-label="نمایش مسیرهای پنهان‌شده"
+              aria-label={m["breadcrumb.showHiddenPaths"]()}
               className="relative flex size-7 items-center justify-center rounded-control focus-ring hover:bg-muted/70 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
             >
-              <BreadcrumbEllipsis label="مسیرهای بیشتر" />
+              <BreadcrumbEllipsis label={m["breadcrumb.morePaths"]()} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem>مستندات</DropdownMenuItem>
-              <DropdownMenuItem>کامپوننت‌ها</DropdownMenuItem>
+              <DropdownMenuItem>
+                {m["breadcrumb.documentation"]()}
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                {m["breadcrumb.components"]()}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="#ui">رابط کاربری</BreadcrumbLink>
+          <BreadcrumbLink href="#ui">
+            {m["breadcrumb.userInterface"]()}
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>مسیر راهنما</BreadcrumbPage>
+          <BreadcrumbPage>{m["breadcrumb.guidePath"]()}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -146,20 +157,20 @@ export const CollapsedWithDropdown: Story = {
 
 export const CustomSeparatorAndDisabled: Story = {
   render: () => (
-    <Breadcrumb label="مسیر ناوبری">
+    <Breadcrumb label={m["breadcrumb.navigationPath"]()}>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#home">خانه</BreadcrumbLink>
+          <BreadcrumbLink href="#home">{m["common.home"]()}</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator>/</BreadcrumbSeparator>
         <BreadcrumbItem>
           <BreadcrumbLink href="#archived" disabled>
-            بخش آرشیوشده
+            {m["breadcrumb.archivedSection"]()}
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator>/</BreadcrumbSeparator>
         <BreadcrumbItem>
-          <BreadcrumbPage>جزئیات</BreadcrumbPage>
+          <BreadcrumbPage>{m["breadcrumb.details"]()}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

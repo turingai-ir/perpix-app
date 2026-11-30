@@ -4,6 +4,7 @@ import { CaretDownIcon, SparkleIcon } from "@phosphor-icons/react";
 import { Avatar } from "@perpix/ui/components/avatar";
 import { Button } from "@perpix/ui/components/button";
 import { Chip, ChipGroup } from "@perpix/ui/components/chip";
+import { m } from "../i18n";
 
 const VARIANTS = [
   "glass",
@@ -63,7 +64,7 @@ const meta = {
     loading: false,
     deletable: false,
     disabled: false,
-    children: "زیرنویس هوشمند",
+    children: m["chip.smartCaptions"](),
   },
 } satisfies Meta<typeof Chip>;
 
@@ -90,7 +91,7 @@ export const AllVariantsAndSizes: Story = {
             variant="solid"
             icon={<SparkleIcon aria-hidden="true" />}
           >
-            سایز {size}
+            {m["common.size"]()} {size}
           </Chip>
         ))}
       </div>
@@ -107,7 +108,7 @@ export const FilterCountsLoadingAndScrollable: Story = {
       <div className="flex flex-col gap-block rounded-card bg-card p-inset shadow-raised">
         <div className="flex flex-col gap-2">
           <span className="text-footnote text-muted-foreground">
-            فیلتر چندانتخابی (حداکثر ۲ مورد) با شمارنده و اسکرول افقی
+            {m["chip.multiSelectFilterTitle"]()}
           </span>
           <ChipGroup
             type="multiple"
@@ -119,26 +120,26 @@ export const FilterCountsLoadingAndScrollable: Story = {
             }
           >
             <Chip value="subtitle" count={24}>
-              زیرنویس خودکار
+              {m["common.autoSubtitles"]()}
             </Chip>
             <Chip value="upscale" count={18}>
-              افزایش کیفیت
+              {m["common.qualityEnhancement"]()}
             </Chip>
             <Chip value="dubbing" count={9}>
-              دوبله هوشمند
+              {m["common.smartDubbing"]()}
             </Chip>
             <Chip value="translate" count={31}>
-              ترجمه همزمان
+              {m["common.liveTranslation"]()}
             </Chip>
             <Chip value="sync" loading>
-              در حال همگام‌سازی
+              {m["chip.syncing"]()}
             </Chip>
           </ChipGroup>
         </div>
 
         <div className="flex flex-col gap-2">
           <span className="text-footnote text-muted-foreground">
-            انتخاب تکی و چیپ دارای منو
+            {m["chip.singleSelectMenuTitle"]()}
           </span>
           <ChipGroup
             type="single"
@@ -159,7 +160,7 @@ export const FilterCountsLoadingAndScrollable: Story = {
               showCheckIcon={false}
               endIcon={<CaretDownIcon aria-hidden="true" />}
             >
-              فرمت‌های بیشتر
+              {m["chip.moreFormats"]()}
             </Chip>
           </ChipGroup>
         </div>
@@ -171,9 +172,9 @@ export const FilterCountsLoadingAndScrollable: Story = {
 export const DeletableTagsAndAvatars: Story = {
   render: () => {
     const initialTags = [
-      { id: "1", name: "سارا محمدی" },
-      { id: "2", name: "امیرحسین رضایی" },
-      { id: "3", name: "نیلوفر کریمی" },
+      { id: "1", name: m["common.sampleUserName"]() },
+      { id: "2", name: m["chip.sampleUserNameAmir"]() },
+      { id: "3", name: m["chip.sampleUserNameNiloufar"]() },
     ];
     const [tags, setTags] = useState(initialTags);
 
@@ -186,7 +187,7 @@ export const DeletableTagsAndAvatars: Story = {
               variant="solid"
               avatar={<Avatar size="xs" name={tag.name} />}
               deletable
-              deleteLabel={`حذف ${tag.name}`}
+              deleteLabel={m["chip.removeItem"]({ p0: tag.name })}
               onDelete={() =>
                 setTags((prev) => prev.filter((item) => item.id !== tag.id))
               }
@@ -201,7 +202,7 @@ export const DeletableTagsAndAvatars: Story = {
               variant="outline"
               onClick={() => setTags(initialTags)}
             >
-              بازگردانی برچسب‌ها
+              {m["chip.restoreTags"]()}
             </Button>
           ) : null}
         </div>

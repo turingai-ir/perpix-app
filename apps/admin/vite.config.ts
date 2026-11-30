@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineConfig, mergeConfig } from "vite-plus";
+import { perpixI18n } from "@perpix/i18n/vite";
 import { createViteConfig } from "@perpix/tooling/vite";
 
 const srcPath = fileURLToPath(new URL("./src", import.meta.url));
@@ -16,6 +17,7 @@ const appRelease = `${packageJson.name}@${packageJson.version}`;
 
 export default defineConfig(
   mergeConfig(createViteConfig(), {
+    plugins: [perpixI18n()],
     define: {
       __APP_RELEASE__: JSON.stringify(appRelease),
     },

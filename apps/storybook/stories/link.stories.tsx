@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowLeftIcon, SparkleIcon } from "@phosphor-icons/react";
 import { Link } from "@perpix/ui/components/link";
+import { m } from "../i18n";
 
 function MockRouterLink({
   to,
@@ -23,7 +24,14 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["default", "muted", "foreground", "destructive", "plain", "glass"],
+      options: [
+        "default",
+        "muted",
+        "foreground",
+        "destructive",
+        "plain",
+        "glass",
+      ],
     },
     underline: {
       control: "select",
@@ -45,7 +53,7 @@ const meta = {
   },
   args: {
     href: "#example",
-    children: "مشاهده مستندات پرپیکس",
+    children: m["link.viewDocs"](),
     variant: "default",
     underline: "hover",
     size: "default",
@@ -64,23 +72,23 @@ export const AllVariants: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-block rounded-card bg-card p-inset shadow-raised">
       <Link href="#default" variant="default">
-        لینک اصلی (default)
+        {m["link.defaultLink"]()}
       </Link>
       <Link href="#muted" variant="muted">
-        لینک کم‌رنگ (muted)
+        {m["link.mutedLink"]()}
       </Link>
       <Link href="#foreground" variant="foreground">
-        متن اصلی (foreground)
+        {m["link.foregroundText"]()}
       </Link>
       <Link href="#destructive" variant="destructive">
-        لینک حذف (destructive)
+        {m["link.destructiveLink"]()}
       </Link>
       <Link href="#plain" variant="plain">
-        لینک ساده (plain)
+        {m["link.plainLink"]()}
       </Link>
       <Link href="#glass" variant="glass" underline="none">
         <SparkleIcon aria-hidden="true" />
-        لینک شیشه‌ای (glass)
+        {m["link.glassLink"]()}
       </Link>
     </div>
   ),
@@ -91,27 +99,27 @@ export const UnderlineAndSizes: Story = {
     <div className="flex flex-col items-start gap-block rounded-card bg-card p-inset shadow-raised">
       <div className="flex flex-wrap items-center gap-block">
         <Link href="#hover" underline="hover">
-          زیرخط در هاور
+          {m["link.underlineOnHover"]()}
         </Link>
         <Link href="#always" underline="always">
-          همیشه زیرخط‌دار
+          {m["link.alwaysUnderlined"]()}
         </Link>
         <Link href="#none" underline="none">
-          بدون زیرخط
+          {m["link.noUnderline"]()}
         </Link>
       </div>
       <div className="flex flex-wrap items-baseline gap-block">
         <Link href="#xs" size="xs">
-          لینک خیلی کوچک
+          {m["link.extraSmallLink"]()}
         </Link>
         <Link href="#sm" size="sm">
-          لینک کوچک
+          {m["link.smallLink"]()}
         </Link>
         <Link href="#default" size="default">
-          لینک استاندارد
+          {m["link.standardLink"]()}
         </Link>
         <Link href="#lg" size="lg">
-          لینک بزرگ
+          {m["link.largeLink"]()}
         </Link>
       </div>
     </div>
@@ -122,23 +130,24 @@ export const ExternalAndRouterComposition: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-block rounded-card bg-card p-inset shadow-raised">
       <p className="text-body text-foreground">
-        برای شروع کار وارد{" "}
+        {m["link.inlineToGetStarted"]()}{" "}
         <Link
           render={<MockRouterLink to="/studio" />}
           underline="always"
-          endIcon={<ArrowLeftIcon className="rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />}
+          endIcon={
+            <ArrowLeftIcon
+              className="ltr:rotate-180 rtl:rotate-0"
+              aria-hidden="true"
+            />
+          }
         >
-          استودیوی طراحی
+          {m["link.designStudio"]()}
         </Link>{" "}
-        شوید یا{" "}
-        <Link
-          href="https://perpix.ir"
-          external
-          showExternalIcon
-        >
-          راهنمای وب‌سایت
+        {m["link.inlineEnterOr"]()}{" "}
+        <Link href="https://perpix.ir" external showExternalIcon>
+          {m["link.websiteGuide"]()}
         </Link>{" "}
-        را مطالعه کنید.
+        {m["link.inlineReadIt"]()}
       </p>
     </div>
   ),
@@ -148,10 +157,10 @@ export const DisabledState: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-block rounded-card bg-card p-inset shadow-raised">
       <Link href="#disabled-text" disabled>
-        لینک متنی غیرفعال
+        {m["link.disabledTextLink"]()}
       </Link>
       <Link href="#disabled-glass" variant="glass" underline="none" disabled>
-        لینک شیشه‌ای غیرفعال
+        {m["link.disabledGlassLink"]()}
       </Link>
     </div>
   ),

@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Textarea } from "@perpix/ui/components/textarea";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Textarea",
@@ -14,8 +15,8 @@ const meta = {
     showCount: false,
     error: false,
     disabled: false,
-    placeholder: "پرامپت یا متن زیرنویس را اینجا بنویسید...",
-    "aria-label": "متن پرامپت",
+    placeholder: m["textarea.promptPlaceholder"](),
+    "aria-label": m["textarea.promptAriaLabel"](),
   },
   argTypes: {
     variant: {
@@ -61,12 +62,12 @@ function DefaultDemo() {
         htmlFor={id}
         className="block text-footnote font-medium text-foreground"
       >
-        توضیحات پروژه ویدیو
+        {m["textarea.projectDescriptionLabel"]()}
       </label>
       <Textarea
         id={id}
-        placeholder="توضیح کوتاهی درباره لحن و سبک زیرنویس بنویسید..."
-        helperText="مدل هوش مصنوعی بر اساس این توضیحات لحن ترجمه را تنظیم می‌کند."
+        placeholder={m["textarea.toneStylePlaceholder"]()}
+        helperText={m["textarea.toneHelper"]()}
       />
     </div>
   );
@@ -78,9 +79,7 @@ export const Default: Story = {
 
 function AutoResizeClearDemo() {
   const id = useId();
-  const [text, setText] = useState(
-    "تولید زیرنویس پویا با هایلایت کلمه به کلمه و فونت وزیرمتن",
-  );
+  const [text, setText] = useState<string>(m["textarea.sampleCaptionText"]());
 
   return (
     <div className="w-full space-y-1.5">
@@ -88,7 +87,7 @@ function AutoResizeClearDemo() {
         htmlFor={id}
         className="block text-footnote font-medium text-foreground"
       >
-        پرامپت هوشمند (رشد خودکار، دکمه پاک‌کردن و شمارنده)
+        {m["textarea.smartPromptLabel"]()}
       </label>
       <Textarea
         id={id}
@@ -99,15 +98,15 @@ function AutoResizeClearDemo() {
         value={text}
         onChange={(e) => setText(e.target.value)}
         onClear={() => setText("")}
-        placeholder="پرامپت خود را بنویسید..."
-        helperText="با تایپ متن بیشتر، ارتفاع به‌صورت خودکار افزایش می‌یابد."
+        placeholder={m["textarea.writePromptPlaceholder"]()}
+        helperText={m["textarea.autoGrowHelper"]()}
       />
     </div>
   );
 }
 
 export const AutoResizeAndClear: Story = {
-  name: "رشد خودکار و پاک‌کردن (Auto-Resize & Clearable)",
+  name: m["textarea.autoResizeStory"](),
   render: () => <AutoResizeClearDemo />,
 };
 
@@ -123,9 +122,13 @@ function GlassAndSizesDemo() {
           htmlFor={smId}
           className="block text-footnote font-medium text-foreground"
         >
-          سایز کوچک (sm)
+          {m["textarea.smallSize"]()}
         </label>
-        <Textarea id={smId} size="sm" placeholder="یادداشت کوتاه..." />
+        <Textarea
+          id={smId}
+          size="sm"
+          placeholder={m["textarea.shortNotePlaceholder"]()}
+        />
       </div>
 
       <div className="space-y-1.5">
@@ -133,12 +136,12 @@ function GlassAndSizesDemo() {
           htmlFor={mdId}
           className="block text-footnote font-medium text-foreground"
         >
-          متریال شیشه‌ای (Glass)
+          {m["common.percent"]()}
         </label>
         <Textarea
           id={mdId}
           variant="glass"
-          placeholder="پرامپت روی پنل شیشه‌ای..."
+          placeholder={m["textarea.glassPromptPlaceholder"]()}
         />
       </div>
 
@@ -147,16 +150,20 @@ function GlassAndSizesDemo() {
           htmlFor={lgId}
           className="block text-footnote font-medium text-foreground"
         >
-          سایز بزرگ (lg)
+          {m["textarea.largeSize"]()}
         </label>
-        <Textarea id={lgId} size="lg" placeholder="متن کامل سناریو..." />
+        <Textarea
+          id={lgId}
+          size="lg"
+          placeholder={m["textarea.fullScriptPlaceholder"]()}
+        />
       </div>
     </div>
   );
 }
 
 export const GlassAndSizes: Story = {
-  name: "متریال‌ها و سایزها (Glass & Sizes)",
+  name: m["textarea.glassSizesStory"](),
   render: () => <GlassAndSizesDemo />,
 };
 
@@ -171,15 +178,15 @@ function ErrorAndDisabledDemo() {
           htmlFor={errorId}
           className="block text-footnote font-medium text-foreground"
         >
-          متن زیرنویس (الزامی)
+          {m["textarea.captionTextRequired"]()}
         </label>
         <Textarea
           id={errorId}
           error
           showCount
           maxLength={200}
-          defaultValue="متن کوتاه"
-          errorText="لطفاً حداقل ۲۰ کاراکتر وارد کنید."
+          defaultValue={m["textarea.shortText"]()}
+          errorText={m["textarea.minLengthError"]()}
         />
       </div>
 
@@ -188,12 +195,12 @@ function ErrorAndDisabledDemo() {
           htmlFor={disabledId}
           className="block text-footnote font-medium text-muted-foreground"
         >
-          حالت غیرفعال (Disabled)
+          {m["common.disabledState"]()}
         </label>
         <Textarea
           id={disabledId}
           disabled
-          defaultValue="این بخش در حال پردازش خودکار است و امکان ویرایش ندارد."
+          defaultValue={m["textarea.processingReadonly"]()}
         />
       </div>
     </div>
@@ -201,6 +208,6 @@ function ErrorAndDisabledDemo() {
 }
 
 export const ErrorAndDisabled: Story = {
-  name: "خطا و غیرفعال (Error & Disabled)",
+  name: m["textarea.errorDisabledStory"](),
   render: () => <ErrorAndDisabledDemo />,
 };

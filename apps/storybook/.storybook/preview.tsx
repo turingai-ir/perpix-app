@@ -1,6 +1,7 @@
 import type { Preview } from "@storybook/react-vite";
 import { DirectionProvider } from "@perpix/ui/components/direction-provider";
 import "@perpix/ui/globals.css";
+import { i18n } from "../i18n";
 import "@perpix/ui/vazirmatn.css";
 import "./preview.css";
 
@@ -60,7 +61,11 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { theme: "light", backdrop: "mesh", direction: "rtl" },
+  initialGlobals: {
+    theme: "light",
+    backdrop: "mesh",
+    direction: i18n.getTextDirection(),
+  },
   parameters: {
     layout: "fullscreen",
     viewport: {
@@ -73,7 +78,7 @@ const preview: Preview = {
       const root = document.documentElement;
       root.classList.toggle("dark", globals.theme === "dark");
       root.dir = globals.direction;
-      root.lang = "fa";
+      root.lang = i18n.getLocale();
       return (
         <DirectionProvider direction={globals.direction ?? "rtl"}>
           <main

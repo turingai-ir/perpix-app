@@ -13,6 +13,7 @@ import {
   SheetTrigger,
   type SheetSide,
 } from "@perpix/ui/components/sheet";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Sheet",
@@ -20,7 +21,7 @@ const meta = {
   args: {
     side: "bottom",
     variant: "glass",
-    closeLabel: "بستن",
+    closeLabel: m["common.close"](),
   },
   argTypes: {
     side: {
@@ -53,7 +54,7 @@ export const Playground: Story = {
   render: (args) => (
     <Sheet>
       <SheetTrigger render={<Button variant="tinted" />}>
-        باز کردن پنل کشویی (Playground)
+        {m["sheet.openSheetPlayground"]()}
       </SheetTrigger>
       <SheetContent
         side={args.side}
@@ -61,26 +62,23 @@ export const Playground: Story = {
         closeLabel={args.closeLabel}
       >
         <SheetHeader>
-          <SheetTitle>تنظیمات قالب زیرنویس</SheetTitle>
-          <SheetDescription>
-            برای بستن در حالت پایین می‌توانید دستگیره بالا را به سمت پایین بکشید
-            یا از دکمه بستن و کلید Escape استفاده کنید.
-          </SheetDescription>
+          <SheetTitle>{m["sheet.captionTemplateSettings"]()}</SheetTitle>
+          <SheetDescription>{m["sheet.bottomCloseHint"]()}</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-group py-inset">
           <Button variant="glass" className="justify-start">
-            استایل فونت وزیرمتن با وزن نیمه‌پر
+            {m["sheet.vazirmatnSemiboldStyle"]()}
           </Button>
           <Button variant="glass" className="justify-start">
-            انیمیشن کلمات به سبک تیک‌تاک
+            {m["sheet.tiktokWordAnimation"]()}
           </Button>
           <Button variant="glass" className="justify-start">
-            رنگ گرادیان برند پرپیکس
+            {m["sheet.brandGradientColor"]()}
           </Button>
         </div>
         <SheetFooter>
           <SheetClose render={<Button variant="brand" />}>
-            اعمال روی تمام کلیپ‌ها
+            {m["sheet.applyToAllClips"]()}
           </SheetClose>
         </SheetFooter>
       </SheetContent>
@@ -89,33 +87,31 @@ export const Playground: Story = {
 };
 
 export const BottomSheet: Story = {
-  name: "پنل پایین (Bottom Sheet)",
+  name: m["sheet.bottomSheetStory"](),
   render: () => (
     <Sheet>
       <SheetTrigger render={<Button variant="tinted" />}>
-        تنظیمات پروژه
+        {m["sheet.projectSettings"]()}
       </SheetTrigger>
-      <SheetContent side="bottom" closeLabel="بستن">
+      <SheetContent side="bottom" closeLabel={m["common.close"]()}>
         <SheetHeader>
-          <SheetTitle>تنظیمات قالب زیرنویس</SheetTitle>
-          <SheetDescription>
-            دستگیره بالا را به پایین بکشید یا از دکمه بستن استفاده کنید.
-          </SheetDescription>
+          <SheetTitle>{m["sheet.captionTemplateSettings"]()}</SheetTitle>
+          <SheetDescription>{m["sheet.dragHandleHint"]()}</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-group py-inset">
           <Button variant="glass" className="justify-start">
-            فونت وزیرمتن نیمه‌پر
+            {m["sheet.vazirmatnSemibold"]()}
           </Button>
           <Button variant="glass" className="justify-start">
-            انیمیشن پاپ کلمات
+            {m["sheet.wordPopAnimation"]()}
           </Button>
           <Button variant="glass" className="justify-start">
-            پالت برند پرپیکس
+            {m["sheet.brandPalette"]()}
           </Button>
         </div>
         <SheetFooter>
           <SheetClose render={<Button variant="brand" />}>
-            اعمال روی تمام کلیپ‌ها
+            {m["sheet.applyToAllClips"]()}
           </SheetClose>
         </SheetFooter>
       </SheetContent>
@@ -124,18 +120,17 @@ export const BottomSheet: Story = {
 };
 
 export const LongScrollableWithPinnedHeaderFooter: Story = {
-  name: "لیست طولانی با هدر و فوتر ثابت (Scrollable Body)",
+  name: m["sheet.scrollableBodyStory"](),
   render: () => (
     <Sheet>
       <SheetTrigger render={<Button variant="glass" />}>
-        لیست طولانی با بدنه اسکرولی
+        {m["sheet.longScrollableList"]()}
       </SheetTrigger>
-      <SheetContent side="bottom" closeLabel="بستن">
+      <SheetContent side="bottom" closeLabel={m["common.close"]()}>
         <SheetHeader>
-          <SheetTitle>انتخاب پالت رنگ و انیمیشن</SheetTitle>
+          <SheetTitle>{m["sheet.choosePaletteAnimation"]()}</SheetTitle>
           <SheetDescription>
-            دستگیره بالا و دکمه‌های پایین ثابت می‌مانند؛ لیست طولانی داخل بدنه
-            اسکرول می‌خورد.
+            {m["sheet.scrollableBodyDescription"]()}
           </SheetDescription>
         </SheetHeader>
         <SheetBody className="flex flex-col gap-group py-inset-sm">
@@ -146,21 +141,22 @@ export const LongScrollableWithPinnedHeaderFooter: Story = {
             >
               <div className="flex flex-col">
                 <span className="text-body font-medium text-foreground">
-                  قالب پریست شماره {i + 1}
+                  {m["sheet.presetTemplateNumber"]()} {i + 1}
                 </span>
                 <span className="text-caption text-muted-foreground">
-                  سرعت انیمیشن: {100 + i * 20}ms • خوانایی بالا
+                  {m["sheet.animationSpeed"]()} {100 + i * 20}
+                  {m["sheet.msHighReadability"]()}
                 </span>
               </div>
               <Button size="sm" variant="tinted">
-                انتخاب
+                {m["sheet.select"]()}
               </Button>
             </div>
           ))}
         </SheetBody>
         <SheetFooter>
           <SheetClose render={<Button variant="brand" />}>
-            ذخیره و اعمال نهایی
+            {m["sheet.saveAndApply"]()}
           </SheetClose>
         </SheetFooter>
       </SheetContent>
@@ -175,51 +171,56 @@ function DestructiveSheetDemo() {
     <div className="flex flex-col items-center gap-group">
       <Sheet>
         <SheetTrigger render={<Button variant="destructive" />}>
-          تایید حذف در موبایل
+          {m["sheet.mobileDeleteConfirm"]()}
         </SheetTrigger>
-        <SheetContent side="bottom" closeLabel="بستن">
+        <SheetContent side="bottom" closeLabel={m["common.close"]()}>
           <SheetHeader>
-            <SheetTitle>حذف لایه زیرنویس فعلی</SheetTitle>
+            <SheetTitle>{m["sheet.deleteCaptionLayer"]()}</SheetTitle>
             <SheetDescription>
-              در طراحی‌های بومی موبایل، تاییدیه‌های حساس به صورت Bottom Sheet در
-              دسترس انگشت شست قرار می‌گیرند.
+              {m["sheet.destructiveSheetDescription"]()}
             </SheetDescription>
           </SheetHeader>
           <SheetFooter>
             <SheetClose
               render={<Button variant="destructive" />}
-              onClick={() => setStatus("لایه زیرنویس حذف شد.")}
+              onClick={() => setStatus(m["sheet.captionLayerDeleted"]())}
             >
-              تایید حذف قطعی لایه
+              {m["sheet.confirmPermanentDelete"]()}
             </SheetClose>
-            <SheetClose render={<Button variant="glass" />}>انصراف</SheetClose>
+            <SheetClose render={<Button variant="glass" />}>
+              {m["common.cancel"]()}
+            </SheetClose>
           </SheetFooter>
         </SheetContent>
       </Sheet>
-      {status ? <p className="text-footnote text-destructive">{status}</p> : null}
+      {status ? (
+        <p className="text-footnote text-destructive">{status}</p>
+      ) : null}
     </div>
   );
 }
 
 export const DestructiveConfirmationSheet: Story = {
-  name: "تایید حذف در موبایل (Destructive Sheet)",
+  name: m["sheet.destructiveSheetStory"](),
   render: () => <DestructiveSheetDemo />,
 };
 
 export const AllSides: Story = {
-  name: "همه جهات منطقی (All Sides)",
+  name: m["sheet.allSidesStory"](),
   render: () => (
     <div className="flex flex-wrap gap-group">
       {sides.map((side) => (
         <Sheet key={side}>
           <SheetTrigger render={<Button variant="glass" />}>
-            جهت {side}
+            {m["common.side"]()} {side}
           </SheetTrigger>
-          <SheetContent side={side} closeLabel="بستن">
+          <SheetContent side={side} closeLabel={m["common.close"]()}>
             <SheetHeader>
-              <SheetTitle>پنل کشویی {side}</SheetTitle>
+              <SheetTitle>
+                {m["sheet.slidePanel"]()} {side}
+              </SheetTitle>
               <SheetDescription>
-                نمایش باز شدن Sheet از جهت {side}
+                {m["sheet.showSheetFromSide"]()} {side}
               </SheetDescription>
             </SheetHeader>
           </SheetContent>

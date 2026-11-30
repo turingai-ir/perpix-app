@@ -11,26 +11,27 @@ import {
   ChartTitle,
   ChartToolbar,
 } from "@perpix/ui/components/chart";
+import { m } from "../i18n";
 
 const MONTHLY_LABELS = [
-  "فروردین",
-  "اردیبهشت",
-  "خرداد",
-  "تیر",
-  "مرداد",
-  "شهریور",
+  m["chart.farvardin"](),
+  m["chart.ordibehesht"](),
+  m["chart.khordad"](),
+  m["chart.tir"](),
+  m["chart.mordad"](),
+  m["chart.shahrivar"](),
 ];
 
 const BAR_DATA = {
   labels: MONTHLY_LABELS,
   datasets: [
     {
-      label: "پردازش تصویر",
+      label: m["chart.imageProcessing"](),
       data: [420, 580, 510, 740, 690, 860],
       borderRadius: 8,
     },
     {
-      label: "ترجمه ویدیو",
+      label: m["chart.videoTranslation"](),
       data: [260, 340, 410, 490, 530, 620],
       borderRadius: 8,
     },
@@ -41,13 +42,13 @@ const LINE_DATA = {
   labels: MONTHLY_LABELS,
   datasets: [
     {
-      label: "کاربران فعال",
+      label: m["chart.activeUsers"](),
       data: [1240, 1520, 1480, 1890, 2140, 2490],
       fill: true,
       tension: 0.35,
     },
     {
-      label: "تعداد درخواست‌ها",
+      label: m["chart.requestCount"](),
       data: [980, 1180, 1310, 1450, 1760, 1980],
       fill: true,
       tension: 0.35,
@@ -56,24 +57,35 @@ const LINE_DATA = {
 };
 
 const DOUGHNUT_DATA = {
-  labels: ["زیرنویس خودکار", "افزایش کیفیت", "حذف پس‌زمینه", "دوبله هوشمند"],
+  labels: [
+    m["common.autoSubtitles"](),
+    m["common.qualityEnhancement"](),
+    m["chart.backgroundRemoval"](),
+    m["common.smartDubbing"](),
+  ],
   datasets: [
     {
-      label: "سهم سرویس‌ها",
+      label: m["chart.serviceShare"](),
       data: [42, 28, 18, 12],
     },
   ],
 };
 
 const RADAR_DATA = {
-  labels: ["سرعت", "دقت", "کیفیت خروجی", "پایداری", "رضایت کاربر"],
+  labels: [
+    m["chart.speed"](),
+    m["chart.accuracy"](),
+    m["chart.outputQuality"](),
+    m["chart.stability"](),
+    m["chart.userSatisfaction"](),
+  ],
   datasets: [
     {
-      label: "نسخه جدید",
+      label: m["chart.newVersion"](),
       data: [92, 88, 95, 90, 94],
     },
     {
-      label: "نسخه قبلی",
+      label: m["chart.previousVersion"](),
       data: [76, 79, 82, 85, 78],
     },
   ],
@@ -128,9 +140,9 @@ export const Playground: Story = {
       <Chart {...args}>
         <ChartHeader>
           <div className="flex flex-col gap-1">
-            <ChartTitle>آمار پردازش ماهانه</ChartTitle>
+            <ChartTitle>{m["chart.monthlyStatsTitle"]()}</ChartTitle>
             <ChartDescription>
-              مقایسه پردازش تصویر و ترجمه ویدیو در بازه انتخابی
+              {m["chart.monthlyStatsDescription"]()}
             </ChartDescription>
           </div>
           <ChartToolbar>
@@ -140,7 +152,7 @@ export const Playground: Story = {
               variant={range === "3m" ? "tinted" : "subtle"}
               onClick={() => setRange("3m")}
             >
-              ۳ ماهه
+              {m["chart.threeMonths"]()}
             </Button>
             <Button
               type="button"
@@ -148,7 +160,7 @@ export const Playground: Story = {
               variant={range === "6m" ? "tinted" : "subtle"}
               onClick={() => setRange("6m")}
             >
-              ۶ ماهه
+              {m["chart.sixMonths"]()}
             </Button>
           </ChartToolbar>
         </ChartHeader>
@@ -156,13 +168,13 @@ export const Playground: Story = {
         <ChartCanvas
           type="bar"
           data={activeData}
-          ariaLabel="نمودار میله‌ای آمار پردازش ماهانه"
+          ariaLabel={m["chart.monthlyBarAriaLabel"]()}
           options={{ plugins: { legend: { display: false } } }}
         />
 
         <div className="flex flex-wrap items-center justify-between gap-group">
           <ChartLegend />
-          <ChartFooter>به‌روزرسانی خودکار هر ۱۵ دقیقه</ChartFooter>
+          <ChartFooter>{m["chart.autoRefreshNote"]()}</ChartFooter>
         </div>
       </Chart>
     );
@@ -174,16 +186,14 @@ export const LineAndArea: Story = {
     <Chart>
       <ChartHeader>
         <div className="flex flex-col gap-1">
-          <ChartTitle>روند رشد کاربران فعال</ChartTitle>
-          <ChartDescription>
-            با کلیک روی هر مورد در راهنما می‌توانید سری را مخفی یا ظاهر کنید
-          </ChartDescription>
+          <ChartTitle>{m["chart.userGrowthTitle"]()}</ChartTitle>
+          <ChartDescription>{m["chart.legendToggleHint"]()}</ChartDescription>
         </div>
       </ChartHeader>
       <ChartCanvas
         type="line"
         data={LINE_DATA}
-        ariaLabel="نمودار خطی روند رشد کاربران فعال"
+        ariaLabel={m["chart.userGrowthAriaLabel"]()}
         options={{ plugins: { legend: { display: false } } }}
       />
       <ChartLegend />
@@ -196,26 +206,26 @@ export const DoughnutAndPie: Story = {
     <div className="grid grid-cols-1 gap-block md:grid-cols-2">
       <Chart>
         <ChartHeader>
-          <ChartTitle>سهم سرویس‌ها (حلقوی)</ChartTitle>
+          <ChartTitle>{m["chart.donutTitle"]()}</ChartTitle>
         </ChartHeader>
         <ChartCanvas
           type="doughnut"
           size="sm"
           data={DOUGHNUT_DATA}
-          ariaLabel="نمودار حلقوی سهم سرویس‌ها"
+          ariaLabel={m["chart.donutAriaLabel"]()}
           options={{ cutout: "66%" }}
         />
       </Chart>
 
       <Chart>
         <ChartHeader>
-          <ChartTitle>سهم سرویس‌ها (دایره‌ای)</ChartTitle>
+          <ChartTitle>{m["chart.pieTitle"]()}</ChartTitle>
         </ChartHeader>
         <ChartCanvas
           type="pie"
           size="sm"
           data={DOUGHNUT_DATA}
-          ariaLabel="نمودار دایره‌ای سهم سرویس‌ها"
+          ariaLabel={m["chart.pieAriaLabel"]()}
         />
       </Chart>
     </div>
@@ -227,9 +237,9 @@ export const GlassSurfaceChart: Story = {
     <Chart variant="glass">
       <ChartHeader>
         <div className="flex flex-col gap-1">
-          <ChartTitle>ویجت شیشه‌ای شناور</ChartTitle>
+          <ChartTitle>{m["chart.floatingGlassTitle"]()}</ChartTitle>
           <ChartDescription>
-            مناسب پنل‌های شناور روی پس‌زمینه رنگی یا تصویر
+            {m["chart.floatingGlassDescription"]()}
           </ChartDescription>
         </div>
       </ChartHeader>
@@ -237,7 +247,7 @@ export const GlassSurfaceChart: Story = {
         type="line"
         size="sm"
         data={LINE_DATA}
-        ariaLabel="نمودار خطی روی سطح شیشه‌ای"
+        ariaLabel={m["chart.glassLineAriaLabel"]()}
         options={{ plugins: { legend: { display: false } } }}
       />
       <ChartLegend />
@@ -250,43 +260,45 @@ export const LoadingErrorAndEmptyStates: Story = {
     <div className="grid grid-cols-1 gap-block md:grid-cols-3">
       <Chart>
         <ChartHeader>
-          <ChartTitle>در حال بارگذاری</ChartTitle>
+          <ChartTitle>{m["common.loading"]()}</ChartTitle>
         </ChartHeader>
         <ChartCanvas
           type="bar"
           size="sm"
           loading
           data={BAR_DATA}
-          ariaLabel="نمودار در حال بارگذاری"
+          ariaLabel={m["chart.loadingAriaLabel"]()}
         />
       </Chart>
 
       <Chart>
         <ChartHeader>
-          <ChartTitle>خطا در دریافت</ChartTitle>
+          <ChartTitle>{m["chart.fetchErrorTitle"]()}</ChartTitle>
         </ChartHeader>
         <ChartCanvas
           type="bar"
           size="sm"
           error
-          errorText="دریافت اطلاعات نمودار ناموفق بود."
-          retryLabel="تلاش مجدد"
+          errorText={m["chart.fetchErrorText"]()}
+          retryLabel={m["chart.retry"]()}
           onRetry={() => {}}
           data={BAR_DATA}
-          ariaLabel="خطای نمودار"
+          ariaLabel={m["chart.errorAriaLabel"]()}
         />
       </Chart>
 
       <Chart>
         <ChartHeader>
-          <ChartTitle>بدون داده</ChartTitle>
+          <ChartTitle>{m["chart.noDataTitle"]()}</ChartTitle>
         </ChartHeader>
         <ChartCanvas
           type="bar"
           size="sm"
           data={{ labels: [], datasets: [] }}
-          emptyState={<p className="text-footnote">داده‌ای برای نمایش وجود ندارد.</p>}
-          ariaLabel="نمودار خالی"
+          emptyState={
+            <p className="text-footnote">{m["chart.noDataText"]()}</p>
+          }
+          ariaLabel={m["chart.emptyAriaLabel"]()}
         />
       </Chart>
     </div>
@@ -298,15 +310,17 @@ export const NonInteractiveRadar: Story = {
     <Chart>
       <ChartHeader>
         <div className="flex flex-col gap-1">
-          <ChartTitle>مقایسه کیفیت مدل‌ها</ChartTitle>
-          <ChartDescription>حالت نمایشی غیرتعاملی (interactive=false)</ChartDescription>
+          <ChartTitle>{m["chart.modelQualityTitle"]()}</ChartTitle>
+          <ChartDescription>
+            {m["chart.nonInteractiveDescription"]()}
+          </ChartDescription>
         </div>
       </ChartHeader>
       <ChartCanvas
         type="radar"
         interactive={false}
         data={RADAR_DATA}
-        ariaLabel="نمودار راداری مقایسه کیفیت مدل‌ها"
+        ariaLabel={m["chart.radarAriaLabel"]()}
       />
     </Chart>
   ),

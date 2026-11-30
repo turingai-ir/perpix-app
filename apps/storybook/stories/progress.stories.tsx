@@ -15,6 +15,7 @@ import {
   ProgressTrack,
   ProgressValue,
 } from "@perpix/ui/components/progress";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Progress",
@@ -72,7 +73,7 @@ export const Playground: Story = {
         value={args.value}
       >
         <div className="flex items-center justify-between">
-          <ProgressLabel>پیشرفت پردازش پروژه</ProgressLabel>
+          <ProgressLabel>{m["progress.projectProcessing"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -88,7 +89,7 @@ export const Default: Story = {
     <Card variant="glass" className="w-full space-y-4 rounded-card p-inset-lg">
       <Progress value={65}>
         <div className="flex items-center justify-between">
-          <ProgressLabel>پیش‌فرض برند</ProgressLabel>
+          <ProgressLabel>{m["progress.brandDefault"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -98,7 +99,7 @@ export const Default: Story = {
 
       <Progress value={20}>
         <div className="flex items-center justify-between">
-          <ProgressLabel>شروع کار</ProgressLabel>
+          <ProgressLabel>{m["progress.gettingStarted"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -108,7 +109,7 @@ export const Default: Story = {
 
       <Progress value={100} variant="success">
         <div className="flex items-center justify-between">
-          <ProgressLabel>تکمیل موفق</ProgressLabel>
+          <ProgressLabel>{m["progress.completedSuccessfully"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -120,7 +121,7 @@ export const Default: Story = {
 };
 
 export const WithLabels: Story = {
-  name: "همراه با برچسب و مقدار (With Labels)",
+  name: m["progress.withLabelsStory"](),
   render: () => (
     <Card variant="glass" className="w-full space-y-5 rounded-card p-inset-lg">
       <Progress value={72} variant="tinted">
@@ -130,7 +131,7 @@ export const WithLabels: Story = {
               aria-hidden="true"
               className="size-4 animate-pulse text-primary motion-reduce:animate-none"
             />
-            تولید زیرنویس با هوش مصنوعی
+            {m["common.aiSubtitleGeneration"]()}
           </ProgressLabel>
           <ProgressValue />
         </div>
@@ -141,7 +142,7 @@ export const WithLabels: Story = {
 
       <Progress value={45} variant="brand">
         <div className="flex items-center justify-between">
-          <ProgressLabel>رندر و پردازش فریم‌های ویدیو</ProgressLabel>
+          <ProgressLabel>{m["progress.renderingFrames"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack size="lg">
@@ -153,7 +154,7 @@ export const WithLabels: Story = {
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5 text-success">
             <CheckCircleIcon aria-hidden="true" className="size-4" />
-            ذخیره‌سازی در فضای ابری
+            {m["progress.cloudSaving"]()}
           </ProgressLabel>
           <ProgressValue />
         </div>
@@ -166,7 +167,7 @@ export const WithLabels: Story = {
 };
 
 export const Indeterminate: Story = {
-  name: "حالت نامعین (Indeterminate)",
+  name: m["progress.indeterminateStory"](),
   render: () => (
     <Card variant="glass" className="w-full space-y-5 rounded-card p-inset-lg">
       <Progress value={null} variant="brand">
@@ -176,10 +177,10 @@ export const Indeterminate: Story = {
               aria-hidden="true"
               className="size-4 animate-pulse text-accent-violet motion-reduce:animate-none"
             />
-            اتصال به خوشه پردازشی GPU...
+            {m["progress.connectingGpuCluster"]()}
           </ProgressLabel>
           <span className="text-caption text-muted-foreground">
-            در حال انتظار
+            {m["progress.waiting"]()}
           </span>
         </div>
         <ProgressTrack size="default">
@@ -189,8 +190,10 @@ export const Indeterminate: Story = {
 
       <Progress value={null} variant="tinted">
         <div className="flex items-center justify-between">
-          <ProgressLabel>بررسی و اعتبارسنجی فایل ویدیو</ProgressLabel>
-          <span className="text-caption text-muted-foreground">پیوسته</span>
+          <ProgressLabel>{m["progress.validatingVideo"]()}</ProgressLabel>
+          <span className="text-caption text-muted-foreground">
+            {m["progress.continuous"]()}
+          </span>
         </div>
         <ProgressTrack size="sm">
           <ProgressIndicator />
@@ -201,12 +204,12 @@ export const Indeterminate: Story = {
 };
 
 export const AllVariants: Story = {
-  name: "تمام متریال‌ها (All Variants)",
+  name: m["common.allVariants"](),
   render: () => (
     <Card variant="glass" className="w-full space-y-4 rounded-card p-inset-lg">
       <Progress value={80} variant="brand">
         <div className="flex items-center justify-between">
-          <ProgressLabel>Brand (گرادیان برند)</ProgressLabel>
+          <ProgressLabel>{m["progress.variantBrand"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -216,7 +219,7 @@ export const AllVariants: Story = {
 
       <Progress value={65} variant="tinted">
         <div className="flex items-center justify-between">
-          <ProgressLabel>Tinted (بنفش پرپیکس)</ProgressLabel>
+          <ProgressLabel>{m["progress.variantTinted"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -226,7 +229,7 @@ export const AllVariants: Story = {
 
       <Progress value={100} variant="success">
         <div className="flex items-center justify-between">
-          <ProgressLabel>Success (موفقیت)</ProgressLabel>
+          <ProgressLabel>{m["progress.variantSuccess"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -236,7 +239,7 @@ export const AllVariants: Story = {
 
       <Progress value={85} variant="warning">
         <div className="flex items-center justify-between">
-          <ProgressLabel>Warning (هشدار)</ProgressLabel>
+          <ProgressLabel>{m["progress.variantWarning"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -246,7 +249,7 @@ export const AllVariants: Story = {
 
       <Progress value={95} variant="destructive">
         <div className="flex items-center justify-between">
-          <ProgressLabel>Destructive (خطا / ظرفیت)</ProgressLabel>
+          <ProgressLabel>{m["progress.variantDestructive"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -256,7 +259,7 @@ export const AllVariants: Story = {
 
       <Progress value={55} variant="accent">
         <div className="flex items-center justify-between">
-          <ProgressLabel>Accent (آسمانی درخشان)</ProgressLabel>
+          <ProgressLabel>{m["progress.variantAccent"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -266,7 +269,7 @@ export const AllVariants: Story = {
 
       <Progress value={40} variant="glass">
         <div className="flex items-center justify-between">
-          <ProgressLabel>Glass (خنثی خوانا)</ProgressLabel>
+          <ProgressLabel>{m["progress.variantGlass"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -278,12 +281,12 @@ export const AllVariants: Story = {
 };
 
 export const AllSizes: Story = {
-  name: "همه سایزها (All Sizes)",
+  name: m["common.allSizes"](),
   render: () => (
     <Card variant="glass" className="w-full space-y-4 rounded-card p-inset-lg">
       <Progress value={60} size="xs" variant="tinted">
         <div className="flex items-center justify-between">
-          <ProgressLabel>باریک (xs - 6px)</ProgressLabel>
+          <ProgressLabel>{m["progress.sizeXs"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -293,7 +296,7 @@ export const AllSizes: Story = {
 
       <Progress value={60} size="sm" variant="brand">
         <div className="flex items-center justify-between">
-          <ProgressLabel>کوچک (sm - 8px)</ProgressLabel>
+          <ProgressLabel>{m["progress.sizeSm"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -303,7 +306,7 @@ export const AllSizes: Story = {
 
       <Progress value={60} size="default" variant="tinted">
         <div className="flex items-center justify-between">
-          <ProgressLabel>استاندارد (default - 12px)</ProgressLabel>
+          <ProgressLabel>{m["progress.sizeDefault"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -313,7 +316,7 @@ export const AllSizes: Story = {
 
       <Progress value={60} size="lg" variant="brand">
         <div className="flex items-center justify-between">
-          <ProgressLabel>بزرگ (lg - 18px)</ProgressLabel>
+          <ProgressLabel>{m["progress.sizeLg"]()}</ProgressLabel>
           <ProgressValue />
         </div>
         <ProgressTrack>
@@ -366,8 +369,8 @@ function SimulationDemo() {
               />
             )}
             {isDone
-              ? "پردازش با موفقیت انجام شد"
-              : "شبیه‌سازی آپلود و پردازش مدیا"}
+              ? m["progress.processingDone"]()
+              : m["progress.simulatingUpload"]()}
           </ProgressLabel>
           <ProgressValue />
         </div>
@@ -384,11 +387,11 @@ function SimulationDemo() {
           onClick={() => setRunning(true)}
         >
           <PlayIcon aria-hidden="true" className="size-4" />
-          شروع پردازش
+          {m["common.startProcessing"]()}
         </Button>
         <Button variant="outline" size="sm" onClick={handleReset}>
           <ArrowClockwiseIcon aria-hidden="true" className="size-4" />
-          بازنشانی
+          {m["progress.reset"]()}
         </Button>
       </div>
     </Card>
@@ -396,6 +399,6 @@ function SimulationDemo() {
 }
 
 export const InteractiveSimulation: Story = {
-  name: "شبیه‌سازی تعاملی (Interactive Simulation)",
+  name: m["progress.interactiveSimulationStory"](),
   render: () => <SimulationDemo />,
 };

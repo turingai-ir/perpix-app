@@ -23,6 +23,7 @@ import {
   type TableColumn,
   type TableSortDirection,
 } from "@perpix/ui/components/table";
+import { m } from "../i18n";
 
 const meta: Meta<typeof Table> = {
   title: "PerPix/Data/Table",
@@ -55,34 +56,34 @@ type Story = StoryObj<typeof Table>;
 const SAMPLE_JOBS = [
   {
     id: "PRX-1042",
-    title: "زیرنویس ریلز معرفی محصول",
-    duration: "۰۰:۴۸",
+    title: m["table.sampleReelTitle"](),
+    duration: m["table.sampleDurationReel"](),
     credits: 120,
-    status: "تکمیل‌شده",
+    status: m["table.completed"](),
     statusVariant: "success" as const,
   },
   {
     id: "PRX-1043",
-    title: "پادکست فناوری قسمت ۱۴",
-    duration: "۱۲:۱۵",
+    title: m["table.samplePodcastTitle"](),
+    duration: m["table.sampleDurationPodcast"](),
     credits: 450,
-    status: "در حال پردازش",
+    status: m["common.processing"](),
     statusVariant: "tinted" as const,
   },
   {
     id: "PRX-1044",
-    title: "ویدیوی آموزشی هوش مصنوعی",
-    duration: "۰۴:۲۰",
+    title: m["table.sampleTutorialTitle"](),
+    duration: m["table.sampleDurationTutorial"](),
     credits: 240,
-    status: "تکمیل‌شده",
+    status: m["table.completed"](),
     statusVariant: "success" as const,
   },
   {
     id: "PRX-1045",
-    title: "تیزر تبلیغاتی تابستان",
-    duration: "۰۰:۳۰",
+    title: m["table.sampleTeaserTitle"](),
+    duration: m["table.sampleDurationTeaser"](),
     credits: 90,
-    status: "ناموفق",
+    status: m["common.failed"](),
     statusVariant: "destructive" as const,
   },
 ];
@@ -98,11 +99,11 @@ export const Playground: Story = {
     <Table {...args}>
       <TableHeader>
         <TableRow>
-          <TableHead>شناسه</TableHead>
-          <TableHead>عنوان پروژه</TableHead>
-          <TableHead align="center">مدت</TableHead>
-          <TableHead align="end">اعتبار</TableHead>
-          <TableHead align="end">وضعیت</TableHead>
+          <TableHead>{m["table.id"]()}</TableHead>
+          <TableHead>{m["common.projectTitle"]()}</TableHead>
+          <TableHead align="center">{m["table.duration"]()}</TableHead>
+          <TableHead align="end">{m["table.credit"]()}</TableHead>
+          <TableHead align="end">{m["common.status"]()}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -128,14 +129,14 @@ export const Playground: Story = {
       </TableBody>
       <TableFooter>
         <TableRow>
-          <TableCell colSpan={3}>جمع کل اعتبار مصرفی</TableCell>
+          <TableCell colSpan={3}>{m["table.totalCreditsUsed"]()}</TableCell>
           <TableCell align="end" numeric>
             {(900).toLocaleString("fa-IR")}
           </TableCell>
           <TableCell />
         </TableRow>
       </TableFooter>
-      <TableCaption>فهرست آخرین پردازش‌های ویدیو و زیرنویس</TableCaption>
+      <TableCaption>{m["table.recentJobsCaption"]()}</TableCaption>
     </Table>
   ),
 };
@@ -161,17 +162,17 @@ function SortableSelectableDemo() {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>پروژه</TableHead>
-          <TableHead align="center">مدت</TableHead>
+          <TableHead>{m["table.project"]()}</TableHead>
+          <TableHead align="center">{m["table.duration"]()}</TableHead>
           <TableHead
             align="end"
             sortable
             sortDirection={sortDir}
             onSort={toggleSort}
           >
-            اعتبار مصرفی
+            {m["table.creditsUsed"]()}
           </TableHead>
-          <TableHead align="end">وضعیت</TableHead>
+          <TableHead align="end">{m["common.status"]()}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -202,12 +203,12 @@ function SortableSelectableDemo() {
 }
 
 export const SortableAndSelectable: Story = {
-  name: "مرتب‌سازی و انتخاب سطر (Sortable & Selectable)",
+  name: m["table.sortableSelectableStory"](),
   render: () => <SortableSelectableDemo />,
 };
 
 export const StripedStickyAndDensities: Story = {
-  name: "چسبان و راهراه (Sticky Header & Compact)",
+  name: m["table.stickyCompactStory"](),
   render: () => (
     <Table
       striped
@@ -217,9 +218,9 @@ export const StripedStickyAndDensities: Story = {
     >
       <TableHeader>
         <TableRow>
-          <TableHead>شناسه</TableHead>
-          <TableHead>نام فایل</TableHead>
-          <TableHead align="end">اعتبار</TableHead>
+          <TableHead>{m["table.id"]()}</TableHead>
+          <TableHead>{m["table.fileName"]()}</TableHead>
+          <TableHead align="end">{m["table.credit"]()}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -240,36 +241,40 @@ export const StripedStickyAndDensities: Story = {
 };
 
 export const GlassSurfaceTable: Story = {
-  name: "حالت شیشه‌ای (Glass Variant)",
+  name: m["table.glassVariantStory"](),
   render: () => (
     <Table variant="glass" density="comfortable">
       <TableHeader>
         <TableRow>
-          <TableHead>بسته</TableHead>
-          <TableHead align="center">اعتبار</TableHead>
-          <TableHead align="end">وضعیت</TableHead>
+          <TableHead>{m["table.plan"]()}</TableHead>
+          <TableHead align="center">{m["table.credit"]()}</TableHead>
+          <TableHead align="end">{m["common.status"]()}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow>
-          <TableCell className="font-medium">حرفه‌ای ماهانه</TableCell>
+          <TableCell className="font-medium">
+            {m["table.proMonthly"]()}
+          </TableCell>
           <TableCell align="center" numeric>
             {(2500).toLocaleString("fa-IR")}
           </TableCell>
           <TableCell align="end">
             <Badge variant="success" size="sm" dot>
-              فعال
+              {m["common.glassMaterial"]()}
             </Badge>
           </TableCell>
         </TableRow>
         <TableRow>
-          <TableCell className="font-medium">استودیو تیمی</TableCell>
+          <TableCell className="font-medium">
+            {m["table.teamStudio"]()}
+          </TableCell>
           <TableCell align="center" numeric>
             {(10000).toLocaleString("fa-IR")}
           </TableCell>
           <TableCell align="end">
             <Badge variant="subtle" size="sm">
-              قابل ارتقا
+              {m["table.upgradable"]()}
             </Badge>
           </TableCell>
         </TableRow>
@@ -302,11 +307,12 @@ function ToolbarPaginationDemo() {
         start={
           <div className="flex h-8 items-center gap-2 whitespace-nowrap">
             <span className="text-footnote font-medium text-foreground">
-              فهرست پردازش‌ها
+              {m["table.jobsList"]()}
             </span>
             {selectedIds.length > 0 ? (
               <Badge variant="tinted" size="sm">
-                {selectedIds.length.toLocaleString("fa-IR")} انتخاب‌شده
+                {selectedIds.length.toLocaleString("fa-IR")}{" "}
+                {m["common.selected"]()}
               </Badge>
             ) : null}
           </div>
@@ -318,11 +324,11 @@ function ToolbarPaginationDemo() {
               variant="outline"
               onClick={() => setSelectedIds([])}
             >
-              لغو انتخاب
+              {m["table.clearSelection"]()}
             </Button>
           ) : (
             <Button size="sm" variant="tinted">
-              پروژه جدید
+              {m["common.newProject"]()}
             </Button>
           )
         }
@@ -335,13 +341,13 @@ function ToolbarPaginationDemo() {
                 checked={allSelected}
                 indeterminate={someSelected}
                 onCheckedChange={toggleAll}
-                aria-label="انتخاب همه"
+                aria-label={m["table.selectAll"]()}
               />
             </TableHead>
-            <TableHead>عنوان پروژه</TableHead>
-            <TableHead align="center">مدت</TableHead>
-            <TableHead align="end">اعتبار</TableHead>
-            <TableHead align="end">وضعیت</TableHead>
+            <TableHead>{m["common.projectTitle"]()}</TableHead>
+            <TableHead align="center">{m["table.duration"]()}</TableHead>
+            <TableHead align="end">{m["table.credit"]()}</TableHead>
+            <TableHead align="end">{m["common.status"]()}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -353,12 +359,10 @@ function ToolbarPaginationDemo() {
                   <Checkbox
                     checked={checked}
                     onCheckedChange={() => toggleRow(job.id)}
-                    aria-label={`انتخاب ${job.title}`}
+                    aria-label={m["table.selectRow"]({ p0: job.title })}
                   />
                 </TableCell>
-                <TableCell className="font-medium">
-                  {job.title}
-                </TableCell>
+                <TableCell className="font-medium">{job.title}</TableCell>
                 <TableCell align="center" numeric>
                   {job.duration}
                 </TableCell>
@@ -379,7 +383,7 @@ function ToolbarPaginationDemo() {
         className="bg-muted/20 px-4 py-3"
         page={page}
         totalPages={5}
-        summary="نمایش ۱ تا ۴ از ۲۰ مورد"
+        summary={m["table.paginationSummary"]()}
         onPageChange={setPage}
       />
     </div>
@@ -387,20 +391,20 @@ function ToolbarPaginationDemo() {
 }
 
 export const ToolbarAndPagination: Story = {
-  name: "نوار ابزار، انتخاب گروهی و صفحه‌بندی (Toolbar & Pagination)",
+  name: m["table.toolbarPaginationStory"](),
   render: () => <ToolbarPaginationDemo />,
 };
 
 export const LoadingAndEmptyStates: Story = {
-  name: "حالت بارگذاری و خالی (Loading & Empty)",
+  name: m["table.loadingEmptyStory"](),
   render: () => (
     <div className="space-y-4">
       <Table loading>
         <TableHeader>
           <TableRow>
-            <TableHead>شناسه</TableHead>
-            <TableHead>عنوان</TableHead>
-            <TableHead align="end">وضعیت</TableHead>
+            <TableHead>{m["table.id"]()}</TableHead>
+            <TableHead>{m["table.title"]()}</TableHead>
+            <TableHead align="end">{m["common.status"]()}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -411,20 +415,20 @@ export const LoadingAndEmptyStates: Story = {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>شناسه</TableHead>
-            <TableHead>عنوان</TableHead>
-            <TableHead align="end">وضعیت</TableHead>
+            <TableHead>{m["table.id"]()}</TableHead>
+            <TableHead>{m["table.title"]()}</TableHead>
+            <TableHead align="end">{m["common.status"]()}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableEmpty
             colSpan={3}
             icon={<TrayIcon className="size-5" />}
-            title="هنوز پروژه‌ای ثبت نشده است"
-            description="اولین ویدیوی خود را بارگذاری کنید تا فهرست پردازش‌ها اینجا نمایش داده شود."
+            title={m["table.emptyTitle"]()}
+            description={m["table.emptyDescription"]()}
             action={
               <Button size="sm" variant="tinted">
-                ساخت پروژه جدید
+                {m["table.createNewProject"]()}
               </Button>
             }
           />
@@ -435,16 +439,16 @@ export const LoadingAndEmptyStates: Story = {
 };
 
 export const DisabledWrapAndHorizontalScroll: Story = {
-  name: "سطر غیرفعال، متن چندخطی و اسکرول افقی (States & Scroll)",
+  name: m["table.statesScrollStory"](),
   render: () => (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>شناسه</TableHead>
-          <TableHead>توضیحات پردازش</TableHead>
-          <TableHead align="center">مدت</TableHead>
-          <TableHead align="end">اعتبار</TableHead>
-          <TableHead align="end">وضعیت</TableHead>
+          <TableHead>{m["table.id"]()}</TableHead>
+          <TableHead>{m["table.jobDescription"]()}</TableHead>
+          <TableHead align="center">{m["table.duration"]()}</TableHead>
+          <TableHead align="end">{m["table.credit"]()}</TableHead>
+          <TableHead align="end">{m["common.status"]()}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -453,17 +457,17 @@ export const DisabledWrapAndHorizontalScroll: Story = {
             PRX-1042
           </TableCell>
           <TableCell wrap className="min-w-64">
-            ترجمه و همگام‌سازی خودکار زیرنویس فارسی و انگلیسی با فونت وزیرمتن
+            {m["table.sampleLongDescription"]()}
           </TableCell>
           <TableCell align="center" numeric>
-            ۰۰:۴۸
+            {m["table.sampleDurationReel"]()}
           </TableCell>
           <TableCell align="end" numeric>
             {(120).toLocaleString("fa-IR")}
           </TableCell>
           <TableCell align="end">
             <Badge variant="success" size="sm" dot>
-              تکمیل‌شده
+              {m["table.completed"]()}
             </Badge>
           </TableCell>
         </TableRow>
@@ -472,17 +476,17 @@ export const DisabledWrapAndHorizontalScroll: Story = {
             PRX-1046
           </TableCell>
           <TableCell wrap className="min-w-64">
-            این پردازش به دلیل اتمام اعتبار آرشیو و غیرفعال شده است
+            {m["table.disabledRowReason"]()}
           </TableCell>
           <TableCell align="center" numeric>
-            ۰۲:۱۰
+            {m["table.sampleDurationArchived"]()}
           </TableCell>
           <TableCell align="end" numeric>
             {(0).toLocaleString("fa-IR")}
           </TableCell>
           <TableCell align="end">
             <Badge variant="outline" size="sm">
-              آرشیوشده
+              {m["table.archived"]()}
             </Badge>
           </TableCell>
         </TableRow>
@@ -505,32 +509,32 @@ type ProjectRow = {
 const DATA_TABLE_ROWS: ProjectRow[] = [
   {
     id: "PRX-201",
-    owner: "سارا رضایی",
-    title: "دوبله و زیرنویس معرفی محصول",
+    owner: m["table.sampleOwnerSara"](),
+    title: m["table.sampleDubbingTitle"](),
     model: "PerPix v2 Pro",
     progress: 100,
     credits: 180,
-    status: "تکمیل‌شده",
+    status: m["table.completed"](),
     statusVariant: "success",
   },
   {
     id: "PRX-202",
-    owner: "علی محمدی",
-    title: "پادکست طراحی رابط کاربری",
+    owner: m["table.sampleOwnerAli"](),
+    title: m["table.sampleUiPodcastTitle"](),
     model: "Whisper Fast",
     progress: 65,
     credits: 320,
-    status: "در حال پردازش",
+    status: m["common.processing"](),
     statusVariant: "tinted",
   },
   {
     id: "PRX-203",
-    owner: "مهسا کریمی",
-    title: "تیزر کمپین پاییز",
+    owner: m["table.sampleOwnerMahsa"](),
+    title: m["table.sampleAutumnTeaserTitle"](),
     model: "PerPix v2 Pro",
     progress: 20,
     credits: 95,
-    status: "ناموفق",
+    status: m["common.failed"](),
     statusVariant: "destructive",
   },
 ];
@@ -542,7 +546,7 @@ function DataTableCustomCellsDemo() {
   const columns: TableColumn<ProjectRow>[] = [
     {
       id: "project",
-      header: "پروژه و سازنده",
+      header: m["table.projectAndOwner"](),
       sortable: true,
       sortValue: (row) => row.title,
       cell: (row) => (
@@ -559,7 +563,7 @@ function DataTableCustomCellsDemo() {
     },
     {
       id: "progress",
-      header: "پیشرفت",
+      header: m["table.progress"](),
       sortable: true,
       sortValue: (row) => row.progress,
       cell: (row) => (
@@ -575,24 +579,26 @@ function DataTableCustomCellsDemo() {
                   : "tinted"
             }
           />
-          <span className="text-caption tabular-nums text-muted-foreground">
-            {row.progress.toLocaleString("fa-IR")}٪
+          <span className="text-caption text-muted-foreground tabular-nums">
+            {row.progress.toLocaleString("fa-IR")}
+            {m["common.active"]()}
           </span>
         </div>
       ),
     },
     {
       id: "credits",
-      header: "اعتبار",
+      header: m["table.credit"](),
       align: "end",
       numeric: true,
       sortable: true,
       accessorKey: "credits",
-      cell: (row) => `${row.credits.toLocaleString("fa-IR")} اعتبار`,
+      cell: (row) =>
+        m["table.creditsCount"]({ p0: row.credits.toLocaleString("fa-IR") }),
     },
     {
       id: "status",
-      header: "وضعیت",
+      header: m["common.status"](),
       align: "end",
       cell: (row) => (
         <Badge variant={row.statusVariant} size="sm" dot>
@@ -610,7 +616,7 @@ function DataTableCustomCellsDemo() {
       selectable
       selectedKeys={selectedKeys}
       onSelectionChange={setSelectedKeys}
-      selectRowLabel={(row) => `انتخاب ${row.title}`}
+      selectRowLabel={(row) => m["table.selectRow"]({ p0: row.title })}
       defaultSort={{ columnId: "credits", direction: "desc" }}
       toolbar={
         <TableToolbar
@@ -618,11 +624,12 @@ function DataTableCustomCellsDemo() {
           start={
             <div className="flex h-8 items-center gap-2 whitespace-nowrap">
               <span className="text-footnote font-medium text-foreground">
-                جدول داده‌محور (Custom Cell Render)
+                {m["table.dataTableTitle"]()}
               </span>
               {selectedKeys.length > 0 ? (
                 <Badge variant="tinted" size="sm">
-                  {selectedKeys.length.toLocaleString("fa-IR")} انتخاب‌شده
+                  {selectedKeys.length.toLocaleString("fa-IR")}{" "}
+                  {m["common.selected"]()}
                 </Badge>
               ) : null}
             </div>
@@ -634,11 +641,11 @@ function DataTableCustomCellsDemo() {
                 variant="outline"
                 onClick={() => setSelectedKeys([])}
               >
-                لغو انتخاب
+                {m["table.clearSelection"]()}
               </Button>
             ) : (
               <Button size="sm" variant="tinted">
-                افزودن
+                {m["common.add"]()}
               </Button>
             )
           }
@@ -647,7 +654,7 @@ function DataTableCustomCellsDemo() {
       pagination={{
         page,
         totalPages: 4,
-        summary: "نمایش ۱ تا ۳ از ۱۲ پروژه",
+        summary: m["table.dataTableSummary"](),
         onPageChange: setPage,
       }}
     />
@@ -655,6 +662,6 @@ function DataTableCustomCellsDemo() {
 }
 
 export const DataTableWithCustomCells: Story = {
-  name: "جدول داده‌محور و رندر سفارشی سلول (DataTable & Custom Cells)",
+  name: m["table.dataTableStory"](),
   render: () => <DataTableCustomCellsDemo />,
 };

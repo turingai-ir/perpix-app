@@ -6,6 +6,7 @@ import {
   SparkleIcon,
 } from "@phosphor-icons/react";
 import { Input } from "@perpix/ui/components/input";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Input",
@@ -13,12 +14,12 @@ const meta = {
   args: {
     variant: "default",
     type: "text",
-    placeholder: "عنوان پروژه ویدیو...",
+    placeholder: m["input.projectTitlePlaceholder"](),
     disabled: false,
     error: false,
     clearable: false,
     showPasswordToggle: true,
-    "aria-label": "عنوان پروژه ویدیو",
+    "aria-label": m["input.projectTitleAriaLabel"](),
   },
   argTypes: {
     variant: {
@@ -58,9 +59,9 @@ function DefaultDemo() {
         htmlFor={id}
         className="block text-footnote font-medium text-foreground"
       >
-        عنوان پروژه
+        {m["common.projectTitle"]()}
       </label>
-      <Input id={id} placeholder="عنوان پروژه ویدیو..." />
+      <Input id={id} placeholder={m["input.projectTitlePlaceholder"]()} />
     </div>
   );
 }
@@ -71,14 +72,14 @@ export const Default: Story = {
 
 function SearchInputDemo() {
   const id = useId();
-  const [query, setQuery] = useState("تولید زیرنویس خودکار هوش مصنوعی");
+  const [query, setQuery] = useState<string>(m["input.sampleSearchQuery"]());
   return (
     <div className="space-y-1.5">
       <label
         htmlFor={id}
         className="block text-footnote font-medium text-foreground"
       >
-        جستجو در پروژه‌ها
+        {m["input.searchProjects"]()}
       </label>
       <Input
         id={id}
@@ -87,7 +88,7 @@ function SearchInputDemo() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onClear={() => setQuery("")}
-        placeholder="جستجو در محتوا..."
+        placeholder={m["input.searchContentPlaceholder"]()}
       />
     </div>
   );
@@ -106,13 +107,13 @@ function IconsAndClearDemo() {
           htmlFor={emailId}
           className="block text-footnote font-medium text-foreground"
         >
-          ایمیل
+          {m["input.email"]()}
         </label>
         <Input
           id={emailId}
           startIcon={<EnvelopeSimpleIcon size={18} aria-hidden="true" />}
           type="email"
-          placeholder="ایمیل شما جهت دریافت ویدیو..."
+          placeholder={m["input.emailPlaceholder"]()}
         />
       </div>
 
@@ -121,20 +122,24 @@ function IconsAndClearDemo() {
           htmlFor={promptId}
           className="block text-footnote font-medium text-foreground"
         >
-          پرامپت استایل
+          {m["input.stylePrompt"]()}
         </label>
         <Input
           id={promptId}
           variant="glass"
           startIcon={
-            <SparkleIcon size={18} aria-hidden="true" className="text-primary" />
+            <SparkleIcon
+              size={18}
+              aria-hidden="true"
+              className="text-primary"
+            />
           }
           endIcon={
             <span className="text-caption font-semibold text-primary">
               AI Pro
             </span>
           }
-          placeholder="پرامپت استایل زیرنویس..."
+          placeholder={m["input.stylePromptPlaceholder"]()}
         />
       </div>
     </div>
@@ -142,7 +147,7 @@ function IconsAndClearDemo() {
 }
 
 export const BuiltInIconsAndClear: Story = {
-  name: "آیکون‌های درونی و دکمه پاک‌کردن (Icons & Clear)",
+  name: m["input.iconsAndClearStory"](),
   render: () => <IconsAndClearDemo />,
 };
 
@@ -154,20 +159,20 @@ function DisabledDemo() {
         htmlFor={id}
         className="block text-footnote font-medium text-muted-foreground"
       >
-        وضعیت پردازش
+        {m["input.processingStatus"]()}
       </label>
       <Input
         id={id}
         disabled
         startIcon={<MagnifyingGlassIcon size={18} aria-hidden="true" />}
-        defaultValue="پردازش در حال انجام است..."
+        defaultValue={m["input.processingInProgress"]()}
       />
     </div>
   );
 }
 
 export const Disabled: Story = {
-  name: "حالت غیرفعال (Disabled)",
+  name: m["common.disabledState"](),
   render: () => <DisabledDemo />,
 };
 
@@ -183,13 +188,13 @@ function PasswordAndHelperDemo() {
           htmlFor={newPassId}
           className="block text-footnote font-medium text-foreground"
         >
-          رمز عبور جدید
+          {m["input.newPassword"]()}
         </label>
         <Input
           id={newPassId}
           type="password"
-          placeholder="رمز عبور خود را وارد کنید..."
-          helperText="حداقل شامل ۸ کاراکتر و یک عدد باشد."
+          placeholder={m["input.enterPasswordPlaceholder"]()}
+          helperText={m["input.passwordRequirementsHint"]()}
         />
       </div>
 
@@ -198,13 +203,13 @@ function PasswordAndHelperDemo() {
           htmlFor={filledPassId}
           className="block text-footnote font-medium text-foreground"
         >
-          رمز عبور فعلی
+          {m["input.currentPassword"]()}
         </label>
         <Input
           id={filledPassId}
           type="password"
           defaultValue="MySecretPassword123"
-          placeholder="رمز عبور..."
+          placeholder={m["input.passwordPlaceholder"]()}
         />
       </div>
 
@@ -213,14 +218,14 @@ function PasswordAndHelperDemo() {
           htmlFor={errorPassId}
           className="block text-footnote font-medium text-foreground"
         >
-          تکرار رمز عبور
+          {m["input.repeatPassword"]()}
         </label>
         <Input
           id={errorPassId}
           error
           type="password"
           defaultValue="123"
-          errorText="رمز عبور بسیار کوتاه است."
+          errorText={m["input.passwordTooShort"]()}
         />
       </div>
     </div>
@@ -228,6 +233,6 @@ function PasswordAndHelperDemo() {
 }
 
 export const PasswordAndHelperText: Story = {
-  name: "رمز عبور و راهنما (Password Toggle & Helper Text)",
+  name: m["input.passwordToggleStory"](),
   render: () => <PasswordAndHelperDemo />,
 };

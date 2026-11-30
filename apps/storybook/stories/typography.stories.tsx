@@ -8,6 +8,7 @@ import {
   TypographyList,
   TypographyMark,
 } from "@perpix/ui/components/typography";
+import { m } from "../i18n";
 
 const TYPE_ROLES = [
   "large-title",
@@ -86,7 +87,7 @@ const meta = {
   args: {
     variant: "body",
     tone: "default",
-    children: "طراحی هوشمند تصاویر و زیرنویس با کیفیت استودیویی در پرپیکس",
+    children: m["typography.sampleHeadline"](),
   },
 } satisfies Meta<typeof Typography>;
 
@@ -107,7 +108,7 @@ export const TypeScale: Story = {
             {role}
           </Typography>
           <Typography variant={role}>
-            پردازش هوشمند تصویر و ویدیو در استودیو پرپیکس
+            {m["typography.sampleRoleText"]()}
           </Typography>
         </div>
       ))}
@@ -120,7 +121,9 @@ export const SemanticTones: Story = {
     <div className="flex flex-col gap-group rounded-card bg-card p-inset shadow-raised">
       {TONES.map((tone) => (
         <Typography key={tone} variant="headline" tone={tone}>
-          رنگ معنایی ({tone}): وضعیت فعلی سیستم و پیام راهنما
+          {m["typography.semanticColorPrefix"]()}
+          {tone}
+          {m["typography.semanticColorSuffix"]()}
         </Typography>
       ))}
     </div>
@@ -132,43 +135,44 @@ export const RichContentAndParts: Story = {
     <article className="flex flex-col gap-block rounded-card bg-card p-inset-lg shadow-raised">
       <div className="flex flex-col gap-2">
         <Typography variant="large-title" gradient wrap="balance">
-          نسل جدید پردازش زیرنویس پرپیکس
+          {m["typography.leadTitle"]()}
         </Typography>
         <TypographyLead>
-          ترکیب تایپوگرافی دقیق فارسی، رنگ‌های معنایی و{" "}
-          <TypographyMark>هایلایت‌های خوانا</TypographyMark> برای تجربه بومی
-          در موبایل و دسکتاپ.
+          {m["typography.leadTextStart"]()}{" "}
+          <TypographyMark>
+            {m["typography.readableHighlights"]()}
+          </TypographyMark>{" "}
+          {m["typography.leadTextEnd"]()}
         </TypographyLead>
       </div>
 
       <TypographyBlockquote>
-        طراحی خوب زمانی دیده می‌شود که محتوا بدون شلوغی اضافی، واضح‌ترین مسیر
-        خواندن را به کاربر نشان دهد.
+        {m["typography.sampleQuote"]()}
       </TypographyBlockquote>
 
       <div className="grid grid-cols-1 gap-block sm:grid-cols-2">
         <TypographyList variant="unordered">
-          <li>پشتیبانی کامل از جهت RTL و LTR</li>
-          <li>ارقام هم‌عرض برای جداول و تایمرها</li>
-          <li>سازگار با حالت کنتراست بالا</li>
+          <li>{m["typography.rtlLtrSupport"]()}</li>
+          <li>{m["typography.tabularNumerals"]()}</li>
+          <li>{m["typography.highContrastCompatible"]()}</li>
         </TypographyList>
 
         <TypographyList variant="ordered">
-          <li>انتخاب فایل ویدیویی</li>
-          <li>تولید خودکار زیرنویس</li>
-          <li>خروجی نهایی با فونت وزیرمتن</li>
+          <li>{m["typography.chooseVideoFile"]()}</li>
+          <li>{m["typography.autoGenerateCaptions"]()}</li>
+          <li>{m["typography.finalExportVazirmatn"]()}</li>
         </TypographyList>
       </div>
 
       <div className="flex flex-wrap items-center gap-group">
         <Typography variant="subhead" tone="muted">
-          میانبر ذخیره سریع:
+          {m["typography.quickSaveShortcut"]()}
         </Typography>
         <TypographyKbd>⌘S</TypographyKbd>
         <TypographyCode
           copyable
-          copyLabel="کپی دستور"
-          copiedLabel="کپی شد"
+          copyLabel={m["typography.copyCommand"]()}
+          copiedLabel={m["typography.copied"]()}
         >
           pnpm --filter @perpix/ui test
         </TypographyCode>
@@ -182,24 +186,23 @@ export const TruncationNumericAndDecoration: Story = {
     <div className="flex flex-col gap-block rounded-card bg-card p-inset shadow-raised">
       <div className="max-w-xs">
         <Typography variant="subhead" truncate>
-          این یک متن طولانی برای تست کوتاه‌سازی تک‌خطی با سه‌نقطه در عرض محدود است
+          {m["typography.truncateSample"]()}
         </Typography>
       </div>
       <div className="max-w-sm">
         <Typography variant="body" lineClamp={2} tone="muted">
-          این پاراگراف نمونه برای بررسی محدودیت دوخطی متن در کارت‌های موبایل و
-          پیش‌نمایش توضیحات پروژه استفاده می‌شود تا از سرریز ناخواسته جلوگیری شود.
+          {m["typography.lineClampSample"]()}
         </Typography>
       </div>
       <div className="flex flex-wrap items-center gap-block">
         <Typography variant="title-3" numeric>
-          ۱۲,۴۸۰,۰۰۰ تومان — ۰۱:۴۲:۰۸
+          {m["typography.samplePriceTimer"]()}
         </Typography>
         <Typography variant="body" decoration="line-through" tone="muted">
-          قیمت قبلی
+          {m["typography.previousPrice"]()}
         </Typography>
         <Typography variant="body" decoration="underline" tone="primary">
-          مشاهده جزئیات
+          {m["typography.viewDetails"]()}
         </Typography>
       </div>
     </div>

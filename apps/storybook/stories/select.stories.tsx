@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@perpix/ui/components/select";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Select",
@@ -56,23 +57,19 @@ function PlaygroundDemo(args: {
         htmlFor={triggerId}
         className="block text-footnote font-medium text-foreground"
       >
-        فونت زیرنویس
+        {m["select.captionFont"]()}
       </label>
       <Select defaultValue="vazir" disabled={args.disabled}>
-        <SelectTrigger
-          id={triggerId}
-          variant={args.variant}
-          error={args.error}
-        >
-          <SelectValue placeholder="انتخاب فونت..." />
+        <SelectTrigger id={triggerId} variant={args.variant} error={args.error}>
+          <SelectValue placeholder={m["select.selectFontPlaceholder"]()} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            <SelectLabel>فونت‌های استاندارد فارسی</SelectLabel>
-            <SelectItem value="vazir">وزیرمتن (Vazirmatn)</SelectItem>
-            <SelectItem value="sahel">ساحل (Sahel)</SelectItem>
-            <SelectItem value="shabnam">شبنم (Shabnam)</SelectItem>
-            <SelectItem value="samim">صمیم (Samim)</SelectItem>
+            <SelectLabel>{m["select.standardPersianFonts"]()}</SelectLabel>
+            <SelectItem value="vazir">{m["select.fontVazirmatn"]()}</SelectItem>
+            <SelectItem value="sahel">{m["select.fontSahel"]()}</SelectItem>
+            <SelectItem value="shabnam">{m["select.fontShabnam"]()}</SelectItem>
+            <SelectItem value="samim">{m["select.fontSamim"]()}</SelectItem>
           </SelectGroup>
         </SelectContent>
       </Select>
@@ -98,19 +95,19 @@ function DefaultDemo() {
         htmlFor={triggerId}
         className="block text-footnote font-medium text-foreground"
       >
-        انتخاب فونت
+        {m["select.selectFont"]()}
       </label>
       <Select defaultValue="vazir">
         <SelectTrigger id={triggerId}>
-          <SelectValue placeholder="انتخاب فونت..." />
+          <SelectValue placeholder={m["select.selectFontPlaceholder"]()} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            <SelectLabel>فونت‌های استاندارد فارسی</SelectLabel>
-            <SelectItem value="vazir">وزیرمتن (Vazirmatn)</SelectItem>
-            <SelectItem value="sahel">ساحل (Sahel)</SelectItem>
-            <SelectItem value="shabnam">شبنم (Shabnam)</SelectItem>
-            <SelectItem value="samim">صمیم (Samim)</SelectItem>
+            <SelectLabel>{m["select.standardPersianFonts"]()}</SelectLabel>
+            <SelectItem value="vazir">{m["select.fontVazirmatn"]()}</SelectItem>
+            <SelectItem value="sahel">{m["select.fontSahel"]()}</SelectItem>
+            <SelectItem value="shabnam">{m["select.fontShabnam"]()}</SelectItem>
+            <SelectItem value="samim">{m["select.fontSamim"]()}</SelectItem>
           </SelectGroup>
         </SelectContent>
       </Select>
@@ -130,54 +127,64 @@ function LongCategorizedDemo() {
         htmlFor={triggerId}
         className="block text-caption font-medium text-muted-foreground"
       >
-        انتخاب فونت و مدل هوش مصنوعی (لیست دسته‌بندی‌شده)
+        {m["select.fontAndModelTitle"]()}
       </label>
       <Select defaultValue="vazir-bold">
         <SelectTrigger id={triggerId}>
-          <SelectValue placeholder="انتخاب از میان گزینه‌ها..." />
+          <SelectValue placeholder={m["select.chooseOptionPlaceholder"]()} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            <SelectLabel>فونت‌های فارسی (Vazirmatn Family)</SelectLabel>
-            <SelectItem value="vazir-light">وزیرمتن نازک (Light 300)</SelectItem>
+            <SelectLabel>{m["select.vazirmatnFamily"]()}</SelectLabel>
+            <SelectItem value="vazir-light">
+              {m["select.vazirLight"]()}
+            </SelectItem>
             <SelectItem value="vazir-regular">
-              وزیرمتن معمولی (Regular 400)
+              {m["select.vazirRegular"]()}
             </SelectItem>
             <SelectItem value="vazir-medium">
-              وزیرمتن متوسط (Medium 500)
+              {m["select.vazirMedium"]()}
             </SelectItem>
-            <SelectItem value="vazir-bold">وزیرمتن پررنگ (Bold 700)</SelectItem>
+            <SelectItem value="vazir-bold">
+              {m["select.vazirBold"]()}
+            </SelectItem>
             <SelectItem value="vazir-black">
-              وزیرمتن ضخیم (Black 900)
+              {m["select.vazirBlack"]()}
             </SelectItem>
           </SelectGroup>
 
           <SelectSeparator />
 
           <SelectGroup>
-            <SelectLabel>فونت‌های مکمل فارسی</SelectLabel>
-            <SelectItem value="sahel-bold">ساحل بولد (Sahel Bold)</SelectItem>
+            <SelectLabel>{m["select.complementaryPersianFonts"]()}</SelectLabel>
+            <SelectItem value="sahel-bold">
+              {m["select.sahelBold"]()}
+            </SelectItem>
             <SelectItem value="shabnam-bold">
-              شبنم تیتر (Shabnam Bold)
+              {m["select.shabnamBold"]()}
             </SelectItem>
-            <SelectItem value="samim-regular">صمیم ساده (Samim)</SelectItem>
-            <SelectItem value="parastoo">پرستو نمایشی (Parastoo)</SelectItem>
-            <SelectItem value="yekan-bakh">یکان‌بخ مدرن (Yekan Bakh)</SelectItem>
+            <SelectItem value="samim-regular">
+              {m["select.samimRegular"]()}
+            </SelectItem>
+            <SelectItem value="parastoo">
+              {m["select.parastooDisplay"]()}
+            </SelectItem>
+            <SelectItem value="yekan-bakh">
+              {m["select.yekanBakh"]()}
+            </SelectItem>
           </SelectGroup>
 
           <SelectSeparator />
 
           <SelectGroup>
-            <SelectLabel>فونت‌های انگلیسی تیک‌تاک (Latin Display)</SelectLabel>
+            <SelectLabel>{m["select.latinDisplayFonts"]()}</SelectLabel>
             <SelectItem value="inter-black">
               Inter Black (TikTok Style)
             </SelectItem>
             <SelectItem value="montserrat-extrabold">
               Montserrat Extra Bold
             </SelectItem>
-            <SelectItem value="bebas-neue">
-              Bebas Neue (Viral Reels)
-            </SelectItem>
+            <SelectItem value="bebas-neue">Bebas Neue (Viral Reels)</SelectItem>
             <SelectItem value="anton">Anton Compact</SelectItem>
             <SelectItem value="poppins-bold">Poppins Rounded</SelectItem>
           </SelectGroup>
@@ -185,12 +192,12 @@ function LongCategorizedDemo() {
           <SelectSeparator />
 
           <SelectGroup>
-            <SelectLabel>مدل‌های پردازش تبدیل صوت به متن (ASR)</SelectLabel>
+            <SelectLabel>{m["select.asrModels"]()}</SelectLabel>
             <SelectItem value="whisper-large-v3">
-              Whisper Large v3 (دقت حداکثری)
+              {m["select.whisperLarge"]()}
             </SelectItem>
             <SelectItem value="whisper-turbo">
-              Whisper Turbo (سرعت فوق‌سریع)
+              {m["select.whisperTurbo"]()}
             </SelectItem>
             <SelectItem value="perpix-fast">PerPix Neural Engine v2</SelectItem>
           </SelectGroup>
@@ -201,7 +208,7 @@ function LongCategorizedDemo() {
 }
 
 export const LongCategorizedList: Story = {
-  name: "لیست دسته‌بندی‌شده و اسکرول‌خور (Categorized List)",
+  name: m["select.categorizedListStory"](),
   render: () => <LongCategorizedDemo />,
 };
 
@@ -214,27 +221,27 @@ function ErrorDemo() {
         htmlFor={triggerId}
         className="block text-footnote font-medium text-foreground"
       >
-        قالب زیرنویس
+        {m["select.captionTemplate"]()}
       </label>
       <Select>
         <SelectTrigger id={triggerId} error aria-describedby={errorId}>
-          <SelectValue placeholder="یک استایل انتخاب کنید..." />
+          <SelectValue placeholder={m["select.chooseStylePlaceholder"]()} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="pop">پاپ‌آپ کلمات</SelectItem>
-          <SelectItem value="karaoke">کارائوکه رنگی</SelectItem>
-          <SelectItem value="minimal">مینیمال شیشه‌ای</SelectItem>
+          <SelectItem value="pop">{m["select.popupWords"]()}</SelectItem>
+          <SelectItem value="karaoke">{m["select.colorKaraoke"]()}</SelectItem>
+          <SelectItem value="minimal">{m["select.minimalGlass"]()}</SelectItem>
         </SelectContent>
       </Select>
       <p id={errorId} className="text-caption font-medium text-destructive">
-        لطفاً برای ادامه استخراج ویدیو، یک قالب زیرنویس معتبر انتخاب کنید.
+        {m["select.templateRequiredError"]()}
       </p>
     </div>
   );
 }
 
 export const WithError: Story = {
-  name: "حالت خطا (Validation Error)",
+  name: m["common.validationError"](),
   render: () => <ErrorDemo />,
 };
 
@@ -250,14 +257,16 @@ function DisabledAndEmptyDemo() {
           htmlFor={disabledId}
           className="block text-footnote font-medium text-muted-foreground"
         >
-          انتخاب غیرفعال (Disabled)
+          {m["select.disabledSelect"]()}
         </label>
         <Select defaultValue="auto" disabled>
           <SelectTrigger id={disabledId}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="auto">تشخیص خودکار زبان</SelectItem>
+            <SelectItem value="auto">
+              {m["select.autoDetectLanguage"]()}
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -267,17 +276,17 @@ function DisabledAndEmptyDemo() {
           htmlFor={partialId}
           className="block text-footnote font-medium text-foreground"
         >
-          شامل گزینه قفل‌شده (Disabled Item)
+          {m["select.withLockedOption"]()}
         </label>
         <Select defaultValue="1080p">
           <SelectTrigger id={partialId} variant="glass">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="720p">کیفیت ۷۲۰p</SelectItem>
-            <SelectItem value="1080p">کیفیت ۱۰۸۰p</SelectItem>
+            <SelectItem value="720p">{m["select.quality720p"]()}</SelectItem>
+            <SelectItem value="1080p">{m["select.quality1080p"]()}</SelectItem>
             <SelectItem value="4k" disabled>
-              کیفیت ۴K (نیازمند اشتراک حرفه‌ای)
+              {m["select.quality4kPro"]()}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -288,14 +297,14 @@ function DisabledAndEmptyDemo() {
           htmlFor={emptyId}
           className="block text-footnote font-medium text-foreground"
         >
-          حالت بدون گزینه (Empty State)
+          {m["select.emptyStateLabel"]()}
         </label>
         <Select>
           <SelectTrigger id={emptyId}>
-            <SelectValue placeholder="موردی یافت نشد..." />
+            <SelectValue placeholder={m["select.noResultsPlaceholder"]()} />
           </SelectTrigger>
           <SelectContent>
-            <SelectEmpty>هیچ قالبی برای نمایش موجود نیست.</SelectEmpty>
+            <SelectEmpty>{m["select.noTemplatesAvailable"]()}</SelectEmpty>
           </SelectContent>
         </Select>
       </div>
@@ -304,6 +313,6 @@ function DisabledAndEmptyDemo() {
 }
 
 export const DisabledAndEmpty: Story = {
-  name: "حالت غیرفعال و لیست خالی (Disabled & Empty)",
+  name: m["select.disabledAndEmptyStory"](),
   render: () => <DisabledAndEmptyDemo />,
 };

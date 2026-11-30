@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Switch } from "@perpix/ui/components/switch";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Switch",
@@ -11,7 +12,7 @@ const meta = {
     disabled: false,
     error: false,
     defaultChecked: true,
-    "aria-label": "تغییر وضعیت",
+    "aria-label": m["switch.toggleState"](),
   },
   argTypes: {
     variant: {
@@ -58,10 +59,10 @@ function SwitchDemo() {
           htmlFor={id}
           className="cursor-pointer text-body font-medium text-foreground"
         >
-          حذف خودکار سکوت‌ها
+          {m["switch.autoRemoveSilences"]()}
         </label>
         <p id={descriptionId} className="text-footnote text-muted-foreground">
-          فواصل خالی بین صحبت‌ها را حذف می‌کند.
+          {m["switch.removeSilencesDescription"]()}
         </p>
       </div>
       <Switch
@@ -79,22 +80,34 @@ export const Default: Story = {
 };
 
 export const States: Story = {
-  name: "همه حالت‌ها (States & Sizes)",
+  name: m["switch.statesSizesStory"](),
   render: () => (
     <div className="flex flex-col gap-section">
       <div className="flex flex-wrap items-center gap-6">
-        <Switch defaultChecked aria-label="سوییچ فعال" />
-        <Switch aria-label="سوییچ غیرفعال انتخاب‌نشده" />
-        <Switch disabled defaultChecked aria-label="سوییچ قفل‌شده فعال" />
-        <Switch disabled aria-label="سوییچ قفل‌شده غیرفعال" />
-        <Switch error aria-label="سوییچ با خطای اعتبارسنجی" />
+        <Switch defaultChecked aria-label={m["switch.switchOn"]()} />
+        <Switch aria-label={m["switch.switchOffUnchecked"]()} />
+        <Switch
+          disabled
+          defaultChecked
+          aria-label={m["switch.lockedSwitchOn"]()}
+        />
+        <Switch disabled aria-label={m["switch.lockedSwitchOff"]()} />
+        <Switch error aria-label={m["switch.switchValidationError"]()} />
       </div>
 
       <div className="flex flex-wrap items-center gap-6">
-        <Switch size="sm" defaultChecked aria-label="سوییچ کوچک فعال" />
-        <Switch size="sm" aria-label="سوییچ کوچک خاموش" />
-        <Switch variant="glass" aria-label="سوییچ شیشه‌ای خاموش" />
-        <Switch variant="glass" defaultChecked aria-label="سوییچ شیشه‌ای فعال" />
+        <Switch
+          size="sm"
+          defaultChecked
+          aria-label={m["switch.smallSwitchOn"]()}
+        />
+        <Switch size="sm" aria-label={m["switch.smallSwitchOff"]()} />
+        <Switch variant="glass" aria-label={m["switch.glassSwitchOff"]()} />
+        <Switch
+          variant="glass"
+          defaultChecked
+          aria-label={m["switch.glassSwitchOn"]()}
+        />
       </div>
     </div>
   ),

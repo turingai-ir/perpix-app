@@ -12,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@perpix/ui/components/dialog";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Dialog",
@@ -19,7 +20,7 @@ const meta = {
   args: {
     variant: "glass",
     size: "sm",
-    closeLabel: "بستن",
+    closeLabel: m["common.close"](),
   },
   argTypes: {
     variant: {
@@ -50,7 +51,7 @@ export const Playground: Story = {
   render: (args) => (
     <Dialog>
       <DialogTrigger render={<Button variant="tinted" />}>
-        باز کردن مودال (Playground)
+        {m["dialog.openPlaygroundModal"]()}
       </DialogTrigger>
       <DialogContent
         variant={args.variant}
@@ -58,16 +59,18 @@ export const Playground: Story = {
         closeLabel={args.closeLabel}
       >
         <DialogHeader>
-          <DialogTitle>خروجی و ذخیره‌سازی ویدیو</DialogTitle>
+          <DialogTitle>{m["dialog.exportVideoTitle"]()}</DialogTitle>
           <DialogDescription>
-            آیا مایل به ذخیره‌سازی تغییرات و اعمال زیرنویس روی ویدیو نهایی هستید؟
+            {m["dialog.exportVideoDescription"]()}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose render={<Button variant="tinted" />}>
-            تایید و ادامه
+            {m["dialog.confirmAndContinue"]()}
           </DialogClose>
-          <DialogClose render={<Button variant="glass" />}>انصراف</DialogClose>
+          <DialogClose render={<Button variant="glass" />}>
+            {m["common.cancel"]()}
+          </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -78,20 +81,22 @@ export const Default: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger render={<Button variant="tinted" />}>
-        باز کردن مودال شیشه‌ای
+        {m["dialog.openGlassModal"]()}
       </DialogTrigger>
-      <DialogContent closeLabel="بستن">
+      <DialogContent closeLabel={m["common.close"]()}>
         <DialogHeader>
-          <DialogTitle>خروجی و ذخیره‌سازی ویدیو</DialogTitle>
+          <DialogTitle>{m["dialog.exportVideoTitle"]()}</DialogTitle>
           <DialogDescription>
-            آیا مایل به ذخیره‌سازی تغییرات و اعمال زیرنویس روی ویدیو نهایی هستید؟
+            {m["dialog.exportVideoDescription"]()}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose render={<Button variant="tinted" />}>
-            تایید و ادامه
+            {m["dialog.confirmAndContinue"]()}
           </DialogClose>
-          <DialogClose render={<Button variant="glass" />}>انصراف</DialogClose>
+          <DialogClose render={<Button variant="glass" />}>
+            {m["common.cancel"]()}
+          </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -105,14 +110,13 @@ function DestructiveDialogDemo() {
     <div className="flex flex-col items-center gap-group">
       <Dialog>
         <DialogTrigger render={<Button variant="destructive" />}>
-          حذف پروژه (Alert Modal)
+          {m["dialog.deleteProjectTrigger"]()}
         </DialogTrigger>
-        <DialogContent closeLabel="بستن">
+        <DialogContent closeLabel={m["common.close"]()}>
           <DialogHeader>
-            <DialogTitle>حذف دائمی فایل ویدیو</DialogTitle>
+            <DialogTitle>{m["dialog.deleteVideoTitle"]()}</DialogTitle>
             <DialogDescription>
-              این فایل و تمامی لایه‌ها و زمان‌بندی‌های زیرنویس پاک خواهند شد.
-              آیا مایل به ادامه هستید؟
+              {m["dialog.deleteVideoDescription"]()}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -120,71 +124,54 @@ function DestructiveDialogDemo() {
               render={<Button variant="destructive" />}
               onClick={() => setDeleted(true)}
             >
-              حذف دائمی
+              {m["common.deletePermanently"]()}
             </DialogClose>
-            <DialogClose render={<Button variant="glass" />}>انصراف</DialogClose>
+            <DialogClose render={<Button variant="glass" />}>
+              {m["common.cancel"]()}
+            </DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
       {deleted ? (
-        <p className="text-footnote text-destructive">فایل ویدیو حذف شد.</p>
+        <p className="text-footnote text-destructive">
+          {m["dialog.videoDeleted"]()}
+        </p>
       ) : null}
     </div>
   );
 }
 
 export const DestructiveAlert: Story = {
-  name: "هشدار حذف (Destructive Alert)",
+  name: m["dialog.destructiveAlertStory"](),
   render: () => <DestructiveDialogDemo />,
 };
 
 export const LongScrollableWithPinnedHeaderFooter: Story = {
-  name: "بدنه اسکرول‌خور با هدر و فوتر ثابت (Pinned Header/Footer)",
+  name: m["dialog.pinnedHeaderFooterStory"](),
   render: () => (
     <Dialog>
       <DialogTrigger render={<Button variant="glass" />}>
-        قوانین و شرایط
+        {m["dialog.termsAndConditions"]()}
       </DialogTrigger>
-      <DialogContent size="default" closeLabel="بستن">
+      <DialogContent size="default" closeLabel={m["common.close"]()}>
         <DialogHeader>
-          <DialogTitle>شرایط استفاده و پردازش محتوا</DialogTitle>
+          <DialogTitle>{m["dialog.termsTitle"]()}</DialogTitle>
           <DialogDescription>
-            هدر و فوتر به صورت ثابت قرار گرفته‌اند و فقط متن بدنه اسکرول می‌خورد.
+            {m["dialog.termsDescription"]()}
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="space-y-3 text-body leading-relaxed text-muted-foreground">
-          <p>
-            ۱. پردازش صوتی و تبدیل گفتار به متن بر روی سرورهای ابری امن با
-            الگوریتم‌های یادگیری عمیق به صورت لحظه‌ای انجام می‌شود.
-          </p>
-          <p>
-            ۲. داده‌های متنی و فایل‌های ویدئویی پس از اتمام پردازش و تایید نهایی
-            توسط کاربر، فقط تا موعد انقضای مشخص در پایگاه داده باقی می‌مانند.
-          </p>
-          <p>
-            ۳. طراحی رابط کاربری بر پایه استانداردهای بومی موبایل انجام شده و
-            تمامی کنترل‌ها دارای ناحیه لمسی حداقل ۴۴ پیکسل هستند.
-          </p>
-          <p>
-            ۴. بازخورد لمسی در کمتر از ۱۰۰ میلی‌ثانیه با انیمیشن‌های نرم مبتنی
-            بر CSS بدون فشار بر پردازنده اجرا می‌گردد.
-          </p>
-          <p>
-            ۵. شفافیت شیشه‌ای مایع (Liquid Glass) در پس‌زمینه‌های تاریک و روشن
-            به‌صورت خودکار شدت نور حاشیه‌ها را تنظیم می‌کند.
-          </p>
-          <p>
-            ۶. در صورت کاهش اتصال اینترنت، تغییرات در مخزن محلی کاربر ذخیره شده
-            و به محض بازیابی شبکه همگام‌سازی می‌شوند.
-          </p>
-          <p>
-            ۷. تمامی لایه‌های تایم‌لاین از شتاب‌دهنده گرافیکی برای رندر روان ۶۰
-            فریم بر ثانیه بهره می‌برند.
-          </p>
+          <p>{m["dialog.termsClauseProcessing"]()}</p>
+          <p>{m["dialog.termsClauseRetention"]()}</p>
+          <p>{m["dialog.termsClauseTouchTargets"]()}</p>
+          <p>{m["dialog.termsClauseHaptics"]()}</p>
+          <p>{m["dialog.termsClauseLiquidGlass"]()}</p>
+          <p>{m["dialog.termsClauseOffline"]()}</p>
+          <p>{m["dialog.termsClauseGpu"]()}</p>
         </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="brand" />}>
-            پذیرش کلیه شرایط و ادامه
+            {m["dialog.acceptTermsAndContinue"]()}
           </DialogClose>
         </DialogFooter>
       </DialogContent>
@@ -193,24 +180,26 @@ export const LongScrollableWithPinnedHeaderFooter: Story = {
 };
 
 export const SizeVariants: Story = {
-  name: "اندازه‌ها و متریال‌ها (Sizes & Variants)",
+  name: m["dialog.sizesAndVariantsStory"](),
   render: () => (
     <div className="flex flex-wrap justify-center gap-group">
       {(["sm", "default", "lg", "xl", "full"] as const).map((size) => (
         <Dialog key={size}>
           <DialogTrigger render={<Button variant="glass" size="sm" />}>
-            سایز {size}
+            {m["common.size"]()} {size}
           </DialogTrigger>
-          <DialogContent size={size} closeLabel="بستن">
+          <DialogContent size={size} closeLabel={m["common.close"]()}>
             <DialogHeader>
-              <DialogTitle>سایز {size}</DialogTitle>
+              <DialogTitle>
+                {m["common.size"]()} {size}
+              </DialogTitle>
               <DialogDescription>
-                نمایش کادر مودال با پروفایل عرض {size}.
+                {m["dialog.widthProfileDescription"]()} {size}.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose render={<Button variant="tinted" />}>
-                تایید
+                {m["dialog.confirm"]()}
               </DialogClose>
             </DialogFooter>
           </DialogContent>
@@ -219,17 +208,23 @@ export const SizeVariants: Story = {
 
       <Dialog>
         <DialogTrigger render={<Button variant="outline" size="sm" />}>
-          متریال مات (Flat)
+          {m["common.flatMaterial"]()}
         </DialogTrigger>
-        <DialogContent variant="flat" size="default" closeLabel="بستن">
+        <DialogContent
+          variant="flat"
+          size="default"
+          closeLabel={m["common.close"]()}
+        >
           <DialogHeader>
-            <DialogTitle>حالت بدون بلور (Flat)</DialogTitle>
+            <DialogTitle>{m["dialog.flatModeTitle"]()}</DialogTitle>
             <DialogDescription>
-              مناسب برای باز شدن روی ویدیوی در حال پخش یا بوم فعال.
+              {m["dialog.flatModeDescription"]()}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="tinted" />}>تایید</DialogClose>
+            <DialogClose render={<Button variant="tinted" />}>
+              {m["dialog.confirm"]()}
+            </DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>

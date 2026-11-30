@@ -1,5 +1,5 @@
 import z from "zod";
-import type { TFunction } from "i18next";
+import type { TFunction } from "@perpix/i18n";
 
 export function createProfileSettingsSchema(t: TFunction) {
   return z.object({

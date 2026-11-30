@@ -7,6 +7,9 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 
 export type CreativeMode = "image" | "video";
 
+/** Paraglide flattens message arrays into `examples.0`, `examples.1`, … */
+const EXAMPLE_INDEXES = [0, 1, 2] as const;
+
 const CARD_CLASS = [
   "group relative grid min-h-60 min-w-0 animate-card-arrival grid-cols-[auto_minmax(0,1fr)] content-start gap-4 overflow-hidden rounded-3xl p-4 text-start text-foreground sm:min-h-68 sm:p-5.5",
   "[--choice-accent:var(--image-accent)] data-[mode=video]:[--choice-accent:var(--video-accent)] data-[mode=video]:[animation-delay:70ms]",
@@ -52,9 +55,9 @@ export function DashboardCreationStations({
       <div className="grid grid-cols-1 gap-4 min-[541px]:grid-cols-2">
         {(["image", "video"] as const).map((mode) => {
           const Icon = mode === "image" ? Image : Video;
-          const examples = t(`pages.root.dashboard.choice.${mode}.examples`, {
-            returnObjects: true,
-          }) as string[];
+          const examples = EXAMPLE_INDEXES.map((index) =>
+            t(`pages.root.dashboard.choice.${mode}.examples.${index}`),
+          );
           return (
             <button
               key={mode}

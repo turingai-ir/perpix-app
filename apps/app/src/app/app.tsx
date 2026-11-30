@@ -12,7 +12,6 @@ import { PricingFeature, pricingFeatureAtom } from "@/features/pricing";
 import { QueryClientProvider } from "@tanstack/react-query";
 
 import "@/app/private-data";
-import "@/shared/i18n/i18";
 import "./styles/globals.css";
 import "./styles/tailwind.css";
 

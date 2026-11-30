@@ -8,6 +8,7 @@ import {
 import { Avatar } from "@perpix/ui/components/avatar";
 import { Badge, BadgeAnchor } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Badge",
@@ -20,7 +21,7 @@ const meta = {
     ),
   ],
   args: {
-    children: "جدید",
+    children: m["common.new"](),
     variant: "glass",
     shape: "pill",
     size: "default",
@@ -58,7 +59,14 @@ const meta = {
     dot: { control: "boolean" },
     dotVariant: {
       control: "select",
-      options: ["default", "info", "success", "destructive", "warning", "brand"],
+      options: [
+        "default",
+        "info",
+        "success",
+        "destructive",
+        "warning",
+        "brand",
+      ],
     },
     pulse: { control: "boolean" },
     ping: { control: "boolean" },
@@ -76,25 +84,25 @@ export const Playground: Story = {};
 export const AllVariants: Story = {
   render: () => (
     <div className="flex max-w-lg flex-wrap items-center justify-center gap-group">
-      <Badge variant="default">پیش‌فرض</Badge>
+      <Badge variant="default">{m["badge.default"]()}</Badge>
       <Badge variant="brand">
         <SparkleIcon aria-hidden="true" />
-        ویژه
+        {m["badge.featured"]()}
       </Badge>
-      <Badge variant="tinted">در حال پردازش</Badge>
-      <Badge variant="info">اطلاعیه</Badge>
-      <Badge variant="glass">نسخه پیش‌نمایش</Badge>
+      <Badge variant="tinted">{m["common.processing"]()}</Badge>
+      <Badge variant="info">{m["common.notice"]()}</Badge>
+      <Badge variant="glass">{m["badge.previewVersion"]()}</Badge>
       <Badge variant="success">
         <CheckCircleIcon aria-hidden="true" />
-        تکمیل شده
+        {m["common.completed"]()}
       </Badge>
-      <Badge variant="warning">در انتظار تایید</Badge>
+      <Badge variant="warning">{m["badge.pendingApproval"]()}</Badge>
       <Badge variant="destructive">
         <WarningCircleIcon aria-hidden="true" />
-        ناموفق
+        {m["common.failed"]()}
       </Badge>
-      <Badge variant="outline">پیش‌نویس</Badge>
-      <Badge variant="subtle">غیرفعال</Badge>
+      <Badge variant="outline">{m["badge.draft"]()}</Badge>
+      <Badge variant="subtle">{m["common.inactive"]()}</Badge>
     </div>
   ),
 };
@@ -103,19 +111,19 @@ export const StatusDotsAndLivePing: Story = {
   render: () => (
     <div className="flex flex-wrap items-center justify-center gap-group">
       <Badge variant="glass" dot dotVariant="success" ping>
-        پردازش زنده
+        {m["badge.liveProcessing"]()}
       </Badge>
       <Badge variant="glass" dot dotVariant="brand" pulse>
-        در حال تولید
+        {m["badge.generating"]()}
       </Badge>
       <Badge variant="glass" dot dotVariant="info">
-        آماده
+        {m["common.ready"]()}
       </Badge>
       <Badge variant="glass" dot dotVariant="warning">
-        در صف انتظار
+        {m["badge.queued"]()}
       </Badge>
       <Badge variant="glass" dot dotVariant="destructive">
-        خطای سرور
+        {m["badge.serverError"]()}
       </Badge>
     </div>
   ),
@@ -135,7 +143,12 @@ export const CountAndAnchoredBadges: Story = {
         <BadgeAnchor
           badge={<Badge variant="destructive" size="xs" count={4} />}
         >
-          <Button type="button" variant="glass" size="icon" aria-label="اعلان‌ها">
+          <Button
+            type="button"
+            variant="glass"
+            size="icon"
+            aria-label={m["badge.notifications"]()}
+          >
             <BellIcon aria-hidden="true" />
           </Button>
         </BadgeAnchor>
@@ -143,9 +156,11 @@ export const CountAndAnchoredBadges: Story = {
         <BadgeAnchor
           placement="bottom-end"
           overlap="circular"
-          badge={<Badge variant="success" size="xs" dot dotVariant="success" ping />}
+          badge={
+            <Badge variant="success" size="xs" dot dotVariant="success" ping />
+          }
         >
-          <Avatar name="سارا محمدی" />
+          <Avatar name={m["common.sampleUserName"]()} />
         </BadgeAnchor>
       </div>
     </div>
@@ -157,24 +172,24 @@ export const SizesAndShapes: Story = {
     <div className="flex flex-col items-center gap-block">
       <div className="flex flex-wrap items-center gap-group">
         <Badge shape="pill" size="xs">
-          خیلی کوچک
+          {m["badge.extraSmall"]()}
         </Badge>
         <Badge shape="pill" size="sm">
-          کوچک
+          {m["badge.small"]()}
         </Badge>
         <Badge shape="pill" size="default">
-          استاندارد
+          {m["badge.standard"]()}
         </Badge>
       </div>
       <div className="flex flex-wrap items-center gap-group">
         <Badge shape="rounded" size="xs" variant="tinted">
-          خیلی کوچک
+          {m["badge.extraSmall"]()}
         </Badge>
         <Badge shape="rounded" size="sm" variant="tinted">
-          کوچک
+          {m["badge.small"]()}
         </Badge>
         <Badge shape="rounded" size="default" variant="tinted">
-          استاندارد
+          {m["badge.standard"]()}
         </Badge>
       </div>
     </div>

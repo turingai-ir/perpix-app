@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@perpix/ui/components/card";
 import { Divider } from "@perpix/ui/components/divider";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Divider",
@@ -50,9 +51,13 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   render: (args) => (
     <Card className="gap-block">
-      <p className="text-body text-foreground">بخش اول محتوای کارت</p>
+      <p className="text-body text-foreground">
+        {m["divider.cardSectionOne"]()}
+      </p>
       <Divider {...args} />
-      <p className="text-body text-muted-foreground">بخش دوم محتوای کارت</p>
+      <p className="text-body text-muted-foreground">
+        {m["divider.cardSectionTwo"]()}
+      </p>
     </Card>
   ),
 };
@@ -67,7 +72,9 @@ export const AllVariants: Story = {
         </div>
       ))}
       <div className="flex flex-col gap-2">
-        <span className="text-caption text-muted-foreground">inset=&quot;md&quot;</span>
+        <span className="text-caption text-muted-foreground">
+          inset=&quot;md&quot;
+        </span>
         <Divider inset="md" />
       </div>
     </Card>
@@ -77,10 +84,10 @@ export const AllVariants: Story = {
 export const WithLabels: Story = {
   render: () => (
     <Card className="gap-block">
-      <Divider textAlign="center">یا ورود با</Divider>
-      <Divider textAlign="start">تنظیمات پیشرفته</Divider>
+      <Divider textAlign="center">{m["divider.orSignInWith"]()}</Divider>
+      <Divider textAlign="start">{m["divider.advancedSettings"]()}</Divider>
       <Divider textAlign="end" variant="dashed">
-        پایان بخش
+        {m["divider.sectionEnd"]()}
       </Divider>
     </Card>
   ),
@@ -90,11 +97,11 @@ export const VerticalInRow: Story = {
   render: () => (
     <Card variant="glass" padding="sm">
       <div className="flex h-9 items-center justify-around gap-3 text-subhead font-medium text-foreground">
-        <span>پروژه‌ها</span>
+        <span>{m["common.projects"]()}</span>
         <Divider orientation="vertical" variant="subtle" inset="sm" />
-        <span>قالب‌ها</span>
+        <span>{m["divider.templates"]()}</span>
         <Divider orientation="vertical" variant="subtle" inset="sm" />
-        <span>تنظیمات</span>
+        <span>{m["common.settings"]()}</span>
       </div>
     </Card>
   ),

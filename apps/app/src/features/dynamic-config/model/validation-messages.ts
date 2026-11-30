@@ -1,4 +1,4 @@
-import { type TFunction } from "i18next";
+import type { TFunction } from "@perpix/i18n";
 import { type DynamicConfigValidationMessages } from "./form-types";
 
 const DYNAMIC_CONFIG_VALIDATION_KEY = "common.validationErrors.dynamicConfig";

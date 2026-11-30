@@ -25,6 +25,7 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "@perpix/ui/components/menubar";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Menubar",
@@ -68,86 +69,92 @@ export const Playground: Story = {
     return (
       <Menubar {...args}>
         <MenubarMenu>
-          <MenubarTrigger>پرونده</MenubarTrigger>
+          <MenubarTrigger>{m["menubar.fileMenu"]()}</MenubarTrigger>
           <MenubarContent>
             <MenubarItem>
               <FilePlusIcon aria-hidden="true" />
-              پروژه جدید
+              {m["common.newProject"]()}
               <MenubarShortcut>⌘N</MenubarShortcut>
             </MenubarItem>
             <MenubarItem>
               <FolderOpenIcon aria-hidden="true" />
-              باز کردن...
+              {m["menubar.open"]()}
               <MenubarShortcut>⌘O</MenubarShortcut>
             </MenubarItem>
             <MenubarSeparator />
             <MenubarSub>
               <MenubarSubTrigger>
                 <ExportIcon aria-hidden="true" />
-                خروجی گرفتن
+                {m["menubar.export"]()}
               </MenubarSubTrigger>
               <MenubarSubContent>
-                <MenubarItem>خروجی PNG</MenubarItem>
-                <MenubarItem>خروجی WebP</MenubarItem>
-                <MenubarItem>خروجی MP4</MenubarItem>
+                <MenubarItem>{m["menubar.exportPng"]()}</MenubarItem>
+                <MenubarItem>{m["menubar.exportWebp"]()}</MenubarItem>
+                <MenubarItem>{m["menubar.exportMp4"]()}</MenubarItem>
               </MenubarSubContent>
             </MenubarSub>
             <MenubarSeparator />
             <MenubarItem variant="destructive">
               <TrashIcon aria-hidden="true" />
-              حذف پروژه
+              {m["common.deleteProject"]()}
               <MenubarShortcut>⌘⌫</MenubarShortcut>
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger>ویرایش</MenubarTrigger>
+          <MenubarTrigger>{m["menubar.edit"]()}</MenubarTrigger>
           <MenubarContent>
             <MenubarItem>
-              بازگشت
+              {m["menubar.undo"]()}
               <MenubarShortcut>⌘Z</MenubarShortcut>
             </MenubarItem>
             <MenubarItem disabled>
-              تکرار
+              {m["menubar.redo"]()}
               <MenubarShortcut>⇧⌘Z</MenubarShortcut>
             </MenubarItem>
             <MenubarSeparator />
             <MenubarItem>
               <ScissorsIcon aria-hidden="true" />
-              برش
+              {m["menubar.cut"]()}
               <MenubarShortcut>⌘X</MenubarShortcut>
             </MenubarItem>
             <MenubarItem>
               <CopyIcon aria-hidden="true" />
-              رونوشت
+              {m["menubar.copy"]()}
               <MenubarShortcut>⌘C</MenubarShortcut>
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger>نمایش</MenubarTrigger>
+          <MenubarTrigger>{m["menubar.view"]()}</MenubarTrigger>
           <MenubarContent>
             <MenubarCheckboxItem
               checked={showGrid}
               onCheckedChange={setShowGrid}
             >
-              نمایش شبکه راهنما
+              {m["menubar.showGrid"]()}
             </MenubarCheckboxItem>
             <MenubarCheckboxItem
               checked={showRulers}
               onCheckedChange={setShowRulers}
             >
-              نمایش خط‌کش‌ها
+              {m["menubar.showRulers"]()}
             </MenubarCheckboxItem>
             <MenubarSeparator />
             <MenubarGroup>
-              <MenubarLabel>بزرگنمایی</MenubarLabel>
+              <MenubarLabel>{m["menubar.zoom"]()}</MenubarLabel>
               <MenubarRadioGroup value={zoom} onValueChange={setZoom}>
-                <MenubarRadioItem value="50">۵۰٪</MenubarRadioItem>
-                <MenubarRadioItem value="100">۱۰۰٪</MenubarRadioItem>
-                <MenubarRadioItem value="200">۲۰۰٪</MenubarRadioItem>
+                <MenubarRadioItem value="50">
+                  {m["menubar.zoom50"]()}
+                </MenubarRadioItem>
+                <MenubarRadioItem value="100">
+                  {m["menubar.zoom100"]()}
+                </MenubarRadioItem>
+                <MenubarRadioItem value="200">
+                  {m["menubar.zoom200"]()}
+                </MenubarRadioItem>
               </MenubarRadioGroup>
             </MenubarGroup>
           </MenubarContent>
@@ -165,16 +172,16 @@ export const AllVariants: Story = {
           <span className="text-footnote text-muted-foreground">{variant}</span>
           <Menubar variant={variant}>
             <MenubarMenu>
-              <MenubarTrigger>فایل</MenubarTrigger>
+              <MenubarTrigger>{m["menubar.file"]()}</MenubarTrigger>
               <MenubarContent variant={variant === "flat" ? "flat" : "glass"}>
-                <MenubarItem>جدید</MenubarItem>
-                <MenubarItem>ذخیره</MenubarItem>
+                <MenubarItem>{m["common.new"]()}</MenubarItem>
+                <MenubarItem>{m["common.save"]()}</MenubarItem>
               </MenubarContent>
             </MenubarMenu>
             <MenubarMenu>
-              <MenubarTrigger>ابزارها</MenubarTrigger>
+              <MenubarTrigger>{m["menubar.tools"]()}</MenubarTrigger>
               <MenubarContent variant={variant === "flat" ? "flat" : "glass"}>
-                <MenubarItem>تنظیمات</MenubarItem>
+                <MenubarItem>{m["common.settings"]()}</MenubarItem>
               </MenubarContent>
             </MenubarMenu>
           </Menubar>
@@ -191,15 +198,15 @@ export const DisabledState: Story = {
   render: (args) => (
     <Menubar {...args}>
       <MenubarMenu>
-        <MenubarTrigger>پرونده</MenubarTrigger>
+        <MenubarTrigger>{m["menubar.fileMenu"]()}</MenubarTrigger>
         <MenubarContent>
-          <MenubarItem>جدید</MenubarItem>
+          <MenubarItem>{m["common.new"]()}</MenubarItem>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger>ویرایش</MenubarTrigger>
+        <MenubarTrigger>{m["menubar.edit"]()}</MenubarTrigger>
         <MenubarContent>
-          <MenubarItem>بازگشت</MenubarItem>
+          <MenubarItem>{m["menubar.undo"]()}</MenubarItem>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>

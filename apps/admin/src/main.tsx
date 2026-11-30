@@ -6,7 +6,6 @@ import App from "./app";
 import { ErrorBoundary } from "./components/custom/error-boundary";
 import { jotaiStore } from "./lib/jotai-store";
 
-import "./services/i18/i18";
 import "./lib/dayjs";
 import "./lib/private-data";
 

@@ -12,6 +12,7 @@ import {
   BottomNavigationItem,
   BottomNavigationList,
 } from "@perpix/ui/components/bottom-navigation";
+import { m } from "../i18n";
 
 function MockRouterLink({
   to,
@@ -59,7 +60,7 @@ const meta = {
     position: "static",
     showLabels: "always",
     disabled: false,
-    label: "ناوبری اصلی پایین صفحه",
+    label: m["bottomNavigation.mainNavigation"](),
   },
 } satisfies Meta<typeof BottomNavigation>;
 
@@ -75,27 +76,27 @@ export const Playground: Story = {
         <BottomNavigationList>
           <BottomNavigationItem
             value="home"
-            label="خانه"
+            label={m["common.home"]()}
             icon={<HouseIcon aria-hidden="true" />}
             activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
           />
           <BottomNavigationItem
             value="studio"
-            label="استودیو"
+            label={m["common.studio"]()}
             dot
             icon={<SparkleIcon aria-hidden="true" />}
             activeIcon={<SparkleIcon weight="fill" aria-hidden="true" />}
           />
           <BottomNavigationItem
             value="projects"
-            label="پروژه‌ها"
-            badge="۳"
+            label={m["common.projects"]()}
+            badge={m["bottomNavigation.badgeCount"]()}
             icon={<FolderIcon aria-hidden="true" />}
             activeIcon={<FolderIcon weight="fill" aria-hidden="true" />}
           />
           <BottomNavigationItem
             value="account"
-            label="حساب"
+            label={m["common.account"]()}
             icon={<UserIcon aria-hidden="true" />}
             activeIcon={<UserIcon weight="fill" aria-hidden="true" />}
           />
@@ -114,30 +115,30 @@ export const AllVariants: Story = {
           <BottomNavigation
             variant={variant}
             defaultValue="home"
-            label={`ناوبری ${variant}`}
+            label={m["bottomNavigation.navigationVariant"]({ variant })}
           >
             <BottomNavigationList>
               <BottomNavigationItem
                 value="home"
-                label="خانه"
+                label={m["common.home"]()}
                 icon={<HouseIcon aria-hidden="true" />}
                 activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="explore"
-                label="کاوش"
+                label={m["bottomNavigation.explore"]()}
                 icon={<CompassIcon aria-hidden="true" />}
                 activeIcon={<CompassIcon weight="fill" aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="projects"
-                label="پروژه‌ها"
+                label={m["common.projects"]()}
                 icon={<FolderIcon aria-hidden="true" />}
                 activeIcon={<FolderIcon weight="fill" aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="account"
-                label="حساب"
+                label={m["common.account"]()}
                 icon={<UserIcon aria-hidden="true" />}
                 activeIcon={<UserIcon weight="fill" aria-hidden="true" />}
               />
@@ -154,34 +155,36 @@ export const AllSizes: Story = {
     <div className="flex flex-col gap-block">
       {(["xs", "sm", "default", "lg"] as const).map((size) => (
         <div key={size} className="flex flex-col gap-1.5">
-          <span className="text-caption text-muted-foreground">size=&quot;{size}&quot;</span>
+          <span className="text-caption text-muted-foreground">
+            size=&quot;{size}&quot;
+          </span>
           <BottomNavigation
             size={size}
             defaultValue="home"
-            label={`ناوبری سایز ${size}`}
+            label={m["bottomNavigation.navigationSize"]({ size })}
           >
             <BottomNavigationList>
               <BottomNavigationItem
                 value="home"
-                label="خانه"
+                label={m["common.home"]()}
                 icon={<HouseIcon aria-hidden="true" />}
                 activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="studio"
-                label="استودیو"
+                label={m["common.studio"]()}
                 icon={<SparkleIcon aria-hidden="true" />}
                 activeIcon={<SparkleIcon weight="fill" aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="projects"
-                label="پروژه‌ها"
+                label={m["common.projects"]()}
                 icon={<FolderIcon aria-hidden="true" />}
                 activeIcon={<FolderIcon weight="fill" aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="account"
-                label="حساب"
+                label={m["common.account"]()}
                 icon={<UserIcon aria-hidden="true" />}
                 activeIcon={<UserIcon weight="fill" aria-hidden="true" />}
               />
@@ -204,27 +207,27 @@ export const LabelModes: Story = {
           <BottomNavigation
             showLabels={mode}
             defaultValue="studio"
-            label={`ناوبری حالت ${mode}`}
+            label={m["bottomNavigation.navigationMode"]({ mode })}
           >
             <BottomNavigationList>
               <BottomNavigationItem
                 value="home"
-                label="خانه"
-                aria-label="خانه"
+                label={m["common.home"]()}
+                aria-label={m["common.home"]()}
                 icon={<HouseIcon aria-hidden="true" />}
                 activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="studio"
-                label="استودیو"
-                aria-label="استودیو"
+                label={m["common.studio"]()}
+                aria-label={m["common.studio"]()}
                 icon={<SparkleIcon aria-hidden="true" />}
                 activeIcon={<SparkleIcon weight="fill" aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="projects"
-                label="پروژه‌ها"
-                aria-label="پروژه‌ها"
+                label={m["common.projects"]()}
+                aria-label={m["common.projects"]()}
                 icon={<FolderIcon aria-hidden="true" />}
                 activeIcon={<FolderIcon weight="fill" aria-hidden="true" />}
               />
@@ -238,23 +241,23 @@ export const LabelModes: Story = {
 
 export const RouterCompositionAndDisabled: Story = {
   render: () => (
-    <BottomNavigation label="ناوبری با روتر">
+    <BottomNavigation label={m["bottomNavigation.routerNavigation"]()}>
       <BottomNavigationList>
         <BottomNavigationItem
           render={<MockRouterLink to="/" />}
           active
-          label="خانه"
+          label={m["common.home"]()}
           icon={<HouseIcon aria-hidden="true" />}
           activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
         />
         <BottomNavigationItem
           render={<MockRouterLink to="/studio" />}
-          label="استودیو"
+          label={m["common.studio"]()}
           icon={<SparkleIcon aria-hidden="true" />}
         />
         <BottomNavigationItem
           disabled
-          label="به‌زودی"
+          label={m["bottomNavigation.comingSoon"]()}
           icon={<FolderIcon aria-hidden="true" />}
         />
       </BottomNavigationList>

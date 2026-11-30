@@ -22,6 +22,7 @@ import {
   useToastManager,
   type ToastVariant,
 } from "@perpix/ui/components/toast";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Toast",
@@ -63,16 +64,14 @@ export const Playground: Story = {
             className="mt-0.5 shrink-0 text-info"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <ToastTitle>تغییرات پروژه ذخیره شد</ToastTitle>
-            <ToastDescription>
-              زیرنویس هوشمند با تنظیمات جدید همگام‌سازی گردید.
-            </ToastDescription>
+            <ToastTitle>{m["toast.projectChangesSaved"]()}</ToastTitle>
+            <ToastDescription>{m["toast.captionsSynced"]()}</ToastDescription>
           </div>
         </div>
         <ToastAction render={<Button variant="glass" size="xs" />}>
-          مشاهده
+          {m["toast.view"]()}
         </ToastAction>
-        <ToastClose closeLabel="بستن اعلان" />
+        <ToastClose closeLabel={m["toast.closeNotification"]()} />
         <ToastProgress duration={5000} variant={args.variant ?? "default"} />
       </Toast>
     </ToastProvider>
@@ -98,11 +97,10 @@ function StackedToastDemo() {
     <div className="flex w-full flex-col items-center gap-3">
       <div className="w-full text-center">
         <h3 className="text-headline font-semibold text-foreground">
-          سیستم نوتیفیکیشن فشرده و کارتی
+          {m["toast.stackedSystemTitle"]()}
         </h3>
         <p className="text-footnote text-muted-foreground">
-          پیام‌ها در پایین به شکل کارت روی هم فشرده (Stack) می‌شوند و با هاور یا
-          فوکوس باز می‌شوند.
+          {m["toast.stackedSystemDescription"]()}
         </p>
       </div>
 
@@ -113,13 +111,13 @@ function StackedToastDemo() {
           onClick={() =>
             triggerSample(
               "success",
-              "پروژه با موفقیت خروجی گرفته شد",
-              "فایل ویدیویی ۱۰۸۰p آماده دانلود است.",
+              m["toast.exportSuccessTitle"](),
+              m["toast.exportSuccessDescription"](),
             )
           }
         >
           <CheckCircleIcon size={16} aria-hidden="true" />
-          موفقیت
+          {m["toast.success"]()}
         </Button>
 
         <Button
@@ -128,13 +126,13 @@ function StackedToastDemo() {
           onClick={() =>
             triggerSample(
               "destructive",
-              "خطا در اتصال به هوش مصنوعی",
-              "پاسخی از مدل زبانی دریافت نشد. مجدداً تلاش کنید.",
+              m["toast.aiConnectionErrorTitle"](),
+              m["toast.aiConnectionErrorDescription"](),
             )
           }
         >
           <XCircleIcon size={16} aria-hidden="true" />
-          خطا
+          {m["toast.error"]()}
         </Button>
 
         <Button
@@ -143,13 +141,13 @@ function StackedToastDemo() {
           onClick={() =>
             triggerSample(
               "warning",
-              "هشدار نویز میکروفون",
-              "صداهای پس‌زمینه بیش از حد استاندارد است.",
+              m["toast.micNoiseWarningTitle"](),
+              m["toast.micNoiseWarningDescription"](),
             )
           }
         >
           <WarningCircleIcon size={16} aria-hidden="true" />
-          هشدار
+          {m["toast.warning"]()}
         </Button>
 
         <Button
@@ -158,13 +156,13 @@ function StackedToastDemo() {
           onClick={() =>
             triggerSample(
               "info",
-              "پروژه در حال رندرینگ ابری",
-              "تخمین زمان باقی‌مانده: حدود ۲ دقیقه.",
+              m["toast.cloudRenderTitle"](),
+              m["toast.cloudRenderDescription"](),
             )
           }
         >
           <InfoIcon size={16} aria-hidden="true" />
-          اطلاعیه
+          {m["common.notice"]()}
         </Button>
       </div>
 
@@ -183,7 +181,7 @@ function StackedToastDemo() {
                     ) : null}
                   </div>
                 </div>
-                <ToastClose closeLabel="بستن اعلان" />
+                <ToastClose closeLabel={m["toast.closeNotification"]()} />
               </Toast>
             );
           })}
@@ -194,7 +192,7 @@ function StackedToastDemo() {
 }
 
 export const StackedNotifications: Story = {
-  name: "دسته کارتی فشرده (Stacked Notifications)",
+  name: m["toast.stackedStory"](),
   render: () => (
     <ToastProvider limit={4}>
       <StackedToastDemo />
@@ -203,7 +201,7 @@ export const StackedNotifications: Story = {
 };
 
 export const StandaloneVariants: Story = {
-  name: "تمام متریال‌ها (All Variants)",
+  name: m["common.allVariants"](),
   render: () => (
     <ToastProvider>
       <div className="flex w-full flex-col gap-3">
@@ -214,9 +212,9 @@ export const StandaloneVariants: Story = {
               aria-hidden="true"
               className="shrink-0 text-primary"
             />
-            <ToastTitle>پیام پیش‌فرض خنثی</ToastTitle>
+            <ToastTitle>{m["toast.neutralDefaultMessage"]()}</ToastTitle>
           </div>
-          <ToastClose closeLabel="بستن اعلان" />
+          <ToastClose closeLabel={m["toast.closeNotification"]()} />
         </Toast>
 
         <Toast variant="success">
@@ -227,9 +225,9 @@ export const StandaloneVariants: Story = {
               aria-hidden="true"
               className="shrink-0 text-success"
             />
-            <ToastTitle>عملیات با موفقیت انجام شد</ToastTitle>
+            <ToastTitle>{m["toast.operationSucceeded"]()}</ToastTitle>
           </div>
-          <ToastClose closeLabel="بستن اعلان" />
+          <ToastClose closeLabel={m["toast.closeNotification"]()} />
           <ToastProgress duration={5000} variant="success" />
         </Toast>
 
@@ -241,9 +239,9 @@ export const StandaloneVariants: Story = {
               aria-hidden="true"
               className="shrink-0 text-destructive"
             />
-            <ToastTitle>خطای بحرانی در سیستم</ToastTitle>
+            <ToastTitle>{m["toast.criticalSystemError"]()}</ToastTitle>
           </div>
-          <ToastClose closeLabel="بستن اعلان" />
+          <ToastClose closeLabel={m["toast.closeNotification"]()} />
           <ToastProgress duration={5000} variant="destructive" />
         </Toast>
 
@@ -255,9 +253,9 @@ export const StandaloneVariants: Story = {
               aria-hidden="true"
               className="shrink-0 text-warning"
             />
-            <ToastTitle>فضای دیسک در حال اتمام است</ToastTitle>
+            <ToastTitle>{m["toast.diskSpaceLow"]()}</ToastTitle>
           </div>
-          <ToastClose closeLabel="بستن اعلان" />
+          <ToastClose closeLabel={m["toast.closeNotification"]()} />
           <ToastProgress duration={5000} variant="warning" />
         </Toast>
 
@@ -269,9 +267,9 @@ export const StandaloneVariants: Story = {
               aria-hidden="true"
               className="shrink-0 text-info"
             />
-            <ToastTitle>نسخه جدید آماده دریافت است</ToastTitle>
+            <ToastTitle>{m["toast.newVersionReady"]()}</ToastTitle>
           </div>
-          <ToastClose closeLabel="بستن اعلان" />
+          <ToastClose closeLabel={m["toast.closeNotification"]()} />
           <ToastProgress duration={5000} variant="info" />
         </Toast>
       </div>
@@ -286,11 +284,10 @@ function ImperativeToasterDemo() {
     <div className="flex w-full flex-col items-center gap-3">
       <div className="w-full text-center">
         <h3 className="text-headline font-semibold text-foreground">
-          فراخوانی دستوری بدون نیاز به Boilerplate
+          {m["toast.imperativeApiTitle"]()}
         </h3>
         <p className="text-footnote text-muted-foreground">
-          با قرار دادن یک‌باره کامپوننت Toaster، با توابع toast.success یا
-          toast.promise نوتیفیکیشن صادر کنید.
+          {m["toast.imperativeApiDescription"]()}
         </p>
         {lastAction ? (
           <p className="pt-1 text-caption text-primary">{lastAction}</p>
@@ -302,8 +299,8 @@ function ImperativeToasterDemo() {
           variant="success"
           size="sm"
           onClick={() => {
-            toast.success("پروژه با موفقیت ذخیره شد", {
-              description: "تغییرات در سرور ابری همگام‌سازی گردید.",
+            toast.success(m["toast.projectSaved"](), {
+              description: m["toast.cloudSyncDescription"](),
             });
           }}
         >
@@ -315,8 +312,8 @@ function ImperativeToasterDemo() {
           variant="destructive"
           size="sm"
           onClick={() => {
-            toast.error("خطا در پردازش تصویر", {
-              description: "فرمت فایل بارگذاری‌شده نامعتبر است.",
+            toast.error(m["toast.imageProcessingError"](), {
+              description: m["toast.invalidFileFormat"](),
             });
           }}
         >
@@ -331,9 +328,9 @@ function ImperativeToasterDemo() {
             void toast.promise(
               new Promise((resolve) => setTimeout(resolve, 2000)),
               {
-                loading: "در حال بهینه‌سازی تایم‌لاین...",
-                success: "بهینه‌سازی با موفقیت انجام شد!",
-                error: "خطا در بهینه‌سازی",
+                loading: m["toast.optimizingTimeline"](),
+                success: m["toast.optimizationSucceeded"](),
+                error: m["toast.optimizationError"](),
               },
             );
           }}
@@ -345,11 +342,11 @@ function ImperativeToasterDemo() {
           variant="outline"
           size="sm"
           onClick={() => {
-            toast("اعلان عمومی", {
-              description: "نسخه جدید ۲.۴ در دسترس است.",
+            toast(m["toast.generalNotification"](), {
+              description: m["toast.newVersionAvailable"](),
               action: {
-                label: "به‌روزرسانی",
-                onClick: () => setLastAction("فرایند به‌روزرسانی آغاز شد."),
+                label: m["toast.update"](),
+                onClick: () => setLastAction(m["toast.updateStarted"]()),
               },
             });
           }}
@@ -358,12 +355,12 @@ function ImperativeToasterDemo() {
         </Button>
       </div>
 
-      <Toaster closeLabel="بستن اعلان" />
+      <Toaster closeLabel={m["toast.closeNotification"]()} />
     </div>
   );
 }
 
 export const ImperativeToaster: Story = {
-  name: "فراخوانی دستوری (Imperative toast.* API)",
+  name: m["toast.imperativeApiStory"](),
   render: () => <ImperativeToasterDemo />,
 };

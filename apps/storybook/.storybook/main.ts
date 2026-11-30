@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { mergeConfig } from "vite-plus";
 import { createViteConfig } from "@perpix/tooling/vite";
+import { perpixI18n } from "@perpix/i18n/vite";
 
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
@@ -31,6 +32,10 @@ const config: StorybookConfig = {
         "@perpix/ui > tailwind-merge",
       ],
     };
+    config.plugins = [
+      ...(config.plugins ?? []),
+      perpixI18n({ outdir: "./i18n/paraglide" }),
+    ];
     return mergeConfig(config, createViteConfig({ react: false }));
   },
 };

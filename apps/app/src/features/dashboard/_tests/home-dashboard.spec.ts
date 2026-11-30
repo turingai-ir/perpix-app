@@ -271,24 +271,6 @@ for (const [index, entrance] of brandEntrances.entries()) {
       await actions.last().click({ trial: true });
 
       if (reducedMotion === "no-preference") {
-        // A language change rerenders the actual component through its i18n hook.
-        const language = await page.evaluate(
-          async (value) => {
-            Math.random = () => value;
-            const modulePath = "/src/shared/i18n/i18.ts";
-            const { default: i18n } = (await import(modulePath)) as {
-              default: {
-                changeLanguage: (language: string) => Promise<unknown>;
-                language: string;
-              };
-            };
-            await i18n.changeLanguage("en");
-            return i18n.language;
-          },
-          (((index + 1) % 3) + 0.5) / 3,
-        );
-        expect(language).toBe("en");
-        // English currently falls back to Persian; the event still rerenders.
         await expect(page.locator("#creation-choice-title")).toHaveText(
           "چی می‌خوای بسازی؟",
         );

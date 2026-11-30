@@ -11,6 +11,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@perpix/ui/components/tooltip";
+import { m } from "../i18n";
 
 const meta = {
   title: "Components/Tooltip",
@@ -56,7 +57,7 @@ export const Playground: Story = {
   render: (args) => (
     <Tooltip>
       <TooltipTrigger render={<Button variant="glass" />}>
-        واگرد (Undo)
+        {m["tooltip.undoLabel"]()}
       </TooltipTrigger>
       <TooltipContent
         variant={args.variant}
@@ -65,7 +66,7 @@ export const Playground: Story = {
         sideOffset={args.sideOffset}
       >
         <span className="inline-flex items-center gap-1.5">
-          <span>بازگشت به مرحله قبل</span>
+          <span>{m["tooltip.backToPreviousStep"]()}</span>
           <kbd
             dir="ltr"
             className="rounded bg-current/15 px-1.5 py-0.5 text-caption font-medium"
@@ -79,24 +80,24 @@ export const Playground: Story = {
 };
 
 export const OpenVariants: Story = {
-  name: "حالت باز و متریال‌ها (Open & Variants)",
+  name: m["common.openAndVariants"](),
   render: () => (
     <div className="flex flex-wrap items-center justify-center gap-16 py-8">
       <Tooltip open>
         <TooltipTrigger render={<Button variant="glass" />}>
-          متریال تیره (Night)
+          {m["tooltip.nightMaterial"]()}
         </TooltipTrigger>
         <TooltipContent variant="night" side="top">
-          توضیح راهنما با کنتراست بالا در هر دو تم
+          {m["tooltip.highContrastHint"]()}
         </TooltipContent>
       </Tooltip>
 
       <Tooltip open>
         <TooltipTrigger render={<Button variant="glass" />}>
-          متریال شیشه‌ای (Glass)
+          {m["common.percent"]()}
         </TooltipTrigger>
         <TooltipContent variant="glass" side="bottom">
-          راهنمای شیشه‌ای هماهنگ با پس‌زمینه
+          {m["tooltip.glassHint"]()}
         </TooltipContent>
       </Tooltip>
     </div>
@@ -104,38 +105,40 @@ export const OpenVariants: Story = {
 };
 
 export const PlacementsAndRTL: Story = {
-  name: "جهت‌یابی منطقی و RTL (Logical Placements)",
+  name: m["common.logicalPlacements"](),
   render: () => (
     <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
       <Tooltip>
         <TooltipTrigger render={<Button variant="glass" size="sm" />}>
-          بالا (top)
+          {m["tooltip.top"]()}
         </TooltipTrigger>
-        <TooltipContent side="top">نمایش در بالای دکمه</TooltipContent>
+        <TooltipContent side="top">{m["tooltip.showAbove"]()}</TooltipContent>
       </Tooltip>
 
       <Tooltip>
         <TooltipTrigger render={<Button variant="glass" size="sm" />}>
-          پایین (bottom)
+          {m["tooltip.bottom"]()}
         </TooltipTrigger>
-        <TooltipContent side="bottom">نمایش در پایین دکمه</TooltipContent>
-      </Tooltip>
-
-      <Tooltip>
-        <TooltipTrigger render={<Button variant="glass" size="sm" />}>
-          ابتدا (inline-start)
-        </TooltipTrigger>
-        <TooltipContent side="inline-start">
-          ابتدای جهت فعلی (RTL / LTR)
+        <TooltipContent side="bottom">
+          {m["tooltip.showBelow"]()}
         </TooltipContent>
       </Tooltip>
 
       <Tooltip>
         <TooltipTrigger render={<Button variant="glass" size="sm" />}>
-          انتها (inline-end)
+          {m["tooltip.inlineStart"]()}
+        </TooltipTrigger>
+        <TooltipContent side="inline-start">
+          {m["tooltip.inlineStartHint"]()}
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="glass" size="sm" />}>
+          {m["tooltip.inlineEnd"]()}
         </TooltipTrigger>
         <TooltipContent side="inline-end">
-          انتهای جهت فعلی (RTL / LTR)
+          {m["tooltip.inlineEndHint"]()}
         </TooltipContent>
       </Tooltip>
     </div>
@@ -143,18 +146,24 @@ export const PlacementsAndRTL: Story = {
 };
 
 export const IconButtonsWithShortcuts: Story = {
-  name: "دکمه‌های آیکونی و میانبر (Icon Buttons)",
+  name: m["tooltip.iconButtonsStory"](),
   render: () => (
     <div className="flex items-center gap-group">
       <Tooltip>
         <TooltipTrigger
-          render={<Button variant="glass" size="icon" aria-label="واگرد" />}
+          render={
+            <Button
+              variant="glass"
+              size="icon"
+              aria-label={m["tooltip.undoAriaLabel"]()}
+            />
+          }
         >
           <ArrowCounterClockwiseIcon aria-hidden="true" />
         </TooltipTrigger>
         <TooltipContent>
           <span className="inline-flex items-center gap-1.5">
-            <span>واگرد</span>
+            <span>{m["tooltip.undoAriaLabel"]()}</span>
             <kbd
               dir="ltr"
               className="rounded bg-current/15 px-1.5 py-0.5 text-caption font-medium"
@@ -167,13 +176,19 @@ export const IconButtonsWithShortcuts: Story = {
 
       <Tooltip>
         <TooltipTrigger
-          render={<Button variant="tinted" size="icon" aria-label="ذخیره" />}
+          render={
+            <Button
+              variant="tinted"
+              size="icon"
+              aria-label={m["common.save"]()}
+            />
+          }
         >
           <FloppyDiskIcon aria-hidden="true" />
         </TooltipTrigger>
         <TooltipContent>
           <span className="inline-flex items-center gap-1.5">
-            <span>ذخیره پروژه</span>
+            <span>{m["tooltip.saveProject"]()}</span>
             <kbd
               dir="ltr"
               className="rounded bg-current/15 px-1.5 py-0.5 text-caption font-medium"
@@ -187,12 +202,16 @@ export const IconButtonsWithShortcuts: Story = {
       <Tooltip>
         <TooltipTrigger
           render={
-            <Button variant="destructive" size="icon" aria-label="حذف" />
+            <Button
+              variant="destructive"
+              size="icon"
+              aria-label={m["common.delete"]()}
+            />
           }
         >
           <TrashIcon aria-hidden="true" />
         </TooltipTrigger>
-        <TooltipContent>حذف لایه انتخاب‌شده</TooltipContent>
+        <TooltipContent>{m["tooltip.deleteSelectedLayer"]()}</TooltipContent>
       </Tooltip>
     </div>
   ),

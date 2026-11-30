@@ -7,6 +7,7 @@ import {
   AlertTitle,
 } from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
+import { m } from "../i18n";
 
 const VARIANTS = [
   "default",
@@ -49,7 +50,7 @@ const meta = {
     surface: "solid",
     hideIcon: false,
     dismissible: false,
-    closeLabel: "بستن پیام",
+    closeLabel: m["alert.closeMessage"](),
   },
 } satisfies Meta<typeof Alert>;
 
@@ -59,11 +60,8 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   render: (args) => (
     <Alert {...args}>
-      <AlertTitle>به‌روزرسانی مدل پردازش</AlertTitle>
-      <AlertDescription>
-        نسخه جدید موتور زیرنویس با دقت بالاتر در تشخیص گفتار فارسی فعال شده
-        است.
-      </AlertDescription>
+      <AlertTitle>{m["alert.modelUpdateTitle"]()}</AlertTitle>
+      <AlertDescription>{m["alert.modelUpdateDescription"]()}</AlertDescription>
     </Alert>
   ),
 };
@@ -73,11 +71,10 @@ export const AllVariants: Story = {
     <div className="flex flex-col gap-block">
       {VARIANTS.map((variant) => (
         <Alert key={variant} variant={variant}>
-          <AlertTitle>وضعیت {variant}</AlertTitle>
-          <AlertDescription>
-            این یک پیام نمونه برای بررسی خوانایی رنگ‌ها و آیکون در تم روشن و
-            تاریک است.
-          </AlertDescription>
+          <AlertTitle>
+            {m["common.status"]()} {variant}
+          </AlertTitle>
+          <AlertDescription>{m["alert.readabilityNote"]()}</AlertDescription>
         </Alert>
       ))}
     </div>
@@ -89,10 +86,11 @@ export const GlassSurfaceAlerts: Story = {
     <div className="flex flex-col gap-block">
       {VARIANTS.map((variant) => (
         <Alert key={variant} variant={variant} surface="glass">
-          <AlertTitle>بنر شیشه‌ای ({variant})</AlertTitle>
-          <AlertDescription>
-            مناسب برای نمایش اعلان‌های شناور روی پس‌زمینه‌های رنگی و تصویری.
-          </AlertDescription>
+          <AlertTitle>
+            {m["alert.glassBanner"]()}
+            {variant})
+          </AlertTitle>
+          <AlertDescription>{m["alert.floatingNotice"]()}</AlertDescription>
         </Alert>
       ))}
     </div>
@@ -107,7 +105,7 @@ export const DismissibleAndWithAction: Story = {
       return (
         <div className="flex justify-center">
           <Button type="button" variant="outline" onClick={() => setOpen(true)}>
-            نمایش دوباره هشدار
+            {m["alert.showAlertAgain"]()}
           </Button>
         </div>
       );
@@ -119,15 +117,13 @@ export const DismissibleAndWithAction: Story = {
         dismissible
         open={open}
         onOpenChange={setOpen}
-        closeLabel="بستن هشدار"
+        closeLabel={m["alert.closeAlert"]()}
       >
-        <AlertTitle>اعتبار حساب رو به اتمام است</AlertTitle>
-        <AlertDescription>
-          برای ادامه پردازش ویدیوهای طولانی، بسته خود را تمدید کنید.
-        </AlertDescription>
+        <AlertTitle>{m["alert.lowCreditTitle"]()}</AlertTitle>
+        <AlertDescription>{m["alert.lowCreditDescription"]()}</AlertDescription>
         <AlertAction>
           <Button type="button" size="xs" variant="tinted">
-            افزایش اعتبار
+            {m["alert.addCredit"]()}
           </Button>
           <Button
             type="button"
@@ -135,7 +131,7 @@ export const DismissibleAndWithAction: Story = {
             variant="plain"
             onClick={() => setOpen(false)}
           >
-            بعداً یادآوری کن
+            {m["alert.remindLater"]()}
           </Button>
         </AlertAction>
       </Alert>
