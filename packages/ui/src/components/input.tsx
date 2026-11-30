@@ -23,6 +23,8 @@ const inputVariants = cva(
 
 type InputProps = ComponentProps<typeof InputPrimitive> &
   VariantProps<typeof inputVariants> & {
+    /** Optional field label rendered above the input and linked via htmlFor. */
+    label?: ReactNode;
     /** Optional icon or element placed at the inline start of the input. */
     startIcon?: ReactNode;
     /** Optional icon or element placed at the inline end of the input. */
@@ -51,6 +53,9 @@ function Input({
   className,
   variant = "default",
   type = "text",
+  id,
+  label,
+  required,
   startIcon,
   endIcon,
   clearable,
@@ -69,7 +74,9 @@ function Input({
   ...props
 }: InputProps) {
   const [showPassword, setShowPassword] = useState(false);
+  const generatedId = useId();
   const messageId = useId();
+  const resolvedId = id ?? generatedId;
 
   const resolvedVariant = variant ?? "default";
   const isPassword = type === "password";
@@ -82,6 +89,7 @@ function Input({
   const hasPasswordToggle = isPassword && showPasswordToggle && !endIcon;
   const hasEnd = Boolean(endIcon || showClear || hasPasswordToggle);
   const hasMessage = Boolean(errorText || helperText);
+  const hasFieldWrapper = Boolean(label || hasMessage);
   const resolvedDescribedBy = hasMessage
     ? ariaDescribedBy
       ? `${ariaDescribedBy} ${messageId}`
@@ -90,6 +98,7 @@ function Input({
 
   const inputElement = (
     <InputPrimitive
+      id={resolvedId}
       data-slot="input"
       data-variant={resolvedVariant}
       data-invalid={error ? "" : undefined}
@@ -98,6 +107,7 @@ function Input({
       type={effectiveType}
       value={value}
       disabled={disabled}
+      required={required}
       className={cn(
         inputVariants({ variant: resolvedVariant }),
         error && "border-destructive focus:border-destructive",
@@ -166,9 +176,27 @@ function Input({
       </div>
     );
 
-  if (hasMessage) {
+  if (hasFieldWrapper) {
     return (
-      <div className="flex w-full flex-col gap-1">
+      <div className="flex w-full flex-col gap-1.5">
+        {label ? (
+          <label
+            htmlFor={resolvedId}
+            data-slot="input-label"
+            className={cn(
+              "ps-1 text-footnote font-medium text-foreground select-none",
+              disabled && "opacity-55",
+              error && "text-destructive",
+            )}
+          >
+            {label}
+            {required ? (
+              <span aria-hidden="true" className="ms-0.5 text-destructive">
+                *
+              </span>
+            ) : null}
+          </label>
+        ) : null}
         {content}
         {errorText ? (
           <span

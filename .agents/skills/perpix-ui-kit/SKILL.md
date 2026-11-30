@@ -165,6 +165,15 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `progress` | Base UI progress, `brand` / `tinted` / `glass` / status variants, determinate & indeterminate states. |
 | `skeleton` | `glass` / `subtle` / `card` / `tinted`, `shimmer` / `pulse` / `none`, `SkeletonText` preset. |
 | `divider` | Base UI `Separator`, `horizontal` / `vertical`, `default` / `subtle` / `strong` / `dashed`, `inset` (`none`/`sm`/`md`), inline label (`textAlign`), `decorative`. |
+| `toggle` / `toggle-group` | Base UI `Toggle` & `ToggleGroup` (`default`/`glass`/`outline`/`ghost`, `sm`/`md`/`lg`, `icon`), `segmented` / `pills` / `attached` group variants, `multiple`, `data-pressed`, `triggerHaptic("selection")`. |
+| `accordion` | Base UI `Accordion` (`plain`/`card`/`glass`), `multiple`, collapsible `AccordionContent` (`--accordion-panel-height`), `CaretDownIcon` (`data-panel-open:rotate-180`), `triggerHaptic("selection")`. |
+| `number-field` | Base UI `NumberField` (`default`/`glass`/`subtle`, `sm`/`md`/`lg`), `NumberFieldScrubArea` drag-to-scrub, `NumberFieldDecrement`/`Increment` (`decrementLabel`/`incrementLabel` i18n props), `tabular-nums`, `pointer-coarse:text-base`. |
+| `button-group` | Attached or spaced horizontal/vertical `Button` groups (`rounded-s-none`/`rounded-e-none`, `-ms-px`), `ButtonGroupSeparator`, `ButtonGroupText` (`tabular-nums`). |
+| `toolbar` | Base UI `Toolbar` (`glass`/`flat`/`plain`, horizontal/vertical) with roving keyboard focus, `ToolbarGroup`, `ToolbarButton` (`active`, `triggerHaptic("selection")`), `ToolbarSeparator`, `ToolbarLink`, `ToolbarInput`. |
+| `context-menu` | Base UI `ContextMenu` (`glass`/`flat`), `ContextMenuItem`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`/`RadioItem`, `ContextMenuSub`/`SubTrigger` (`rtl:rotate-180`), `ContextMenuShortcut`. |
+| `scroll-area` | Base UI `ScrollArea` (`vertical`/`horizontal`/`both`), `overscroll-contain`, logical `end-0.5` Liquid Glass `ScrollBar` & `Thumb`. |
+| `radio-group` | Base UI `RadioGroup` & `Radio` (`default`/`glass`, `sm`/`default`), `RadioGroupCard`, `triggerHaptic("selection")`, `pointer-coarse:before:min-h-11`. |
+| `alert-dialog` | Base UI `AlertDialog` (`glass`/`flat`, `sm`/`default`), non-dismissable outside click, `AlertDialogAction`, `AlertDialogCancel`. |
 | `direction-provider` | Direction context for synchronous RTL and LTR subtrees. |
 
 ## 4. Icons

@@ -1,0 +1,124 @@
+import type { ComponentProps } from "react";
+import { Radio as RadioPrimitive } from "@base-ui/react/radio";
+import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
+import { cva, type VariantProps } from "class-variance-authority";
+import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { cn } from "@perpix/ui/lib/utils";
+
+type RadioGroupProps = RadioGroupPrimitive.Props & {
+  /** Layout direction for radio options */
+  orientation?: "vertical" | "horizontal";
+  /** Whether to trigger tactile selection feedback on change. Defaults to true. */
+  haptic?: boolean;
+};
+
+function RadioGroup({
+  className,
+  orientation = "vertical",
+  haptic = true,
+  onValueChange,
+  ...props
+}: RadioGroupProps) {
+  const handleValueChange: RadioGroupPrimitive.Props["onValueChange"] = (
+    value,
+    eventDetails,
+  ) => {
+    if (haptic) triggerHaptic("selection");
+    onValueChange?.(value, eventDetails);
+  };
+
+  return (
+    <RadioGroupPrimitive
+      data-slot="radio-group"
+      data-orientation={orientation}
+      onValueChange={handleValueChange}
+      className={cn(
+        orientation === "horizontal"
+          ? "flex flex-wrap items-center gap-3"
+          : "grid gap-2.5",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+const radioItemVariants = cva(
+  "peer relative inline-flex shrink-0 align-middle pressable cursor-pointer items-center justify-center rounded-full border focus-ring transition-[background-color,border-color,box-shadow,transform] duration-(--duration-press) outline-none motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-55 data-disabled:cursor-not-allowed data-disabled:opacity-55 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:shadow-raised forced-colors:border-[ButtonText] forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight]",
+  {
+    variants: {
+      variant: {
+        default: "border-foreground/30 bg-card/85 hover:border-foreground/45",
+        glass: "glass-flat border-glass-edge-light",
+      },
+      size: {
+        sm: "size-4 pointer-coarse:size-6",
+        default: "size-5 pointer-coarse:size-6",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+);
+
+type RadioGroupItemProps = RadioPrimitive.Root.Props &
+  VariantProps<typeof radioItemVariants>;
+
+function RadioGroupItem({
+  className,
+  variant = "default",
+  size = "default",
+  ...props
+}: RadioGroupItemProps) {
+  const resolvedVariant = variant ?? "default";
+  const resolvedSize = size ?? "default";
+
+  return (
+    <RadioPrimitive.Root
+      data-slot="radio-group-item"
+      data-variant={resolvedVariant}
+      data-size={resolvedSize}
+      className={cn(
+        radioItemVariants({ variant: resolvedVariant, size: resolvedSize }),
+        className,
+      )}
+      {...props}
+    >
+      <RadioPrimitive.Indicator
+        data-slot="radio-group-indicator"
+        className="flex items-center justify-center"
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "rounded-full bg-primary-foreground forced-colors:bg-[HighlightText]",
+            resolvedSize === "sm" ? "size-1.5" : "size-2",
+          )}
+        />
+      </RadioPrimitive.Indicator>
+    </RadioPrimitive.Root>
+  );
+}
+
+type RadioGroupCardProps = ComponentProps<"label">;
+
+/**
+ * Clickable card container for a radio option with title and description.
+ */
+function RadioGroupCard({ className, ...props }: RadioGroupCardProps) {
+  return (
+    <label
+      data-slot="radio-group-card"
+      className={cn(
+        "glass-subtle flex min-h-11 cursor-pointer items-start gap-3 rounded-control p-3 transition-[background-color,border-color] duration-(--duration-tap) select-none motion-reduce:transition-none hover:bg-foreground/4 has-data-checked:border-primary/50 has-data-checked:bg-primary/8 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-55",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { RadioGroup, RadioGroupItem, RadioGroupCard, radioItemVariants };
+export type { RadioGroupProps, RadioGroupItemProps, RadioGroupCardProps };

@@ -9,16 +9,20 @@ const componentsDir = path.resolve(__dirname, "../src/components");
 const stylesDir = path.resolve(__dirname, "../src/styles");
 
 const REQUIRED_COMPONENTS = [
+  "accordion.tsx",
+  "alert-dialog.tsx",
   "alert.tsx",
   "avatar.tsx",
   "badge.tsx",
   "bottom-navigation.tsx",
   "breadcrumb.tsx",
+  "button-group.tsx",
   "button.tsx",
   "card.tsx",
   "chart.tsx",
   "checkbox.tsx",
   "chip.tsx",
+  "context-menu.tsx",
   "dialog.tsx",
   "direction-provider.tsx",
   "divider.tsx",
@@ -26,8 +30,11 @@ const REQUIRED_COMPONENTS = [
   "input.tsx",
   "link.tsx",
   "menubar.tsx",
+  "number-field.tsx",
   "popover.tsx",
   "progress.tsx",
+  "radio-group.tsx",
+  "scroll-area.tsx",
   "select.tsx",
   "sheet.tsx",
   "skeleton.tsx",
@@ -37,6 +44,9 @@ const REQUIRED_COMPONENTS = [
   "tabs.tsx",
   "textarea.tsx",
   "toast.tsx",
+  "toggle-group.tsx",
+  "toggle.tsx",
+  "toolbar.tsx",
   "tooltip.tsx",
   "typography.tsx",
 ];
@@ -135,6 +145,12 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           file: "toast.tsx",
           pattern: /pointer-coarse:(before:min-h-11|min-h-11)/,
         },
+        { file: "toggle.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "accordion.tsx", pattern: /pointer-coarse:min-h-12/ },
+        { file: "number-field.tsx", pattern: /pointer-coarse:min-w-11/ },
+        { file: "toolbar.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "context-menu.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "radio-group.tsx", pattern: /pointer-coarse:before:min-h-11/ },
       ];
 
       for (const { file, pattern } of coarseChecks) {
@@ -342,6 +358,14 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "alert.tsx",
         "chip.tsx",
         "dialog.tsx",
+        "toggle.tsx",
+        "accordion.tsx",
+        "number-field.tsx",
+        "toolbar.tsx",
+        "context-menu.tsx",
+        "scroll-area.tsx",
+        "radio-group.tsx",
+        "alert-dialog.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
@@ -368,6 +392,9 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "typography.tsx",
         "alert.tsx",
         "chip.tsx",
+        "accordion.tsx",
+        "number-field.tsx",
+        "context-menu.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
@@ -1185,6 +1212,157 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           useSelectContent.includes("clearAll") &&
           useSelectContent.includes("removeValue"),
         "select.tsx and use-select.ts must expose SelectField, modular subcomponents, selectAll, clearAll, and removeValue",
+      );
+    });
+
+    test("Toggle and ToggleGroup expose Base UI primitives with glass/segment variants and haptic feedback", () => {
+      const toggleContent = fs.readFileSync(
+        path.join(componentsDir, "toggle.tsx"),
+        "utf8",
+      );
+      const toggleGroupContent = fs.readFileSync(
+        path.join(componentsDir, "toggle-group.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        toggleContent.includes("@base-ui/react/toggle") &&
+          toggleContent.includes('data-slot="toggle"') &&
+          toggleContent.includes("toggleVariants") &&
+          toggleContent.includes('triggerHaptic("selection")') &&
+          toggleGroupContent.includes("@base-ui/react/toggle-group") &&
+          toggleGroupContent.includes('data-slot="toggle-group"') &&
+          toggleGroupContent.includes('data-slot="toggle-group-item"') &&
+          toggleGroupContent.includes("toggleGroupVariants"),
+        "toggle.tsx and toggle-group.tsx must wrap @base-ui/react primitives with variants and haptic feedback",
+      );
+    });
+
+    test("Accordion exposes Base UI primitives with glass/card/plain variants and RTL caret", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "accordion.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        content.includes("@base-ui/react/accordion") &&
+          content.includes('data-slot="accordion"') &&
+          content.includes('data-slot="accordion-trigger"') &&
+          content.includes('data-slot="accordion-content"') &&
+          content.includes("accordionVariants") &&
+          content.includes("CaretDownIcon") &&
+          content.includes('triggerHaptic("selection")'),
+        "accordion.tsx must wrap @base-ui/react/accordion with variants, CaretDownIcon, and haptic feedback",
+      );
+    });
+
+    test("NumberField exposes Base UI primitives with scrub area, tabular-nums, and no hardcoded labels", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "number-field.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        content.includes("@base-ui/react/number-field") &&
+          content.includes('data-slot="number-field"') &&
+          content.includes("NumberFieldScrubArea") &&
+          content.includes("tabular-nums") &&
+          content.includes("pointer-coarse:text-base") &&
+          content.includes("decrementLabel") &&
+          content.includes("incrementLabel") &&
+          content.includes('triggerHaptic("selection")'),
+        "number-field.tsx must wrap @base-ui/react/number-field with scrub area, tabular-nums, i18n label props, and haptic feedback",
+      );
+    });
+
+    test("ButtonGroup provides RTL-safe attached/spaced grouping with separator and text helpers", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "button-group.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        content.includes('role="group"') &&
+          content.includes('data-slot="button-group"') &&
+          content.includes("ButtonGroupSeparator") &&
+          content.includes("ButtonGroupText") &&
+          content.includes("overflow-hidden") &&
+          content.includes("rounded-control"),
+        "button-group.tsx must expose ButtonGroup, ButtonGroupSeparator, ButtonGroupText with unified attached container rounding",
+      );
+    });
+
+    test("Toolbar wraps Base UI Toolbar with glass variants, active state, and haptic feedback", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "toolbar.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        content.includes("@base-ui/react/toolbar") &&
+          content.includes('data-slot="toolbar"') &&
+          content.includes("ToolbarGroup") &&
+          content.includes("ToolbarButton") &&
+          content.includes("ToolbarSeparator") &&
+          content.includes('triggerHaptic("selection")'),
+        "toolbar.tsx must wrap @base-ui/react/toolbar with subcomponents and haptic feedback",
+      );
+    });
+
+    test("ContextMenu wraps Base UI ContextMenu with glass popup, submenus, shortcuts, and RTL caret", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "context-menu.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        content.includes("@base-ui/react/context-menu") &&
+          content.includes('data-slot="context-menu"') &&
+          content.includes("ContextMenuContent") &&
+          content.includes("ContextMenuCheckboxItem") &&
+          content.includes("ContextMenuSubTrigger") &&
+          content.includes("rtl:rotate-180"),
+        "context-menu.tsx must wrap @base-ui/react/context-menu with full subcomponents and RTL submenu caret",
+      );
+    });
+
+    test("ScrollArea wraps Base UI ScrollArea with logical inline-end scrollbar", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "scroll-area.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        content.includes("@base-ui/react/scroll-area") &&
+          content.includes('data-slot="scroll-area"') &&
+          content.includes("ScrollBar") &&
+          content.includes("end-0.5") &&
+          content.includes("overscroll-contain"),
+        "scroll-area.tsx must wrap @base-ui/react/scroll-area with logical end-0.5 positioning",
+      );
+    });
+
+    test("RadioGroup wraps Base UI RadioGroup and Radio with haptic selection and card option helper", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "radio-group.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        content.includes("@base-ui/react/radio-group") &&
+          content.includes("@base-ui/react/radio") &&
+          content.includes('data-slot="radio-group"') &&
+          content.includes("RadioGroupItem") &&
+          content.includes("RadioGroupCard") &&
+          content.includes('triggerHaptic("selection")'),
+        "radio-group.tsx must wrap @base-ui/react/radio-group and radio with haptic feedback",
+      );
+    });
+
+    test("AlertDialog wraps Base UI AlertDialog with glass variants and action/cancel helpers", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "alert-dialog.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        content.includes("@base-ui/react/alert-dialog") &&
+          content.includes('data-slot="alert-dialog"') &&
+          content.includes("AlertDialogContent") &&
+          content.includes("AlertDialogAction") &&
+          content.includes("AlertDialogCancel"),
+        "alert-dialog.tsx must wrap @base-ui/react/alert-dialog with action and cancel helpers",
       );
     });
   });
