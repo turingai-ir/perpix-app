@@ -158,6 +158,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `chart` | Canvas charts via `react-chartjs-2` + `chart.js`, `useChartTheme` (live `--chart-1..5`, light/dark, RTL, `prefers-reduced-motion`), `ChartLegend` toggle (`aria-pressed`), `loading`/`error`/`empty` states. |
 | `link` | `useRender` (`<a>` or React Router), `default`/`muted`/`foreground`/`destructive`/`plain`/`glass`, `underline`, `external` (`rel="noopener noreferrer"`, `ArrowUpRightIcon`), `disabled` (`aria-disabled`). |
 | `breadcrumb` | Semantic `<nav>`/`<ol>`, `plain`/`solid`/`glass`, `BreadcrumbLink` (`useRender`), `BreadcrumbPage` (`aria-current="page"`), `BreadcrumbSeparator` (`rtl:rotate-180`), `BreadcrumbEllipsis`. |
+| `bottom-navigation` | Mobile bottom tab bar (`glass`/`flat`/`docked`), `safe-area-inset-bottom`, `value`/`defaultValue` or React Router `useRender`, `activeIcon`, `dot`/`badge`, `min-h-11` (`pointer-coarse:min-h-12`). |
 | `typography` | Apple HIG roles (`large-title`–`caption`), `useRender`, `tone`, `align`, `numeric` (`tabular-nums`), `gradient`, `truncate`/`lineClamp`, plus `TypographyLead`, `TypographyBlockquote`, `TypographyList`, `TypographyCode` (`copyable`), `TypographyKbd`, `TypographyMark`. |
 | `progress` | Base UI progress, `brand` / `tinted` / `glass` / status variants, determinate & indeterminate states. |
 | `skeleton` | `glass` / `subtle` / `card` / `tinted`, `shimmer` / `pulse` / `none`, `SkeletonText` preset. |

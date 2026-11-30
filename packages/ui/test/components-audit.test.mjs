@@ -11,6 +11,7 @@ const stylesDir = path.resolve(__dirname, "../src/styles");
 const REQUIRED_COMPONENTS = [
   "avatar.tsx",
   "badge.tsx",
+  "bottom-navigation.tsx",
   "breadcrumb.tsx",
   "button.tsx",
   "chart.tsx",
@@ -117,6 +118,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         { file: "link.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
         { file: "breadcrumb.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
         { file: "typography.tsx", pattern: /pointer-coarse:before:min-h-11/ },
+        { file: "bottom-navigation.tsx", pattern: /pointer-coarse:min-h-11/ },
         { file: "toast.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
       ];
 
@@ -314,6 +316,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "link.tsx",
         "breadcrumb.tsx",
         "typography.tsx",
+        "bottom-navigation.tsx",
         "dialog.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
@@ -1017,6 +1020,33 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           !typographyContent.includes("backdrop-blur-") &&
           !/text-\[\d+px\]/.test(typographyContent),
         "typography.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("BottomNavigation exposes cva variants, safe-area inset, Base UI useRender, aria-current, haptics, and forced-colors", () => {
+      const bottomNavContent = fs.readFileSync(
+        path.join(componentsDir, "bottom-navigation.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        bottomNavContent.includes("@base-ui/react/use-render") &&
+          bottomNavContent.includes("bottomNavigationVariants") &&
+          bottomNavContent.includes("bottomNavigationItemVariants") &&
+          bottomNavContent.includes('data-slot="bottom-navigation"') &&
+          bottomNavContent.includes('data-slot="bottom-navigation-list"') &&
+          bottomNavContent.includes('"data-slot": "bottom-navigation-item"') &&
+          bottomNavContent.includes("safe-area-inset-bottom") &&
+          bottomNavContent.includes("aria-current") &&
+          bottomNavContent.includes("aria-disabled") &&
+          bottomNavContent.includes("triggerHaptic") &&
+          bottomNavContent.includes("forced-colors:"),
+        "bottom-navigation.tsx must use Base UI useRender, expose variants/slots, safe-area inset, aria-current, aria-disabled, haptics, and forced-colors",
+      );
+      assert.ok(
+        !bottomNavContent.includes("transition-all") &&
+          !bottomNavContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(bottomNavContent),
+        "bottom-navigation.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
       );
     });
   });
