@@ -8,6 +8,7 @@
     "./components/*": "./src/components/*.tsx",
     "./lib/*": "./src/lib/*.ts",
     "./hooks/*": "./src/hooks/*.ts",
+    "./dastkhat.css": "./src/styles/dastkhat.css",
     "./vazirmatn.css": "./src/styles/vazirmatn.css"
   },
   "scripts": {

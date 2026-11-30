@@ -30,6 +30,7 @@ for (const app of ["app", "admin"]) {
       "components/toggle-group",
       "components/toolbar",
       "components/typography",
+      "dastkhat.css",
       "globals.css",
     ]) {
       assert.ok(

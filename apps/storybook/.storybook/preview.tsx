@@ -2,7 +2,6 @@ import type { Preview } from "@storybook/react-vite";
 import { DirectionProvider } from "@perpix/ui/components/direction-provider";
 import "@perpix/ui/globals.css";
 import { i18n } from "../i18n";
-import "@perpix/ui/vazirmatn.css";
 import "./preview.css";
 
 /* iOS WebKit requires a touchstart listener on window for :active states to trigger reliably. */
