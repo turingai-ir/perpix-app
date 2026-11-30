@@ -1,9 +1,10 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Select,
   SelectContent,
   SelectEmpty,
+  SelectField,
   SelectGroup,
   SelectItem,
   SelectLabel,
@@ -315,4 +316,110 @@ function DisabledAndEmptyDemo() {
 export const DisabledAndEmpty: Story = {
   name: m["select.disabledAndEmptyStory"](),
   render: () => <DisabledAndEmptyDemo />,
+};
+
+const FIELD_OPTIONS = [
+  {
+    value: "vazirmatn",
+    label: "وزیرمتن",
+    description: "فونت استاندارد فارسی برای رابط کاربری",
+  },
+  {
+    value: "sahel",
+    label: "ساحل",
+    description: "مناسب تیترهای پرقدرت",
+  },
+  {
+    value: "shabnam",
+    label: "شبنم",
+    description: "خوانایی بالا در متون کوتاه",
+  },
+  {
+    value: "samim",
+    label: "صمیم",
+    description: "سبک نرم و مدرن",
+  },
+  {
+    value: "yekan-bakh",
+    label: "یکان بخ",
+    description: "مناسب داشبوردهای تحلیلی",
+    disabled: true,
+  },
+];
+
+export const SelectFieldSingleSearchable: Story = {
+  render: () => {
+    const [value, setValue] = useState<string | null>("vazirmatn");
+
+    return (
+      <div className="w-full max-w-sm">
+        <SelectField
+          options={FIELD_OPTIONS}
+          value={value}
+          onValueChange={setValue}
+          searchable
+          clearable
+          placeholder="انتخاب فونت..."
+          searchPlaceholder="جستجوی فونت..."
+          emptyText="فونتی با این نام پیدا نشد."
+          clearLabel="پاک کردن انتخاب"
+          helperText="می‌توانید فونت را جستجو یا پاک کنید."
+        />
+      </div>
+    );
+  },
+};
+
+export const SelectFieldMultipleWithSelectAll: Story = {
+  render: () => {
+    const [values, setValues] = useState<string[]>(["vazirmatn", "sahel"]);
+
+    return (
+      <div className="w-full max-w-md">
+        <SelectField
+          multiple
+          searchable
+          clearable
+          selectAll
+          options={FIELD_OPTIONS}
+          value={values}
+          onValueChange={setValues}
+          placeholder="انتخاب چند فونت..."
+          searchPlaceholder="جستجو در فونت‌ها..."
+          selectAllLabel="انتخاب همه فونت‌ها"
+          emptyText="نتیجه‌ای یافت نشد."
+          clearLabel="پاک کردن همه"
+          removeChipLabel="حذف"
+        />
+      </div>
+    );
+  },
+};
+
+export const SelectFieldStatesAndGlass: Story = {
+  render: () => (
+    <div className="flex w-full max-w-md flex-col gap-block">
+      <SelectField
+        variant="glass"
+        popupVariant="glass"
+        options={FIELD_OPTIONS}
+        defaultValue="vazirmatn"
+        clearable
+        clearLabel="پاک کردن"
+        placeholder="نسخه شیشه‌ای"
+      />
+      <SelectField
+        options={FIELD_OPTIONS}
+        loading
+        loadingText="در حال بارگذاری گزینه‌ها..."
+        placeholder="در حال دریافت..."
+      />
+      <SelectField
+        options={FIELD_OPTIONS}
+        error
+        errorText="انتخاب حداقل یک گزینه الزامی است."
+        placeholder="حالت خطا"
+      />
+    </div>
+  ),
 };

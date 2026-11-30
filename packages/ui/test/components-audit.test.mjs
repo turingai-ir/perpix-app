@@ -1163,5 +1163,29 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "chip.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
       );
     });
+
+    test("SelectField provides single/multiple selection, searchable, clearable, selectAll, and internal subcomponents", () => {
+      const selectContent = fs.readFileSync(
+        path.join(componentsDir, "select.tsx"),
+        "utf8",
+      );
+      const useSelectContent = fs.readFileSync(
+        path.resolve(__dirname, "../src/hooks/use-select.ts"),
+        "utf8",
+      );
+      assert.ok(
+        selectContent.includes("SelectField") &&
+          selectContent.includes("useSelect") &&
+          selectContent.includes('data-slot="select-field"') &&
+          selectContent.includes("SelectFieldTrigger") &&
+          selectContent.includes("SelectFieldDropdown") &&
+          selectContent.includes("SelectFieldSearch") &&
+          selectContent.includes("SelectFieldOptions") &&
+          useSelectContent.includes("toggleSelectAll") &&
+          useSelectContent.includes("clearAll") &&
+          useSelectContent.includes("removeValue"),
+        "select.tsx and use-select.ts must expose SelectField, modular subcomponents, selectAll, clearAll, and removeValue",
+      );
+    });
   });
 });

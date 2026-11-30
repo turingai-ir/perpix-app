@@ -1,7 +1,17 @@
-import type { ComponentProps } from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
+import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { SelectFieldDropdown } from "@perpix/ui/components/_select/select-field-dropdown";
+import { SelectFieldOptions } from "@perpix/ui/components/_select/select-field-options";
+import { SelectFieldSearch } from "@perpix/ui/components/_select/select-field-search";
+import { SelectFieldTrigger } from "@perpix/ui/components/_select/select-field-trigger";
+import {
+  useSelect,
+  type SelectFieldValue,
+  type SelectOption,
+} from "@perpix/ui/hooks/use-select";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
@@ -207,10 +217,248 @@ function SelectEmpty({ className, ...props }: SelectEmptyProps) {
   );
 }
 
+type SelectFieldProps<
+  TValue extends string = string,
+  TMultiple extends boolean = false,
+> = {
+  /** Available options to render in the dropdown */
+  options: SelectOption<TValue>[];
+  /** Enables multi-select mode with chips and checkboxes */
+  multiple?: TMultiple;
+  /** Controlled value (`TValue | null` in single mode, `TValue[]` in multiple mode) */
+  value?: SelectFieldValue<TValue, TMultiple>;
+  /** Uncontrolled initial value */
+  defaultValue?: SelectFieldValue<TValue, TMultiple>;
+  /** Callback fired when selection changes */
+  onValueChange?: (value: SelectFieldValue<TValue, TMultiple>) => void;
+  /** Controlled open state */
+  open?: boolean;
+  /** Uncontrolled initial open state */
+  defaultOpen?: boolean;
+  /** Callback fired when open state changes */
+  onOpenChange?: (open: boolean) => void;
+  /** Renders a search input inside the dropdown */
+  searchable?: boolean;
+  /** Controlled search query (disables client-side filtering for server search) */
+  searchValue?: string;
+  /** Callback fired when search query changes */
+  onSearchChange?: (query: string) => void;
+  /** Localized search input placeholder */
+  searchPlaceholder?: string;
+  /** Renders a clear-all button when a selection exists */
+  clearable?: boolean;
+  /** Localized `aria-label` for the clear-all and search-clear buttons */
+  clearLabel?: string;
+  /** Localized prefix for individual chip remove `aria-label`s */
+  removeChipLabel?: string;
+  /** Renders a "Select All" row in `multiple` mode */
+  selectAll?: boolean;
+  /** Localized label for the "Select All" row */
+  selectAllLabel?: string;
+  /** Placeholder shown when no option is selected */
+  placeholder?: string;
+  /** Localized empty state message when no options match */
+  emptyText?: ReactNode;
+  /** Shows loading state inside trigger and dropdown */
+  loading?: boolean;
+  /** Localized loading message inside dropdown */
+  loadingText?: ReactNode;
+  /** Disables interaction */
+  disabled?: boolean;
+  /** Visual error state */
+  error?: boolean;
+  /** Localized error message displayed below the field */
+  errorText?: ReactNode;
+  /** Localized helper message displayed below the field */
+  helperText?: ReactNode;
+  /** Trigger surface variant */
+  variant?: VariantProps<typeof selectTriggerVariants>["variant"];
+  /** Dropdown popup surface variant */
+  popupVariant?: "glass" | "flat";
+  /** Triggers selection haptic feedback (defaults to true) */
+  haptic?: boolean;
+  /** Class applied to the outer field wrapper */
+  className?: string;
+  /** Class applied to the trigger element */
+  triggerClassName?: string;
+  /** Class applied to the dropdown popup */
+  dropdownClassName?: string;
+};
+
+/**
+ * High-level data-driven select field supporting single & multiple selection,
+ * search, clear-all, select-all, chips, loading, empty, and error states.
+ */
+function SelectField<
+  TValue extends string = string,
+  TMultiple extends boolean = false,
+>({
+  options,
+  multiple = false as TMultiple,
+  value,
+  defaultValue,
+  onValueChange,
+  open,
+  defaultOpen,
+  onOpenChange,
+  searchable = false,
+  searchValue,
+  onSearchChange,
+  searchPlaceholder,
+  clearable = false,
+  clearLabel,
+  removeChipLabel,
+  selectAll = false,
+  selectAllLabel,
+  placeholder,
+  emptyText,
+  loading = false,
+  loadingText,
+  disabled = false,
+  error = false,
+  errorText,
+  helperText,
+  variant = "default",
+  popupVariant = "glass",
+  haptic = true,
+  className,
+  triggerClassName,
+  dropdownClassName,
+}: SelectFieldProps<TValue, TMultiple>) {
+  const {
+    currentValue,
+    selectedValues,
+    selectedOptions,
+    filteredOptions,
+    isOpen,
+    setOpen,
+    searchQuery,
+    setSearchQuery,
+    allSelected,
+    someSelected,
+    hasEnabledFilteredOptions,
+    handleComboboxChange,
+    toggleSelectAll,
+    clearAll,
+    removeValue,
+  } = useSelect({
+    options,
+    multiple,
+    value,
+    defaultValue,
+    onValueChange,
+    open,
+    defaultOpen,
+    onOpenChange,
+    searchable,
+    searchValue,
+    onSearchChange,
+    disabled,
+    haptic,
+  });
+
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const resolvedVariant = variant ?? "default";
+  const resolvedPopupVariant = popupVariant ?? "glass";
+
+  return (
+    <div
+      data-slot="select-field"
+      data-multiple={multiple ? "true" : undefined}
+      className={cn("flex w-full flex-col gap-1.5", className)}
+    >
+      <ComboboxPrimitive.Root
+        multiple={multiple}
+        disabled={disabled}
+        open={isOpen}
+        onOpenChange={setOpen}
+        inputValue={searchable ? searchQuery : undefined}
+        onInputValueChange={searchable ? setSearchQuery : undefined}
+        filter={null}
+        itemToStringLabel={(val) =>
+          options.find((opt) => opt.value === val)?.label ?? String(val ?? "")
+        }
+        value={currentValue}
+        onValueChange={(nextVal) =>
+          handleComboboxChange(nextVal as TValue | TValue[] | null)
+        }
+        items={options.map((opt) => opt.value)}
+      >
+        <SelectFieldTrigger
+          anchorRef={anchorRef}
+          multiple={Boolean(multiple)}
+          selectedOptions={selectedOptions}
+          placeholder={placeholder}
+          clearable={clearable}
+          clearLabel={clearLabel}
+          removeChipLabel={removeChipLabel}
+          loading={loading}
+          disabled={disabled}
+          error={error || Boolean(errorText)}
+          isOpen={isOpen}
+          onClear={clearAll}
+          onRemoveValue={removeValue}
+          className={triggerClassName}
+          triggerVariantClass={selectTriggerVariants({
+            variant: resolvedVariant,
+          })}
+        />
+
+        <SelectFieldDropdown
+          anchorRef={anchorRef}
+          variant={resolvedPopupVariant}
+          className={dropdownClassName}
+        >
+          {searchable ? (
+            <SelectFieldSearch
+              value={searchQuery}
+              onClear={() => setSearchQuery("")}
+              placeholder={searchPlaceholder}
+              clearLabel={clearLabel}
+            />
+          ) : null}
+
+          <SelectFieldOptions
+            options={filteredOptions}
+            multiple={Boolean(multiple)}
+            selectAll={selectAll}
+            selectAllLabel={selectAllLabel}
+            allSelected={allSelected}
+            someSelected={someSelected}
+            hasEnabledOptions={hasEnabledFilteredOptions}
+            onToggleSelectAll={toggleSelectAll}
+            selectedValues={selectedValues}
+            loading={loading}
+            loadingText={loadingText}
+            emptyText={emptyText}
+          />
+        </SelectFieldDropdown>
+      </ComboboxPrimitive.Root>
+
+      {errorText ? (
+        <p
+          data-slot="select-field-error"
+          className="m-0 text-footnote text-destructive"
+        >
+          {errorText}
+        </p>
+      ) : helperText ? (
+        <p
+          data-slot="select-field-helper"
+          className="m-0 text-footnote text-muted-foreground"
+        >
+          {helperText}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export {
   Select,
   SelectContent,
   SelectEmpty,
+  SelectField,
   SelectGroup,
   SelectItem,
   SelectLabel,
@@ -218,11 +466,15 @@ export {
   SelectTrigger,
   SelectValue,
   selectTriggerVariants,
+  useSelect,
   type SelectContentProps,
   type SelectEmptyProps,
+  type SelectFieldProps,
+  type SelectFieldValue,
   type SelectGroupProps,
   type SelectItemProps,
   type SelectLabelProps,
+  type SelectOption,
   type SelectProps,
   type SelectSeparatorProps,
   type SelectTriggerProps,

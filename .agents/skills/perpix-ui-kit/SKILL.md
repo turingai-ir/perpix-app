@@ -151,7 +151,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `checkbox` | Base UI checkbox, tactile haptics, tri-state indeterminate mode (`MinusIcon`), 44px coarse hit target. |
 | `switch` | Base UI switch, tactile haptics, sliding thumb with 44px coarse hit target expansion. |
 | `slider` | Base UI slider, live value bubble (`showValueBubble`), tactile step haptics, 44px coarse touch area. |
-| `select` | Base UI select, custom dropdown popup with checked indicators at `end-2.5`, 44px item height on mobile (`pointer-coarse:min-h-11`). |
+| `select` | Base UI select (`Select`, `SelectTrigger`, `SelectContent`, `SelectItem`) + `SelectField` (`useSelect` + `@base-ui/react/combobox`) supporting `multiple` chips, `searchable`, `clearable`, `selectAll`, `loading`, `errorText`. |
 | `dropdown-menu` | Base UI menu, items with icons, checked state (`DropdownMenuCheckboxItem`), destructive variant, shortcut slot (`DropdownMenuShortcut`). |
 | `menubar` | Base UI `Menubar` + `Menu`, `glass` / `flat` / `solid` bar, roving focus, submenus (`rtl:rotate-180`), `CheckboxItem`, `RadioGroup`, `MenubarShortcut` (`dir="ltr"`). |
 | `popover` | Base UI popover, glass overlay with spring animation (`motion-pop`), collision padding. |

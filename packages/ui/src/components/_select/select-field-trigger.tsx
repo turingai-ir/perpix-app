@@ -1,0 +1,200 @@
+import { useRef, type RefObject } from "react";
+import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { CaretDownIcon, CircleNotchIcon, XIcon } from "@phosphor-icons/react";
+import { Chip } from "@perpix/ui/components/chip";
+import type { SelectOption } from "@perpix/ui/hooks/use-select";
+import { cn } from "@perpix/ui/lib/utils";
+
+interface SelectFieldTriggerProps<TValue extends string> {
+  anchorRef: RefObject<HTMLDivElement | null>;
+  multiple: boolean;
+  selectedOptions: SelectOption<TValue>[];
+  placeholder?: string;
+  clearable: boolean;
+  clearLabel?: string;
+  removeChipLabel?: string;
+  loading: boolean;
+  disabled: boolean;
+  error: boolean;
+  isOpen: boolean;
+  onClear: () => void;
+  onRemoveValue: (value: TValue) => void;
+  className?: string;
+  triggerVariantClass: string;
+}
+
+export function SelectFieldTrigger<TValue extends string>({
+  anchorRef,
+  multiple,
+  selectedOptions,
+  placeholder,
+  clearable,
+  clearLabel,
+  removeChipLabel,
+  loading,
+  disabled,
+  error,
+  isOpen,
+  onClear,
+  onRemoveValue,
+  className,
+  triggerVariantClass,
+}: SelectFieldTriggerProps<TValue>) {
+  const triggerBtnRef = useRef<HTMLButtonElement>(null);
+  const hasSelection = selectedOptions.length > 0;
+
+  return (
+    <div
+      ref={anchorRef}
+      data-slot="select-field-trigger"
+      data-open={isOpen ? "true" : undefined}
+      data-error={error ? "true" : undefined}
+      data-disabled={disabled ? "true" : undefined}
+      aria-invalid={error ? true : undefined}
+      onClick={(event) => {
+        if (disabled || !multiple || !hasSelection) return;
+        const target = event.target as HTMLElement;
+        if (target.closest("button")) return;
+        triggerBtnRef.current?.click();
+      }}
+      className={cn(
+        triggerVariantClass,
+        "h-auto min-h-10 cursor-pointer items-center justify-between gap-2 px-3 py-1.5 focus-within:ring-2 focus-within:ring-primary/40",
+        error && "border-destructive bg-destructive/8",
+        disabled && "pointer-events-none opacity-55",
+        className,
+      )}
+    >
+      {multiple && hasSelection ? (
+        <>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            {selectedOptions.map((opt) => (
+              <Chip
+                key={opt.value}
+                size="sm"
+                variant="solid"
+                disabled={disabled}
+                deletable
+                deleteLabel={
+                  removeChipLabel
+                    ? `${removeChipLabel} ${opt.label}`
+                    : opt.label
+                }
+                onDelete={() => onRemoveValue(opt.value)}
+                icon={opt.icon}
+              >
+                {opt.label}
+              </Chip>
+            ))}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            {loading ? (
+              <CircleNotchIcon
+                className="size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+            ) : null}
+
+            {clearable && !disabled ? (
+              <button
+                type="button"
+                data-slot="select-field-clear"
+                aria-label={clearLabel}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onClear();
+                }}
+                className="pressable focus-ring relative flex size-6 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+              >
+                <XIcon className="size-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+
+            <ComboboxPrimitive.Trigger
+              ref={triggerBtnRef}
+              disabled={disabled}
+              aria-label={placeholder}
+              className="focus-ring relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground outline-none hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+            >
+              <CaretDownIcon
+                className={cn(
+                  "size-4 shrink-0 transition-transform duration-(--duration-press) motion-reduce:transition-none",
+                  isOpen && "rotate-180",
+                )}
+                aria-hidden="true"
+              />
+            </ComboboxPrimitive.Trigger>
+          </div>
+        </>
+      ) : (
+        <>
+          <ComboboxPrimitive.Trigger
+            ref={triggerBtnRef}
+            disabled={disabled}
+            className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-transparent py-0.5 text-start text-body outline-none"
+          >
+            {hasSelection ? (
+              <span className="flex min-w-0 items-center gap-2 truncate text-foreground">
+                {selectedOptions[0]?.icon}
+                <span className="truncate">{selectedOptions[0]?.label}</span>
+              </span>
+            ) : (
+              <span className="truncate text-muted-foreground">
+                {placeholder}
+              </span>
+            )}
+            {!clearable || !hasSelection ? (
+              <CaretDownIcon
+                className={cn(
+                  "size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-press) motion-reduce:transition-none",
+                  isOpen && "rotate-180",
+                )}
+                aria-hidden="true"
+              />
+            ) : null}
+          </ComboboxPrimitive.Trigger>
+
+          {loading ? (
+            <CircleNotchIcon
+              className="size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          ) : null}
+
+          {clearable && hasSelection && !disabled ? (
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                data-slot="select-field-clear"
+                aria-label={clearLabel}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onClear();
+                }}
+                className="pressable focus-ring relative flex size-6 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+              >
+                <XIcon className="size-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={() => triggerBtnRef.current?.click()}
+                className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground outline-none hover:text-foreground"
+              >
+                <CaretDownIcon
+                  className={cn(
+                    "size-4 shrink-0 transition-transform duration-(--duration-press) motion-reduce:transition-none",
+                    isOpen && "rotate-180",
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
