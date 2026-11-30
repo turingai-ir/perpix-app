@@ -9,7 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
-import { GlassSurface } from "@perpix/ui/components/glass-surface";
+import { Card } from "@perpix/ui/components/card";
 import { Slider } from "@perpix/ui/components/slider";
 import { Switch } from "@perpix/ui/components/switch";
 import {
@@ -78,34 +78,34 @@ export const Playground: Story = {
       </TabsList>
 
       <TabsContent value="captions">
-        <GlassSurface className="rounded-card p-inset text-body">
+        <Card variant="glass" className="rounded-card p-inset text-body">
           تنظیمات زیرنویس هوشمند و زمان‌بندی خودکار کلمات.
-        </GlassSurface>
+        </Card>
       </TabsContent>
       <TabsContent value="audio">
-        <GlassSurface className="rounded-card p-inset text-body">
+        <Card variant="glass" className="rounded-card p-inset text-body">
           کاهش نویز محیطی و تقویت شفافیت گفتار.
-        </GlassSurface>
+        </Card>
       </TabsContent>
       <TabsContent value="export">
-        <GlassSurface className="rounded-card p-inset text-body">
+        <Card variant="glass" className="rounded-card p-inset text-body">
           خروجی نهایی ویدیو با کیفیت ۱۰۸۰p یا ۴K.
-        </GlassSurface>
+        </Card>
       </TabsContent>
       <TabsContent value="color">
-        <GlassSurface className="rounded-card p-inset text-body">
+        <Card variant="glass" className="rounded-card p-inset text-body">
           تنظیم کنتراست، روشنایی و LUT سینمایی.
-        </GlassSurface>
+        </Card>
       </TabsContent>
       <TabsContent value="translate">
-        <GlassSurface className="rounded-card p-inset text-body">
+        <Card variant="glass" className="rounded-card p-inset text-body">
           ترجمه دوزبانه هم‌زمان با لحن طبیعی.
-        </GlassSurface>
+        </Card>
       </TabsContent>
       <TabsContent value="effects">
-        <GlassSurface className="rounded-card p-inset text-body">
+        <Card variant="glass" className="rounded-card p-inset text-body">
           افکت‌های حرکتی و انیمیشن ورود متن.
-        </GlassSurface>
+        </Card>
       </TabsContent>
     </Tabs>
   ),
@@ -115,7 +115,7 @@ function StudioTabsDemo() {
   const [resolution, setResolution] = useState<"4k" | "1080p" | "720p">("4k");
 
   return (
-    <GlassSurface className="w-full space-y-4 rounded-overlay p-inset-lg shadow-overlay">
+    <Card variant="glass" className="w-full space-y-4 rounded-overlay p-inset-lg shadow-overlay">
       <div className="flex items-center justify-between border-b border-border/50 pb-3">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-full glass text-primary shadow-raised">
@@ -277,7 +277,7 @@ function StudioTabsDemo() {
           </div>
         </TabsContent>
       </Tabs>
-    </GlassSurface>
+    </Card>
   );
 }
 
@@ -288,7 +288,7 @@ export const Default: Story = {
 export const WithSlidingIndicator: Story = {
   name: "با نشانگر متحرک (With Sliding Indicator)",
   render: () => (
-    <GlassSurface className="w-full space-y-4 rounded-overlay p-inset-lg shadow-overlay">
+    <Card variant="glass" className="w-full space-y-4 rounded-overlay p-inset-lg shadow-overlay">
       <div className="flex items-center justify-between border-b border-border/50 pb-3">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-full glass text-primary shadow-raised">
@@ -374,14 +374,14 @@ export const WithSlidingIndicator: Story = {
           </div>
         </TabsContent>
       </Tabs>
-    </GlassSurface>
+    </Card>
   ),
 };
 
 export const ScrollableOverflow: Story = {
   name: "تب‌های اسکرول‌خور (Drag-to-Scroll & Liquid Glass Fade)",
   render: () => (
-    <GlassSurface className="w-full max-w-sm space-y-4 rounded-overlay p-inset shadow-overlay">
+    <Card variant="glass" className="w-full max-w-sm space-y-4 rounded-overlay p-inset shadow-overlay">
       <div>
         <h3 className="text-headline font-semibold text-foreground">
           فیلتر ابزارهای استودیو (عرض ۳۹۰px)
@@ -415,7 +415,7 @@ export const ScrollableOverflow: Story = {
           </div>
         </TabsContent>
       </Tabs>
-    </GlassSurface>
+    </Card>
   ),
 };
 
@@ -432,14 +432,14 @@ export const DisabledAndSubtle: Story = {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="active">
-          <GlassSurface className="rounded-card p-inset text-body">
+          <Card variant="glass" className="rounded-card p-inset text-body">
             حالت `subtle` بدون indicator، با تب سوم غیرفعال (`disabled`).
-          </GlassSurface>
+          </Card>
         </TabsContent>
         <TabsContent value="beta">
-          <GlassSurface className="rounded-card p-inset text-body">
+          <Card variant="glass" className="rounded-card p-inset text-body">
             قابلیت‌های آزمایشی نسخه جدید.
-          </GlassSurface>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

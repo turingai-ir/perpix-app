@@ -31,7 +31,7 @@ description: The PerPix UI standard. Use before building, changing or reviewing 
 | `glass-tint-<color>` | Changes the tint, for example `glass-tint-destructive` |
 | `glass-scrim` | The dimmed backdrop behind modal dialogs and sheets |
 
-For a plain floating container use `<GlassSurface intensity="soft" | "flat">`. Never write `backdrop-filter`, `backdrop-blur-*` or `bg-white/xx` by hand.
+For a plain floating container use `<Card variant="glass" | "flat">`. Never write `backdrop-filter`, `backdrop-blur-*` or `bg-white/xx` by hand.
 
 ### 1.3 Approved values (tokens in `src/styles/tokens.css`)
 
@@ -73,7 +73,7 @@ Pick a role, never a pixel value. The `cn` helper knows these roles, so a role p
 | Class | Use |
 |---|---|
 | `rounded-control` | Buttons, inputs, chips, small icons in tiles |
-| `rounded-card` | Cards, tiles, `GlassSurface` |
+| `rounded-card` | Cards, tiles |
 | `rounded-overlay` | Popover, menu, dialog |
 | `rounded-panel` | Sheets and drawers (`rounded-t-panel` for bottom sheets) |
 | `rounded-full` | Only pill bars (tab bar, floating top bar), avatars and round icon buttons |
@@ -137,12 +137,14 @@ export { Popover, PopoverContent, PopoverTrigger };
 | Component | Features & Complete Contract |
 |---|---|
 | `button` | Variants: `glass`, `tinted` (primary), `brand` (hero gradient), `success`, `destructive`, `outline`, `subtle`, `plain`. Shapes: `rounded`, `pill`. Sizes: `xs`–`xl`, `icon-xs`–`icon-xl`. Features: `loading`, `loadingText`, `haptic` (light/medium), coarse-pointer 44px hit targets. |
-| `glass-surface` | `intensity`: `soft` (Liquid Glass blur) or `flat` (no blur for playing canvas/busy). Floating chrome container. |
+| `card` | Solid (`default` `bg-card shadow-raised`), `subtle`, `outline`, `glass`/`flat` surfaces, compound parts (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardMedia`, `CardFooter`), `interactive`, `selected`, `disabled`, `useRender`. |
 | `toast` | Stacked deck collapse (`stacked`), pause on hover, visual countdown bar (`ToastProgress`), exit transitions (`data-[ending-style]`), drop-in `<Toaster />`, and imperative API: `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.promise()`, `toast.dismiss()`. |
+| `alert` | Semantic banners (`default`, `info`, `success`, `warning`, `destructive`), `solid` / `glass` surfaces, `AlertTitle`, `AlertDescription`, `AlertAction`, `dismissible` (`open`/`defaultOpen`/`onOpenChange`, `closeLabel`). |
 | `input` | Clearable button slot (`clearable`, `onClear`), password reveal eye toggle (`showPasswordToggle` on `type="password"`), neutral `helperText` alongside destructive `errorText`, symmetrical `startIcon` / `endIcon` slots, 44px touch targets. |
 | `textarea` | `default` / `glass` variants, `sm`–`lg` sizes, cross-browser `autoResize`, `clearable` flex shell (`textarea-field`), localized `showCount`, `helperText` / `errorText`, `thin-scrollbar`. |
 | `avatar` | Outer wrapper `rounded-full`, automatic initials generator (`name` prop) supporting Persian/Arabic and Latin, status dots (`online`, `busy`, `away`, `offline`), `AvatarGroup` with logical crescent overlap (`[&>*+*]:-ms-2.5`). |
-| `badge` | Status dots (`dot`, `dotVariant`), removable chips (`removable`, `onRemove`) with 44px coarse hit target, interactive pressable chip styling (`interactive`), numeric `count` with localized Persian numerals and `overflowCount` (`+۹۹`). |
+| `badge` | Non-interactive status dots (`dot`, `dotVariant`) and numeric `count` with localized Persian numerals and `overflowCount` (`+۹۹`). For interactive/deletable tags use `chip`. |
+| `chip` | Interactive filter/action/tag chips + `ChipGroup` (`single`/`multiple` selection), `glass`/`flat`/`solid`/`outline`/`tinted`/`success`/`destructive`, `avatar`/`icon` slots, `deletable` (`deleteLabel`), `useRender`. |
 | `dialog` | Centered glass modal, `glass-scrim`, `closeLabel`, dedicated `DialogBody` scroll container with pinned header/footer, `overscroll-contain`. |
 | `sheet` | `side`: `bottom` (mobile default), `top`, `inline-start`, `inline-end`. Dedicated `SheetBody`, swipe-to-dismiss grabber (`SheetGrabber` with 44px touch height). |
 | `tabs` | Sliding pill indicator (`TabsIndicator`), horizontal drag-to-scroll via `useDragScroll`, `snap-none` during active drag, frosted edge dissolution masks (`getMaskImage`), floating glass nav arrows, 44px touch targets. |
@@ -162,6 +164,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `typography` | Apple HIG roles (`large-title`–`caption`), `useRender`, `tone`, `align`, `numeric` (`tabular-nums`), `gradient`, `truncate`/`lineClamp`, plus `TypographyLead`, `TypographyBlockquote`, `TypographyList`, `TypographyCode` (`copyable`), `TypographyKbd`, `TypographyMark`. |
 | `progress` | Base UI progress, `brand` / `tinted` / `glass` / status variants, determinate & indeterminate states. |
 | `skeleton` | `glass` / `subtle` / `card` / `tinted`, `shimmer` / `pulse` / `none`, `SkeletonText` preset. |
+| `divider` | Base UI `Separator`, `horizontal` / `vertical`, `default` / `subtle` / `strong` / `dashed`, `inset` (`none`/`sm`/`md`), inline label (`textAlign`), `decorative`. |
 | `direction-provider` | Direction context for synchronous RTL and LTR subtrees. |
 
 ## 4. Icons

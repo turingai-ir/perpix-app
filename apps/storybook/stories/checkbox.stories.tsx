@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Checkbox } from "@perpix/ui/components/checkbox";
-import { GlassSurface } from "@perpix/ui/components/glass-surface";
+import { Card } from "@perpix/ui/components/card";
 
 const meta = {
   title: "Components/Checkbox",
@@ -87,7 +87,7 @@ function LayerSelectionTree() {
   };
 
   return (
-    <GlassSurface className="flex w-full max-w-xs flex-col gap-group rounded-panel p-inset">
+    <Card variant="glass" className="flex w-full max-w-xs flex-col gap-group rounded-panel p-inset">
       <label className="flex cursor-pointer items-center gap-3 border-b border-glass-edge-light pb-2 text-body font-semibold text-foreground select-none">
         <Checkbox
           checked={allChecked}
@@ -110,7 +110,7 @@ function LayerSelectionTree() {
           </label>
         ))}
       </div>
-    </GlassSurface>
+    </Card>
   );
 }
 

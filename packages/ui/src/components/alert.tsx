@@ -1,0 +1,216 @@
+import { useState, type ComponentProps, type ReactNode } from "react";
+import {
+  CheckCircleIcon,
+  InfoIcon,
+  WarningCircleIcon,
+  XCircleIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { cn } from "@perpix/ui/lib/utils";
+
+const alertVariants = cva(
+  "relative flex w-full items-start gap-3 rounded-card border p-inset text-body transition-[background-color,border-color,opacity] duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none forced-colors:border-[CanvasText] forced-colors:text-[CanvasText]",
+  {
+    variants: {
+      variant: {
+        default: "border-border bg-card text-card-foreground shadow-raised",
+        info: "border-info/25 bg-info/10 text-foreground",
+        success: "border-success/25 bg-success/10 text-foreground",
+        warning: "border-warning/25 bg-warning/10 text-foreground",
+        destructive: "border-destructive/25 bg-destructive/10 text-foreground",
+      },
+      surface: {
+        solid: "",
+        glass: "glass shadow-overlay",
+      },
+    },
+    compoundVariants: [
+      {
+        variant: "default",
+        surface: "glass",
+        className: "border-glass-edge-light bg-transparent shadow-overlay",
+      },
+      {
+        variant: "info",
+        surface: "glass",
+        className: "border-info/30 bg-info/12",
+      },
+      {
+        variant: "success",
+        surface: "glass",
+        className: "border-success/30 bg-success/12",
+      },
+      {
+        variant: "warning",
+        surface: "glass",
+        className: "border-warning/30 bg-warning/12",
+      },
+      {
+        variant: "destructive",
+        surface: "glass",
+        className: "border-destructive/30 bg-destructive/12",
+      },
+    ],
+    defaultVariants: {
+      variant: "default",
+      surface: "solid",
+    },
+  },
+);
+
+type AlertVariant = NonNullable<VariantProps<typeof alertVariants>["variant"]>;
+
+const STATUS_ICONS: Record<
+  AlertVariant,
+  { Icon: typeof InfoIcon; className: string }
+> = {
+  default: { Icon: InfoIcon, className: "text-muted-foreground" },
+  info: { Icon: InfoIcon, className: "text-info" },
+  success: { Icon: CheckCircleIcon, className: "text-success" },
+  warning: { Icon: WarningCircleIcon, className: "text-warning" },
+  destructive: { Icon: XCircleIcon, className: "text-destructive" },
+};
+
+type AlertProps = ComponentProps<"div"> &
+  VariantProps<typeof alertVariants> & {
+    /** Custom status icon; defaults to the icon matching `variant` */
+    icon?: ReactNode;
+    /** Hides the status icon */
+    hideIcon?: boolean;
+    /** Renders a dismiss button when true */
+    dismissible?: boolean;
+    /** Controlled visibility state */
+    open?: boolean;
+    /** Uncontrolled initial visibility state (defaults to true) */
+    defaultOpen?: boolean;
+    /** Callback fired when visibility changes */
+    onOpenChange?: (open: boolean) => void;
+    /** Localized `aria-label` for the dismiss button */
+    closeLabel?: string;
+  };
+
+/**
+ * Contextual status banner for inline feedback, warnings, and errors with
+ * solid and Liquid Glass surfaces, semantic status icons, and dismissible state.
+ */
+function Alert({
+  className,
+  variant = "default",
+  surface = "solid",
+  icon,
+  hideIcon = false,
+  dismissible = false,
+  open: controlledOpen,
+  defaultOpen = true,
+  onOpenChange,
+  closeLabel,
+  role,
+  children,
+  ...props
+}: AlertProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const resolvedVariant = variant ?? "default";
+  const resolvedSurface = surface ?? "solid";
+  const isOpen = controlledOpen ?? uncontrolledOpen;
+
+  if (!isOpen) return null;
+
+  const { Icon, className: iconColorClass } = STATUS_ICONS[resolvedVariant];
+  const resolvedRole =
+    role ??
+    (resolvedVariant === "destructive" || resolvedVariant === "warning"
+      ? "alert"
+      : "status");
+
+  const handleDismiss = () => {
+    triggerHaptic("light");
+    if (controlledOpen === undefined) {
+      setUncontrolledOpen(false);
+    }
+    onOpenChange?.(false);
+  };
+
+  return (
+    <div
+      data-slot="alert"
+      data-variant={resolvedVariant}
+      data-surface={resolvedSurface}
+      role={resolvedRole}
+      className={cn(
+        alertVariants({ variant: resolvedVariant, surface: resolvedSurface }),
+        className,
+      )}
+      {...props}
+    >
+      {!hideIcon ? (
+        <span
+          data-slot="alert-icon"
+          className={cn("mt-0.5 shrink-0 [&_svg]:size-5", iconColorClass)}
+        >
+          {icon ?? <Icon aria-hidden="true" />}
+        </span>
+      ) : null}
+
+      <div className="flex min-w-0 flex-1 flex-col gap-1">{children}</div>
+
+      {dismissible ? (
+        <button
+          type="button"
+          data-slot="alert-close"
+          aria-label={closeLabel}
+          onClick={handleDismiss}
+          className="pressable focus-ring relative -m-1 flex size-7 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors duration-(--duration-tap) hover:bg-foreground/8 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 motion-reduce:transition-none"
+        >
+          <XIcon className="size-4" aria-hidden="true" />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+type AlertTitleProps = ComponentProps<"h4">;
+
+function AlertTitle({ className, ...props }: AlertTitleProps) {
+  return (
+    <h4
+      data-slot="alert-title"
+      className={cn("m-0 text-headline font-semibold text-foreground", className)}
+      {...props}
+    />
+  );
+}
+
+type AlertDescriptionProps = ComponentProps<"div">;
+
+function AlertDescription({ className, ...props }: AlertDescriptionProps) {
+  return (
+    <div
+      data-slot="alert-description"
+      className={cn("text-footnote text-muted-foreground", className)}
+      {...props}
+    />
+  );
+}
+
+type AlertActionProps = ComponentProps<"div">;
+
+function AlertAction({ className, ...props }: AlertActionProps) {
+  return (
+    <div
+      data-slot="alert-action"
+      className={cn("mt-2 flex flex-wrap items-center gap-group", className)}
+      {...props}
+    />
+  );
+}
+
+export { Alert, AlertAction, AlertDescription, AlertTitle, alertVariants };
+export type {
+  AlertActionProps,
+  AlertDescriptionProps,
+  AlertProps,
+  AlertTitleProps,
+  AlertVariant,
+};

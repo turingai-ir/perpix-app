@@ -13,7 +13,7 @@ import {
   DotsThreeVerticalIcon,
 } from "@phosphor-icons/react";
 import { Button } from "@perpix/ui/components/button";
-import { GlassSurface } from "@perpix/ui/components/glass-surface";
+import { Card } from "@perpix/ui/components/card";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import {
   Sheet,
@@ -158,7 +158,7 @@ function MobileAppExperienceView() {
       {/* Scrollable Content Body with native touch momentum */}
       <main className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 pb-28">
         {/* Hero Video Preview Card */}
-        <GlassSurface className="space-y-3 overflow-hidden p-4 shadow-raised">
+        <Card variant="glass" className="space-y-3 overflow-hidden p-4 shadow-raised">
           <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-control bg-neutral-900">
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             <Button
@@ -225,7 +225,7 @@ function MobileAppExperienceView() {
               </DialogContent>
             </Dialog>
           </div>
-        </GlassSurface>
+        </Card>
 
         {/* Quick Action Chips (Horizontal native snap carousel with no scrollbar) */}
         <div className="space-y-2">
@@ -276,7 +276,7 @@ function MobileAppExperienceView() {
               text: "شفافیت شیشه، شکست نور و سرعت احساس لمس بومی موبایل.",
             },
           ].map((item, idx) => (
-            <GlassSurface
+            <Card variant="glass"
               key={idx}
               className="flex items-start gap-3 p-3 text-body"
             >
@@ -284,7 +284,7 @@ function MobileAppExperienceView() {
                 {item.time}
               </span>
               <p className="flex-1 text-body leading-relaxed">{item.text}</p>
-            </GlassSurface>
+            </Card>
           ))}
         </div>
       </main>

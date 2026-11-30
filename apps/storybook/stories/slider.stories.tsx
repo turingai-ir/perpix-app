@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { GlassSurface } from "@perpix/ui/components/glass-surface";
+import { Card } from "@perpix/ui/components/card";
 import { Slider } from "@perpix/ui/components/slider";
 
 const meta = {
@@ -48,7 +48,7 @@ function SliderDemo() {
   const [value, setValue] = useState(48);
 
   return (
-    <GlassSurface className="w-full space-y-2 rounded-card p-inset">
+    <Card variant="glass" className="w-full space-y-2 rounded-card p-inset">
       <div className="flex justify-between text-footnote">
         <span id={labelId} className="text-muted-foreground">
           اندازه فونت زیرنویس
@@ -64,7 +64,7 @@ function SliderDemo() {
         min={16}
         max={96}
       />
-    </GlassSurface>
+    </Card>
   );
 }
 
@@ -77,7 +77,7 @@ function SliderBubbleDemo() {
   const [val, setVal] = useState(75);
 
   return (
-    <GlassSurface className="w-full space-y-6 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-6 rounded-card p-inset-lg">
       <div className="flex justify-between text-footnote">
         <span id={labelId} className="text-muted-foreground">
           میزان شفافیت شیشه (با حباب شناور)
@@ -93,7 +93,7 @@ function SliderBubbleDemo() {
         min={0}
         max={100}
       />
-    </GlassSurface>
+    </Card>
   );
 }
 
@@ -107,7 +107,7 @@ function RangeSliderDemo() {
   const [range, setRange] = useState<[number, number]>([20, 75]);
 
   return (
-    <GlassSurface className="w-full space-y-6 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-6 rounded-card p-inset-lg">
       <div className="flex justify-between text-footnote">
         <span id={labelId} className="text-muted-foreground">
           بازه زمانی برش ویدیو
@@ -129,7 +129,7 @@ function RangeSliderDemo() {
         min={0}
         max={100}
       />
-    </GlassSurface>
+    </Card>
   );
 }
 
@@ -141,7 +141,7 @@ export const RangeSlider: Story = {
 export const States: Story = {
   name: "همه حالت‌ها (States & Variants)",
   render: () => (
-    <GlassSurface className="flex w-full flex-col gap-block rounded-card p-inset-lg">
+    <Card variant="glass" className="flex w-full flex-col gap-block rounded-card p-inset-lg">
       <div className="space-y-1.5">
         <span className="text-footnote text-muted-foreground">پیش‌فرض (Default)</span>
         <Slider defaultValue={55} aria-label="اسلایدر پیش‌فرض" />
@@ -161,6 +161,6 @@ export const States: Story = {
         <span className="text-footnote text-destructive">خطا (Error)</span>
         <Slider error defaultValue={85} aria-label="اسلایدر با خطا" />
       </div>
-    </GlassSurface>
+    </Card>
   ),
 };

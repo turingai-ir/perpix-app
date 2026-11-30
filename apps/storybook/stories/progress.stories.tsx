@@ -7,7 +7,7 @@ import {
   SparkleIcon,
 } from "@phosphor-icons/react";
 import { Button } from "@perpix/ui/components/button";
-import { GlassSurface } from "@perpix/ui/components/glass-surface";
+import { Card } from "@perpix/ui/components/card";
 import {
   Progress,
   ProgressIndicator,
@@ -64,7 +64,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
   render: (args) => (
-    <GlassSurface className="w-full rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full rounded-card p-inset-lg">
       <Progress
         variant={args.variant}
         size={args.size}
@@ -79,13 +79,13 @@ export const Playground: Story = {
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-    </GlassSurface>
+    </Card>
   ),
 };
 
 export const Default: Story = {
   render: () => (
-    <GlassSurface className="w-full space-y-4 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-4 rounded-card p-inset-lg">
       <Progress value={65}>
         <div className="flex items-center justify-between">
           <ProgressLabel>پیش‌فرض برند</ProgressLabel>
@@ -115,14 +115,14 @@ export const Default: Story = {
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-    </GlassSurface>
+    </Card>
   ),
 };
 
 export const WithLabels: Story = {
   name: "همراه با برچسب و مقدار (With Labels)",
   render: () => (
-    <GlassSurface className="w-full space-y-5 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-5 rounded-card p-inset-lg">
       <Progress value={72} variant="tinted">
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5">
@@ -161,14 +161,14 @@ export const WithLabels: Story = {
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-    </GlassSurface>
+    </Card>
   ),
 };
 
 export const Indeterminate: Story = {
   name: "حالت نامعین (Indeterminate)",
   render: () => (
-    <GlassSurface className="w-full space-y-5 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-5 rounded-card p-inset-lg">
       <Progress value={null} variant="brand">
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5">
@@ -196,14 +196,14 @@ export const Indeterminate: Story = {
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-    </GlassSurface>
+    </Card>
   ),
 };
 
 export const AllVariants: Story = {
   name: "تمام متریال‌ها (All Variants)",
   render: () => (
-    <GlassSurface className="w-full space-y-4 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-4 rounded-card p-inset-lg">
       <Progress value={80} variant="brand">
         <div className="flex items-center justify-between">
           <ProgressLabel>Brand (گرادیان برند)</ProgressLabel>
@@ -273,14 +273,14 @@ export const AllVariants: Story = {
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-    </GlassSurface>
+    </Card>
   ),
 };
 
 export const AllSizes: Story = {
   name: "همه سایزها (All Sizes)",
   render: () => (
-    <GlassSurface className="w-full space-y-4 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-4 rounded-card p-inset-lg">
       <Progress value={60} size="xs" variant="tinted">
         <div className="flex items-center justify-between">
           <ProgressLabel>باریک (xs - 6px)</ProgressLabel>
@@ -320,7 +320,7 @@ export const AllSizes: Story = {
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-    </GlassSurface>
+    </Card>
   ),
 };
 
@@ -350,7 +350,7 @@ function SimulationDemo() {
   const isDone = val === 100;
 
   return (
-    <GlassSurface className="w-full space-y-5 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-5 rounded-card p-inset-lg">
       <Progress value={val} variant={isDone ? "success" : "brand"}>
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5">
@@ -391,7 +391,7 @@ function SimulationDemo() {
           بازنشانی
         </Button>
       </div>
-    </GlassSurface>
+    </Card>
   );
 }
 

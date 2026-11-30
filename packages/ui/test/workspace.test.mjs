@@ -8,10 +8,13 @@ for (const app of ["app", "admin"]) {
       new URL(`../../../apps/${app}/package.json`, import.meta.url),
     );
     for (const entry of [
+      "components/alert",
       "components/bottom-navigation",
       "components/breadcrumb",
+      "components/card",
       "components/chart",
-      "components/glass-surface",
+      "components/chip",
+      "components/divider",
       "components/link",
       "components/menubar",
       "components/table",

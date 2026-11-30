@@ -9,17 +9,20 @@ const componentsDir = path.resolve(__dirname, "../src/components");
 const stylesDir = path.resolve(__dirname, "../src/styles");
 
 const REQUIRED_COMPONENTS = [
+  "alert.tsx",
   "avatar.tsx",
   "badge.tsx",
   "bottom-navigation.tsx",
   "breadcrumb.tsx",
   "button.tsx",
+  "card.tsx",
   "chart.tsx",
   "checkbox.tsx",
+  "chip.tsx",
   "dialog.tsx",
   "direction-provider.tsx",
+  "divider.tsx",
   "dropdown-menu.tsx",
-  "glass-surface.tsx",
   "input.tsx",
   "link.tsx",
   "menubar.tsx",
@@ -125,6 +128,9 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         },
         { file: "typography.tsx", pattern: /pointer-coarse:before:min-h-11/ },
         { file: "bottom-navigation.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "card.tsx", pattern: /pointer-coarse:min-h-11/ },
+        { file: "alert.tsx", pattern: /pointer-coarse:before:min-h-11/ },
+        { file: "chip.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
         {
           file: "toast.tsx",
           pattern: /pointer-coarse:(before:min-h-11|min-h-11)/,
@@ -332,6 +338,9 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "breadcrumb.tsx",
         "typography.tsx",
         "bottom-navigation.tsx",
+        "card.tsx",
+        "alert.tsx",
+        "chip.tsx",
         "dialog.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
@@ -357,6 +366,8 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "link.tsx",
         "breadcrumb.tsx",
         "typography.tsx",
+        "alert.tsx",
+        "chip.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
@@ -609,32 +620,29 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       );
     });
 
-    test("Badge supports status dots, removable chips, and localized count overflow", () => {
+    test("Badge supports status dots, live ping, BadgeAnchor, and localized count overflow", () => {
       const badgeContent = fs.readFileSync(
         path.join(componentsDir, "badge.tsx"),
         "utf8",
       );
       assert.ok(
-        badgeContent.includes("dot") && badgeContent.includes("removable"),
-        "badge.tsx must support dot status indicators and removable chip tags",
-      );
-      assert.ok(
-        badgeContent.includes("formatBadgeCount") &&
-          badgeContent.includes("overflowCount"),
-        "badge.tsx must support localized numeric counts with overflowCount",
-      );
-      assert.ok(
         badgeContent.includes("badgeVariants") &&
-          badgeContent.includes("focus-ring") &&
-          badgeContent.includes("triggerHaptic") &&
+          badgeContent.includes("BadgeAnchor") &&
+          badgeContent.includes('data-slot="badge"') &&
+          badgeContent.includes('data-slot="badge-anchor"') &&
+          badgeContent.includes("dotVariant") &&
+          badgeContent.includes("animate-ping") &&
+          badgeContent.includes("showZero") &&
+          badgeContent.includes("formatBadgeCount") &&
+          badgeContent.includes("overflowCount") &&
           badgeContent.includes("motion-reduce:animate-none"),
-        "badge.tsx must support focus-ring for interactive badges, haptic feedback, and reduced motion",
+        "badge.tsx must support badgeVariants, BadgeAnchor, status dots, ping, showZero, localized count overflow, and reduced motion",
       );
       assert.ok(
         !badgeContent.includes("transition-all") &&
-          !badgeContent.includes("min-h-[44px]") &&
-          badgeContent.includes("min-h-11"),
-        "badge.tsx must avoid transition-all and arbitrary 44px values",
+          !badgeContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(badgeContent),
+        "badge.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
       );
     });
 
@@ -739,24 +747,6 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         popoverContent.includes("--available-height") &&
           popoverContent.includes("aria-hidden"),
         "popover.tsx must bound height to --available-height and mark close icon aria-hidden",
-      );
-    });
-
-    test("GlassSurface exposes cva variants and soft/flat intensities", () => {
-      const glassContent = fs.readFileSync(
-        path.join(componentsDir, "glass-surface.tsx"),
-        "utf8",
-      );
-      assert.ok(
-        glassContent.includes("glassSurfaceVariants") &&
-          glassContent.includes('data-slot="glass-surface"') &&
-          glassContent.includes("data-intensity"),
-        "glass-surface.tsx must export glassSurfaceVariants and expose data-slot and data-intensity",
-      );
-      assert.ok(
-        glassContent.includes('"glass"') &&
-          glassContent.includes('"glass-flat"'),
-        "glass-surface.tsx must map soft/flat intensities to glass and glass-flat utilities",
       );
     });
 
@@ -1067,6 +1057,110 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           !bottomNavContent.includes("backdrop-blur-") &&
           !/text-\[\d+px\]/.test(bottomNavContent),
         "bottom-navigation.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Card exposes cva variants, semantic compound slots, Base UI useRender, interactive/selected/disabled states, and forced-colors", () => {
+      const cardContent = fs.readFileSync(
+        path.join(componentsDir, "card.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        cardContent.includes("@base-ui/react/use-render") &&
+          cardContent.includes("cardVariants") &&
+          cardContent.includes('"data-slot": "card"') &&
+          cardContent.includes('data-slot="card-header"') &&
+          cardContent.includes('data-slot="card-title"') &&
+          cardContent.includes('data-slot="card-description"') &&
+          cardContent.includes('data-slot="card-action"') &&
+          cardContent.includes('data-slot="card-content"') &&
+          cardContent.includes('data-slot="card-media"') &&
+          cardContent.includes('data-slot="card-footer"') &&
+          cardContent.includes("aria-disabled") &&
+          cardContent.includes("triggerHaptic") &&
+          cardContent.includes("forced-colors:"),
+        "card.tsx must use Base UI useRender, expose cardVariants and compound slots, aria-disabled, haptics, and forced-colors",
+      );
+      assert.ok(
+        !cardContent.includes("transition-all") &&
+          !cardContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(cardContent),
+        "card.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Alert exposes semantic variants, solid/glass surfaces, dismissible state, haptics, and forced-colors", () => {
+      const alertContent = fs.readFileSync(
+        path.join(componentsDir, "alert.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        alertContent.includes("alertVariants") &&
+          alertContent.includes('data-slot="alert"') &&
+          alertContent.includes('data-slot="alert-title"') &&
+          alertContent.includes('data-slot="alert-description"') &&
+          alertContent.includes('data-slot="alert-action"') &&
+          alertContent.includes("closeLabel") &&
+          alertContent.includes("triggerHaptic") &&
+          alertContent.includes("forced-colors:"),
+        "alert.tsx must export alertVariants, expose compound slots, closeLabel, haptics, and forced-colors",
+      );
+      assert.ok(
+        !alertContent.includes("transition-all") &&
+          !alertContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(alertContent),
+        "alert.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Divider wraps Base UI Separator, exposes variants/insets/textAlign, and forced-colors", () => {
+      const dividerContent = fs.readFileSync(
+        path.join(componentsDir, "divider.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        dividerContent.includes("@base-ui/react/separator") &&
+          dividerContent.includes("dividerVariants") &&
+          dividerContent.includes('data-slot="divider"') &&
+          dividerContent.includes('data-slot="divider-label"') &&
+          dividerContent.includes("textAlign") &&
+          dividerContent.includes("decorative") &&
+          dividerContent.includes("forced-colors:"),
+        "divider.tsx must wrap Base UI Separator, expose dividerVariants, textAlign, decorative, and forced-colors",
+      );
+      assert.ok(
+        !dividerContent.includes("transition-all") &&
+          !dividerContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(dividerContent),
+        "divider.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
+      );
+    });
+
+    test("Chip exposes ChipGroup, scrollable/maxSelections, loading, count, Base UI useRender, aria-pressed, and forced-colors", () => {
+      const chipContent = fs.readFileSync(
+        path.join(componentsDir, "chip.tsx"),
+        "utf8",
+      );
+      assert.ok(
+        chipContent.includes("@base-ui/react/use-render") &&
+          chipContent.includes("chipVariants") &&
+          chipContent.includes("ChipGroup") &&
+          chipContent.includes("useDragScroll") &&
+          chipContent.includes("maxSelections") &&
+          chipContent.includes("aria-busy") &&
+          chipContent.includes('data-slot="chip-group"') &&
+          chipContent.includes('data-slot="chip"') &&
+          chipContent.includes("aria-pressed") &&
+          chipContent.includes("deleteLabel") &&
+          chipContent.includes("triggerHaptic") &&
+          chipContent.includes("forced-colors:"),
+        "chip.tsx must use Base UI useRender, export chipVariants and ChipGroup, support scrollable/maxSelections, loading, aria-pressed, deleteLabel, haptics, and forced-colors",
+      );
+      assert.ok(
+        !chipContent.includes("transition-all") &&
+          !chipContent.includes("backdrop-blur-") &&
+          !/text-\[\d+px\]/.test(chipContent),
+        "chip.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
       );
     });
   });

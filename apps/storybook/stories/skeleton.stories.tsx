@@ -8,7 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
-import { GlassSurface } from "@perpix/ui/components/glass-surface";
+import { Card } from "@perpix/ui/components/card";
 import { Skeleton, SkeletonText } from "@perpix/ui/components/skeleton";
 
 const meta = {
@@ -50,7 +50,7 @@ export const Playground: Story = {};
 
 export const Default: Story = {
   render: () => (
-    <GlassSurface className="w-full space-y-4 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-4 rounded-card p-inset-lg">
       <div className="flex items-center gap-3">
         <Skeleton shape="pill" className="size-12" />
         <div className="flex-1 space-y-2">
@@ -59,14 +59,14 @@ export const Default: Story = {
         </div>
       </div>
       <SkeletonText lines={3} />
-    </GlassSurface>
+    </Card>
   ),
 };
 
 export const ShimmerAndPulse: Story = {
   name: "حالت‌های انیمیشن (Shimmer & Pulse)",
   render: () => (
-    <GlassSurface className="w-full space-y-6 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-6 rounded-card p-inset-lg">
       <div className="space-y-2">
         <div className="flex justify-between text-caption font-medium text-foreground">
           <span>شیمر شیشه‌ای (Shimmer - پیش‌فرض)</span>
@@ -90,14 +90,14 @@ export const ShimmerAndPulse: Story = {
         </div>
         <Skeleton shape="card" animation="none" className="h-16 w-full" />
       </div>
-    </GlassSurface>
+    </Card>
   ),
 };
 
 export const Variants: Story = {
   name: "تمام متریال‌ها (Variants)",
   render: () => (
-    <GlassSurface className="w-full space-y-4 rounded-card p-inset-lg">
+    <Card variant="glass" className="w-full space-y-4 rounded-card p-inset-lg">
       <div className="space-y-1.5">
         <span className="text-caption font-medium text-foreground">
           Glass (پیش‌فرض)
@@ -125,14 +125,14 @@ export const Variants: Story = {
         </span>
         <Skeleton variant="subtle" className="h-12 w-full" />
       </div>
-    </GlassSurface>
+    </Card>
   ),
 };
 
 export const VideoProjectCardSkeleton: Story = {
   name: "پیش‌نمایش کارت ویدیو (Project Card Skeleton)",
   render: () => (
-    <GlassSurface className="w-full max-w-sm space-y-3.5 rounded-card p-inset">
+    <Card variant="glass" className="w-full max-w-sm space-y-3.5 rounded-card p-inset">
       <div className="relative aspect-video w-full overflow-hidden rounded-control">
         <Skeleton shape="rounded" className="size-full" />
         <div className="absolute top-2.5 end-2.5">
@@ -155,7 +155,7 @@ export const VideoProjectCardSkeleton: Story = {
         />
         <Skeleton shape="rounded" className="size-9 pointer-coarse:size-11" />
       </div>
-    </GlassSurface>
+    </Card>
   ),
 };
 
@@ -178,7 +178,7 @@ function LoadingToggleDemo() {
         </Button>
       </div>
 
-      <GlassSurface
+      <Card variant="glass"
         aria-busy={loading}
         className="rounded-card p-inset-lg"
       >
@@ -242,7 +242,7 @@ function LoadingToggleDemo() {
             </div>
           </div>
         )}
-      </GlassSurface>
+      </Card>
     </div>
   );
 }
