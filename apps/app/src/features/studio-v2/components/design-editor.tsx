@@ -9,7 +9,7 @@ import {
   type DesignDocument,
   type IconItem,
 } from "../model/document";
-import type { IconName } from "../model/icon-catalog";
+import type { IconCatalog } from "../model/icon-catalog";
 import { DesignCanvas } from "./design-canvas";
 import { DesignToolbar } from "./design-toolbar";
 import { IconPickerPanel } from "./icon-picker-panel";
@@ -20,13 +20,14 @@ interface DesignEditorProps {
   design: Design;
   /** The link back to the list, which sits beside the save status. */
   back: ReactNode;
+  catalog: IconCatalog;
 }
 
 /**
  * The editor of one design. The document lives here while it is edited; every change is handed to the autosave,
  * which sends it to the server once the user pauses.
  */
-export function DesignEditor({ design, back }: DesignEditorProps) {
+export function DesignEditor({ design, back, catalog }: DesignEditorProps) {
   const { t } = useAppTranslate();
   const [document, setDocument] = useState(() =>
     parseDocument(design.document),
@@ -49,7 +50,7 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
 
   const selected = document.items.find((item) => item.id === selectedId);
 
-  const addIcon = (icon: IconName) => {
+  const addIcon = (icon: string) => {
     const item = newIconItem(icon, design);
     update((items) => [...items, item]);
     setSelectedId(item.id);
@@ -105,10 +106,12 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
         onSelect={setSelectedId}
         onItemChange={changeItem}
         label={t("features.studioV2.editor.canvas")}
+        catalog={catalog}
       />
       <IconPickerPanel
         open={pickerOpen}
         onOpenChange={setPickerOpen}
+        catalog={catalog}
         onPick={addIcon}
       />
     </StudioV2Screen>

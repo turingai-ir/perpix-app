@@ -5,6 +5,7 @@ import { Link } from "@perpix/ui/components/link";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
+import { useIconCatalog } from "../hooks/use-icon-catalog";
 import { useDesign } from "../hooks/use-designs";
 import { designErrorKey, isMissing } from "../model/design-error";
 import { DesignsError } from "./designs-error";
@@ -16,6 +17,7 @@ export function DesignPage() {
   const { t } = useAppTranslate();
   const { designUuid = "" } = useParams();
   const design = useDesign(designUuid);
+  const catalog = useIconCatalog();
   const errorKey = design.isError ? designErrorKey(design.error) : null;
 
   const title = design.isSuccess ? (
@@ -40,20 +42,28 @@ export function DesignPage() {
   );
 
   // Loaded, the editor takes over the whole screen, bars included.
-  if (design.isSuccess) {
+  if (design.isSuccess && catalog.isSuccess) {
     return (
-      <DesignEditor key={design.data.uuid} design={design.data} back={back} />
+      <DesignEditor
+        key={design.data.uuid}
+        design={design.data}
+        back={back}
+        catalog={catalog.data}
+      />
     );
   }
 
   return (
     <StudioV2Screen title={title} action={back}>
-      {design.isPending ? (
+      {design.isPending || (design.isSuccess && catalog.isPending) ? (
         <Skeleton
           variant="card"
           className="aspect-4/3 w-full rounded-card"
           data-testid="design-loading"
         />
+      ) : null}
+      {design.isSuccess && catalog.isError ? (
+        <DesignsError onRetry={() => void catalog.refetch()} />
       ) : null}
       {design.isError ? (
         <DesignsError

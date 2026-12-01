@@ -7,7 +7,11 @@ import {
   type DesignDocument,
   type IconItem,
 } from "../model/document";
-import { ICON_VIEWBOX, iconPath, isIconName } from "../model/icon-catalog";
+import {
+  ICON_VIEWBOX,
+  iconPath,
+  type IconCatalog,
+} from "../model/icon-catalog";
 
 const SELECTION_COLOR = "#3b82f6";
 /** Breathing room kept around the canvas inside its area, in screen pixels. */
@@ -21,6 +25,7 @@ interface DesignCanvasProps {
   onSelect: (id: string | null) => void;
   onItemChange: (item: IconItem) => void;
   label: string;
+  catalog: IconCatalog;
 }
 
 /** The size of an element, kept up to date as it is resized. */
@@ -55,6 +60,7 @@ export function DesignCanvas({
   onSelect,
   onItemChange,
   label,
+  catalog,
 }: DesignCanvasProps) {
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const stageRef = useRef<Konva.Stage>(null);
@@ -108,10 +114,11 @@ export function DesignCanvas({
                 fill="#ffffff"
               />
               {items.map((item) =>
-                isIconName(item.icon) ? (
+                catalog.get(item.icon) ? (
                   <IconNode
                     key={item.id}
                     item={item}
+                    catalog={catalog}
                     onSelect={onSelect}
                     onChange={onItemChange}
                   />
@@ -148,13 +155,13 @@ export function DesignCanvas({
 
 interface IconNodeProps {
   item: IconItem;
+  catalog: IconCatalog;
   onSelect: (id: string) => void;
   onChange: (item: IconItem) => void;
 }
 
 /** One icon: a square hit area (an icon's own strokes are too thin to tap) and its vector outline. */
-function IconNode({ item, onSelect, onChange }: IconNodeProps) {
-  if (!isIconName(item.icon)) return null;
+function IconNode({ item, catalog, onSelect, onChange }: IconNodeProps) {
   const factor = item.size / ICON_VIEWBOX;
 
   return (
@@ -184,7 +191,7 @@ function IconNode({ item, onSelect, onChange }: IconNodeProps) {
       }}
     >
       <Rect width={ICON_VIEWBOX} height={ICON_VIEWBOX} fill="transparent" />
-      <Path data={iconPath(item.icon)} fill={item.color} />
+      <Path data={iconPath(catalog, item.icon)} fill={item.color} />
     </Group>
   );
 }

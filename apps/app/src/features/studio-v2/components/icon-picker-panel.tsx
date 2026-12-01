@@ -1,42 +1,48 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
 import { Typography } from "@perpix/ui/components/typography";
-import { useAppTranslate } from "@/shared/hooks";
-import { ICON_CATALOG, ICON_NAMES, type IconName } from "../model/icon-catalog";
+import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { iconWords, type IconCatalog } from "../model/icon-catalog";
 import { ResponsivePanel } from "./responsive-panel";
 
 interface IconPickerPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onPick: (icon: IconName) => void;
+  catalog: IconCatalog;
+  onPick: (icon: string) => void;
 }
 
-/** The icons that can be put on the canvas, with a search over their names. */
+/** A cell's side and the gap between cells, in pixels. */
+const CELL = 56;
+const GAP = 8;
+
+/**
+ * Every icon that can be put on the canvas, with a search over their names. There are well over a thousand, so
+ * only the rows in view are rendered.
+ */
 export function IconPickerPanel({
   open,
   onOpenChange,
+  catalog,
   onPick,
 }: IconPickerPanelProps) {
   const { t } = useAppTranslate();
+  const { md } = useViewportBreakpoint();
   const [query, setQuery] = useState("");
+  const columns = md ? 8 : 5;
 
-  const labelled = useMemo(
-    () =>
-      ICON_NAMES.map((name) => ({
-        name,
-        label: t(`features.studioV2.icons.${name}`),
-      })),
-    [t],
+  const words = useMemo(
+    () => catalog.names.map((name) => ({ name, words: iconWords(name) })),
+    [catalog],
   );
-  const shown = labelled.filter(({ label, name }) => {
+  const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return (
-      !needle || label.includes(needle) || name.toLowerCase().includes(needle)
-    );
-  });
+    return needle ? words.filter((icon) => icon.words.includes(needle)) : words;
+  }, [words, query]);
 
   return (
     <ResponsivePanel
@@ -58,6 +64,7 @@ export function IconPickerPanel({
         <Input
           size="sm"
           type="search"
+          dir="ltr"
           label={t("features.studioV2.editor.searchIcons")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -69,27 +76,17 @@ export function IconPickerPanel({
           clearLabel={t("features.studioV2.create.clearTitle")}
         />
         {shown.length ? (
-          <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-            {shown.map(({ name, label }) => {
-              const Icon = ICON_CATALOG[name];
-              return (
-                <li key={name}>
-                  <Button
-                    variant="subtle"
-                    aria-label={label}
-                    title={label}
-                    className="aspect-square h-auto w-full"
-                    onClick={() => {
-                      onPick(name);
-                      onOpenChange(false);
-                    }}
-                  >
-                    <Icon className="size-6" weight="regular" aria-hidden />
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
+          <IconGrid
+            // A new search starts from the top.
+            key={query}
+            icons={shown}
+            catalog={catalog}
+            columns={columns}
+            onPick={(name) => {
+              onPick(name);
+              onOpenChange(false);
+            }}
+          />
         ) : (
           <Typography variant="footnote" tone="muted" align="center">
             {t("features.studioV2.editor.noIcons")}
@@ -97,5 +94,69 @@ export function IconPickerPanel({
         )}
       </div>
     </ResponsivePanel>
+  );
+}
+
+interface IconGridProps {
+  icons: ReadonlyArray<{ name: string; words: string }>;
+  catalog: IconCatalog;
+  columns: number;
+  onPick: (name: string) => void;
+}
+
+function IconGrid({ icons, catalog, columns, onPick }: IconGridProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const rows = Math.ceil(icons.length / columns);
+  const virtualizer = useVirtualizer({
+    count: rows,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => CELL + GAP,
+    overscan: 4,
+  });
+
+  return (
+    <div
+      ref={scrollRef}
+      className="h-[50dvh] overflow-y-auto overscroll-contain"
+      data-testid="icon-grid"
+    >
+      <div
+        className="relative w-full"
+        style={{ height: virtualizer.getTotalSize() }}
+      >
+        {virtualizer.getVirtualItems().map((row) => (
+          <ul
+            key={row.key}
+            className="absolute inset-x-0 top-0 grid gap-2"
+            style={{
+              height: CELL,
+              transform: `translateY(${row.start}px)`,
+              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+            }}
+          >
+            {icons
+              .slice(row.index * columns, (row.index + 1) * columns)
+              .map(({ name, words }) => {
+                const Icon = catalog.get(name);
+                return (
+                  <li key={name}>
+                    <Button
+                      variant="subtle"
+                      aria-label={words}
+                      title={words}
+                      className="size-full"
+                      onClick={() => onPick(name)}
+                    >
+                      {Icon ? (
+                        <Icon className="size-6" weight="regular" aria-hidden />
+                      ) : null}
+                    </Button>
+                  </li>
+                );
+              })}
+          </ul>
+        ))}
+      </div>
+    </div>
   );
 }

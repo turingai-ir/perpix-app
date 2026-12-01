@@ -258,6 +258,7 @@ const openEditor = async (page: Page, failures: Failures = {}) => {
 
 const addIcon = async (page: Page, name: string) => {
   await page.getByRole("button", { name: "افزودن آیکون" }).click();
+  await page.getByRole("searchbox").fill(name);
   await page.getByRole("button", { name, exact: true }).click();
 };
 
@@ -266,13 +267,13 @@ test("an icon picked from the menu lands on the canvas and is saved after a paus
 }) => {
   const { saved } = await openEditor(page);
 
-  await addIcon(page, "قلب");
+  await addIcon(page, "heart");
 
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   expect(saved).toHaveLength(1);
   expect(saved[0]).toMatchObject({
     revision: 1,
-    document: { items: [{ kind: "icon", icon: "heart", x: 540, y: 675 }] },
+    document: { items: [{ kind: "icon", icon: "HeartIcon", x: 540, y: 675 }] },
   });
 });
 
@@ -281,8 +282,8 @@ test("changes made in a burst are sent once, and the next save moves on from the
 }) => {
   const { saved } = await openEditor(page);
 
-  await addIcon(page, "قلب");
-  await addIcon(page, "ستاره");
+  await addIcon(page, "heart");
+  await addIcon(page, "star");
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   expect(saved).toHaveLength(1);
   expect((saved[0]?.document.items as unknown[] | undefined)?.length).toBe(2);
@@ -296,10 +297,27 @@ test("changes made in a burst are sent once, and the next save moves on from the
 test("a save that fails says so and can be retried", async ({ page }) => {
   const { saved } = await openEditor(page, { save: 1 });
 
-  await addIcon(page, "قلب");
+  await addIcon(page, "heart");
   await expect(page.getByText("ذخیره نشد")).toBeVisible();
 
   await page.getByRole("button", { name: "دوباره امتحان کن" }).click();
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   expect(saved).toHaveLength(1);
+});
+
+test("the icon menu offers every icon but renders only the rows in view", async ({
+  page,
+}) => {
+  await openEditor(page);
+
+  await page.getByRole("button", { name: "افزودن آیکون" }).click();
+
+  const grid = page.getByTestId("icon-grid");
+  await expect(grid.getByRole("button").first()).toBeVisible();
+  const rendered = await grid.getByRole("button").count();
+  expect(rendered).toBeGreaterThan(10);
+  expect(rendered).toBeLessThan(150);
+
+  await page.getByRole("searchbox").fill("zzzz-nothing");
+  await expect(page.getByText("آیکونی پیدا نشد.")).toBeVisible();
 });

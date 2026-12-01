@@ -1,111 +1,58 @@
 import type { ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  AirplaneIcon,
-  ArrowRightIcon,
-  BellIcon,
-  BicycleIcon,
-  BookOpenIcon,
-  CameraIcon,
-  CarIcon,
-  ChatCircleIcon,
-  CheckCircleIcon,
-  CloudIcon,
-  CoffeeIcon,
-  CrownIcon,
-  DiamondIcon,
-  FireIcon,
-  FlagIcon,
-  GiftIcon,
-  GlobeIcon,
-  HeartIcon,
-  HouseIcon,
-  LightbulbIcon,
-  LightningIcon,
-  LockIcon,
-  MapPinIcon,
-  MoonIcon,
-  MusicNoteIcon,
-  PawPrintIcon,
-  PhoneIcon,
-  PlantIcon,
-  RocketLaunchIcon,
-  ShoppingCartIcon,
-  SmileyIcon,
-  SparkleIcon,
-  StarIcon,
-  SunIcon,
-  ThumbsUpIcon,
-  TrophyIcon,
-  UserIcon,
-  WarningIcon,
-  XCircleIcon,
-  type IconProps,
-} from "@phosphor-icons/react";
+import type { IconProps } from "@phosphor-icons/react";
 
 /** The viewBox side of every Phosphor icon. */
 export const ICON_VIEWBOX = 256;
 
-export const ICON_CATALOG = {
-  airplane: AirplaneIcon,
-  arrow: ArrowRightIcon,
-  bell: BellIcon,
-  bicycle: BicycleIcon,
-  book: BookOpenIcon,
-  camera: CameraIcon,
-  car: CarIcon,
-  chat: ChatCircleIcon,
-  check: CheckCircleIcon,
-  cloud: CloudIcon,
-  coffee: CoffeeIcon,
-  crown: CrownIcon,
-  diamond: DiamondIcon,
-  fire: FireIcon,
-  flag: FlagIcon,
-  gift: GiftIcon,
-  globe: GlobeIcon,
-  heart: HeartIcon,
-  house: HouseIcon,
-  lightbulb: LightbulbIcon,
-  lightning: LightningIcon,
-  lock: LockIcon,
-  mapPin: MapPinIcon,
-  moon: MoonIcon,
-  music: MusicNoteIcon,
-  paw: PawPrintIcon,
-  phone: PhoneIcon,
-  plant: PlantIcon,
-  rocket: RocketLaunchIcon,
-  cart: ShoppingCartIcon,
-  smiley: SmileyIcon,
-  sparkle: SparkleIcon,
-  star: StarIcon,
-  sun: SunIcon,
-  thumbsUp: ThumbsUpIcon,
-  trophy: TrophyIcon,
-  user: UserIcon,
-  warning: WarningIcon,
-  close: XCircleIcon,
-} as const satisfies Record<string, ComponentType<IconProps>>;
+type PhosphorIcon = ComponentType<IconProps>;
 
-export type IconName = keyof typeof ICON_CATALOG;
+/** Every Phosphor icon, by the name it is exported under (`HeartIcon`). */
+export interface IconCatalog {
+  /** All names, in alphabetical order. */
+  names: readonly string[];
+  get: (name: string) => PhosphorIcon | undefined;
+}
 
-export const ICON_NAMES = Object.keys(ICON_CATALOG) as IconName[];
+let loading: Promise<IconCatalog> | undefined;
 
-export const isIconName = (name: string): name is IconName =>
-  Object.hasOwn(ICON_CATALOG, name);
+/**
+ * Loads all of Phosphor. It is well over a thousand icons, so it is a chunk of its own that is fetched when an
+ * editor opens, not part of the app's main bundle.
+ */
+export const loadIconCatalog = (): Promise<IconCatalog> => {
+  loading ??= import("@phosphor-icons/react").then((module) => {
+    const icons = new Map<string, PhosphorIcon>();
+    for (const [name, value] of Object.entries(module)) {
+      // `IconContext` and `IconBase` are not icons; every icon is `<Name>Icon`.
+      if (name.endsWith("Icon") && name !== "IconBase" && value) {
+        icons.set(name, value as PhosphorIcon);
+      }
+    }
+    return { names: [...icons.keys()].sort(), get: (name) => icons.get(name) };
+  });
+  return loading;
+};
 
-const pathCache = new Map<IconName, string>();
+/** `ArrowsClockwiseIcon` as the words a person would search for: "arrows clockwise". */
+export const iconWords = (name: string): string =>
+  name
+    .replace(/Icon$/, "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase();
+
+const pathCache = new Map<string, string>();
 
 /**
  * The outline of an icon as one SVG path in a 256 viewBox, so the canvas draws it as a vector that stays sharp
  * at any size and takes any colour. Phosphor draws its icons from paths; they are read off the rendered icon
  * once and kept.
  */
-export const iconPath = (name: IconName): string => {
+export const iconPath = (catalog: IconCatalog, name: string): string => {
   const cached = pathCache.get(name);
-  if (cached) return cached;
-  const Icon = ICON_CATALOG[name];
+  if (cached !== undefined) return cached;
+  const Icon = catalog.get(name);
+  if (!Icon) return "";
   const markup = renderToStaticMarkup(<Icon weight="fill" />);
   const path = [...markup.matchAll(/<path[^>]*\sd="([^"]+)"/g)]
     .map((match) => match[1])
