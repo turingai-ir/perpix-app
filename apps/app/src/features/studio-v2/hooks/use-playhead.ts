@@ -2,6 +2,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 type Listener = () => void;
 
+/** The most one frame moves the time, in seconds. */
+const MAX_STEP = 0.25;
+
 /**
  * The time the design is at, and whether it is playing. It is kept out of React state on purpose: while playing
  * the time changes every frame, and the canvas and the timeline follow it by changing their Konva nodes directly,
@@ -61,7 +64,8 @@ export class Playhead {
   }
 
   private tick = (now: number) => {
-    const elapsed = (now - this.last) / 1000;
+    // A tab that was in the background comes back with a long gap; the time does not jump by it.
+    const elapsed = Math.min((now - this.last) / 1000, MAX_STEP);
     this.last = now;
     this.seek(this.current + elapsed);
     if (this.current >= this.duration) this.pause();

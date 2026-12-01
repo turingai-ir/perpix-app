@@ -535,12 +535,12 @@ test("a selected object shows beyond the paper, an unselected one does not", asy
 
 /**
  * The timeline paints in layers, one canvas each, and a press lands on the top one of a stage: the ruler's
- * playhead layer, and the tracks' playhead layer.
+ * playhead layer (the third canvas), and the tracks' playhead layer (the sixth).
  */
 const rulerCanvas = (page: Page) =>
-  page.getByTestId("timeline").locator("canvas").nth(1);
+  page.getByTestId("timeline").locator("canvas").nth(2);
 const tracksCanvas = (page: Page) =>
-  page.getByTestId("timeline").locator("canvas").nth(4);
+  page.getByTestId("timeline").locator("canvas").nth(5);
 
 const pixelsPerSecond = async (page: Page) =>
   Number(
@@ -664,7 +664,9 @@ test("making the design shorter fits the clips into it", async ({ page }) => {
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
   for (let i = 0; i < 3; i++) {
-    await page.getByRole("button", { name: "یک ثانیه کوتاه‌تر" }).click();
+    await page
+      .getByRole("button", { name: "یک ثانیه کوتاه‌تر" })
+      .dispatchEvent("click");
   }
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
@@ -683,7 +685,9 @@ test("playing runs the time forward and stops at the end of the design", async (
   await openTimeline(page);
   // A design of one second, so the end comes quickly.
   for (let i = 0; i < 4; i++) {
-    await page.getByRole("button", { name: "یک ثانیه کوتاه‌تر" }).click();
+    await page
+      .getByRole("button", { name: "یک ثانیه کوتاه‌تر" })
+      .dispatchEvent("click");
   }
   await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
     "0:00.0 / 0:01.0",
@@ -697,4 +701,121 @@ test("playing runs the time forward and stops at the end of the design", async (
   await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
     "0:01.0 / 0:01.0",
   );
+});
+
+const openWithClip = async (page: Page) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const pps = await pixelsPerSecond(page);
+  const box = await tracksCanvas(page).boundingBox();
+  if (!box) throw new Error("no tracks");
+  const clip = () =>
+    (
+      saved.at(-1)?.document.objects as Array<{
+        start: number;
+        duration: number;
+      }>
+    )[0];
+  return { saved, pps, box, clip, row: box.y + 18 };
+};
+
+test("pulling a clip's right end changes its length and never moves its start", async ({
+  page,
+}) => {
+  const { pps, box, clip, row } = await openWithClip(page);
+  const end = box.x + TIMELINE_PAD + 3 * pps - 8;
+
+  // Longer.
+  await page.mouse.move(end, row);
+  await page.mouse.down();
+  await page.mouse.move(end + 1.5 * pps, row, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(clip().start).toBe(0);
+  expect(clip().duration).toBeCloseTo(4.5, 0);
+
+  // And shorter.
+  const longEnd = box.x + TIMELINE_PAD + clip().duration * pps - 8;
+  await page.mouse.move(longEnd, row);
+  await page.mouse.down();
+  await page.mouse.move(longEnd - 2 * pps, row, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(clip().start).toBe(0);
+  expect(clip().duration).toBeCloseTo(2.5, 0);
+});
+
+test("pulling a clip's left end changes its length and never moves its end", async ({
+  page,
+}) => {
+  const { pps, box, clip, row } = await openWithClip(page);
+  // First moved a second in, so there is room to pull its start both ways.
+  const middle = box.x + TIMELINE_PAD + 1.5 * pps;
+  await page.mouse.move(middle, row);
+  await page.mouse.down();
+  await page.mouse.move(middle + pps, row, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const before = { start: clip().start, end: clip().start + clip().duration };
+
+  const left = box.x + TIMELINE_PAD + before.start * pps + 8;
+  await page.mouse.move(left, row);
+  await page.mouse.down();
+  await page.mouse.move(left + pps, row, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  expect(clip().start).toBeGreaterThan(before.start + 0.5);
+  expect(clip().start + clip().duration).toBeCloseTo(before.end, 1);
+});
+
+test("the timeline opens at its start, and zooming in spreads the seconds out", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const fitted = await pixelsPerSecond(page);
+  const scrolled = () =>
+    page
+      .getByTestId("timeline")
+      .locator(".overflow-x-auto")
+      .evaluate((element) => element.scrollLeft);
+  expect(await scrolled()).toBe(0);
+
+  await page.getByRole("button", { name: "بزرگ‌نمایی تایم‌لاین" }).click();
+  expect(await pixelsPerSecond(page)).toBeGreaterThan(fitted * 1.4);
+
+  await page.getByRole("button", { name: "کوچک‌نمایی تایم‌لاین" }).click();
+  expect(await pixelsPerSecond(page)).toBeCloseTo(fitted, 1);
+  expect(await scrolled()).toBe(0);
+});
+
+test("pulling the end of the design changes the length of the whole timeline", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const pps = await pixelsPerSecond(page);
+  const ruler = rulerCanvas(page);
+  const box = await ruler.boundingBox();
+  if (!box) throw new Error("no ruler");
+
+  // Five seconds, pulled out to eight.
+  const end = box.x + TIMELINE_PAD + 5 * pps;
+  await page.mouse.move(end, box.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(end + 3 * pps, box.y + 14, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
+    "0:00.0 / 0:08.0",
+  );
+  await expect
+    .poll(() => (saved.at(-1)?.document as { duration?: number })?.duration)
+    .toBe(8);
 });

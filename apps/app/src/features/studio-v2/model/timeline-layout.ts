@@ -16,3 +16,10 @@ export const timelinePanelHeight = (rows: number) =>
   HEADER + RULER + tracksHeight(rows) + FOOTER;
 
 export const TIMELINE_HEADER = HEADER;
+
+/** The timeline shows five seconds across at a zoom of 1; zooming in spreads them out. */
+export const MIN_ZOOM = 1;
+export const MAX_ZOOM = 16;
+export const ZOOM_STEP = 1.5;
+export const clampZoom = (zoom: number) =>
+  Math.min(Math.max(zoom, MIN_ZOOM), MAX_ZOOM);

@@ -13,6 +13,9 @@ import type Konva from "konva";
 import { useAppTranslate } from "@/shared/hooks";
 import type { Playhead } from "../hooks/use-playhead";
 import {
+  DEFAULT_DURATION,
+  MAX_DURATION,
+  MIN_DURATION,
   endOf,
   formatTime,
   moveClip,
@@ -25,6 +28,7 @@ import {
   MAX_VISIBLE_ROWS,
   ROW,
   RULER,
+  clampZoom,
   tracksHeight,
 } from "../model/timeline-layout";
 import { definitionOf, type DesignObject } from "../objects/registry";
@@ -36,8 +40,8 @@ const PAD_END = 30;
 const BAR_INSET = 4;
 const BAR_HEIGHT = ROW - 2 * BAR_INSET;
 const HANDLE = 16;
-/** The fewest pixels a second may be given when the tracks have to scroll sideways. */
-const MIN_PIXELS_PER_SECOND = 24;
+/** The touch target of the design's end handle. */
+const DURATION_HANDLE = 28;
 /** How close, in screen pixels, a clip's edge has to come to a line to lock onto it. */
 const SNAP_DISTANCE = 6;
 /** Rows drawn beyond the ones in view, so a scroll never shows an empty row. */
@@ -51,6 +55,8 @@ const HANDLE_COLOR = "rgba(255,255,255,0.85)";
 const RULER_TEXT = "#94a3b8";
 const GRID = "rgba(148,163,184,0.25)";
 const PLAYHEAD = "#f43f5e";
+const BEYOND = "rgba(0,0,0,0.25)";
+const END_HANDLE = "#94a3b8";
 
 interface TimelineTracksProps {
   objects: readonly DesignObject[];
@@ -59,6 +65,11 @@ interface TimelineTracksProps {
   playhead: Playhead;
   onSelect: (id: string) => void;
   onChange: (object: DesignObject) => void;
+  /** How far the timeline is zoomed in: 1 shows five seconds across. */
+  zoom: number;
+  onZoomChange: (zoom: number) => void;
+  /** The design made this many seconds long. */
+  onDurationChange: (duration: number) => void;
 }
 
 /** The width of an element, kept up to date as it is resized. */
@@ -128,9 +139,17 @@ const GridLines = memo(function GridLines({
   duration,
   pixelsPerSecond,
   height,
-}: TicksProps & { height: number }) {
+  width,
+}: TicksProps & { height: number; width: number }) {
   return (
     <Layer listening={false}>
+      {/* What lies beyond the end of the design. */}
+      <Rect
+        x={timeToX(duration, pixelsPerSecond)}
+        width={Math.max(0, width - timeToX(duration, pixelsPerSecond))}
+        height={height}
+        fill={BEYOND}
+      />
       {seconds(duration).map((second) => (
         <Line
           key={second}
@@ -147,6 +166,46 @@ const GridLines = memo(function GridLines({
     </Layer>
   );
 });
+
+/** The handle at the end of the design, on the ruler. Pulling it changes the length of the whole timeline. */
+const DurationHandle = memo(function DurationHandle({
+  duration,
+  pixelsPerSecond,
+  onPointerDown,
+}: TicksProps & {
+  onPointerDown: (event: Konva.KonvaEventObject<PointerEvent>) => void;
+}) {
+  const x = timeToX(duration, pixelsPerSecond);
+  return (
+    <Layer>
+      <Group x={x}>
+        <Rect
+          x={-DURATION_HANDLE / 2}
+          y={0}
+          width={DURATION_HANDLE}
+          height={RULER}
+          fill="transparent"
+          onPointerDown={onPointerDown}
+          onMouseDown={stopBubbling}
+          onTouchStart={stopBubbling}
+        />
+        <Rect
+          x={-3}
+          y={RULER / 2 - 9}
+          width={6}
+          height={18}
+          cornerRadius={3}
+          fill={END_HANDLE}
+          listening={false}
+        />
+      </Group>
+    </Layer>
+  );
+});
+
+const stopBubbling = (event: Konva.KonvaEventObject<Event>) => {
+  event.cancelBubble = true;
+};
 
 /** What a clip's row can ask of the timeline. Its identity never changes, so a row is rendered only for itself. */
 interface ClipController {
@@ -267,6 +326,10 @@ const ClipRow = memo(function ClipRow({
           height={BAR_HEIGHT}
           fill="transparent"
           onPointerDown={(event) => controller.startResize(object, edge, event)}
+          // Konva starts dragging the clip from the mouse and touch events, not the pointer one, so those
+          // must not reach the clip either, or it would move while its length is changed.
+          onMouseDown={stopBubbling}
+          onTouchStart={stopBubbling}
         />
       ))}
     </Group>
@@ -289,8 +352,16 @@ export function TimelineTracks({
   playhead,
   onSelect,
   onChange,
+  zoom,
+  onZoomChange,
+  onDurationChange,
 }: TimelineTracksProps) {
   const [boxRef, width] = useWidth();
+  const scroller = useRef<HTMLDivElement>(null);
+  const verticalScroller = useRef<HTMLDivElement>(null);
+  // The length being dragged out of the design's end handle, so the rest of the editor is not rendered by it.
+  const [draftDuration, setDraftDuration] = useState<number | null>(null);
+  const total = draftDuration ?? duration;
   const rulerRef = useRef<Konva.Stage>(null);
   const tracksRef = useRef<Konva.Stage>(null);
   const rulerHead = useRef<Konva.Group>(null);
@@ -306,14 +377,11 @@ export function TimelineTracks({
       : getComputedStyle(document.body).fontFamily,
   );
 
-  const pixelsPerSecond = Math.max(
-    MIN_PIXELS_PER_SECOND,
-    (width - PAD - PAD_END) / duration,
-  );
-  const contentWidth = Math.max(
-    width,
-    duration * pixelsPerSecond + PAD + PAD_END,
-  );
+  // Zoomed out, five seconds fill the width, whatever the length of the design: making the design longer
+  // extends the timeline and does not squeeze it.
+  const pixelsPerSecond =
+    Math.max(1, (width - PAD - PAD_END) / DEFAULT_DURATION) * zoom;
+  const contentWidth = Math.max(width, total * pixelsPerSecond + PAD + PAD_END);
   // The top layer is the first row, as in other editors.
   const rows = useMemo(() => [...objects].reverse(), [objects]);
   const viewportHeight = tracksHeight(rows.length);
@@ -323,22 +391,95 @@ export function TimelineTracks({
   // function every render has to render every time.
   const latest = useRef({
     objects,
-    duration,
+    duration: total,
     pixelsPerSecond,
+    zoom,
     onSelect,
     onChange,
+    onZoomChange,
     playhead,
   });
   useLayoutEffect(() => {
     latest.current = {
       objects,
-      duration,
+      duration: total,
       pixelsPerSecond,
+      zoom,
       onSelect,
       onChange,
+      onZoomChange,
       playhead,
     };
   });
+
+  // Zooming keeps the time under the pointer (or the middle of the view) where it is, by moving the scroll.
+  const anchor = useRef<{ time: number; offset: number } | null>(null);
+  const previous = useRef({ pixelsPerSecond, width, zoom });
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    const before = previous.current;
+    previous.current = { pixelsPerSecond, width, zoom };
+    // Nothing to keep in place before the first measurement, or when nothing was scaled.
+    if (
+      !element ||
+      before.width === 0 ||
+      before.pixelsPerSecond === pixelsPerSecond
+    )
+      return;
+    // A zoom keeps the time under the pointer (or the middle of the view) in place; a change of width alone
+    // keeps the time at the left edge in place.
+    const zoomed = before.zoom !== zoom;
+    const offset = zoomed
+      ? (anchor.current?.offset ?? element.clientWidth / 2)
+      : 0;
+    const time =
+      zoomed && anchor.current
+        ? anchor.current.time
+        : (element.scrollLeft + offset - PAD) / before.pixelsPerSecond;
+    anchor.current = null;
+    element.scrollLeft = PAD + time * pixelsPerSecond - offset;
+  }, [pixelsPerSecond, width, zoom]);
+
+  /** Zooms to `next`, around the time under `clientX` if given. */
+  const zoomTo = (next: number, clientX?: number) => {
+    const element = scroller.current;
+    if (element && clientX !== undefined) {
+      const offset = clientX - element.getBoundingClientRect().left;
+      anchor.current = {
+        offset,
+        time:
+          (element.scrollLeft + offset - PAD) / latest.current.pixelsPerSecond,
+      };
+    }
+    latest.current.onZoomChange(clampZoom(next));
+  };
+
+  // Pinching, or the wheel with Ctrl held (which is how a trackpad pinch arrives), zooms. The wheel has to be
+  // listened to natively: React's listener cannot stop the page from zooming.
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      zoomTo(
+        latest.current.zoom *
+          Math.exp(Math.min(Math.max(-event.deltaY * 0.008, -0.5), 0.5)),
+        event.clientX,
+      );
+    };
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+    // `zoomTo` reads only refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [width > 0]);
+
+  const fingers = useRef(new Map<number, number>());
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
+  const spread = () => {
+    const [a, b] = [...fingers.current.values()];
+    return a !== undefined && b !== undefined ? Math.abs(a - b) : 0;
+  };
 
   /** Follows the pointer across the window until it is released, so a drag survives leaving the canvas. */
   const follow = (
@@ -434,6 +575,16 @@ export function TimelineTracks({
   useLayoutEffect(() => {
     const place = (time: number) => {
       const x = PAD + time * pixelsPerSecond;
+      // While playing, the view follows the playhead when it reaches the edge of it.
+      const view = scroller.current;
+      if (view && playhead.playing) {
+        if (
+          x > view.scrollLeft + view.clientWidth - 24 ||
+          x < view.scrollLeft
+        ) {
+          view.scrollLeft = Math.max(0, x - 24);
+        }
+      }
       rulerHead.current?.x(x);
       tracksHead.current?.x(x);
       rulerHead.current?.getLayer()?.batchDraw();
@@ -451,6 +602,18 @@ export function TimelineTracks({
     setFirstRow(Math.floor(top / ROW));
   };
 
+  // A selected object's row is brought into view, so choosing an object on the canvas shows where it is.
+  useEffect(() => {
+    const element = verticalScroller.current;
+    const index = rows.findIndex((object) => object.id === selectedId);
+    if (!element || index < 0) return;
+    const top = index * ROW;
+    if (top < element.scrollTop) element.scrollTop = top;
+    else if (top + ROW > element.scrollTop + element.clientHeight) {
+      element.scrollTop = top + ROW - element.clientHeight;
+    }
+  }, [selectedId, rows, width > 0]);
+
   const from = Math.max(0, firstRow - OVERSCAN_ROWS);
   const shown = rows.slice(
     from,
@@ -466,7 +629,35 @@ export function TimelineTracks({
       data-pixels-per-second={pixelsPerSecond}
     >
       {width > 0 ? (
-        <div className="overflow-x-auto">
+        <div
+          ref={scroller}
+          className="overflow-x-auto"
+          onPointerDownCapture={(event) => {
+            fingers.current.set(event.pointerId, event.clientX);
+            if (fingers.current.size === 2) {
+              pinch.current = { distance: spread(), zoom };
+            }
+          }}
+          onPointerMoveCapture={(event) => {
+            if (!fingers.current.has(event.pointerId)) return;
+            fingers.current.set(event.pointerId, event.clientX);
+            if (fingers.current.size !== 2 || !pinch.current) return;
+            const middle =
+              [...fingers.current.values()].reduce((a, b) => a + b, 0) / 2;
+            zoomTo(
+              pinch.current.zoom * (spread() / pinch.current.distance),
+              middle,
+            );
+          }}
+          onPointerUpCapture={(event) => {
+            fingers.current.delete(event.pointerId);
+            pinch.current = null;
+          }}
+          onPointerCancelCapture={(event) => {
+            fingers.current.delete(event.pointerId);
+            pinch.current = null;
+          }}
+        >
           <div style={{ width: contentWidth }}>
             <Stage
               ref={rulerRef}
@@ -476,9 +667,33 @@ export function TimelineTracks({
               onPointerDown={(event) => scrub(rulerRef.current, event)}
             >
               <RulerTicks
-                duration={duration}
+                duration={total}
                 pixelsPerSecond={pixelsPerSecond}
                 fontFamily={fontFamily}
+              />
+              <DurationHandle
+                duration={total}
+                pixelsPerSecond={pixelsPerSecond}
+                onPointerDown={(event) => {
+                  // Pulled out or in, the end of the design changes the length of the whole timeline.
+                  event.cancelBubble = true;
+                  let latestDuration = duration;
+                  follow(
+                    rulerRef.current,
+                    (time) => {
+                      latestDuration = Math.min(
+                        Math.max(Math.round(time * 2) / 2, MIN_DURATION),
+                        MAX_DURATION,
+                      );
+                      setDraftDuration(latestDuration);
+                    },
+                    () => {
+                      setDraftDuration(null);
+                      if (latestDuration !== duration)
+                        onDurationChange(latestDuration);
+                    },
+                  );
+                }}
               />
               <Layer listening={false}>
                 <Group ref={rulerHead}>
@@ -499,6 +714,7 @@ export function TimelineTracks({
               </Layer>
             </Stage>
             <div
+              ref={verticalScroller}
               className="overflow-y-auto overscroll-contain"
               style={{ height: viewportHeight }}
               onScroll={onScroll}
@@ -520,9 +736,10 @@ export function TimelineTracks({
                     }}
                   >
                     <GridLines
-                      duration={duration}
+                      duration={total}
                       pixelsPerSecond={pixelsPerSecond}
                       height={viewportHeight}
+                      width={contentWidth}
                     />
                     <Layer>
                       <Group ref={rowsGroup}>
@@ -534,7 +751,7 @@ export function TimelineTracks({
                             index={from + offset}
                             selected={object.id === selectedId}
                             pixelsPerSecond={pixelsPerSecond}
-                            duration={duration}
+                            duration={total}
                             fontFamily={fontFamily}
                             controller={controller}
                           />
@@ -556,12 +773,15 @@ export function TimelineTracks({
           </div>
         </div>
       ) : null}
-      <ClipList objects={shown} onSelect={onSelect} />
+      <ClipList objects={rows} onSelect={onSelect} />
     </div>
   );
 }
 
-/** The clips for the keyboard and screen readers, near the rows in view; the canvas can be reached by neither. */
+/**
+ * Every clip, for the keyboard and screen readers, which cannot reach the canvas. It is rendered again only when
+ * the objects change, not when the rows are scrolled.
+ */
 const ClipList = memo(function ClipList({
   objects,
   onSelect,

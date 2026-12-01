@@ -1,8 +1,9 @@
+import { useState } from "react";
 import {
-  MinusIcon,
+  MagnifyingGlassMinusIcon,
+  MagnifyingGlassPlusIcon,
   PauseIcon,
   PlayIcon,
-  PlusIcon,
   XIcon,
 } from "@phosphor-icons/react";
 
@@ -16,7 +17,13 @@ import {
 } from "../hooks/use-playhead";
 import { MAX_DURATION, MIN_DURATION, formatTime } from "../model/timeline";
 import type { DesignObject } from "../objects/registry";
-import { TIMELINE_HEADER } from "../model/timeline-layout";
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  TIMELINE_HEADER,
+  ZOOM_STEP,
+  clampZoom,
+} from "../model/timeline-layout";
 import { TimelineTracks } from "./timeline-tracks";
 
 interface TimelinePanelProps {
@@ -43,6 +50,7 @@ export function TimelinePanel({
 }: TimelinePanelProps) {
   const { t } = useAppTranslate();
   const playing = usePlaying(playhead);
+  const [zoom, setZoom] = useState(MIN_ZOOM);
 
   return (
     <section
@@ -74,20 +82,20 @@ export function TimelinePanel({
         <Button
           size="icon-sm"
           variant="subtle"
-          aria-label={t("features.studioV2.timeline.shorter")}
-          disabled={duration <= MIN_DURATION}
-          onClick={() => onDurationChange(duration - 1)}
+          aria-label={t("features.studioV2.timeline.zoomOut")}
+          disabled={zoom <= MIN_ZOOM}
+          onClick={() => setZoom((current) => clampZoom(current / ZOOM_STEP))}
         >
-          <MinusIcon aria-hidden />
+          <MagnifyingGlassMinusIcon aria-hidden />
         </Button>
         <Button
           size="icon-sm"
           variant="subtle"
-          aria-label={t("features.studioV2.timeline.longer")}
-          disabled={duration >= MAX_DURATION}
-          onClick={() => onDurationChange(duration + 1)}
+          aria-label={t("features.studioV2.timeline.zoomIn")}
+          disabled={zoom >= MAX_ZOOM}
+          onClick={() => setZoom((current) => clampZoom(current * ZOOM_STEP))}
         >
-          <PlusIcon aria-hidden />
+          <MagnifyingGlassPlusIcon aria-hidden />
         </Button>
         <Button
           size="icon-sm"
@@ -98,6 +106,23 @@ export function TimelinePanel({
           <XIcon aria-hidden />
         </Button>
       </header>
+      {/* The length of the design is pulled out by its handle; this is the way to it for the keyboard. */}
+      <div className="sr-only">
+        <button
+          type="button"
+          disabled={duration <= MIN_DURATION}
+          onClick={() => onDurationChange(duration - 1)}
+        >
+          {t("features.studioV2.timeline.shorter")}
+        </button>
+        <button
+          type="button"
+          disabled={duration >= MAX_DURATION}
+          onClick={() => onDurationChange(duration + 1)}
+        >
+          {t("features.studioV2.timeline.longer")}
+        </button>
+      </div>
       {objects.length ? (
         <TimelineTracks
           objects={objects}
@@ -106,6 +131,9 @@ export function TimelinePanel({
           playhead={playhead}
           onSelect={onSelect}
           onChange={onChange}
+          zoom={zoom}
+          onZoomChange={setZoom}
+          onDurationChange={onDurationChange}
         />
       ) : (
         <Typography
