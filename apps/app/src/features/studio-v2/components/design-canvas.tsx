@@ -3,7 +3,13 @@ import { Layer, Line, Rect, Stage, Transformer } from "react-konva";
 import type Konva from "konva";
 
 import type { DesignDocument } from "../model/document";
-import { boundsOf, snapBounds, type Guide } from "../model/snapping";
+import {
+  boundsOf,
+  snapBounds,
+  snapResize,
+  type Box,
+  type Guide,
+} from "../model/snapping";
 import { definitionOf, type DesignObject } from "../objects/registry";
 import { ObjectNode } from "./object-node";
 const CORNER_ANCHORS = ["top-left", "top-right", "bottom-left", "bottom-right"];
@@ -16,6 +22,9 @@ const ALL_ANCHORS = [
 ];
 /** How close, in screen pixels, a dragged object has to come to a line for it to lock on. */
 const SNAP_DISTANCE = 6;
+/** A turn locks to these angles, a few degrees either side. */
+const ROTATION_SNAPS = [0, 45, 90, 135, 180, 225, 270, 315];
+const ROTATION_SNAP_TOLERANCE = 5;
 const GUIDE_COLOR = "#f43f5e";
 const SELECTION_COLOR = "#3b82f6";
 /** Breathing room kept around the canvas inside its area, in screen pixels. */
@@ -103,6 +112,37 @@ export function DesignCanvas({
     return { x: position.x + result.dx, y: position.y + result.dy };
   };
 
+  // Resizing: the edges being dragged lock to the lines too. The transformer works in screen pixels, the lines
+  // are in canvas pixels, so the box is converted both ways.
+  const snapResizeBox = (previous: Box, next: Box): Box => {
+    const minimum = (rules?.minSize ?? 0) * scale;
+    if (next.width < minimum || next.height < minimum) return previous;
+    const toCanvas = (box: Box): Box => ({
+      ...box,
+      x: box.x / scale,
+      y: box.y / scale,
+      width: box.width / scale,
+      height: box.height / scale,
+    });
+    const result = snapResize(
+      toCanvas(previous),
+      toCanvas(next),
+      rules?.keepRatio ?? true,
+      objects.filter((other) => other.id !== selected?.id).map(boundsOf),
+      { width, height },
+      SNAP_DISTANCE / scale,
+    );
+    setGuides(result.guides);
+    const { box } = result;
+    return {
+      ...box,
+      x: box.x * scale,
+      y: box.y * scale,
+      width: box.width * scale,
+      height: box.height * scale,
+    };
+  };
+
   const deselectOnBackground = (event: Konva.KonvaEventObject<Event>) => {
     if (event.target.name() === "background") onSelect(null);
   };
@@ -172,9 +212,10 @@ export function DesignCanvas({
                 anchorStroke={SELECTION_COLOR}
                 anchorStrokeWidth={2}
                 borderStrokeWidth={1.5}
-                boundBoxFunc={(previous, next) =>
-                  next.width < (rules?.minSize ?? 0) * scale ? previous : next
-                }
+                rotationSnaps={ROTATION_SNAPS}
+                rotationSnapTolerance={ROTATION_SNAP_TOLERANCE}
+                boundBoxFunc={snapResizeBox}
+                onTransformEnd={() => setGuides([])}
               />
             </Layer>
           </Stage>

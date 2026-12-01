@@ -129,3 +129,146 @@ const withAligned = (
   }
   return found;
 };
+
+/** A box as the transformer reports it: its top-left corner, its size and its turn. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+}
+
+const FLAT = 0.01;
+
+const isUpright = (box: Box) => Math.abs(box.rotation) <= FLAT;
+
+/** Which edge of a span a resize is dragging: the start, the end, or none (or both, around the centre). */
+const draggedEdge = (
+  [start, end]: [number, number],
+  [nextStart, nextEnd]: [number, number],
+): "start" | "end" | null => {
+  const startMoved = Math.abs(nextStart - start) > FLAT;
+  const endMoved = Math.abs(nextEnd - end) > FLAT;
+  if (startMoved === endMoved) return null;
+  return startMoved ? "start" : "end";
+};
+
+const nearestLine = (value: number, lines: number[], threshold: number) => {
+  let best: { delta: number; position: number } | undefined;
+  for (const line of lines) {
+    const delta = line - value;
+    if (
+      Math.abs(delta) <= threshold &&
+      (!best || Math.abs(delta) < Math.abs(best.delta))
+    ) {
+      best = { delta, position: line };
+    }
+  }
+  return best;
+};
+
+/**
+ * Snaps the edges a resize is dragging to the same lines a drag snaps to. A turned box is left alone, and so is
+ * a resize that moves no single edge. With `keepRatio` the box keeps its proportions, so the one edge that is
+ * closest to a line decides the size and the other side follows; the corner opposite the handle stays put.
+ */
+export const snapResize = (
+  previous: Box,
+  next: Box,
+  keepRatio: boolean,
+  others: readonly Bounds[],
+  canvas: CanvasSize,
+  threshold: number,
+): { box: Box; guides: Guide[] } => {
+  if (!isUpright(previous) || !isUpright(next))
+    return { box: next, guides: [] };
+
+  const targets = [canvasBounds(canvas), ...others];
+  const columns = targets.flatMap((bounds) => linesOf(bounds, "x"));
+  const rows = targets.flatMap((bounds) => linesOf(bounds, "y"));
+  const right = next.x + next.width;
+  const bottom = next.y + next.height;
+
+  const side = draggedEdge(
+    [previous.x, previous.x + previous.width],
+    [next.x, right],
+  );
+  const vertical = draggedEdge(
+    [previous.y, previous.y + previous.height],
+    [next.y, bottom],
+  );
+  const horizontalSnap = side
+    ? nearestLine(side === "start" ? next.x : right, columns, threshold)
+    : undefined;
+  const verticalSnap = vertical
+    ? nearestLine(vertical === "start" ? next.y : bottom, rows, threshold)
+    : undefined;
+
+  if (!keepRatio) {
+    const box = { ...next };
+    if (horizontalSnap) {
+      if (side === "start") {
+        box.x += horizontalSnap.delta;
+        box.width -= horizontalSnap.delta;
+      } else box.width += horizontalSnap.delta;
+    }
+    if (verticalSnap) {
+      if (vertical === "start") {
+        box.y += verticalSnap.delta;
+        box.height -= verticalSnap.delta;
+      } else box.height += verticalSnap.delta;
+    }
+    return { box, guides: guidesOf(horizontalSnap, verticalSnap) };
+  }
+
+  // Proportional: whichever edge is nearer to a line sets the size.
+  const byWidth =
+    horizontalSnap &&
+    (!verticalSnap ||
+      Math.abs(horizontalSnap.delta) <= Math.abs(verticalSnap.delta));
+  const ratio = next.width / next.height;
+  if (byWidth && horizontalSnap) {
+    const width =
+      next.width +
+      (side === "end" ? horizontalSnap.delta : -horizontalSnap.delta);
+    const height = width / ratio;
+    return {
+      box: {
+        ...next,
+        width,
+        height,
+        x: side === "start" ? right - width : next.x,
+        y: vertical === "start" ? bottom - height : next.y,
+      },
+      guides: guidesOf(horizontalSnap, undefined),
+    };
+  }
+  if (verticalSnap) {
+    const height =
+      next.height +
+      (vertical === "end" ? verticalSnap.delta : -verticalSnap.delta);
+    const width = height * ratio;
+    return {
+      box: {
+        ...next,
+        width,
+        height,
+        x: side === "start" ? right - width : next.x,
+        y: vertical === "start" ? bottom - height : next.y,
+      },
+      guides: guidesOf(undefined, verticalSnap),
+    };
+  }
+  return { box: next, guides: [] };
+};
+
+const guidesOf = (
+  horizontal: { position: number } | undefined,
+  vertical: { position: number } | undefined,
+): Guide[] => [
+  ...(horizontal
+    ? [{ axis: "x" as const, position: horizontal.position }]
+    : []),
+  ...(vertical ? [{ axis: "y" as const, position: vertical.position }] : []),
+];

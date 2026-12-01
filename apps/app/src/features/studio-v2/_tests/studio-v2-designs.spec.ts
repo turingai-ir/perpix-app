@@ -393,3 +393,61 @@ test("an object dragged close to the middle of the canvas locks onto it", async 
   const free = saved.at(-1)?.document.objects as Array<{ x: number }>;
   expect(free[0]?.x).toBeGreaterThan(560);
 });
+
+test("resizing an object by its corner locks the edge onto the canvas edge", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const box = await page.getByRole("figure").boundingBox();
+  if (!box) throw new Error("no canvas");
+  const scale = box.width / 1080;
+  // The icon is 216 wide, centred; its bottom-right handle sits at its corner.
+  const handle = {
+    x: box.x + (540 + 108) * scale,
+    y: box.y + (675 + 108) * scale,
+  };
+
+  // Dragged to a few pixels short of the right edge of the canvas, which is within the snap distance.
+  await page.mouse.move(handle.x, handle.y);
+  await page.mouse.down();
+  // Along the diagonal, so the proportional resize follows the pointer exactly.
+  const reach = box.x + box.width - 3 - handle.x;
+  await page.mouse.move(handle.x + reach, handle.y + reach, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const [resized] = saved.at(-1)?.document.objects as Array<{
+    x: number;
+    width: number;
+    height: number;
+  }>;
+  // Its right edge (centre + half the width) is exactly the canvas's, and it kept its proportions.
+  expect(resized.x + resized.width / 2).toBeCloseTo(1080, 0);
+  expect(resized.width / resized.height).toBeCloseTo(1, 1);
+});
+
+test("turning an object settles on the right angles", async ({ page }) => {
+  const { saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const box = await page.getByRole("figure").boundingBox();
+  if (!box) throw new Error("no canvas");
+  const scale = box.width / 1080;
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  // The turn handle floats a fixed distance above the object, in screen pixels.
+  const handle = { x: centre.x, y: centre.y - 108 * scale - 50 };
+
+  // Dragged round to about 87 degrees clockwise, a few degrees short of a right angle.
+  await page.mouse.move(handle.x, handle.y);
+  await page.mouse.down();
+  await page.mouse.move(centre.x + 100, centre.y - 5, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const [turned] = saved.at(-1)?.document.objects as Array<{
+    rotation: number;
+  }>;
+  expect(turned.rotation).toBeCloseTo(90, 0);
+});
