@@ -8,7 +8,7 @@ export const CHIP_BUTTON_CLASS =
 export const PRIMARY_BUTTON_CLASS =
   "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/22 bg-primary px-4.5 text-[13px] font-extrabold text-primary-foreground shadow-[0_8px_26px_color-mix(in_srgb,var(--primary)_23%,transparent)] hover-capable:hover:brightness-110 max-md:px-3";
 export const ICON_BUTTON_CLASS =
-  "grid size-10 flex-none cursor-pointer place-items-center rounded-[11px] text-foreground/85 hover-capable:hover:bg-primary/14 hover-capable:hover:text-foreground aria-pressed:bg-primary/14 aria-pressed:text-foreground pointer-coarse:size-11";
+  "grid size-10 flex-none cursor-pointer place-items-center rounded-[11px] text-foreground/85 hover-capable:hover:bg-primary/14 hover-capable:hover:text-foreground aria-pressed:bg-primary/14 aria-pressed:text-foreground pointer-coarse:size-touch";
 
 export const FIELD_LABEL_CLASS = "text-xs font-bold text-foreground/85";
 export const INPUT_LABEL_CLASS =

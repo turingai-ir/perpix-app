@@ -500,7 +500,7 @@ export interface paths {
         };
         /**
          * Get Project
-         * @description The whole project; each file and chat says whether it is still available.
+         * @description The whole project; each file says whether it is still available.
          */
         readonly get: operations["studio_get_project"];
         /**
@@ -511,9 +511,59 @@ export interface paths {
         readonly post?: never;
         /**
          * Delete Project
-         * @description Remove the project; the files and chats it used are the user's and stay.
+         * @description Remove the project; the files it used are the user's and stay.
          */
         readonly delete: operations["studio_delete_project"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/studio/designs": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List Designs
+         * @description The user's studio v2 designs, the most recently changed first.
+         */
+        readonly get: operations["studio_list_designs"];
+        readonly put?: never;
+        /**
+         * Create Design
+         * @description Start an empty design on a canvas of the given size.
+         */
+        readonly post: operations["studio_create_design"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/studio/designs/{design_uuid}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly design_uuid: string;
+            };
+            readonly cookie?: never;
+        };
+        /**
+         * Get Design
+         * @description The whole design, with its document.
+         */
+        readonly get: operations["studio_get_design"];
+        readonly put?: never;
+        readonly post?: never;
+        /**
+         * Delete Design
+         * @description Remove the design for good.
+         */
+        readonly delete: operations["studio_delete_design"];
         readonly options?: never;
         readonly head?: never;
         readonly patch?: never;
@@ -1512,7 +1562,7 @@ export interface components {
          * ApplicationErrorCode
          * @enum {integer}
          */
-        readonly ApplicationErrorCode: 900 | 901 | 902 | 999 | 1000 | 1100 | 1103 | 1104 | 1106 | 1107 | 1108 | 1109 | 1200 | 1201 | 1202 | 1203 | 1204 | 1205 | 1206 | 1300 | 1301 | 1302 | 1303 | 1304 | 1305 | 1306 | 1307 | 1308 | 1309 | 1310 | 1400 | 1401 | 1500 | 1501 | 1502 | 1503 | 1504 | 1505 | 1506 | 1507 | 1600 | 1601 | 1602 | 1603 | 1604 | 1605 | 1700 | 1701 | 1702 | 1800 | 1801 | 1802 | 1803 | 1804 | 1805 | 1806 | 1807 | 1808 | 1810 | 1811 | 1812 | 1813 | 1814 | 1815 | 1816 | 1900 | 1901 | 1902 | 1903 | 1904 | 1906 | 1907 | 1908;
+        readonly ApplicationErrorCode: 900 | 901 | 902 | 999 | 1000 | 1100 | 1103 | 1104 | 1106 | 1107 | 1108 | 1109 | 1200 | 1201 | 1202 | 1203 | 1204 | 1205 | 1206 | 1300 | 1301 | 1302 | 1303 | 1304 | 1305 | 1306 | 1307 | 1308 | 1309 | 1310 | 1400 | 1401 | 1500 | 1501 | 1502 | 1503 | 1504 | 1505 | 1506 | 1507 | 1600 | 1601 | 1602 | 1603 | 1604 | 1605 | 1700 | 1701 | 1702 | 1800 | 1801 | 1802 | 1803 | 1804 | 1805 | 1806 | 1807 | 1808 | 1810 | 1811 | 1812 | 1813 | 1814 | 1815 | 1816 | 1900 | 1901 | 1902 | 1903 | 1904 | 1906 | 1907 | 1908 | 1909;
         /** ApplicationErrorResponse */
         readonly ApplicationErrorResponse: {
             /**
@@ -1637,6 +1687,21 @@ export interface components {
              */
             readonly expires_in_days: number;
         };
+        /** CreateDesignRequest */
+        readonly CreateDesignRequest: {
+            /** Title */
+            readonly title: string;
+            /**
+             * Width
+             * @description Canvas width in pixels.
+             */
+            readonly width: number;
+            /**
+             * Height
+             * @description Canvas height in pixels.
+             */
+            readonly height: number;
+        };
         /** CreatedApiTokenResponse */
         readonly CreatedApiTokenResponse: {
             /**
@@ -1673,6 +1738,75 @@ export interface components {
         readonly CsrfResponse: {
             /** Csrf Token */
             readonly csrf_token: string;
+        };
+        /** DesignListResponse */
+        readonly DesignListResponse: {
+            /**
+             * Items
+             * @description The most recently changed first, without documents.
+             */
+            readonly items: readonly components["schemas"]["DesignSummaryResponse"][];
+            /** Has Next */
+            readonly has_next: boolean;
+        };
+        /** DesignResponse */
+        readonly DesignResponse: {
+            /**
+             * Uuid
+             * Format: uuid
+             */
+            readonly uuid: string;
+            /** Title */
+            readonly title: string;
+            /** Width */
+            readonly width: number;
+            /** Height */
+            readonly height: number;
+            /**
+             * Document
+             * @description What is on the canvas, in the frontend's own format.
+             */
+            readonly document: {
+                readonly [key: string]: unknown;
+            };
+            /** Schema Version */
+            readonly schema_version: number;
+            /** Revision */
+            readonly revision: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            readonly updated_at: string;
+        };
+        /** DesignSummaryResponse */
+        readonly DesignSummaryResponse: {
+            /**
+             * Uuid
+             * Format: uuid
+             */
+            readonly uuid: string;
+            /** Title */
+            readonly title: string;
+            /** Width */
+            readonly width: number;
+            /** Height */
+            readonly height: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            readonly updated_at: string;
         };
         /** FileManagerMediaMetadataResponse */
         readonly FileManagerMediaMetadataResponse: {
@@ -2513,6 +2647,11 @@ export interface components {
             /** @description PROCESSING while it is being made (read again soon), then COMPLETED or FAILED. */
             readonly status: components["schemas"]["StudioTranscriptStatus"];
             /**
+             * In Review
+             * @description Whether the transcription is waiting for operator review.
+             */
+            readonly in_review: boolean;
+            /**
              * Words
              * @description Empty until COMPLETED.
              */
@@ -2553,6 +2692,11 @@ export interface components {
              */
             readonly file_uuid: string;
             readonly status: components["schemas"]["StudioTranscriptStatus"];
+            /**
+             * In Review
+             * @description Whether the transcription is waiting for operator review.
+             */
+            readonly in_review: boolean;
             /** Language */
             readonly language: string | null;
             /** Duration Ms */
@@ -2818,8 +2962,12 @@ export type SchemaCaptionPresetResponse = components['schemas']['CaptionPresetRe
 export type SchemaChallengeResponse = components['schemas']['ChallengeResponse'];
 export type SchemaCopyCaptionPresetRequest = components['schemas']['CopyCaptionPresetRequest'];
 export type SchemaCreateApiTokenRequest = components['schemas']['CreateApiTokenRequest'];
+export type SchemaCreateDesignRequest = components['schemas']['CreateDesignRequest'];
 export type SchemaCreatedApiTokenResponse = components['schemas']['CreatedApiTokenResponse'];
 export type SchemaCsrfResponse = components['schemas']['CsrfResponse'];
+export type SchemaDesignListResponse = components['schemas']['DesignListResponse'];
+export type SchemaDesignResponse = components['schemas']['DesignResponse'];
+export type SchemaDesignSummaryResponse = components['schemas']['DesignSummaryResponse'];
 export type SchemaFileManagerMediaMetadataResponse = components['schemas']['FileManagerMediaMetadataResponse'];
 export type SchemaFileManagerMultipartCompleteRequest = components['schemas']['FileManagerMultipartCompleteRequest'];
 export type SchemaFileManagerMultipartCompletedPart = components['schemas']['FileManagerMultipartCompletedPart'];
@@ -4237,6 +4385,185 @@ export interface operations {
             };
         };
     };
+    readonly studio_list_designs: {
+        readonly parameters: {
+            readonly query?: {
+                readonly limit?: number;
+                readonly offset?: number;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["DesignListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
+    readonly studio_create_design: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["CreateDesignRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["DesignResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
+    readonly studio_get_design: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly design_uuid: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["DesignResponse"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
+    readonly studio_delete_design: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly design_uuid: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
     readonly studio_list_transcripts: {
         readonly parameters: {
             readonly query: {
@@ -5602,7 +5929,7 @@ export const aiRegistryModelSupportedTypesEnumValues: ReadonlyArray<FlattenedDee
 export const aiTaskMessageStatusEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiTaskMessageStatusEnum"]> = ["PENDING", "IN_PROGRESS", "SUCCESS", "FAILED"];
 export const aiTaskRuleEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiTaskRuleEnum"]> = ["SYSTEM", "USER", "ASSISTANT", "TOOL", "FUNCTION", "INLINE"];
 export const aiTaskTypeEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiTaskTypeEnum"]> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
-export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]> = [900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200, 1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816, 1900, 1901, 1902, 1903, 1904, 1906, 1907, 1908];
+export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]> = [900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200, 1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816, 1900, 1901, 1902, 1903, 1904, 1906, 1907, 1908, 1909];
 export const fileManagerMediaMetadataResponseKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FileManagerMediaMetadataResponse"]["kind"]> = ["image", "video", "audio"];
 export const generationFailureActionEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GenerationFailureActionEnum"]> = ["MODIFY_INPUT", "RETRY_LATER", "RETRY_NOW", "CONTACT_SUPPORT"];
 export const generationFailureReasonEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GenerationFailureReasonEnum"]> = ["CONTENT_POLICY", "INVALID_INPUT", "RATE_LIMITED", "PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT", "PROVIDER_OUT_OF_CREDIT", "PROVIDER_AUTH_FAILED", "PLATFORM_CONFIGURATION", "PROVIDER_FAILED", "INTERNAL", "OPERATOR"];
@@ -5757,6 +6084,7 @@ export const ApplicationErrorCodeMap = {
   1906: 1906,
   1907: 1907,
   1908: 1908,
+  1909: 1909,
 } as const;
 export type ApplicationErrorCodeKey = keyof typeof ApplicationErrorCodeMap;
 export type ApplicationErrorCodeValue = (typeof ApplicationErrorCodeMap)[ApplicationErrorCodeKey];

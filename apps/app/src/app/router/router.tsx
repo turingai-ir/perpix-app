@@ -203,6 +203,18 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        path: APP_ROUTES_KEY.studioV2.path,
+        lazy: lazyPage(() => import("@/pages/studio-v2/page")),
+        loader: requireSession,
+        handle: { title: APP_ROUTES_KEY.studioV2.meta.title },
+      },
+      {
+        path: APP_ROUTES_KEY.studioV2.design.path,
+        lazy: lazyPage(() => import("@/pages/studio-v2/design/page")),
+        loader: requireSession,
+        handle: { title: APP_ROUTES_KEY.studioV2.design.meta.title },
+      },
+      {
         path: APP_ROUTES_KEY.auth.login.path,
         lazy: lazyPage(() => import("@/pages/auth/login/page")),
         loader: redirectIfAuthenticated,

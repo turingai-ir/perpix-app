@@ -1,0 +1,225 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { mockAuthenticatedSession } from "../../../../__tests__/support/auth-session";
+
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+interface MockDesign {
+  uuid: string;
+  title: string;
+  width: number;
+  height: number;
+}
+
+const NOW = () => new Date().toISOString();
+
+const summary = (design: MockDesign) => ({
+  ...design,
+  created_at: NOW(),
+  updated_at: NOW(),
+});
+
+const full = (design: MockDesign) => ({
+  ...summary(design),
+  document: {},
+  schema_version: 1,
+  revision: 1,
+});
+
+interface Failures {
+  list?: number;
+  delete?: number;
+}
+
+/** A small in-memory studio v2 backend, so the screens can be driven end to end. */
+async function mockStudio(
+  page: Page,
+  initial: MockDesign[] = [],
+  failures: Failures = {},
+) {
+  const designs = [...initial];
+  const requests: Array<{ method: string; body: unknown }> = [];
+
+  await mockAuthenticatedSession(page);
+  await page.route("**/api/v1/user/me", (route) =>
+    route.fulfill({
+      json: {
+        email: "test@example.com",
+        phone_number: "+989123456789",
+        name: null,
+        is_verified: true,
+        scopes: [],
+        default_wallet_uuid: null,
+        is_active: true,
+        created_at: "2026-10-18T00:00:00Z",
+        updated_at: "2026-10-18T00:00:00Z",
+      },
+    }),
+  );
+  for (const path of ["/api/v1/ai-task/events", "/api/v1/payment-events"]) {
+    await page.route(`**${path}`, (route) =>
+      route.fulfill({ contentType: "text/event-stream", body: "" }),
+    );
+  }
+  await page.route("**/api/v1/studio/designs**", async (route) => {
+    const request = route.request();
+    const method = request.method();
+    const { pathname } = new URL(request.url());
+    const uuid = pathname.split("/").at(-1);
+    const isCollection = pathname.endsWith("/studio/designs");
+    const body = request.postDataJSON() as Omit<MockDesign, "uuid"> | null;
+    requests.push({ method, body });
+
+    if (isCollection && method === "GET") {
+      if (failures.list) {
+        failures.list -= 1;
+        return route.fulfill({ status: 500, json: {} });
+      }
+      return route.fulfill({
+        json: { items: designs.map(summary), has_next: false },
+      });
+    }
+    if (isCollection && method === "POST" && body) {
+      const design = { uuid: `d-${designs.length + 1}`, ...body };
+      designs.unshift(design);
+      return route.fulfill({ json: full(design) });
+    }
+    const design = designs.find((item) => item.uuid === uuid);
+    if (!design) return route.fulfill({ status: 404, json: {} });
+    if (method === "GET") return route.fulfill({ json: full(design) });
+    if (failures.delete) {
+      failures.delete -= 1;
+      return route.fulfill({ status: 500, json: {} });
+    }
+    designs.splice(designs.indexOf(design), 1);
+    return route.fulfill({ status: 204, body: "" });
+  });
+
+  return { designs, requests };
+}
+
+const posted = (requests: Array<{ method: string; body: unknown }>) =>
+  requests.find((request) => request.method === "POST")?.body;
+
+test("an empty studio invites the user to start a design", async ({ page }) => {
+  await mockStudio(page);
+  await page.goto("/studio-v2");
+
+  await expect(page.getByRole("heading", { name: "طرح‌های من" })).toBeVisible();
+  await expect(page.getByText("هنوز طرحی نساختی")).toBeVisible();
+  await expect(page.getByRole("button", { name: "طرح جدید" })).toBeVisible();
+});
+
+test("lists designs with their canvas size", async ({ page }) => {
+  await mockStudio(page, [
+    { uuid: "a", title: "پست معرفی", width: 1080, height: 1350 },
+    { uuid: "b", title: "کاور یوتیوب", width: 1280, height: 720 },
+  ]);
+  await page.goto("/studio-v2");
+
+  await expect(page.getByText("پست معرفی")).toBeVisible();
+  await expect(page.getByText("۱۰۸۰ × ۱۳۵۰")).toBeVisible();
+  await expect(page.getByText("۱۲۸۰ × ۷۲۰")).toBeVisible();
+});
+
+test("a design made from a social size opens on its own page", async ({
+  page,
+}) => {
+  const { requests } = await mockStudio(page);
+  await page.goto("/studio-v2");
+
+  await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByRole("radio", { name: /استوری و ریلز اینستاگرام/ }).click();
+  await page.getByRole("textbox", { name: "اسم طرح" }).fill("استوری تخفیف");
+  await page.getByRole("button", { name: "ساخت طرح" }).click();
+
+  await expect(page).toHaveURL(/\/studio-v2\/d-1$/);
+  await expect(
+    page.getByRole("heading", { name: "استوری تخفیف" }),
+  ).toBeVisible();
+  expect(posted(requests)).toEqual({
+    title: "استوری تخفیف",
+    width: 1080,
+    height: 1920,
+  });
+});
+
+test("a custom size is checked before it is saved", async ({ page }) => {
+  const { requests } = await mockStudio(page);
+  await page.goto("/studio-v2");
+
+  await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByRole("radio", { name: /اندازهٔ دلخواه/ }).click();
+  const width = page.getByRole("textbox", { name: "عرض" });
+  const height = page.getByRole("textbox", { name: "ارتفاع" });
+  await width.fill("10");
+  await height.fill("500");
+  await expect(page.getByRole("button", { name: "ساخت طرح" })).toBeDisabled();
+
+  await width.fill("2000");
+  await page.getByRole("button", { name: "ساخت طرح" }).click();
+
+  await expect(page).toHaveURL(/\/studio-v2\/d-1$/);
+  expect(posted(requests)).toMatchObject({ width: 2000, height: 500 });
+});
+
+test("deleting asks once more and then removes the card", async ({ page }) => {
+  await mockStudio(page, [
+    { uuid: "a", title: "یکی", width: 1080, height: 1080 },
+    { uuid: "b", title: "دیگری", width: 1080, height: 1080 },
+  ]);
+  await page.goto("/studio-v2");
+
+  await page.getByRole("button", { name: "گزینه‌های «یکی»" }).click();
+  await page.getByRole("menuitem", { name: "حذف" }).click();
+  await page.getByRole("button", { name: "بله، حذف کن" }).click();
+
+  await expect(page.getByText("یکی", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("دیگری")).toBeVisible();
+});
+
+test("a delete that fails puts the card back and says so", async ({ page }) => {
+  await mockStudio(
+    page,
+    [{ uuid: "a", title: "یکی", width: 1080, height: 1080 }],
+    {
+      delete: 1,
+    },
+  );
+  await page.goto("/studio-v2");
+
+  await page.getByRole("button", { name: "گزینه‌های «یکی»" }).click();
+  await page.getByRole("menuitem", { name: "حذف" }).click();
+  await page.getByRole("button", { name: "بله، حذف کن" }).click();
+
+  await expect(
+    page.getByText("مشکلی پیش اومد. کمی بعد دوباره امتحان کن."),
+  ).toBeVisible();
+  await expect(page.getByText("یکی", { exact: true })).toBeVisible();
+});
+
+test("a list that fails to load can be retried", async ({ page }) => {
+  await mockStudio(
+    page,
+    [{ uuid: "a", title: "یکی", width: 1080, height: 1080 }],
+    {
+      // The first load and its one automatic retry.
+      list: 2,
+    },
+  );
+  await page.goto("/studio-v2");
+
+  await page.getByRole("button", { name: "دوباره امتحان کن" }).click();
+
+  await expect(page.getByText("یکی", { exact: true })).toBeVisible();
+});
+
+test("a missing design says so", async ({ page }) => {
+  await mockStudio(page);
+  await page.goto("/studio-v2/nope");
+
+  await expect(page.getByText("این طرح دیگه وجود نداره.")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "برگشت به طرح‌ها" }),
+  ).toBeVisible();
+});

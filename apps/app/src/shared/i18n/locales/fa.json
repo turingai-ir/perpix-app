@@ -677,9 +677,58 @@
         "empty": "توی گالری‌ات هنوز ویدیویی نیست.",
         "inProject": "توی پروژه‌ست"
       }
+    },
+    "studioV2": {
+      "close": "بستن",
+      "retry": "دوباره امتحان کن",
+      "back": "برگشت به طرح‌ها",
+      "list": {
+        "title": "طرح‌های من",
+        "empty": "هنوز طرحی نساختی. یه اندازه انتخاب کن و شروع کن.",
+        "create": "طرح جدید",
+        "open": "باز کردن «{{title}}»",
+        "menuLabel": "گزینه‌های «{{title}}»",
+        "delete": "حذف"
+      },
+      "create": {
+        "heading": "طرح جدید",
+        "titleLabel": "اسم طرح",
+        "defaultTitle": "طرح بی‌نام",
+        "clearTitle": "پاک کردن اسم",
+        "sizeLabel": "اندازهٔ طرح",
+        "width": "عرض",
+        "height": "ارتفاع",
+        "customLimits": "عرض و ارتفاع بین {{min}} تا {{max}} پیکسل",
+        "submit": "ساخت طرح"
+      },
+      "sizes": {
+        "instagramSquare": "پست مربعی اینستاگرام",
+        "instagramPortrait": "پست عمودی اینستاگرام",
+        "instagramStory": "استوری و ریلز اینستاگرام",
+        "youtubeThumbnail": "کاور یوتیوب",
+        "xPost": "پست ایکس",
+        "linkedinPost": "پست لینکدین",
+        "facebookPost": "پست فیسبوک",
+        "custom": "اندازهٔ دلخواه"
+      },
+      "delete": {
+        "heading": "«{{title}}» حذف بشه؟",
+        "warning": "این طرح برای همیشه پاک می‌شه و برنمی‌گرده.",
+        "confirm": "بله، حذف کن",
+        "cancel": "انصراف"
+      },
+      "design": {
+        "errorTitle": "طرح",
+        "editorSoon": "ویرایشگر این طرح در مرحلهٔ بعد اضافه می‌شه."
+      },
+      "errors": {
+        "missing": "این طرح دیگه وجود نداره.",
+        "generic": "مشکلی پیش اومد. دوباره امتحان کن."
+      }
     }
   },
   "pages": {
+    "studioV2": { "title": "استودیو" },
     "editor": {
       "studio": {
         "application": "ویرایش تصویر",

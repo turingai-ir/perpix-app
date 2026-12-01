@@ -107,6 +107,18 @@ export const APP_ROUTES_KEY = {
       },
     },
   },
+  studioV2: {
+    path: "/studio-v2",
+    meta: {
+      title: "pages.studioV2.title",
+    },
+    design: {
+      path: "/studio-v2/:designUuid",
+      meta: {
+        title: "pages.studioV2.title",
+      },
+    },
+  },
   editor: {
     path: "/editor",
     meta: {
@@ -120,3 +132,6 @@ export const studioProjectPath = (projectUuid: string): string =>
 
 export const studioEditPath = (projectUuid: string): string =>
   `${APP_ROUTES_KEY.studio.path}/${projectUuid}/edit`;
+
+export const studioV2DesignPath = (designUuid: string): string =>
+  `${APP_ROUTES_KEY.studioV2.path}/${designUuid}`;
