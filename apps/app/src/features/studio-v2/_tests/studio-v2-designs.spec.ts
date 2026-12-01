@@ -361,3 +361,35 @@ test("selecting an object swaps the dock for its options without resizing the ca
   await expect(page.getByRole("button", { name: "قرمز" })).toHaveCount(0);
   expect(await canvas.boundingBox()).toEqual(before);
 });
+
+test("an object dragged close to the middle of the canvas locks onto it", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const box = await page.getByRole("figure").boundingBox();
+  if (!box) throw new Error("no canvas");
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+  // A few pixels off the middle, which is within the snap distance.
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.down();
+  await page.mouse.move(centre.x + 3, centre.y + 4, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const locked = saved.at(-1)?.document.objects as Array<{
+    x: number;
+    y: number;
+  }>;
+  expect([locked[0]?.x, locked[0]?.y]).toEqual([540, 675]);
+
+  // Far from every line, it goes where it was dropped.
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.down();
+  await page.mouse.move(centre.x + 60, centre.y + 60, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const free = saved.at(-1)?.document.objects as Array<{ x: number }>;
+  expect(free[0]?.x).toBeGreaterThan(560);
+});
