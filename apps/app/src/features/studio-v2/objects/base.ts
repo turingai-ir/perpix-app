@@ -1,0 +1,78 @@
+import type { ComponentType } from "react";
+import type { IconProps } from "@phosphor-icons/react";
+import { z } from "zod";
+
+/** What every object on the canvas has, whatever it is: where it is, how big, how turned. */
+export const baseObjectSchema = z.object({
+  id: z.string(),
+  /** The centre of the object, in canvas pixels. */
+  x: z.number(),
+  y: z.number(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  /** In degrees, clockwise. */
+  rotation: z.number(),
+});
+export type BaseObject = z.infer<typeof baseObjectSchema>;
+
+/** A kind of object is told apart from the others by its `kind`. */
+export interface KindedObject extends BaseObject {
+  kind: string;
+}
+
+/** The fields of an object that a property panel may change; its identity and kind never change. */
+export type ObjectPatch<T extends KindedObject> = T extends unknown
+  ? Partial<Omit<T, "id" | "kind">>
+  : never;
+
+/** How a kind of object may be transformed on the canvas. */
+export interface TransformRules {
+  rotate: boolean;
+  /** Resizing keeps the proportions; the handles are then only the corners. */
+  keepRatio: boolean;
+  /** The smallest side, in canvas pixels. */
+  minSize: number;
+}
+
+export interface CanvasSize {
+  width: number;
+  height: number;
+}
+
+export interface AddPanelProps<T extends KindedObject> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The canvas the object will be put on, so it can start at a fitting size. */
+  canvas: CanvasSize;
+  onCreate: (object: T) => void;
+}
+
+export interface PropertiesProps<T extends KindedObject> {
+  object: T;
+  onChange: (patch: ObjectPatch<T>) => void;
+}
+
+/**
+ * Everything the editor needs to know about one kind of object. The canvas, the toolbar and the document speak
+ * only this contract, so a new kind (text, an image, a shape) is a new definition in the registry and changes
+ * none of them.
+ */
+export interface ObjectDefinition<T extends KindedObject> {
+  kind: T["kind"];
+  /** Reads one stored object of this kind. */
+  schema: z.ZodType<T>;
+  transform: TransformRules;
+  /** Fetches what drawing the object needs (a font, an icon set) before the editor opens. */
+  load?: () => Promise<unknown>;
+  /** What the object looks like, drawn with Konva in a box of `object.width` by `object.height` at 0,0. */
+  Content: ComponentType<{ object: T }>;
+  /** Its own controls, shown in the toolbar while it is selected. */
+  Properties?: ComponentType<PropertiesProps<T>>;
+  /** How a new one is made. */
+  add: {
+    /** The message key of the button's label. */
+    labelKey: string;
+    Icon: ComponentType<IconProps>;
+    Panel: ComponentType<AddPanelProps<T>>;
+  };
+}

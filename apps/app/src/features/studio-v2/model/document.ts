@@ -1,74 +1,57 @@
-import { z } from "zod";
+import { OBJECT_DEFINITIONS, type DesignObject } from "../objects/registry";
 
 /** The version of the document format the editor writes; the backend only stores it next to the document. */
 export const DOCUMENT_SCHEMA_VERSION = 1;
 
-export const MIN_ICON_SIZE = 16;
-
-const iconItemSchema = z.object({
-  id: z.string(),
-  kind: z.literal("icon"),
-  /** A key of the icon catalog. */
-  icon: z.string(),
-  /** The centre of the icon on the canvas, in canvas pixels. */
-  x: z.number(),
-  y: z.number(),
-  /** The side of the icon's square, in canvas pixels. */
-  size: z.number().min(MIN_ICON_SIZE),
-  rotation: z.number(),
-  color: z.string(),
-});
-export type IconItem = z.infer<typeof iconItemSchema>;
-
-export const designDocumentSchema = z.object({
-  items: z.array(iconItemSchema),
-});
-export type DesignDocument = z.infer<typeof designDocumentSchema>;
-
-export const EMPTY_DOCUMENT: DesignDocument = { items: [] };
-
-/**
- * What the backend sent, as a document. A new design has `{}`, and one this editor cannot read opens empty
- * rather than not at all.
- */
-export const parseDocument = (raw: unknown): DesignDocument => {
-  const parsed = designDocumentSchema.safeParse(raw);
-  return parsed.success ? parsed.data : EMPTY_DOCUMENT;
+/** What is on the canvas: its objects, bottom first. */
+export type DesignDocument = {
+  objects: DesignObject[];
 };
 
-/** The colours an icon can take, as theme-independent values: the canvas is artwork, not UI. */
-export const ICON_COLORS = {
-  ink: "#18181b",
-  white: "#ffffff",
-  red: "#ef4444",
-  orange: "#f97316",
-  yellow: "#eab308",
-  green: "#22c55e",
-  blue: "#3b82f6",
-  purple: "#8b5cf6",
-} as const;
+export const EMPTY_DOCUMENT: DesignDocument = { objects: [] };
 
-export type IconColorName = keyof typeof ICON_COLORS;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
-export const ICON_COLOR_NAMES = Object.keys(ICON_COLORS) as IconColorName[];
+/**
+ * Reads one stored object with the definition of its kind. One it cannot read (a kind this editor does not know,
+ * a damaged one) is left out, so it costs that object and not the whole design.
+ */
+const parseObject = (raw: unknown): DesignObject | null => {
+  if (!isRecord(raw) || typeof raw.kind !== "string") return null;
+  if (!Object.hasOwn(OBJECT_DEFINITIONS, raw.kind)) return null;
+  const definition =
+    OBJECT_DEFINITIONS[raw.kind as keyof typeof OBJECT_DEFINITIONS];
+  const parsed = definition.schema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+};
 
-export const DEFAULT_ICON_COLOR: string = ICON_COLORS.ink;
+/** What the backend sent, as a document. A new design has `{}`, which is an empty canvas. */
+export const parseDocument = (raw: unknown): DesignDocument => {
+  if (!isRecord(raw) || !Array.isArray(raw.objects)) return EMPTY_DOCUMENT;
+  return {
+    objects: raw.objects.flatMap((object) => parseObject(object) ?? []),
+  };
+};
 
-/** A new icon starts a fifth of the shorter side wide, in the middle of the canvas. */
-export const newIconItem = (
-  icon: string,
-  canvas: { width: number; height: number },
-  color: string = DEFAULT_ICON_COLOR,
-): IconItem => ({
-  id: crypto.randomUUID(),
-  kind: "icon",
-  icon,
-  x: canvas.width / 2,
-  y: canvas.height / 2,
-  size: Math.max(
-    MIN_ICON_SIZE,
-    Math.round(Math.min(canvas.width, canvas.height) / 5),
+export const addObject = (
+  document: DesignDocument,
+  object: DesignObject,
+): DesignDocument => ({ objects: [...document.objects, object] });
+
+/** Puts `object` where the object of the same id was. */
+export const replaceObject = (
+  document: DesignDocument,
+  object: DesignObject,
+): DesignDocument => ({
+  objects: document.objects.map((current) =>
+    current.id === object.id ? object : current,
   ),
-  rotation: 0,
-  color,
+});
+
+export const removeObject = (
+  document: DesignDocument,
+  id: string,
+): DesignDocument => ({
+  objects: document.objects.filter((object) => object.id !== id),
 });

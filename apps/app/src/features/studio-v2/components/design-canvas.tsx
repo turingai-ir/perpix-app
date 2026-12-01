@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Group, Layer, Path, Rect, Stage, Transformer } from "react-konva";
+import { Layer, Rect, Stage, Transformer } from "react-konva";
 import type Konva from "konva";
 
-import {
-  MIN_ICON_SIZE,
-  type DesignDocument,
-  type IconItem,
-} from "../model/document";
-import {
-  ICON_VIEWBOX,
-  iconPath,
-  type IconCatalog,
-} from "../model/icon-catalog";
-
+import type { DesignDocument } from "../model/document";
+import { definitionOf, type DesignObject } from "../objects/registry";
+import { ObjectNode } from "./object-node";
+const CORNER_ANCHORS = ["top-left", "top-right", "bottom-left", "bottom-right"];
+const ALL_ANCHORS = [
+  ...CORNER_ANCHORS,
+  "top-center",
+  "middle-left",
+  "middle-right",
+  "bottom-center",
+];
 const SELECTION_COLOR = "#3b82f6";
 /** Breathing room kept around the canvas inside its area, in screen pixels. */
 const MARGIN = 16;
@@ -20,12 +20,11 @@ const MARGIN = 16;
 interface DesignCanvasProps {
   width: number;
   height: number;
-  items: DesignDocument["items"];
-  selectedId: string | null;
+  objects: DesignDocument["objects"];
+  selected: DesignObject | undefined;
   onSelect: (id: string | null) => void;
-  onItemChange: (item: IconItem) => void;
+  onObjectChange: (object: DesignObject) => void;
   label: string;
-  catalog: IconCatalog;
 }
 
 /** The size of an element, kept up to date as it is resized. */
@@ -55,12 +54,11 @@ function useElementSize<T extends HTMLElement>() {
 export function DesignCanvas({
   width,
   height,
-  items,
-  selectedId,
+  objects,
+  selected,
   onSelect,
-  onItemChange,
+  onObjectChange,
   label,
-  catalog,
 }: DesignCanvasProps) {
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const stageRef = useRef<Konva.Stage>(null);
@@ -75,12 +73,15 @@ export function DesignCanvas({
     const transformer = transformerRef.current;
     const stage = stageRef.current;
     if (!transformer || !stage) return;
-    const node = selectedId
-      ? stage.findOne((candidate: Konva.Node) => candidate.id() === selectedId)
+    const node = selected
+      ? stage.findOne((candidate: Konva.Node) => candidate.id() === selected.id)
       : undefined;
     transformer.nodes(node ? [node] : []);
     transformer.getLayer()?.batchDraw();
-  }, [selectedId, items, scale]);
+  }, [selected, objects, scale]);
+
+  // What the selected object allows, from its kind: the handles follow it.
+  const rules = selected ? definitionOf(selected).transform : undefined;
 
   const deselectOnBackground = (event: Konva.KonvaEventObject<Event>) => {
     if (event.target.name() === "background") onSelect(null);
@@ -113,28 +114,22 @@ export function DesignCanvas({
                 height={height}
                 fill="#ffffff"
               />
-              {items.map((item) =>
-                catalog.get(item.icon) ? (
-                  <IconNode
-                    key={item.id}
-                    item={item}
-                    catalog={catalog}
-                    onSelect={onSelect}
-                    onChange={onItemChange}
-                  />
-                ) : null,
-              )}
+              {objects.map((object) => (
+                <ObjectNode
+                  key={object.id}
+                  object={object}
+                  onSelect={onSelect}
+                  onChange={onObjectChange}
+                />
+              ))}
               <Transformer
                 ref={transformerRef}
-                keepRatio
-                rotateEnabled
+                keepRatio={rules?.keepRatio ?? true}
+                rotateEnabled={rules?.rotate ?? true}
                 flipEnabled={false}
-                enabledAnchors={[
-                  "top-left",
-                  "top-right",
-                  "bottom-left",
-                  "bottom-right",
-                ]}
+                enabledAnchors={
+                  rules?.keepRatio === false ? ALL_ANCHORS : CORNER_ANCHORS
+                }
                 anchorSize={14}
                 anchorCornerRadius={7}
                 borderStroke={SELECTION_COLOR}
@@ -142,7 +137,7 @@ export function DesignCanvas({
                 anchorStrokeWidth={2}
                 borderStrokeWidth={1.5}
                 boundBoxFunc={(previous, next) =>
-                  next.width < MIN_ICON_SIZE * scale ? previous : next
+                  next.width < (rules?.minSize ?? 0) * scale ? previous : next
                 }
               />
             </Layer>
@@ -150,48 +145,5 @@ export function DesignCanvas({
         </figure>
       ) : null}
     </div>
-  );
-}
-
-interface IconNodeProps {
-  item: IconItem;
-  catalog: IconCatalog;
-  onSelect: (id: string) => void;
-  onChange: (item: IconItem) => void;
-}
-
-/** One icon: a square hit area (an icon's own strokes are too thin to tap) and its vector outline. */
-function IconNode({ item, catalog, onSelect, onChange }: IconNodeProps) {
-  const factor = item.size / ICON_VIEWBOX;
-
-  return (
-    <Group
-      id={item.id}
-      x={item.x}
-      y={item.y}
-      offsetX={ICON_VIEWBOX / 2}
-      offsetY={ICON_VIEWBOX / 2}
-      scaleX={factor}
-      scaleY={factor}
-      rotation={item.rotation}
-      draggable
-      onPointerDown={() => onSelect(item.id)}
-      onDragEnd={(event) =>
-        onChange({ ...item, x: event.target.x(), y: event.target.y() })
-      }
-      onTransformEnd={(event) => {
-        const node = event.target;
-        onChange({
-          ...item,
-          x: node.x(),
-          y: node.y(),
-          rotation: node.rotation(),
-          size: Math.max(MIN_ICON_SIZE, node.scaleX() * ICON_VIEWBOX),
-        });
-      }}
-    >
-      <Rect width={ICON_VIEWBOX} height={ICON_VIEWBOX} fill="transparent" />
-      <Path data={iconPath(catalog, item.icon)} fill={item.color} />
-    </Group>
   );
 }

@@ -1,64 +1,60 @@
-import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import type { ComponentType, ReactNode } from "react";
+import { TrashIcon, type IconProps } from "@phosphor-icons/react";
 
-import {
-  Toolbar,
-  ToolbarButton,
-  ToolbarGroup,
-} from "@perpix/ui/components/toolbar";
+import { Toolbar, ToolbarButton } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
-import { ICON_COLOR_NAMES, ICON_COLORS } from "../model/document";
+
+export interface AddTool {
+  kind: string;
+  /** The message key of its label. */
+  labelKey: string;
+  Icon: ComponentType<IconProps>;
+  onSelect: () => void;
+}
 
 interface DesignToolbarProps {
-  onAddIcon: () => void;
-  /** The colour of the selected icon, or null when nothing is selected. */
-  color: string | null;
-  onColorChange: (color: string) => void;
+  /** One button per kind of object that can be added. */
+  addTools: readonly AddTool[];
+  /** Whether an object is selected, which is when it can be removed. */
+  hasSelection: boolean;
+  /** The selected object's own controls, if its kind has any. */
+  properties?: ReactNode;
   onDelete: () => void;
 }
 
-/** What can be done to the design: add an icon, and recolour or remove the selected one. */
+/**
+ * What can be done to the design: add an object of any kind, and, while one is selected, use its own controls
+ * or remove it. The toolbar knows no kind of object; it lays out what it is given.
+ */
 export function DesignToolbar({
-  onAddIcon,
-  color,
-  onColorChange,
+  addTools,
+  hasSelection,
+  properties,
   onDelete,
 }: DesignToolbarProps) {
   const { t } = useAppTranslate();
-  const selected = color !== null;
 
   return (
     <div className="flex max-w-full flex-col items-center gap-2">
-      {selected ? (
+      {properties ? (
         <Toolbar aria-label={t("features.studioV2.editor.selection")}>
-          <ToolbarGroup aria-label={t("features.studioV2.editor.color")}>
-            {ICON_COLOR_NAMES.map((name) => (
-              <ToolbarButton
-                key={name}
-                active={color === ICON_COLORS[name]}
-                aria-label={t(`features.studioV2.colors.${name}`)}
-                onClick={() => onColorChange(ICON_COLORS[name])}
-              >
-                <span
-                  className="size-5 rounded-full border border-foreground/20"
-                  style={{ backgroundColor: ICON_COLORS[name] }}
-                  aria-hidden
-                />
-              </ToolbarButton>
-            ))}
-          </ToolbarGroup>
+          {properties}
         </Toolbar>
       ) : null}
       <Toolbar aria-label={t("features.studioV2.editor.tools")}>
-        <ToolbarButton
-          size="default"
-          variant="tinted"
-          onClick={onAddIcon}
-          className="gap-1.5"
-        >
-          <PlusIcon aria-hidden />
-          <span>{t("features.studioV2.editor.addIcon")}</span>
-        </ToolbarButton>
-        {selected ? (
+        {addTools.map(({ kind, labelKey, Icon, onSelect }) => (
+          <ToolbarButton
+            key={kind}
+            size="default"
+            variant="tinted"
+            onClick={onSelect}
+            className="gap-1.5"
+          >
+            <Icon aria-hidden />
+            <span>{t(labelKey)}</span>
+          </ToolbarButton>
+        ))}
+        {hasSelection ? (
           <ToolbarButton
             variant="destructive"
             onClick={onDelete}

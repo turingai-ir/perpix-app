@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, memo } from "react";
+import { createElement, memo, useMemo, useRef, useState } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 
@@ -7,15 +7,10 @@ import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Input } from "@perpix/ui/components/input";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
-import { iconWords, type IconCatalog } from "../model/icon-catalog";
-import { ResponsivePanel } from "./responsive-panel";
-
-interface IconPickerPanelProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  catalog: IconCatalog;
-  onPick: (icon: string) => void;
-}
+import { ResponsivePanel } from "../../components/responsive-panel";
+import type { AddPanelProps } from "../base";
+import { iconWords, loadedIconCatalog, type IconCatalog } from "./icon-catalog";
+import { createIconObject, type IconObject } from "./icon-model";
 
 /**
  * The most icons shown at once. Rendering a thousand and a half of them, even a few at a time as the list is
@@ -31,12 +26,13 @@ const GAP = 8;
  * Every icon that can be put on the canvas, with a search over their names. There are well over a thousand, so
  * only the rows in view are rendered.
  */
-export function IconPickerPanel({
+export function IconAddPanel({
   open,
   onOpenChange,
-  catalog,
-  onPick,
-}: IconPickerPanelProps) {
+  canvas,
+  onCreate,
+}: AddPanelProps<IconObject>) {
+  const catalog = loadedIconCatalog();
   const { t } = useAppTranslate();
   const { md } = useViewportBreakpoint();
   const [query, setQuery] = useState("");
@@ -90,7 +86,7 @@ export function IconPickerPanel({
             catalog={catalog}
             columns={columns}
             onPick={(name) => {
-              onPick(name);
+              onCreate(createIconObject(name, canvas));
               onOpenChange(false);
             }}
           />
@@ -194,7 +190,13 @@ const IconCell = memo(function IconCell({
       onClick={() => onPick(name)}
       className="flex size-full items-center justify-center rounded-control bg-foreground/6 text-foreground focus-ring hover:bg-foreground/12 active:bg-foreground/16"
     >
-      {Icon ? <Icon className="size-6" weight="regular" aria-hidden /> : null}
+      {Icon
+        ? createElement(Icon, {
+            className: "size-6",
+            weight: "regular",
+            "aria-hidden": true,
+          })
+        : null}
     </button>
   );
 });

@@ -15,6 +15,7 @@ export interface IconCatalog {
 }
 
 let loading: Promise<IconCatalog> | undefined;
+let loaded: IconCatalog | undefined;
 
 /**
  * Loads all of Phosphor. It is well over a thousand icons, so it is a chunk of its own that is fetched when an
@@ -29,9 +30,22 @@ export const loadIconCatalog = (): Promise<IconCatalog> => {
         icons.set(name, value as PhosphorIcon);
       }
     }
-    return { names: [...icons.keys()].sort(), get: (name) => icons.get(name) };
+    loaded = {
+      names: [...icons.keys()].sort(),
+      get: (name) => icons.get(name),
+    };
+    return loaded;
   });
   return loading;
+};
+
+/**
+ * The catalog, once it has been loaded. The editor loads it before it opens, so drawing an icon can rely on it
+ * instead of waiting.
+ */
+export const loadedIconCatalog = (): IconCatalog => {
+  if (!loaded) throw new Error("The icon catalog is not loaded yet");
+  return loaded;
 };
 
 /** `ArrowsClockwiseIcon` as the words a person would search for: "arrows clockwise". */

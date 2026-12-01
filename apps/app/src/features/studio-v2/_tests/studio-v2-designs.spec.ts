@@ -273,7 +273,19 @@ test("an icon picked from the menu lands on the canvas and is saved after a paus
   expect(saved).toHaveLength(1);
   expect(saved[0]).toMatchObject({
     revision: 1,
-    document: { items: [{ kind: "icon", icon: "HeartIcon", x: 540, y: 675 }] },
+    document: {
+      objects: [
+        {
+          kind: "icon",
+          icon: "HeartIcon",
+          x: 540,
+          y: 675,
+          width: 216,
+          height: 216,
+          rotation: 0,
+        },
+      ],
+    },
   });
 });
 
@@ -286,7 +298,7 @@ test("changes made in a burst are sent once, and the next save moves on from the
   await addIcon(page, "star");
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   expect(saved).toHaveLength(1);
-  expect((saved[0]?.document.items as unknown[] | undefined)?.length).toBe(2);
+  expect((saved[0]?.document.objects as unknown[] | undefined)?.length).toBe(2);
 
   await page.getByRole("button", { name: "قرمز" }).click();
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();

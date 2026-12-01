@@ -5,7 +5,7 @@ import { Link } from "@perpix/ui/components/link";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
-import { useIconCatalog } from "../hooks/use-icon-catalog";
+import { useObjectResources } from "../hooks/use-object-resources";
 import { useDesign } from "../hooks/use-designs";
 import { designErrorKey, isMissing } from "../model/design-error";
 import { DesignsError } from "./designs-error";
@@ -17,7 +17,7 @@ export function DesignPage() {
   const { t } = useAppTranslate();
   const { designUuid = "" } = useParams();
   const design = useDesign(designUuid);
-  const catalog = useIconCatalog();
+  const resources = useObjectResources();
   const errorKey = design.isError ? designErrorKey(design.error) : null;
 
   const title = design.isSuccess ? (
@@ -42,28 +42,23 @@ export function DesignPage() {
   );
 
   // Loaded, the editor takes over the whole screen, bars included.
-  if (design.isSuccess && catalog.isSuccess) {
+  if (design.isSuccess && resources.isSuccess) {
     return (
-      <DesignEditor
-        key={design.data.uuid}
-        design={design.data}
-        back={back}
-        catalog={catalog.data}
-      />
+      <DesignEditor key={design.data.uuid} design={design.data} back={back} />
     );
   }
 
   return (
     <StudioV2Screen title={title} action={back}>
-      {design.isPending || (design.isSuccess && catalog.isPending) ? (
+      {design.isPending || (design.isSuccess && resources.isPending) ? (
         <Skeleton
           variant="card"
           className="aspect-4/3 w-full rounded-card"
           data-testid="design-loading"
         />
       ) : null}
-      {design.isSuccess && catalog.isError ? (
-        <DesignsError onRetry={() => void catalog.refetch()} />
+      {design.isSuccess && resources.isError ? (
+        <DesignsError onRetry={() => void resources.refetch()} />
       ) : null}
       {design.isError ? (
         <DesignsError
