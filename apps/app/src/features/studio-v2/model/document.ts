@@ -1,14 +1,25 @@
 import { OBJECT_DEFINITIONS, type DesignObject } from "../objects/registry";
+import {
+  DEFAULT_DURATION,
+  MAX_DURATION,
+  MIN_DURATION,
+  fitClip,
+} from "./timeline";
 
 /** The version of the document format the editor writes; the backend only stores it next to the document. */
 export const DOCUMENT_SCHEMA_VERSION = 1;
 
-/** What is on the canvas: its objects, bottom first. */
+/** What is on the canvas and when: how long the design runs, and its objects, bottom first. */
 export type DesignDocument = {
+  /** In seconds. */
+  duration: number;
   objects: DesignObject[];
 };
 
-export const EMPTY_DOCUMENT: DesignDocument = { objects: [] };
+export const EMPTY_DOCUMENT: DesignDocument = {
+  duration: DEFAULT_DURATION,
+  objects: [],
+};
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -26,24 +37,40 @@ const parseObject = (raw: unknown): DesignObject | null => {
   return parsed.success ? parsed.data : null;
 };
 
-/** What the backend sent, as a document. A new design has `{}`, which is an empty canvas. */
+/** What the backend sent, as a document. A new design has `{}`, which is an empty canvas of the usual length. */
 export const parseDocument = (raw: unknown): DesignDocument => {
-  if (!isRecord(raw) || !Array.isArray(raw.objects)) return EMPTY_DOCUMENT;
+  if (!isRecord(raw)) return EMPTY_DOCUMENT;
+  const duration =
+    typeof raw.duration === "number" && Number.isFinite(raw.duration)
+      ? Math.min(Math.max(raw.duration, MIN_DURATION), MAX_DURATION)
+      : DEFAULT_DURATION;
+  const objects = Array.isArray(raw.objects)
+    ? raw.objects.flatMap((object) => parseObject(object) ?? [])
+    : [];
+  // A clip that runs past the end (the design was made shorter elsewhere) is fitted back in.
   return {
-    objects: raw.objects.flatMap((object) => parseObject(object) ?? []),
+    duration,
+    objects: objects.map((object) => ({
+      ...object,
+      ...fitClip(object, duration),
+    })),
   };
 };
 
 export const addObject = (
   document: DesignDocument,
   object: DesignObject,
-): DesignDocument => ({ objects: [...document.objects, object] });
+): DesignDocument => ({
+  ...document,
+  objects: [...document.objects, object],
+});
 
 /** Puts `object` where the object of the same id was. */
 export const replaceObject = (
   document: DesignDocument,
   object: DesignObject,
 ): DesignDocument => ({
+  ...document,
   objects: document.objects.map((current) =>
     current.id === object.id ? object : current,
   ),
@@ -53,5 +80,21 @@ export const removeObject = (
   document: DesignDocument,
   id: string,
 ): DesignDocument => ({
+  ...document,
   objects: document.objects.filter((object) => object.id !== id),
 });
+
+/** The design made `duration` seconds long; clips that no longer fit are shortened or moved in. */
+export const setDuration = (
+  document: DesignDocument,
+  duration: number,
+): DesignDocument => {
+  const total = Math.min(Math.max(duration, MIN_DURATION), MAX_DURATION);
+  return {
+    duration: total,
+    objects: document.objects.map((object) => ({
+      ...object,
+      ...fitClip(object, total),
+    })),
+  };
+};

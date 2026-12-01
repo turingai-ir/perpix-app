@@ -6,6 +6,7 @@ import {
   parseDocument,
   removeObject,
   replaceObject,
+  setDuration,
   type DesignDocument,
 } from "../model/document";
 import type { DesignObject } from "../objects/registry";
@@ -37,5 +38,7 @@ export function useDesignDocument(design: Design) {
     add: (object: DesignObject) => apply((d) => addObject(d, object)),
     replace: (object: DesignObject) => apply((d) => replaceObject(d, object)),
     remove: (id: string) => apply((d) => removeObject(d, id)),
+    changeDuration: (duration: number) =>
+      apply((d) => setDuration(d, duration)),
   };
 }

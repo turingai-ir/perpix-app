@@ -15,6 +15,9 @@ interface StudioV2ScreenProps {
    * stays at every width.
    */
   fill?: boolean;
+  /** With `fill`: a panel above the footer (the timeline), and how tall it is, so the content leaves room. */
+  panel?: ReactNode;
+  panelHeight?: number;
   children: ReactNode;
 }
 
@@ -27,6 +30,8 @@ export function StudioV2Screen({
   action,
   footer,
   fill = false,
+  panel,
+  panelHeight = 0,
   children,
 }: StudioV2ScreenProps) {
   return (
@@ -48,6 +53,13 @@ export function StudioV2Screen({
         </div>
       </header>
       <main
+        style={
+          fill && panel
+            ? {
+                paddingBottom: `calc(env(safe-area-inset-bottom) + 5.25rem + ${panelHeight + 8}px)`,
+              }
+            : undefined
+        }
         className={cn(
           "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+5.5rem)] md:px-inset-lg",
           fill
@@ -67,7 +79,10 @@ export function StudioV2Screen({
           )}
         >
           {fill ? (
-            <div className="flex justify-center">{footer}</div>
+            <div className="mx-auto flex max-w-6xl flex-col gap-2">
+              {panel}
+              <div className="flex justify-center">{footer}</div>
+            </div>
           ) : (
             <div className="rounded-full glass p-1">{footer}</div>
           )}

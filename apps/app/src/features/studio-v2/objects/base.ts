@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { IconProps } from "@phosphor-icons/react";
 import { z } from "zod";
 
+import { DEFAULT_CLIP, type Timing } from "../model/timeline";
 import type { ToolCategoryId } from "../model/tool-categories";
 
 /** What every object on the canvas has, whatever it is: where it is, how big, how turned. */
@@ -14,6 +15,10 @@ export const baseObjectSchema = z.object({
   height: z.number().positive(),
   /** In degrees, clockwise. */
   rotation: z.number(),
+  /** When it appears, in seconds from the start of the design. */
+  start: z.number().min(0).default(0),
+  /** How long it stays, in seconds. */
+  duration: z.number().positive().default(DEFAULT_CLIP),
 });
 export type BaseObject = z.infer<typeof baseObjectSchema>;
 
@@ -46,6 +51,8 @@ export interface AddPanelProps<T extends KindedObject> {
   onOpenChange: (open: boolean) => void;
   /** The canvas the object will be put on, so it can start at a fitting size. */
   canvas: CanvasSize;
+  /** When the object should appear and for how long: from the playhead, for as long as there is room. */
+  timing: Timing;
   onCreate: (object: T) => void;
 }
 
@@ -66,6 +73,8 @@ export interface ObjectDefinition<T extends KindedObject> {
   transform: TransformRules;
   /** Fetches what drawing the object needs (a font, an icon set) before the editor opens. */
   load?: () => Promise<unknown>;
+  /** What the object is called on the timeline. */
+  describe: (object: T) => string;
   /** What the object looks like, drawn with Konva in a box of `object.width` by `object.height` at 0,0. */
   Content: ComponentType<{ object: T }>;
   /** Its own controls, shown in the toolbar while it is selected. */

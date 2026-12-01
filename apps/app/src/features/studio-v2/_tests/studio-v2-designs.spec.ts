@@ -532,3 +532,169 @@ test("a selected object shows beyond the paper, an unselected one does not", asy
   await expect(page.getByRole("button", { name: "المان‌ها" })).toBeVisible();
   await expect.poll(paintedBeyond).toBe(false);
 });
+
+/**
+ * The timeline paints in layers, one canvas each, and a press lands on the top one of a stage: the ruler's
+ * playhead layer, and the tracks' playhead layer.
+ */
+const rulerCanvas = (page: Page) =>
+  page.getByTestId("timeline").locator("canvas").nth(1);
+const tracksCanvas = (page: Page) =>
+  page.getByTestId("timeline").locator("canvas").nth(4);
+
+const pixelsPerSecond = async (page: Page) =>
+  Number(
+    await page.getByTestId("timeline").getAttribute("data-pixels-per-second"),
+  );
+
+/** 14 pixels of room come before the start of the timeline. */
+const TIMELINE_PAD = 14;
+
+const openTimeline = async (page: Page) => {
+  await page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
+};
+
+/** Whether the icon is painted at the middle of the paper: the stage is transparent where nothing is drawn. */
+const iconShown = (page: Page) =>
+  page.locator("canvas").evaluateAll((canvases) => {
+    const paper = document.querySelector("figure")?.getBoundingClientRect();
+    if (!paper) return false;
+    return canvases.some((canvas) => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < paper.width) return false;
+      const context = (canvas as HTMLCanvasElement).getContext("2d");
+      if (!context) return false;
+      const ratio = canvas.width / rect.width;
+      const x = Math.round((paper.left + paper.width / 2 - rect.left) * ratio);
+      const y = Math.round((paper.top + paper.height / 2 - rect.top) * ratio);
+      return context.getImageData(x, y, 1, 1).data[3] > 0;
+    });
+  });
+
+test("an object starts at the playhead for three seconds and is saved with its time", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await expect(
+    page.getByText("با افزودن المان، اینجا می‌بینیدش."),
+  ).toBeVisible();
+
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const document = saved.at(-1)?.document as {
+    duration: number;
+    objects: Array<{ start: number; duration: number }>;
+  };
+  expect(document.duration).toBe(5);
+  expect(document.objects[0]).toMatchObject({ start: 0, duration: 3 });
+  // The clip is on the timeline for the keyboard and screen readers too.
+  await expect(
+    page.getByRole("button", { name: /heart، از 0:00.0 تا 0:03.0/ }),
+  ).toHaveCount(1);
+});
+
+test("an object is on the canvas only while the playhead is within its clip", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await deselect(page);
+  await expect.poll(() => iconShown(page)).toBe(true);
+
+  // The playhead moved to four seconds, past the three the clip lasts.
+  const pps = await pixelsPerSecond(page);
+  await rulerCanvas(page).click({
+    position: { x: TIMELINE_PAD + 4 * pps, y: 14 },
+  });
+  await expect.poll(() => iconShown(page)).toBe(false);
+
+  // Closing the timeline goes back to showing everything, to edit the design as a whole.
+  await openTimeline(page);
+  await expect.poll(() => iconShown(page)).toBe(true);
+});
+
+test("a clip can be moved and have its length changed, and both are saved", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const pps = await pixelsPerSecond(page);
+  const tracks = tracksCanvas(page);
+  const box = await tracks.boundingBox();
+  if (!box) throw new Error("no tracks");
+  const row = box.y + 18;
+
+  // Dragged a second to the right by its middle.
+  const middle = box.x + TIMELINE_PAD + 1.5 * pps;
+  await page.mouse.move(middle, row);
+  await page.mouse.down();
+  await page.mouse.move(middle + pps, row, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const moved = saved.at(-1)?.document.objects as Array<{
+    start: number;
+    duration: number;
+  }>;
+  expect(moved[0]?.start).toBeCloseTo(1, 0);
+  expect(moved[0]?.duration).toBeCloseTo(3, 1);
+
+  // Its right end pulled a second further, which is as far as the design goes (1 + 3 = 4 of 5 seconds).
+  const end = box.x + TIMELINE_PAD + 4 * pps - 8;
+  await page.mouse.move(end, row);
+  await page.mouse.down();
+  await page.mouse.move(end + pps, row, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const longer = saved.at(-1)?.document.objects as Array<{
+    start: number;
+    duration: number;
+  }>;
+  expect(longer[0]?.start + longer[0]?.duration).toBeCloseTo(5, 0);
+});
+
+test("making the design shorter fits the clips into it", async ({ page }) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole("button", { name: "یک ثانیه کوتاه‌تر" }).click();
+  }
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const document = saved.at(-1)?.document as {
+    duration: number;
+    objects: Array<{ start: number; duration: number }>;
+  };
+  expect(document.duration).toBe(2);
+  expect(document.objects[0]).toMatchObject({ start: 0, duration: 2 });
+});
+
+test("playing runs the time forward and stops at the end of the design", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  // A design of one second, so the end comes quickly.
+  for (let i = 0; i < 4; i++) {
+    await page.getByRole("button", { name: "یک ثانیه کوتاه‌تر" }).click();
+  }
+  await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
+    "0:00.0 / 0:01.0",
+  );
+
+  await page.getByRole("button", { name: "پخش" }).click();
+  await expect(page.getByRole("button", { name: "توقف" })).toBeVisible();
+
+  // It ran to the end and stopped there, ready to play again.
+  await expect(page.getByRole("button", { name: "پخش" })).toBeVisible();
+  await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
+    "0:01.0 / 0:01.0",
+  );
+});

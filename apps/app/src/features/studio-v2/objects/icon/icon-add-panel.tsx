@@ -28,6 +28,7 @@ export function IconAddPanel({
   open,
   onOpenChange,
   canvas,
+  timing,
   onCreate,
 }: AddPanelProps<IconObject>) {
   const catalog = loadedIconCatalog();
@@ -87,7 +88,7 @@ export function IconAddPanel({
               icons={shown}
               catalog={catalog}
               onPick={(name) => {
-                onCreate(createIconObject(name, canvas));
+                onCreate(createIconObject(name, canvas, timing));
                 onOpenChange(false);
               }}
             />

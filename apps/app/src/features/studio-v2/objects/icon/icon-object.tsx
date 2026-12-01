@@ -5,6 +5,7 @@ import type { ObjectDefinition } from "../base";
 import { IconAddPanel } from "./icon-add-panel";
 import {
   ICON_VIEWBOX,
+  iconWords,
   loadIconCatalog,
   loadedIconCatalog,
 } from "./icon-catalog";
@@ -16,6 +17,7 @@ export const iconObjectDefinition: ObjectDefinition<IconObject> = {
   schema: iconObjectSchema,
   transform: { rotate: true, keepRatio: true, minSize: MIN_ICON_SIZE },
   load: loadIconCatalog,
+  describe: (object) => iconWords(object.icon),
   Content: ({ object }) => (
     <Path
       data={loadedIconCatalog().path(object.icon) ?? ""}

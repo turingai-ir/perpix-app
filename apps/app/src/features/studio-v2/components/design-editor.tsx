@@ -1,9 +1,15 @@
+import { FilmStripIcon } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
+
+import { Button } from "@perpix/ui/components/button";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { useDeleteKey } from "../hooks/use-delete-key";
 import { TOOL_CATEGORIES } from "../model/tool-categories";
 import { useDesignDocument } from "../hooks/use-design-document";
+import { usePlayhead } from "../hooks/use-playhead";
+import { timelinePanelHeight } from "../model/timeline-layout";
+import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
 import type { Design } from "../model/design";
 import {
   ALL_DEFINITIONS,
@@ -13,6 +19,7 @@ import {
 import { DesignCanvas } from "./design-canvas";
 import { DesignDock, type DockCategory } from "./design-dock";
 import { SaveStatus } from "./save-status";
+import { TimelinePanel } from "./timeline-panel";
 import { StudioV2Screen } from "./studio-v2-screen";
 
 interface DesignEditorProps {
@@ -27,8 +34,13 @@ interface DesignEditorProps {
  */
 export function DesignEditor({ design, back }: DesignEditorProps) {
   const { t } = useAppTranslate();
-  const { document, status, retry, add, replace, remove } =
+  const { document, status, retry, add, replace, remove, changeDuration } =
     useDesignDocument(design);
+  const playhead = usePlayhead(document.duration);
+  const [timelineOpen, setTimelineOpen] = useState(false);
+  const [addTiming, setAddTiming] = useState<Timing>(() =>
+    timingAt(0, document.duration),
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
 
@@ -38,6 +50,18 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
   const create = (object: DesignObject) => {
     add(object);
     setSelectedId(object.id);
+  };
+  // Picking an object on the timeline brings the playhead into its clip if it is outside it, so it can be seen.
+  const selectFromTimeline = (id: string) => {
+    setSelectedId(id);
+    const object = document.objects.find((candidate) => candidate.id === id);
+    if (object && !isVisibleAt(object, playhead.time, document.duration)) {
+      playhead.seek(object.start);
+    }
+  };
+  const toggleTimeline = () => {
+    playhead.pause();
+    setTimelineOpen((open) => !open);
   };
   const removeSelected = () => {
     if (!selected) return;
@@ -54,7 +78,11 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
       kind,
       labelKey: tool.labelKey,
       Icon: tool.Icon,
-      onSelect: () => setAdding(kind),
+      onSelect: () => {
+        // New objects appear from where the playhead is.
+        setAddTiming(timingAt(playhead.time, document.duration));
+        setAdding(kind);
+      },
     })),
   }));
 
@@ -64,6 +92,16 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
       action={
         <>
           <SaveStatus status={status} onRetry={retry} />
+          <Button
+            size="icon-sm"
+            variant={timelineOpen ? "tinted" : "subtle"}
+            shape="pill"
+            aria-pressed={timelineOpen}
+            aria-label={t("features.studioV2.timeline.toggle")}
+            onClick={toggleTimeline}
+          >
+            <FilmStripIcon aria-hidden />
+          </Button>
           {back}
         </>
       }
@@ -86,6 +124,21 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
         />
       }
       fill
+      panel={
+        timelineOpen ? (
+          <TimelinePanel
+            objects={document.objects}
+            duration={document.duration}
+            selectedId={selectedId}
+            playhead={playhead}
+            onSelect={selectFromTimeline}
+            onChange={replace}
+            onDurationChange={changeDuration}
+            onClose={toggleTimeline}
+          />
+        ) : undefined
+      }
+      panelHeight={timelinePanelHeight(document.objects.length)}
     >
       <DesignCanvas
         width={design.width}
@@ -95,6 +148,8 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
         onSelect={setSelectedId}
         onObjectChange={replace}
         label={t("features.studioV2.editor.canvas")}
+        playhead={timelineOpen ? playhead : null}
+        duration={document.duration}
       />
       {ALL_DEFINITIONS.map(({ kind, add: { Panel } }) => (
         <Panel
@@ -102,6 +157,7 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
           open={adding === kind}
           onOpenChange={(open) => setAdding(open ? kind : null)}
           canvas={design}
+          timing={addTiming}
           onCreate={create}
         />
       ))}

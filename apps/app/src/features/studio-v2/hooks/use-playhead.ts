@@ -1,0 +1,113 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+type Listener = () => void;
+
+/**
+ * The time the design is at, and whether it is playing. It is kept out of React state on purpose: while playing
+ * the time changes every frame, and the canvas and the timeline follow it by changing their Konva nodes directly,
+ * so the editor is not rendered sixty times a second. Only what shows the time as text asks React to render, and
+ * only when the tenth of a second changes.
+ */
+export class Playhead {
+  duration: number;
+  private current = 0;
+  private running = false;
+  private frame = 0;
+  private last = 0;
+  private readonly onTime = new Set<(time: number) => void>();
+  private readonly onState = new Set<Listener>();
+
+  constructor(duration: number) {
+    this.duration = duration;
+  }
+
+  get time() {
+    return this.current;
+  }
+
+  get playing() {
+    return this.running;
+  }
+
+  /** Moves to `time`, kept within the design. */
+  seek = (time: number) => {
+    this.current = Math.min(Math.max(time, 0), this.duration);
+    this.onTime.forEach((listener) => listener(this.current));
+  };
+
+  play = () => {
+    if (this.running) return;
+    // Playing from the end starts over.
+    if (this.current >= this.duration) this.seek(0);
+    this.running = true;
+    this.last = performance.now();
+    this.frame = requestAnimationFrame(this.tick);
+    this.onState.forEach((listener) => listener());
+  };
+
+  pause = () => {
+    if (!this.running) return;
+    this.running = false;
+    cancelAnimationFrame(this.frame);
+    this.onState.forEach((listener) => listener());
+  };
+
+  toggle = () => (this.running ? this.pause() : this.play());
+
+  /** The design got longer or shorter. */
+  setDuration(duration: number) {
+    this.duration = duration;
+    if (this.current > duration) this.seek(duration);
+  }
+
+  private tick = (now: number) => {
+    const elapsed = (now - this.last) / 1000;
+    this.last = now;
+    this.seek(this.current + elapsed);
+    if (this.current >= this.duration) this.pause();
+    else this.frame = requestAnimationFrame(this.tick);
+  };
+
+  /** Calls `listener` with the time whenever it changes. Returns how to stop. */
+  subscribe = (listener: (time: number) => void) => {
+    this.onTime.add(listener);
+    return () => {
+      this.onTime.delete(listener);
+    };
+  };
+
+  subscribeState = (listener: Listener) => {
+    this.onState.add(listener);
+    return () => {
+      this.onState.delete(listener);
+    };
+  };
+
+  dispose() {
+    this.pause();
+    this.onTime.clear();
+    this.onState.clear();
+  }
+}
+
+/** One playhead for the editor, for a design of `duration` seconds. */
+export function usePlayhead(duration: number): Playhead {
+  const [playhead] = useState(() => new Playhead(duration));
+  useEffect(() => {
+    playhead.setDuration(duration);
+  }, [playhead, duration]);
+  useEffect(() => () => playhead.dispose(), [playhead]);
+  return playhead;
+}
+
+/** The time in tenths of a second, so a render happens ten times a second at most. */
+export function usePlayheadTenths(playhead: Playhead): number {
+  return useSyncExternalStore(
+    (listener) => playhead.subscribe(listener),
+    () => Math.floor(playhead.time * 10),
+  );
+}
+
+export function usePlaying(playhead: Playhead): boolean {
+  return useSyncExternalStore(playhead.subscribeState, () => playhead.playing);
+}

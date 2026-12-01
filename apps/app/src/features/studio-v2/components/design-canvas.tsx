@@ -11,6 +11,8 @@ import {
   type Bounds,
 } from "../model/snapping";
 import { definitionOf, type DesignObject } from "../objects/registry";
+import type { Playhead } from "../hooks/use-playhead";
+import { isVisibleAt } from "../model/timeline";
 import { ObjectGhost } from "./object-ghost";
 import { ObjectNode } from "./object-node";
 import { SnapGuides, type SnapGuidesHandle } from "./snap-guides";
@@ -55,6 +57,10 @@ interface DesignCanvasProps {
   onSelect: (id: string | null) => void;
   onObjectChange: (object: DesignObject) => void;
   label: string;
+  /** The time the design is at: only the objects that are on at that time are shown. Without one, all are. */
+  playhead: Playhead | null;
+  /** How long the design runs, in seconds. */
+  duration: number;
 }
 
 /** The size of an element, kept up to date as it is resized. */
@@ -98,11 +104,14 @@ export function DesignCanvas({
   onSelect,
   onObjectChange,
   label,
+  playhead,
+  duration,
 }: DesignCanvasProps) {
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const stageRef = useRef<Konva.Stage>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const ghostRef = useRef<Konva.Group>(null);
+  const objectsLayerRef = useRef<Konva.Layer>(null);
   const guides = useRef<SnapGuidesHandle>(null);
   // What the object being moved can lock to. It does not change during a gesture, so it is worked out once at
   // the start of it, not on every frame.
@@ -124,6 +133,42 @@ export function DesignCanvas({
     x: (area.width - paper.width) / 2 + OVERSCAN,
     y: (area.height - paper.height) / 2 + OVERSCAN,
   };
+
+  // Objects are on the canvas only while the playhead is within their clip. The playhead moves every frame while
+  // playing, so the nodes are shown and hidden directly, and a layer is redrawn only when something changed.
+  useLayoutEffect(() => {
+    const layer = objectsLayerRef.current;
+    const transformer = transformerRef.current;
+    if (!layer) return;
+    const byId = new Map(objects.map((object) => [object.id, object]));
+    const apply = (time: number) => {
+      let changed = false;
+      for (const node of layer.getChildren()) {
+        const object = byId.get(node.id());
+        if (!object) continue;
+        const visible = !playhead || isVisibleAt(object, time, duration);
+        if (node.visible() !== visible) {
+          node.visible(visible);
+          changed = true;
+        }
+      }
+      if (changed) layer.batchDraw();
+
+      // The handles and the ghost of the selected object are there only while the object is.
+      const ghost = ghostRef.current;
+      if (selected && ghost && transformer) {
+        const visible = !playhead || isVisibleAt(selected, time, duration);
+        if (ghost.visible() !== visible || transformer.visible() !== visible) {
+          ghost.visible(visible);
+          transformer.visible(visible);
+          ghost.getLayer()?.batchDraw();
+          transformer.getLayer()?.batchDraw();
+        }
+      }
+    };
+    apply(playhead?.time ?? 0);
+    return playhead?.subscribe(apply);
+  }, [objects, selected, duration, playhead]);
 
   // The handles follow the selected object, and so does its ghost beyond the paper: while the object is being
   // moved or resized, Konva's own events carry its position to the ghost, with no React render in between.
@@ -251,7 +296,13 @@ export function DesignCanvas({
               onPointerDown={deselectOnBackground}
             >
               {/* Layers, so a drag repaints only what moves: the paper, a DOM element, never does. */}
-              <Layer clipX={0} clipY={0} clipWidth={width} clipHeight={height}>
+              <Layer
+                ref={objectsLayerRef}
+                clipX={0}
+                clipY={0}
+                clipWidth={width}
+                clipHeight={height}
+              >
                 {objects.map((object) => (
                   <ObjectNode
                     key={object.id}
