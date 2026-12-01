@@ -302,18 +302,19 @@ test("changes made in a burst are sent once, and the next save moves on from the
   page,
 }) => {
   const { saved } = await openEditor(page);
-
   await addIcon(page, "heart");
-  await deselect(page);
-  await addIcon(page, "star");
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   expect(saved).toHaveLength(1);
-  expect((saved[0]?.document.objects as unknown[] | undefined)?.length).toBe(2);
 
-  await page.getByRole("button", { name: "قرمز" }).click();
+  // Three changes within the pause are one save, of the last of them.
+  for (const colour of ["قرمز", "آبی", "سبز"]) {
+    await page.getByRole("button", { name: colour }).click();
+  }
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   expect(saved).toHaveLength(2);
   expect(saved[1]?.revision).toBe(2);
+  const [coloured] = saved[1]?.document.objects as Array<{ color: string }>;
+  expect(coloured.color).toBe("#22c55e");
 });
 
 test("a save that fails says so and can be retried", async ({ page }) => {

@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import { Group, Rect } from "react-konva";
+import type Konva from "konva";
 
 import { definitionOf, type DesignObject } from "../objects/registry";
 
@@ -6,6 +8,10 @@ interface ObjectNodeProps {
   object: DesignObject;
   onSelect: (id: string) => void;
   onChange: (object: DesignObject) => void;
+  /** The resolution the object is kept at while it moves. */
+  cachePixelRatio: number;
+  /** A drag has begun. */
+  onMoveStart?: (id: string) => void;
   /** While dragging: given where the object is, answers where it should be (a snap), or nothing to leave it. */
   onMove?: (
     object: DesignObject,
@@ -23,13 +29,29 @@ export function ObjectNode({
   object,
   onSelect,
   onChange,
+  cachePixelRatio,
+  onMoveStart,
   onMove,
   onMoveEnd,
 }: ObjectNodeProps) {
   const { Content, transform } = definitionOf(object);
+  const group = useRef<Konva.Group>(null);
+
+  // Drawing a vector shape again on every frame of a drag is the slow part; a bitmap of it is one blit. Where it
+  // is, how it is turned and which way it faces do not change how it looks, anything else does.
+  const { x: _x, y: _y, rotation: _rotation, ...look } = object;
+  const appearance = JSON.stringify(look);
+  useEffect(() => {
+    const node = group.current;
+    if (!node) return;
+    node.clearCache();
+    node.cache({ pixelRatio: cachePixelRatio });
+    node.getLayer()?.batchDraw();
+  }, [appearance, cachePixelRatio]);
 
   return (
     <Group
+      ref={group}
       id={object.id}
       x={object.x}
       y={object.y}
@@ -40,6 +62,7 @@ export function ObjectNode({
       rotation={object.rotation}
       draggable
       onPointerDown={() => onSelect(object.id)}
+      onDragStart={() => onMoveStart?.(object.id)}
       onDragMove={(event) => {
         const node = event.target;
         const next = onMove?.(object, { x: node.x(), y: node.y() });
@@ -70,7 +93,10 @@ export function ObjectNode({
     >
       {/* A kind's own strokes can be too thin to tap; the frame is the target. */}
       <Rect width={object.width} height={object.height} fill="transparent" />
-      <Content object={object} />
+      {/* Only the frame is a target; a kind's drawing is not tested for hits, which costs on every redraw. */}
+      <Group listening={false}>
+        <Content object={object} />
+      </Group>
     </Group>
   );
 }

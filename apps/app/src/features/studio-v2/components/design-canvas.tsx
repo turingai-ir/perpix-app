@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Layer, Line, Rect, Stage, Transformer } from "react-konva";
+import { Layer, Rect, Stage, Transformer } from "react-konva";
 import type Konva from "konva";
 
 import type { DesignDocument } from "../model/document";
@@ -8,10 +8,11 @@ import {
   snapBounds,
   snapResize,
   type Box,
-  type Guide,
+  type Bounds,
 } from "../model/snapping";
 import { definitionOf, type DesignObject } from "../objects/registry";
 import { ObjectNode } from "./object-node";
+import { SnapGuides, type SnapGuidesHandle } from "./snap-guides";
 const CORNER_ANCHORS = ["top-left", "top-right", "bottom-left", "bottom-right"];
 const ALL_ANCHORS = [
   ...CORNER_ANCHORS,
@@ -25,7 +26,11 @@ const SNAP_DISTANCE = 6;
 /** A turn locks to these angles, a few degrees either side. */
 const ROTATION_SNAPS = [0, 45, 90, 135, 180, 225, 270, 315];
 const ROTATION_SNAP_TOLERANCE = 5;
-const GUIDE_COLOR = "#f43f5e";
+/**
+ * Phones draw at three device pixels to a CSS pixel; the canvas looks the same at two and costs less than half
+ * as much to paint.
+ */
+const MAX_PIXEL_RATIO = 2;
 const SELECTION_COLOR = "#3b82f6";
 /** Breathing room kept around the canvas inside its area, in screen pixels. */
 const MARGIN = 16;
@@ -76,7 +81,14 @@ export function DesignCanvas({
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const stageRef = useRef<Konva.Stage>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
-  const [guides, setGuides] = useState<Guide[]>([]);
+  const guides = useRef<SnapGuidesHandle>(null);
+  // What the object being moved can lock to. It does not change during a gesture, so it is worked out once at
+  // the start of it, not on every frame.
+  const targets = useRef<Bounds[]>([]);
+  const pixelRatio = Math.min(
+    typeof window === "undefined" ? 1 : window.devicePixelRatio,
+    MAX_PIXEL_RATIO,
+  );
 
   const scale = Math.min(
     Math.max(area.width - MARGIN * 2, 0) / width,
@@ -94,21 +106,37 @@ export function DesignCanvas({
     transformer.getLayer()?.batchDraw();
   }, [selected, objects, scale]);
 
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    for (const layer of stage.getLayers()) {
+      layer.getCanvas().setPixelRatio(pixelRatio);
+      layer.batchDraw();
+    }
+  }, [pixelRatio, scale]);
+
+  // Objects are kept as bitmaps while they move; one at the screen's own resolution is as sharp as it can show.
+  const cachePixelRatio = Math.min(
+    MAX_PIXEL_RATIO,
+    Math.max(0.5, scale * pixelRatio),
+  );
+
+  const beginGesture = (id: string) => {
+    targets.current = objects.filter((other) => other.id !== id).map(boundsOf);
+  };
+
   // What the selected object allows, from its kind: the handles follow it.
   const rules = selected ? definitionOf(selected).transform : undefined;
 
   // Dragging: lock to the canvas and to the other objects, and show what it locked to.
   const snap = (object: DesignObject, position: { x: number; y: number }) => {
-    const others = objects
-      .filter((other) => other.id !== object.id)
-      .map(boundsOf);
     const result = snapBounds(
       boundsOf({ ...object, ...position }),
-      others,
+      targets.current,
       { width, height },
       SNAP_DISTANCE / scale,
     );
-    setGuides(result.guides);
+    guides.current?.show(result.guides);
     return { x: position.x + result.dx, y: position.y + result.dy };
   };
 
@@ -128,11 +156,11 @@ export function DesignCanvas({
       toCanvas(previous),
       toCanvas(next),
       rules?.keepRatio ?? true,
-      objects.filter((other) => other.id !== selected?.id).map(boundsOf),
+      targets.current,
       { width, height },
       SNAP_DISTANCE / scale,
     );
-    setGuides(result.guides);
+    guides.current?.show(result.guides);
     const { box } = result;
     return {
       ...box,
@@ -143,8 +171,9 @@ export function DesignCanvas({
     };
   };
 
+  // The background is not listening, so a press on empty canvas hits nothing but the stage itself.
   const deselectOnBackground = (event: Konva.KonvaEventObject<Event>) => {
-    if (event.target.name() === "background") onSelect(null);
+    if (event.target === event.target.getStage()) onSelect(null);
   };
 
   return (
@@ -167,37 +196,31 @@ export function DesignCanvas({
             scaleY={scale}
             onPointerDown={deselectOnBackground}
           >
+            {/* Three layers, so a drag repaints only what moves: the paper never does. */}
+            <Layer listening={false}>
+              <Rect width={width} height={height} fill="#ffffff" />
+            </Layer>
             <Layer>
-              <Rect
-                name="background"
-                width={width}
-                height={height}
-                fill="#ffffff"
-              />
               {objects.map((object) => (
                 <ObjectNode
                   key={object.id}
                   object={object}
+                  cachePixelRatio={cachePixelRatio}
                   onSelect={onSelect}
                   onChange={onObjectChange}
+                  onMoveStart={beginGesture}
                   onMove={snap}
-                  onMoveEnd={() => setGuides([])}
+                  onMoveEnd={() => guides.current?.show([])}
                 />
               ))}
-              {guides.map(({ axis, position }) => (
-                <Line
-                  key={`${axis}-${position}`}
-                  points={
-                    axis === "x"
-                      ? [position, 0, position, height]
-                      : [0, position, width, position]
-                  }
-                  stroke={GUIDE_COLOR}
-                  // The stage is scaled down to fit; the line is kept a hair's width on screen.
-                  strokeWidth={1.5 / scale}
-                  listening={false}
-                />
-              ))}
+            </Layer>
+            <Layer>
+              <SnapGuides
+                handle={guides}
+                width={width}
+                height={height}
+                scale={scale}
+              />
               <Transformer
                 ref={transformerRef}
                 keepRatio={rules?.keepRatio ?? true}
@@ -215,7 +238,8 @@ export function DesignCanvas({
                 rotationSnaps={ROTATION_SNAPS}
                 rotationSnapTolerance={ROTATION_SNAP_TOLERANCE}
                 boundBoxFunc={snapResizeBox}
-                onTransformEnd={() => setGuides([])}
+                onTransformStart={() => selected && beginGesture(selected.id)}
+                onTransformEnd={() => guides.current?.show([])}
               />
             </Layer>
           </Stage>
