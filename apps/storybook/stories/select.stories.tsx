@@ -60,14 +60,14 @@ function PlaygroundDemo(args: {
       >
         {m["select.captionFont"]()}
       </label>
-      <Select defaultValue="vazir" disabled={args.disabled}>
+      <Select defaultValue="dastkhat" disabled={args.disabled}>
         <SelectTrigger id={triggerId} variant={args.variant} error={args.error}>
           <SelectValue placeholder={m["select.selectFontPlaceholder"]()} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
             <SelectLabel>{m["select.standardPersianFonts"]()}</SelectLabel>
-            <SelectItem value="vazir">{m["select.fontVazirmatn"]()}</SelectItem>
+            <SelectItem value="dastkhat">{m["select.fontDastkhat"]()}</SelectItem>
             <SelectItem value="sahel">{m["select.fontSahel"]()}</SelectItem>
             <SelectItem value="shabnam">{m["select.fontShabnam"]()}</SelectItem>
             <SelectItem value="samim">{m["select.fontSamim"]()}</SelectItem>
@@ -98,14 +98,14 @@ function DefaultDemo() {
       >
         {m["select.selectFont"]()}
       </label>
-      <Select defaultValue="vazir">
+      <Select defaultValue="dastkhat">
         <SelectTrigger id={triggerId}>
           <SelectValue placeholder={m["select.selectFontPlaceholder"]()} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
             <SelectLabel>{m["select.standardPersianFonts"]()}</SelectLabel>
-            <SelectItem value="vazir">{m["select.fontVazirmatn"]()}</SelectItem>
+            <SelectItem value="dastkhat">{m["select.fontDastkhat"]()}</SelectItem>
             <SelectItem value="sahel">{m["select.fontSahel"]()}</SelectItem>
             <SelectItem value="shabnam">{m["select.fontShabnam"]()}</SelectItem>
             <SelectItem value="samim">{m["select.fontSamim"]()}</SelectItem>
@@ -130,27 +130,27 @@ function LongCategorizedDemo() {
       >
         {m["select.fontAndModelTitle"]()}
       </label>
-      <Select defaultValue="vazir-bold">
+      <Select defaultValue="dastkhat-bold">
         <SelectTrigger id={triggerId}>
           <SelectValue placeholder={m["select.chooseOptionPlaceholder"]()} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            <SelectLabel>{m["select.vazirmatnFamily"]()}</SelectLabel>
-            <SelectItem value="vazir-light">
-              {m["select.vazirLight"]()}
+            <SelectLabel>{m["select.dastkhatFamily"]()}</SelectLabel>
+            <SelectItem value="dastkhat-light">
+              {m["select.dastkhatLight"]()}
             </SelectItem>
-            <SelectItem value="vazir-regular">
-              {m["select.vazirRegular"]()}
+            <SelectItem value="dastkhat-regular">
+              {m["select.dastkhatRegular"]()}
             </SelectItem>
-            <SelectItem value="vazir-medium">
-              {m["select.vazirMedium"]()}
+            <SelectItem value="dastkhat-medium">
+              {m["select.dastkhatMedium"]()}
             </SelectItem>
-            <SelectItem value="vazir-bold">
-              {m["select.vazirBold"]()}
+            <SelectItem value="dastkhat-bold">
+              {m["select.dastkhatBold"]()}
             </SelectItem>
-            <SelectItem value="vazir-black">
-              {m["select.vazirBlack"]()}
+            <SelectItem value="dastkhat-black">
+              {m["select.dastkhatBlack"]()}
             </SelectItem>
           </SelectGroup>
 
@@ -320,7 +320,7 @@ export const DisabledAndEmpty: Story = {
 
 const FIELD_OPTIONS = [
   {
-    value: "vazirmatn",
+    value: "dastkhat",
     label: "وزیرمتن",
     description: "فونت استاندارد فارسی برای رابط کاربری",
   },
@@ -349,7 +349,7 @@ const FIELD_OPTIONS = [
 
 export const SelectFieldSingleSearchable: Story = {
   render: () => {
-    const [value, setValue] = useState<string | null>("vazirmatn");
+    const [value, setValue] = useState<string | null>("dastkhat");
 
     return (
       <div className="w-full max-w-sm">
@@ -372,7 +372,7 @@ export const SelectFieldSingleSearchable: Story = {
 
 export const SelectFieldMultipleWithSelectAll: Story = {
   render: () => {
-    const [values, setValues] = useState<string[]>(["vazirmatn", "sahel"]);
+    const [values, setValues] = useState<string[]>(["dastkhat", "sahel"]);
 
     return (
       <div className="w-full max-w-md">
@@ -403,7 +403,7 @@ export const SelectFieldStatesAndGlass: Story = {
         variant="glass"
         popupVariant="glass"
         options={FIELD_OPTIONS}
-        defaultValue="vazirmatn"
+        defaultValue="dastkhat"
         clearable
         clearLabel="پاک کردن"
         placeholder="نسخه شیشه‌ای"

@@ -68,7 +68,7 @@ Rules:
 
 ## 3. Typography **[exists: `text-<role>` utilities]**
 
-Font: Vazirmatn (`font-sans`). Roles replace raw `text-*` sizes. Values are derived from current real usage
+Font: Dastkhat (`font-sans`). Roles replace raw `text-*` sizes. Values are derived from current real usage
 (`text-sm` 123×, `text-xs` 148×, `text-[11px]` 16×, `text-[0.8125rem]` 8×), not copied from iOS (iOS body is 17 pt; this is a dense web app).
 
 | Role | Size | Weight | Use | Today's nearest |

@@ -12,7 +12,7 @@ description: The PerPix UI standard. Use before building, changing or reviewing 
 - New reusable UI goes in `packages/ui/src/components/<name>.tsx` and is imported as `@perpix/ui/components/<name>`.
 - Apps (`apps/app`, `apps/admin`) migrate gradually. Do not rewrite existing app screens, and do not delete legacy app components, unless the task asks for it.
 - One-off, business-specific UI (finance summary, tables bound to API data, typography used by one page) stays in the app. Promote it to the kit only by the Rule of Three.
-- Package exports: `globals.css`, `components/*`, `lib/*`, `hooks/*`, `vazirmatn.css`. A new file is public once it is in one of these folders.
+- Package exports: `globals.css`, `components/*`, `lib/*`, `hooks/*`, `dastkhat.css`. A new file is public once it is in one of these folders.
 
 ## 1. Visual direction: simple Liquid Glass
 

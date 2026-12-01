@@ -103,7 +103,7 @@ export interface CaptionConfig {
 }
 
 export const DEFAULT_CAPTION_CONFIG: CaptionConfig = {
-  font: { family: "Vazirmatn", size: 72, weight: 800, italic: false },
+  font: { family: "Dastkhat", size: 72, weight: 800, italic: false },
   text: {
     uppercase: false,
     align: "center",

@@ -54,7 +54,7 @@ export function drawEditorOverlays(
     );
     context.clip();
     context.globalAlpha = overlay.opacity / 100;
-    context.font = `700 ${fontSize}px Vazirmatn, sans-serif`;
+    context.font = `700 ${fontSize}px Dastkhat, sans-serif`;
     context.textAlign =
       column === 0 ? "right" : column === 1 ? "center" : "left";
     context.textBaseline = "top";

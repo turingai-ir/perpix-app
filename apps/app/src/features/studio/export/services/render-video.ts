@@ -20,27 +20,14 @@ import { exportDirectory } from "./export-storage";
 
 type RenderRequest = Extract<ExportRequest, { type: "render" }>;
 
-const fontFiles = [
-  "Thin",
-  "ExtraLight",
-  "Light",
-  "Regular",
-  "Medium",
-  "SemiBold",
-  "Bold",
-  "ExtraBold",
-  "Black",
-];
 async function loadFont(project: RenderRequest["project"]) {
-  const { family, weight } = project.template.base.font;
-  if (family.toLowerCase() !== "vazirmatn") return;
-  const variant =
-    fontFiles[Math.min(8, Math.max(0, Math.round(weight / 100) - 1))];
+  const { family } = project.template.base.font;
+  if (family.toLowerCase() !== "dastkhat") return;
   const face = await new FontFace(
     family,
-    `url(/fonts/vazirmatn/Vazirmatn-${variant}.woff2)`,
+    "url(/fonts/dastkhat/Dastkhat-Variable.woff2)",
     {
-      weight: String(weight),
+      weight: "100 900",
     },
   ).load();
   (self as unknown as { fonts: FontFaceSet }).fonts.add(face);

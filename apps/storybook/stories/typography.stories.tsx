@@ -160,7 +160,7 @@ export const RichContentAndParts: Story = {
         <TypographyList variant="ordered">
           <li>{m["typography.chooseVideoFile"]()}</li>
           <li>{m["typography.autoGenerateCaptions"]()}</li>
-          <li>{m["typography.finalExportVazirmatn"]()}</li>
+          <li>{m["typography.finalExportDastkhat"]()}</li>
         </TypographyList>
       </div>
 

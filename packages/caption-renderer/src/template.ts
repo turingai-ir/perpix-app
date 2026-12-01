@@ -237,7 +237,7 @@ export const DEFAULT_DECORATION: Decoration = {
 export const DEFAULT_TEMPLATE: CaptionTemplate = {
   version: 2,
   base: {
-    font: { family: "Vazirmatn", size: 72, weight: 800, italic: false },
+    font: { family: "Dastkhat", size: 72, weight: 800, italic: false },
     text: {
       uppercase: false,
       align: "center",

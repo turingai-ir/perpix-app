@@ -67,7 +67,7 @@ export const Playground: Story = {
         </SheetHeader>
         <div className="flex flex-col gap-group py-inset">
           <Button variant="glass" className="justify-start">
-            {m["sheet.vazirmatnSemiboldStyle"]()}
+            {m["sheet.dastkhatSemiboldStyle"]()}
           </Button>
           <Button variant="glass" className="justify-start">
             {m["sheet.tiktokWordAnimation"]()}
@@ -100,7 +100,7 @@ export const BottomSheet: Story = {
         </SheetHeader>
         <div className="flex flex-col gap-group py-inset">
           <Button variant="glass" className="justify-start">
-            {m["sheet.vazirmatnSemibold"]()}
+            {m["sheet.dastkhatSemibold"]()}
           </Button>
           <Button variant="glass" className="justify-start">
             {m["sheet.wordPopAnimation"]()}

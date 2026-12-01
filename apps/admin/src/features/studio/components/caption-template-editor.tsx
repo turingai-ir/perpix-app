@@ -49,7 +49,7 @@ const FRAMES = {
 } as const;
 type Frame = keyof typeof FRAMES;
 
-const FONTS = ["Vazirmatn", "Inter", "Arial", "Georgia", "Impact"];
+const FONTS = ["Dastkhat", "Inter", "Arial", "Georgia", "Impact"];
 
 const controlClass =
   "border-border bg-background text-foreground h-8 rounded border px-2 text-xs";

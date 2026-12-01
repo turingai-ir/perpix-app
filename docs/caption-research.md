@@ -56,7 +56,7 @@ Karaoke (wipe رنگ)، Ali Abdaal (زیرخط روی کلمهٔ فعال)، Two
 | امکان | وضعیت و کاربرد |
 |---|---|
 | Canvas 2D: `letterSpacing`، `fontKerning`، `textRendering`، `filter`، `CanvasFilter` | Chrome اضافه کرده؛ `ctx.filter` برای blur و glow کار می‌کند. پشتیبانی Safari و Firefox **[تأییدنشده]**، باید آزمایش شود |
-| فونت متغیر (variable) و `FontFace` | وزن و عرض را می‌توان نرم انیمیت کرد (مثلاً وزن از ۴۰۰ به ۹۰۰ روی کلمهٔ فعال). باید فونت فارسی متغیر داشته باشیم، مثل Vazirmatn **[استنباط]** |
+| فونت متغیر (variable) و `FontFace` | وزن و عرض را می‌توان نرم انیمیت کرد (مثلاً وزن از ۴۰۰ به ۹۰۰ روی کلمهٔ فعال). باید فونت فارسی متغیر داشته باشیم، مثل Dastkhat **[استنباط]** |
 | `Intl.Segmenter` | جدا کردن کلمه و grapheme در متن فارسی، برای وقتی که انتقال از ASR کلمه‌ها را درست نمی‌دهد **[تأییدنشده]** |
 | WebCodecs (`VideoEncoder`) | صدور فریم‌به‌فریم روی GPU. Firefox دسکتاپ از نسخهٔ ۱۳۰؛ Safari کامل‌تر در نسخهٔ ۲۶؛ AAC در Firefox نیست؛ Firefox اندروید پشتیبانی ندارد. باید `isConfigSupported` را در زمان اجرا پرسید |
 | Mediabunny | جانشین mp4-muxer؛ `CanvasSource` بوم را به MP4 تبدیل می‌کند؛ نسخه‌ها زیاد عوض شده، باید مستندات روز را دید |
