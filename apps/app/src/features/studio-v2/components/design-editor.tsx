@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { useDeleteKey } from "../hooks/use-delete-key";
+import { TOOL_CATEGORIES } from "../model/tool-categories";
 import { useDesignDocument } from "../hooks/use-design-document";
 import type { Design } from "../model/design";
 import {
@@ -10,7 +11,7 @@ import {
   type DesignObject,
 } from "../objects/registry";
 import { DesignCanvas } from "./design-canvas";
-import { DesignToolbar, type AddTool } from "./design-toolbar";
+import { DesignDock, type DockCategory } from "./design-dock";
 import { SaveStatus } from "./save-status";
 import { StudioV2Screen } from "./studio-v2-screen";
 
@@ -45,11 +46,16 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
   };
   useDeleteKey(removeSelected);
 
-  const addTools: AddTool[] = ALL_DEFINITIONS.map(({ kind, add: tool }) => ({
-    kind,
-    labelKey: tool.labelKey,
-    Icon: tool.Icon,
-    onSelect: () => setAdding(kind),
+  const categories: DockCategory[] = TOOL_CATEGORIES.map((category) => ({
+    ...category,
+    tools: ALL_DEFINITIONS.filter(
+      ({ add: tool }) => tool.category === category.id,
+    ).map(({ kind, add: tool }) => ({
+      kind,
+      labelKey: tool.labelKey,
+      Icon: tool.Icon,
+      onSelect: () => setAdding(kind),
+    })),
   }));
 
   return (
@@ -62,22 +68,24 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
         </>
       }
       footer={
-        <DesignToolbar
-          addTools={addTools}
-          hasSelection={selected !== undefined}
-          properties={
-            selected && Properties ? (
-              <Properties
-                object={selected}
-                onChange={(patch) => replace({ ...selected, ...patch })}
-              />
-            ) : undefined
+        <DesignDock
+          categories={categories}
+          selection={
+            selected
+              ? {
+                  onDelete: removeSelected,
+                  properties: Properties ? (
+                    <Properties
+                      object={selected}
+                      onChange={(patch) => replace({ ...selected, ...patch })}
+                    />
+                  ) : undefined,
+                }
+              : null
           }
-          onDelete={removeSelected}
         />
       }
       fill
-      footerTall={Properties !== undefined}
     >
       <DesignCanvas
         width={design.width}

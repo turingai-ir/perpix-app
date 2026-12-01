@@ -256,8 +256,17 @@ const openEditor = async (page: Page, failures: Failures = {}) => {
   return studio;
 };
 
-const addIcon = async (page: Page, name: string) => {
+/** Selecting an object swaps the dock for its options; a tap on the empty canvas brings the tools back. */
+const deselect = (page: Page) =>
+  page.getByRole("figure").click({ position: { x: 4, y: 4 } });
+
+const openIconMenu = async (page: Page) => {
+  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن آیکون" }).click();
+};
+
+const addIcon = async (page: Page, name: string) => {
+  await openIconMenu(page);
   await page.getByRole("searchbox").fill(name);
   await page.getByRole("button", { name, exact: true }).click();
 };
@@ -295,6 +304,7 @@ test("changes made in a burst are sent once, and the next save moves on from the
   const { saved } = await openEditor(page);
 
   await addIcon(page, "heart");
+  await deselect(page);
   await addIcon(page, "star");
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   expect(saved).toHaveLength(1);
@@ -322,7 +332,7 @@ test("the icon menu offers every icon but renders only the rows in view", async 
 }) => {
   await openEditor(page);
 
-  await page.getByRole("button", { name: "افزودن آیکون" }).click();
+  await openIconMenu(page);
 
   const grid = page.getByTestId("icon-grid");
   await expect(grid.getByRole("button").first()).toBeVisible();
@@ -332,4 +342,22 @@ test("the icon menu offers every icon but renders only the rows in view", async 
 
   await page.getByRole("searchbox").fill("zzzz-nothing");
   await expect(page.getByText("آیکونی پیدا نشد.")).toBeVisible();
+});
+
+test("selecting an object swaps the dock for its options without resizing the canvas", async ({
+  page,
+}) => {
+  await openEditor(page);
+  const canvas = page.getByRole("figure");
+  const before = await canvas.boundingBox();
+
+  await addIcon(page, "heart");
+  await expect(page.getByRole("button", { name: "قرمز" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "المان‌ها" })).toHaveCount(0);
+  expect(await canvas.boundingBox()).toEqual(before);
+
+  await deselect(page);
+  await expect(page.getByRole("button", { name: "المان‌ها" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "قرمز" })).toHaveCount(0);
+  expect(await canvas.boundingBox()).toEqual(before);
 });

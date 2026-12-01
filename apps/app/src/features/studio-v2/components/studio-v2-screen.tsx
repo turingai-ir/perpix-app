@@ -15,8 +15,6 @@ interface StudioV2ScreenProps {
    * stays at every width.
    */
   fill?: boolean;
-  /** With `fill`: the footer has a second row, so the content leaves room for it. */
-  footerTall?: boolean;
   children: ReactNode;
 }
 
@@ -29,7 +27,6 @@ export function StudioV2Screen({
   action,
   footer,
   fill = false,
-  footerTall = false,
   children,
 }: StudioV2ScreenProps) {
   return (
@@ -54,12 +51,7 @@ export function StudioV2Screen({
         className={cn(
           "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+5.5rem)] md:px-inset-lg",
           fill
-            ? cn(
-                "overflow-hidden",
-                footerTall
-                  ? "pb-[calc(env(safe-area-inset-bottom)+9rem)]"
-                  : "pb-[calc(env(safe-area-inset-bottom)+5.25rem)]",
-              )
+            ? "overflow-hidden pb-[calc(env(safe-area-inset-bottom)+5.25rem)]"
             : "overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",
         )}
       >

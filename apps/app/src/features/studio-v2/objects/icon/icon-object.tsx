@@ -1,4 +1,4 @@
-import { PlusIcon } from "@phosphor-icons/react";
+import { StarIcon } from "@phosphor-icons/react";
 import { Path } from "react-konva";
 
 import type { ObjectDefinition } from "../base";
@@ -27,8 +27,9 @@ export const iconObjectDefinition: ObjectDefinition<IconObject> = {
   ),
   Properties: IconProperties,
   add: {
+    category: "elements",
     labelKey: "features.studioV2.editor.addIcon",
-    Icon: PlusIcon,
+    Icon: StarIcon,
     Panel: IconAddPanel,
   },
 };

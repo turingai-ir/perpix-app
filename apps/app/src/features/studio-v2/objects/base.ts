@@ -2,6 +2,8 @@ import type { ComponentType } from "react";
 import type { IconProps } from "@phosphor-icons/react";
 import { z } from "zod";
 
+import type { ToolCategoryId } from "../model/tool-categories";
+
 /** What every object on the canvas has, whatever it is: where it is, how big, how turned. */
 export const baseObjectSchema = z.object({
   id: z.string(),
@@ -70,6 +72,8 @@ export interface ObjectDefinition<T extends KindedObject> {
   Properties?: ComponentType<PropertiesProps<T>>;
   /** How a new one is made. */
   add: {
+    /** Where its tool is found in the dock. */
+    category: ToolCategoryId;
     /** The message key of the button's label. */
     labelKey: string;
     Icon: ComponentType<IconProps>;
