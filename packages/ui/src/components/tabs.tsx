@@ -1,4 +1,10 @@
-import { useRef, type CSSProperties } from "react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
@@ -13,28 +19,144 @@ function Tabs(props: TabsProps) {
   return <TabsPrimitive.Root data-slot="tabs" {...props} />;
 }
 
+type TabsVariant =
+  | "glass"
+  | "subtle"
+  | "flat"
+  | "ghost"
+  | "outline"
+  | "tinted"
+  | "underline"
+  | "segmented";
+type TabsSize = "sm" | "md" | "lg";
+
+const TabsStyleContext = createContext<{
+  variant: TabsVariant;
+  size: TabsSize;
+}>({ variant: "glass", size: "md" });
+
 const tabsListVariants = cva(
-  "group/tabs-list relative flex min-h-11 items-center gap-1 rounded-full p-1 text-muted-foreground pointer-coarse:min-h-13",
+  "group/tabs-list relative flex items-center gap-1 rounded-full p-1 text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:rounded-control",
   {
     variants: {
       variant: {
         glass: "glass",
-        subtle: "glass-flat border border-glass-edge-light/60",
+        subtle: "border glass-flat border-glass-edge-light/60",
+        flat: "bg-foreground/6",
+        ghost: "bg-transparent",
+        outline: "border border-border bg-transparent",
+        tinted: "glass",
+        underline:
+          "gap-4 rounded-none border-b border-border bg-transparent p-0 data-[orientation=vertical]:gap-0 data-[orientation=vertical]:rounded-none data-[orientation=vertical]:border-s data-[orientation=vertical]:border-b-0",
+        segmented: "w-full rounded-control glass-flat",
+      },
+      size: {
+        sm: "min-h-9 pointer-coarse:min-h-11",
+        md: "min-h-11 pointer-coarse:min-h-13",
+        lg: "min-h-13 pointer-coarse:min-h-14",
       },
       scrollable: {
-        true: "w-full max-w-full justify-start overflow-x-auto no-scrollbar scroll-snap-x overscroll-x-contain select-none cursor-grab active:cursor-grabbing",
-        false: "inline-flex justify-center",
+        true: "no-scrollbar w-full max-w-full cursor-grab scroll-snap-x justify-start overflow-x-auto overscroll-x-contain select-none active:cursor-grabbing",
+        false: "justify-center",
       },
     },
+    compoundVariants: [
+      { variant: "underline", class: "min-h-0 pointer-coarse:min-h-0" },
+      {
+        scrollable: false,
+        variant: [
+          "glass",
+          "subtle",
+          "flat",
+          "ghost",
+          "outline",
+          "tinted",
+          "underline",
+        ],
+        class: "inline-flex",
+      },
+    ],
     defaultVariants: {
       variant: "glass",
+      size: "md",
       scrollable: false,
     },
   },
 );
 
+const tabsIndicatorVariants = cva(
+  "absolute z-0 transition-[left,top,width,height] duration-(--duration-enter) ease-(--ease-spring) motion-reduce:transition-none",
+  {
+    variants: {
+      variant: {
+        glass:
+          "rounded-full border border-glass-edge-light bg-card shadow-raised",
+        subtle:
+          "rounded-full border border-glass-edge-light bg-card shadow-raised",
+        flat: "rounded-full bg-background",
+        ghost: "rounded-full bg-foreground/8",
+        outline: "rounded-full border border-foreground/25 bg-transparent",
+        tinted: "rounded-full bg-primary shadow-raised",
+        underline:
+          "top-[calc(var(--active-tab-top)+var(--active-tab-height)-2px)] left-[var(--active-tab-left)] h-0.5 w-[var(--active-tab-width)] rounded-full bg-primary group-data-[orientation=vertical]/tabs-list:top-[var(--active-tab-top)] group-data-[orientation=vertical]/tabs-list:h-[var(--active-tab-height)] group-data-[orientation=vertical]/tabs-list:w-0.5 rtl:group-data-[orientation=vertical]/tabs-list:left-[calc(var(--active-tab-left)+var(--active-tab-width)-2px)]",
+        segmented:
+          "rounded-[calc(var(--radius-control)-4px)] border border-glass-edge-light bg-card shadow-raised",
+      },
+    },
+    compoundVariants: [
+      {
+        variant: [
+          "glass",
+          "subtle",
+          "flat",
+          "ghost",
+          "outline",
+          "tinted",
+          "segmented",
+        ],
+        class:
+          "top-[var(--active-tab-top)] left-[var(--active-tab-left)] h-[var(--active-tab-height)] w-[var(--active-tab-width)]",
+      },
+    ],
+    defaultVariants: { variant: "glass" },
+  },
+);
+
+const tabsTriggerVariants = cva(
+  "relative z-10 inline-flex shrink-0 pressable scroll-snap-center items-center justify-center gap-2 border border-transparent font-medium whitespace-nowrap text-muted-foreground focus-ring transition-colors duration-(--duration-press) outline-none group-data-[dragging]/tabs-list:cursor-grabbing group-data-[orientation=vertical]/tabs-list:justify-start hover:text-foreground group-data-[dragging]/tabs-list:active:scale-100 disabled:pointer-events-none disabled:opacity-45 data-disabled:pointer-events-none data-disabled:opacity-45 data-active:font-semibold data-active:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        glass:
+          "rounded-full data-active:border-glass-edge-light data-active:bg-card data-active:shadow-raised",
+        subtle:
+          "rounded-full data-active:border-glass-edge-light data-active:bg-card data-active:shadow-raised",
+        flat: "rounded-full data-active:bg-background",
+        ghost: "rounded-full data-active:bg-foreground/8",
+        outline: "rounded-full data-active:border-foreground/25",
+        tinted:
+          "rounded-full data-active:bg-primary data-active:text-primary-foreground",
+        underline:
+          "rounded-none px-1 group-data-[orientation=vertical]/tabs-list:px-4 data-active:text-primary data-active:shadow-[inset_0_-2px_0_var(--color-primary)] group-data-[orientation=vertical]/tabs-list:data-active:shadow-[inset_2px_0_0_var(--color-primary)]",
+        segmented:
+          "flex-1 rounded-[calc(var(--radius-control)-4px)] data-active:border-glass-edge-light data-active:bg-card data-active:shadow-raised",
+      },
+      size: {
+        sm: "px-3 py-1 text-footnote pointer-coarse:min-h-11 pointer-coarse:px-4 [&_svg:not([class*='size-'])]:size-3.5",
+        md: "px-4 py-1.5 text-body pointer-coarse:min-h-11 pointer-coarse:px-5 [&_svg:not([class*='size-'])]:size-4",
+        lg: "px-5 py-2.5 text-headline pointer-coarse:min-h-12 pointer-coarse:px-6 [&_svg:not([class*='size-'])]:size-5",
+      },
+    },
+    defaultVariants: { variant: "glass", size: "md" },
+  },
+);
+
 type TabsListProps = TabsPrimitive.List.Props &
-  VariantProps<typeof tabsListVariants> & {
+  Omit<VariantProps<typeof tabsListVariants>, "variant" | "size"> & {
+    /** Visual style of the list, its indicator and triggers. */
+    variant?: TabsVariant;
+    /** Height, padding and type size of the triggers. */
+    size?: TabsSize;
     /**
      * Whether to automatically render the sliding pill indicator.
      * Defaults to `true` for authentic Apple HIG smooth sliding.
@@ -95,6 +217,7 @@ function TabsList({
   className,
   children,
   variant = "glass",
+  size = "md",
   indicator = true,
   scrollable = false,
   showArrows = true,
@@ -120,29 +243,37 @@ function TabsList({
     containerProps,
   } = useDragScroll(listRef);
 
-  const resolvedVariant = variant ?? "glass";
+  const resolvedVariant = variant;
+  const styleContext = { variant: resolvedVariant, size };
   const isRtl = contextDirection === "rtl" || hookIsRtl;
 
   if (!scrollable) {
     return (
-      <TabsPrimitive.List
-        data-slot="tabs-list"
-        data-variant={resolvedVariant}
-        style={style}
-        className={cn(
-          tabsListVariants({ variant: resolvedVariant, scrollable: false }),
-          className,
-        )}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerCancel}
-        onClickCapture={onClickCapture}
-        {...props}
-      >
-        {indicator && <TabsIndicator />}
-        {children}
-      </TabsPrimitive.List>
+      <TabsStyleContext.Provider value={styleContext}>
+        <TabsPrimitive.List
+          data-slot="tabs-list"
+          data-variant={resolvedVariant}
+          data-size={size}
+          style={style}
+          className={cn(
+            tabsListVariants({
+              variant: resolvedVariant,
+              size,
+              scrollable: false,
+            }),
+            className,
+          )}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+          onClickCapture={onClickCapture}
+          {...props}
+        >
+          {indicator && <TabsIndicator />}
+          {children}
+        </TabsPrimitive.List>
+      </TabsStyleContext.Provider>
     );
   }
 
@@ -155,107 +286,121 @@ function TabsList({
     : undefined;
 
   return (
-    <div
-      data-slot="tabs-scroll-wrapper"
-      className="group/tabs-wrapper relative flex w-full max-w-full items-center"
-    >
-      {showArrows && canScrollStart ? (
-        <button
-          type="button"
-          aria-label={previousLabel}
-          onClick={scrollStart}
-          className="absolute start-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised transition-[transform,opacity] duration-(--duration-press) hover:scale-110 active:scale-95 focus-ring motion-reduce:transition-none pointer-coarse:hidden"
-        >
-          <CaretLeftIcon
-            aria-hidden="true"
-            className="size-3.5 rtl:rotate-180"
-          />
-        </button>
-      ) : null}
-
-      <TabsPrimitive.List
-        ref={listRef}
-        data-slot="tabs-list"
-        data-variant={resolvedVariant}
-        data-scrollable=""
-        data-dragging={isDragging ? "" : undefined}
-        data-scroll-start={canScrollStart ? "" : undefined}
-        data-scroll-end={canScrollEnd ? "" : undefined}
-        style={{ ...maskStyle, ...style }}
-        className={cn(
-          tabsListVariants({ variant: resolvedVariant, scrollable: true }),
-          isDragging && "snap-none scroll-auto",
-          className,
-        )}
-        onPointerDown={(event) => {
-          containerProps.onPointerDown(event);
-          onPointerDown?.(event);
-        }}
-        onPointerMove={(event) => {
-          containerProps.onPointerMove(event);
-          onPointerMove?.(event);
-        }}
-        onPointerUp={(event) => {
-          containerProps.onPointerUp(event);
-          onPointerUp?.(event);
-        }}
-        onPointerCancel={(event) => {
-          containerProps.onPointerCancel(event);
-          onPointerCancel?.(event);
-        }}
-        onClickCapture={(event) => {
-          containerProps.onClickCapture(event);
-          onClickCapture?.(event);
-        }}
-        {...props}
+    <TabsStyleContext.Provider value={styleContext}>
+      <div
+        data-slot="tabs-scroll-wrapper"
+        className="group/tabs-wrapper relative flex w-full max-w-full items-center"
       >
-        {indicator && <TabsIndicator />}
-        {children}
-      </TabsPrimitive.List>
+        {showArrows && canScrollStart ? (
+          <button
+            type="button"
+            aria-label={previousLabel}
+            onClick={scrollStart}
+            className="absolute start-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
+          >
+            <CaretLeftIcon
+              aria-hidden="true"
+              className="size-3.5 rtl:rotate-180"
+            />
+          </button>
+        ) : null}
 
-      {showArrows && canScrollEnd ? (
-        <button
-          type="button"
-          aria-label={nextLabel}
-          onClick={scrollEnd}
-          className="absolute end-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised transition-[transform,opacity] duration-(--duration-press) hover:scale-110 active:scale-95 focus-ring motion-reduce:transition-none pointer-coarse:hidden"
+        <TabsPrimitive.List
+          ref={listRef}
+          data-slot="tabs-list"
+          data-variant={resolvedVariant}
+          data-size={size}
+          data-scrollable=""
+          data-dragging={isDragging ? "" : undefined}
+          data-scroll-start={canScrollStart ? "" : undefined}
+          data-scroll-end={canScrollEnd ? "" : undefined}
+          style={{ ...maskStyle, ...style }}
+          className={cn(
+            tabsListVariants({
+              variant: resolvedVariant,
+              size,
+              scrollable: true,
+            }),
+            isDragging && "snap-none scroll-auto",
+            className,
+          )}
+          onPointerDown={(event) => {
+            containerProps.onPointerDown(event);
+            onPointerDown?.(event);
+          }}
+          onPointerMove={(event) => {
+            containerProps.onPointerMove(event);
+            onPointerMove?.(event);
+          }}
+          onPointerUp={(event) => {
+            containerProps.onPointerUp(event);
+            onPointerUp?.(event);
+          }}
+          onPointerCancel={(event) => {
+            containerProps.onPointerCancel(event);
+            onPointerCancel?.(event);
+          }}
+          onClickCapture={(event) => {
+            containerProps.onClickCapture(event);
+            onClickCapture?.(event);
+          }}
+          {...props}
         >
-          <CaretRightIcon
-            aria-hidden="true"
-            className="size-3.5 rtl:rotate-180"
-          />
-        </button>
-      ) : null}
-    </div>
+          {indicator && <TabsIndicator />}
+          {children}
+        </TabsPrimitive.List>
+
+        {showArrows && canScrollEnd ? (
+          <button
+            type="button"
+            aria-label={nextLabel}
+            onClick={scrollEnd}
+            className="absolute end-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
+          >
+            <CaretRightIcon
+              aria-hidden="true"
+              className="size-3.5 rtl:rotate-180"
+            />
+          </button>
+        ) : null}
+      </div>
+    </TabsStyleContext.Provider>
   );
 }
 
 type TabsIndicatorProps = TabsPrimitive.Indicator.Props;
 
 function TabsIndicator({ className, ...props }: TabsIndicatorProps) {
+  const { variant } = useContext(TabsStyleContext);
   return (
     <TabsPrimitive.Indicator
       data-slot="tabs-indicator"
-      className={cn(
-        "absolute top-[var(--active-tab-top)] left-[var(--active-tab-left)] z-0 h-[var(--active-tab-height)] w-[var(--active-tab-width)] rounded-full border border-glass-edge-light bg-card shadow-raised transition-[left,top,width,height] duration-(--duration-enter) ease-(--ease-spring) motion-reduce:transition-none",
-        className,
-      )}
+      data-variant={variant}
+      className={cn(tabsIndicatorVariants({ variant }), className)}
       {...props}
     />
   );
 }
 
-type TabsTriggerProps = TabsPrimitive.Tab.Props;
+type TabsTriggerProps = TabsPrimitive.Tab.Props & {
+  /** Small count or status shown after the label, e.g. unread items. */
+  badge?: ReactNode;
+};
 
 function TabsTrigger({
   className,
+  children,
+  badge,
   onClick,
   onFocus,
   ...props
 }: TabsTriggerProps) {
+  const { variant, size } = useContext(TabsStyleContext);
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
+      data-variant={variant}
+      data-size={size}
       onClick={(event) => {
         triggerHaptic("selection");
         scrollTabIntoView(event.currentTarget);
@@ -265,16 +410,25 @@ function TabsTrigger({
         scrollTabIntoView(event.currentTarget);
         onFocus?.(event);
       }}
-      className={cn(
-        "relative z-10 inline-flex shrink-0 scroll-snap-center pressable items-center justify-center rounded-full border border-transparent px-4 py-1.5 text-body font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duration-press) outline-none hover:text-foreground focus-ring disabled:pointer-events-none disabled:opacity-45 data-disabled:pointer-events-none data-disabled:opacity-45 pointer-coarse:min-h-11 pointer-coarse:px-5",
-        "group-data-[dragging]/tabs-list:active:scale-100 group-data-[dragging]/tabs-list:cursor-grabbing",
-        "data-active:font-semibold data-active:text-foreground",
-        "data-active:border-glass-edge-light data-active:bg-card data-active:shadow-raised",
-        "group-has-[[data-slot=tabs-indicator]]/tabs-list:data-active:border-transparent group-has-[[data-slot=tabs-indicator]]/tabs-list:data-active:bg-transparent group-has-[[data-slot=tabs-indicator]]/tabs-list:data-active:shadow-none",
-        className,
-      )}
+      className={(state) =>
+        cn(
+          tabsTriggerVariants({ variant, size }),
+          "group-has-[[data-slot=tabs-indicator]]/tabs-list:data-active:border-transparent group-has-[[data-slot=tabs-indicator]]/tabs-list:data-active:bg-transparent group-has-[[data-slot=tabs-indicator]]/tabs-list:data-active:shadow-none",
+          typeof className === "function" ? className(state) : className,
+        )
+      }
       {...props}
-    />
+    >
+      {children}
+      {badge === undefined || badge === null ? null : (
+        <span
+          data-slot="tabs-badge"
+          className="inline-flex min-w-5 items-center justify-center rounded-full bg-foreground/10 px-1.5 text-caption leading-5 font-semibold tabular-nums in-data-active:bg-primary in-data-active:text-primary-foreground"
+        >
+          {badge}
+        </span>
+      )}
+    </TabsPrimitive.Tab>
   );
 }
 
@@ -285,7 +439,7 @@ function TabsContent({ className, ...props }: TabsContentProps) {
     <TabsPrimitive.Panel
       data-slot="tabs-content"
       className={cn(
-        "mt-inset transition-opacity duration-(--duration-press) ease-(--ease-enter) outline-none focus-ring motion-reduce:transition-none data-starting-style:opacity-0",
+        "mt-inset focus-ring transition-opacity duration-(--duration-press) ease-(--ease-enter) outline-none data-starting-style:opacity-0 motion-reduce:transition-none",
         className,
       )}
       {...props}
@@ -299,9 +453,13 @@ export {
   TabsIndicator,
   TabsList,
   TabsTrigger,
+  tabsIndicatorVariants,
   tabsListVariants,
+  tabsTriggerVariants,
   type TabsContentProps,
   type TabsListProps,
   type TabsProps,
+  type TabsSize,
   type TabsTriggerProps,
+  type TabsVariant,
 };

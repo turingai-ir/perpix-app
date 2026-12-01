@@ -1,7 +1,11 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  BellIcon,
   CheckIcon,
+  CreditCardIcon,
+  ShieldCheckIcon,
+  UserIcon,
   DownloadSimpleIcon,
   FilmSlateIcon,
   FolderSimpleIcon,
@@ -17,6 +21,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  type TabsVariant,
 } from "@perpix/ui/components/tabs";
 import { m } from "../i18n";
 
@@ -25,6 +30,7 @@ const meta = {
   component: TabsList,
   args: {
     variant: "glass",
+    size: "md",
     indicator: true,
     scrollable: false,
     showArrows: true,
@@ -32,7 +38,20 @@ const meta = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["glass", "subtle"],
+      options: [
+        "glass",
+        "subtle",
+        "flat",
+        "ghost",
+        "outline",
+        "tinted",
+        "underline",
+        "segmented",
+      ],
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
     },
     indicator: {
       control: "boolean",
@@ -61,6 +80,7 @@ export const Playground: Story = {
     <Tabs defaultValue="captions" className="w-full">
       <TabsList
         variant={args.variant}
+        size={args.size}
         indicator={args.indicator}
         scrollable={args.scrollable}
         showArrows={args.showArrows}
@@ -472,6 +492,171 @@ export const DisabledAndSubtle: Story = {
           </Card>
         </TabsContent>
       </Tabs>
+    </div>
+  ),
+};
+
+const ALL_VARIANTS: TabsVariant[] = [
+  "glass",
+  "subtle",
+  "flat",
+  "ghost",
+  "outline",
+  "tinted",
+  "underline",
+  "segmented",
+];
+
+function SampleTriggers() {
+  return (
+    <>
+      <TabsTrigger value="captions">{m["tabs.captions"]()}</TabsTrigger>
+      <TabsTrigger value="audio">{m["tabs.audioSettings"]()}</TabsTrigger>
+      <TabsTrigger value="export">{m["tabs.export"]()}</TabsTrigger>
+    </>
+  );
+}
+
+export const AllVariants: Story = {
+  name: m["tabs.allVariantsStory"](),
+  render: () => (
+    <div className="flex w-full flex-col gap-section">
+      {ALL_VARIANTS.map((variant) => (
+        <div key={variant} className="flex flex-col gap-2">
+          <span className="text-caption text-muted-foreground" dir="ltr">
+            {variant}
+          </span>
+          <Tabs defaultValue="captions">
+            <TabsList variant={variant}>
+              <SampleTriggers />
+            </TabsList>
+          </Tabs>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const Underline: Story = {
+  name: m["tabs.underlineStory"](),
+  render: () => (
+    <Tabs defaultValue="captions" className="w-full">
+      <TabsList variant="underline" className="w-full justify-start">
+        <SampleTriggers />
+      </TabsList>
+      <TabsContent value="captions">
+        {m["tabs.captionsDescription"]()}
+      </TabsContent>
+      <TabsContent value="audio">{m["tabs.audioDescription"]()}</TabsContent>
+      <TabsContent value="export">{m["tabs.exportDescription"]()}</TabsContent>
+    </Tabs>
+  ),
+};
+
+export const Segmented: Story = {
+  name: m["tabs.segmentedStory"](),
+  render: () => (
+    <Tabs defaultValue="week" className="w-full">
+      <TabsList variant="segmented">
+        <TabsTrigger value="day">{m["tabs.day"]()}</TabsTrigger>
+        <TabsTrigger value="week">{m["tabs.week"]()}</TabsTrigger>
+        <TabsTrigger value="month">{m["tabs.month"]()}</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  ),
+};
+
+function SettingsTabs({ variant }: { variant: TabsVariant }) {
+  return (
+    <Tabs
+      defaultValue="profile"
+      orientation="vertical"
+      className="flex w-full gap-inset"
+    >
+      <TabsList variant={variant} className="w-40 shrink-0">
+        <TabsTrigger value="profile">
+          <UserIcon aria-hidden="true" />
+          {m["tabs.profile"]()}
+        </TabsTrigger>
+        <TabsTrigger value="security">
+          <ShieldCheckIcon aria-hidden="true" />
+          {m["tabs.security"]()}
+        </TabsTrigger>
+        <TabsTrigger value="notifications" badge="۳">
+          <BellIcon aria-hidden="true" />
+          {m["tabs.notifications"]()}
+        </TabsTrigger>
+        <TabsTrigger value="billing">
+          <CreditCardIcon aria-hidden="true" />
+          {m["tabs.billing"]()}
+        </TabsTrigger>
+      </TabsList>
+      <div className="min-w-0 flex-1 text-body">
+        <TabsContent value="profile" className="mt-0">
+          {m["tabs.profileDescription"]()}
+        </TabsContent>
+        <TabsContent value="security" className="mt-0">
+          {m["tabs.securityDescription"]()}
+        </TabsContent>
+        <TabsContent value="notifications" className="mt-0">
+          {m["tabs.notificationsDescription"]()}
+        </TabsContent>
+        <TabsContent value="billing" className="mt-0">
+          {m["tabs.billingDescription"]()}
+        </TabsContent>
+      </div>
+    </Tabs>
+  );
+}
+
+export const Vertical: Story = {
+  name: m["tabs.verticalStory"](),
+  render: () => (
+    <div className="flex w-full flex-col gap-section">
+      <SettingsTabs variant="glass" />
+      <SettingsTabs variant="ghost" />
+      <SettingsTabs variant="underline" />
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  name: m["tabs.sizesStory"](),
+  render: () => (
+    <div className="flex w-full flex-col items-center gap-section">
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <Tabs key={size} defaultValue="captions">
+          <TabsList size={size}>
+            <SampleTriggers />
+          </TabsList>
+        </Tabs>
+      ))}
+    </div>
+  ),
+};
+
+export const IconsAndBadges: Story = {
+  name: m["tabs.iconsBadgesStory"](),
+  render: () => (
+    <div className="flex w-full flex-col items-center gap-section">
+      {(["glass", "tinted", "underline"] as const).map((variant) => (
+        <Tabs key={variant} defaultValue="captions">
+          <TabsList variant={variant}>
+            <TabsTrigger value="captions">
+              <SparkleIcon aria-hidden="true" />
+              {m["tabs.captions"]()}
+            </TabsTrigger>
+            <TabsTrigger value="projects" badge="۱۲">
+              <FolderSimpleIcon aria-hidden="true" />
+              {m["tabs.allProjects"]()}
+            </TabsTrigger>
+            <TabsTrigger value="export">
+              <DownloadSimpleIcon aria-hidden="true" />
+              {m["tabs.export"]()}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      ))}
     </div>
   ),
 };
