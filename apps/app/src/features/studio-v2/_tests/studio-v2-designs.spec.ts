@@ -483,3 +483,52 @@ test("turning an object settles on the right angles", async ({ page }) => {
   }>;
   expect(turned.rotation).toBeCloseTo(90, 0);
 });
+
+test("a selected object shows beyond the paper, an unselected one does not", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const paper = await page.getByRole("figure").boundingBox();
+  if (!paper) throw new Error("no canvas");
+  const scale = paper.width / 1080;
+  const centre = {
+    x: paper.x + paper.width / 2,
+    y: paper.y + paper.height / 2,
+  };
+
+  // Dragged so that most of the icon hangs over the right-hand edge of the paper.
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.down();
+  await page.mouse.move(paper.x + paper.width + 6 * scale, centre.y, {
+    steps: 10,
+  });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  /** Whether anything is painted on the stage just outside the paper's right edge. */
+  const paintedBeyond = () =>
+    page.locator("canvas").evaluateAll(
+      (canvases, edge) =>
+        canvases.some((canvas) => {
+          const rect = canvas.getBoundingClientRect();
+          const context = (canvas as HTMLCanvasElement).getContext("2d");
+          if (!context) return false;
+          const ratio = canvas.width / rect.width;
+          const x = Math.round((edge.x + 12 - rect.left) * ratio);
+          const y = Math.round((edge.y - rect.top) * ratio);
+          if (x < 0 || x >= canvas.width) return false;
+          return context.getImageData(x, y, 1, 1).data[3] > 0;
+        }),
+      { x: paper.x + paper.width, y: centre.y },
+    );
+
+  // The canvas is repainted on the next frame, so it is polled for rather than read once.
+  await expect.poll(paintedBeyond).toBe(true);
+
+  // Tapping empty canvas deselects; the part beyond the paper goes with the selection.
+  await page.getByRole("figure").click({ position: { x: 4, y: 4 } });
+  await expect(page.getByRole("button", { name: "المان‌ها" })).toBeVisible();
+  await expect.poll(paintedBeyond).toBe(false);
+});

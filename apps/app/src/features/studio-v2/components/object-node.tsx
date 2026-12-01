@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Group, Rect } from "react-konva";
 import type Konva from "konva";
 
+import { useBitmapCache } from "../hooks/use-bitmap-cache";
 import { definitionOf, type DesignObject } from "../objects/registry";
 
 interface ObjectNodeProps {
@@ -37,17 +38,7 @@ export function ObjectNode({
   const { Content, transform } = definitionOf(object);
   const group = useRef<Konva.Group>(null);
 
-  // Drawing a vector shape again on every frame of a drag is the slow part; a bitmap of it is one blit. Where it
-  // is, how it is turned and which way it faces do not change how it looks, anything else does.
-  const { x: _x, y: _y, rotation: _rotation, ...look } = object;
-  const appearance = JSON.stringify(look);
-  useEffect(() => {
-    const node = group.current;
-    if (!node) return;
-    node.clearCache();
-    node.cache({ pixelRatio: cachePixelRatio });
-    node.getLayer()?.batchDraw();
-  }, [appearance, cachePixelRatio]);
+  useBitmapCache(group, object, cachePixelRatio);
 
   return (
     <Group

@@ -51,7 +51,7 @@ export function StudioV2Screen({
         className={cn(
           "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+5.5rem)] md:px-inset-lg",
           fill
-            ? "overflow-hidden pb-[calc(env(safe-area-inset-bottom)+5.25rem)]"
+            ? "overflow-clip pb-[calc(env(safe-area-inset-bottom)+5.25rem)]"
             : "overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",
         )}
       >

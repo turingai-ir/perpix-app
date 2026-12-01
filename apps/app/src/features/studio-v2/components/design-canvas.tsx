@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Layer, Rect, Stage, Transformer } from "react-konva";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Group, Layer, Stage, Transformer } from "react-konva";
 import type Konva from "konva";
 
 import type { DesignDocument } from "../model/document";
@@ -11,6 +11,7 @@ import {
   type Bounds,
 } from "../model/snapping";
 import { definitionOf, type DesignObject } from "../objects/registry";
+import { ObjectGhost } from "./object-ghost";
 import { ObjectNode } from "./object-node";
 import { SnapGuides, type SnapGuidesHandle } from "./snap-guides";
 const CORNER_ANCHORS = ["top-left", "top-right", "bottom-left", "bottom-right"];
@@ -31,9 +32,20 @@ const ROTATION_SNAP_TOLERANCE = 5;
  * as much to paint.
  */
 const MAX_PIXEL_RATIO = 2;
+/** How strongly the part of a selected object beyond the paper shows. */
+const OVERFLOW_OPACITY = 0.5;
+/** Larger than any screen, for the regions outside the paper. */
+const FAR = 100_000;
+/** The paper is artwork, not UI, so it is white in every theme. */
+const PAPER_COLOR = "#ffffff";
 const SELECTION_COLOR = "#3b82f6";
 /** Breathing room kept around the canvas inside its area, in screen pixels. */
 const MARGIN = 16;
+/**
+ * How far the stage reaches beyond the working area on every side, in screen pixels, so that what hangs over the
+ * paper has room to show. The screen's edge clips whatever goes further.
+ */
+const OVERSCAN = 96;
 
 interface DesignCanvasProps {
   width: number;
@@ -65,6 +77,15 @@ function useElementSize<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
+/** Everything but the paper, as four bands around it: the region the ghost of a selected object may fill. */
+const clipOutsidePaper =
+  (width: number, height: number) => (context: Konva.Context) => {
+    context.rect(-FAR, -FAR, width + 2 * FAR, FAR);
+    context.rect(-FAR, height, width + 2 * FAR, FAR);
+    context.rect(-FAR, 0, FAR, height);
+    context.rect(width, 0, FAR, height);
+  };
+
 /**
  * The canvas: a stage the size of the design, drawn smaller to fit the screen. Everything on it is in canvas
  * pixels, so what is saved does not depend on the screen it was made on.
@@ -81,6 +102,7 @@ export function DesignCanvas({
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const stageRef = useRef<Konva.Stage>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
+  const ghostRef = useRef<Konva.Group>(null);
   const guides = useRef<SnapGuidesHandle>(null);
   // What the object being moved can lock to. It does not change during a gesture, so it is worked out once at
   // the start of it, not on every frame.
@@ -95,7 +117,17 @@ export function DesignCanvas({
     Math.max(area.height - MARGIN * 2, 0) / height,
   );
 
-  useEffect(() => {
+  // The paper sits in the middle of the working area; the stage covers the whole area, so what hangs over the
+  // paper's edge can be drawn.
+  const paper = { width: width * scale, height: height * scale };
+  const offset = {
+    x: (area.width - paper.width) / 2 + OVERSCAN,
+    y: (area.height - paper.height) / 2 + OVERSCAN,
+  };
+
+  // The handles follow the selected object, and so does its ghost beyond the paper: while the object is being
+  // moved or resized, Konva's own events carry its position to the ghost, with no React render in between.
+  useLayoutEffect(() => {
     const transformer = transformerRef.current;
     const stage = stageRef.current;
     if (!transformer || !stage) return;
@@ -104,6 +136,20 @@ export function DesignCanvas({
       : undefined;
     transformer.nodes(node ? [node] : []);
     transformer.getLayer()?.batchDraw();
+
+    const ghost = ghostRef.current;
+    if (!node || !ghost) return;
+    const follow = () => {
+      ghost.position(node.position());
+      ghost.rotation(node.rotation());
+      ghost.scale(node.scale());
+      ghost.getLayer()?.batchDraw();
+    };
+    follow();
+    node.on("dragmove.ghost transform.ghost", follow);
+    return () => {
+      node.off(".ghost");
+    };
   }, [selected, objects, scale]);
 
   useEffect(() => {
@@ -140,15 +186,15 @@ export function DesignCanvas({
     return { x: position.x + result.dx, y: position.y + result.dy };
   };
 
-  // Resizing: the edges being dragged lock to the lines too. The transformer works in screen pixels, the lines
-  // are in canvas pixels, so the box is converted both ways.
+  // Resizing: the edges being dragged lock to the lines too. The transformer works in the stage's pixels, which start
+  // beyond the paper, and the lines are in canvas pixels, so the box is converted both ways.
   const snapResizeBox = (previous: Box, next: Box): Box => {
     const minimum = (rules?.minSize ?? 0) * scale;
     if (next.width < minimum || next.height < minimum) return previous;
     const toCanvas = (box: Box): Box => ({
       ...box,
-      x: box.x / scale,
-      y: box.y / scale,
+      x: (box.x - offset.x) / scale,
+      y: (box.y - offset.y) / scale,
       width: box.width / scale,
       height: box.height / scale,
     });
@@ -164,8 +210,8 @@ export function DesignCanvas({
     const { box } = result;
     return {
       ...box,
-      x: box.x * scale,
-      y: box.y * scale,
+      x: box.x * scale + offset.x,
+      y: box.y * scale + offset.y,
       width: box.width * scale,
       height: box.height * scale,
     };
@@ -185,64 +231,82 @@ export function DesignCanvas({
       {scale > 0 ? (
         <figure
           aria-label={label}
-          className="shadow-popover"
-          style={{ width: width * scale, height: height * scale }}
+          className="relative shadow-popover"
+          style={{
+            width: paper.width,
+            height: paper.height,
+            backgroundColor: PAPER_COLOR,
+          }}
         >
-          <Stage
-            ref={stageRef}
-            width={width * scale}
-            height={height * scale}
-            scaleX={scale}
-            scaleY={scale}
-            onPointerDown={deselectOnBackground}
-          >
-            {/* Three layers, so a drag repaints only what moves: the paper never does. */}
-            <Layer listening={false}>
-              <Rect width={width} height={height} fill="#ffffff" />
-            </Layer>
-            <Layer>
-              {objects.map((object) => (
-                <ObjectNode
-                  key={object.id}
-                  object={object}
-                  cachePixelRatio={cachePixelRatio}
-                  onSelect={onSelect}
-                  onChange={onObjectChange}
-                  onMoveStart={beginGesture}
-                  onMove={snap}
-                  onMoveEnd={() => guides.current?.show([])}
+          {/* The stage is the whole working area, laid over the paper. */}
+          <div className="absolute" style={{ left: -offset.x, top: -offset.y }}>
+            <Stage
+              ref={stageRef}
+              width={area.width + 2 * OVERSCAN}
+              height={area.height + 2 * OVERSCAN}
+              x={offset.x}
+              y={offset.y}
+              scaleX={scale}
+              scaleY={scale}
+              onPointerDown={deselectOnBackground}
+            >
+              {/* Layers, so a drag repaints only what moves: the paper, a DOM element, never does. */}
+              <Layer clipX={0} clipY={0} clipWidth={width} clipHeight={height}>
+                {objects.map((object) => (
+                  <ObjectNode
+                    key={object.id}
+                    object={object}
+                    cachePixelRatio={cachePixelRatio}
+                    onSelect={onSelect}
+                    onChange={onObjectChange}
+                    onMoveStart={beginGesture}
+                    onMove={snap}
+                    onMoveEnd={() => guides.current?.show([])}
+                  />
+                ))}
+              </Layer>
+              {/* The selected object, dimmed and only where the paper is not. */}
+              <Layer listening={false} opacity={OVERFLOW_OPACITY}>
+                {selected ? (
+                  <Group clipFunc={clipOutsidePaper(width, height)}>
+                    <ObjectGhost
+                      ref={ghostRef}
+                      object={selected}
+                      cachePixelRatio={cachePixelRatio}
+                    />
+                  </Group>
+                ) : null}
+              </Layer>
+              <Layer>
+                <SnapGuides
+                  handle={guides}
+                  width={width}
+                  height={height}
+                  scale={scale}
                 />
-              ))}
-            </Layer>
-            <Layer>
-              <SnapGuides
-                handle={guides}
-                width={width}
-                height={height}
-                scale={scale}
-              />
-              <Transformer
-                ref={transformerRef}
-                keepRatio={rules?.keepRatio ?? true}
-                rotateEnabled={rules?.rotate ?? true}
-                flipEnabled={false}
-                enabledAnchors={
-                  rules?.keepRatio === false ? ALL_ANCHORS : CORNER_ANCHORS
-                }
-                anchorSize={14}
-                anchorCornerRadius={7}
-                borderStroke={SELECTION_COLOR}
-                anchorStroke={SELECTION_COLOR}
-                anchorStrokeWidth={2}
-                borderStrokeWidth={1.5}
-                rotationSnaps={ROTATION_SNAPS}
-                rotationSnapTolerance={ROTATION_SNAP_TOLERANCE}
-                boundBoxFunc={snapResizeBox}
-                onTransformStart={() => selected && beginGesture(selected.id)}
-                onTransformEnd={() => guides.current?.show([])}
-              />
-            </Layer>
-          </Stage>
+                <Transformer
+                  ref={transformerRef}
+                  keepRatio={rules?.keepRatio ?? true}
+                  rotateEnabled={rules?.rotate ?? true}
+                  flipEnabled={false}
+                  enabledAnchors={
+                    rules?.keepRatio === false ? ALL_ANCHORS : CORNER_ANCHORS
+                  }
+                  anchorSize={14}
+                  anchorCornerRadius={7}
+                  borderStroke={SELECTION_COLOR}
+                  anchorStroke={SELECTION_COLOR}
+                  anchorStrokeWidth={2}
+                  borderStrokeWidth={1.5}
+                  rotationSnaps={ROTATION_SNAPS}
+                  rotationSnapTolerance={ROTATION_SNAP_TOLERANCE}
+                  boundBoxFunc={snapResizeBox}
+                  onTransformStart={() => selected && beginGesture(selected.id)}
+                  onTransformEnd={() => guides.current?.show([])}
+                />
+              </Layer>
+            </Stage>
+          </div>
         </figure>
       ) : null}
     </div>
