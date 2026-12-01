@@ -5,7 +5,6 @@ import type { ObjectDefinition } from "../base";
 import { IconAddPanel } from "./icon-add-panel";
 import {
   ICON_VIEWBOX,
-  iconPath,
   loadIconCatalog,
   loadedIconCatalog,
 } from "./icon-catalog";
@@ -19,7 +18,7 @@ export const iconObjectDefinition: ObjectDefinition<IconObject> = {
   load: loadIconCatalog,
   Content: ({ object }) => (
     <Path
-      data={iconPath(loadedIconCatalog(), object.icon)}
+      data={loadedIconCatalog().path(object.icon) ?? ""}
       fill={object.color}
       scaleX={object.width / ICON_VIEWBOX}
       scaleY={object.height / ICON_VIEWBOX}

@@ -268,7 +268,11 @@ const openIconMenu = async (page: Page) => {
 const addIcon = async (page: Page, name: string) => {
   await openIconMenu(page);
   await page.getByRole("searchbox").fill(name);
-  await page.getByRole("button", { name, exact: true }).click();
+  // The icons are painted on one canvas, filling from the right in this language: the first tile is its top right.
+  const grid = page.getByTestId("icon-grid-canvas");
+  const box = await grid.boundingBox();
+  if (!box) throw new Error("no icon grid");
+  await grid.click({ position: { x: box.width - 20, y: 20 } });
 };
 
 test("an icon picked from the menu lands on the canvas and is saved after a pause", async ({
@@ -286,7 +290,7 @@ test("an icon picked from the menu lands on the canvas and is saved after a paus
       objects: [
         {
           kind: "icon",
-          icon: "HeartIcon",
+          icon: "Heart",
           x: 540,
           y: 675,
           width: 216,
@@ -328,18 +332,33 @@ test("a save that fails says so and can be retried", async ({ page }) => {
   expect(saved).toHaveLength(1);
 });
 
-test("the icon menu offers every icon but renders only the rows in view", async ({
+test("the icon menu is one canvas, with a button per icon for the keyboard", async ({
   page,
 }) => {
   await openEditor(page);
 
   await openIconMenu(page);
 
-  const grid = page.getByTestId("icon-grid");
-  await expect(grid.getByRole("button").first()).toBeVisible();
-  const rendered = await grid.getByRole("button").count();
-  expect(rendered).toBeGreaterThan(5);
-  expect(rendered).toBeLessThan(30);
+  await expect(page.getByTestId("icon-grid-canvas")).toBeVisible();
+  // Painted, not built: a tile and an icon on the canvas rather than an element each.
+  const painted = await page
+    .getByTestId("icon-grid-canvas")
+    .evaluate((canvas: HTMLCanvasElement) => {
+      const data = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, canvas.width, 80).data;
+      return data.some((value, index) => index % 4 === 3 && value > 0);
+    });
+  expect(painted).toBe(true);
+  expect(
+    await page.locator("canvas[data-testid='icon-grid-canvas'] svg").count(),
+  ).toBe(0);
+
+  // The keyboard and screen readers get a real button for each icon, named for it.
+  await page.getByRole("searchbox").fill("heart");
+  await expect(
+    page.getByRole("button", { name: "heart", exact: true }),
+  ).toHaveCount(1);
 
   await page.getByRole("searchbox").fill("zzzz-nothing");
   await expect(page.getByText("آیکونی پیدا نشد.")).toBeVisible();

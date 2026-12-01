@@ -13,7 +13,8 @@
     "typecheck": "perpix-i18n compile && tsrs -b",
     "lint:fix": "vp lint --fix .",
     "format": "vp fmt --write .",
-    "format:check": "vp fmt --check ."
+    "format:check": "vp fmt --check .",
+    "scripts:generate-icon-paths": "node ./scripts/generate-icon-paths.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -28,7 +29,6 @@
     "@phosphor-icons/react": "^2.1.10",
     "@sentry/react": "^11.20.0",
     "@tanstack/react-query": "^5.108.4",
-    "@tanstack/react-virtual": "^3.14.31",
     "ajv": "^8.20.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
