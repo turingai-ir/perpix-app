@@ -28,7 +28,7 @@ const DEFAULT_THEME: ChartThemeTokens = {
   card: "oklch(1 0 0)",
   popover: "oklch(1 0 0)",
   popoverForeground: "oklch(0.2 0.01 285)",
-  fontFamily: '"Dastkhat Dots", system-ui, sans-serif',
+  fontFamily: '"Dastkhat", system-ui, sans-serif',
   isRtl: true,
   reducedMotion: false,
 };
