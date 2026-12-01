@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { iconPath2D, type IconCatalog } from "./icon-catalog";
@@ -21,29 +21,19 @@ const ICON_SIZE = 24;
 const RADIUS = 10;
 const VIEWBOX = 256;
 const MAX_PIXEL_RATIO = 2;
-
-/** The size of an element, kept up to date as it is resized. */
-function useWidth(ref: RefObject<HTMLElement | null>) {
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(Math.floor(entry.contentRect.width));
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-  return width;
-}
+/** Room kept at the inline end for the scrollbar. */
+const SCROLLBAR_ROOM = 12;
+/** Rows kept ready beyond the edge of the view, for the hidden buttons. */
+const OVERSCAN_ROWS = 2;
 
 /**
- * The icons as one canvas: a rounded tile and the icon's outline for each, painted with the browser's own
- * `Path2D`. A grid of buttons with an inline SVG each is dozens of DOM nodes to build, style and lay out every
- * time the search changes; this is a single element and a few dozen fills.
+ * All the icons as one canvas. However many there are, the canvas is only as tall as what is on screen: it stays
+ * pinned while the list scrolls under it, and each frame of a scroll paints just the rows in view, with
+ * the browser's own `Path2D` and without a single React render. A list of buttons with an inline SVG each would
+ * be thousands of DOM nodes to build, style and lay out.
  *
- * A canvas has no controls of its own, so a visually hidden button per icon carries the keyboard and screen
- * reader use, and the canvas draws the focus ring for whichever has focus.
+ * A canvas has no controls of its own, so a visually hidden button for each icon near the view carries the
+ * keyboard and screen reader use, and the canvas draws the focus ring for the one that has focus.
  */
 export function IconCanvasGrid({
   icons,
@@ -51,78 +41,146 @@ export function IconCanvasGrid({
   onPick,
 }: IconCanvasGridProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const width = useWidth(boxRef);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const [hovered, setHovered] = useState<number | null>(null);
   const [focused, setFocused] = useState<number | null>(null);
+  const [rows, setRows] = useState({ first: 0, last: 0 });
+  const frame = useRef(0);
 
+  const width = Math.max(0, size.width - SCROLLBAR_ROOM);
   const columns = Math.max(1, Math.floor((width + GAP) / (CELL + GAP)));
-  const cellWidth =
-    columns > 0 ? (width - GAP * (columns - 1)) / columns : CELL;
-  const rows = Math.ceil(icons.length / columns);
-  const height = Math.max(0, rows * (CELL + GAP) - GAP);
+  const cellWidth = (width - GAP * (columns - 1)) / columns;
+  const rowCount = Math.ceil(icons.length / columns);
+  const totalHeight = Math.max(0, rowCount * (CELL + GAP) - GAP);
 
+  // The size of the view.
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context || width === 0) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const viewport = scrollRef.current;
+    if (!viewport) return;
+    const measure = () =>
+      setSize({ width: viewport.clientWidth, height: viewport.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
 
-    // The tiles take the text colour, so they follow the theme.
+  // Paints the rows in view. Reads the scroll position itself, so a scroll needs no state.
+  const draw = () => {
+    const canvas = canvasRef.current;
+    const viewport = scrollRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !viewport || !context || width === 0) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, size.height);
+
+    // The tiles take the text colour, so they follow the theme and the language's direction.
     const style = getComputedStyle(canvas);
     const color = style.color;
     const ring = style.getPropertyValue("--ring").trim() || "#8b5cf6";
-    const scale = ICON_SIZE / VIEWBOX;
-    // The grid fills from the side the language starts on.
     const rtl = style.direction === "rtl";
+    const scale = ICON_SIZE / VIEWBOX;
+    const top = viewport.scrollTop;
+    const firstRow = Math.max(0, Math.floor(top / (CELL + GAP)));
+    const lastRow = Math.min(
+      rowCount - 1,
+      Math.ceil((top + size.height) / (CELL + GAP)),
+    );
 
-    icons.forEach(({ name }, index) => {
-      const column = index % columns;
-      const x = (rtl ? columns - 1 - column : column) * (cellWidth + GAP);
-      const y = Math.floor(index / columns) * (CELL + GAP);
+    for (let row = firstRow; row <= lastRow; row++) {
+      for (let column = 0; column < columns; column++) {
+        const index = row * columns + column;
+        const icon = icons[index];
+        if (!icon) break;
+        const x = (rtl ? columns - 1 - column : column) * (cellWidth + GAP);
+        const y = row * (CELL + GAP) - top;
 
-      context.fillStyle = color;
-      context.globalAlpha = index === hovered ? 0.14 : 0.06;
-      context.beginPath();
-      context.roundRect(x, y, cellWidth, CELL, RADIUS);
-      context.fill();
-
-      const path = iconPath2D(catalog, name);
-      if (path) {
-        context.globalAlpha = 1;
-        context.save();
-        context.translate(
-          x + (cellWidth - ICON_SIZE) / 2,
-          y + (CELL - ICON_SIZE) / 2,
-        );
-        context.scale(scale, scale);
-        context.fill(path);
-        context.restore();
-      }
-
-      if (index === focused) {
-        context.globalAlpha = 1;
-        context.strokeStyle = ring;
-        context.lineWidth = 2;
+        context.fillStyle = color;
+        context.globalAlpha = index === hovered ? 0.14 : 0.06;
         context.beginPath();
-        context.roundRect(x + 1, y + 1, cellWidth - 2, CELL - 2, RADIUS);
-        context.stroke();
+        context.roundRect(x, y, cellWidth, CELL, RADIUS);
+        context.fill();
+
+        const path = iconPath2D(catalog, icon.name);
+        if (path) {
+          context.globalAlpha = 1;
+          context.save();
+          context.translate(
+            x + (cellWidth - ICON_SIZE) / 2,
+            y + (CELL - ICON_SIZE) / 2,
+          );
+          context.scale(scale, scale);
+          context.fill(path);
+          context.restore();
+        }
+
+        if (index === focused) {
+          context.globalAlpha = 1;
+          context.strokeStyle = ring;
+          context.lineWidth = 2;
+          context.beginPath();
+          context.roundRect(x + 1, y + 1, cellWidth - 2, CELL - 2, RADIUS);
+          context.stroke();
+        }
       }
-    });
+    }
     context.globalAlpha = 1;
-  }, [icons, catalog, width, height, columns, cellWidth, hovered, focused]);
+  };
+
+  // Everything that changes how the grid looks repaints it; the scroll handler below uses the latest of these.
+  const paint = useRef(draw);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (canvas && width > 0 && size.height > 0) {
+      const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+      // Setting the size clears the canvas, so it is done only when the size really changed.
+      const wanted = [
+        Math.round(width * ratio),
+        Math.round(size.height * ratio),
+      ];
+      if (canvas.width !== wanted[0] || canvas.height !== wanted[1]) {
+        [canvas.width, canvas.height] = wanted;
+      }
+    }
+    paint.current = draw;
+    draw();
+    // `draw` is rebuilt every render on purpose, from the values listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [icons, catalog, width, size.height, columns, hovered, focused]);
+
+  const onScroll = () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      paint.current();
+      const top = scrollRef.current?.scrollTop ?? 0;
+      const first = Math.max(0, Math.floor(top / (CELL + GAP)) - OVERSCAN_ROWS);
+      const last =
+        Math.ceil((top + size.height) / (CELL + GAP)) + OVERSCAN_ROWS;
+      // Only a change of row re-renders, and only the hidden buttons.
+      setRows((current) =>
+        current.first === first && current.last === last
+          ? current
+          : { first, last },
+      );
+    });
+  };
+  useEffect(() => {
+    onScroll();
+    return () => cancelAnimationFrame(frame.current);
+    // The window of rows follows the size of the view and the number of columns.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size.height, columns, icons]);
 
   /** The icon under a pointer, if it is on a tile and not in the gap between. */
   const indexAt = (clientX: number, clientY: number): number | null => {
     const canvas = canvasRef.current;
-    if (!canvas) return null;
+    const viewport = scrollRef.current;
+    if (!canvas || !viewport) return null;
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    const y = clientY - rect.top + viewport.scrollTop;
     const visualColumn = Math.floor(x / (cellWidth + GAP));
     const column =
       getComputedStyle(canvas).direction === "rtl"
@@ -132,7 +190,9 @@ export function IconCanvasGrid({
     if (x - visualColumn * (cellWidth + GAP) > cellWidth) return null;
     if (y - row * (CELL + GAP) > CELL) return null;
     const index = row * columns + column;
-    return visualColumn < columns && index < icons.length ? index : null;
+    return visualColumn < columns && column >= 0 && index < icons.length
+      ? index
+      : null;
   };
 
   // Keyboard focus moves the ring, and brings the tile into view.
@@ -147,15 +207,25 @@ export function IconCanvasGrid({
     }
   };
 
+  const firstNearby = rows.first * columns;
+  const nearby = icons
+    .slice(firstNearby, (rows.last + 1) * columns)
+    .map((icon, offset) => ({ icon, index: firstNearby + offset }));
+
   return (
-    <ScrollArea className="h-[44dvh]" viewportRef={scrollRef}>
-      <div ref={boxRef} className="relative w-full pe-3">
+    <ScrollArea
+      className="h-[44dvh]"
+      viewportRef={scrollRef}
+      onScrollCapture={onScroll}
+      data-testid="icon-grid"
+    >
+      <div className="relative" style={{ height: totalHeight }}>
         <canvas
           ref={canvasRef}
           data-testid="icon-grid-canvas"
           aria-hidden
-          className="block cursor-pointer text-foreground"
-          style={{ width, height }}
+          className="sticky top-0 block cursor-pointer text-foreground"
+          style={{ width, height: size.height }}
           onPointerMove={(event) =>
             event.pointerType === "mouse" &&
             setHovered(indexAt(event.clientX, event.clientY))
@@ -168,15 +238,15 @@ export function IconCanvasGrid({
           }}
         />
         <ul className="sr-only">
-          {icons.map(({ name, words }, index) => (
-            <li key={name}>
+          {nearby.map(({ icon, index }) => (
+            <li key={icon.name}>
               <button
                 type="button"
-                onClick={() => onPick(name)}
+                onClick={() => onPick(icon.name)}
                 onFocus={() => focusIcon(index)}
                 onBlur={() => setFocused(null)}
               >
-                {words}
+                {icon.words}
               </button>
             </li>
           ))}

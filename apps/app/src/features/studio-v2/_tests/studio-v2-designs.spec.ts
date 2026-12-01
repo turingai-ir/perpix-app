@@ -354,6 +354,18 @@ test("the icon menu is one canvas, with a button per icon for the keyboard", asy
     await page.locator("canvas[data-testid='icon-grid-canvas'] svg").count(),
   ).toBe(0);
 
+  // All of the icons are in the list, but only the ones near the view are built: a thousand and a half of them
+  // are a scroll away, not in the page.
+  const buttons = page.getByTestId("icon-grid").getByRole("button");
+  expect(await buttons.count()).toBeGreaterThan(5);
+  expect(await buttons.count()).toBeLessThan(120);
+  await page.getByTestId("icon-grid").getByTestId("icon-grid-canvas").hover();
+  await page.mouse.wheel(0, 60000);
+  await expect(
+    page.getByRole("button", { name: "yin yang", exact: true }),
+  ).toHaveCount(1);
+  expect(await buttons.count()).toBeLessThan(120);
+
   // The keyboard and screen readers get a real button for each icon, named for it.
   await page.getByRole("searchbox").fill("heart");
   await expect(

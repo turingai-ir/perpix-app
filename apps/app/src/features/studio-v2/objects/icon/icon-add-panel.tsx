@@ -12,12 +12,6 @@ import { IconCanvasGrid } from "./icon-canvas-grid";
 import { createIconObject, type IconObject } from "./icon-model";
 
 /**
- * The most icons shown at once; a search narrows them down, so the rest are one word away. They are painted on
- * one canvas, so this is a choice of how much to put in front of a person, not of what the page can bear.
- */
-const MAX_SHOWN = 48;
-
-/**
  * How well an icon's words match what was typed, the lower the better, or null for no match: the exact name,
  * then names that start with it, then names with a word that starts with it, then names that contain it.
  * Among equals the alphabetical order of the catalog stands.
@@ -46,12 +40,11 @@ export function IconAddPanel({
   );
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return words.slice(0, MAX_SHOWN);
+    if (!needle) return words;
     return words
       .map((icon) => ({ icon, rank: rankMatch(icon.words, needle) }))
       .filter(({ rank }) => rank !== null)
       .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
-      .slice(0, MAX_SHOWN)
       .map(({ icon }) => icon);
   }, [words, query]);
 
@@ -98,11 +91,6 @@ export function IconAddPanel({
                 onOpenChange(false);
               }}
             />
-            {shown.length === MAX_SHOWN ? (
-              <Typography variant="caption" tone="muted" align="center">
-                {t("features.studioV2.editor.searchForMore")}
-              </Typography>
-            ) : null}
           </>
         ) : (
           <Typography variant="footnote" tone="muted" align="center">
