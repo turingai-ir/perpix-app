@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Group, Layer, Stage, Transformer } from "react-konva";
 import type Konva from "konva";
 
@@ -14,7 +14,7 @@ import { definitionOf, type DesignObject } from "../objects/registry";
 import type { Playhead } from "../hooks/use-playhead";
 import { isVisibleAt } from "../model/timeline";
 import { ObjectGhost } from "./object-ghost";
-import { ObjectNode } from "./object-node";
+import { ObjectNode, type ObjectController } from "./object-node";
 import { SnapGuides, type SnapGuidesHandle } from "./snap-guides";
 const CORNER_ANCHORS = ["top-left", "top-right", "bottom-left", "bottom-right"];
 const ALL_ANCHORS = [
@@ -206,10 +206,12 @@ export function DesignCanvas({
     }
   }, [pixelRatio, scale]);
 
-  // Objects are kept as bitmaps while they move; one at the screen's own resolution is as sharp as it can show.
+  // Objects are kept as bitmaps while they move, at about the screen's own resolution. The resolution moves in
+  // half steps, so a small change of the canvas's size (the timeline opening beside it) keeps the bitmaps and
+  // does not make every object draw itself again.
   const cachePixelRatio = Math.min(
     MAX_PIXEL_RATIO,
-    Math.max(0.5, scale * pixelRatio),
+    Math.max(0.5, Math.ceil(scale * pixelRatio * 2) / 2),
   );
 
   const beginGesture = (id: string) => {
@@ -262,6 +264,23 @@ export function DesignCanvas({
     };
   };
 
+  // The frames get one controller for good, which reads the latest of what it needs: a frame handed new functions
+  // on every render would have to render every time, with the editor, for every object on the canvas.
+  const latest = useRef({ onSelect, onObjectChange, snap, beginGesture });
+  useLayoutEffect(() => {
+    latest.current = { onSelect, onObjectChange, snap, beginGesture };
+  });
+  const controller = useMemo<ObjectController>(
+    () => ({
+      select: (id) => latest.current.onSelect(id),
+      change: (object) => latest.current.onObjectChange(object),
+      moveStart: (id) => latest.current.beginGesture(id),
+      move: (object, position) => latest.current.snap(object, position),
+      moveEnd: () => guides.current?.show([]),
+    }),
+    [],
+  );
+
   // The background is not listening, so a press on empty canvas hits nothing but the stage itself.
   const deselectOnBackground = (event: Konva.KonvaEventObject<Event>) => {
     if (event.target === event.target.getStage()) onSelect(null);
@@ -308,11 +327,7 @@ export function DesignCanvas({
                     key={object.id}
                     object={object}
                     cachePixelRatio={cachePixelRatio}
-                    onSelect={onSelect}
-                    onChange={onObjectChange}
-                    onMoveStart={beginGesture}
-                    onMove={snap}
-                    onMoveEnd={() => guides.current?.show([])}
+                    controller={controller}
                   />
                 ))}
               </Layer>

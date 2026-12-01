@@ -1,39 +1,43 @@
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import { Group, Rect } from "react-konva";
 import type Konva from "konva";
 
 import { useBitmapCache } from "../hooks/use-bitmap-cache";
 import { definitionOf, type DesignObject } from "../objects/registry";
 
-interface ObjectNodeProps {
-  object: DesignObject;
-  onSelect: (id: string) => void;
-  onChange: (object: DesignObject) => void;
-  /** The resolution the object is kept at while it moves. */
-  cachePixelRatio: number;
+/**
+ * What an object's frame asks of the canvas. It keeps one identity for as long as the canvas lives, so a frame
+ * is rendered again only when its own object changes, not whenever the editor does.
+ */
+export interface ObjectController {
+  select: (id: string) => void;
+  change: (object: DesignObject) => void;
   /** A drag has begun. */
-  onMoveStart?: (id: string) => void;
-  /** While dragging: given where the object is, answers where it should be (a snap), or nothing to leave it. */
-  onMove?: (
+  moveStart: (id: string) => void;
+  /** While dragging: given where the object is, answers where it should be (a snap). */
+  move: (
     object: DesignObject,
     position: { x: number; y: number },
   ) => { x: number; y: number } | void;
   /** The drag is over, however it ended. */
-  onMoveEnd?: () => void;
+  moveEnd: () => void;
+}
+
+interface ObjectNodeProps {
+  object: DesignObject;
+  /** The resolution the object is kept at while it moves. */
+  cachePixelRatio: number;
+  controller: ObjectController;
 }
 
 /**
  * The frame every object has on the canvas, whatever it is: placed by its centre, selectable, draggable and
  * transformable. What is inside the frame is the object kind's own `Content`.
  */
-export function ObjectNode({
+export const ObjectNode = memo(function ObjectNode({
   object,
-  onSelect,
-  onChange,
   cachePixelRatio,
-  onMoveStart,
-  onMove,
-  onMoveEnd,
+  controller,
 }: ObjectNodeProps) {
   const { Content, transform } = definitionOf(object);
   const group = useRef<Konva.Group>(null);
@@ -52,16 +56,20 @@ export function ObjectNode({
       offsetY={object.height / 2}
       rotation={object.rotation}
       draggable
-      onPointerDown={() => onSelect(object.id)}
-      onDragStart={() => onMoveStart?.(object.id)}
+      onPointerDown={() => controller.select(object.id)}
+      onDragStart={() => controller.moveStart(object.id)}
       onDragMove={(event) => {
         const node = event.target;
-        const next = onMove?.(object, { x: node.x(), y: node.y() });
+        const next = controller.move(object, { x: node.x(), y: node.y() });
         if (next) node.position(next);
       }}
       onDragEnd={(event) => {
-        onMoveEnd?.();
-        onChange({ ...object, x: event.target.x(), y: event.target.y() });
+        controller.moveEnd();
+        controller.change({
+          ...object,
+          x: event.target.x(),
+          y: event.target.y(),
+        });
       }}
       onTransformEnd={(event) => {
         const node = event.target;
@@ -72,7 +80,7 @@ export function ObjectNode({
           node.height() * node.scaleY(),
         );
         node.scale({ x: 1, y: 1 });
-        onChange({
+        controller.change({
           ...object,
           x: node.x(),
           y: node.y(),
@@ -90,4 +98,4 @@ export function ObjectNode({
       </Group>
     </Group>
   );
-}
+});

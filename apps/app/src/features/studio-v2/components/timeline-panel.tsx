@@ -43,7 +43,6 @@ export function TimelinePanel({
 }: TimelinePanelProps) {
   const { t } = useAppTranslate();
   const playing = usePlaying(playhead);
-  const tenths = usePlayheadTenths(playhead);
 
   return (
     <section
@@ -71,16 +70,7 @@ export function TimelinePanel({
             <PlayIcon weight="fill" aria-hidden />
           )}
         </Button>
-        <Typography
-          render={<output />}
-          variant="footnote"
-          numeric
-          aria-label={t("features.studioV2.timeline.time")}
-          className="min-w-0 flex-1 truncate ps-1"
-          dir="ltr"
-        >
-          {formatTime(tenths / 10)} / {formatTime(duration)}
-        </Typography>
+        <TimeReadout playhead={playhead} duration={duration} />
         <Button
           size="icon-sm"
           variant="subtle"
@@ -128,5 +118,33 @@ export function TimelinePanel({
         </Typography>
       )}
     </section>
+  );
+}
+
+/**
+ * The time as text. It is a component of its own so that the ten renders a second while playing are this one
+ * line of text, and not the panel with its timeline.
+ */
+function TimeReadout({
+  playhead,
+  duration,
+}: {
+  playhead: Playhead;
+  duration: number;
+}) {
+  const { t } = useAppTranslate();
+  const tenths = usePlayheadTenths(playhead);
+
+  return (
+    <Typography
+      render={<output />}
+      variant="footnote"
+      numeric
+      aria-label={t("features.studioV2.timeline.time")}
+      className="min-w-0 flex-1 truncate ps-1"
+      dir="ltr"
+    >
+      {formatTime(tenths / 10)} / {formatTime(duration)}
+    </Typography>
   );
 }
