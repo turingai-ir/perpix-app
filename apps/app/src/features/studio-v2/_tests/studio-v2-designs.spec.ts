@@ -29,6 +29,7 @@ const full = (design: MockDesign) => ({
 interface Failures {
   list?: number;
   delete?: number;
+  save?: number;
 }
 
 /** A small in-memory studio v2 backend, so the screens can be driven end to end. */
@@ -39,6 +40,8 @@ async function mockStudio(
 ) {
   const designs = [...initial];
   const requests: Array<{ method: string; body: unknown }> = [];
+  const saved: Array<{ document: Record<string, unknown>; revision: number }> =
+    [];
 
   await mockAuthenticatedSession(page);
   await page.route("**/api/v1/user/me", (route) =>
@@ -68,7 +71,7 @@ async function mockStudio(
     const uuid = pathname.split("/").at(-1);
     const isCollection = pathname.endsWith("/studio/designs");
     const body = request.postDataJSON() as Omit<MockDesign, "uuid"> | null;
-    requests.push({ method, body });
+    if (method !== "PUT") requests.push({ method, body });
 
     if (isCollection && method === "GET") {
       if (failures.list) {
@@ -87,6 +90,24 @@ async function mockStudio(
     const design = designs.find((item) => item.uuid === uuid);
     if (!design) return route.fulfill({ status: 404, json: {} });
     if (method === "GET") return route.fulfill({ json: full(design) });
+    if (method === "PUT") {
+      if (failures.save) {
+        failures.save -= 1;
+        return route.fulfill({ status: 500, json: {} });
+      }
+      const save = request.postDataJSON() as {
+        document: Record<string, unknown>;
+        revision: number;
+      };
+      saved.push(save);
+      return route.fulfill({
+        json: {
+          ...full(design),
+          document: save.document,
+          revision: save.revision + 1,
+        },
+      });
+    }
     if (failures.delete) {
       failures.delete -= 1;
       return route.fulfill({ status: 500, json: {} });
@@ -95,7 +116,7 @@ async function mockStudio(
     return route.fulfill({ status: 204, body: "" });
   });
 
-  return { designs, requests };
+  return { designs, requests, saved };
 }
 
 const posted = (requests: Array<{ method: string; body: unknown }>) =>
@@ -222,4 +243,63 @@ test("a missing design says so", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "برگشت به طرح‌ها" }),
   ).toBeVisible();
+});
+
+const openEditor = async (page: Page, failures: Failures = {}) => {
+  const studio = await mockStudio(
+    page,
+    [{ uuid: "a", title: "پوستر", width: 1080, height: 1350 }],
+    failures,
+  );
+  await page.goto("/studio-v2/a");
+  await expect(page.getByTestId("design-canvas-area")).toBeVisible();
+  return studio;
+};
+
+const addIcon = async (page: Page, name: string) => {
+  await page.getByRole("button", { name: "افزودن آیکون" }).click();
+  await page.getByRole("button", { name, exact: true }).click();
+};
+
+test("an icon picked from the menu lands on the canvas and is saved after a pause", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+
+  await addIcon(page, "قلب");
+
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved).toHaveLength(1);
+  expect(saved[0]).toMatchObject({
+    revision: 1,
+    document: { items: [{ kind: "icon", icon: "heart", x: 540, y: 675 }] },
+  });
+});
+
+test("changes made in a burst are sent once, and the next save moves on from the new revision", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+
+  await addIcon(page, "قلب");
+  await addIcon(page, "ستاره");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved).toHaveLength(1);
+  expect((saved[0]?.document.items as unknown[] | undefined)?.length).toBe(2);
+
+  await page.getByRole("button", { name: "قرمز" }).click();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved).toHaveLength(2);
+  expect(saved[1]?.revision).toBe(2);
+});
+
+test("a save that fails says so and can be retried", async ({ page }) => {
+  const { saved } = await openEditor(page, { save: 1 });
+
+  await addIcon(page, "قلب");
+  await expect(page.getByText("ذخیره نشد")).toBeVisible();
+
+  await page.getByRole("button", { name: "دوباره امتحان کن" }).click();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved).toHaveLength(1);
 });

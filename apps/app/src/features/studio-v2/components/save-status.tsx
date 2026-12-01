@@ -1,0 +1,45 @@
+import { Button } from "@perpix/ui/components/button";
+import { Typography } from "@perpix/ui/components/typography";
+import { useAppTranslate } from "@/shared/hooks";
+import type { SaveStatus as Status } from "../hooks/use-design-autosave";
+
+interface SaveStatusProps {
+  status: Status;
+  onRetry: () => void;
+}
+
+const MESSAGES = {
+  saved: "features.studioV2.editor.saved",
+  saving: "features.studioV2.editor.saving",
+  error: "features.studioV2.editor.saveFailed",
+  conflict: "features.studioV2.editor.conflict",
+} as const satisfies Record<Status, string>;
+
+/** Whether the latest change has reached the server, announced politely so it does not interrupt. */
+export function SaveStatus({ status, onRetry }: SaveStatusProps) {
+  const { t } = useAppTranslate();
+  const failed = status === "error";
+  const conflict = status === "conflict";
+
+  return (
+    <div className="flex shrink-0 items-center gap-1" data-save-status={status}>
+      <Typography
+        render={<output />}
+        variant="caption"
+        tone={failed || conflict ? "destructive" : "muted"}
+      >
+        {t(MESSAGES[status])}
+      </Typography>
+      {failed ? (
+        <Button size="xs" variant="subtle" onClick={onRetry}>
+          {t("features.studioV2.retry")}
+        </Button>
+      ) : null}
+      {conflict ? (
+        <Button size="xs" variant="subtle" onClick={() => location.reload()}>
+          {t("features.studioV2.editor.reload")}
+        </Button>
+      ) : null}
+    </div>
+  );
+}

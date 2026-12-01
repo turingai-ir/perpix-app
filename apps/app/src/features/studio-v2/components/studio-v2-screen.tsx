@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Backdrop } from "@perpix/ui/components/backdrop";
 import { Typography } from "@perpix/ui/components/typography";
+import { cn } from "@perpix/ui/lib/utils";
 
 interface StudioV2ScreenProps {
   title: ReactNode;
@@ -9,6 +10,13 @@ interface StudioV2ScreenProps {
   action?: ReactNode;
   /** A floating bar under the content, within thumb reach on a phone. */
   footer?: ReactNode;
+  /**
+   * An editor: the content fills the space between the bars instead of scrolling under them, and the footer
+   * stays at every width.
+   */
+  fill?: boolean;
+  /** With `fill`: the footer has a second row, so the content leaves room for it. */
+  footerTall?: boolean;
   children: ReactNode;
 }
 
@@ -20,6 +28,8 @@ export function StudioV2Screen({
   title,
   action,
   footer,
+  fill = false,
+  footerTall = false,
   children,
 }: StudioV2ScreenProps) {
   return (
@@ -40,12 +50,35 @@ export function StudioV2Screen({
           {action}
         </div>
       </header>
-      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-inset pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-28 md:px-inset-lg md:pb-inset-lg">
-        <div className="mx-auto max-w-6xl">{children}</div>
+      <main
+        className={cn(
+          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+5.5rem)] md:px-inset-lg",
+          fill
+            ? cn(
+                "overflow-hidden",
+                footerTall
+                  ? "pb-[calc(env(safe-area-inset-bottom)+9rem)]"
+                  : "pb-[calc(env(safe-area-inset-bottom)+5.25rem)]",
+              )
+            : "overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",
+        )}
+      >
+        <div className={cn("mx-auto max-w-6xl", fill && "size-full")}>
+          {children}
+        </div>
       </main>
       {footer ? (
-        <footer className="absolute inset-x-0 bottom-0 z-10 px-inset pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:hidden">
-          <div className="rounded-full glass p-1">{footer}</div>
+        <footer
+          className={cn(
+            "absolute inset-x-0 bottom-0 z-10 px-inset pb-[calc(env(safe-area-inset-bottom)+0.75rem)]",
+            !fill && "md:hidden",
+          )}
+        >
+          {fill ? (
+            <div className="flex justify-center">{footer}</div>
+          ) : (
+            <div className="rounded-full glass p-1">{footer}</div>
+          )}
         </footer>
       ) : null}
     </div>

@@ -1,20 +1,17 @@
 import { Link as RouterLink, useParams } from "react-router";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 
-import { Card } from "@perpix/ui/components/card";
 import { Link } from "@perpix/ui/components/link";
 import { Skeleton } from "@perpix/ui/components/skeleton";
-import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { useDesign } from "../hooks/use-designs";
 import { designErrorKey, isMissing } from "../model/design-error";
-import { formatSize } from "../model/design-sizes";
 import { DesignsError } from "./designs-error";
-import { SizeThumb } from "./size-thumb";
+import { DesignEditor } from "./design-editor";
 import { StudioV2Screen } from "./studio-v2-screen";
 
-/** One design. The canvas editor comes next; for now it shows what was made. */
+/** One design: loading and failure states here, the editor once it is loaded. */
 export function DesignPage() {
   const { t } = useAppTranslate();
   const { designUuid = "" } = useParams();
@@ -42,6 +39,13 @@ export function DesignPage() {
     </Link>
   );
 
+  // Loaded, the editor takes over the whole screen, bars included.
+  if (design.isSuccess) {
+    return (
+      <DesignEditor key={design.data.uuid} design={design.data} back={back} />
+    );
+  }
+
   return (
     <StudioV2Screen title={title} action={back}>
       {design.isPending ? (
@@ -58,21 +62,6 @@ export function DesignPage() {
             isMissing(design.error) ? undefined : () => void design.refetch()
           }
         />
-      ) : null}
-      {design.isSuccess ? (
-        <Card className="aspect-4/3 w-full items-center justify-center">
-          <SizeThumb
-            width={design.data.width}
-            height={design.data.height}
-            className="size-32"
-          />
-          <Typography variant="subhead" tone="muted" numeric>
-            {formatSize(design.data.width, design.data.height)}
-          </Typography>
-          <Typography variant="footnote" tone="muted" align="center">
-            {t("features.studioV2.design.editorSoon")}
-          </Typography>
-        </Card>
       ) : null}
     </StudioV2Screen>
   );

@@ -38,6 +38,24 @@ export const createDesign = async (design: NewDesign): Promise<Design> => {
   return designSchema.parse(data);
 };
 
+export interface DesignSave {
+  document: Record<string, unknown>;
+  schema_version: number;
+  /** The revision the document was made from. */
+  revision: number;
+}
+
+export const saveDesign = async (
+  uuid: string,
+  save: DesignSave,
+): Promise<Design> => {
+  const { data } = await apiClient.PUT("/api/v1/studio/designs/{design_uuid}", {
+    params: { path: { design_uuid: uuid } },
+    body: save,
+  });
+  return designSchema.parse(data);
+};
+
 /** A design that is already gone is as good as deleted. */
 export const deleteDesign = async (uuid: string): Promise<void> => {
   try {
