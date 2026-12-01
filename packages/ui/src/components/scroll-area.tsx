@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import { useScrollEdgeFade } from "@perpix/ui/hooks/use-scroll-edge-fade";
 import { cn } from "@perpix/ui/lib/utils";
@@ -7,6 +8,8 @@ type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
   orientation?: "vertical" | "horizontal" | "both";
   /** Optional class name forwarded to the scrollable viewport */
   viewportClassName?: string;
+  /** The scrolling element, for code that has to measure or drive it (a virtualised list). */
+  viewportRef?: Ref<HTMLDivElement>;
 };
 
 /**
@@ -16,6 +19,7 @@ type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
 function ScrollArea({
   className,
   viewportClassName,
+  viewportRef,
   orientation = "vertical",
   children,
   ...props
@@ -31,7 +35,11 @@ function ScrollArea({
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
-        ref={fade.ref}
+        ref={(node) => {
+          fade.ref(node);
+          if (typeof viewportRef === "function") viewportRef(node);
+          else if (viewportRef) viewportRef.current = node;
+        }}
         style={scrollsSideways ? fade.style : undefined}
         data-slot="scroll-area-viewport"
         className={cn(

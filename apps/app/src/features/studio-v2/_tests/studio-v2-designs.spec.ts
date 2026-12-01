@@ -315,8 +315,8 @@ test("the icon menu offers every icon but renders only the rows in view", async 
   const grid = page.getByTestId("icon-grid");
   await expect(grid.getByRole("button").first()).toBeVisible();
   const rendered = await grid.getByRole("button").count();
-  expect(rendered).toBeGreaterThan(10);
-  expect(rendered).toBeLessThan(150);
+  expect(rendered).toBeGreaterThan(5);
+  expect(rendered).toBeLessThan(30);
 
   await page.getByRole("searchbox").fill("zzzz-nothing");
   await expect(page.getByText("آیکونی پیدا نشد.")).toBeVisible();
