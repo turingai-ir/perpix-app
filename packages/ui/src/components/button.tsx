@@ -26,7 +26,7 @@ import { triggerHaptic, type HapticFeedbackType } from "@perpix/ui/lib/haptic";
  *  - icon-xs, icon-sm, icon, icon-lg, icon-xl
  */
 const buttonVariants = cva(
-  "relative inline-flex shrink-0 align-middle pressable items-center justify-center gap-2 text-body font-semibold whitespace-nowrap focus-ring transition-[filter,background-color,transform] duration-(--duration-press) select-none motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-45 data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+  "relative inline-flex shrink-0 pressable items-center justify-center gap-2 align-middle text-body font-semibold whitespace-nowrap focus-ring transition-[filter,background-color,transform] duration-(--duration-press) select-none disabled:pointer-events-none disabled:not-data-loading:opacity-45 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:not-data-loading:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -47,18 +47,18 @@ const buttonVariants = cva(
         pill: "rounded-full",
       },
       size: {
-        xs: "h-7 px-2.5 text-caption pointer-coarse:h-11 pointer-coarse:px-3.5 [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-8 px-3.5 text-footnote pointer-coarse:h-11 pointer-coarse:px-4",
-        default: "h-10 px-5 pointer-coarse:h-11 pointer-coarse:px-5",
-        lg: "h-12 px-6 text-headline pointer-coarse:h-12",
-        xl: "h-14 px-8 text-title-3 pointer-coarse:h-14 [&_svg:not([class*='size-'])]:size-5.5",
+        xs: "h-7 px-2 text-caption pointer-coarse:h-touch pointer-coarse:px-3 [&_svg:not([class*='size-'])]:size-4",
+        sm: "h-8 px-3 text-footnote pointer-coarse:h-touch pointer-coarse:px-4",
+        default: "h-9 px-4 pointer-coarse:h-touch pointer-coarse:px-5",
+        lg: "h-10 px-5 text-headline pointer-coarse:h-touch pointer-coarse:px-5",
+        xl: "h-12 px-6 text-title-3 pointer-coarse:h-touch-lg [&_svg:not([class*='size-'])]:size-5",
         "icon-xs":
-          "size-7 pointer-coarse:size-11 [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-sm": "size-8 pointer-coarse:size-11",
-        icon: "size-10 pointer-coarse:size-11",
-        "icon-lg": "size-12 pointer-coarse:size-12",
+          "size-7 pointer-coarse:size-touch [&_svg:not([class*='size-'])]:size-4",
+        "icon-sm": "size-8 pointer-coarse:size-touch",
+        icon: "size-9 pointer-coarse:size-touch",
+        "icon-lg": "size-10 pointer-coarse:size-touch",
         "icon-xl":
-          "size-14 pointer-coarse:size-14 [&_svg:not([class*='size-'])]:size-6",
+          "size-12 pointer-coarse:size-touch-lg [&_svg:not([class*='size-'])]:size-6",
       },
     },
     defaultVariants: { variant: "glass", shape: "rounded", size: "default" },

@@ -5,11 +5,12 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const checkboxVariants = cva(
-  "peer relative inline-flex shrink-0 align-middle pressable cursor-pointer items-center justify-center rounded-control border focus-ring transition-[background-color,border-color,box-shadow,transform] duration-(--duration-press) outline-none motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-55 data-disabled:cursor-not-allowed data-disabled:opacity-55 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-checked:shadow-raised data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground data-indeterminate:shadow-raised forced-colors:border-[ButtonText] forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText] forced-colors:data-indeterminate:border-[Highlight] forced-colors:data-indeterminate:bg-[Highlight] forced-colors:data-indeterminate:text-[HighlightText]",
+  "peer relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center rounded-md border align-middle focus-ring transition-[background-color,border-color,box-shadow,transform] duration-(--duration-press) outline-none disabled:cursor-not-allowed disabled:opacity-55 data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground data-indeterminate:shadow-raised motion-reduce:transition-none forced-colors:border-[ButtonText] forced-colors:data-indeterminate:border-[Highlight] forced-colors:data-indeterminate:bg-[Highlight] forced-colors:data-indeterminate:text-[HighlightText] pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-checked:shadow-raised forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText] data-disabled:cursor-not-allowed data-disabled:opacity-55",
   {
     variants: {
       variant: {
-        default: "border-foreground/30 bg-card/85 hover:border-foreground/45",
+        default:
+          "border-foreground/45 bg-foreground/10 hover:border-foreground/60",
         glass: "glass-flat border-glass-edge-light",
       },
       size: {
@@ -69,11 +70,11 @@ function Checkbox({
       >
         <CheckIcon
           aria-hidden="true"
-          className="size-3.5 pointer-coarse:size-4 [[data-indeterminate]_&]:hidden"
+          className="size-3 pointer-coarse:size-4 [[data-indeterminate]_&]:hidden"
         />
         <MinusIcon
           aria-hidden="true"
-          className="hidden size-3.5 pointer-coarse:size-4 [[data-indeterminate]_&]:block"
+          className="hidden size-3 pointer-coarse:size-4 [[data-indeterminate]_&]:block"
         />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

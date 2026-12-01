@@ -18,7 +18,7 @@ function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
 }
 
 const dropdownMenuVariants = cva(
-  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop overflow-y-auto overscroll-contain rounded-overlay p-1.5 shadow-modal focus-ring outline-none",
+  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop overflow-y-auto overscroll-contain rounded-card p-1 shadow-modal focus-ring outline-none",
   {
     variants: {
       variant: {
@@ -76,14 +76,14 @@ function DropdownMenuContent({
 }
 
 const dropdownMenuItemVariants = cva(
-  "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 text-body transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none motion-reduce:transition-none active:scale-[0.98] pointer-coarse:min-h-11 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText]",
+  "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 text-body transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none active:scale-[0.98] motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "text-foreground data-highlighted:bg-primary/10 data-highlighted:text-primary active:bg-primary/15",
+          "text-foreground active:bg-primary/15 data-highlighted:bg-primary/10 data-highlighted:text-primary",
         destructive:
-          "text-destructive data-highlighted:bg-destructive/12 active:bg-destructive/18",
+          "text-destructive active:bg-destructive/18 data-highlighted:bg-destructive/12",
       },
     },
     defaultVariants: {
@@ -151,7 +151,7 @@ function DropdownMenuCheckboxItem({
       {...props}
     >
       {children}
-      <MenuPrimitive.CheckboxItemIndicator className="absolute end-2.5 flex items-center justify-center text-primary">
+      <MenuPrimitive.CheckboxItemIndicator className="absolute end-2 flex items-center justify-center text-primary">
         <CheckIcon aria-hidden="true" />
       </MenuPrimitive.CheckboxItemIndicator>
     </MenuPrimitive.CheckboxItem>
@@ -171,10 +171,7 @@ function DropdownMenuLabel({ className, ...props }: DropdownMenuLabelProps) {
   return (
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
-      className={cn(
-        "px-2.5 py-1.5 text-footnote text-muted-foreground",
-        className,
-      )}
+      className={cn("px-2 py-1 text-footnote text-muted-foreground", className)}
       {...props}
     />
   );

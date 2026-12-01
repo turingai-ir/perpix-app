@@ -142,7 +142,7 @@ function ChipGroup({
         className={cn(
           "flex items-center gap-group",
           scrollable
-            ? "w-full max-w-full flex-nowrap overflow-x-auto no-scrollbar overscroll-x-contain py-0.5 select-none cursor-grab active:cursor-grabbing"
+            ? "no-scrollbar w-full max-w-full cursor-grab flex-nowrap overflow-x-auto overscroll-x-contain py-1 select-none active:cursor-grabbing"
             : "flex-wrap",
           className,
         )}
@@ -173,7 +173,7 @@ function ChipGroup({
 }
 
 const chipVariants = cva(
-  "relative inline-flex shrink-0 align-middle items-center gap-1.5 font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 forced-colors:border forced-colors:border-[ButtonText]",
+  "relative inline-flex shrink-0 items-center gap-1 align-middle font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none motion-reduce:transition-none forced-colors:border forced-colors:border-[ButtonText] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -184,20 +184,20 @@ const chipVariants = cva(
           "border border-border bg-transparent text-foreground hover:bg-foreground/6",
         tinted: "glass-tinted text-night-foreground",
         info: "border border-info/25 bg-info/12 text-info",
-        success: "glass-tinted glass-tint-success text-night-foreground",
+        success: "glass-tinted text-night-foreground glass-tint-success",
         warning: "border border-warning/25 bg-warning/15 text-warning",
         destructive:
-          "glass-tinted glass-tint-destructive text-night-foreground",
+          "glass-tinted text-night-foreground glass-tint-destructive",
       },
       selected: {
         true: "",
         false: "",
       },
       size: {
-        sm: "h-7 px-2.5 text-caption pointer-coarse:min-h-11 pointer-coarse:px-3 [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-7 px-2 text-caption pointer-coarse:min-h-touch pointer-coarse:px-3 [&_svg:not([class*='size-'])]:size-3",
         default:
-          "h-8 px-3 text-footnote pointer-coarse:min-h-11 pointer-coarse:px-3.5",
-        lg: "h-10 px-4 text-subhead pointer-coarse:min-h-11",
+          "h-8 px-3 text-footnote pointer-coarse:min-h-touch pointer-coarse:px-3",
+        lg: "h-10 px-4 text-subhead pointer-coarse:min-h-touch",
       },
       shape: {
         pill: "rounded-full",
@@ -240,7 +240,7 @@ const chipVariants = cva(
       variant: "glass",
       selected: false,
       size: "default",
-      shape: "pill",
+      shape: "rounded",
     },
   },
 );
@@ -289,7 +289,7 @@ function Chip({
   className,
   variant = "glass",
   size = "default",
-  shape = "pill",
+  shape = "rounded",
   value,
   selected: controlledSelected,
   defaultSelected = false,
@@ -321,9 +321,9 @@ function Chip({
   const isGroupControlled = Boolean(group && value !== undefined);
   const isSelectable = Boolean(
     selectable ||
-      controlledSelected !== undefined ||
-      onSelectedChange !== undefined ||
-      isGroupControlled,
+    controlledSelected !== undefined ||
+    onSelectedChange !== undefined ||
+    isGroupControlled,
   );
 
   const isSelected = isGroupControlled
@@ -332,10 +332,10 @@ function Chip({
 
   const limitReached = Boolean(
     isGroupControlled &&
-      !isSelected &&
-      group?.type === "multiple" &&
-      group?.maxSelections !== undefined &&
-      group.selectedValues.length >= group.maxSelections,
+    !isSelected &&
+    group?.type === "multiple" &&
+    group?.maxSelections !== undefined &&
+    group.selectedValues.length >= group.maxSelections,
   );
 
   const isDisabled = Boolean(
@@ -382,13 +382,17 @@ function Chip({
     />
   ) : isSelected && showCheckIcon ? (
     <CheckIcon aria-hidden="true" />
+  ) : avatar ? (
+    <span className="inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full">
+      {avatar}
+    </span>
   ) : (
-    (avatar ?? icon)
+    icon
   );
 
   const trailingCount =
     count !== undefined ? (
-      <span className="rounded-full bg-foreground/10 px-1.5 py-0 text-caption tabular-nums opacity-85">
+      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-control bg-foreground/10 px-1 text-caption tabular-nums opacity-85">
         {count.toLocaleString(locale)}
       </span>
     ) : null;
@@ -409,7 +413,7 @@ function Chip({
             size,
             shape,
           }),
-          "pe-1.5",
+          "pe-1",
           isDisabled && "pointer-events-none opacity-45",
           className,
         )}
@@ -420,7 +424,7 @@ function Chip({
             disabled={isDisabled}
             aria-pressed={isSelectable ? isSelected : undefined}
             onClick={handleToggleOrClick}
-            className="pressable focus-ring inline-flex items-center gap-1.5 rounded-full outline-none"
+            className="inline-flex pressable items-center gap-1 rounded-full focus-ring outline-none"
           >
             {leadingContent}
             <span>{children}</span>
@@ -428,7 +432,7 @@ function Chip({
             {endIcon}
           </button>
         ) : (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1">
             {leadingContent}
             <span>{children}</span>
             {trailingCount}
@@ -441,9 +445,9 @@ function Chip({
           disabled={isDisabled}
           aria-label={deleteLabel}
           onClick={handleDelete}
-          className="pressable focus-ring relative inline-flex size-5 shrink-0 items-center justify-center rounded-full opacity-75 transition-opacity duration-(--duration-tap) hover:bg-foreground/12 hover:opacity-100 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 motion-reduce:transition-none"
+          className="relative inline-flex size-6 shrink-0 pressable items-center justify-center rounded-full opacity-75 focus-ring transition-opacity duration-(--duration-tap) hover:bg-foreground/12 hover:opacity-100 motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
         >
-          <XIcon className="size-3.5" aria-hidden="true" />
+          <XIcon className="size-4" aria-hidden="true" />
         </button>
       </div>
     );
@@ -467,7 +471,7 @@ function Chip({
         className: cn(
           chipVariants({ variant: resolvedVariant, size, shape }),
           isInteractive &&
-            "pressable focus-ring cursor-pointer active:scale-[0.97]",
+            "pressable cursor-pointer focus-ring active:scale-[0.97]",
           isDisabled && "pointer-events-none opacity-45",
           className,
         ),

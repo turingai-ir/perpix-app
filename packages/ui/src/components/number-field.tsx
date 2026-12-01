@@ -10,7 +10,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const numberFieldVariants = cva(
-  "flex w-full items-center overflow-hidden rounded-control border transition-colors duration-(--duration-tap) focus-within:ring-2 focus-within:ring-primary/40 data-disabled:pointer-events-none data-disabled:opacity-55 forced-colors:border-[ButtonText]",
+  "flex w-full items-center overflow-hidden rounded-control border transition-colors duration-(--duration-tap) focus-within:ring-2 focus-within:ring-primary/40 forced-colors:border-[ButtonText] data-disabled:pointer-events-none data-disabled:opacity-55",
   {
     variants: {
       variant: {
@@ -19,9 +19,9 @@ const numberFieldVariants = cva(
         glass: "glass border-glass-edge-light",
       },
       size: {
-        sm: "h-8 text-footnote pointer-coarse:min-h-11",
-        default: "h-10 text-body pointer-coarse:min-h-11",
-        lg: "h-12 text-headline pointer-coarse:min-h-12",
+        sm: "h-8 text-footnote pointer-coarse:min-h-touch",
+        default: "h-9 text-body pointer-coarse:min-h-touch",
+        lg: "h-10 text-headline pointer-coarse:min-h-touch",
       },
     },
     defaultVariants: {
@@ -67,7 +67,7 @@ function NumberFieldInput({ className, ...props }: NumberFieldInputProps) {
     <NumberFieldPrimitive.Input
       data-slot="number-field-input"
       className={cn(
-        "min-w-0 flex-1 bg-transparent px-2.5 text-center font-medium tabular-nums text-foreground outline-none pointer-coarse:text-base",
+        "min-w-0 flex-1 bg-transparent px-2 text-center font-medium text-foreground tabular-nums outline-none pointer-coarse:text-base",
         className,
       )}
       {...props}
@@ -94,7 +94,7 @@ function NumberFieldDecrement({
         onClick?.(event);
       }}
       className={cn(
-        "pressable focus-ring flex h-full w-9 shrink-0 cursor-default items-center justify-center border-e border-foreground/12 text-muted-foreground transition-colors outline-none select-none hover:bg-foreground/6 hover:text-foreground pointer-coarse:min-w-11 disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none [&_svg]:size-4",
+        "flex aspect-square h-full shrink-0 pressable cursor-default items-center justify-center border-e border-foreground/12 text-foreground/70 focus-ring transition-colors outline-none select-none hover:bg-foreground/6 hover:text-foreground disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none pointer-coarse:min-w-touch [&_svg]:size-4",
         className,
       )}
       {...props}
@@ -119,7 +119,7 @@ function NumberFieldIncrement({
         onClick?.(event);
       }}
       className={cn(
-        "pressable focus-ring flex h-full w-9 shrink-0 cursor-default items-center justify-center border-s border-foreground/12 text-muted-foreground transition-colors outline-none select-none hover:bg-foreground/6 hover:text-foreground pointer-coarse:min-w-11 disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none [&_svg]:size-4",
+        "flex aspect-square h-full shrink-0 pressable cursor-default items-center justify-center border-s border-foreground/12 text-foreground/70 focus-ring transition-colors outline-none select-none hover:bg-foreground/6 hover:text-foreground disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none pointer-coarse:min-w-touch [&_svg]:size-4",
         className,
       )}
       {...props}
@@ -140,7 +140,7 @@ function NumberFieldScrubArea({
     <NumberFieldPrimitive.ScrubArea
       data-slot="number-field-scrub"
       className={cn(
-        "inline-flex cursor-ew-resize items-center gap-1.5 text-footnote font-medium text-muted-foreground select-none",
+        "inline-flex cursor-ew-resize items-center gap-1 text-footnote font-medium text-muted-foreground select-none",
         className,
       )}
       {...props}
@@ -206,7 +206,7 @@ function NumberField({
     return (
       <NumberFieldPrimitive.Root
         data-slot="number-field"
-        className={cn("flex w-full flex-col gap-1.5", className)}
+        className={cn("flex w-full flex-col gap-1", className)}
         {...props}
       >
         {children}
@@ -217,7 +217,7 @@ function NumberField({
   return (
     <NumberFieldPrimitive.Root
       data-slot="number-field"
-      className={cn("flex w-full flex-col gap-1.5", className)}
+      className={cn("flex w-full flex-col gap-1", className)}
       {...props}
     >
       {label ? (
@@ -241,10 +241,7 @@ function NumberField({
       ) : null}
 
       <NumberFieldGroup variant={variant} size={size} error={hasError}>
-        <NumberFieldDecrement
-          aria-label={decrementLabel}
-          haptic={haptic}
-        />
+        <NumberFieldDecrement aria-label={decrementLabel} haptic={haptic} />
         <div className="flex min-w-0 flex-1 items-center">
           <NumberFieldInput
             id={inputId}
@@ -253,16 +250,13 @@ function NumberField({
           {unit ? (
             <span
               data-slot="number-field-unit"
-              className="pe-2.5 text-caption text-muted-foreground select-none"
+              className="pe-2 text-caption text-muted-foreground select-none"
             >
               {unit}
             </span>
           ) : null}
         </div>
-        <NumberFieldIncrement
-          aria-label={incrementLabel}
-          haptic={haptic}
-        />
+        <NumberFieldIncrement aria-label={incrementLabel} haptic={haptic} />
       </NumberFieldGroup>
 
       {errorText ? (

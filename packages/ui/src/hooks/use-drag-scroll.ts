@@ -70,8 +70,7 @@ export function useDragScroll(
   const [isRtl, setIsRtl] = useState<boolean>(() => {
     if (typeof document !== "undefined") {
       return (
-        document.documentElement.dir === "rtl" ||
-        document.body.dir === "rtl"
+        document.documentElement.dir === "rtl" || document.body.dir === "rtl"
       );
     }
     return false;

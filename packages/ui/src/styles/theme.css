@@ -53,10 +53,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 0.25rem);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -67,9 +67,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --font-heading: var(--font-sans);
   --font-sans: "Dastkhat", sans-serif;
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-2xl: calc(var(--radius) + 0.75rem);
+  --radius-3xl: calc(var(--radius) + 1.25rem);
+  --radius-4xl: calc(var(--radius) + 1.75rem);
   --animate-blink-cursor: blink-cursor 1.2s step-end infinite;
   @keyframes blink-cursor {
     0%,
@@ -160,6 +160,20 @@
   --inset-shadow-highlight: var(--highlight);
   --inset-shadow-highlight-lg: var(--highlight-lg);
 
+  /*
+   * Size grid. The base is 1rem (the browser's 16px root, which the kit never overrides); the unit is a quarter
+   * of it (4px). Width, height, padding, margin, gap, inset and size are whole multiples of the unit (p-4 = 1
+   * base, h-10 = 2.5 bases), with no fractional steps (p-1.5) and no px. Arbitrary values stay multiples of
+   * 0.25rem; only hairlines (borders, rings, 1-2px) may be finer. components-audit.test.mjs enforces this.
+   */
+  --spacing: 0.25rem;
+  /*
+   * Touch targets are deliberately compact (the studio is a dense tool): touch = 10 units (40px, the desktop
+   * default control) and touch-lg = 12 units (48px, the desktop large control). That clears WCAG 2.2 AA (24px)
+   * but is below Apple's 44px advice for the default size; a decision of the product owner, see perpix-ui-kit.
+   */
+  --spacing-touch: 2.5rem;
+  --spacing-touch-lg: 3rem;
   --spacing-inset-sm: 0.75rem;
   --spacing-inset: 1rem;
   --spacing-inset-lg: 1.5rem;
@@ -314,6 +328,16 @@
 /* Dimming layer behind modal glass (dialog, sheet). */
 @utility glass-scrim {
   background-color: var(--liquid-scrim);
+}
+
+/* A still, colourful field for glass to refract; content stays solid on top of it. */
+@utility backdrop-mesh {
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 0%, var(--backdrop-mesh-1), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 10% 20%, var(--backdrop-mesh-3), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 85% 85%, var(--backdrop-mesh-2), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 20% 75%, var(--backdrop-mesh-4), transparent 65%),
+    var(--background);
 }
 
 /*

@@ -1,4 +1,5 @@
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
+import { useScrollEdgeFade } from "@perpix/ui/hooks/use-scroll-edge-fade";
 import { cn } from "@perpix/ui/lib/utils";
 
 type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
@@ -19,6 +20,10 @@ function ScrollArea({
   children,
   ...props
 }: ScrollAreaProps) {
+  const fade = useScrollEdgeFade<HTMLDivElement>();
+  const scrollsSideways =
+    orientation === "horizontal" || orientation === "both";
+
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
@@ -26,6 +31,8 @@ function ScrollArea({
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
+        ref={fade.ref}
+        style={scrollsSideways ? fade.style : undefined}
         data-slot="scroll-area-viewport"
         className={cn(
           "size-full overscroll-contain rounded-[inherit] focus-ring",
@@ -61,11 +68,10 @@ function ScrollBar({
       data-slot="scroll-area-scrollbar"
       orientation={orientation}
       className={cn(
-        "flex touch-none p-0.5 opacity-0 transition-opacity duration-(--duration-tap) select-none motion-reduce:transition-none data-hovering:opacity-100 data-scrolling:opacity-100 pointer-coarse:opacity-60",
-        orientation === "vertical" &&
-          "top-0 bottom-0 end-0.5 w-2 justify-center",
+        "flex touch-none p-1 opacity-0 transition-opacity duration-(--duration-tap) select-none data-hovering:opacity-100 data-scrolling:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-60",
+        orientation === "vertical" && "end-1 top-0 bottom-0 w-3 justify-center",
         orientation === "horizontal" &&
-          "bottom-0.5 inset-x-0 h-2 flex-col justify-center",
+          "inset-x-0 bottom-1 h-3 flex-col justify-center",
         className,
       )}
       {...props}

@@ -41,18 +41,17 @@ const bottomNavigationVariants = cva(
   {
     variants: {
       variant: {
-        glass: "glass rounded-full shadow-overlay",
-        flat: "glass-flat rounded-full shadow-overlay",
-        solid:
-          "rounded-full bg-card text-card-foreground shadow-raised",
+        glass: "rounded-full glass shadow-overlay",
+        flat: "rounded-full glass-flat shadow-overlay",
+        solid: "rounded-full bg-card text-card-foreground shadow-raised",
         docked:
-          "glass max-w-none rounded-t-panel rounded-b-none border-b-0 px-2 pb-[max(env(safe-area-inset-bottom,0px),0.25rem)] shadow-overlay",
+          "max-w-none rounded-t-panel rounded-b-none border-b-0 glass px-2 pb-[max(env(safe-area-inset-bottom,0px),0.25rem)] shadow-overlay",
       },
       size: {
         xs: "p-0",
         sm: "p-0",
-        default: "p-0.5",
-        lg: "p-0.5",
+        default: "p-1",
+        lg: "p-1",
       },
       position: {
         static: "relative",
@@ -64,22 +63,22 @@ const bottomNavigationVariants = cva(
       {
         variant: "docked",
         size: "xs",
-        className: "px-0.5 pt-0",
+        className: "px-1 pt-0",
       },
       {
         variant: "docked",
         size: "sm",
-        className: "px-0.5 pt-0",
+        className: "px-1 pt-0",
       },
       {
         variant: "docked",
         size: "default",
-        className: "px-1 pt-0.5",
+        className: "px-1 pt-1",
       },
       {
         variant: "docked",
         size: "lg",
-        className: "px-1.5 pt-0.5",
+        className: "px-1 pt-1",
       },
       {
         variant: "docked",
@@ -105,8 +104,8 @@ const bottomNavigationListVariants = cva(
   {
     variants: {
       size: {
-        xs: "h-9 pointer-coarse:min-h-11",
-        sm: "h-10 pointer-coarse:min-h-11",
+        xs: "h-9 pointer-coarse:min-h-touch",
+        sm: "h-10 pointer-coarse:min-h-touch",
         default: "h-12",
         lg: "h-14",
       },
@@ -118,10 +117,10 @@ const bottomNavigationListVariants = cva(
 );
 
 const ICON_SIZE_CLASSES: Record<BottomNavigationSize, string> = {
-  xs: "text-footnote [&>svg]:size-3.5",
-  sm: "text-headline [&>svg]:size-4",
-  default: "text-title-3 [&>svg]:size-4.5",
-  lg: "text-title-2 [&>svg]:size-5.5",
+  xs: "text-footnote [&>svg]:size-4",
+  sm: "text-headline [&>svg]:size-5",
+  default: "text-title-3 [&>svg]:size-6",
+  lg: "text-title-2 [&>svg]:size-7",
 };
 
 const ICON_FONT_SIZE: Record<BottomNavigationSize, string> = {
@@ -318,14 +317,14 @@ function BottomNavigationList({
 }
 
 const bottomNavigationItemVariants = cva(
-  "group/nav-item pressable focus-ring relative z-10 flex min-w-0 flex-1 cursor-default flex-col items-center justify-center rounded-full font-medium text-muted-foreground transition-[color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none hover:text-foreground pointer-coarse:min-h-11 data-[active=true]:text-primary data-[active=true]:font-semibold dark:data-[active=true]:text-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 forced-colors:data-[active=true]:text-[HighlightText]",
+  "group/nav-item relative z-10 flex min-w-0 flex-1 pressable cursor-default flex-col items-center justify-center rounded-full font-medium text-muted-foreground focus-ring transition-[color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none hover:text-foreground data-[active=true]:font-semibold data-[active=true]:text-primary data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 motion-reduce:transition-none dark:data-[active=true]:text-foreground forced-colors:data-[active=true]:text-[HighlightText] pointer-coarse:min-h-touch [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       size: {
         xs: "min-h-9 gap-0 p-0 text-caption",
         sm: "min-h-10 gap-0 p-0 text-caption",
         default: "min-h-12 gap-0 p-0 text-caption",
-        lg: "min-h-14 gap-0.5 p-0 text-footnote",
+        lg: "min-h-14 gap-1 p-0 text-footnote",
       },
       variant: {
         glass: "",
@@ -341,7 +340,10 @@ const bottomNavigationItemVariants = cva(
   },
 );
 
-type BottomNavigationItemProps = Omit<useRender.ComponentProps<"button">, "value"> & {
+type BottomNavigationItemProps = Omit<
+  useRender.ComponentProps<"button">,
+  "value"
+> & {
   /** Unique identifier used when controlled/uncontrolled via `BottomNavigation` */
   value?: string;
   /** Explicit active state (useful when synchronized with React Router) */
@@ -389,8 +391,7 @@ function BottomNavigationItem({
   const variant = ctx?.variant ?? "glass";
   const size = ctx?.size ?? "default";
   const isDisabled = Boolean(ctx?.disabled || itemDisabled);
-  const isActive =
-    active ?? (value !== undefined && ctx?.value === value);
+  const isActive = active ?? (value !== undefined && ctx?.value === value);
   const showLabels = ctx?.showLabels ?? "always";
   const labelContent = label ?? children;
   const shouldShowLabel =
@@ -446,11 +447,11 @@ function BottomNavigationItem({
                 {dot ? (
                   <span
                     aria-hidden="true"
-                    className="absolute -top-0.5 -end-0.5 size-2 rounded-full bg-destructive ring-2 ring-card"
+                    className="absolute -end-1 -top-1 size-2 rounded-full bg-destructive ring-2 ring-card"
                   />
                 ) : null}
                 {badge !== undefined ? (
-                  <span className="absolute -top-1.5 -end-2.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-caption leading-none font-semibold text-destructive-foreground">
+                  <span className="absolute -end-3 -top-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-caption leading-none font-semibold text-destructive-foreground">
                     {badge}
                   </span>
                 ) : null}

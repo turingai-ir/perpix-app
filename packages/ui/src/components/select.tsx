@@ -41,7 +41,7 @@ function Select<Value = string, Multiple extends boolean | undefined = false>({
 }
 
 const selectTriggerVariants = cva(
-  "group/select-trigger flex h-10 w-full items-center justify-between gap-2 rounded-control border px-3.5 py-2 text-body text-foreground focus-ring transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-55 data-disabled:cursor-not-allowed data-disabled:opacity-55 pointer-coarse:h-11 [&_svg]:size-4 [&_svg]:shrink-0 forced-colors:border-[ButtonText]",
+  "group/select-trigger flex h-9 w-full items-center justify-between gap-2 rounded-control border px-3 py-2 text-body text-foreground focus-ring transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-55 forced-colors:border-[ButtonText] pointer-coarse:h-touch data-disabled:cursor-not-allowed data-disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -137,7 +137,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "relative isolate max-h-[min(20rem,var(--available-height,20rem))] min-w-(--anchor-width) max-w-[calc(100vw-1.5rem)] motion-pop overflow-y-auto overscroll-contain rounded-overlay glass p-1.5 shadow-modal outline-none",
+            "relative isolate max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop overflow-y-auto overscroll-contain rounded-card glass p-1 shadow-modal outline-none",
             className,
           )}
           {...props}
@@ -156,13 +156,13 @@ function SelectItem({ className, children, ...props }: SelectItemProps) {
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex min-h-9 w-full cursor-default items-center rounded-control ps-3 pe-8 text-body transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none motion-reduce:transition-none active:scale-[0.98] active:bg-primary/15 data-highlighted:bg-primary/10 data-highlighted:text-primary pointer-coarse:min-h-11 data-selected:font-semibold data-disabled:pointer-events-none data-disabled:opacity-50 forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText]",
+        "relative flex min-h-9 w-full cursor-default items-center rounded-control ps-3 pe-8 text-body transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none active:scale-[0.98] active:bg-primary/15 data-highlighted:bg-primary/10 data-highlighted:text-primary motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-selected:font-semibold data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator className="absolute end-2.5 flex items-center justify-center text-primary">
+      <SelectPrimitive.ItemIndicator className="absolute end-2 flex items-center justify-center text-primary">
         <CheckIcon aria-hidden="true" className="size-4" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
@@ -181,10 +181,7 @@ function SelectLabel({ className, ...props }: SelectLabelProps) {
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn(
-        "px-2.5 py-1.5 text-footnote text-muted-foreground",
-        className,
-      )}
+      className={cn("px-2 py-1 text-footnote text-muted-foreground", className)}
       {...props}
     />
   );
@@ -365,7 +362,7 @@ function SelectField<
     <div
       data-slot="select-field"
       data-multiple={multiple ? "true" : undefined}
-      className={cn("flex w-full flex-col gap-1.5", className)}
+      className={cn("flex w-full flex-col gap-1", className)}
     >
       <ComboboxPrimitive.Root
         multiple={multiple}

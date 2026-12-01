@@ -33,7 +33,11 @@ const DEFAULT_THEME: ChartThemeTokens = {
   reducedMotion: false,
 };
 
-function resolveCssColor(host: HTMLElement, tokenName: string, fallback: string): string {
+function resolveCssColor(
+  host: HTMLElement,
+  tokenName: string,
+  fallback: string,
+): string {
   if (typeof window === "undefined" || typeof document === "undefined") {
     return fallback;
   }
@@ -146,7 +150,10 @@ export function useChartTheme(
       attributeFilter: ["class", "dir", "data-theme", "style"],
     });
 
-    if (containerRef.current && containerRef.current !== document.documentElement) {
+    if (
+      containerRef.current &&
+      containerRef.current !== document.documentElement
+    ) {
       observer.observe(containerRef.current, {
         attributes: true,
         attributeFilter: ["class", "dir", "data-theme"],

@@ -151,6 +151,33 @@ export const BuiltInIconsAndClear: Story = {
   render: () => <IconsAndClearDemo />,
 };
 
+function TextPrefixDemo() {
+  const domainId = useId();
+  const priceId = useId();
+  return (
+    <div className="w-full space-y-4">
+      <Input
+        id={domainId}
+        label={m["input.textPrefixDomain"]()}
+        startIcon="https://"
+        placeholder="perpix.app"
+      />
+      <Input
+        id={priceId}
+        label={m["input.textPrefixPrice"]()}
+        startIcon="تومان"
+        inputMode="numeric"
+        placeholder="۱۲۰٬۰۰۰"
+      />
+    </div>
+  );
+}
+
+export const TextPrefix: Story = {
+  name: m["input.textPrefixStory"](),
+  render: () => <TextPrefixDemo />,
+};
+
 function DisabledDemo() {
   const id = useId();
   return (

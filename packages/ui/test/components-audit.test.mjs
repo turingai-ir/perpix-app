@@ -13,6 +13,7 @@ const REQUIRED_COMPONENTS = [
   "alert-dialog.tsx",
   "alert.tsx",
   "avatar.tsx",
+  "backdrop.tsx",
   "badge.tsx",
   "bottom-navigation.tsx",
   "breadcrumb.tsx",
@@ -114,43 +115,58 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       const coarseChecks = [
         {
           file: "button.tsx",
-          pattern: /pointer-coarse:(h-11|min-h-11|size-11)/,
+          pattern: /pointer-coarse:(h-touch|min-h-touch|size-touch)/,
         },
-        { file: "input.tsx", pattern: /pointer-coarse:(h-11|min-h-11)/ },
-        { file: "textarea.tsx", pattern: /pointer-coarse:before:min-h-11/ },
-        { file: "select.tsx", pattern: /pointer-coarse:(h-11|min-h-11)/ },
+        { file: "input.tsx", pattern: /pointer-coarse:(h-touch|min-h-touch)/ },
+        { file: "textarea.tsx", pattern: /pointer-coarse:before:min-h-touch/ },
+        { file: "select.tsx", pattern: /pointer-coarse:(h-touch|min-h-touch)/ },
         { file: "checkbox.tsx", pattern: /pointer-coarse:size-6/ },
         { file: "switch.tsx", pattern: /pointer-coarse:(h-7|size-6)/ },
         { file: "slider.tsx", pattern: /pointer-coarse:(size-7|h-2\.5)/ },
-        { file: "tabs.tsx", pattern: /pointer-coarse:(h-12|min-h-11)/ },
-        { file: "table.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "chart.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "sheet.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "dropdown-menu.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "menubar.tsx", pattern: /pointer-coarse:min-h-11/ },
+        {
+          file: "tabs.tsx",
+          pattern: /pointer-coarse:(h-touch-lg|min-h-touch)/,
+        },
+        { file: "table.tsx", pattern: /pointer-coarse:min-h-touch/ },
+        { file: "chart.tsx", pattern: /pointer-coarse:min-h-touch/ },
+        { file: "sheet.tsx", pattern: /pointer-coarse:min-h-touch/ },
+        { file: "dropdown-menu.tsx", pattern: /pointer-coarse:min-h-touch/ },
+        { file: "menubar.tsx", pattern: /pointer-coarse:min-h-touch/ },
         {
           file: "link.tsx",
-          pattern: /pointer-coarse:(before:min-h-11|min-h-11)/,
+          pattern: /pointer-coarse:(before:min-h-touch|min-h-touch)/,
         },
         {
           file: "breadcrumb.tsx",
-          pattern: /pointer-coarse:(before:min-h-11|min-h-11)/,
+          pattern: /pointer-coarse:(before:min-h-touch|min-h-touch)/,
         },
-        { file: "typography.tsx", pattern: /pointer-coarse:before:min-h-11/ },
-        { file: "bottom-navigation.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "card.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "alert.tsx", pattern: /pointer-coarse:before:min-h-11/ },
-        { file: "chip.tsx", pattern: /pointer-coarse:(before:min-h-11|min-h-11)/ },
+        {
+          file: "typography.tsx",
+          pattern: /pointer-coarse:before:min-h-touch/,
+        },
+        {
+          file: "bottom-navigation.tsx",
+          pattern: /pointer-coarse:min-h-touch/,
+        },
+        { file: "card.tsx", pattern: /pointer-coarse:min-h-touch/ },
+        { file: "alert.tsx", pattern: /pointer-coarse:before:min-h-touch/ },
+        {
+          file: "chip.tsx",
+          pattern: /pointer-coarse:(before:min-h-touch|min-h-touch)/,
+        },
         {
           file: "toast.tsx",
-          pattern: /pointer-coarse:(before:min-h-11|min-h-11)/,
+          pattern: /pointer-coarse:(before:min-h-touch|min-h-touch)/,
         },
-        { file: "toggle.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "accordion.tsx", pattern: /pointer-coarse:min-h-12/ },
-        { file: "number-field.tsx", pattern: /pointer-coarse:min-w-11/ },
-        { file: "toolbar.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "context-menu.tsx", pattern: /pointer-coarse:min-h-11/ },
-        { file: "radio-group.tsx", pattern: /pointer-coarse:before:min-h-11/ },
+        { file: "toggle.tsx", pattern: /pointer-coarse:min-h-touch/ },
+        { file: "accordion.tsx", pattern: /pointer-coarse:min-h-touch-lg/ },
+        { file: "number-field.tsx", pattern: /pointer-coarse:min-w-touch/ },
+        { file: "toolbar.tsx", pattern: /pointer-coarse:min-h-touch/ },
+        { file: "context-menu.tsx", pattern: /pointer-coarse:min-h-touch/ },
+        {
+          file: "radio-group.tsx",
+          pattern: /pointer-coarse:before:min-h-touch/,
+        },
       ];
 
       for (const { file, pattern } of coarseChecks) {
@@ -257,7 +273,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       );
       assert.ok(
         switchContent.includes("forced-colors:") &&
-          switchContent.includes("pointer-coarse:before:min-h-11"),
+          switchContent.includes("pointer-coarse:before:min-h-touch"),
         "switch.tsx must support forced-colors and 44px coarse pointer hit target",
       );
     });
@@ -963,7 +979,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       assert.ok(
         menubarContent.includes("rtl:rotate-180") &&
           menubarContent.includes('dir = "ltr"') &&
-          menubarContent.includes("end-2.5") &&
+          menubarContent.includes("end-2") &&
           menubarContent.includes("overscroll-contain") &&
           menubarContent.includes("triggerHaptic") &&
           menubarContent.includes("forced-colors:"),
@@ -1101,7 +1117,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           cardContent.includes('data-slot="card-description"') &&
           cardContent.includes('data-slot="card-action"') &&
           cardContent.includes('data-slot="card-content"') &&
-          cardContent.includes('data-slot="card-media"') &&
+          cardContent.includes('"data-slot": "card-media"') &&
           cardContent.includes('data-slot="card-footer"') &&
           cardContent.includes("aria-disabled") &&
           cardContent.includes("triggerHaptic") &&
@@ -1329,9 +1345,9 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         content.includes("@base-ui/react/scroll-area") &&
           content.includes('data-slot="scroll-area"') &&
           content.includes("ScrollBar") &&
-          content.includes("end-0.5") &&
+          content.includes("end-1") &&
           content.includes("overscroll-contain"),
-        "scroll-area.tsx must wrap @base-ui/react/scroll-area with logical end-0.5 positioning",
+        "scroll-area.tsx must wrap @base-ui/react/scroll-area with logical end-1 positioning",
       );
     });
 
@@ -1363,6 +1379,202 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           content.includes("AlertDialogAction") &&
           content.includes("AlertDialogCancel"),
         "alert-dialog.tsx must wrap @base-ui/react/alert-dialog with action and cancel helpers",
+      );
+    });
+
+    test("the root keeps the 16px base and touch targets are fixed-pixel tokens, not root-relative", () => {
+      const native = fs.readFileSync(
+        path.join(stylesDir, "native.css"),
+        "utf8",
+      );
+      const theme = fs.readFileSync(path.join(stylesDir, "theme.css"), "utf8");
+      assert.doesNotMatch(
+        native,
+        /html\s*\{[^}]*font-size:/,
+        "html must not override the 16px root: it is the kit's base",
+      );
+      assert.match(
+        native,
+        /max\(16px,\s*1em\)/,
+        "touch inputs must stay at a fixed 16px so iOS does not zoom",
+      );
+      assert.match(
+        theme,
+        /--spacing-touch:\s*2\.5rem/,
+        "theme.css must define --spacing-touch as 10 units (40px)",
+      );
+      assert.match(
+        theme,
+        /--spacing-touch-lg:\s*3rem/,
+        "theme.css must define --spacing-touch-lg as 12 units (48px)",
+      );
+      for (const file of fs
+        .readdirSync(componentsDir)
+        .filter((name) => name.endsWith(".tsx"))) {
+        const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
+        assert.doesNotMatch(
+          content,
+          /pointer-coarse:(?:[a-z-]+:)*(?:min-h|min-w|h|w|size)-(?:11|12)\b/,
+          `${file} must size coarse targets with the touch tokens, not root-relative 11/12`,
+        );
+      }
+    });
+
+    describe("Size grid: every layout size is a whole multiple of the base unit", () => {
+      /* The base is 1rem (16px); the unit is a quarter of it (--spacing: 0.25rem, 4px). Tailwind builds
+         width, height, padding, margin, gap, inset and size from that unit, so only whole steps are allowed. */
+      const LAYOUT =
+        "(?:min-w|max-w|min-h|max-h|w|h|size|p[xytblrse]?|m[xytblrse]?|gap(?:-x|-y)?|space-[xy]|inset(?:-[xy])?|top|bottom|start|end|left|right|basis|scroll-[mp][xytblrse]?)";
+      const componentFiles = (dir) =>
+        fs
+          .readdirSync(dir, { withFileTypes: true })
+          .flatMap((entry) =>
+            entry.isDirectory()
+              ? componentFiles(path.join(dir, entry.name))
+              : entry.name.endsWith(".tsx")
+                ? [path.join(dir, entry.name)]
+                : [],
+          );
+      const files = componentFiles(componentsDir);
+
+      test("no fractional steps on layout utilities (p-1.5, size-3.5, gap-2.5 ...)", () => {
+        const fractional = new RegExp(
+          `(?:^|[\\s"'\`:])-?${LAYOUT}-\\d+\\.\\d+(?=[\\s"'\`]|$)`,
+          "g",
+        );
+        const found = files.flatMap((file) => {
+          const hits = fs.readFileSync(file, "utf8").match(fractional) ?? [];
+          return hits.map((hit) => `${path.basename(file)}: ${hit.trim()}`);
+        });
+        assert.deepEqual(
+          found,
+          [],
+          "use whole steps of the unit: " + found.slice(0, 8).join(", "),
+        );
+      });
+
+      test("arbitrary layout lengths are multiples of the unit (or a hairline up to 2px)", () => {
+        const arbitrary = new RegExp(
+          `(?:^|[\\s"'\`:])-?${LAYOUT}-\\[([^\\]]+)\\]`,
+          "g",
+        );
+        const bad = [];
+        for (const file of files) {
+          for (const match of fs
+            .readFileSync(file, "utf8")
+            .matchAll(arbitrary)) {
+            for (const [, value] of match[1].matchAll(/(\d*\.?\d+)px/g)) {
+              if (Number(value) > 2)
+                bad.push(`${path.basename(file)}: ${match[0].trim()}`);
+            }
+            for (const [, value] of match[1].matchAll(/(\d*\.?\d+)rem/g)) {
+              if (!Number.isInteger(Number(value) * 4))
+                bad.push(`${path.basename(file)}: ${match[0].trim()}`);
+            }
+          }
+        }
+        assert.deepEqual(
+          bad,
+          [],
+          "keep arbitrary lengths on the grid: " + bad.slice(0, 8).join(", "),
+        );
+      });
+
+      test("spacing and radius tokens are on the grid", () => {
+        const theme = fs.readFileSync(
+          path.join(stylesDir, "theme.css"),
+          "utf8",
+        );
+        const tokens = fs.readFileSync(
+          path.join(stylesDir, "tokens.css"),
+          "utf8",
+        );
+        const lines = [...theme.split("\n"), ...tokens.split("\n")].filter(
+          (line) => /^\s*--(?:spacing|radius)[a-z0-9-]*:/.test(line),
+        );
+        assert.ok(
+          lines.length > 8,
+          "spacing and radius tokens must be defined",
+        );
+        for (const line of lines) {
+          assert.doesNotMatch(
+            line,
+            /\d\s*px/,
+            `${line.trim()} must not use px; express it in rem units of the base`,
+          );
+          for (const [, value] of line.matchAll(/(\d*\.?\d+)rem/g)) {
+            assert.ok(
+              Number.isInteger(Number(value) * 4),
+              `${line.trim()} must be a multiple of 0.25rem`,
+            );
+          }
+          assert.doesNotMatch(
+            line,
+            /\*\s*\d/,
+            `${line.trim()} must not scale by a ratio; use whole units`,
+          );
+        }
+      });
+    });
+
+    test("horizontal scrollers fade the hidden edge through one RTL-aware hook", () => {
+      const hook = fs.readFileSync(
+        path.join(__dirname, "../src/hooks/use-scroll-edge-fade.ts"),
+        "utf8",
+      );
+      assert.ok(
+        hook.includes("Math.abs(node.scrollLeft)") &&
+          hook.includes("rtl") &&
+          hook.includes("ResizeObserver"),
+        "use-scroll-edge-fade must normalise RTL scrollLeft and re-measure on resize",
+      );
+      for (const file of ["table.tsx", "scroll-area.tsx"]) {
+        const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
+        assert.ok(
+          content.includes("useScrollEdgeFade"),
+          `${file} must show an edge fade where it scrolls sideways`,
+        );
+      }
+    });
+
+    test("CardMedia composes through the render prop", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "card.tsx"),
+        "utf8",
+      );
+      assert.match(
+        content,
+        /type CardMediaProps = useRender\.ComponentProps<"div">/,
+        "CardMedia must accept Base UI's render prop so it can be the card's button",
+      );
+    });
+
+    test("Backdrop is a fixed, decorative mesh behind glass, drawn from tokens", () => {
+      const content = fs.readFileSync(
+        path.join(componentsDir, "backdrop.tsx"),
+        "utf8",
+      );
+      const theme = fs.readFileSync(path.join(stylesDir, "theme.css"), "utf8");
+      const tokens = fs.readFileSync(
+        path.join(stylesDir, "tokens.css"),
+        "utf8",
+      );
+      assert.ok(
+        content.includes('data-slot="backdrop"') &&
+          content.includes('aria-hidden="true"') &&
+          content.includes("pointer-events-none") &&
+          content.includes("fixed") &&
+          content.includes("backdropVariants"),
+        "backdrop.tsx must render a fixed, aria-hidden, non-interactive layer with cva variants",
+      );
+      assert.ok(
+        theme.includes("@utility backdrop-mesh"),
+        "theme.css must define the backdrop-mesh utility",
+      );
+      assert.equal(
+        (tokens.match(/--backdrop-mesh-1:/g) ?? []).length,
+        2,
+        "tokens.css must define the mesh colours for light and dark",
       );
     });
   });

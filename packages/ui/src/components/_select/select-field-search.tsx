@@ -25,16 +25,16 @@ export function SelectFieldSearch({
       />
       <ComboboxPrimitive.Input
         placeholder={placeholder}
-        className="min-w-0 flex-1 bg-transparent text-subhead text-foreground placeholder:text-muted-foreground outline-none pointer-coarse:text-base"
+        className="min-w-0 flex-1 bg-transparent text-subhead text-foreground outline-none placeholder:text-muted-foreground pointer-coarse:text-base"
       />
       {value ? (
         <button
           type="button"
           aria-label={clearLabel}
           onClick={onClear}
-          className="pressable focus-ring relative flex size-6 shrink-0 items-center justify-center rounded-control text-muted-foreground hover:bg-foreground/10 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+          className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring hover:bg-foreground/10 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
         >
-          <XIcon className="size-3.5" aria-hidden="true" />
+          <XIcon className="size-4" aria-hidden="true" />
         </button>
       ) : null}
     </div>

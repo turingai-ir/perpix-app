@@ -7,7 +7,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const linkVariants = cva(
-  "relative inline-flex items-center gap-1.5 rounded-control font-medium focus-ring transition-[color,background-color,opacity,transform] duration-(--duration-tap) ease-(--ease-spring) motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex items-center gap-1 rounded-control font-medium focus-ring transition-[color,background-color,opacity,transform] duration-(--duration-tap) ease-(--ease-spring) motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -22,19 +22,19 @@ const linkVariants = cva(
         plain:
           "text-inherit hover:opacity-80 active:opacity-65 forced-colors:text-[LinkText]",
         glass:
-          "glass-subtle pressable px-3 py-1.5 text-foreground hover:bg-foreground/10 pointer-coarse:min-h-11 forced-colors:border forced-colors:border-[LinkText] forced-colors:text-[LinkText]",
+          "pressable glass-subtle px-3 py-1 text-foreground hover:bg-foreground/10 forced-colors:border forced-colors:border-[LinkText] forced-colors:text-[LinkText] pointer-coarse:min-h-touch",
       },
       underline: {
-        hover: "no-underline hover:underline underline-offset-4",
+        hover: "no-underline underline-offset-4 hover:underline",
         always: "underline underline-offset-4",
         none: "no-underline",
       },
       size: {
         inherit: "text-inherit",
-        xs: "text-caption [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "text-footnote [&_svg:not([class*='size-'])]:size-3.5",
+        xs: "text-caption [&_svg:not([class*='size-'])]:size-3",
+        sm: "text-footnote [&_svg:not([class*='size-'])]:size-3",
         default: "text-body",
-        lg: "text-headline [&_svg:not([class*='size-'])]:size-4.5",
+        lg: "text-headline [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {

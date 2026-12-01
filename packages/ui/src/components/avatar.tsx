@@ -14,7 +14,7 @@ const avatarVariants = cva(
       size: {
         xs: "size-6 text-caption",
         sm: "size-8 text-caption",
-        default: "size-10 text-body pointer-coarse:size-11",
+        default: "size-10 text-body pointer-coarse:size-touch",
         lg: "size-12 text-headline pointer-coarse:size-14",
         xl: "size-16 text-title-2 pointer-coarse:size-20",
       },
@@ -30,7 +30,7 @@ type AvatarStatus = "online" | "offline" | "busy" | "away";
 
 const statusClasses: Record<AvatarStatus, string> = {
   online: "bg-success",
-  offline: "bg-muted-foreground/60",
+  offline: "bg-muted-foreground",
   busy: "bg-destructive",
   away: "bg-warning",
 };
@@ -89,7 +89,12 @@ function Avatar({
   const content =
     children ??
     (name ? (
-      <AvatarFallback aria-hidden="true">{getInitials(name)}</AvatarFallback>
+      <AvatarFallback aria-hidden="true">
+        {/* A 24px circle only fits one letter; two (with the Persian ZWNJ) are wider than it. */}
+        {resolvedSize === "xs"
+          ? Array.from(getInitials(name))[0]
+          : getInitials(name)}
+      </AvatarFallback>
     ) : null);
 
   return (
@@ -119,9 +124,9 @@ function Avatar({
           className={cn(
             "absolute end-0 bottom-0 rounded-full border-2 border-background ring-1 ring-glass-edge-light forced-colors:border-[Canvas] forced-colors:bg-[Highlight]",
             resolvedSize === "xs" && "size-2 border",
-            resolvedSize === "sm" && "size-2.5",
+            resolvedSize === "sm" && "size-2",
             resolvedSize === "default" && "size-3",
-            resolvedSize === "lg" && "size-3.5",
+            resolvedSize === "lg" && "size-3",
             resolvedSize === "xl" && "size-4",
             statusClasses[status],
           )}
@@ -165,7 +170,7 @@ function AvatarGroup({ className, children, ...props }: AvatarGroupProps) {
     <div
       data-slot="avatar-group"
       className={cn(
-        "flex items-center *:rounded-full *:ring-2 *:ring-background [&>*+*]:-ms-2.5",
+        "flex items-center *:rounded-full *:ring-2 *:ring-background [&>*+*]:-ms-2",
         className,
       )}
       {...props}

@@ -31,10 +31,10 @@ const progressTrackVariants = cva(
           "border-accent-violet/25 bg-accent-violet/12 dark:bg-accent-violet/20",
       },
       size: {
-        xs: "h-1.5",
+        xs: "h-1 border-0",
         sm: "h-2",
         default: "h-3",
-        lg: "h-4.5",
+        lg: "h-4",
       },
       shape: {
         rounded: "rounded-control",
@@ -52,7 +52,7 @@ const progressTrackVariants = cva(
 const progressVariants = progressTrackVariants;
 
 const progressIndicatorVariants = cva(
-  "relative h-full shadow-raised transition-[width,transform] duration-(--duration-enter) ease-(--ease-enter) motion-reduce:transition-none data-indeterminate:animate-indeterminate-progress motion-reduce:data-indeterminate:animate-none motion-reduce:data-indeterminate:w-2/5 forced-colors:bg-[Highlight]",
+  "relative h-full shadow-raised transition-[width,transform] duration-(--duration-enter) ease-(--ease-enter) data-indeterminate:animate-indeterminate-progress motion-reduce:transition-none motion-reduce:data-indeterminate:w-2/5 motion-reduce:data-indeterminate:animate-none forced-colors:bg-[Highlight]",
   {
     variants: {
       variant: {
@@ -139,7 +139,7 @@ function Progress({
       data-variant={resolvedVariant}
       locale={locale}
       getAriaValueText={resolvedGetAriaValueText}
-      className={cn("flex w-full flex-col gap-1.5", className)}
+      className={cn("flex w-full flex-col gap-1", className)}
       {...props}
     >
       <ProgressContext.Provider value={contextValue}>

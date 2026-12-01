@@ -37,14 +37,14 @@ export function SelectFieldOptions<TValue extends string>({
   return (
     <div
       data-slot="select-field-options"
-      className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain thin-scrollbar p-1.5"
+      className="flex thin-scrollbar min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-1"
     >
       {multiple && selectAll && hasEnabledOptions ? (
         <button
           type="button"
           data-slot="select-field-select-all"
           onClick={onToggleSelectAll}
-          className="focus-ring mb-1 flex min-h-9 w-full cursor-default items-center gap-2.5 rounded-control border-b border-foreground/10 px-3 pb-2 text-start text-subhead font-medium text-foreground transition-colors hover:bg-primary/10 pointer-coarse:min-h-11"
+          className="mb-1 flex min-h-9 w-full cursor-default items-center gap-2 rounded-control border-b border-foreground/10 px-3 pb-2 text-start text-subhead font-medium text-foreground focus-ring transition-colors hover:bg-primary/10 pointer-coarse:min-h-touch"
         >
           <Checkbox
             checked={allSelected}
@@ -76,7 +76,7 @@ export function SelectFieldOptions<TValue extends string>({
           {emptyText}
         </div>
       ) : (
-        <ComboboxPrimitive.List className="flex flex-col gap-0.5">
+        <ComboboxPrimitive.List className="flex flex-col gap-1">
           {options.map((option) => {
             const isSelected = selectedValues.includes(option.value);
             return (
@@ -86,7 +86,7 @@ export function SelectFieldOptions<TValue extends string>({
                 disabled={option.disabled}
                 data-slot="select-field-option"
                 className={cn(
-                  "relative flex min-h-9 cursor-default items-center gap-2.5 rounded-control px-3 py-1.5 text-body text-foreground outline-none select-none transition-colors duration-(--duration-tap) data-highlighted:bg-primary/10 data-highlighted:text-primary data-disabled:pointer-events-none data-disabled:opacity-45 pointer-coarse:min-h-11 motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText]",
+                  "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 py-1 text-body text-foreground transition-colors duration-(--duration-tap) outline-none select-none data-highlighted:bg-primary/10 data-highlighted:text-primary motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-45",
                   !multiple && "pe-8",
                 )}
               >
@@ -116,7 +116,7 @@ export function SelectFieldOptions<TValue extends string>({
                 </div>
 
                 {!multiple ? (
-                  <ComboboxPrimitive.ItemIndicator className="absolute end-2.5 flex items-center justify-center text-primary">
+                  <ComboboxPrimitive.ItemIndicator className="absolute end-2 flex items-center justify-center text-primary">
                     <CheckIcon className="size-4" aria-hidden="true" />
                   </ComboboxPrimitive.ItemIndicator>
                 ) : null}

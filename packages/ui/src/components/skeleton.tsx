@@ -21,7 +21,7 @@ const skeletonVariants = cva(
       },
       animation: {
         shimmer:
-          "after:pointer-events-none after:absolute after:inset-y-0 after:w-full after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-night-foreground/65 after:to-transparent dark:after:via-night-foreground/18 rtl:after:bg-linear-to-l motion-reduce:after:animate-none",
+          "after:pointer-events-none after:absolute after:inset-y-0 after:w-full after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-night-foreground/65 after:to-transparent motion-reduce:after:animate-none rtl:after:bg-linear-to-l dark:after:via-night-foreground/18",
         pulse: "animate-pulse motion-reduce:animate-none",
         none: "animate-none",
       },

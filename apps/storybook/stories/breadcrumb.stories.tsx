@@ -126,7 +126,7 @@ export const CollapsedWithDropdown: Story = {
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label={m["breadcrumb.showHiddenPaths"]()}
-              className="relative flex size-7 items-center justify-center rounded-control focus-ring hover:bg-muted/70 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+              className="relative flex size-7 items-center justify-center rounded-control focus-ring hover:bg-muted/70 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
             >
               <BreadcrumbEllipsis label={m["breadcrumb.morePaths"]()} />
             </DropdownMenuTrigger>

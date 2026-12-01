@@ -14,10 +14,7 @@ type AlertDialogTriggerProps = AlertDialogPrimitive.Trigger.Props;
 
 function AlertDialogTrigger(props: AlertDialogTriggerProps) {
   return (
-    <AlertDialogPrimitive.Trigger
-      data-slot="alert-dialog-trigger"
-      {...props}
-    />
+    <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
   );
 }
 
@@ -104,7 +101,7 @@ function AlertDialogHeader({ className, ...props }: AlertDialogHeaderProps) {
     <div
       data-slot="alert-dialog-header"
       className={cn(
-        "flex shrink-0 flex-col gap-1.5 text-center sm:text-start",
+        "flex shrink-0 flex-col gap-1 text-center sm:text-start",
         className,
       )}
       {...props}

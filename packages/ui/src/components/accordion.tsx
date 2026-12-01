@@ -12,7 +12,8 @@ const accordionVariants = cva(
         default:
           "divide-y divide-border/50 rounded-card bg-card text-card-foreground shadow-raised",
         plain: "divide-y divide-border/60 bg-transparent text-foreground",
-        glass: "glass divide-y divide-foreground/10 rounded-card text-foreground",
+        glass:
+          "divide-y divide-foreground/10 rounded-card glass text-foreground",
       },
     },
     defaultVariants: {
@@ -70,7 +71,10 @@ function AccordionTrigger({
   ...props
 }: AccordionTriggerProps) {
   return (
-    <AccordionPrimitive.Header data-slot="accordion-header" className="m-0 flex">
+    <AccordionPrimitive.Header
+      data-slot="accordion-header"
+      className="m-0 flex"
+    >
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         onClick={(event) => {
@@ -78,7 +82,7 @@ function AccordionTrigger({
           onClick?.(event);
         }}
         className={cn(
-          "group/accordion-trigger focus-ring flex min-h-11 flex-1 cursor-default items-center justify-between gap-3 px-4 py-3 text-start text-subhead font-semibold text-foreground transition-colors duration-(--duration-tap) outline-none select-none hover:bg-foreground/4 pointer-coarse:min-h-12 data-disabled:pointer-events-none data-disabled:opacity-45 motion-reduce:transition-none",
+          "group/accordion-trigger flex min-h-10 flex-1 cursor-default items-center justify-between gap-3 px-4 py-3 text-start text-subhead font-semibold text-foreground focus-ring transition-colors duration-(--duration-tap) outline-none select-none hover:bg-foreground/4 motion-reduce:transition-none pointer-coarse:min-h-touch-lg data-disabled:pointer-events-none data-disabled:opacity-45",
           className,
         )}
         {...props}
@@ -104,12 +108,12 @@ function AccordionContent({
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
       className={cn(
-        "h-(--accordion-panel-height) overflow-hidden text-body text-muted-foreground transition-[height] duration-(--duration-enter) ease-(--ease-spring) data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none",
+        "h-(--accordion-panel-height) overflow-hidden text-body text-muted-foreground transition-[height] duration-(--duration-enter) ease-(--ease-spring) data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none",
         className,
       )}
       {...props}
     >
-      <div className="px-4 pb-4 pt-0.5">{children}</div>
+      <div className="px-4 pt-1 pb-4">{children}</div>
     </AccordionPrimitive.Panel>
   );
 }

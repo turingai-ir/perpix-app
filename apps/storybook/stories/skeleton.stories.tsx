@@ -159,8 +159,8 @@ export const VideoProjectCardSkeleton: Story = {
       </div>
 
       <div className="flex items-center gap-2 pt-1">
-        <Skeleton shape="rounded" className="h-9 flex-1 pointer-coarse:h-11" />
-        <Skeleton shape="rounded" className="size-9 pointer-coarse:size-11" />
+        <Skeleton shape="rounded" className="h-9 flex-1 pointer-coarse:h-touch" />
+        <Skeleton shape="rounded" className="size-9 pointer-coarse:size-touch" />
       </div>
     </Card>
   ),
@@ -204,11 +204,11 @@ function LoadingToggleDemo() {
             <div className="flex gap-2 pt-2">
               <Skeleton
                 shape="rounded"
-                className="h-8 w-28 pointer-coarse:h-11"
+                className="h-8 w-28 pointer-coarse:h-touch"
               />
               <Skeleton
                 shape="rounded"
-                className="h-8 w-24 pointer-coarse:h-11"
+                className="h-8 w-24 pointer-coarse:h-touch"
               />
             </div>
           </div>

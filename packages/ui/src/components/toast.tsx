@@ -177,9 +177,9 @@ function ToastViewport({
       data-slot="toast-viewport"
       data-stacked={stacked ? "" : undefined}
       className={cn(
-        "group/toast-viewport pointer-events-none fixed bottom-0 z-100 flex w-full flex-col-reverse gap-2.5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:end-0 sm:max-w-md has-([[data-slot=toast]]:pointer-events-auto)",
+        "group/toast-viewport has-([[data-slot=toast]]:pointer-events-auto) pointer-events-none fixed bottom-0 z-100 flex w-full flex-col-reverse gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:end-0 sm:max-w-md",
         stacked
-          ? "h-20 hover:h-auto focus-within:h-auto data-expanded:h-auto"
+          ? "h-20 focus-within:h-auto hover:h-auto data-expanded:h-auto"
           : "max-h-dvh",
         className,
       )}
@@ -189,7 +189,7 @@ function ToastViewport({
 }
 
 const toastVariants = cva(
-  "group/toast pointer-events-auto relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-overlay glass p-inset-sm text-foreground shadow-modal outline-none transition-[transform,opacity] duration-(--duration-enter) ease-(--ease-spring) motion-reduce:transition-[opacity] motion-reduce:duration-(--duration-exit) data-starting-style:opacity-0 data-starting-style:translate-y-4 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-90 data-ending-style:translate-y-4",
+  "group/toast pointer-events-auto relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-card glass p-inset-sm text-foreground shadow-modal transition-[transform,opacity] duration-(--duration-enter) ease-(--ease-spring) outline-none data-ending-style:translate-y-4 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:translate-y-4 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-[opacity] motion-reduce:duration-(--duration-exit)",
   {
     variants: {
       variant: {
@@ -201,12 +201,12 @@ const toastVariants = cva(
       },
       stacked: {
         true: [
-          "absolute bottom-0 inset-x-0 mx-auto",
+          "absolute inset-x-0 bottom-0 mx-auto",
           "translate-y-[calc(var(--toast-index,0)*-10px)]",
           "scale-[calc(1-var(--toast-index,0)*0.05)]",
           "opacity-[calc(1-var(--toast-index,0)*0.22)]",
           "z-[calc(100-var(--toast-index,0))]",
-          "data-limited:opacity-0 data-limited:pointer-events-none data-limited:scale-90",
+          "data-limited:pointer-events-none data-limited:scale-90 data-limited:opacity-0",
           "group-hover/toast-viewport:relative group-hover/toast-viewport:translate-y-0 group-hover/toast-viewport:scale-100 group-hover/toast-viewport:opacity-100",
           "group-focus-within/toast-viewport:relative group-focus-within/toast-viewport:translate-y-0 group-focus-within/toast-viewport:scale-100 group-focus-within/toast-viewport:opacity-100",
           "group-data-expanded/toast-viewport:relative group-data-expanded/toast-viewport:translate-y-0 group-data-expanded/toast-viewport:scale-100 group-data-expanded/toast-viewport:opacity-100",
@@ -296,7 +296,7 @@ function ToastClose({
         onClick?.(e);
       }}
       className={cn(
-        "relative shrink-0 pressable rounded-control p-1 text-muted-foreground transition-colors hover:text-foreground focus-ring pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11",
+        "relative shrink-0 pressable rounded-control p-1 text-muted-foreground focus-ring transition-colors hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch",
         className,
       )}
       {...props}
@@ -318,7 +318,10 @@ function ToastAction({
         e.stopPropagation();
         onClick?.(e);
       }}
-      className={cn("shrink-0 focus-ring pointer-coarse:min-h-11", className)}
+      className={cn(
+        "shrink-0 focus-ring pointer-coarse:min-h-touch",
+        className,
+      )}
       {...props}
     />
   );
@@ -346,13 +349,13 @@ function ToastProgress({
       data-slot="toast-progress"
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-foreground/12",
+        "pointer-events-none absolute inset-x-0 bottom-0 h-1 overflow-hidden bg-foreground/12",
         className,
       )}
     >
       <div
         className={cn(
-          "size-full ltr:origin-left rtl:origin-right animate-[toast-countdown_linear_forwards] motion-reduce:animate-none group-hover/toast-viewport:[animation-play-state:paused] group-focus-within/toast-viewport:[animation-play-state:paused]",
+          "size-full animate-[toast-countdown_linear_forwards] group-focus-within/toast-viewport:[animation-play-state:paused] group-hover/toast-viewport:[animation-play-state:paused] motion-reduce:animate-none ltr:origin-left rtl:origin-right",
           progressVariantClasses[variant],
         )}
         style={{ animationDuration: `${duration}ms` }}
@@ -370,7 +373,7 @@ function ToastStatusIcon({ variant }: { variant: ToastVariant }) {
       size={20}
       weight="fill"
       aria-hidden="true"
-      className={cn("mt-0.5 shrink-0", className)}
+      className={cn("mt-1 shrink-0", className)}
     />
   );
 }
@@ -394,7 +397,10 @@ function ToasterView({
   showProgress = true,
   closeLabel = "بستن",
   className,
-}: Pick<ToasterProps, "stacked" | "showProgress" | "closeLabel" | "className">) {
+}: Pick<
+  ToasterProps,
+  "stacked" | "showProgress" | "closeLabel" | "className"
+>) {
   const manager = useToastManager();
 
   return (
@@ -403,15 +409,22 @@ function ToasterView({
         {manager.toasts.map((item) => {
           const data = item.data as ToastItemData | undefined;
           const variant =
-            data?.variant ?? (item.type as ToastVariant | undefined) ?? "default";
+            data?.variant ??
+            (item.type as ToastVariant | undefined) ??
+            "default";
           const action = data?.action;
           const duration = item.timeout ?? 5000;
 
           return (
-            <Toast key={item.id} toast={item} variant={variant} stacked={stacked}>
-              <div className="flex min-w-0 flex-1 items-start gap-2.5">
+            <Toast
+              key={item.id}
+              toast={item}
+              variant={variant}
+              stacked={stacked}
+            >
+              <div className="flex min-w-0 flex-1 items-start gap-2">
                 <ToastStatusIcon variant={variant} />
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <ToastTitle>{item.title}</ToastTitle>
                   {item.description ? (
                     <ToastDescription>{item.description}</ToastDescription>

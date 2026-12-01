@@ -6,28 +6,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
-const breadcrumbVariants = cva(
-  "max-w-full forced-colors:border-[CanvasText]",
-  {
-    variants: {
-      variant: {
-        plain: "bg-transparent",
-        solid:
-          "inline-flex rounded-card bg-card px-3 py-1.5 shadow-raised forced-colors:border",
-        glass:
-          "glass inline-flex rounded-card px-3 py-1.5 forced-colors:border",
-      },
-      size: {
-        sm: "text-caption",
-        default: "text-footnote",
-      },
+const breadcrumbVariants = cva("max-w-full forced-colors:border-[CanvasText]", {
+  variants: {
+    variant: {
+      plain: "bg-transparent",
+      solid:
+        "inline-flex rounded-control bg-card px-3 py-1 shadow-raised forced-colors:border",
+      glass: "inline-flex rounded-control glass px-3 py-1 forced-colors:border",
     },
-    defaultVariants: {
-      variant: "plain",
-      size: "default",
+    size: {
+      sm: "text-caption",
+      default: "text-footnote",
     },
   },
-);
+  defaultVariants: {
+    variant: "plain",
+    size: "default",
+  },
+});
 
 type BreadcrumbProps = ComponentProps<"nav"> &
   VariantProps<typeof breadcrumbVariants> & {
@@ -69,7 +65,7 @@ function BreadcrumbList({ className, ...props }: BreadcrumbListProps) {
     <ol
       data-slot="breadcrumb-list"
       className={cn(
-        "flex flex-wrap items-center gap-1.5 break-words text-muted-foreground sm:gap-2",
+        "flex flex-wrap items-center gap-1 break-words text-muted-foreground sm:gap-2",
         className,
       )}
       {...props}
@@ -83,7 +79,7 @@ function BreadcrumbItem({ className, ...props }: BreadcrumbItemProps) {
   return (
     <li
       data-slot="breadcrumb-item"
-      className={cn("inline-flex items-center gap-1.5", className)}
+      className={cn("inline-flex items-center gap-1", className)}
       {...props}
     />
   );
@@ -133,7 +129,7 @@ function BreadcrumbLink({
         tabIndex: disabled ? -1 : tabIndex,
         onClick: handleClick,
         className: cn(
-          "relative inline-flex items-center rounded-control text-muted-foreground transition-colors duration-(--duration-tap) ease-(--ease-spring) hover:text-foreground focus-ring motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 forced-colors:text-[LinkText]",
+          "relative inline-flex items-center rounded-control text-muted-foreground focus-ring transition-colors duration-(--duration-tap) ease-(--ease-spring) hover:text-foreground motion-reduce:transition-none forced-colors:text-[LinkText] pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch",
           disabled && "pointer-events-none opacity-45",
           className,
         ),
@@ -174,7 +170,7 @@ function BreadcrumbSeparator({
       role="presentation"
       aria-hidden="true"
       className={cn(
-        "inline-flex items-center text-muted-foreground/70 [&>svg]:size-3.5",
+        "inline-flex items-center text-muted-foreground/70 [&>svg]:size-4",
         className,
       )}
       {...props}
@@ -206,7 +202,7 @@ function BreadcrumbEllipsis({
       )}
       {...props}
     >
-      <DotsThreeIcon className="size-4" aria-hidden="true" />
+      <DotsThreeIcon weight="bold" className="size-5" aria-hidden="true" />
       {label ? <span className="sr-only">{label}</span> : null}
     </span>
   );

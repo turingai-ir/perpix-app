@@ -16,8 +16,8 @@ const menubarVariants = cva(
         solid: "bg-card text-card-foreground shadow-raised",
       },
       size: {
-        sm: "min-h-9",
-        default: "min-h-11",
+        sm: "min-h-8",
+        default: "min-h-10",
       },
     },
     defaultVariants: {
@@ -62,7 +62,7 @@ function MenubarMenu(props: MenubarMenuProps) {
 }
 
 const menubarTriggerVariants = cva(
-  "pressable focus-ring relative inline-flex cursor-default items-center rounded-control px-3 py-1.5 text-subhead font-medium text-foreground transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none hover:bg-foreground/8 data-popup-open:bg-primary/12 data-popup-open:text-primary data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11 motion-reduce:transition-none forced-colors:data-popup-open:bg-[Highlight] forced-colors:data-popup-open:text-[HighlightText]",
+  "relative inline-flex pressable cursor-default items-center rounded-control px-3 py-1 text-subhead font-medium text-foreground focus-ring transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none hover:bg-foreground/8 data-popup-open:bg-primary/12 data-popup-open:text-primary motion-reduce:transition-none forced-colors:data-popup-open:bg-[Highlight] forced-colors:data-popup-open:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-45",
 );
 
 type MenubarTriggerProps = MenuPrimitive.Trigger.Props & {
@@ -90,7 +90,7 @@ function MenubarTrigger({
 }
 
 const menubarContentVariants = cva(
-  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop overflow-y-auto overscroll-contain rounded-overlay p-1.5 shadow-modal focus-ring outline-none forced-colors:border forced-colors:border-[CanvasText]",
+  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop overflow-y-auto overscroll-contain rounded-card p-1 shadow-modal focus-ring outline-none forced-colors:border forced-colors:border-[CanvasText]",
   {
     variants: {
       variant: {
@@ -148,14 +148,14 @@ function MenubarContent({
 }
 
 const menubarItemVariants = cva(
-  "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 text-body transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none motion-reduce:transition-none active:scale-[0.98] pointer-coarse:min-h-11 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText]",
+  "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 text-body transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none active:scale-[0.98] motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "text-foreground data-highlighted:bg-primary/10 data-highlighted:text-primary active:bg-primary/15",
+          "text-foreground active:bg-primary/15 data-highlighted:bg-primary/10 data-highlighted:text-primary",
         destructive:
-          "text-destructive data-highlighted:bg-destructive/12 active:bg-destructive/18",
+          "text-destructive active:bg-destructive/18 data-highlighted:bg-destructive/12",
       },
     },
     defaultVariants: {
@@ -228,7 +228,7 @@ function MenubarCheckboxItem({
       {...props}
     >
       {children}
-      <MenuPrimitive.CheckboxItemIndicator className="absolute end-2.5 flex items-center justify-center text-primary">
+      <MenuPrimitive.CheckboxItemIndicator className="absolute end-2 flex items-center justify-center text-primary">
         <CheckIcon aria-hidden="true" />
       </MenuPrimitive.CheckboxItemIndicator>
     </MenuPrimitive.CheckboxItem>
@@ -238,7 +238,9 @@ function MenubarCheckboxItem({
 type MenubarRadioGroupProps = MenuPrimitive.RadioGroup.Props;
 
 function MenubarRadioGroup(props: MenubarRadioGroupProps) {
-  return <MenuPrimitive.RadioGroup data-slot="menubar-radio-group" {...props} />;
+  return (
+    <MenuPrimitive.RadioGroup data-slot="menubar-radio-group" {...props} />
+  );
 }
 
 type MenubarRadioItemProps = MenuPrimitive.RadioItem.Props & {
@@ -268,8 +270,8 @@ function MenubarRadioItem({
       {...props}
     >
       {children}
-      <MenuPrimitive.RadioItemIndicator className="absolute end-2.5 flex items-center justify-center text-primary">
-        <CircleIcon className="size-2.5" weight="fill" aria-hidden="true" />
+      <MenuPrimitive.RadioItemIndicator className="absolute end-2 flex items-center justify-center text-primary">
+        <CircleIcon className="size-2" weight="fill" aria-hidden="true" />
       </MenuPrimitive.RadioItemIndicator>
     </MenuPrimitive.RadioItem>
   );
@@ -297,7 +299,7 @@ function MenubarLabel({
       data-slot="menubar-label"
       data-inset={inset ? "true" : undefined}
       className={cn(
-        "px-2.5 py-1.5 text-footnote text-muted-foreground",
+        "px-2 py-1 text-footnote text-muted-foreground",
         inset && "ps-8",
         className,
       )}

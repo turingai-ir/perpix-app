@@ -5,10 +5,7 @@ import { cn } from "@perpix/ui/lib/utils";
 /* Tooltips supplement a visible or aria-label name; never put the only label of a control here. */
 type TooltipProviderProps = TooltipPrimitive.Provider.Props;
 
-function TooltipProvider({
-  delay = 400,
-  ...props
-}: TooltipProviderProps) {
+function TooltipProvider({ delay = 400, ...props }: TooltipProviderProps) {
   return <TooltipPrimitive.Provider delay={delay} {...props} />;
 }
 
@@ -25,7 +22,7 @@ function TooltipTrigger(props: TooltipTriggerProps) {
 }
 
 const tooltipVariants = cva(
-  "max-w-[min(16rem,calc(100vw-1rem))] wrap-break-word motion-pop rounded-control px-2.5 py-1.5 text-footnote shadow-overlay pointer-coarse:hidden",
+  "max-w-[min(16rem,calc(100vw-1rem))] motion-pop rounded-control px-2 py-1 text-footnote wrap-break-word shadow-overlay pointer-coarse:hidden",
   {
     variants: {
       variant: {
@@ -73,7 +70,10 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           data-variant={resolvedVariant}
-          className={cn(tooltipVariants({ variant: resolvedVariant }), className)}
+          className={cn(
+            tooltipVariants({ variant: resolvedVariant }),
+            className,
+          )}
           {...props}
         />
       </TooltipPrimitive.Positioner>

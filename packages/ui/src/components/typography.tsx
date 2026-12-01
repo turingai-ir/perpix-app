@@ -163,7 +163,7 @@ function TypographyLead({ className, ...props }: TypographyLeadProps) {
     <p
       data-slot="typography-lead"
       className={cn(
-        "m-0 text-title-3 font-normal text-muted-foreground text-pretty select-text",
+        "m-0 text-title-3 font-normal text-pretty text-muted-foreground select-text",
         className,
       )}
       {...props}
@@ -184,7 +184,7 @@ function TypographyBlockquote({
     <blockquote
       data-slot="typography-blockquote"
       className={cn(
-        "m-0 border-s-2 border-primary/50 ps-4 text-body italic text-muted-foreground select-text",
+        "m-0 border-s-2 border-primary/50 ps-4 text-body text-muted-foreground italic select-text",
         className,
       )}
       {...props}
@@ -193,7 +193,7 @@ function TypographyBlockquote({
 }
 
 const typographyListVariants = cva(
-  "m-0 space-y-1.5 ps-5 text-body text-foreground select-text",
+  "m-0 space-y-1 ps-5 text-body text-foreground select-text",
   {
     variants: {
       variant: {
@@ -269,8 +269,7 @@ function TypographyCode({
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    const value =
-      copyText ?? (typeof children === "string" ? children : "");
+    const value = copyText ?? (typeof children === "string" ? children : "");
     if (!value) return;
 
     try {
@@ -290,7 +289,7 @@ function TypographyCode({
         data-slot="typography-code"
         dir={dir}
         className={cn(
-          "rounded-control bg-muted/80 px-1.5 py-0.5 font-mono text-footnote text-foreground select-text forced-colors:border forced-colors:border-[CanvasText]",
+          "rounded-control bg-muted/80 px-2 py-1 font-mono text-footnote text-foreground select-text forced-colors:border forced-colors:border-[CanvasText]",
           className,
         )}
         {...props}
@@ -303,7 +302,7 @@ function TypographyCode({
   return (
     <span
       data-slot="typography-code-group"
-      className="inline-flex max-w-full items-center gap-1 rounded-control bg-muted/80 ps-2 pe-1 py-0.5 forced-colors:border forced-colors:border-[CanvasText]"
+      className="inline-flex max-w-full items-center gap-1 rounded-control bg-muted/80 py-1 ps-2 pe-1 forced-colors:border forced-colors:border-[CanvasText]"
     >
       <code
         data-slot="typography-code"
@@ -320,12 +319,12 @@ function TypographyCode({
         type="button"
         aria-label={copied ? (copiedLabel ?? copyLabel) : copyLabel}
         onClick={handleCopy}
-        className="pressable focus-ring relative inline-flex size-6 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors duration-(--duration-tap) hover:bg-foreground/10 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 motion-reduce:transition-none"
+        className="relative inline-flex size-8 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors duration-(--duration-tap) hover:bg-foreground/10 hover:text-foreground motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
       >
         {copied ? (
-          <CheckIcon className="size-3.5 text-success" aria-hidden="true" />
+          <CheckIcon className="size-4 text-success" aria-hidden="true" />
         ) : (
-          <CopyIcon className="size-3.5" aria-hidden="true" />
+          <CopyIcon className="size-4" aria-hidden="true" />
         )}
       </button>
     </span>
@@ -347,7 +346,7 @@ function TypographyKbd({
       data-slot="typography-kbd"
       dir={dir}
       className={cn(
-        "inline-flex items-center justify-center rounded-control border border-border bg-muted/80 px-1.5 py-0.5 font-mono text-caption font-medium text-foreground shadow-raised select-none",
+        "inline-flex min-w-6 items-center justify-center rounded-control border border-border bg-muted/80 px-2 py-1 font-mono text-caption font-medium text-foreground shadow-raised select-none",
         className,
       )}
       {...props}
@@ -365,7 +364,7 @@ function TypographyMark({ className, ...props }: TypographyMarkProps) {
     <mark
       data-slot="typography-mark"
       className={cn(
-        "rounded-control bg-selection px-1 py-0.5 text-selection-foreground select-text",
+        "bg-selection text-selection-foreground rounded-control px-2 py-1 select-text",
         className,
       )}
       {...props}

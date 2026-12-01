@@ -1,3 +1,4 @@
+import { useScrollEdgeFade } from "@perpix/ui/hooks/use-scroll-edge-fade";
 import {
   createContext,
   useContext,
@@ -31,7 +32,7 @@ const TableContext = createContext<{ density: TableDensity }>({
 });
 
 const tableVariants = cva(
-  "relative w-full overflow-x-auto overscroll-x-contain thin-scrollbar",
+  "relative thin-scrollbar w-full overflow-x-auto overscroll-x-contain",
   {
     variants: {
       variant: {
@@ -39,7 +40,7 @@ const tableVariants = cva(
           "rounded-card bg-card shadow-raised forced-colors:border forced-colors:border-[ButtonText]",
         plain: "bg-transparent",
         glass:
-          "glass rounded-card border border-glass-edge-light forced-colors:border-[ButtonText]",
+          "rounded-card border glass border-glass-edge-light forced-colors:border-[ButtonText]",
       },
     },
     defaultVariants: {
@@ -50,7 +51,7 @@ const tableVariants = cva(
 
 const HEAD_DENSITY_CLASSES: Record<TableDensity, string> = {
   compact: "h-9 px-3 text-caption",
-  default: "h-11 px-4 text-footnote",
+  default: "h-10 px-4 text-footnote",
   comfortable: "h-12 px-5 text-footnote",
 };
 
@@ -98,10 +99,13 @@ function Table({
 }: TableProps) {
   const resolvedVariant = variant ?? "default";
   const resolvedDensity = density ?? "default";
+  const fade = useScrollEdgeFade<HTMLDivElement>();
 
   return (
     <TableContext.Provider value={{ density: resolvedDensity }}>
       <div
+        ref={fade.ref}
+        style={fade.style}
         data-slot="table-container"
         data-variant={resolvedVariant}
         data-density={resolvedDensity}
@@ -297,7 +301,7 @@ function TableHead({
             onSort?.();
           }}
           className={cn(
-            "pressable inline-flex w-full items-center gap-1.5 rounded-control font-semibold text-inherit transition-colors duration-(--duration-tap) outline-none hover:text-foreground focus-ring motion-reduce:transition-none pointer-coarse:min-h-11",
+            "inline-flex w-full pressable items-center gap-1 rounded-control font-semibold text-inherit focus-ring transition-colors duration-(--duration-tap) outline-none hover:text-foreground motion-reduce:transition-none pointer-coarse:min-h-touch",
             resolvedAlign === "center" && "justify-center",
             resolvedAlign === "end" && "justify-end",
           )}
@@ -307,8 +311,8 @@ function TableHead({
             aria-hidden="true"
             weight={sortDirection ? "fill" : "regular"}
             className={cn(
-              "size-3.5 shrink-0",
-              sortDirection ? "text-primary" : "text-muted-foreground/70",
+              "size-4 shrink-0",
+              sortDirection ? "text-primary" : "text-muted-foreground",
             )}
           />
         </button>
@@ -386,7 +390,7 @@ function TableToolbar({
     <div
       data-slot="table-toolbar"
       className={cn(
-        "flex min-h-11 flex-wrap items-center justify-between gap-group rounded-card bg-card px-4 py-3 shadow-raised",
+        "flex min-h-10 flex-wrap items-center justify-between gap-group rounded-card bg-card px-4 py-3 shadow-raised",
         className,
       )}
       {...props}
@@ -520,7 +524,7 @@ function TablePagination({
       data-slot="table-pagination"
       aria-label={ariaLabel}
       className={cn(
-        "flex flex-wrap items-center justify-between gap-group px-2 py-2.5 text-footnote text-muted-foreground",
+        "flex flex-wrap items-center justify-between gap-group px-2 py-2 text-footnote text-muted-foreground",
         className,
       )}
       {...props}
@@ -528,9 +532,10 @@ function TablePagination({
       <div className="min-w-0">{summary}</div>
       <div className="ms-auto flex items-center gap-group">
         <span className="tabular-nums">
-          {page.toLocaleString(locale)} / {safeTotalPages.toLocaleString(locale)}
+          {page.toLocaleString(locale)} /{" "}
+          {safeTotalPages.toLocaleString(locale)}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <Button
             type="button"
             variant="subtle"
@@ -819,9 +824,7 @@ function DataTable<TData>({
               sortDirection={
                 activeSort?.columnId === column.id ? activeSort.direction : null
               }
-              onSort={
-                column.sortable ? () => handleSort(column.id) : undefined
-              }
+              onSort={column.sortable ? () => handleSort(column.id) : undefined}
               className={column.headerClassName}
             >
               {column.header}
@@ -899,7 +902,7 @@ function DataTable<TData>({
       className={cn(
         "overflow-hidden rounded-card",
         variant === "glass"
-          ? "glass border border-glass-edge-light"
+          ? "border glass border-glass-edge-light"
           : "bg-card shadow-raised",
       )}
     >

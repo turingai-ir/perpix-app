@@ -9,7 +9,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const sliderTrackVariants = cva(
-  "relative h-2 w-full grow overflow-hidden rounded-full border pointer-coarse:h-2.5 forced-colors:border-[ButtonText]",
+  "relative h-2 w-full grow overflow-hidden rounded-full border forced-colors:border-[ButtonText] pointer-coarse:h-2",
   {
     variants: {
       variant: {
@@ -52,9 +52,9 @@ function SliderInner({
   "aria-labelledby": ariaLabelledBy,
   ...props
 }: Omit<SliderProps, "dir">) {
-  const [internalValue, setInternalValue] = useState<number | readonly number[]>(
-    () => value ?? defaultValue ?? props.min ?? 0,
-  );
+  const [internalValue, setInternalValue] = useState<
+    number | readonly number[]
+  >(() => value ?? defaultValue ?? props.min ?? 0);
 
   const resolvedVariant = variant ?? "default";
   const activeValue = value !== undefined ? value : internalValue;
@@ -118,12 +118,12 @@ function SliderInner({
               data-slot="slider-thumb"
               aria-label={ariaLabel}
               aria-labelledby={ariaLabelledBy}
-              className="relative block size-5 pressable cursor-grab rounded-full border border-foreground/15 bg-night-foreground shadow-raised transition-transform duration-(--duration-press) ease-(--ease-spring) hover:scale-105 active:cursor-grabbing focus-ring motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:hover:scale-100 pointer-coarse:size-7 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 pointer-coarse:before:content-[''] dark:border-glass-edge-light forced-colors:bg-[ButtonText]"
+              className="relative block size-5 pressable cursor-grab rounded-full border border-foreground/15 bg-night-foreground shadow-raised focus-ring transition-transform duration-(--duration-press) ease-(--ease-spring) hover:scale-105 active:cursor-grabbing motion-reduce:transition-none dark:border-glass-edge-light forced-colors:bg-[ButtonText] pointer-coarse:size-7 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch pointer-coarse:before:content-[''] data-disabled:cursor-not-allowed data-disabled:hover:scale-100"
             >
               {showValueBubble ? (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-8 start-1/2 whitespace-nowrap rounded-full glass px-2 py-0.5 text-caption font-semibold text-foreground shadow-raised ltr:-translate-x-1/2 rtl:translate-x-1/2"
+                  className="pointer-events-none absolute start-1/2 -top-8 rounded-control bg-night px-2 py-1 text-caption font-semibold whitespace-nowrap text-night-foreground shadow-overlay ltr:-translate-x-1/2 rtl:translate-x-1/2"
                 >
                   {bubbleText}
                 </span>

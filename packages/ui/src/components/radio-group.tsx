@@ -35,7 +35,7 @@ function RadioGroup({
       className={cn(
         orientation === "horizontal"
           ? "flex flex-wrap items-center gap-3"
-          : "grid gap-2.5",
+          : "grid gap-2",
         className,
       )}
       {...props}
@@ -44,7 +44,7 @@ function RadioGroup({
 }
 
 const radioItemVariants = cva(
-  "peer relative inline-flex shrink-0 align-middle pressable cursor-pointer items-center justify-center rounded-full border focus-ring transition-[background-color,border-color,box-shadow,transform] duration-(--duration-press) outline-none motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-55 data-disabled:cursor-not-allowed data-disabled:opacity-55 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:shadow-raised forced-colors:border-[ButtonText] forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight]",
+  "peer relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center rounded-full border align-middle focus-ring transition-[background-color,border-color,box-shadow,transform] duration-(--duration-press) outline-none disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none forced-colors:border-[ButtonText] pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:shadow-raised forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight] data-disabled:cursor-not-allowed data-disabled:opacity-55",
   {
     variants: {
       variant: {
@@ -93,8 +93,7 @@ function RadioGroupItem({
         <span
           aria-hidden="true"
           className={cn(
-            "rounded-full bg-primary-foreground forced-colors:bg-[HighlightText]",
-            resolvedSize === "sm" ? "size-1.5" : "size-2",
+            "size-2 rounded-full bg-primary-foreground forced-colors:bg-[HighlightText]",
           )}
         />
       </RadioPrimitive.Indicator>
@@ -112,7 +111,7 @@ function RadioGroupCard({ className, ...props }: RadioGroupCardProps) {
     <label
       data-slot="radio-group-card"
       className={cn(
-        "glass-subtle flex min-h-11 cursor-pointer items-start gap-3 rounded-control p-3 transition-[background-color,border-color] duration-(--duration-tap) select-none motion-reduce:transition-none hover:bg-foreground/4 has-data-checked:border-primary/50 has-data-checked:bg-primary/8 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-55",
+        "flex min-h-10 cursor-pointer items-start gap-3 rounded-control glass-subtle p-3 transition-[background-color,border-color] duration-(--duration-tap) select-none hover:bg-foreground/4 has-data-checked:border-primary/50 has-data-checked:bg-primary/8 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-55 motion-reduce:transition-none",
         className,
       )}
       {...props}

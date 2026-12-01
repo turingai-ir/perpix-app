@@ -22,13 +22,13 @@ const SURFACE_VARIANT_CLASSES = {
 } as const;
 
 const textareaInputVariants = cva(
-  "block w-full thin-scrollbar text-start text-body leading-relaxed text-foreground overscroll-contain outline-none placeholder:text-muted-foreground/75 disabled:cursor-not-allowed pointer-coarse:text-base",
+  "block thin-scrollbar w-full overscroll-contain text-start text-body leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:text-base",
   {
     variants: {
       size: {
-        sm: "min-h-16",
-        default: "min-h-24",
-        lg: "min-h-32",
+        sm: "min-h-12",
+        default: "min-h-16",
+        lg: "min-h-24",
       },
       resize: {
         none: "resize-none",
@@ -43,7 +43,7 @@ const textareaInputVariants = cva(
 );
 
 const textareaVariants = cva(
-  `${SURFACE_BASE_CLASSES} block w-full thin-scrollbar px-4 py-3 text-start text-body leading-relaxed text-foreground overscroll-contain focus-ring outline-none placeholder:text-muted-foreground/75 disabled:cursor-not-allowed disabled:opacity-55 pointer-coarse:text-base`,
+  `${SURFACE_BASE_CLASSES} block thin-scrollbar w-full overscroll-contain px-4 py-3 text-start text-body leading-relaxed text-foreground focus-ring outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-55 pointer-coarse:text-base`,
   {
     variants: {
       variant: {
@@ -51,9 +51,9 @@ const textareaVariants = cva(
         glass: `${SURFACE_VARIANT_CLASSES.glass} focus:bg-card/80`,
       },
       size: {
-        sm: "min-h-16",
-        default: "min-h-24",
-        lg: "min-h-32",
+        sm: "min-h-12",
+        default: "min-h-16",
+        lg: "min-h-24",
       },
       resize: {
         none: "resize-none",
@@ -129,8 +129,8 @@ function Textarea({
   ...props
 }: TextareaProps) {
   const internalRef = useRef<HTMLTextAreaElement>(null);
-  const [uncontrolledLength, setUncontrolledLength] = useState(() =>
-    String(defaultValue ?? "").length,
+  const [uncontrolledLength, setUncontrolledLength] = useState(
+    () => String(defaultValue ?? "").length,
   );
   const messageId = useId();
   const countId = useId();
@@ -243,7 +243,7 @@ function Textarea({
               }),
               ...autoResizeClasses,
               "min-w-0 flex-1 border-0 bg-transparent py-3 ps-4 shadow-none",
-              showClear ? "pe-1.5" : "pe-4",
+              showClear ? "pe-1" : "pe-4",
             )
           : cn(
               textareaVariants({
@@ -271,7 +271,7 @@ function Textarea({
       className={cn(
         SURFACE_BASE_CLASSES,
         SURFACE_VARIANT_CLASSES[resolvedVariant],
-        "flex w-full items-stretch focus-within:border-primary/60 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-ring has-[textarea:focus-visible]:outline-offset-2",
+        "flex w-full items-stretch focus-within:border-primary/60 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-ring",
         resolvedVariant === "default" && "focus-within:bg-card",
         resolvedVariant === "glass" && "focus-within:bg-card/80",
         disabled && "cursor-not-allowed opacity-55",
@@ -286,9 +286,9 @@ function Textarea({
           disabled={disabled}
           aria-label={clearLabel}
           onClick={handleClear}
-          className="pressable relative mt-3 me-3 ms-1 flex shrink-0 self-start items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-ring outline-none disabled:pointer-events-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+          className="relative ms-1 me-3 mt-3 flex shrink-0 pressable items-center justify-center self-start rounded-full text-muted-foreground focus-ring transition-colors outline-none hover:text-foreground disabled:pointer-events-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
         >
-          <XCircleIcon weight="fill" aria-hidden="true" className="size-4.5" />
+          <XCircleIcon weight="fill" aria-hidden="true" className="size-4" />
         </button>
       ) : null}
     </div>
@@ -296,7 +296,7 @@ function Textarea({
 
   if (hasMessage || showCount) {
     return (
-      <div className="flex w-full flex-col gap-1.5">
+      <div className="flex w-full flex-col gap-1">
         {fieldArea}
         <div className="flex items-start justify-between gap-group px-1">
           {errorText ? (

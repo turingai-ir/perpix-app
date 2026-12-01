@@ -4,7 +4,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const switchVariants = cva(
-  "peer relative inline-flex shrink-0 align-middle pressable cursor-pointer items-center rounded-full border p-0.5 focus-ring transition-[background-color,border-color,opacity,transform] duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-55 data-disabled:cursor-not-allowed data-disabled:opacity-55 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:shadow-raised forced-colors:border-[ButtonText] forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight]",
+  "peer relative inline-flex shrink-0 pressable cursor-pointer items-center rounded-full border p-0 align-middle focus-ring transition-[background-color,border-color,opacity,transform] duration-(--duration-press) ease-(--ease-spring) disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none forced-colors:border-[ButtonText] pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:shadow-raised forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight] data-disabled:cursor-not-allowed data-disabled:opacity-55",
   {
     variants: {
       variant: {
@@ -24,13 +24,13 @@ const switchVariants = cva(
 );
 
 const switchThumbVariants = cva(
-  "pointer-events-none block rounded-full border border-foreground/12 bg-night-foreground shadow-raised ring-0 transition-transform duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none dark:border-glass-edge-light forced-colors:bg-[ButtonText]",
+  "pointer-events-none m-px block rounded-full border border-foreground/12 bg-night-foreground shadow-raised ring-0 transition-transform duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none dark:border-glass-edge-light forced-colors:bg-[ButtonText]",
   {
     variants: {
       size: {
-        sm: "size-4 data-checked:translate-x-4 rtl:data-checked:-translate-x-4 pointer-coarse:size-6 pointer-coarse:data-checked:translate-x-6 rtl:pointer-coarse:data-checked:-translate-x-6",
+        sm: "size-4 pointer-coarse:size-6 data-checked:translate-x-4 rtl:data-checked:-translate-x-4 pointer-coarse:data-checked:translate-x-6 rtl:pointer-coarse:data-checked:-translate-x-6",
         default:
-          "size-5 data-checked:translate-x-5 rtl:data-checked:-translate-x-5 pointer-coarse:size-6 pointer-coarse:data-checked:translate-x-6 rtl:pointer-coarse:data-checked:-translate-x-6",
+          "size-5 pointer-coarse:size-6 data-checked:translate-x-5 rtl:data-checked:-translate-x-5 pointer-coarse:data-checked:translate-x-6 rtl:pointer-coarse:data-checked:-translate-x-6",
       },
     },
     defaultVariants: {

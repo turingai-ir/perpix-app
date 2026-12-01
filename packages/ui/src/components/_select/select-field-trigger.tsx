@@ -59,7 +59,7 @@ export function SelectFieldTrigger<TValue extends string>({
       }}
       className={cn(
         triggerVariantClass,
-        "h-auto min-h-10 cursor-pointer items-center justify-between gap-2 px-3 py-1.5 focus-within:ring-2 focus-within:ring-primary/40",
+        "h-auto min-h-9 cursor-pointer items-center justify-between gap-2 px-3 py-1 focus-within:ring-2 focus-within:ring-primary/40",
         error && "border-destructive bg-destructive/8",
         disabled && "pointer-events-none opacity-55",
         className,
@@ -67,7 +67,7 @@ export function SelectFieldTrigger<TValue extends string>({
     >
       {multiple && hasSelection ? (
         <>
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
             {selectedOptions.map((opt) => (
               <Chip
                 key={opt.value}
@@ -105,9 +105,9 @@ export function SelectFieldTrigger<TValue extends string>({
                   event.stopPropagation();
                   onClear();
                 }}
-                className="pressable focus-ring relative flex size-6 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+                className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors hover:bg-foreground/10 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
               >
-                <XIcon className="size-3.5" aria-hidden="true" />
+                <XIcon className="size-4" aria-hidden="true" />
               </button>
             ) : null}
 
@@ -115,7 +115,7 @@ export function SelectFieldTrigger<TValue extends string>({
               ref={triggerBtnRef}
               disabled={disabled}
               aria-label={placeholder}
-              className="focus-ring relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground outline-none hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+              className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground focus-ring outline-none hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
             >
               <CaretDownIcon
                 className={cn(
@@ -132,7 +132,7 @@ export function SelectFieldTrigger<TValue extends string>({
           <ComboboxPrimitive.Trigger
             ref={triggerBtnRef}
             disabled={disabled}
-            className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-transparent py-0.5 text-start text-body outline-none"
+            className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-transparent py-1 text-start text-body outline-none"
           >
             {hasSelection ? (
               <span className="flex min-w-0 items-center gap-2 truncate text-foreground">
@@ -172,9 +172,9 @@ export function SelectFieldTrigger<TValue extends string>({
                   event.stopPropagation();
                   onClear();
                 }}
-                className="pressable focus-ring relative flex size-6 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+                className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors hover:bg-foreground/10 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
               >
-                <XIcon className="size-3.5" aria-hidden="true" />
+                <XIcon className="size-4" aria-hidden="true" />
               </button>
               <button
                 type="button"

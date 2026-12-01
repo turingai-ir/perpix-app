@@ -116,7 +116,7 @@ function ButtonGroupSeparator({
       data-slot="button-group-separator"
       orientation={orientation}
       className={cn(
-        "relative z-10 m-0! shrink-0 self-stretch bg-border/60 [[data-variant=tinted]_&]:bg-white/25 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px",
+        "relative z-10 m-0! shrink-0 self-stretch bg-border/60 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px [[data-variant=tinted]_&]:bg-white/25",
         className,
       )}
       {...props}
@@ -131,7 +131,7 @@ function ButtonGroupText({ className, ...props }: ButtonGroupTextProps) {
     <div
       data-slot="button-group-text"
       className={cn(
-        "glass-subtle inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control px-3 text-footnote font-medium text-foreground/85 tabular-nums select-none pointer-coarse:min-h-11",
+        "inline-flex min-h-10 items-center justify-center gap-1 rounded-control glass-subtle px-3 text-footnote font-medium text-foreground/85 tabular-nums select-none pointer-coarse:min-h-touch",
         className,
       )}
       {...props}

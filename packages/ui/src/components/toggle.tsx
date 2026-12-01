@@ -4,7 +4,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const toggleVariants = cva(
-  "pressable focus-ring relative inline-flex shrink-0 align-middle cursor-default items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] duration-(--duration-tap) ease-(--ease-spring) outline-none select-none pointer-coarse:min-h-11 data-disabled:pointer-events-none data-disabled:opacity-45 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 forced-colors:border forced-colors:border-[ButtonText] forced-colors:data-pressed:bg-[Highlight] forced-colors:data-pressed:text-[HighlightText]",
+  "relative inline-flex shrink-0 pressable cursor-default items-center justify-center gap-1 align-middle font-medium whitespace-nowrap focus-ring transition-[background-color,color,border-color,transform] duration-(--duration-tap) ease-(--ease-spring) outline-none select-none motion-reduce:transition-none forced-colors:border forced-colors:border-[ButtonText] forced-colors:data-pressed:bg-[Highlight] forced-colors:data-pressed:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -18,8 +18,8 @@ const toggleVariants = cva(
           "bg-transparent text-muted-foreground hover:bg-foreground/6 hover:text-foreground data-pressed:bg-primary/12 data-pressed:text-primary",
       },
       size: {
-        xs: "h-7 px-2 text-caption [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-8 px-2.5 text-footnote",
+        xs: "h-7 px-2 text-caption [&_svg:not([class*='size-'])]:size-4",
+        sm: "h-8 px-2 text-footnote",
         default: "h-9 px-3 text-subhead",
         lg: "h-10 px-4 text-body",
       },

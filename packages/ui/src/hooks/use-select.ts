@@ -109,7 +109,8 @@ export function useSelect<
   }, [contains, onSearchChange, options, searchQuery, searchable]);
 
   const enabledFilteredValues = useMemo(
-    () => filteredOptions.filter((opt) => !opt.disabled).map((opt) => opt.value),
+    () =>
+      filteredOptions.filter((opt) => !opt.disabled).map((opt) => opt.value),
     [filteredOptions],
   );
 
@@ -166,9 +167,9 @@ export function useSelect<
         const nextArray = Array.isArray(nextRaw) ? nextRaw : [];
         commitValue(nextArray as SelectFieldValue<TValue, TMultiple>);
       } else {
-        const nextSingle = (typeof nextRaw === "string" ? nextRaw : null) as
-          | TValue
-          | null;
+        const nextSingle = (
+          typeof nextRaw === "string" ? nextRaw : null
+        ) as TValue | null;
         commitValue(nextSingle as SelectFieldValue<TValue, TMultiple>);
       }
     },

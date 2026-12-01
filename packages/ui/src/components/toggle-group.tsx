@@ -4,10 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Toggle, type ToggleProps } from "@perpix/ui/components/toggle";
 import { cn } from "@perpix/ui/lib/utils";
 
-type ToggleGroupContextValue = Pick<
-  ToggleProps,
-  "variant" | "size" | "shape"
->;
+type ToggleGroupContextValue = Pick<ToggleProps, "variant" | "size" | "shape">;
 
 const ToggleGroupContext = createContext<ToggleGroupContextValue>({});
 
@@ -15,7 +12,7 @@ const toggleGroupVariants = cva("inline-flex items-center", {
   variants: {
     variant: {
       default: "rounded-card bg-muted/50 p-1",
-      glass: "glass rounded-card p-1",
+      glass: "rounded-card glass p-1",
       plain: "gap-1 bg-transparent p-0",
     },
     orientation: {

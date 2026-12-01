@@ -1,10 +1,11 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { cva, type VariantProps } from "class-variance-authority";
+import { useScrollEdgeFade } from "@perpix/ui/hooks/use-scroll-edge-fade";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const toolbarVariants = cva(
-  "inline-flex max-w-full items-center gap-1 rounded-overlay p-1.5 select-none data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
+  "inline-flex max-w-full items-center gap-1 overflow-hidden rounded-card p-1 select-none data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
   {
     variants: {
       variant: {
@@ -29,9 +30,12 @@ function Toolbar({
   className,
   variant = "glass",
   orientation = "horizontal",
+  children,
   ...props
 }: ToolbarProps) {
   const resolvedVariant = variant ?? "glass";
+  const fade = useScrollEdgeFade<HTMLDivElement>();
+  const horizontal = orientation === "horizontal";
 
   return (
     <ToolbarPrimitive.Root
@@ -40,7 +44,21 @@ function Toolbar({
       orientation={orientation}
       className={cn(toolbarVariants({ variant: resolvedVariant }), className)}
       {...props}
-    />
+    >
+      {/* The scrolling lives in here so the fade masks the buttons, not the glass behind them. */}
+      <div
+        ref={horizontal ? fade.ref : undefined}
+        style={horizontal ? fade.style : undefined}
+        className={cn(
+          "flex min-w-0 gap-1",
+          horizontal
+            ? "no-scrollbar items-center overflow-x-auto"
+            : "flex-col items-stretch",
+        )}
+      >
+        {children}
+      </div>
+    </ToolbarPrimitive.Root>
   );
 }
 
@@ -60,24 +78,23 @@ function ToolbarGroup({ className, ...props }: ToolbarGroupProps) {
 }
 
 const toolbarButtonVariants = cva(
-  "relative inline-flex shrink-0 pressable items-center justify-center gap-1.5 rounded-control text-footnote font-semibold whitespace-nowrap focus-ring transition-[background-color,color,transform] duration-(--duration-tap) select-none motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-45 data-disabled:pointer-events-none data-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5 forced-colors:data-active:bg-[Highlight] forced-colors:data-active:text-[HighlightText]",
+  "relative inline-flex shrink-0 pressable items-center justify-center gap-1 rounded-control text-footnote font-semibold whitespace-nowrap focus-ring transition-[background-color,color,transform] duration-(--duration-tap) select-none disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-45 forced-colors:data-active:bg-[Highlight] forced-colors:data-active:text-[HighlightText] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         plain:
           "text-foreground/80 hover:bg-foreground/8 hover:text-foreground data-active:bg-primary/14 data-active:text-primary",
-        glass:
-          "glass hover:brightness-105 data-active:glass-tinted data-active:text-primary",
-        tinted: "glass-tinted text-primary hover:brightness-110",
+        glass: "glass hover:brightness-105 data-active:glass-tinted",
+        tinted: "glass-tinted hover:brightness-110",
         destructive:
           "text-destructive hover:bg-destructive/12 data-active:bg-destructive/18",
       },
       size: {
-        sm: "h-8 px-2.5 pointer-coarse:min-h-11 pointer-coarse:px-3.5",
-        default: "h-9 px-3 pointer-coarse:min-h-11 pointer-coarse:px-4",
-        icon: "size-9 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
+        sm: "h-8 px-2 pointer-coarse:min-h-touch pointer-coarse:px-3",
+        default: "h-9 px-3 pointer-coarse:min-h-touch pointer-coarse:px-4",
+        icon: "size-9 pointer-coarse:min-h-touch pointer-coarse:min-w-touch",
         "icon-sm":
-          "size-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg:not([class*='size-'])]:size-4",
+          "size-8 pointer-coarse:min-h-touch pointer-coarse:min-w-touch [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {
@@ -134,7 +151,7 @@ function ToolbarSeparator({ className, ...props }: ToolbarSeparatorProps) {
     <ToolbarPrimitive.Separator
       data-slot="toolbar-separator"
       className={cn(
-        "mx-0.5 h-5 w-px shrink-0 bg-border/60 [[data-orientation=vertical]_&]:mx-0 [[data-orientation=vertical]_&]:my-0.5 [[data-orientation=vertical]_&]:h-px [[data-orientation=vertical]_&]:w-5",
+        "mx-1 h-5 w-px shrink-0 bg-border/60 [[data-orientation=vertical]_&]:mx-0 [[data-orientation=vertical]_&]:my-1 [[data-orientation=vertical]_&]:h-px [[data-orientation=vertical]_&]:w-5",
         className,
       )}
       {...props}
@@ -149,7 +166,7 @@ function ToolbarLink({ className, ...props }: ToolbarLinkProps) {
     <ToolbarPrimitive.Link
       data-slot="toolbar-link"
       className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-control px-2.5 text-footnote font-medium text-primary underline-offset-4 hover:underline focus-ring pointer-coarse:min-h-11",
+        "inline-flex min-h-9 items-center gap-1 rounded-control px-2 text-footnote font-medium text-primary underline-offset-4 focus-ring hover:underline pointer-coarse:min-h-touch",
         className,
       )}
       {...props}
@@ -164,7 +181,7 @@ function ToolbarInput({ className, ...props }: ToolbarInputProps) {
     <ToolbarPrimitive.Input
       data-slot="toolbar-input"
       className={cn(
-        "glass-subtle h-9 min-w-0 rounded-control px-2.5 text-footnote text-foreground tabular-nums placeholder:text-muted-foreground focus-ring pointer-coarse:min-h-11 pointer-coarse:text-base",
+        "h-9 min-w-0 rounded-control glass-subtle px-2 text-footnote text-foreground tabular-nums focus-ring placeholder:text-muted-foreground pointer-coarse:min-h-touch pointer-coarse:text-base",
         className,
       )}
       {...props}

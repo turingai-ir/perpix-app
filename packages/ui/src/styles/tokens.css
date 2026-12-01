@@ -105,6 +105,11 @@
   --liquid-tint: var(--violet-brand);
   --liquid-tint-foreground: var(--night-foreground);
   --liquid-scrim: color-mix(in oklch, var(--night) 24%, transparent);
+  /* Backdrop mesh: soft colour fields behind glass chrome, so the blur has something to refract. */
+  --backdrop-mesh-1: color-mix(in oklch, var(--accent-pink) 50%, transparent);
+  --backdrop-mesh-2: color-mix(in oklch, var(--accent-sky) 55%, transparent);
+  --backdrop-mesh-3: color-mix(in oklch, var(--accent-violet) 40%, transparent);
+  --backdrop-mesh-4: color-mix(in oklch, var(--accent-gold) 36%, transparent);
   --glass-border: color-mix(in oklch, var(--neutral-9) 36%, transparent);
   --glass-highlight: oklch(1 0 0 / 80%);
   --glass-shadow:
@@ -189,6 +194,10 @@
   --glass-saturate: 130%;
   --glass-surface: color-mix(in oklch, var(--card) 88%, transparent);
   --liquid-scrim: color-mix(in oklch, var(--night) 55%, transparent);
+  --backdrop-mesh-1: color-mix(in oklch, var(--accent-pink) 48%, transparent);
+  --backdrop-mesh-2: color-mix(in oklch, var(--accent-blue) 46%, transparent);
+  --backdrop-mesh-3: color-mix(in oklch, var(--accent-violet) 52%, transparent);
+  --backdrop-mesh-4: color-mix(in oklch, var(--accent-teal) 34%, transparent);
   /* Refined whisper hairline edge and specular top shine for dark glass surfaces */
   --glass-edge-light: oklch(1 0 0 / 10%);
   --glass-shine:

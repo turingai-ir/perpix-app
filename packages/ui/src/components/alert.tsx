@@ -147,7 +147,7 @@ function Alert({
       {!hideIcon ? (
         <span
           data-slot="alert-icon"
-          className={cn("mt-0.5 shrink-0 [&_svg]:size-5", iconColorClass)}
+          className={cn("mt-1 shrink-0 [&_svg]:size-5", iconColorClass)}
         >
           {icon ?? <Icon aria-hidden="true" />}
         </span>
@@ -161,7 +161,7 @@ function Alert({
           data-slot="alert-close"
           aria-label={closeLabel}
           onClick={handleDismiss}
-          className="pressable focus-ring relative -m-1 flex size-7 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors duration-(--duration-tap) hover:bg-foreground/8 hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11 motion-reduce:transition-none"
+          className="relative -m-1 flex size-7 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors duration-(--duration-tap) hover:bg-foreground/8 hover:text-foreground motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </button>
@@ -176,7 +176,10 @@ function AlertTitle({ className, ...props }: AlertTitleProps) {
   return (
     <h4
       data-slot="alert-title"
-      className={cn("m-0 text-headline font-semibold text-foreground", className)}
+      className={cn(
+        "m-0 text-headline font-semibold text-balance text-foreground",
+        className,
+      )}
       {...props}
     />
   );
@@ -188,7 +191,10 @@ function AlertDescription({ className, ...props }: AlertDescriptionProps) {
   return (
     <div
       data-slot="alert-description"
-      className={cn("text-footnote text-muted-foreground", className)}
+      className={cn(
+        "text-footnote text-pretty text-muted-foreground",
+        className,
+      )}
       {...props}
     />
   );

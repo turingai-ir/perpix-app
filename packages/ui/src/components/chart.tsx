@@ -70,7 +70,7 @@ const chartVariants = cva("flex flex-col gap-block", {
         "rounded-card bg-card text-card-foreground shadow-raised forced-colors:border forced-colors:border-[CanvasText]",
       plain: "bg-transparent text-foreground",
       glass:
-        "glass rounded-card text-foreground forced-colors:border forced-colors:border-[CanvasText]",
+        "rounded-card glass text-foreground forced-colors:border forced-colors:border-[CanvasText]",
     },
     padding: {
       none: "p-0",
@@ -351,9 +351,7 @@ function ChartCanvas<TType extends ChartType = ChartType>({
     const items: ChartLegendItem[] = nextDatasets.map((ds, idx) => {
       const bg = ds.borderColor;
       const swatch =
-        typeof bg === "string"
-          ? bg
-          : theme.palette[idx % theme.palette.length];
+        typeof bg === "string" ? bg : theme.palette[idx % theme.palette.length];
       return {
         label: config?.[String(idx)]?.label ?? ds.label ?? "",
         color: swatch,
@@ -384,8 +382,8 @@ function ChartCanvas<TType extends ChartType = ChartType>({
       : isRadial
         ? {
             r: {
-              grid: { color: withChartAlpha(theme.border, 0.55) },
-              angleLines: { color: withChartAlpha(theme.border, 0.55) },
+              grid: { color: withChartAlpha(theme.border, 0.25) },
+              angleLines: { color: withChartAlpha(theme.border, 0.25) },
               pointLabels: {
                 color: theme.mutedForeground,
                 font: { family: theme.fontFamily, size: 12 },
@@ -399,16 +397,20 @@ function ChartCanvas<TType extends ChartType = ChartType>({
           }
         : {
             x: {
-              grid: { color: withChartAlpha(theme.border, 0.45) },
+              grid: { display: false },
               border: { display: false },
               ticks: {
+                autoSkip: true,
+                autoSkipPadding: 16,
+                maxRotation: 0,
+                padding: 8,
                 color: theme.mutedForeground,
-                font: { family: theme.fontFamily, size: 12 },
+                font: { family: theme.fontFamily, size: 11 },
               },
             },
             y: {
               position: theme.isRtl ? ("right" as const) : ("left" as const),
-              grid: { color: withChartAlpha(theme.border, 0.45) },
+              grid: { color: withChartAlpha(theme.border, 0.2) },
               border: { display: false },
               ticks: {
                 color: theme.mutedForeground,
@@ -508,12 +510,7 @@ function ChartCanvas<TType extends ChartType = ChartType>({
             <p className="text-footnote text-foreground">{errorText}</p>
           ) : null}
           {onRetry && retryLabel ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onRetry}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={onRetry}>
               {retryLabel}
             </Button>
           ) : null}
@@ -590,13 +587,13 @@ function ChartLegend({
               data-slot="chart-legend-item"
               data-hidden={item.hidden ? "true" : undefined}
               className={cn(
-                "inline-flex items-center gap-1.5 text-footnote text-muted-foreground",
-                item.hidden && "opacity-45 line-through",
+                "inline-flex items-center gap-1 text-footnote text-muted-foreground",
+                item.hidden && "line-through opacity-45",
               )}
             >
               <span
                 aria-hidden="true"
-                className="size-2.5 shrink-0 rounded-full"
+                className="size-2 shrink-0 rounded-full"
                 style={{ backgroundColor: item.color }}
               />
               <span>{item.label}</span>
@@ -613,13 +610,13 @@ function ChartLegend({
             aria-pressed={!item.hidden}
             onClick={handleClick}
             className={cn(
-              "pressable focus-ring relative inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-footnote font-medium text-foreground transition-[opacity,background-color] duration-(--duration-press) ease-(--ease-spring) hover:bg-muted/60 pointer-coarse:min-h-11 motion-reduce:transition-none",
-              item.hidden && "text-muted-foreground opacity-50 line-through",
+              "relative inline-flex pressable items-center gap-1 rounded-control px-2 py-1 text-footnote font-medium text-foreground focus-ring transition-[opacity,background-color] duration-(--duration-press) ease-(--ease-spring) hover:bg-muted/60 motion-reduce:transition-none pointer-coarse:min-h-touch",
+              item.hidden && "text-muted-foreground line-through opacity-50",
             )}
           >
             <span
               aria-hidden="true"
-              className="size-2.5 shrink-0 rounded-full"
+              className="size-2 shrink-0 rounded-full"
               style={{ backgroundColor: item.color }}
             />
             <span>{item.label}</span>
@@ -642,8 +639,4 @@ export {
   chartCanvasVariants,
   chartVariants,
 };
-export type {
-  ChartCanvasProps,
-  ChartLegendProps,
-  ChartProps,
-};
+export type { ChartCanvasProps, ChartLegendProps, ChartProps };

@@ -51,9 +51,9 @@ const tabsListVariants = cva(
         segmented: "w-full rounded-control glass-flat",
       },
       size: {
-        sm: "min-h-9 pointer-coarse:min-h-11",
-        md: "min-h-11 pointer-coarse:min-h-13",
-        lg: "min-h-13 pointer-coarse:min-h-14",
+        sm: "min-h-8 pointer-coarse:min-h-touch",
+        md: "min-h-10 pointer-coarse:min-h-touch",
+        lg: "min-h-12 pointer-coarse:min-h-touch-lg",
       },
       scrollable: {
         true: "no-scrollbar w-full max-w-full cursor-grab scroll-snap-x justify-start overflow-x-auto overscroll-x-contain select-none active:cursor-grabbing",
@@ -98,7 +98,7 @@ const tabsIndicatorVariants = cva(
         outline: "rounded-full border border-foreground/25 bg-transparent",
         tinted: "rounded-full bg-primary shadow-raised",
         underline:
-          "top-[calc(var(--active-tab-top)+var(--active-tab-height)-2px)] left-[var(--active-tab-left)] h-0.5 w-[var(--active-tab-width)] rounded-full bg-primary group-data-[orientation=vertical]/tabs-list:top-[var(--active-tab-top)] group-data-[orientation=vertical]/tabs-list:h-[var(--active-tab-height)] group-data-[orientation=vertical]/tabs-list:w-0.5 rtl:group-data-[orientation=vertical]/tabs-list:left-[calc(var(--active-tab-left)+var(--active-tab-width)-2px)]",
+          "top-[calc(var(--active-tab-top)+var(--active-tab-height)-2px)] left-[var(--active-tab-left)] h-[2px] w-[var(--active-tab-width)] rounded-full bg-primary group-data-[orientation=vertical]/tabs-list:top-[var(--active-tab-top)] group-data-[orientation=vertical]/tabs-list:h-[var(--active-tab-height)] group-data-[orientation=vertical]/tabs-list:w-1 rtl:group-data-[orientation=vertical]/tabs-list:left-[calc(var(--active-tab-left)+var(--active-tab-width)-2px)]",
         segmented:
           "rounded-[calc(var(--radius-control)-4px)] border border-glass-edge-light bg-card shadow-raised",
       },
@@ -142,9 +142,9 @@ const tabsTriggerVariants = cva(
           "flex-1 rounded-[calc(var(--radius-control)-4px)] data-active:border-glass-edge-light data-active:bg-card data-active:shadow-raised",
       },
       size: {
-        sm: "px-3 py-1 text-footnote pointer-coarse:min-h-11 pointer-coarse:px-4 [&_svg:not([class*='size-'])]:size-3.5",
-        md: "px-4 py-1.5 text-body pointer-coarse:min-h-11 pointer-coarse:px-5 [&_svg:not([class*='size-'])]:size-4",
-        lg: "px-5 py-2.5 text-headline pointer-coarse:min-h-12 pointer-coarse:px-6 [&_svg:not([class*='size-'])]:size-5",
+        sm: "px-3 py-1 text-footnote pointer-coarse:min-h-touch pointer-coarse:px-4 [&_svg:not([class*='size-'])]:size-4",
+        md: "px-4 py-1 text-body pointer-coarse:min-h-touch pointer-coarse:px-5 [&_svg:not([class*='size-'])]:size-4",
+        lg: "px-5 py-2 text-headline pointer-coarse:min-h-touch-lg pointer-coarse:px-6 [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: { variant: "glass", size: "md" },
@@ -300,7 +300,7 @@ function TabsList({
           >
             <CaretLeftIcon
               aria-hidden="true"
-              className="size-3.5 rtl:rotate-180"
+              className="size-4 rtl:rotate-180"
             />
           </button>
         ) : null}
@@ -359,7 +359,7 @@ function TabsList({
           >
             <CaretRightIcon
               aria-hidden="true"
-              className="size-3.5 rtl:rotate-180"
+              className="size-4 rtl:rotate-180"
             />
           </button>
         ) : null}
@@ -423,7 +423,7 @@ function TabsTrigger({
       {badge === undefined || badge === null ? null : (
         <span
           data-slot="tabs-badge"
-          className="inline-flex min-w-5 items-center justify-center rounded-full bg-foreground/10 px-1.5 text-caption leading-5 font-semibold tabular-nums in-data-active:bg-primary in-data-active:text-primary-foreground"
+          className="inline-flex min-w-5 items-center justify-center rounded-full bg-foreground/10 px-1 text-caption leading-5 font-semibold tabular-nums in-data-active:bg-primary in-data-active:text-primary-foreground"
         >
           {badge}
         </span>

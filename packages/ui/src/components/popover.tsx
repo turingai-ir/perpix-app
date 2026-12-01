@@ -88,9 +88,9 @@ function PopoverContent({
               aria-label={closeLabel}
               render={
                 <Button
-                  variant="glass"
+                  variant="plain"
                   size="icon-xs"
-                  className="absolute end-3 top-3 pointer-coarse:end-2 pointer-coarse:top-2"
+                  className="absolute end-3 top-3 text-muted-foreground pointer-coarse:end-2 pointer-coarse:top-2"
                 />
               }
             >

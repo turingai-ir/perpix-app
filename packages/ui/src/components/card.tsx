@@ -23,7 +23,7 @@ const cardVariants = cva(
         lg: "p-inset-lg",
       },
       interactive: {
-        true: "pressable focus-ring cursor-pointer select-none hover:shadow-overlay data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 pointer-coarse:min-h-11",
+        true: "pressable cursor-pointer focus-ring select-none hover:shadow-overlay data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 pointer-coarse:min-h-touch",
         false: "",
       },
       selected: {
@@ -115,7 +115,7 @@ function CardHeader({ className, ...props }: CardHeaderProps) {
     <div
       data-slot="card-header"
       className={cn(
-        "grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 has-data-[slot=card-action]:grid-cols-[1fr_auto]",
+        "grid auto-rows-min grid-rows-[auto_auto] items-start gap-1 has-data-[slot=card-action]:grid-cols-[1fr_auto]",
         className,
       )}
       {...props}
@@ -129,7 +129,10 @@ function CardTitle({ className, ...props }: CardTitleProps) {
   return (
     <h3
       data-slot="card-title"
-      className={cn("m-0 text-headline font-semibold text-foreground", className)}
+      className={cn(
+        "m-0 text-headline font-semibold text-foreground",
+        className,
+      )}
       {...props}
     />
   );
@@ -174,16 +177,21 @@ function CardContent({ className, ...props }: CardContentProps) {
   );
 }
 
-type CardMediaProps = ComponentProps<"div">;
+type CardMediaProps = useRender.ComponentProps<"div">;
 
-function CardMedia({ className, ...props }: CardMediaProps) {
-  return (
-    <div
-      data-slot="card-media"
-      className={cn("overflow-hidden rounded-control bg-muted", className)}
-      {...props}
-    />
-  );
+/** The card's picture area; `render` makes it the card's main control (for example a `<button>`). */
+function CardMedia({ className, render, ...props }: CardMediaProps) {
+  return useRender({
+    defaultTagName: "div",
+    render,
+    props: mergeProps<"div">(
+      {
+        "data-slot": "card-media",
+        className: cn("overflow-hidden rounded-control bg-muted", className),
+      } as useRender.ComponentProps<"div">,
+      props,
+    ),
+  });
 }
 
 type CardFooterProps = ComponentProps<"div">;

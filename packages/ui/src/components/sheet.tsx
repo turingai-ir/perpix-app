@@ -10,7 +10,7 @@ import { cn } from "@perpix/ui/lib/utils";
 type SheetSide = "bottom" | "top" | "inline-start" | "inline-end";
 
 const sheetVariants = cva(
-  "fixed isolate z-50 flex motion-sheet flex-col gap-block overflow-y-auto has-([data-slot=sheet-body]):overflow-hidden overscroll-contain p-inset-lg outline-none",
+  "has-([data-slot=sheet-body]):overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-block overflow-y-auto overscroll-contain p-inset-lg outline-none",
   {
     variants: {
       variant: {
@@ -83,10 +83,10 @@ function SheetGrabber({
   return (
     <div
       aria-hidden="true"
-      className="group -mx-inset-lg -mt-inset-lg flex shrink-0 cursor-grab touch-none items-center justify-center pt-3.5 pb-2.5 active:cursor-grabbing pointer-coarse:min-h-11"
+      className="group -mx-inset-lg -mt-inset-lg flex shrink-0 cursor-grab touch-none items-center justify-center pt-3 pb-2 active:cursor-grabbing pointer-coarse:min-h-touch"
       {...handlers}
     >
-      <span className="h-1.5 w-11 rounded-full bg-foreground/25 transition-colors group-active:bg-foreground/45 forced-colors:bg-[ButtonText]" />
+      <span className="h-1 w-11 rounded-full bg-foreground/25 transition-colors group-active:bg-foreground/45 forced-colors:bg-[ButtonText]" />
       <SheetPrimitive.Close ref={closeRef} hidden tabIndex={-1} />
     </div>
   );
@@ -128,7 +128,9 @@ function SheetContent({
         )}
         {...props}
       >
-        {resolvedSide === "bottom" ? <SheetGrabber sheetRef={sheetRef} /> : null}
+        {resolvedSide === "bottom" ? (
+          <SheetGrabber sheetRef={sheetRef} />
+        ) : null}
         {children}
         {closeLabel ? (
           <SheetPrimitive.Close
@@ -170,7 +172,7 @@ function SheetBody({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sheet-body"
       className={cn(
-        "flex-1 overflow-y-auto overscroll-contain no-scrollbar -mx-inset-lg px-inset-lg py-1",
+        "-mx-inset-lg no-scrollbar flex-1 overflow-y-auto overscroll-contain px-inset-lg py-1",
         className,
       )}
       {...props}

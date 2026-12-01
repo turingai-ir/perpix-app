@@ -29,7 +29,7 @@ export function SelectFieldDropdown({
           data-slot="select-field-dropdown"
           data-variant={variant}
           className={cn(
-            "relative isolate flex max-h-[min(calc(100dvh-2.5rem),var(--available-height,20rem))] w-(--anchor-width) min-w-56 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-overlay shadow-modal motion-pop focus-ring outline-none forced-colors:border forced-colors:border-[CanvasText]",
+            "relative isolate flex max-h-[min(calc(100dvh-2.5rem),var(--available-height,20rem))] w-(--anchor-width) max-w-[calc(100vw-1.5rem)] min-w-56 motion-pop flex-col overflow-hidden rounded-card shadow-modal focus-ring outline-none forced-colors:border forced-colors:border-[CanvasText]",
             variant === "flat" ? "glass-flat" : "glass",
             className,
           )}

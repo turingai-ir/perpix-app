@@ -1,4 +1,11 @@
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { EyeIcon, EyeSlashIcon, XCircleIcon } from "@phosphor-icons/react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -6,7 +13,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const inputVariants = cva(
-  "flex h-10 w-full rounded-control border px-3.5 py-2 text-body text-foreground focus-ring transition-[background-color,border-color,box-shadow] duration-(--duration-press) outline-none motion-reduce:transition-none placeholder:text-muted-foreground/75 disabled:cursor-not-allowed disabled:opacity-55 pointer-coarse:h-11 pointer-coarse:text-base forced-colors:border-[ButtonText]",
+  "flex h-9 w-full rounded-control border px-3 py-2 text-body text-foreground focus-ring transition-[background-color,border-color,box-shadow] duration-(--duration-press) outline-none placeholder:text-muted-foreground/75 disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none forced-colors:border-[ButtonText] pointer-coarse:h-touch pointer-coarse:text-base",
   {
     variants: {
       variant: {
@@ -14,14 +21,20 @@ const inputVariants = cva(
           "border-foreground/20 bg-card/80 shadow-raised focus:border-primary/60 focus:bg-card",
         glass: "glass border-glass-edge-light focus:bg-card/80",
       },
+      size: {
+        default: "",
+        /* Compact, for dense tool surfaces; touch screens keep the 44px target. */
+        sm: "h-8 px-3 text-footnote",
+      },
     },
     defaultVariants: {
       variant: "default",
+      size: "default",
     },
   },
 );
 
-type InputProps = ComponentProps<typeof InputPrimitive> &
+type InputProps = Omit<ComponentProps<typeof InputPrimitive>, "size"> &
   VariantProps<typeof inputVariants> & {
     /** Optional field label rendered above the input and linked via htmlFor. */
     label?: ReactNode;
@@ -52,6 +65,7 @@ type InputProps = ComponentProps<typeof InputPrimitive> &
 function Input({
   className,
   variant = "default",
+  size = "default",
   type = "text",
   id,
   label,
@@ -71,6 +85,7 @@ function Input({
   disabled,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
+  style,
   ...props
 }: InputProps) {
   const [showPassword, setShowPassword] = useState(false);
@@ -80,9 +95,23 @@ function Input({
 
   const resolvedVariant = variant ?? "default";
   const isPassword = type === "password";
-  const effectiveType = isPassword ? (showPassword ? "text" : "password") : type;
+  const effectiveType = isPassword
+    ? showPassword
+      ? "text"
+      : "password"
+    : type;
 
   const hasStart = Boolean(startIcon);
+  // Plain text in the start slot (e.g. "AI") is an addon, not an icon: it sets its own width, so the
+  // input's start padding follows the measured text instead of the fixed icon gutter.
+  const isTextAddon = typeof startIcon === "string";
+  const startRef = useRef<HTMLSpanElement>(null);
+  const [startWidth, setStartWidth] = useState(0);
+  useLayoutEffect(() => {
+    if (isTextAddon && startRef.current) {
+      setStartWidth(startRef.current.offsetWidth);
+    }
+  }, [isTextAddon, startIcon]);
   const showClear = Boolean(
     clearable && (value !== undefined ? String(value).length > 0 : true),
   );
@@ -101,6 +130,7 @@ function Input({
       id={resolvedId}
       data-slot="input"
       data-variant={resolvedVariant}
+      data-size={size ?? "default"}
       data-invalid={error ? "" : undefined}
       aria-invalid={ariaInvalid ?? (error ? true : undefined)}
       aria-describedby={resolvedDescribedBy}
@@ -108,10 +138,15 @@ function Input({
       value={value}
       disabled={disabled}
       required={required}
+      style={
+        isTextAddon && startWidth
+          ? { paddingInlineStart: `calc(${startWidth}px + 1.25rem)`, ...style }
+          : style
+      }
       className={cn(
-        inputVariants({ variant: resolvedVariant }),
+        inputVariants({ variant: resolvedVariant, size }),
         error && "border-destructive focus:border-destructive",
-        hasStart && "ps-10",
+        hasStart && !isTextAddon && "ps-10",
         hasEnd && "pe-10",
         className,
       )}
@@ -126,13 +161,15 @@ function Input({
       <div className="relative isolate flex w-full items-center">
         {hasStart ? (
           <span
+            ref={startRef}
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute start-3.5 flex items-center justify-center [&_svg]:size-4.5",
+              "pointer-events-none absolute start-3 flex items-center justify-center [&_svg]:size-4",
+              isTextAddon && "text-footnote font-medium whitespace-nowrap",
               error ? "text-destructive" : "text-muted-foreground",
             )}
           >
-            {startIcon}
+            {isTextAddon ? <bdi>{startIcon}</bdi> : startIcon}
           </span>
         ) : null}
 
@@ -147,9 +184,9 @@ function Input({
               triggerHaptic("selection");
               onClear?.();
             }}
-            className="pressable absolute end-3 flex items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-ring outline-none disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+            className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
           >
-            <XCircleIcon weight="fill" aria-hidden="true" className="size-4.5" />
+            <XCircleIcon weight="fill" aria-hidden="true" className="size-5" />
           </button>
         ) : hasPasswordToggle ? (
           <button
@@ -160,16 +197,16 @@ function Input({
               triggerHaptic("selection");
               setShowPassword((prev) => !prev);
             }}
-            className="pressable absolute end-3 flex items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-ring outline-none disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-11 pointer-coarse:before:min-w-11"
+            className="absolute end-3 flex pressable items-center justify-center rounded-full text-muted-foreground focus-ring transition-colors outline-none hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
           >
             {showPassword ? (
-              <EyeSlashIcon aria-hidden="true" className="size-4.5" />
+              <EyeSlashIcon aria-hidden="true" className="size-4" />
             ) : (
-              <EyeIcon aria-hidden="true" className="size-4.5" />
+              <EyeIcon aria-hidden="true" className="size-4" />
             )}
           </button>
         ) : endIcon ? (
-          <span className="absolute end-3 flex items-center justify-center text-muted-foreground [&_svg]:size-4.5">
+          <span className="absolute end-3 flex items-center justify-center text-muted-foreground [&_svg]:size-4">
             {endIcon}
           </span>
         ) : null}
@@ -178,7 +215,7 @@ function Input({
 
   if (hasFieldWrapper) {
     return (
-      <div className="flex w-full flex-col gap-1.5">
+      <div className="flex w-full flex-col gap-1">
         {label ? (
           <label
             htmlFor={resolvedId}
@@ -191,7 +228,7 @@ function Input({
           >
             {label}
             {required ? (
-              <span aria-hidden="true" className="ms-0.5 text-destructive">
+              <span aria-hidden="true" className="ms-1 text-destructive">
                 *
               </span>
             ) : null}

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@perpix/ui/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex shrink-0 align-middle items-center justify-center gap-1.5 font-medium whitespace-nowrap select-none forced-colors:border forced-colors:border-[CanvasText] [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-1 align-middle font-medium whitespace-nowrap select-none forced-colors:border forced-colors:border-[CanvasText] [&_svg]:size-3 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -19,13 +19,13 @@ const badgeVariants = cva(
         subtle: "glass-subtle text-muted-foreground",
       },
       shape: {
-        rounded: "rounded-control",
+        rounded: "rounded-md",
         pill: "rounded-full",
       },
       size: {
-        xs: "px-1.5 py-0 text-caption leading-snug",
-        sm: "px-2 py-0.5 text-caption",
-        default: "px-2.5 py-0.5 text-footnote",
+        xs: "h-5 px-2 text-caption leading-none",
+        sm: "h-6 px-2 text-caption leading-none",
+        default: "h-6 px-3 text-footnote leading-none",
       },
     },
     defaultVariants: {
@@ -40,8 +40,8 @@ const COUNT_SIZE_CLASSES: Record<
   NonNullable<VariantProps<typeof badgeVariants>["size"]>,
   string
 > = {
-  xs: "h-4.5 min-w-4.5 px-1 py-0 text-caption leading-none",
-  sm: "h-5 min-w-5 px-1.5 py-0 text-caption leading-none",
+  xs: "h-4 min-w-4 px-1 py-0 text-caption leading-none",
+  sm: "h-5 min-w-5 px-1 py-0 text-caption leading-none",
   default: "h-6 min-w-6 px-2 py-0 text-footnote leading-none",
 };
 
@@ -49,9 +49,9 @@ const DOT_ONLY_SIZE_CLASSES: Record<
   NonNullable<VariantProps<typeof badgeVariants>["size"]>,
   string
 > = {
-  xs: "size-2.5",
+  xs: "size-2",
   sm: "size-3",
-  default: "size-3.5",
+  default: "size-3",
 };
 
 type DotVariant =
@@ -162,7 +162,7 @@ function Badge({
           <span
             aria-hidden="true"
             className={cn(
-              "absolute inset-0 rounded-full opacity-75 animate-ping motion-reduce:animate-none",
+              "absolute inset-0 animate-ping rounded-full opacity-75 motion-reduce:animate-none",
               dotClasses[dotVariant],
             )}
           />
@@ -193,19 +193,19 @@ function Badge({
       {dot ? (
         <span
           aria-hidden="true"
-          className="relative inline-flex size-1.5 shrink-0 items-center justify-center"
+          className="relative inline-flex size-2 shrink-0 items-center justify-center"
         >
           {ping ? (
             <span
               className={cn(
-                "absolute inset-0 rounded-full opacity-75 animate-ping motion-reduce:animate-none",
+                "absolute inset-0 animate-ping rounded-full opacity-75 motion-reduce:animate-none",
                 dotClasses[dotVariant],
               )}
             />
           ) : null}
           <span
             className={cn(
-              "relative size-1.5 rounded-full",
+              "relative size-2 rounded-full",
               dotClasses[dotVariant],
               shouldPulse && "animate-pulse motion-reduce:animate-none",
             )}
@@ -245,10 +245,10 @@ const RECTANGULAR_PLACEMENT: Record<BadgeAnchorPlacement, string> = {
 };
 
 const CIRCULAR_PLACEMENT: Record<BadgeAnchorPlacement, string> = {
-  "top-end": "top-0.5 end-0.5",
-  "top-start": "top-0.5 start-0.5",
-  "bottom-end": "bottom-0.5 end-0.5",
-  "bottom-start": "bottom-0.5 start-0.5",
+  "top-end": "top-1 end-1",
+  "top-start": "top-1 start-1",
+  "bottom-end": "bottom-1 end-1",
+  "bottom-start": "bottom-1 start-1",
 };
 
 type BadgeAnchorProps = ComponentProps<"div"> & {
