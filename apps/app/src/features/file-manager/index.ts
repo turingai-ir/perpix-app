@@ -5,6 +5,7 @@ export {
   useVisibleFilePreview,
 } from "./hooks/use-file-previews";
 export { useDeleteUserFile } from "./hooks/use-file-actions";
+export { useCachedUserFiles } from "./hooks/use-cached-user-files";
 export {
   FileManagerUploadStatus,
   pendingUploadsGroupedAtom,

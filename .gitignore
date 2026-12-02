@@ -54,3 +54,6 @@ apps/app/deploy/test.env
 
 # Turborepo
 .turbo
+
+# Frontend QA mode cache (PERPIX_FRONTEND_QA=1)
+.qa-cache/
