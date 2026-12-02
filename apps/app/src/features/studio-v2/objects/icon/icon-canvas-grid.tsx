@@ -224,8 +224,13 @@ export function IconCanvasGrid({
           ref={canvasRef}
           data-testid="icon-grid-canvas"
           aria-hidden
-          className="sticky top-0 block cursor-pointer text-foreground"
-          style={{ width, height: size.height }}
+          className="sticky top-0 block text-foreground"
+          // The hand shows only over a tile, not over the gaps between them.
+          style={{
+            width,
+            height: size.height,
+            cursor: hovered === null ? "default" : "pointer",
+          }}
           onPointerMove={(event) =>
             event.pointerType === "mouse" &&
             setHovered(indexAt(event.clientX, event.clientY))

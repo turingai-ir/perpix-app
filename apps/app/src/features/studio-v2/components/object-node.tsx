@@ -2,6 +2,7 @@ import { memo, useRef } from "react";
 import { Group, Rect } from "react-konva";
 import type Konva from "konva";
 
+import { cursorProps, setStageCursor } from "./stage-cursor";
 import { useBitmapCache } from "../hooks/use-bitmap-cache";
 import { definitionOf, type DesignObject } from "../objects/registry";
 
@@ -28,6 +29,8 @@ interface ObjectNodeProps {
   /** The resolution the object is kept at while it moves. */
   cachePixelRatio: number;
   controller: ObjectController;
+  /** Whether it is the selected one: a selected object is moved by hand, an unselected one is picked. */
+  selected: boolean;
 }
 
 /**
@@ -38,6 +41,7 @@ export const ObjectNode = memo(function ObjectNode({
   object,
   cachePixelRatio,
   controller,
+  selected,
 }: ObjectNodeProps) {
   const { Content, transform } = definitionOf(object);
   const group = useRef<Konva.Group>(null);
@@ -57,13 +61,17 @@ export const ObjectNode = memo(function ObjectNode({
       rotation={object.rotation}
       draggable
       onPointerDown={() => controller.select(object.id)}
-      onDragStart={() => controller.moveStart(object.id)}
+      onDragStart={(event) => {
+        setStageCursor(event.target, "grabbing");
+        controller.moveStart(object.id);
+      }}
       onDragMove={(event) => {
         const node = event.target;
         const next = controller.move(object, { x: node.x(), y: node.y() });
         if (next) node.position(next);
       }}
       onDragEnd={(event) => {
+        setStageCursor(event.target, "move");
         controller.moveEnd();
         controller.change({
           ...object,
@@ -91,7 +99,12 @@ export const ObjectNode = memo(function ObjectNode({
       }}
     >
       {/* A kind's own strokes can be too thin to tap; the frame is the target. */}
-      <Rect width={object.width} height={object.height} fill="transparent" />
+      <Rect
+        width={object.width}
+        height={object.height}
+        fill="transparent"
+        {...cursorProps(selected ? "move" : "pointer")}
+      />
       {/* Only the frame is a target; a kind's drawing is not tested for hits, which costs on every redraw. */}
       <Group listening={false}>
         <Content object={object} />

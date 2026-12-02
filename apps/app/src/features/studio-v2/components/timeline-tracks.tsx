@@ -11,6 +11,7 @@ import { Group, Layer, Line, Rect, Shape, Stage, Text } from "react-konva";
 import type Konva from "konva";
 
 import { useAppTranslate } from "@/shared/hooks";
+import { COARSE_POINTER } from "../model/pointer";
 import type { Playhead } from "../hooks/use-playhead";
 import {
   DEFAULT_DURATION,
@@ -20,6 +21,7 @@ import {
   formatTime,
   moveClip,
   resizeClipEnd,
+  roundTime,
   resizeClipStart,
   snapTime,
   type Timing,
@@ -32,6 +34,8 @@ import {
   tracksHeight,
 } from "../model/timeline-layout";
 import { definitionOf, type DesignObject } from "../objects/registry";
+import { GestureReadout, type ReadoutHandle } from "./gesture-readout";
+import { cursorProps, holdPageCursor, setStageCursor } from "./stage-cursor";
 
 /** Room before the start of the design, so its first handle can be reached. */
 const PAD = 14;
@@ -39,11 +43,12 @@ const PAD = 14;
 const PAD_END = 30;
 const BAR_INSET = 4;
 const BAR_HEIGHT = ROW - 2 * BAR_INSET;
-const HANDLE = 16;
+/** The handles at a clip's ends: wide enough for a finger on a touch screen. */
+const HANDLE = COARSE_POINTER ? 24 : 16;
 /** The touch target of the design's end handle. */
-const DURATION_HANDLE = 28;
+const DURATION_HANDLE = COARSE_POINTER ? 44 : 28;
 /** How close, in screen pixels, a clip's edge has to come to a line to lock onto it. */
-const SNAP_DISTANCE = 6;
+const SNAP_DISTANCE = 4;
 /** Rows drawn beyond the ones in view, so a scroll never shows an empty row. */
 const OVERSCAN_ROWS = 2;
 
@@ -185,6 +190,7 @@ const DurationHandle = memo(function DurationHandle({
           width={DURATION_HANDLE}
           height={RULER}
           fill="transparent"
+          {...cursorProps("ew-resize")}
           onPointerDown={onPointerDown}
           onMouseDown={stopBubbling}
           onTouchStart={stopBubbling}
@@ -210,8 +216,8 @@ const stopBubbling = (event: Konva.KonvaEventObject<Event>) => {
 /** What a clip's row can ask of the timeline. Its identity never changes, so a row is rendered only for itself. */
 interface ClipController {
   select: (id: string) => void;
-  /** Where a clip dragged to start at `start` should land, locked onto the lines nearby. */
-  snapMove: (object: DesignObject, start: number) => number;
+  /** Where a clip dragged to start at `start` should land, locked onto the lines nearby unless `free`. */
+  snapMove: (object: DesignObject, start: number, free: boolean) => number;
   commitMove: (object: DesignObject, start: number) => void;
   startResize: (
     object: DesignObject,
@@ -247,6 +253,8 @@ const ClipRow = memo(function ClipRow({
   const label = definitionOf(object).describe(object);
   const furthest =
     PAD + Math.max(0, duration - timing.duration) * pixelsPerSecond;
+  // A very short clip has less room than the handles ask for, and they give way, so that it can still be moved.
+  const handle = Math.min(HANDLE, Math.max(8, width / 3));
 
   return (
     <Group
@@ -260,27 +268,31 @@ const ClipRow = memo(function ClipRow({
         };
       }}
       onPointerDown={() => controller.select(object.id)}
+      onDragStart={(event) => setStageCursor(event.target, "grabbing")}
       onDragMove={(event) => {
-        // The clip is moved on its node; React is told only when the drag is over.
+        // The clip is moved on its node; React is told only when the drag is over. Holding Alt turns the
+        // locking onto other clips off.
         const start = (event.target.x() - PAD) / pixelsPerSecond;
-        const snapped = controller.snapMove(object, start);
+        const snapped = controller.snapMove(object, start, event.evt.altKey);
         event.target.x(PAD + snapped * pixelsPerSecond);
       }}
-      onDragEnd={(event) =>
+      onDragEnd={(event) => {
+        setStageCursor(event.target, "grab");
         controller.commitMove(
           object,
           (event.target.x() - PAD) / pixelsPerSecond,
-        )
-      }
+        );
+      }}
     >
       {/* The bar, its grips and its label are drawn in one go: a bar is four nodes, not a dozen. */}
       <Shape
         width={width}
         height={BAR_HEIGHT}
         listening
+        {...cursorProps("grab")}
         sceneFunc={(context) => {
-          // A rounded bar.
-          const r = 8;
+          // A rounded bar, its corners rounder than a short bar is wide.
+          const r = Math.min(8, width / 2, BAR_HEIGHT / 2);
           context.beginPath();
           context.moveTo(r, 0);
           context.lineTo(width - r, 0);
@@ -297,18 +309,24 @@ const ClipRow = memo(function ClipRow({
 
           // The grips at both ends.
           context.setAttr("fillStyle", HANDLE_COLOR);
-          context.fillRect(5, BAR_HEIGHT / 2 - 7, 3, 14);
-          context.fillRect(width - 8, BAR_HEIGHT / 2 - 7, 3, 14);
+          const grip = Math.min(3, handle / 3);
+          context.fillRect(handle / 2 - grip / 2, BAR_HEIGHT / 2 - 7, grip, 14);
+          context.fillRect(
+            width - handle / 2 - grip / 2,
+            BAR_HEIGHT / 2 - 7,
+            grip,
+            14,
+          );
 
           // The label, clipped to what is between the grips.
           context.save();
           context.beginPath();
-          context.rect(HANDLE, 0, Math.max(0, width - 2 * HANDLE), BAR_HEIGHT);
+          context.rect(handle, 0, Math.max(0, width - 2 * handle), BAR_HEIGHT);
           context.clip();
           context.setAttr("fillStyle", BAR_TEXT);
           context.setAttr("font", `12px ${fontFamily}`);
           context.setAttr("textBaseline", "middle");
-          context.fillText(label, HANDLE, BAR_HEIGHT / 2);
+          context.fillText(label, handle, BAR_HEIGHT / 2);
           context.restore();
         }}
         hitFunc={(context, shape) => {
@@ -321,10 +339,11 @@ const ClipRow = memo(function ClipRow({
       {(["start", "end"] as const).map((edge) => (
         <Rect
           key={edge}
-          x={edge === "start" ? 0 : width - HANDLE}
-          width={HANDLE}
+          x={edge === "start" ? 0 : width - handle}
+          width={handle}
           height={BAR_HEIGHT}
           fill="transparent"
+          {...cursorProps("ew-resize")}
           onPointerDown={(event) => controller.startResize(object, edge, event)}
           // Konva starts dragging the clip from the mouse and touch events, not the pointer one, so those
           // must not reach the clip either, or it would move while its length is changed.
@@ -358,6 +377,7 @@ export function TimelineTracks({
 }: TimelineTracksProps) {
   const [boxRef, width] = useWidth();
   const scroller = useRef<HTMLDivElement>(null);
+  const readout = useRef<ReadoutHandle>(null);
   const verticalScroller = useRef<HTMLDivElement>(null);
   // The length being dragged out of the design's end handle, so the rest of the editor is not rendered by it.
   const [draftDuration, setDraftDuration] = useState<number | null>(null);
@@ -484,18 +504,21 @@ export function TimelineTracks({
   /** Follows the pointer across the window until it is released, so a drag survives leaving the canvas. */
   const follow = (
     stage: Konva.Stage | null,
-    onMove: (time: number) => void,
+    onMove: (time: number, event: PointerEvent) => void,
     onEnd?: () => void,
   ) => {
     if (!stage) return;
     const left = stage.container().getBoundingClientRect().left;
     const timeAt = (clientX: number) =>
       (clientX - left - PAD) / latest.current.pixelsPerSecond;
-    const move = (event: PointerEvent) => onMove(timeAt(event.clientX));
+    // The resize cursor stays for the whole drag, even where the pointer has left the canvas.
+    const releaseCursor = holdPageCursor("ew-resize");
+    const move = (event: PointerEvent) => onMove(timeAt(event.clientX), event);
     const end = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", end);
       window.removeEventListener("pointercancel", end);
+      releaseCursor();
       onEnd?.();
     };
     window.addEventListener("pointermove", move);
@@ -508,8 +531,9 @@ export function TimelineTracks({
     stage: Konva.Stage | null,
     event: Konva.KonvaEventObject<PointerEvent>,
   ) => {
-    const timeAt = follow(stage, playhead.seek);
-    if (timeAt) playhead.seek(timeAt(event.evt.clientX));
+    // The playhead moves in steps of a tenth of a second.
+    const timeAt = follow(stage, (time) => playhead.seek(roundTime(time)));
+    if (timeAt) playhead.seek(roundTime(timeAt(event.evt.clientX)));
   };
 
   const controller = useMemo<ClipController>(() => {
@@ -523,11 +547,19 @@ export function TimelineTracks({
         .flatMap((other) => [other.start, endOf(other)]),
     ];
     const threshold = () => SNAP_DISTANCE / latest.current.pixelsPerSecond;
+    const showSpan = (timing: Timing | null) =>
+      readout.current?.show(
+        timing && {
+          start: timing.start,
+          end: endOf(timing),
+          length: timing.duration,
+        },
+      );
 
     return {
       select: (id) => latest.current.onSelect(id),
-      snapMove: (object, start) => {
-        const lines = linesFor(object.id);
+      snapMove: (object, start, free) => {
+        const lines = free ? [] : linesFor(object.id);
         const byStart = snapTime(start, lines, threshold());
         const byEnd =
           snapTime(start + object.duration, lines, threshold()) -
@@ -539,10 +571,13 @@ export function TimelineTracks({
               : best,
           start,
         );
-        return moveClip(object, at, latest.current.duration).start;
+        const timing = moveClip(object, at, latest.current.duration);
+        showSpan({ ...object, ...timing });
+        return timing.start;
       },
       commitMove: (object, start) => {
         const timing = moveClip(object, start, latest.current.duration);
+        showSpan(null);
         latest.current.onChange({ ...object, ...timing });
       },
       startResize: (object, edge, event) => {
@@ -552,16 +587,18 @@ export function TimelineTracks({
         let result: Timing | null = null;
         follow(
           tracksRef.current,
-          (time) => {
-            const at = snapTime(time, lines, threshold());
+          (time, pointer) => {
+            const at = snapTime(time, pointer.altKey ? [] : lines, threshold());
             result =
               edge === "start"
                 ? resizeClipStart(object, at)
                 : resizeClipEnd(object, at, latest.current.duration);
             setDraft({ id: object.id, ...result });
+            showSpan({ ...object, ...result });
           },
           () => {
             setDraft(null);
+            showSpan(null);
             if (result) latest.current.onChange({ ...object, ...result });
           },
         );
@@ -623,11 +660,12 @@ export function TimelineTracks({
   return (
     <div
       ref={boxRef}
-      className="w-full"
+      className="relative w-full"
       dir="ltr"
       data-testid="timeline"
       data-pixels-per-second={pixelsPerSecond}
     >
+      <GestureReadout handle={readout} />
       {width > 0 ? (
         <div
           ref={scroller}
@@ -663,7 +701,7 @@ export function TimelineTracks({
               ref={rulerRef}
               width={contentWidth}
               height={RULER}
-              className="touch-none"
+              className="cursor-ew-resize touch-none"
               onPointerDown={(event) => scrub(rulerRef.current, event)}
             >
               <RulerTicks
@@ -682,13 +720,15 @@ export function TimelineTracks({
                     rulerRef.current,
                     (time) => {
                       latestDuration = Math.min(
-                        Math.max(Math.round(time * 2) / 2, MIN_DURATION),
+                        Math.max(roundTime(time), MIN_DURATION),
                         MAX_DURATION,
                       );
                       setDraftDuration(latestDuration);
+                      readout.current?.show({ length: latestDuration });
                     },
                     () => {
                       setDraftDuration(null);
+                      readout.current?.show(null);
                       if (latestDuration !== duration)
                         onDurationChange(latestDuration);
                     },

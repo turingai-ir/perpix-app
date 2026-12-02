@@ -7,7 +7,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const linkVariants = cva(
-  "relative inline-flex items-center gap-1 rounded-control font-medium focus-ring transition-[color,background-color,opacity,transform] duration-(--duration-tap) ease-(--ease-spring) motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex cursor-pointer items-center gap-1 rounded-control font-medium focus-ring transition-[color,background-color,opacity,transform] duration-(--duration-tap) ease-(--ease-spring) motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

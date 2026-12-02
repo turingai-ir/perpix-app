@@ -4,8 +4,14 @@ import type { BaseObject } from "../objects/base";
 export const DEFAULT_DURATION = 5;
 export const MIN_DURATION = 1;
 export const MAX_DURATION = 60;
-/** The shortest a clip can be, so it can always be picked up. */
-export const MIN_CLIP = 0.5;
+/** Times are kept to a tenth of a second, which is as fine as the timeline lets anyone place anything. */
+export const TIME_STEP = 0.1;
+/** The shortest a clip can be: one step. */
+export const MIN_CLIP = TIME_STEP;
+
+/** `time` to the nearest tenth of a second, without the float noise that `0.1 * 3` brings. */
+export const roundTime = (time: number): number =>
+  Math.round(time / TIME_STEP) / (1 / TIME_STEP);
 /** How long a new object is on the canvas, if there is room. */
 export const DEFAULT_CLIP = 3;
 
@@ -31,8 +37,8 @@ const clamp = (value: number, min: number, max: number) =>
 
 /** The timing of an object that is added when the playhead is at `time`. */
 export const timingAt = (time: number, total: number): Timing => {
-  const start = clamp(time, 0, Math.max(0, total - MIN_CLIP));
-  return { start, duration: Math.min(DEFAULT_CLIP, total - start) };
+  const start = roundTime(clamp(time, 0, Math.max(0, total - MIN_CLIP)));
+  return { start, duration: roundTime(Math.min(DEFAULT_CLIP, total - start)) };
 };
 
 /** The clip moved to start at `start`, kept within the design. */
@@ -41,15 +47,15 @@ export const moveClip = (
   start: number,
   total: number,
 ): Timing => ({
-  start: clamp(start, 0, Math.max(0, total - timing.duration)),
+  start: roundTime(clamp(start, 0, Math.max(0, total - timing.duration))),
   duration: timing.duration,
 });
 
 /** The clip with its start dragged to `start`; its end stays where it was. */
 export const resizeClipStart = (timing: Timing, start: number): Timing => {
   const end = endOf(timing);
-  const next = clamp(start, 0, end - MIN_CLIP);
-  return { start: next, duration: end - next };
+  const next = roundTime(clamp(start, 0, end - MIN_CLIP));
+  return { start: next, duration: roundTime(end - next) };
 };
 
 /** The clip with its end dragged to `end`; its start stays where it was. */
@@ -59,7 +65,9 @@ export const resizeClipEnd = (
   total: number,
 ): Timing => ({
   start: timing.start,
-  duration: clamp(end, timing.start + MIN_CLIP, total) - timing.start,
+  duration: roundTime(
+    clamp(roundTime(end), timing.start + MIN_CLIP, total) - timing.start,
+  ),
 });
 
 /** A clip fitted into a design of `total` seconds, after the design was made shorter. */
@@ -67,7 +75,9 @@ export const fitClip = (timing: Timing, total: number): Timing => {
   const start = Math.min(timing.start, Math.max(0, total - MIN_CLIP));
   return {
     start,
-    duration: Math.max(MIN_CLIP, Math.min(endOf(timing), total) - start),
+    duration: roundTime(
+      Math.max(MIN_CLIP, Math.min(endOf(timing), total) - start),
+    ),
   };
 };
 
@@ -89,7 +99,7 @@ export const snapTime = (
       distance = gap;
     }
   }
-  return best;
+  return roundTime(best);
 };
 
 /** `3.2` as `0:03.2`. */

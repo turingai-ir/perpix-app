@@ -754,6 +754,13 @@
         "zoomOut": "کوچک‌نمایی تایم‌لاین",
         "shorter": "یک ثانیه کوتاه‌تر",
         "longer": "یک ثانیه بلندتر",
+        "earlier": "۰٫۱ ثانیه زودتر",
+        "later": "۰٫۱ ثانیه دیرتر",
+        "shortenClip": "۰٫۱ ثانیه کوتاه‌تر",
+        "lengthenClip": "۰٫۱ ثانیه بلندتر",
+        "span": "بازه نمایش",
+        "readoutSpan": "{{start}} ← {{end}} · {{length}}s",
+        "readoutLength": "طول طرح {{length}}s",
         "empty": "با افزودن المان، اینجا می‌بینیدش.",
         "clip": "{{name}}، از {{start}} تا {{end}}"
       },

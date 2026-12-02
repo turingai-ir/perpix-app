@@ -19,6 +19,7 @@ import {
 import { DesignCanvas } from "./design-canvas";
 import { DesignDock, type DockCategory } from "./design-dock";
 import { SaveStatus } from "./save-status";
+import { TimingNudge } from "./timing-nudge";
 import { TimelinePanel } from "./timeline-panel";
 import { StudioV2Screen } from "./studio-v2-screen";
 
@@ -62,6 +63,15 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
   const toggleTimeline = () => {
     playhead.pause();
     setTimelineOpen((open) => !open);
+  };
+  // A nudge that moves the clip off the playhead would make the object vanish from the canvas: follow it.
+  const nudgeSelected = (timing: Timing) => {
+    if (!selected) return;
+    const next = { ...selected, ...timing };
+    replace(next);
+    if (!isVisibleAt(next, playhead.time, document.duration)) {
+      playhead.seek(timing.start);
+    }
   };
   const removeSelected = () => {
     if (!selected) return;
@@ -112,6 +122,16 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
             selected
               ? {
                   onDelete: removeSelected,
+                  extra: timelineOpen ? (
+                    <TimingNudge
+                      timing={{
+                        start: selected.start,
+                        duration: selected.duration,
+                      }}
+                      total={document.duration}
+                      onChange={nudgeSelected}
+                    />
+                  ) : undefined,
                   properties: Properties ? (
                     <Properties
                       object={selected}

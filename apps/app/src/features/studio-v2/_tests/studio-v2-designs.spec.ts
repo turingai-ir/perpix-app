@@ -819,3 +819,63 @@ test("pulling the end of the design changes the length of the whole timeline", a
     .poll(() => (saved.at(-1)?.document as { duration?: number })?.duration)
     .toBe(8);
 });
+
+test("the selected clip is nudged by a tenth of a second and its exact span is shown", async ({
+  page,
+}) => {
+  const { clip } = await openWithClip(page);
+  const span = page.getByRole("status", { name: "بازه نمایش" });
+  await expect(span).toHaveText("0:00.0 ← 0:03.0");
+
+  await page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" }).click();
+  await expect(span).toHaveText("0:00.1 ← 0:03.1");
+  await page.getByRole("button", { name: "۰٫۱ ثانیه بلندتر" }).click();
+  await expect(span).toHaveText("0:00.1 ← 0:03.2");
+  await page.getByRole("button", { name: "۰٫۱ ثانیه کوتاه‌تر" }).click();
+  await page.getByRole("button", { name: "۰٫۱ ثانیه کوتاه‌تر" }).click();
+  await expect(span).toHaveText("0:00.1 ← 0:03.0");
+
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(clip().start).toBeCloseTo(0.1, 5);
+  expect(clip().duration).toBeCloseTo(2.9, 5);
+});
+
+test("a held nudge button keeps stepping", async ({ page }) => {
+  const { clip } = await openWithClip(page);
+  const later = page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" });
+  // On a phone the nudges must be on screen without scrolling the dock.
+  await expect(later).toBeInViewport();
+  const box = await later.boundingBox();
+  if (!box) throw new Error("no button");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(900);
+  await page.mouse.up();
+  await expect.poll(() => clip().start).toBeGreaterThan(0.3);
+  expect(Math.round(clip().start * 10) / 10).toBe(clip().start);
+});
+
+test("the cursor tells what can be done: a hand over a button, a move over a selected clip", async ({
+  page,
+}) => {
+  await openWithClip(page);
+  const cursor = (locator: ReturnType<Page["locator"]>) =>
+    locator.evaluate((node) => getComputedStyle(node).cursor);
+  expect(
+    await cursor(page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" })),
+  ).toBe("pointer");
+  expect(
+    await cursor(page.getByRole("button", { name: "بستن تایم‌لاین" })),
+  ).toBe("pointer");
+
+  const box = await tracksCanvas(page).boundingBox();
+  if (!box) throw new Error("no tracks");
+  await page.mouse.move(box.x + 14 + 1.5 * (await pixelsPerSecond(page)), box.y + 18);
+  await expect
+    .poll(() =>
+      tracksCanvas(page).evaluate(
+        (canvas) => canvas.parentElement?.parentElement?.style.cursor,
+      ),
+    )
+    .toBe("grab");
+});

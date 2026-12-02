@@ -1,6 +1,8 @@
-/** The height of a row on the timeline, which is also the height of a thumb's target. */
-export const ROW = 36;
-export const RULER = 28;
+import { COARSE_POINTER } from "./pointer";
+
+/** The height of a row on the timeline, which for a finger is also the height of its target. */
+export const ROW = COARSE_POINTER ? 44 : 36;
+export const RULER = COARSE_POINTER ? 36 : 28;
 /** The most rows shown before the tracks scroll. */
 export const MAX_VISIBLE_ROWS = 4;
 /** The panel's header height, and the padding under the tracks, in pixels. */

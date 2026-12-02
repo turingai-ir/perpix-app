@@ -28,7 +28,12 @@ export interface DockCategory extends ToolCategory {
 interface DesignDockProps {
   categories: readonly DockCategory[];
   /** The selected object: its own controls (if its kind has any) and how to remove it. Null when none is. */
-  selection: { properties?: ReactNode; onDelete: () => void } | null;
+  selection: {
+    properties?: ReactNode;
+    /** More controls before the properties (they must stay in reach on a narrow screen), e.g. the timing nudges while the timeline is open. */
+    extra?: ReactNode;
+    onDelete: () => void;
+  } | null;
 }
 
 /**
@@ -51,6 +56,12 @@ export function DesignDock({ categories, selection }: DesignDockProps) {
         >
           <TrashIcon aria-hidden />
         </ToolbarButton>
+        {selection.extra ? (
+          <>
+            <ToolbarSeparator />
+            {selection.extra}
+          </>
+        ) : null}
         {selection.properties ? (
           <>
             <ToolbarSeparator />

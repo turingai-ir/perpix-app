@@ -3,6 +3,7 @@ import { Group, Layer, Stage, Transformer } from "react-konva";
 import type Konva from "konva";
 
 import type { DesignDocument } from "../model/document";
+import { COARSE_POINTER } from "../model/pointer";
 import {
   boundsOf,
   snapBounds,
@@ -328,6 +329,7 @@ export function DesignCanvas({
                     object={object}
                     cachePixelRatio={cachePixelRatio}
                     controller={controller}
+                    selected={object.id === selected?.id}
                   />
                 ))}
               </Layer>
@@ -358,8 +360,8 @@ export function DesignCanvas({
                   enabledAnchors={
                     rules?.keepRatio === false ? ALL_ANCHORS : CORNER_ANCHORS
                   }
-                  anchorSize={14}
-                  anchorCornerRadius={7}
+                  anchorSize={COARSE_POINTER ? 22 : 14}
+                  anchorCornerRadius={COARSE_POINTER ? 11 : 7}
                   borderStroke={SELECTION_COLOR}
                   anchorStroke={SELECTION_COLOR}
                   anchorStrokeWidth={2}
