@@ -929,3 +929,30 @@ test("the cursor tells what can be done: a hand over a button, a move over a sel
     )
     .toBe("grab");
 });
+
+test("a text typed in the panel lands on the canvas, can be changed, and is saved", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+
+  await page.getByRole("button", { name: "المان‌ها" }).click();
+  await page.getByRole("button", { name: "افزودن متن" }).click();
+  const confirm = page.getByRole("button", { name: "افزودن متن" }).last();
+  await expect(confirm).toBeDisabled();
+  await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
+  await confirm.click();
+
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved.at(-1)?.document).toMatchObject({
+    objects: [{ kind: "text", text: "سلام دنیا", x: 540, y: 675 }],
+  });
+
+  await page.getByRole("button", { name: "بزرگ‌تر کردن متن" }).click();
+  await expect
+    .poll(
+      () =>
+        (saved.at(-1)?.document as { objects?: { fontSize: number }[] })
+          ?.objects?.[0]?.fontSize,
+    )
+    .toBeGreaterThan(90);
+});
