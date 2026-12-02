@@ -18,7 +18,7 @@ const schema: JsonConfigSchema = {
       "x-file": { type: "list", accept: ["video/mp4"] },
       file_constraints: {
         content_types: ["video/mp4"],
-        max_bytes: 104_857_600,
+        max_bytes: 1_048_576,
         max_total_duration_seconds: 15,
         metadata_bounds: { duration_seconds: { minimum: 1, maximum: 15 } },
       },

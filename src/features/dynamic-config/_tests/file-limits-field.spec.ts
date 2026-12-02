@@ -77,3 +77,27 @@ test("the video that pushes the selection past its total is the one removed", as
   await expect(page.getByText("بیشتر از 15 ثانیه باشه")).toBeVisible();
   await expect(page.getByLabel("Selection")).toHaveText("short");
 });
+
+test("a local file over the size limit is refused before it is uploaded", async ({
+  page,
+}) => {
+  let uploads = 0;
+  await page.route("**/api/v1/file-manager/*upload*", (route) => {
+    uploads++;
+    return route.fulfill({ status: 500, json: {} });
+  });
+  await mountWithGallery(page);
+
+  await page.getByRole("button", { name: "افزودن ویدیو" }).first().click();
+  await page
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({
+      name: "big.mp4",
+      mimeType: "video/mp4",
+      buffer: Buffer.alloc(2 * 1_048_576),
+    });
+
+  await expect(page.getByText("کمتر از 1 مگابایت")).toBeVisible();
+  expect(uploads).toBe(0);
+});
