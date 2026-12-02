@@ -27,6 +27,14 @@ export interface KindedObject extends BaseObject {
   kind: string;
 }
 
+/**
+ * What an object is drawn on: a canvas on the page, or an `OffscreenCanvas` in a worker. Drawing code that takes
+ * this runs in both, and so the editor, an export and a thumbnail all show the same picture.
+ */
+export type Painter =
+  | CanvasRenderingContext2D
+  | OffscreenCanvasRenderingContext2D;
+
 /** The fields of an object that a property panel may change; its identity and kind never change. */
 export type ObjectPatch<T extends KindedObject> = T extends unknown
   ? Partial<Omit<T, "id" | "kind">>

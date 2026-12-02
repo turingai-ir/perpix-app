@@ -1,0 +1,4 @@
+import type { IconObject } from "./icon/icon-model";
+
+/** Every kind of object the editor knows, as data. Add a kind here, in the registry and in the painters. */
+export type DesignObject = IconObject;

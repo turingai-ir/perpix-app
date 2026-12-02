@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createStore, useAtomValue } from "jotai";
 
+import { atomWithHistory } from "@/shared/lib/history";
 import type { Design } from "../model/design";
 import {
   addObject,
@@ -12,33 +14,56 @@ import {
 import type { DesignObject } from "../objects/registry";
 import { useDesignAutosave } from "./use-design-autosave";
 
-/**
- * The document of a design while it is edited: its objects, the ways to change them, and the state of saving.
- * Every change goes to the autosave as well, which sends it to the server once the user pauses.
- */
-export function useDesignDocument(design: Design) {
-  const [document, setDocument] = useState(() =>
+/** One design's document with its history, in a store of its own so nothing leaks between designs. */
+const createDocumentStore = (design: Design) => {
+  const history = atomWithHistory<DesignDocument>(
     parseDocument(design.document),
   );
+  return { store: createStore(), history };
+};
+
+/**
+ * The document of a design while it is edited: its objects, the ways to change them, undo and redo, and the
+ * state of saving. Every edit is a step in the history; whatever the document becomes is handed to the
+ * autosave, which sends it to the server once the user pauses.
+ */
+export function useDesignDocument(design: Design) {
+  const [{ store, history }] = useState(() => createDocumentStore(design));
   const { change, status, retry } = useDesignAutosave({
     uuid: design.uuid,
     revision: design.revision,
   });
 
-  const apply = (edit: (current: DesignDocument) => DesignDocument) => {
-    const next = edit(document);
-    setDocument(next);
-    change(next);
-  };
+  // The document as loaded is already saved: only what follows is sent. Listening to the store, and not to a
+  // render, sends each change once however often React renders.
+  useEffect(
+    () =>
+      store.sub(history.presentAtom, () =>
+        change(store.get(history.presentAtom)),
+      ),
+    [store, history, change],
+  );
+
+  const document = useAtomValue(history.presentAtom, { store });
+  const canUndo = useAtomValue(history.canUndoAtom, { store });
+  const canRedo = useAtomValue(history.canRedoAtom, { store });
+  // Edits are applied to the store's latest history, so edits made in the same tick build on one another.
+  const apply = (recipe: (draft: DesignDocument) => void, key?: string) =>
+    store.set(history.applyAtom, recipe, key);
 
   return {
     document,
     status,
     retry,
-    add: (object: DesignObject) => apply((d) => addObject(d, object)),
-    replace: (object: DesignObject) => apply((d) => replaceObject(d, object)),
-    remove: (id: string) => apply((d) => removeObject(d, id)),
-    changeDuration: (duration: number) =>
-      apply((d) => setDuration(d, duration)),
+    canUndo,
+    canRedo,
+    undo: () => store.set(history.undoAtom),
+    redo: () => store.set(history.redoAtom),
+    add: (object: DesignObject) => apply(addObject(object)),
+    /** With a `key`, a run of replaces (a held nudge) is undone as one step. */
+    replace: (object: DesignObject, key?: string) =>
+      apply(replaceObject(object), key),
+    remove: (id: string) => apply(removeObject(id)),
+    changeDuration: (duration: number) => apply(setDuration(duration)),
   };
 }

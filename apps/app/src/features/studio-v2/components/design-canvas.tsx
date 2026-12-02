@@ -13,7 +13,7 @@ import {
 } from "../model/snapping";
 import { definitionOf, type DesignObject } from "../objects/registry";
 import type { Playhead } from "../hooks/use-playhead";
-import { isVisibleAt } from "../model/timeline";
+import { bandAt, boundariesOf, isVisibleAt } from "../model/timeline";
 import { ObjectGhost } from "./object-ghost";
 import { ObjectNode, type ObjectController } from "./object-node";
 import { SnapGuides, type SnapGuidesHandle } from "./snap-guides";
@@ -142,7 +142,14 @@ export function DesignCanvas({
     const transformer = transformerRef.current;
     if (!layer) return;
     const byId = new Map(objects.map((object) => [object.id, object]));
+    const boundaries = boundariesOf(objects, duration);
+    // What is visible is the same within a stretch between two clip edges, so a frame inside the stretch that
+    // was last applied has nothing to do.
+    let applied = -1;
     const apply = (time: number) => {
+      const band = bandAt(boundaries, time);
+      if (band === applied) return;
+      applied = band;
       let changed = false;
       for (const node of layer.getChildren()) {
         const object = byId.get(node.id());

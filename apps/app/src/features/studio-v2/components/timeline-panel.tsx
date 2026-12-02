@@ -20,6 +20,7 @@ import type { DesignObject } from "../objects/registry";
 import {
   MAX_ZOOM,
   MIN_ZOOM,
+  ROW,
   TIMELINE_HEADER,
   ZOOM_STEP,
   clampZoom,
@@ -123,7 +124,8 @@ export function TimelinePanel({
           {t("features.studioV2.timeline.longer")}
         </button>
       </div>
-      {objects.length ? (
+      {/* Without objects the ruler, the zoom and the end handle stay: the length of the design is still its own. */}
+      <div className="relative">
         <TimelineTracks
           objects={objects}
           duration={duration}
@@ -135,16 +137,18 @@ export function TimelinePanel({
           onZoomChange={setZoom}
           onDurationChange={onDurationChange}
         />
-      ) : (
-        <Typography
-          variant="footnote"
-          tone="muted"
-          align="center"
-          className="px-3 pb-3"
-        >
-          {t("features.studioV2.timeline.empty")}
-        </Typography>
-      )}
+        {objects.length ? null : (
+          <Typography
+            variant="footnote"
+            tone="muted"
+            align="center"
+            className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center px-3"
+            style={{ height: ROW }}
+          >
+            {t("features.studioV2.timeline.empty")}
+          </Typography>
+        )}
+      </div>
     </section>
   );
 }

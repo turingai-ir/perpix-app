@@ -57,44 +57,32 @@ export const parseDocument = (raw: unknown): DesignDocument => {
   };
 };
 
-export const addObject = (
-  document: DesignDocument,
-  object: DesignObject,
-): DesignDocument => ({
-  ...document,
-  objects: [...document.objects, object],
-});
+// Edits are immer recipes: they change a draft, and the history keeps the patches they make.
+
+export const addObject = (object: DesignObject) => (draft: DesignDocument) => {
+  draft.objects.push(object);
+};
 
 /** Puts `object` where the object of the same id was. */
-export const replaceObject = (
-  document: DesignDocument,
-  object: DesignObject,
-): DesignDocument => ({
-  ...document,
-  objects: document.objects.map((current) =>
-    current.id === object.id ? object : current,
-  ),
-});
+export const replaceObject =
+  (object: DesignObject) => (draft: DesignDocument) => {
+    const index = draft.objects.findIndex(({ id }) => id === object.id);
+    if (index >= 0) draft.objects[index] = object;
+  };
 
-export const removeObject = (
-  document: DesignDocument,
-  id: string,
-): DesignDocument => ({
-  ...document,
-  objects: document.objects.filter((object) => object.id !== id),
-});
+export const removeObject = (id: string) => (draft: DesignDocument) => {
+  const index = draft.objects.findIndex((object) => object.id === id);
+  if (index >= 0) draft.objects.splice(index, 1);
+};
 
 /** The design made `duration` seconds long; clips that no longer fit are shortened or moved in. */
-export const setDuration = (
-  document: DesignDocument,
-  duration: number,
-): DesignDocument => {
+export const setDuration = (duration: number) => (draft: DesignDocument) => {
   const total = Math.min(Math.max(duration, MIN_DURATION), MAX_DURATION);
-  return {
-    duration: total,
-    objects: document.objects.map((object) => ({
-      ...object,
-      ...fitClip(object, total),
-    })),
-  };
+  draft.duration = total;
+  for (const object of draft.objects) {
+    const timing = fitClip(object, total);
+    // Only clips that no longer fit are touched, so the patch says what really changed.
+    if (timing.start !== object.start) object.start = timing.start;
+    if (timing.duration !== object.duration) object.duration = timing.duration;
+  }
 };

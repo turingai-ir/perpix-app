@@ -32,6 +32,30 @@ export const isVisibleAt = (
   time >= timing.start &&
   (time < endOf(timing) || (endOf(timing) >= total && time <= total));
 
+/** Every time at which some clip appears or disappears, in order, with the end of the design. */
+export const boundariesOf = (
+  timings: readonly Timing[],
+  total: number,
+): number[] =>
+  [...new Set([total, ...timings.flatMap((t) => [t.start, endOf(t)])])].sort(
+    (a, b) => a - b,
+  );
+
+/**
+ * Which stretch between `boundaries` `time` is in. What is visible is the same everywhere in a stretch, so while
+ * playing the canvas has work to do only when this number changes, not on every frame.
+ */
+export const bandAt = (boundaries: readonly number[], time: number): number => {
+  let low = 0;
+  let high = boundaries.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (boundaries[middle]! <= time) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+};
+
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 

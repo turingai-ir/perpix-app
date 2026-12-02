@@ -1,10 +1,16 @@
-import { FilmStripIcon } from "@phosphor-icons/react";
+import {
+  ArrowArcLeftIcon,
+  ArrowArcRightIcon,
+  FilmStripIcon,
+} from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@perpix/ui/components/button";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { useDeleteKey } from "../hooks/use-delete-key";
+import { useHistoryKeys } from "../hooks/use-history-keys";
+import { useVideoExport } from "../hooks/use-video-export";
 import { TOOL_CATEGORIES } from "../model/tool-categories";
 import { useDesignDocument } from "../hooks/use-design-document";
 import { usePlayhead } from "../hooks/use-playhead";
@@ -17,6 +23,7 @@ import {
   type DesignObject,
 } from "../objects/registry";
 import { DesignCanvas } from "./design-canvas";
+import { ExportButton } from "./export-button";
 import { DesignDock, type DockCategory } from "./design-dock";
 import { SaveStatus } from "./save-status";
 import { TimingNudge } from "./timing-nudge";
@@ -35,8 +42,21 @@ interface DesignEditorProps {
  */
 export function DesignEditor({ design, back }: DesignEditorProps) {
   const { t } = useAppTranslate();
-  const { document, status, retry, add, replace, remove, changeDuration } =
-    useDesignDocument(design);
+  const {
+    document,
+    status,
+    retry,
+    add,
+    replace,
+    remove,
+    changeDuration,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  } = useDesignDocument(design);
+  useHistoryKeys({ undo, redo });
+  const videoExport = useVideoExport();
   const playhead = usePlayhead(document.duration);
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [addTiming, setAddTiming] = useState<Timing>(() =>
@@ -68,7 +88,8 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
   const nudgeSelected = (timing: Timing) => {
     if (!selected) return;
     const next = { ...selected, ...timing };
-    replace(next);
+    // A held nudge is one step to undo.
+    replace(next, `nudge:${selected.id}`);
     if (!isVisibleAt(next, playhead.time, document.duration)) {
       playhead.seek(timing.start);
     }
@@ -102,6 +123,39 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
       action={
         <>
           <SaveStatus status={status} onRetry={retry} />
+          {/* Arrows point the way of time, which in RTL runs the other way: they are mirrored there. */}
+          <Button
+            size="icon-sm"
+            variant="subtle"
+            shape="pill"
+            aria-label={t("features.studioV2.editor.undo")}
+            disabled={!canUndo}
+            onClick={undo}
+          >
+            <ArrowArcLeftIcon aria-hidden className="rtl:-scale-x-100" />
+          </Button>
+          <Button
+            size="icon-sm"
+            variant="subtle"
+            shape="pill"
+            aria-label={t("features.studioV2.editor.redo")}
+            disabled={!canRedo}
+            onClick={redo}
+          >
+            <ArrowArcRightIcon aria-hidden className="rtl:-scale-x-100" />
+          </Button>
+          <ExportButton
+            percent={videoExport.percent}
+            onStart={() =>
+              void videoExport.start({
+                title: design.title,
+                width: design.width,
+                height: design.height,
+                document,
+              })
+            }
+            onCancel={videoExport.cancel}
+          />
           <Button
             size="icon-sm"
             variant={timelineOpen ? "tinted" : "subtle"}

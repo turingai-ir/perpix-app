@@ -595,6 +595,29 @@ test("an object starts at the playhead for three seconds and is saved with its t
   ).toHaveCount(1);
 });
 
+test("undo takes an added object back, redo puts it again, and both are saved", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  const undo = page.getByRole("button", { name: "برگرداندن", exact: true });
+  const redo = page.getByRole("button", { name: "انجام دوباره", exact: true });
+  await expect(undo).toBeDisabled();
+
+  await addIcon(page, "heart");
+  await expect(page.getByRole("button", { name: /heart، از/ })).toHaveCount(1);
+
+  await undo.click();
+  await expect(page.getByRole("button", { name: /heart، از/ })).toHaveCount(0);
+  await expect(redo).toBeEnabled();
+  await expect
+    .poll(() => (saved.at(-1)?.document as { objects?: unknown[] })?.objects)
+    .toHaveLength(0);
+
+  await page.keyboard.press("Control+Shift+Z");
+  await expect(page.getByRole("button", { name: /heart، از/ })).toHaveCount(1);
+});
+
 test("an object is on the canvas only while the playhead is within its clip", async ({
   page,
 }) => {
@@ -794,6 +817,30 @@ test("the timeline opens at its start, and zooming in spreads the seconds out", 
   expect(await scrolled()).toBe(0);
 });
 
+test("a design with no objects still has a ruler to pull the length of the video out of", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await expect(
+    page.getByText("با افزودن المان، اینجا می‌بینیدش."),
+  ).toBeVisible();
+  const pps = await pixelsPerSecond(page);
+  const box = await rulerCanvas(page).boundingBox();
+  if (!box) throw new Error("no ruler");
+
+  const end = box.x + TIMELINE_PAD + 5 * pps;
+  await page.mouse.move(end, box.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(end + 3 * pps, box.y + 14, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
+    "0:00.0 / 0:08.0",
+  );
+  await page.getByRole("button", { name: "بزرگ‌نمایی تایم‌لاین" }).click();
+  expect(await pixelsPerSecond(page)).toBeGreaterThan(pps);
+});
+
 test("pulling the end of the design changes the length of the whole timeline", async ({
   page,
 }) => {
@@ -864,13 +911,16 @@ test("the cursor tells what can be done: a hand over a button, a move over a sel
   expect(
     await cursor(page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" })),
   ).toBe("pointer");
-  expect(
-    await cursor(page.getByRole("button", { name: "بستن تایم‌لاین" })),
-  ).toBe("pointer");
+  expect(await cursor(page.getByRole("button", { name: "بستن تایم‌لاین" }))).toBe(
+    "pointer",
+  );
 
   const box = await tracksCanvas(page).boundingBox();
   if (!box) throw new Error("no tracks");
-  await page.mouse.move(box.x + 14 + 1.5 * (await pixelsPerSecond(page)), box.y + 18);
+  await page.mouse.move(
+    box.x + 14 + 1.5 * (await pixelsPerSecond(page)),
+    box.y + 18,
+  );
   await expect
     .poll(() =>
       tracksCanvas(page).evaluate(

@@ -1,0 +1,26 @@
+import type { ObjectPainter } from "./base";
+import { iconPainter } from "./icon/icon-painter";
+import type { DesignObject } from "./design-object";
+
+type Painters = {
+  [K in DesignObject["kind"]]: ObjectPainter<
+    Extract<DesignObject, { kind: K }>
+  >;
+};
+
+/**
+ * How every kind of object is drawn outside Konva, next to `OBJECT_DEFINITIONS`: a new kind is added to both.
+ * This file and what it imports have no React and no translations, so a worker can import it.
+ */
+export const OBJECT_PAINTERS: Painters = {
+  icon: iconPainter,
+};
+
+export const paintOf = <T extends DesignObject>(object: T): ObjectPainter<T> =>
+  OBJECT_PAINTERS[object.kind] as unknown as ObjectPainter<T>;
+
+/** Makes everything the kinds need to be drawn ready. */
+export const loadPainterResources = (): Promise<unknown[]> =>
+  Promise.all(
+    Object.values(OBJECT_PAINTERS).map((painter) => painter.load?.()),
+  );

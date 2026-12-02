@@ -1,12 +1,8 @@
 import type { ObjectDefinition } from "./base";
 import { iconObjectDefinition } from "./icon/icon-object";
-import type { IconObject } from "./icon/icon-model";
+import type { DesignObject } from "./design-object";
 
-/**
- * Every kind of object the editor knows. Add a kind here, and to the `DesignObject` union, and nothing else
- * needs to change.
- */
-export type DesignObject = IconObject;
+export type { DesignObject };
 
 type Definitions = {
   [K in DesignObject["kind"]]: ObjectDefinition<
