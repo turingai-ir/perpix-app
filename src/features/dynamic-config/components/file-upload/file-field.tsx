@@ -27,6 +27,7 @@ import {
   type MediaPreviewType,
 } from "./media";
 import type { DynamicConfigForm } from "../../model/field-types";
+import { useFileLimitGuard } from "./use-file-limit-guard";
 
 const HINT_CLASS_NAME = "text-muted-foreground/60 text-caption leading-snug";
 
@@ -98,6 +99,20 @@ export const DynamicConfigFileField: FC<{
     onValueChange?.(value);
   };
 
+  const { acceptsLocalFile } = useFileLimitGuard({
+    property,
+    selectedFileIds,
+    removeFile: (fileId) =>
+      setFileValue(
+        isList
+          ? removeMediaId(
+              normalizeMediaIds(dynamicForm.getValues(fieldName)),
+              fileId,
+            )
+          : undefined,
+      ),
+  });
+
   const discardMissingFiles = useEffectEvent(
     (missingIds: readonly string[]) => {
       const current = normalizeMediaIds(dynamicForm.getValues(fieldName));
@@ -159,6 +174,7 @@ export const DynamicConfigFileField: FC<{
     if (disabled || hasReachedMaxItems) return;
 
     try {
+      if (!(await acceptsLocalFile(file))) return;
       const uploadedFileId = await requestUpload(file);
 
       if (!uploadedFileId) return;
