@@ -41,7 +41,11 @@ export function useVideoExport() {
 
   useEffect(() => () => running.current?.cancel(), []);
 
-  const start = async (source: Source, format: ExportFormat = "mp4") => {
+  /** A browser that cannot encode mp4 (no H.264) is given webm instead, once. */
+  const start = async (
+    source: Source,
+    format: ExportFormat = "mp4",
+  ): Promise<void> => {
     if (running.current) return;
     const job = exportDesignVideo(
       {
@@ -58,6 +62,11 @@ export function useVideoExport() {
       download(await job.result, `${source.title}.${extensionOf(format)}`);
     } catch (error) {
       const name = error instanceof Error ? error.name : "";
+      if (name === "ExportUnsupported" && format === "mp4") {
+        running.current = null;
+        setPercent(null);
+        return await start(source, "webm");
+      }
       if (name === "ExportUnsupported") {
         toast.error(t("features.studioV2.export.unsupported"));
       } else if (name !== "ExportCancelled") {
