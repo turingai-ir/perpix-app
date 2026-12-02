@@ -48,6 +48,23 @@
 2. **`shared` از `features` import می‌کند** در پنج فایل. فهرست و جهت اصلاح در بخش ۱ سند معماری است.
 3. **چرخه در تست‌ها:** `file-manager/_tests/harness.tsx` از `media-uploader` import می‌کند.
 
+## Studio v2 (شاخه‌ی `chore/monorepo`، دسامبر ۲۰۲۶)
+
+معماری و فازها در `docs/agent-guides/STUDIO_V2_PERFORMANCE.md` است. اینجا فقط وضعیت کار:
+
+| کامیت | خلاصه |
+| --- | --- |
+| `f254767d` | تایم‌لاین طرح خالی، undo/redo با Jotai و immer، export ویدیو در worker (comlink و mediabunny) |
+| `b16f977b` | شیء متن (راست‌چین، شکست خط روی canvas)، لود فونت در worker، فرمان‌های AI (`DesignCommand`) |
+| `f3cbe0bf` | export با webm جایگزین می‌شود اگر mp4 ساخته نشود |
+| `02534a2d` | تست Playwright افزودن و بزرگ‌کردن متن |
+
+- **راستی‌آزمایی انجام‌شده:** `tsc` تمیز، ۱۴ تست واحد پاس، `vp build` موفق.
+- **راستی‌آزمایی انجام‌نشده:** هیچ تست Playwright اجرا نشده (مرورگرش نصب نبود)، و متن و export در مرورگر واقعی دیده نشده‌اند. فونت `Dastkhat` داخل worker فقط با کد درست شده و باید با مقایسه‌ی فریم export و ادیتور تأیید شود.
+- **منتظر backend:** thumbnail کارت‌ها (فیلد `document` در `designSummarySchema`)، adapter و UI پرامپت AI (`DesignAssistant`)، autosave با `PATCH`.
+- **عمداً انجام نشده:** `rbush` (اندازه‌گیری گفت لازم نیست)، `harfbuzzjs`، ویرایش درجای متن، `culori`، صدا در export.
+- تغییر `design-page.tsx` (آیکون خانه به‌جای فلش برگشت) در working tree است و از این کار نیست؛ کلاس `ltr:rotate-180` روی آن دیگر معنایی ندارد.
+
 ## کارهای باقی‌مانده به ترتیب اولویت
 
 1. پیدا کردن و push کردن برنچ refactor، یا تصمیم به انجام دوباره‌ی آن.
