@@ -210,11 +210,18 @@ export function atomWithHistory<T>(initial: T, options?: { limit?: number }) {
 - **پذیرش:** drag با ۵۰۰ شیء در ۶۰fps روی پروفایل موبایل.
 
 ### فاز ۴ – متن
+- **وضعیت:** نوع `text` با اندازه‌گیری و شکست خط روی canvas انجام شده (`objects/text/`): `text-layout.ts` خالص و
+  تست‌شده، `text-painter.ts` مشترک بین ادیتور (Konva `Shape`) و export، و ویرایش در پنل با `<textarea>` (نه روی بوم).
+  باقی‌مانده: harfbuzz، ویرایش درجا، `culori`، و بارگذاری فونت داخل worker (فعلاً در worker به `system-ui` برمی‌گردد).
 - نوع شیء `text` با `TextMeasurer` (canvas، سپس harfbuzz)، ویرایش با `<textarea>` روی بوم، `culori` برای
   palette و کنتراست.
 - **پذیرش:** متن فارسی و مخلوط با انگلیسی در ادیتور، export و thumbnail هم‌اندازه و یکسان است.
 
 ### فاز ۵ – AI
+- **وضعیت:** هسته انجام شده: `model/design-command.ts` (`DesignCommand` با zod، `parseCommands` که کل پاسخ را رد یا
+  قبول می‌کند، `commandsRecipe` که همه‌ی فرمان‌ها را یک recipe می‌کند و `DesignAssistant` port) و
+  `runCommands` در `useDesignDocument` که یک گام history می‌سازد. تست واحد دارد. باقی‌مانده: adapter
+  backend، UI پرامپت و تست Playwright با پاسخ mock.
 - `DesignCommand` به‌شکل union در `zod` (`add`، `update`، `remove`، `setDuration`، …). پاسخ مدل validate می‌شود،
   به recipe تبدیل می‌شود و **یک گام history** است، پس هر تغییر AI با یک undo برمی‌گردد. فرمان نامعتبر رد
   می‌شود و سند را نمی‌شکند.

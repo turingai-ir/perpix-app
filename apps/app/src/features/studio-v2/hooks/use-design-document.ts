@@ -1,3 +1,5 @@
+import { commandsRecipe, type DesignCommand } from "../model/design-command";
+import type { CanvasSize } from "../objects/base";
 import { useEffect, useState } from "react";
 import { createStore, useAtomValue } from "jotai";
 
@@ -65,5 +67,8 @@ export function useDesignDocument(design: Design) {
       apply(replaceObject(object), key),
     remove: (id: string) => apply(removeObject(id)),
     changeDuration: (duration: number) => apply(setDuration(duration)),
+    /** An assistant's commands, as one step: one undo takes back all of them. */
+    runCommands: (commands: readonly DesignCommand[], canvas: CanvasSize) =>
+      apply(commandsRecipe(commands, canvas)),
   };
 }

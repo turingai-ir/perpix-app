@@ -1,6 +1,7 @@
 import type { ObjectDefinition } from "./base";
 import { iconObjectDefinition } from "./icon/icon-object";
 import type { DesignObject } from "./design-object";
+import { textObjectDefinition } from "./text/text-object";
 
 export type { DesignObject };
 
@@ -12,6 +13,7 @@ type Definitions = {
 
 export const OBJECT_DEFINITIONS: Definitions = {
   icon: iconObjectDefinition,
+  text: textObjectDefinition,
 };
 
 export const ALL_DEFINITIONS = Object.values(OBJECT_DEFINITIONS);

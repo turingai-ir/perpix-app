@@ -1,6 +1,7 @@
 import type { ObjectPainter } from "./base";
 import { iconPainter } from "./icon/icon-painter";
 import type { DesignObject } from "./design-object";
+import { textPainter } from "./text/text-painter";
 
 type Painters = {
   [K in DesignObject["kind"]]: ObjectPainter<
@@ -14,6 +15,7 @@ type Painters = {
  */
 export const OBJECT_PAINTERS: Painters = {
   icon: iconPainter,
+  text: textPainter,
 };
 
 export const paintOf = <T extends DesignObject>(object: T): ObjectPainter<T> =>
