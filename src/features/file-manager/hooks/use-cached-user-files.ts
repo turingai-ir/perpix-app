@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
+import {
+  type InfiniteData,
+  matchQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { userFilesKey, type UserFileItem } from "../model/contracts";
 
@@ -15,7 +19,17 @@ type Files = InfiniteData<{
 export function useCachedUserFiles(ids: readonly string[]) {
   const client = useQueryClient();
   const subscribe = useCallback(
-    (notify: () => void) => client.getQueryCache().subscribe(notify),
+    (notify: () => void) =>
+      // Only a file list receiving data matters; other queries (previews) are
+      // created while other components render and must not re-render this one.
+      client.getQueryCache().subscribe((event) => {
+        if (
+          event.type === "updated" &&
+          event.action.type === "success" &&
+          matchQuery({ queryKey: userFilesKey }, event.query)
+        )
+          notify();
+      }),
     [client],
   );
   const version = useSyncExternalStore(subscribe, () =>
