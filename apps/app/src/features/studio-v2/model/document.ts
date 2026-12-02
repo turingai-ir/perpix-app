@@ -7,16 +7,42 @@ import {
 } from "./timeline";
 
 /** The version of the document format the editor writes; the backend only stores it next to the document. */
-export const DOCUMENT_SCHEMA_VERSION = 1;
+export const DOCUMENT_SCHEMA_VERSION = 2;
+export const ALLOWED_FPS = [24, 30, 60] as const;
+export const DEFAULT_FPS = 30;
+export type DocumentFps = (typeof ALLOWED_FPS)[number];
 
-/** What is on the canvas and when: how long the design runs, and its objects, bottom first. */
+type Raw = Record<string, unknown>;
+
+/** What turns a document of version `n` into one of version `n + 1`. */
+const MIGRATIONS: Record<number, (raw: Raw) => Raw> = {
+  1: (raw) => ({ ...raw, fps: DEFAULT_FPS }),
+};
+
+/** Versions newer than the editor's are not opened: saving them would drop what this editor does not know. */
+export const isSupportedVersion = (version: number): boolean =>
+  version >= 1 && version <= DOCUMENT_SCHEMA_VERSION;
+
+/** The document brought from version `from` up to the one the editor writes, one step at a time. */
+export function migrate(raw: Raw, from: number): Raw {
+  let current = raw;
+  for (let version = from; version < DOCUMENT_SCHEMA_VERSION; version += 1) {
+    current = MIGRATIONS[version]?.(current) ?? current;
+  }
+  return current;
+}
+
+/** What is on the canvas and when: its frame rate, how long the design runs, and its objects, bottom first. */
 export type DesignDocument = {
+  /** Frames per second of playback and export. */
+  fps: DocumentFps;
   /** In seconds. */
   duration: number;
   objects: DesignObject[];
 };
 
 export const EMPTY_DOCUMENT: DesignDocument = {
+  fps: DEFAULT_FPS,
   duration: DEFAULT_DURATION,
   objects: [],
 };
@@ -38,8 +64,13 @@ const parseObject = (raw: unknown): DesignObject | null => {
 };
 
 /** What the backend sent, as a document. A new design has `{}`, which is an empty canvas of the usual length. */
-export const parseDocument = (raw: unknown): DesignDocument => {
-  if (!isRecord(raw)) return EMPTY_DOCUMENT;
+export const parseDocument = (
+  stored: unknown,
+  schemaVersion = 1,
+): DesignDocument => {
+  if (!isRecord(stored)) return EMPTY_DOCUMENT;
+  const raw = migrate(stored, schemaVersion);
+  const fps = ALLOWED_FPS.find((allowed) => allowed === raw.fps) ?? DEFAULT_FPS;
   const duration =
     typeof raw.duration === "number" && Number.isFinite(raw.duration)
       ? Math.min(Math.max(raw.duration, MIN_DURATION), MAX_DURATION)
@@ -49,6 +80,7 @@ export const parseDocument = (raw: unknown): DesignDocument => {
     : [];
   // A clip that runs past the end (the design was made shorter elsewhere) is fitted back in.
   return {
+    fps,
     duration,
     objects: objects.map((object) => ({
       ...object,

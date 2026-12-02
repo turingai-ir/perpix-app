@@ -4,6 +4,7 @@ import type { CanvasSize } from "../objects/base";
 import { createIconObject } from "../objects/icon/icon-model";
 import { OBJECT_DEFINITIONS, type DesignObject } from "../objects/registry";
 import { createTextObject, heightFor } from "../objects/text/text-model";
+import { effectSchema } from "./animation/animation";
 import { setDuration, type DesignDocument } from "./document";
 import { DEFAULT_CLIP, MAX_DURATION, MIN_DURATION, fitClip } from "./timeline";
 
@@ -15,6 +16,7 @@ const patchSchema = z
     width: z.number().positive(),
     height: z.number().positive(),
     rotation: z.number(),
+    opacity: z.number().min(0).max(1),
     start: z.number().min(0),
     duration: z.number().positive(),
     color: z.string(),
@@ -51,6 +53,13 @@ export const designCommandSchema = z.discriminatedUnion("op", [
   }),
   z.object({ op: z.literal("update"), id: z.string(), patch: patchSchema }),
   z.object({ op: z.literal("remove"), id: z.string() }),
+  z.object({
+    op: z.literal("animate"),
+    id: z.string(),
+    /** `null` takes the effect away; leaving it out leaves it as it is. */
+    in: effectSchema.nullable().optional(),
+    out: effectSchema.nullable().optional(),
+  }),
   z.object({
     op: z.literal("setDuration"),
     duration: z.number().min(MIN_DURATION).max(MAX_DURATION),
@@ -138,6 +147,15 @@ export const commandsRecipe =
         if (index < 0) continue;
         if (command.op === "remove") {
           draft.objects.splice(index, 1);
+        } else if (command.op === "animate") {
+          const target = draft.objects[index]!;
+          const animation = { ...target.animation };
+          for (const end of ["in", "out"] as const) {
+            const effect = command[end];
+            if (effect === null) delete animation[end];
+            else if (effect !== undefined) animation[end] = effect;
+          }
+          target.animation = animation;
         } else {
           const next = patched(
             draft.objects[index]!,

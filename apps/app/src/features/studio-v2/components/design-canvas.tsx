@@ -13,6 +13,7 @@ import {
 } from "../model/snapping";
 import { definitionOf, type DesignObject } from "../objects/registry";
 import type { Playhead } from "../hooks/use-playhead";
+import { REST_POSE, hasAnimation, poseAt } from "../model/animation/pose";
 import { bandAt, boundariesOf, isVisibleAt } from "../model/timeline";
 import { ObjectGhost } from "./object-ghost";
 import { ObjectNode, type ObjectController } from "./object-node";
@@ -174,8 +175,50 @@ export function DesignCanvas({
         }
       }
     };
-    apply(playhead?.time ?? 0);
-    return playhead?.subscribe(apply);
+
+    // Entrances and exits move the nodes while the design plays; stopped, every object rests where it was put,
+    // so editing it is editing the value it has. Only the objects that have an animation are visited.
+    const animated = objects.filter(hasAnimation);
+    const nodes = new Map<string, Konva.Node>();
+    for (const node of layer.getChildren()) nodes.set(node.id(), node);
+    const applyPoses = (time: number) => {
+      const live = playhead?.playing ?? false;
+      let moved = false;
+      for (const object of animated) {
+        const node = nodes.get(object.id);
+        if (!node) continue;
+        const pose = live ? poseAt(object, time) : REST_POSE;
+        const opacity = object.opacity * pose.opacity;
+        const x = object.x + pose.dx;
+        const y = object.y + pose.dy;
+        if (node.x() !== x || node.y() !== y) {
+          node.position({ x, y });
+          moved = true;
+        }
+        if (node.opacity() !== opacity) {
+          node.opacity(opacity);
+          moved = true;
+        }
+        if (node.scaleX() !== pose.scale) {
+          node.scale({ x: pose.scale, y: pose.scale });
+          moved = true;
+        }
+      }
+      if (moved) layer.batchDraw();
+    };
+
+    const frame = (time: number) => {
+      apply(time);
+      applyPoses(time);
+    };
+    frame(playhead?.time ?? 0);
+    if (!playhead) return;
+    const stopTime = playhead.subscribe(frame);
+    const stopState = playhead.subscribeState(() => applyPoses(playhead.time));
+    return () => {
+      stopTime();
+      stopState();
+    };
   }, [objects, selected, duration, playhead]);
 
   // The handles follow the selected object, and so does its ghost beyond the paper: while the object is being

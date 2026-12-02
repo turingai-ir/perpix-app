@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { IconProps } from "@phosphor-icons/react";
 import { z } from "zod";
 
+import { animationSchema } from "../model/animation/animation";
 import { DEFAULT_CLIP, type Timing } from "../model/timeline";
 import type { ToolCategoryId } from "../model/tool-categories";
 
@@ -19,8 +20,18 @@ export const baseObjectSchema = z.object({
   start: z.number().min(0).default(0),
   /** How long it stays, in seconds. */
   duration: z.number().positive().default(DEFAULT_CLIP),
+  /** 0 is clear, 1 is solid. */
+  opacity: z.number().min(0).max(1).default(1),
+  /** How the object comes in and goes out of the design. */
+  animation: animationSchema.default({}),
 });
 export type BaseObject = z.infer<typeof baseObjectSchema>;
+
+/** What a new object starts with for the fields above. */
+export const BASE_DEFAULTS: Pick<BaseObject, "opacity" | "animation"> = {
+  opacity: 1,
+  animation: {},
+};
 
 /** A kind of object is told apart from the others by its `kind`. */
 export interface KindedObject extends BaseObject {

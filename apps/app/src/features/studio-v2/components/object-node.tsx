@@ -59,6 +59,7 @@ export const ObjectNode = memo(function ObjectNode({
       offsetX={object.width / 2}
       offsetY={object.height / 2}
       rotation={object.rotation}
+      opacity={object.opacity}
       draggable
       onPointerDown={() => controller.select(object.id)}
       onDragStart={(event) => {

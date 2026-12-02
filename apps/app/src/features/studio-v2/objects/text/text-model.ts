@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { DEFAULT_COLOR } from "../../model/palette";
 import type { Timing } from "../../model/timeline";
-import { baseObjectSchema, type CanvasSize } from "../base";
+import { BASE_DEFAULTS, baseObjectSchema, type CanvasSize } from "../base";
 import { fitHeight } from "./text-layout";
 import { measureIn } from "./text-measure";
 
@@ -46,6 +46,7 @@ export const createTextObject = (
     width,
     height,
     rotation: 0,
+    ...BASE_DEFAULTS,
     ...timing,
   };
 };

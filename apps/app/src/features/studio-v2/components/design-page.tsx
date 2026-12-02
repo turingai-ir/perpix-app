@@ -8,6 +8,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { useObjectResources } from "../hooks/use-object-resources";
 import { useDesign } from "../hooks/use-designs";
 import { designErrorKey, isMissing } from "../model/design-error";
+import { isSupportedVersion } from "../model/document";
 import { DesignsError } from "./designs-error";
 import { DesignEditor } from "./design-editor";
 import { StudioV2Screen } from "./studio-v2-screen";
@@ -40,8 +41,12 @@ export function DesignPage() {
     </Link>
   );
 
+  // A design made by a newer editor is not opened: saving it from this one would drop what this one does not know.
+  const tooNew =
+    design.isSuccess && !isSupportedVersion(design.data.schema_version);
+
   // Loaded, the editor takes over the whole screen, bars included.
-  if (design.isSuccess && resources.isSuccess) {
+  if (design.isSuccess && resources.isSuccess && !tooNew) {
     return (
       <DesignEditor key={design.data.uuid} design={design.data} back={back} />
     );
@@ -49,14 +54,18 @@ export function DesignPage() {
 
   return (
     <StudioV2Screen title={title} action={back}>
-      {design.isPending || (design.isSuccess && resources.isPending) ? (
+      {design.isPending ||
+      (design.isSuccess && !tooNew && resources.isPending) ? (
         <Skeleton
           variant="card"
           className="aspect-4/3 w-full rounded-card"
           data-testid="design-loading"
         />
       ) : null}
-      {design.isSuccess && resources.isError ? (
+      {tooNew ? (
+        <DesignsError message={t("features.studioV2.design.newerVersion")} />
+      ) : null}
+      {design.isSuccess && !tooNew && resources.isError ? (
         <DesignsError onRetry={() => void resources.refetch()} />
       ) : null}
       {design.isError ? (

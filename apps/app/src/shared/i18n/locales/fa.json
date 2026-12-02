@@ -728,7 +728,23 @@
         "cancel": "انصراف"
       },
       "design": {
-        "errorTitle": "طرح"
+        "errorTitle": "طرح",
+        "newerVersion": "این طرح با نسخهٔ جدیدتری ساخته شده. برنامه را به‌روز کن."
+      },
+      "animation": {
+        "title": "انیمیشن",
+        "in": "ورود",
+        "out": "خروج",
+        "none": "بدون",
+        "preview": "پیش‌نمایش",
+        "presets": {
+          "fade": "محو",
+          "slideUp": "حرکت به بالا",
+          "slideDown": "حرکت به پایین",
+          "slideLeft": "حرکت به چپ",
+          "slideRight": "حرکت به راست",
+          "zoom": "بزرگ‌نمایی"
+        }
       },
       "errors": {
         "missing": "این طرح دیگه وجود نداره.",

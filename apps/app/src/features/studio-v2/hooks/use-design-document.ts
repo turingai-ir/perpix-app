@@ -19,7 +19,7 @@ import { useDesignAutosave } from "./use-design-autosave";
 /** One design's document with its history, in a store of its own so nothing leaks between designs. */
 const createDocumentStore = (design: Design) => {
   const history = atomWithHistory<DesignDocument>(
-    parseDocument(design.document),
+    parseDocument(design.document, design.schema_version),
   );
   return { store: createStore(), history };
 };

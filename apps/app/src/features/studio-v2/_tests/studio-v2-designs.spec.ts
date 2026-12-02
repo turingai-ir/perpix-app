@@ -9,6 +9,8 @@ interface MockDesign {
   title: string;
   width: number;
   height: number;
+  /** The document format the server has it in; 1 unless a test says otherwise. */
+  schema_version?: number;
 }
 
 const NOW = () => new Date().toISOString();
@@ -22,7 +24,7 @@ const summary = (design: MockDesign) => ({
 const full = (design: MockDesign) => ({
   ...summary(design),
   document: {},
-  schema_version: 1,
+  schema_version: design.schema_version ?? 1,
   revision: 1,
 });
 
@@ -554,22 +556,30 @@ const openTimeline = async (page: Page) => {
   await page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
 };
 
-/** Whether the icon is painted at the middle of the paper: the stage is transparent where nothing is drawn. */
-const iconShown = (page: Page) =>
+/** The most solid any canvas is at the middle of the paper: the stage is transparent where nothing is drawn. */
+const centerAlpha = (page: Page) =>
   page.locator("canvas").evaluateAll((canvases) => {
     const paper = document.querySelector("figure")?.getBoundingClientRect();
-    if (!paper) return false;
-    return canvases.some((canvas) => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width < paper.width) return false;
-      const context = (canvas as HTMLCanvasElement).getContext("2d");
-      if (!context) return false;
-      const ratio = canvas.width / rect.width;
-      const x = Math.round((paper.left + paper.width / 2 - rect.left) * ratio);
-      const y = Math.round((paper.top + paper.height / 2 - rect.top) * ratio);
-      return context.getImageData(x, y, 1, 1).data[3] > 0;
-    });
+    if (!paper) return 0;
+    return Math.max(
+      0,
+      ...canvases.map((canvas) => {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < paper.width) return 0;
+        const context = (canvas as HTMLCanvasElement).getContext("2d");
+        if (!context) return 0;
+        const ratio = canvas.width / rect.width;
+        const x = Math.round(
+          (paper.left + paper.width / 2 - rect.left) * ratio,
+        );
+        const y = Math.round((paper.top + paper.height / 2 - rect.top) * ratio);
+        return context.getImageData(x, y, 1, 1).data[3];
+      }),
+    );
   });
+
+/** Whether the icon is painted at the middle of the paper. */
+const iconShown = async (page: Page) => (await centerAlpha(page)) > 0;
 
 test("an object starts at the playhead for three seconds and is saved with its time", async ({
   page,
@@ -997,4 +1007,79 @@ test("a design is exported as a video without a long task on the page", async ({
     () => (window as unknown as { __longTasks: number[] }).__longTasks,
   );
   expect(longTasks.filter((duration) => duration > 50)).toEqual([]);
+});
+
+test("a design made by a newer editor is not opened and is never saved over", async ({
+  page,
+}) => {
+  const { saved } = await mockStudio(page, [
+    { uuid: "a", title: "پوستر", width: 1080, height: 1350, schema_version: 3 },
+  ]);
+  await page.goto("/studio-v2/a");
+
+  await expect(page.getByText(/برنامه را به‌روز کن/)).toBeVisible();
+  await expect(page.getByTestId("design-canvas-area")).toHaveCount(0);
+  expect(saved).toHaveLength(0);
+});
+
+const setAnimation = async (
+  page: Page,
+  end: "ورود" | "خروج",
+  preset: string,
+) => {
+  await page.getByRole("button", { name: "انیمیشن", exact: true }).click();
+  await page
+    .getByRole("group", { name: end })
+    .getByRole("button", { name: preset, exact: true })
+    .click();
+};
+
+test("an entrance chosen in the animation panel is saved, and undo takes it back", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  await setAnimation(page, "ورود", "محو");
+  await page.getByRole("button", { name: "بستن" }).first().click();
+  await expect
+    .poll(
+      () =>
+        (
+          saved.at(-1)?.document as {
+            objects?: Array<{ animation: { in?: { preset: string } } }>;
+          }
+        )?.objects?.[0]?.animation.in?.preset,
+    )
+    .toBe("fade");
+
+  await page.getByRole("button", { name: "برگرداندن", exact: true }).click();
+  await expect
+    .poll(
+      () =>
+        (saved.at(-1)?.document as { objects?: Array<{ animation: object }> })
+          ?.objects?.[0]?.animation,
+    )
+    .toEqual({});
+});
+
+test("playing an entrance fades the object in, and a stopped design shows it whole", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await setAnimation(page, "ورود", "محو");
+  await page.getByRole("button", { name: "پیش‌نمایش" }).click();
+
+  // Just after play it is still clear; a moment later it is whole.
+  await expect
+    .poll(() => centerAlpha(page), { intervals: [50] })
+    .toBeLessThan(255);
+  await expect.poll(() => centerAlpha(page), { intervals: [100] }).toBe(255);
+
+  // Paused, every object is back at rest, whatever the playhead says.
+  await page.getByRole("button", { name: "توقف" }).click();
+  await expect.poll(() => centerAlpha(page)).toBe(255);
 });

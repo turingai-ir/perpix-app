@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { DEFAULT_COLOR } from "../../model/palette";
 import type { Timing } from "../../model/timeline";
-import { baseObjectSchema, type CanvasSize } from "../base";
+import { BASE_DEFAULTS, baseObjectSchema, type CanvasSize } from "../base";
 
 export const iconObjectSchema = baseObjectSchema.extend({
   kind: z.literal("icon"),
@@ -33,6 +33,7 @@ export const createIconObject = (
     width: size,
     height: size,
     rotation: 0,
+    ...BASE_DEFAULTS,
     color: DEFAULT_COLOR,
     ...timing,
   };

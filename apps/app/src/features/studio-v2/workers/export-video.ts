@@ -50,11 +50,14 @@ export async function exportVideo(
   onProgress: (percent: number) => void,
   isCancelled: () => boolean,
 ): Promise<ExportResult> {
-  const plan = planExport({
-    width: request.width,
-    height: request.height,
-    duration: request.document.duration,
-  });
+  const plan = planExport(
+    {
+      width: request.width,
+      height: request.height,
+      duration: request.document.duration,
+    },
+    request.document.fps,
+  );
   const format = FORMATS[request.format];
   const codec = await getFirstEncodableVideoCodec(format.codecs, {
     width: plan.width,

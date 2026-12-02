@@ -22,6 +22,7 @@ import {
   definitionOf,
   type DesignObject,
 } from "../objects/registry";
+import { AnimationPanel } from "./animation-panel";
 import { DesignCanvas } from "./design-canvas";
 import { ExportButton } from "./export-button";
 import { DesignDock, type DockCategory } from "./design-dock";
@@ -186,12 +187,27 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
                       onChange={nudgeSelected}
                     />
                   ) : undefined,
-                  properties: Properties ? (
-                    <Properties
-                      object={selected}
-                      onChange={(patch) => replace({ ...selected, ...patch })}
-                    />
-                  ) : undefined,
+                  properties: (
+                    <>
+                      {Properties ? (
+                        <Properties
+                          object={selected}
+                          onChange={(patch) =>
+                            replace({ ...selected, ...patch })
+                          }
+                        />
+                      ) : null}
+                      <AnimationPanel
+                        object={selected}
+                        onChange={replace}
+                        onPreview={() => {
+                          setTimelineOpen(true);
+                          playhead.seek(selected.start);
+                          playhead.play();
+                        }}
+                      />
+                    </>
+                  ),
                 }
               : null
           }

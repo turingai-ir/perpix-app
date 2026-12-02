@@ -7,6 +7,8 @@ export const designSummarySchema = z.object({
   height: z.number(),
   created_at: z.string(),
   updated_at: z.string(),
+  /** When the server removes the design; local copies (drafts, exports) go with it. Optional until the API ships it. */
+  expire_at: z.string().optional(),
 });
 export type DesignSummary = z.infer<typeof designSummarySchema>;
 
