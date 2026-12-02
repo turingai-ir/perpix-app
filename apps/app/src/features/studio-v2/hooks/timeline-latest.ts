@@ -1,0 +1,17 @@
+import type { Playhead } from "./use-playhead";
+import type { DesignObject } from "../objects/registry";
+
+/**
+ * What the timeline's handlers need, kept in a ref where they can read it without being rebuilt: a row that is
+ * handed a new function every render has to render every time.
+ */
+export interface TimelineLatest {
+  objects: readonly DesignObject[];
+  duration: number;
+  pixelsPerSecond: number;
+  zoom: number;
+  onSelect: (id: string) => void;
+  onChange: (object: DesignObject) => void;
+  onZoomChange: (zoom: number) => void;
+  playhead: Playhead;
+}

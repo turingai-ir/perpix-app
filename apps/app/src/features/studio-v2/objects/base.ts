@@ -35,6 +35,17 @@ export type Painter =
   | CanvasRenderingContext2D
   | OffscreenCanvasRenderingContext2D;
 
+/**
+ * How one kind of object is drawn on a `Painter`, in a box of `object.width` by `object.height` at 0,0. It has no
+ * React and no translations, so the editor, a worker export and a thumbnail can all call it.
+ */
+export interface ObjectPainter<T extends KindedObject> {
+  kind: T["kind"];
+  /** Fetches what drawing needs (a font, an icon set) before the first paint. */
+  load?: () => Promise<unknown>;
+  paint: (painter: Painter, object: T) => void;
+}
+
 /** The fields of an object that a property panel may change; its identity and kind never change. */
 export type ObjectPatch<T extends KindedObject> = T extends unknown
   ? Partial<Omit<T, "id" | "kind">>

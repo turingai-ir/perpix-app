@@ -59,8 +59,10 @@
 | `f3cbe0bf` | export با webm جایگزین می‌شود اگر mp4 ساخته نشود |
 | `02534a2d` | تست Playwright افزودن و بزرگ‌کردن متن |
 
-- **راستی‌آزمایی انجام‌شده:** `tsc` تمیز، ۱۴ تست واحد پاس، `vp build` موفق.
-- **راستی‌آزمایی انجام‌نشده:** هیچ تست Playwright اجرا نشده (مرورگرش نصب نبود)، و متن و export در مرورگر واقعی دیده نشده‌اند. فونت `Dastkhat` داخل worker فقط با کد درست شده و باید با مقایسه‌ی فریم export و ادیتور تأیید شود.
+- **راستی‌آزمایی انجام‌شده (۲ دسامبر ۲۰۲۶):** `tsc` تمیز، ۱۴ تست واحد پاس، `pnpm build` موفق. ۳۲ تست قبلی Playwright در یک اجرا در chromium پاس شدند و تست جدید export جداگانه دوبار پاس شد. export یک mp4/h264 با اندازه‌ی 1080×1350 و ۵ ثانیه ساخت، و در حین آن هیچ long task بالای ۵۰ms روی main thread نبود. متن فارسی در فریم export راست‌چین و هم‌شکل ادیتور است، پس فونت `Dastkhat` در worker لود می‌شود.
+- **باگ پیدا و رفع‌شده:** تایپ `ObjectPainter` در هیچ کامیتی به `objects/base.ts` اضافه نشده بود و `tsc` ۷ خطا می‌داد. حالا تعریف شده.
+- **راستی‌آزمایی انجام‌نشده:** webkit (باینری مرورگرش با نسخه‌ی Playwright نمی‌خواند)، export روی موبایل، و درستی export وقتی H.264 نیست (مسیر webm فقط با کد پوشش دارد). مرورگر نسخه‌ی ۱۲۵۵ chromium دانلود نشد (شبکه)، پس تست‌ها با باینری ۱۲۴۸ اجرا شدند.
+- **ریفکتور `timeline-tracks.tsx` (۸۴۸ → ۲۱۴ خط، بدون تغییر رفتار):** ثابت‌ها در `model/timeline-style.ts`، نقاشی در `timeline-ruler.tsx`، `clip-row.tsx`، `clip-list.tsx`، `timeline-stages.tsx`، و منطق در هوک‌های `use-element-width`، `use-timeline-zoom` (zoom و pinch)، `use-timeline-drags` (کشیدن clip و playhead)، `use-playhead-nodes` و `use-row-window`. هر ۳۳ تست Playwright پاس است و دو eslint-disable و دو وارنینگ `react(refs)` این فایل برداشته شد.
 - **منتظر backend:** thumbnail کارت‌ها (فیلد `document` در `designSummarySchema`)، adapter و UI پرامپت AI (`DesignAssistant`)، autosave با `PATCH`.
 - **عمداً انجام نشده:** `rbush` (اندازه‌گیری گفت لازم نیست)، `harfbuzzjs`، ویرایش درجای متن، `culori`، صدا در export.
 - تغییر `design-page.tsx` (آیکون خانه به‌جای فلش برگشت) در working tree است و از این کار نیست؛ کلاس `ltr:rotate-180` روی آن دیگر معنایی ندارد.

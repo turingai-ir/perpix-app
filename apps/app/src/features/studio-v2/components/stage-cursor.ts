@@ -43,3 +43,8 @@ export const holdPageCursor = (cursor: StageCursor): (() => void) => {
     document.body.style.cursor = previous;
   };
 };
+
+/** Stops an event from reaching the nodes beneath, such as a clip that a handle on it must not move. */
+export const stopBubbling = (event: Konva.KonvaEventObject<Event>) => {
+  event.cancelBubble = true;
+};

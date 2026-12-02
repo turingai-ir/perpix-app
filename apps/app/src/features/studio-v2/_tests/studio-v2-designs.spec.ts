@@ -956,3 +956,45 @@ test("a text typed in the panel lands on the canvas, can be changed, and is save
     )
     .toBeGreaterThan(90);
 });
+
+test("a design is exported as a video without a long task on the page", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await page.evaluate(() => {
+    const tasks: number[] = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) tasks.push(entry.duration);
+    }).observe({ type: "longtask", buffered: true });
+    Object.assign(window, { __longTasks: tasks });
+  });
+  await page.getByRole("button", { name: "المان‌ها" }).click();
+  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
+  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  // Only what the export itself costs the page counts, not loading the editor or adding the text.
+  await page.evaluate(() =>
+    (window as unknown as { __longTasks: number[] }).__longTasks.splice(0),
+  );
+  const download = page.waitForEvent("download", { timeout: 60_000 });
+  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  const file = await download;
+
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const bytes = Buffer.concat(chunks);
+
+  expect(bytes.length).toBeGreaterThan(1000);
+  const isMp4 = bytes.subarray(4, 8).toString("latin1") === "ftyp";
+  const isWebm = bytes.readUInt32BE(0) === 0x1a45dfa3;
+  expect(isMp4 || isWebm).toBe(true);
+  expect(file.suggestedFilename()).toMatch(/\.(mp4|webm)$/);
+
+  const longTasks = await page.evaluate(
+    () => (window as unknown as { __longTasks: number[] }).__longTasks,
+  );
+  expect(longTasks.filter((duration) => duration > 50)).toEqual([]);
+});

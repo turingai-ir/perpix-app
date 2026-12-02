@@ -1,5 +1,5 @@
 import { Link as RouterLink, useParams } from "react-router";
-import { ArrowRightIcon } from "@phosphor-icons/react";
+import { HouseIcon } from "@phosphor-icons/react";
 
 import { Link } from "@perpix/ui/components/link";
 import { Skeleton } from "@perpix/ui/components/skeleton";
@@ -36,8 +36,7 @@ export function DesignPage() {
       aria-label={t("features.studioV2.back")}
       className="shrink-0 gap-1 pe-2"
     >
-      <ArrowRightIcon className="size-4 ltr:rotate-180" aria-hidden />
-      <span className="max-sm:sr-only">{t("features.studioV2.back")}</span>
+      <HouseIcon className="size-4 ltr:rotate-180" aria-hidden />
     </Link>
   );
 
