@@ -51,6 +51,15 @@ export type JsonSchemaProperty = {
     accept?: readonly string[];
   };
   "x-pricing-only"?: boolean;
+  /** The gateway's own rule for a file field; files outside it are rejected on submit. */
+  file_constraints?: {
+    content_types?: readonly string[];
+    max_bytes?: number;
+    max_total_duration_seconds?: number;
+    metadata_bounds?: {
+      duration_seconds?: { minimum?: number; maximum?: number };
+    };
+  };
 };
 
 export function getPrimaryType(property: JsonSchemaProperty) {
