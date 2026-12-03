@@ -1,4 +1,5 @@
 import { callback, createWorkerPort } from "@/shared/lib/worker";
+import { ledger } from "./resource-ledger";
 import type { ExportApi, ExportRequest } from "../workers/export-api";
 
 export interface VideoExport {
@@ -20,6 +21,7 @@ export function exportDesignVideo(
       type: "module",
     }),
   );
+  const release = ledger.open("worker");
   let finished = false;
   const result = port.api
     .exportVideo(request, callback(onProgress))
@@ -27,6 +29,7 @@ export function exportDesignVideo(
     .finally(() => {
       finished = true;
       port.dispose();
+      release();
     });
   return {
     result,

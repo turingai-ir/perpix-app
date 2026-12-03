@@ -1,4 +1,5 @@
 import { createWorkerPort, type WorkerPort } from "@/shared/lib/worker";
+import { ledger } from "./resource-ledger";
 import type { FrameApi, FrameRequest } from "../workers/frame-api";
 import { renderFrame } from "../workers/render-frame";
 
@@ -24,9 +25,13 @@ export const createWorkerRenderer = (): FrameRenderer => {
       type: "module",
     }),
   );
+  const release = ledger.open("worker");
   return {
     render: (request) => port.api.renderFrame(request),
-    dispose: port.dispose,
+    dispose: () => {
+      port.dispose();
+      release();
+    },
   };
 };
 

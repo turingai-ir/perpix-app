@@ -7,6 +7,7 @@ import { Typography } from "@perpix/ui/components/typography";
 import { studioV2DesignPath } from "@/app/router/routes";
 import { useAppTranslate, useInfiniteScroll } from "@/shared/hooks";
 import { useDesignActions } from "../hooks/use-design-actions";
+import { useStorageSweep } from "../hooks/use-storage-sweep";
 import { useDesigns } from "../hooks/use-designs";
 import type { DesignSummary, NewDesign } from "../model/design";
 import { CreateDesignPanel } from "./create-design-panel";
@@ -25,6 +26,12 @@ export function StudioV2Home() {
   const [deleting, setDeleting] = useState<DesignSummary | null>(null);
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = designs;
+  useStorageSweep({
+    designs: designs.data,
+    // Absence from a list proves nothing unless every page was read.
+    complete:
+      designs.isSuccess && !hasNextPage && !designs.isFetchNextPageError,
+  });
   const sentinel = useInfiniteScroll<HTMLDivElement>({
     offset: 240,
     disabled: !hasNextPage,

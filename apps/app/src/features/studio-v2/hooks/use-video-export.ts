@@ -3,6 +3,7 @@ import { toast } from "@perpix/ui/components/toast";
 
 import { useAppTranslate } from "@/shared/hooks";
 import type { DesignDocument } from "../model/document";
+import { ledger } from "../services/resource-ledger";
 import {
   exportDesignVideo,
   type VideoExport,
@@ -19,13 +20,17 @@ interface Source {
 /** Hands `blob` to the browser as a download. */
 const download = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);
+  const release = ledger.open("object-url");
   const link = Object.assign(document.createElement("a"), {
     href: url,
     download: name,
   });
   link.click();
   // The browser has taken what it needs once the click has been handled.
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    release();
+  }, 0);
 };
 
 const extensionOf = (format: ExportFormat) => format;

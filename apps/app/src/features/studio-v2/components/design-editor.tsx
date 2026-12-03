@@ -13,6 +13,7 @@ import { useHistoryKeys } from "../hooks/use-history-keys";
 import { useVideoExport } from "../hooks/use-video-export";
 import { TOOL_CATEGORIES } from "../model/tool-categories";
 import { useDesignDocument } from "../hooks/use-design-document";
+import type { DesignDocument } from "../model/document";
 import { usePlayhead } from "../hooks/use-playhead";
 import { timelinePanelHeight } from "../model/timeline-layout";
 import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
@@ -35,13 +36,15 @@ interface DesignEditorProps {
   design: Design;
   /** The link back to the list, which sits beside the save status. */
   back: ReactNode;
+  /** An unsaved document from an earlier visit, to continue from instead of the saved one. */
+  restored?: DesignDocument;
 }
 
 /**
  * The editor of one design: the canvas, the toolbar and the save status, put together. It knows objects only
  * through their definitions, so it does not change when a new kind of object is added.
  */
-export function DesignEditor({ design, back }: DesignEditorProps) {
+export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const { t } = useAppTranslate();
   const {
     document,
@@ -55,7 +58,7 @@ export function DesignEditor({ design, back }: DesignEditorProps) {
     redo,
     canUndo,
     canRedo,
-  } = useDesignDocument(design);
+  } = useDesignDocument(design, restored);
   useHistoryKeys({ undo, redo });
   const videoExport = useVideoExport();
   const playhead = usePlayhead(document.duration);

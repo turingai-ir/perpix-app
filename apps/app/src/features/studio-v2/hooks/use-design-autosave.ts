@@ -8,6 +8,7 @@ import {
   type DesignDocument,
 } from "../model/document";
 import { saveDesign } from "../services/designs";
+import { clearDraft, saveDraft } from "../storage/draft";
 import { designKey, designsKey } from "./use-designs";
 
 /** How long the user has to stop changing the design before it is sent. */
@@ -61,7 +62,10 @@ export function useDesignAutosave({
           revisionRef.current = saved.revision;
           client.setQueryData(designKey(uuid), saved);
           void client.invalidateQueries({ queryKey: designsKey });
-          if (!pending.current) setStatus("saved");
+          if (!pending.current) {
+            setStatus("saved");
+            void clearDraft(uuid);
+          }
         } catch (error) {
           // Keep the unsent change unless a newer one replaced it, so a retry has something to send.
           pending.current ??= document;
@@ -89,11 +93,17 @@ export function useDesignAutosave({
     (document: DesignDocument) => {
       if (stopped.current) return;
       pending.current = document;
+      // Kept on the device until the server has it, so a failed save is not lost with a reload.
+      void saveDraft(uuid, {
+        revision: revisionRef.current,
+        document,
+        savedAt: Date.now(),
+      });
       setStatus("saving");
       clearTimeout(timer.current);
       timer.current = setTimeout(() => void run(), delay);
     },
-    [delay, run],
+    [delay, run, uuid],
   );
 
   // Leaving the page, or the tab going to the background, must not lose the last change.

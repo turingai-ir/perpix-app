@@ -9,6 +9,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import type { DesignList } from "../model/design";
 import { designErrorKey } from "../model/design-error";
 import { createDesign, deleteDesign } from "../services/designs";
+import { purgeDesign } from "../storage/janitor";
 import { designKey, designsKey } from "./use-designs";
 
 export function useDesignActions() {
@@ -52,7 +53,10 @@ export function useDesignActions() {
       if (context?.saved) client.setQueryData(designsKey, context.saved);
       onError(error);
     },
-    onSuccess: (_, uuid) => client.removeQueries({ queryKey: designKey(uuid) }),
+    onSuccess: (_, uuid) => {
+      void purgeDesign(uuid);
+      return client.removeQueries({ queryKey: designKey(uuid) });
+    },
     onSettled: () => client.invalidateQueries({ queryKey: designsKey }),
   });
 

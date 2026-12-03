@@ -1,125 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { mockAuthenticatedSession } from "../../../../__tests__/support/auth-session";
+import { addIcon, openIconMenu } from "./support/editor";
+import { mockStudio, type Failures } from "./support/mock-studio";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
-
-interface MockDesign {
-  uuid: string;
-  title: string;
-  width: number;
-  height: number;
-  /** The document format the server has it in; 1 unless a test says otherwise. */
-  schema_version?: number;
-}
-
-const NOW = () => new Date().toISOString();
-
-const summary = (design: MockDesign) => ({
-  ...design,
-  created_at: NOW(),
-  updated_at: NOW(),
-});
-
-const full = (design: MockDesign) => ({
-  ...summary(design),
-  document: {},
-  schema_version: design.schema_version ?? 1,
-  revision: 1,
-});
-
-interface Failures {
-  list?: number;
-  delete?: number;
-  save?: number;
-}
-
-/** A small in-memory studio v2 backend, so the screens can be driven end to end. */
-async function mockStudio(
-  page: Page,
-  initial: MockDesign[] = [],
-  failures: Failures = {},
-) {
-  const designs = [...initial];
-  const requests: Array<{ method: string; body: unknown }> = [];
-  const saved: Array<{ document: Record<string, unknown>; revision: number }> =
-    [];
-
-  await mockAuthenticatedSession(page);
-  await page.route("**/api/v1/user/me", (route) =>
-    route.fulfill({
-      json: {
-        email: "test@example.com",
-        phone_number: "+989123456789",
-        name: null,
-        is_verified: true,
-        scopes: [],
-        default_wallet_uuid: null,
-        is_active: true,
-        created_at: "2026-10-18T00:00:00Z",
-        updated_at: "2026-10-18T00:00:00Z",
-      },
-    }),
-  );
-  for (const path of ["/api/v1/ai-task/events", "/api/v1/payment-events"]) {
-    await page.route(`**${path}`, (route) =>
-      route.fulfill({ contentType: "text/event-stream", body: "" }),
-    );
-  }
-  await page.route("**/api/v1/studio/designs**", async (route) => {
-    const request = route.request();
-    const method = request.method();
-    const { pathname } = new URL(request.url());
-    const uuid = pathname.split("/").at(-1);
-    const isCollection = pathname.endsWith("/studio/designs");
-    const body = request.postDataJSON() as Omit<MockDesign, "uuid"> | null;
-    if (method !== "PUT") requests.push({ method, body });
-
-    if (isCollection && method === "GET") {
-      if (failures.list) {
-        failures.list -= 1;
-        return route.fulfill({ status: 500, json: {} });
-      }
-      return route.fulfill({
-        json: { items: designs.map(summary), has_next: false },
-      });
-    }
-    if (isCollection && method === "POST" && body) {
-      const design = { uuid: `d-${designs.length + 1}`, ...body };
-      designs.unshift(design);
-      return route.fulfill({ json: full(design) });
-    }
-    const design = designs.find((item) => item.uuid === uuid);
-    if (!design) return route.fulfill({ status: 404, json: {} });
-    if (method === "GET") return route.fulfill({ json: full(design) });
-    if (method === "PUT") {
-      if (failures.save) {
-        failures.save -= 1;
-        return route.fulfill({ status: 500, json: {} });
-      }
-      const save = request.postDataJSON() as {
-        document: Record<string, unknown>;
-        revision: number;
-      };
-      saved.push(save);
-      return route.fulfill({
-        json: {
-          ...full(design),
-          document: save.document,
-          revision: save.revision + 1,
-        },
-      });
-    }
-    if (failures.delete) {
-      failures.delete -= 1;
-      return route.fulfill({ status: 500, json: {} });
-    }
-    designs.splice(designs.indexOf(design), 1);
-    return route.fulfill({ status: 204, body: "" });
-  });
-
-  return { designs, requests, saved };
-}
 
 const posted = (requests: Array<{ method: string; body: unknown }>) =>
   requests.find((request) => request.method === "POST")?.body;
@@ -261,21 +145,6 @@ const openEditor = async (page: Page, failures: Failures = {}) => {
 /** Selecting an object swaps the dock for its options; a tap on the empty canvas brings the tools back. */
 const deselect = (page: Page) =>
   page.getByRole("figure").click({ position: { x: 4, y: 4 } });
-
-const openIconMenu = async (page: Page) => {
-  await page.getByRole("button", { name: "المان‌ها" }).click();
-  await page.getByRole("button", { name: "افزودن آیکون" }).click();
-};
-
-const addIcon = async (page: Page, name: string) => {
-  await openIconMenu(page);
-  await page.getByRole("searchbox").fill(name);
-  // The icons are painted on one canvas, filling from the right in this language: the first tile is its top right.
-  const grid = page.getByTestId("icon-grid-canvas");
-  const box = await grid.boundingBox();
-  if (!box) throw new Error("no icon grid");
-  await grid.click({ position: { x: box.width - 20, y: 20 } });
-};
 
 test("an icon picked from the menu lands on the canvas and is saved after a pause", async ({
   page,

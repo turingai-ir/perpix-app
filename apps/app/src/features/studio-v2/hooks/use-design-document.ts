@@ -14,12 +14,13 @@ import {
   type DesignDocument,
 } from "../model/document";
 import type { DesignObject } from "../objects/registry";
+import { localStore } from "../storage/local-store";
 import { useDesignAutosave } from "./use-design-autosave";
 
 /** One design's document with its history, in a store of its own so nothing leaks between designs. */
-const createDocumentStore = (design: Design) => {
+const createDocumentStore = (design: Design, restored?: DesignDocument) => {
   const history = atomWithHistory<DesignDocument>(
-    parseDocument(design.document, design.schema_version),
+    restored ?? parseDocument(design.document, design.schema_version),
   );
   return { store: createStore(), history };
 };
@@ -29,8 +30,10 @@ const createDocumentStore = (design: Design) => {
  * state of saving. Every edit is a step in the history; whatever the document becomes is handed to the
  * autosave, which sends it to the server once the user pauses.
  */
-export function useDesignDocument(design: Design) {
-  const [{ store, history }] = useState(() => createDocumentStore(design));
+export function useDesignDocument(design: Design, restored?: DesignDocument) {
+  const [{ store, history }] = useState(() =>
+    createDocumentStore(design, restored),
+  );
   const { change, status, retry } = useDesignAutosave({
     uuid: design.uuid,
     revision: design.revision,
@@ -45,6 +48,21 @@ export function useDesignDocument(design: Design) {
       ),
     [store, history, change],
   );
+
+  // A document restored from the device was never saved, so it is sent as if it had just been changed.
+  useEffect(() => {
+    if (restored) change(restored);
+    // Once, when the editor opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The design is on this device now: noted so its end is known when the list is not.
+  const { uuid, expire_at: expireAt } = design;
+  useEffect(() => {
+    localStore
+      .touch(uuid, { expireAt: expireAt ? Date.parse(expireAt) : undefined })
+      .catch(() => undefined);
+  }, [uuid, expireAt]);
 
   const document = useAtomValue(history.presentAtom, { store });
   const canUndo = useAtomValue(history.canUndoAtom, { store });

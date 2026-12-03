@@ -6,6 +6,7 @@ import { Skeleton } from "@perpix/ui/components/skeleton";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { useObjectResources } from "../hooks/use-object-resources";
+import { useDesignDraft } from "../hooks/use-design-draft";
 import { useDesign } from "../hooks/use-designs";
 import { designErrorKey, isMissing } from "../model/design-error";
 import { isSupportedVersion } from "../model/document";
@@ -19,6 +20,7 @@ export function DesignPage() {
   const { designUuid = "" } = useParams();
   const design = useDesign(designUuid);
   const resources = useObjectResources();
+  const draft = useDesignDraft(design.data);
   const errorKey = design.isError ? designErrorKey(design.error) : null;
 
   const title = design.isSuccess ? (
@@ -46,16 +48,23 @@ export function DesignPage() {
     design.isSuccess && !isSupportedVersion(design.data.schema_version);
 
   // Loaded, the editor takes over the whole screen, bars included.
-  if (design.isSuccess && resources.isSuccess && !tooNew) {
+  if (design.isSuccess && resources.isSuccess && !draft.isPending && !tooNew) {
     return (
-      <DesignEditor key={design.data.uuid} design={design.data} back={back} />
+      <DesignEditor
+        key={design.data.uuid}
+        design={design.data}
+        back={back}
+        restored={draft.data ?? undefined}
+      />
     );
   }
 
   return (
     <StudioV2Screen title={title} action={back}>
       {design.isPending ||
-      (design.isSuccess && !tooNew && resources.isPending) ? (
+      (design.isSuccess &&
+        !tooNew &&
+        (resources.isPending || draft.isPending)) ? (
         <Skeleton
           variant="card"
           className="aspect-4/3 w-full rounded-card"
