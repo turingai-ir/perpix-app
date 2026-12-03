@@ -10,8 +10,8 @@ import {
 } from "mediabunny";
 
 import { frameTime, planExport } from "../model/export-plan";
-import { paintDocument } from "../model/paint-document";
 import { loadPainterResources } from "../objects/painters";
+import { createDocumentPainter } from "../renderer/document-painter";
 import type { ExportRequest, ExportResult } from "./export-api";
 
 export class ExportCancelled extends Error {
@@ -79,16 +79,18 @@ export async function exportVideo(
   });
   output.addVideoTrack(video, { frameRate: plan.fps });
 
+  // The still objects at the bottom are painted once for each stretch in which they stay the same.
+  const painter = createDocumentPainter(request.document, request, {
+    scale: plan.scale,
+  });
   let lastPercent = -1;
   try {
     await output.start();
     for (let index = 0; index < plan.frames; index++) {
       if (isCancelled()) throw new ExportCancelled();
       context.setTransform(plan.scale, 0, 0, plan.scale, 0, 0);
-      paintDocument(
+      painter.paint(
         context,
-        request.document,
-        request,
         // The last frame is held just inside the design, so what runs to its end is on it.
         Math.min(frameTime(index, plan), request.document.duration),
       );
@@ -104,6 +106,8 @@ export async function exportVideo(
   } catch (error) {
     await output.cancel().catch(() => {});
     throw error;
+  } finally {
+    painter.dispose();
   }
   if (!target.buffer) throw new ExportUnsupported();
   onProgress(100);
