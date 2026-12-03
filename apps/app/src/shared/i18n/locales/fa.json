@@ -689,6 +689,23 @@
       }
     },
     "studioV2": {
+      "spike": {
+        "title": "آزمایش خروجی روی دستگاه",
+        "runAll": "اجرای همه",
+        "run": "اجرا",
+        "copy": "کپی نتیجه",
+        "frames": "{{count}} فریم",
+        "experiments": {
+          "support": "۱. پشتیبانی codec",
+          "speed": "۲. سرعت",
+          "concurrency": "۳. encoder هم‌زمان",
+          "descriptionWorkers": "۴الف. description بین دو worker",
+          "descriptionSessions": "۴ب. description بعد از reload",
+          "opfs": "۵. OPFS",
+          "indexedDb": "۶. IndexedDB",
+          "hiddenTab": "۷. تب پنهان (تب را حدود یک دقیقه پنهان کن و برگرد)"
+        }
+      },
       "close": "بستن",
       "retry": "دوباره امتحان کن",
       "back": "برگشت به طرح‌ها",
