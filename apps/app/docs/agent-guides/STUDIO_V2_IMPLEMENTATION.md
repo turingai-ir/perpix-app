@@ -880,6 +880,34 @@ export class ExportJobManager {
 ۳. اگر API پکیج با `ObjectPainter` جور است: شیء `caption` در `objects/caption/` (اسکیما با `words: {text,start,end}[]` و `presetId`)، painter که به پکیج واگذار می‌کند (**هیچ منطق کشیدنی تکرار نشود**)، ثبت در `registry.ts` و `painters.ts` و `design-object.ts`، پنل افزودن. «کادر کلمه‌ی فعال» همان است که پکیج می‌کشد.
 **گیت:** یادداشت بند ۱ و ۲ نوشته و کاربر تأیید کند، بعد کد.
 
+### یادداشت تحقیق P5-01 (۳ دسامبر ۲۰۲۶، منتظر تأیید کاربر)
+**۱. پکیج `@perpix/caption-renderer`**
+- **ورودی:**
+  - `CaptionTemplate` (نسخه‌ی ۲): فونت، پر کردن، stroke، سایه، `layout` (`anchor`، `offset`، `maxWidth`، `wordsPerPage`، `pauseMs`، `safeZone`)، `box` و نقش‌ها.
+  - یک آرایه‌ی `CaptionWord` به شکل `{text, startMs, endMs, emphasis?, role?, emoji?}`. زمان‌ها میلی‌ثانیه‌اند، نه ثانیه.
+  - تبدیل `config` خام preset به template با `normalizeTemplate(raw)` انجام می‌شود. فونت را `ensureCaptionFont` بار می‌کند.
+- **روش کشیدن:** روی `OffscreenCanvasRenderingContext2D` نمی‌کشد. `CaptionRenderer` روی یک **لایه‌ی Konva** می‌کشد. `offscreenCaptions(template, words, width, height)` یک لایه‌ی Konva جدا از صفحه در worker می‌سازد و `render(timeMs)` یک **`OffscreenCanvas` به اندازه‌ی کل فریم** برمی‌گرداند. export نسخه‌ی قدیم studio (`features/studio/export/services/render-video.ts`) از همین روش استفاده می‌کند.
+- **جای کپشن:** کپشن خودش جایش را در فریم پیدا می‌کند، با `anchor` و `offset` نسبت به کل فریم. در جعبه‌ی یک شیء نمی‌نشیند.
+
+**۲. API:** backend مسیرهای `GET /api/v1/studio/caption-presets` و `.../mine` (POST، PUT، DELETE) و `.../{uuid}/copy` را دارد. پاسخ `CaptionPresetResponse` شامل `uuid`، `name`، `config` (شیء آزاد، ورودی `normalizeTemplate`)، `schema_version` و `is_active` است. نسخه‌ی قدیم studio همین‌ها را مصرف می‌کند (`features/studio/styles`).
+
+**ناسازگاری با `ObjectPainter` (سه مورد):**
+- **زمان:** `paint(painter, object)` زمان را نمی‌گیرد، ولی کپشن به `timeMs` نیاز دارد. انیمیشن اشیای ما از `poseAt` بیرون از painter می‌آید.
+- **جعبه:** painter ما در جعبه‌ی `width×height` شیء از نقطه‌ی 0,0 می‌کشد، ولی کپشن کل فریم را لازم دارد و جایش را خودش تعیین می‌کند.
+- **Konva و وضعیت:** پکیج Konva را وارد worker export می‌کند و وضعیت دارد: صفحه‌بندی، چیدمان کش‌شده و `destroy`. painter ما بی‌وضعیت است.
+
+**پیشنهاد:** کپشن یک شیء معمولی نباشد، بلکه **یک لایه‌ی جدا بالای همه‌ی اشیا** باشد:
+- سند یک فیلد اختیاری `captions: {presetId, words}` می‌گیرد. این کار مهاجرت `schema_version` ۳ را لازم دارد.
+- ادیتور و export در هر فریم بعد از `paintObjects`، تصویر `offscreenCaptions(...).render(time*1000)` را با `drawImage` روی فریم می‌کشند.
+- `document-painter.ts` نمونه‌ی `offscreenCaptions` را می‌سازد و در `dispose` آزادش می‌کند.
+- هیچ منطق کشیدنی تکرار نمی‌شود.
+- هزینه: یک `drawImage` تمام‌فریم در هر فریم، که باید با بنچمارک P3-01 اندازه گرفته شود.
+- جایگزین: تغییر قرارداد `ObjectPainter` تا زمان و اندازه‌ی فریم را بگیرد. این تغییر به همه‌ی اشیا دست می‌زند و پیشنهاد نمی‌شود.
+
+**سؤال‌های باز برای کاربر:**
+- کلمه‌ها و زمان‌هایشان از کجا می‌آیند؟ طرح استودیو صدا ندارد، پس یا کاربر دستی تایپ می‌کند یا رونویسی از یک فایل صوتی انجام می‌شود که فعلاً شیء صدا هم نداریم.
+- فقط یک کپشن در هر طرح کافی است؟
+
 ## P5-02 · دستیار AI (`DesignAssistant`)
 **وابسته به backend:** endpoint وجود ندارد. قرارداد پیشنهادی (در `perpix-core-api`، ماژول `studio`، پس از تصمیم کاربر): `POST /api/v1/studio/designs/{uuid}/assist` با بدنه `{ prompt: string, document: <سند فعلی> }` و پاسخ `{ commands: <آرایه‌ای که frontend با parseCommands اعتبارسنجی می‌کند> }`.
 فرانت (بعد از `scripts:generate-api`):
