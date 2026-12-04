@@ -24,7 +24,6 @@ import {
 } from "../hooks/use-playhead";
 import { canSplitAt } from "../model/clip-edits";
 import {
-  MAX_ZOOM,
   MIN_ZOOM,
   TIMELINE_HEADER,
   ZOOM_STEP,
@@ -39,6 +38,8 @@ interface TimelineHeaderProps {
   onZoomChange: (zoom: number) => void;
   /** The zoom at which the whole design fits across. */
   fitZoom: number;
+  /** The closest the timeline can zoom in, which a long design brings down. */
+  maxZoom: number;
   actions: ClipActions;
   onDelete: () => void;
   onClose: () => void;
@@ -87,6 +88,7 @@ export function TimelineHeader({
   zoom,
   onZoomChange,
   fitZoom,
+  maxZoom,
   actions,
   onDelete,
   onClose,
@@ -167,19 +169,19 @@ export function TimelineHeader({
         className="hidden w-24 sm:flex"
         aria-label={key("zoom")}
         min={Math.log(MIN_ZOOM)}
-        max={Math.log(MAX_ZOOM)}
+        max={Math.log(maxZoom)}
         step={0.01}
         value={Math.log(zoom)}
         haptic={false}
         onValueChange={(value) => {
           const next = Array.isArray(value) ? value[0] : value;
-          if (typeof next === "number") onZoomChange(clampZoom(Math.exp(next)));
+          if (typeof next === "number") onZoomChange(clampZoom(Math.exp(next), maxZoom));
         }}
       />
       <Tool
         label={key("zoomIn")}
-        disabled={zoom >= MAX_ZOOM}
-        onClick={() => onZoomChange(clampZoom(zoom * ZOOM_STEP))}
+        disabled={zoom >= maxZoom}
+        onClick={() => onZoomChange(clampZoom(zoom * ZOOM_STEP, maxZoom))}
       >
         <MagnifyingGlassPlusIcon aria-hidden />
       </Tool>

@@ -100,4 +100,24 @@ test.describe("ripple", () => {
     ]);
     expect(result.duration).toBe(7);
   });
+
+  test("a clip moved past the design's end makes the design long enough for it", async ({
+    page,
+  }) => {
+    const result = await resize(page, [clip("a", 0, 2)], 5, [6, 2], false);
+    expect(timings(result)).toEqual([["a", 6, 2]]);
+    expect(result.duration).toBe(8);
+  });
+
+  test("a long design cannot be zoomed in past what a canvas can hold", async ({
+    page,
+  }) => {
+    const limits = await page.evaluate(async () => {
+      const { zoomLimit, MAX_ZOOM } =
+        await import("/src/features/studio-v2/model/timeline-layout.ts");
+      return { short: zoomLimit(5, 70), long: zoomLimit(600, 70), MAX_ZOOM };
+    });
+    expect(limits.short).toBe(limits.MAX_ZOOM);
+    expect(600 * 70 * limits.long).toBeLessThanOrEqual(16_000);
+  });
 });

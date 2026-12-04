@@ -1,6 +1,6 @@
 import type { DesignObject } from "../objects/registry";
 import type { DesignDocument } from "./document";
-import { endOf, roundTime, TIME_STEP } from "./timeline";
+import { MAX_DURATION, endOf, roundTime, TIME_STEP } from "./timeline";
 
 /**
  * A plain copy of an object. The history hands recipes a proxy that `structuredClone` cannot copy; an object
@@ -63,4 +63,7 @@ export const moveToLayer =
     const to = Math.min(Math.max(layer, 0), draft.objects.length);
     // A clip dragged to another row and along the time lands in one step, undone as one.
     draft.objects.splice(to, 0, placed ?? object!);
+    // Carried past the design's end on its way, the clip makes the design long enough to hold it.
+    const end = endOf(placed ?? object!);
+    if (end > draft.duration) draft.duration = Math.min(MAX_DURATION, end);
   };

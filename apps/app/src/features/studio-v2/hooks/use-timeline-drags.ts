@@ -73,6 +73,8 @@ export function useTimelineDrags({
   };
 
   const controller = useMemo<ClipController>(() => {
+    // The design's length when a move began: while a clip is carried past the end the timeline grows with it.
+    let moveBase: number | null = null;
     // The guide is moved on its node, like the playhead, so a drag renders nothing for it.
     const showGuide = (time: number | null) => {
       const line = guide.current;
@@ -124,20 +126,34 @@ export function useTimelineDrags({
               : best,
           start,
         );
-        const timing = moveClip(object, at, latest.current.duration);
+        moveBase ??= latest.current.duration;
+        // A clip can be carried past the end, and the design grows to hold it, up to the longest it can be.
+        const timing = moveClip(object, at, MAX_DURATION);
+        const end = endOf(timing);
+        const growing = end > moveBase;
+        if (growing || latest.current.duration !== moveBase) {
+          setDraft(
+            growing
+              ? { id: object.id, ...timing, total: roundTime(end) }
+              : null,
+          );
+        }
         showSpan({ ...object, ...timing });
         return timing.start;
       },
       commitMove: (object, start, row) => {
         const { objects } = latest.current;
-        const timing = moveClip(object, start, latest.current.duration);
+        const timing = moveClip(object, start, MAX_DURATION);
+        moveBase = null;
+        setDraft(null);
         showSpan(null);
         showGuide(null);
         const placed = withTiming(object, timing);
         // Rows run from the top layer down.
         const layer = objects.length - 1 - row;
         const current = objects.findIndex(({ id }) => id === object.id);
-        if (layer === current) latest.current.onChange(placed);
+        // The same step that places the clip makes the design long enough for it.
+        if (layer === current) latest.current.onResize(placed, false);
         else latest.current.onMoveToLayer(object.id, layer, placed);
       },
       rowCount: () => latest.current.objects.length,

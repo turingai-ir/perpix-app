@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type Konva from "konva";
 
 import { useElementWidth } from "../hooks/use-element-width";
@@ -12,7 +12,7 @@ import { useTimelineZoom } from "../hooks/use-timeline-zoom";
 import { useFilmstrips } from "../hooks/use-filmstrips";
 import type { Playhead } from "../hooks/use-playhead";
 import { DEFAULT_DURATION } from "../model/timeline";
-import { ROW, tracksHeight } from "../model/timeline-layout";
+import { ROW, tracksHeight, zoomLimit } from "../model/timeline-layout";
 import { PAD, PAD_END } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
 import { ClipList } from "./clip-list";
@@ -34,6 +34,8 @@ interface TimelineTracksProps {
   onDurationChange: (duration: number) => void;
   onMoveToLayer: (id: string, layer: number, placed?: DesignObject) => void;
   onResize: (object: DesignObject, ripple: boolean) => void;
+  /** Told the closest zoom the tracks can take for the design's length and their width. */
+  onZoomLimit: (zoom: number) => void;
 }
 
 /**
@@ -58,6 +60,7 @@ export function TimelineTracks({
   onDurationChange,
   onMoveToLayer,
   onResize,
+  onZoomLimit,
 }: TimelineTracksProps) {
   const [boxRef, width] = useElementWidth();
   const scroller = useRef<HTMLDivElement>(null);
@@ -85,8 +88,11 @@ export function TimelineTracks({
   const total = draft?.total ?? draftDuration ?? duration;
   // Zoomed out, five seconds fill the width, whatever the length of the design: making the design longer
   // extends the timeline and does not squeeze it.
-  const pixelsPerSecond =
-    Math.max(1, (width - PAD - PAD_END) / DEFAULT_DURATION) * zoom;
+  const basePps = Math.max(1, (width - PAD - PAD_END) / DEFAULT_DURATION);
+  const limit = zoomLimit(Math.max(duration, total), basePps);
+  // Never wider than a canvas can be, whatever zoom was asked for.
+  const pixelsPerSecond = basePps * Math.min(zoom, limit);
+  useEffect(() => onZoomLimit(limit), [limit, onZoomLimit]);
   const contentWidth = Math.max(width, total * pixelsPerSecond + PAD + PAD_END);
   // The top layer is the first row, as in other editors.
   const rows = useMemo(() => [...objects].reverse(), [objects]);
@@ -97,7 +103,7 @@ export function TimelineTracks({
     objects,
     duration: total,
     pixelsPerSecond,
-    zoom,
+    zoom: Math.min(zoom, limit),
     onSelect,
     onChange,
     onMoveToLayer,

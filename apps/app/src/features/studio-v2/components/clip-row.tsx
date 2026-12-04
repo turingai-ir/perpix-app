@@ -4,7 +4,7 @@ import type Konva from "konva";
 
 import type { Filmstrip } from "../hooks/use-filmstrips";
 import { ROW } from "../model/timeline-layout";
-import type { Timing } from "../model/timeline";
+import { MAX_DURATION, type Timing } from "../model/timeline";
 import {
   BAR_HEIGHT,
   BAR_INSET,
@@ -43,7 +43,6 @@ interface ClipRowProps {
   index: number;
   selected: boolean;
   pixelsPerSecond: number;
-  duration: number;
   fontFamily: string;
   controller: ClipController;
   filmstrip?: Filmstrip;
@@ -58,15 +57,15 @@ export const ClipRow = memo(function ClipRow({
   index,
   selected,
   pixelsPerSecond,
-  duration,
   fontFamily,
   controller,
   filmstrip,
 }: ClipRowProps) {
   const width = timing.duration * pixelsPerSecond;
   const label = definitionOf(object).describe(object);
+  // A clip can be carried past the design's end, which grows to hold it.
   const furthest =
-    PAD + Math.max(0, duration - timing.duration) * pixelsPerSecond;
+    PAD + Math.max(0, MAX_DURATION - timing.duration) * pixelsPerSecond;
   // A very short clip has less room than the handles ask for, and they give way, so that it can still be moved.
   const handle = Math.min(HANDLE, Math.max(8, width / 3));
   const offset = object.kind === "video" ? (timing.offset ?? object.offset) : 0;

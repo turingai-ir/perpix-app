@@ -146,7 +146,6 @@ export function TracksStage({
               index={from + offset}
               selected={object.id === selectedId}
               pixelsPerSecond={pixelsPerSecond}
-              duration={total}
               fontFamily={fontFamily}
               controller={controller}
               filmstrip={

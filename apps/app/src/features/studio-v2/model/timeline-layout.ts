@@ -24,7 +24,17 @@ export const TIMELINE_HEADER = HEADER;
  * the longest design (ten minutes) fits across.
  */
 export const MIN_ZOOM = 1 / 120;
-export const MAX_ZOOM = 16;
+export const MAX_ZOOM = 8;
 export const ZOOM_STEP = 1.5;
-export const clampZoom = (zoom: number) =>
-  Math.min(Math.max(zoom, MIN_ZOOM), MAX_ZOOM);
+export const clampZoom = (zoom: number, max = MAX_ZOOM) =>
+  Math.min(Math.max(zoom, MIN_ZOOM), max);
+
+/**
+ * The widest the tracks' canvases may get. A canvas much wider than this is more than a phone's browser can hold,
+ * and the page crashes: a long design zoomed in would be hundreds of thousands of pixels across.
+ */
+const MAX_TRACK_WIDTH = 16_000;
+
+/** The closest the timeline can zoom in on a design of `duration`, with `basePps` pixels a second at a zoom of 1. */
+export const zoomLimit = (duration: number, basePps: number) =>
+  clampZoom(MAX_TRACK_WIDTH / Math.max(1, duration * basePps));
