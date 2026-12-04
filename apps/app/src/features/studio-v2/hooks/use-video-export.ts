@@ -3,7 +3,11 @@ import { toast } from "@perpix/ui/components/toast";
 
 import { useAppTranslate } from "@/shared/hooks";
 import type { DesignDocument } from "../model/document";
-import { ledger } from "../services/resource-ledger";
+import {
+  downloadBlob,
+  shareFile,
+  shareableFile,
+} from "../services/deliver-export";
 import { resolveMedia } from "../services/video-media";
 import {
   exportDesignVideo,
@@ -41,22 +45,6 @@ interface Source {
   height: number;
   document: DesignDocument;
 }
-
-/** Hands `blob` to the browser as a download. */
-const download = (blob: Blob, name: string) => {
-  const url = URL.createObjectURL(blob);
-  const release = ledger.open("object-url");
-  const link = Object.assign(document.createElement("a"), {
-    href: url,
-    download: name,
-  });
-  link.click();
-  // The browser has taken what it needs once the click has been handled.
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-    release();
-  }, 0);
-};
 
 const extensionOf = (format: ExportFormat) => format;
 
@@ -98,7 +86,19 @@ export function useVideoExport() {
     setPercent(0);
     try {
       const { blob, silent } = await job.result;
-      download(blob, `${source.title}.${extensionOf(format)}`);
+      const name = `${source.title}.${extensionOf(format)}`;
+      const file = shareableFile(blob, name);
+      if (file) {
+        toast.success(t("features.studioV2.export.ready"), {
+          duration: 0,
+          action: {
+            label: t("features.studioV2.export.save"),
+            onClick: () => void shareFile(file),
+          },
+        });
+      } else {
+        downloadBlob(blob, name);
+      }
       if (silent) toast.warning(t("features.studioV2.video.exportSilent"));
     } catch (error) {
       const name = error instanceof Error ? error.name : "";
