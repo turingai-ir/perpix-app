@@ -159,7 +159,7 @@ export function AiTaskEventsProvider() {
 - `generation/video`: `brand-cinema`، `video-idle-scene`
 - `user/settings`: `identity-card`
 
-اضافه کردن فایل جدید به این فهرست باید در PR توجیه شود. رنگ‌های جدید در این فایل‌ها هم ترجیحاً از tokenها (`var(--…)`) می‌آیند؛ ۱۲ فایل از ۱۳ فایل فعلی هنوز رنگ hex دارند.
+اضافه کردن فایل جدید به این فهرست باید در PR توجیه شود. رنگ‌های تصویرسازی در این فایل‌ها جزو اثر هنری‌اند، نه UI (مثل کاغذ سفید استودیو)، و با hex می‌مانند: هیچ‌کدام معادل token معنایی ندارند و عوض کردنشان ظاهر صحنه را تغییر می‌دهد. فقط رنگ‌هایی که نقش UI دارند (متن، حاشیه، فوکوس) از tokenها (`var(--…)`) می‌آیند.
 
 ### محدودیت زبانی
 
@@ -281,7 +281,7 @@ export function AiTaskEventsProvider() {
 برنامه **offline-first نیست** و این عمدی است. پشتیبانی offline قبلی (کش React Query در IndexedDB، صف آپلود offline، service worker با Workbox) حذف شد چون نسخه‌ی کهنه‌ی برنامه را به کاربران نشان می‌داد.
 
 - `app-runtime/services/cleanup-offline-support.ts` هنگام شروع، service workerهای ثبت‌شده، Cache Storage و کلیدهای قدیمی IndexedDB (`REACT_QUERY_OFFLINE_CACHE`، `file-manager:completion:*`) را پاک می‌کند. این کار شروع برنامه را متوقف نمی‌کند و به شبکه وابسته نیست.
-- `public/sw.js` یک service worker «kill-switch» است (از ۷ نوامبر ۲۰۲۶). مرورگرهایی که worker قدیمی دارند آن را نصب می‌کنند، همه‌ی کش‌ها را پاک می‌کند، خودش را حذف می‌کند و تب‌ها را دوباره بار می‌کند. چند هفته بعد قابل حذف است.
+- برنامه service worker ندارد. kill-switch قبلی (`public/sw.js`، از ۷ نوامبر ۲۰۲۶) در ۴ دسامبر ۲۰۲۶ حذف شد. مرورگری که در این مدت به سایت برنگشته باشد ممکن است هنوز worker قدیمی Workbox را داشته باشد.
 - feature `pwa` فقط نصب برنامه را مدیریت می‌کند (`use-pwa-install.ts`، راهنمای نصب iOS، `public/manifest.json`). کش یا کار offline ندارد.
 - **رفتار مورد انتظار در offline:** queryها خطای شبکه می‌دهند و UI حالت خطا و retry نشان می‌دهد؛ mutationها با guard بالا متوقف می‌شوند. هیچ داده‌ای برای ارسال بعدی صف نمی‌شود.
 - **قبل از برگرداندن هر نوع offline:** service worker، persist کردن کش query یا صف offline یک تصمیم معماری است و باید جداگانه تأیید شود. حداقل‌ها: نسخه‌گذاری کش و پاک‌سازی نسخه‌ی قدیمی، `index.html` هرگز از کش بدون revalidate، داده‌ی کاربر در کش هنگام خروج پاک شود، و ارسال مجدد mutationها idempotent باشد (بخش ۵).
