@@ -208,17 +208,6 @@ export const router = createBrowserRouter([
         loader: requireSession,
         handle: { title: APP_ROUTES_KEY.studioV2.meta.title },
       },
-      // The export spike is a measuring tool for developers and is not in a production build.
-      ...(import.meta.env.DEV
-        ? [
-            {
-              path: APP_ROUTES_KEY.studioV2.spike.path,
-              lazy: lazyPage(() => import("@/pages/studio-v2/spike/page")),
-              loader: requireSession,
-              handle: { title: APP_ROUTES_KEY.studioV2.spike.meta.title },
-            },
-          ]
-        : []),
       {
         path: APP_ROUTES_KEY.studioV2.design.path,
         lazy: lazyPage(() => import("@/pages/studio-v2/design/page")),

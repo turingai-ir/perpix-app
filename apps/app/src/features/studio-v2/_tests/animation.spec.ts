@@ -105,3 +105,45 @@ test.describe("poseAt", () => {
     }
   });
 });
+
+test("the worker that renders frames runs the same eases", async ({ page }) => {
+  await page.goto("/");
+  const ink = await page.evaluate(async () => {
+    const { createWorkerRenderer } =
+      await import("/src/features/studio-v2/services/frame-renderer.ts");
+    const { createIconObject } =
+      await import("/src/features/studio-v2/objects/icon/icon-model.ts");
+    const size = { width: 400, height: 400 };
+    const icon = {
+      ...createIconObject("Heart", size, { start: 0, duration: 4 }),
+      color: "#000000",
+      animation: { in: { preset: "fade", duration: 1, ease: "easeOut" } },
+    };
+    const renderer = createWorkerRenderer();
+    // The mean darkness of the frame: an icon half faded in is lighter than one at rest.
+    const darkness = async (time: number) => {
+      const bitmap = await renderer.render({
+        document: { fps: 30, duration: 4, objects: [icon] } as never,
+        ...size,
+        maxSide: 400,
+        time,
+      });
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext("2d")!;
+      context.drawImage(bitmap, 0, 0);
+      const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let sum = 0;
+      for (let index = 0; index < data.length; index += 4)
+        sum += 255 - data[index];
+      return sum;
+    };
+    try {
+      return { half: await darkness(0.5), rest: await darkness(2) };
+    } finally {
+      renderer.dispose();
+    }
+  });
+  expect(ink.rest).toBeGreaterThan(0);
+  // easeOut at half its time is 0.875 of the way in.
+  expect(ink.half / ink.rest).toBeCloseTo(0.875, 1);
+});

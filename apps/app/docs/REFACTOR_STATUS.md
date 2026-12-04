@@ -81,12 +81,12 @@
   - **کجا استفاده می‌شود:** `workers/export-video.ts` از همین painter استفاده می‌کند و `render-frame` بدون تغییر ماند.
   - **هم‌شکلی آیکن:** کشیدن آیکن در ادیتور و در export با `_tests/render-parity.spec.ts` تست شد و یکی است.
 - **دامنه عوض شد (۴ دسامبر ۲۰۲۶):** به خواست کاربر قابلیت تازه ساخته نمی‌شود. باقی کار فقط جایگزینی کد دست‌نویس با پکیج است (فاز ۴ تازه در `STUDIO_V2_IMPLEMENTATION.md`):
-  - **P4-01:** easeهای دستی `pose.ts` با `gsap.parseEase`. gsap نصب است.
+  - **P4-01 انجام شد:** easeهای `pose.ts` حالا `gsap.parseEase` هستند (`none`، `power2.out`، `power2.inOut`، همان منحنی‌های قبلی). نام‌های سند عوض نشد. تست تازه در `animation.spec.ts` نشان می‌دهد worker رندر هم gsap را بی‌خطا اجرا می‌کند. همه‌ی ۹۸ تست studio سبز.
   - **P4-02:** ساعت دستی `use-playhead.ts` با timeline متوقف gsap. gsap نصب است.
   - **P4-03:** pinch، wheel و drag دستی تایم‌لاین با `@use-gesture/react`. به اجازه‌ی نصب نیاز دارد.
   - **`rbush` رد شد:** `_tests/snap-benchmark.spec.ts` با ۵۰۰ هدف p95 بین ۰.۵۶ و ۰.۷۴ms داد.
   - **حذف از پلن:** export پس‌زمینه‌ای و قابل‌ادامه، WebGPU و Clock، دستیار AI، حذف پس‌زمینه، کپشن، افکت‌ها و شیء تصویر.
-  - **باقی‌مانده:** کد spike (`/studio-v2/_spike`) و `export/tiers.ts` برای export پس‌زمینه‌ای ساخته شده بودند و دیگر مصرف‌کننده ندارند. حذفشان منتظر تأیید است.
+  - **spike حذف شد:** صفحه‌ی `/studio-v2/_spike`، `export/`، `workers/spike.worker.ts`، تست‌هایش، کلیدهای `spike-*` و `STUDIO_V2_SPIKE_RESULTS.md`.
 - **منتظر backend:** thumbnail کارت‌ها (فیلد `document` در `designSummarySchema`)، autosave با `PATCH`.
 - **عمداً انجام نشده:** `rbush` (اندازه‌گیری گفت لازم نیست)، `harfbuzzjs`، ویرایش درجای متن، `culori`، صدا در export.
 - تغییر `design-page.tsx` (آیکون خانه به‌جای فلش برگشت) در working tree است و از این کار نیست؛ کلاس `ltr:rotate-180` روی آن دیگر معنایی ندارد.

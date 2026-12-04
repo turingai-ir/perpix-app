@@ -112,13 +112,6 @@ export const APP_ROUTES_KEY = {
     meta: {
       title: "pages.studioV2.title",
     },
-    /** Dev only: the export spike of phase 4a. */
-    spike: {
-      path: "/studio-v2/_spike",
-      meta: {
-        title: "pages.studioV2.title",
-      },
-    },
     design: {
       path: "/studio-v2/:designUuid",
       meta: {

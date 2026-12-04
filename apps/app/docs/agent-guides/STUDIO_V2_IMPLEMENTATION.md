@@ -564,11 +564,11 @@ export function createDocumentPainter(document: DesignDocument, size: { width: n
 - اندازه‌ی bundle (`pnpm build`) قبل و بعد مقایسه شود.
 - پکیجی که نصب نیست با «⚠ نیاز به تأیید نصب» علامت خورده و بدون اجازه‌ی صریح کاربر نصب نمی‌شود.
 
-## P4-01 · easeها با `gsap` (نصب است)
+## P4-01 · easeها با `gsap` (نصب است) ✅ انجام شد
 **الان:** `model/animation/pose.ts` جدول `EASES` با فرمول‌های دستی `linear`، `easeOut` و `easeInOut` دارد.
 **بعد:** `gsap.parseEase(...)` همان تابع `(t) => number` را می‌دهد و همه‌ی easeهای gsap (`power`، `back`، `elastic`، `steps` و …)
 بدون فرمول تازه در دسترس می‌شوند. نام‌های ذخیره‌شده در سند (`ANIMATION_EASES`) عوض نمی‌شوند و فقط به نام gsap نگاشت می‌شوند
-(`easeOut` → `power3.out`، `easeInOut` → `power3.inOut`). این یعنی سند نیازی به مهاجرت ندارد.
+(`linear` → `none`، `easeOut` → `power2.out`، `easeInOut` → `power2.inOut`؛ `power2` در gsap همان منحنی درجه‌ی ۳ است). این یعنی سند نیازی به مهاجرت ندارد.
 **ریسک:** `poseAt` در worker export هم اجرا می‌شود. اول تست کن `import { gsap } from "gsap"` در worker خطا نمی‌دهد.
 **تست:** `_tests/animation.spec.ts` بدون تغییر سبز، و `render-parity` و تست export سبز.
 
@@ -605,8 +605,7 @@ export function createDocumentPainter(document: DesignDocument, size: { width: n
 - دستیار AI، حذف پس‌زمینه، کپشن و افکت‌ها (فازهای ۵ و ۶ قبلی).
 - شیء تصویر (P2-08).
 
-**باقی‌مانده‌ی کار قبلی:** صفحه‌ی dev `/studio-v2/_spike` (`export/spike/`، `workers/spike.worker.ts`، `components/export-spike.tsx`)،
-`export/tiers.ts` و `STUDIO_V2_SPIKE_RESULTS.md` برای فاز ۴ب ساخته شده بودند و دیگر مصرف‌کننده ندارند. حذفشان منتظر تأیید کاربر است.
+**کار قبلی که حذف شد:** صفحه‌ی spike و `export/tiers.ts` که برای فاز ۴ب ساخته شده بودند (۴ دسامبر ۲۰۲۶).
 
 ---
 
@@ -619,4 +618,3 @@ export function createDocumentPainter(document: DesignDocument, size: { width: n
 |---|---|---|---|
 | D1 | پیش‌نویس ذخیره‌نشده‌ی **طرحی که روی سرور منقضی شده** هم پاک شود؟ | پاک شود | P2-04 قاعده‌ی ۱ |
 | D2 | نصب `@use-gesture/react` | بعد از P4-01 و P4-02 | P4-03 |
-| D3 | حذف کد spike و `tiers.ts` که دیگر مصرف‌کننده ندارند | حذف شود | باقی‌مانده‌ی کار قبلی |

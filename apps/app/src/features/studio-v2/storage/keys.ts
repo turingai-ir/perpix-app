@@ -24,10 +24,8 @@ export const designKey = (designId: string, kind: DesignKind, id: string) =>
   `${designPrefix(designId)}${kind}/${id}`;
 export const metaKey = (designId: string) => `${designPrefix(designId)}meta`;
 export const assetKey = (sha256: string) => `asset/${sha256}`;
-/** Data that belongs to the device, not to a design. The `spike-*` ones are written only by the dev spike page. */
-export type GlobalName = "benchmark" | "spike-description" | "spike-buffer";
 /** Data that belongs to the device, not to a design (the benchmark). The only keys outside `design/`. */
-export const globalKey = (name: GlobalName) => `meta/${name}`;
+export const globalKey = (name: "benchmark") => `meta/${name}`;
 export const opfsPath = (designId: string, kind: DesignKind, file: string) =>
   `designs/${checked(designId)}/${kind}/${file}`;
 

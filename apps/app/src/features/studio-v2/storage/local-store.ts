@@ -4,7 +4,6 @@ import {
   designKey,
   designPrefix,
   globalKey,
-  type GlobalName,
   metaKey,
   parseKey,
   type DesignKind,
@@ -134,8 +133,8 @@ export const localStore = {
     await removeAllFiles().catch(() => undefined);
   },
 
-  putGlobal: (name: GlobalName, value: unknown) =>
+  putGlobal: (name: "benchmark", value: unknown) =>
     set(globalKey(name), value, studioStore),
 
-  getGlobal: <T>(name: GlobalName) => get<T>(globalKey(name), studioStore),
+  getGlobal: <T>(name: "benchmark") => get<T>(globalKey(name), studioStore),
 };

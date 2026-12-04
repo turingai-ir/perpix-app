@@ -1,3 +1,5 @@
+import { gsap } from "gsap";
+
 import type { BaseObject } from "../../objects/base";
 import type { Effect } from "./animation";
 
@@ -24,11 +26,11 @@ type Animated = Pick<
 export const hasAnimation = (object: Pick<BaseObject, "animation">): boolean =>
   object.animation.in !== undefined || object.animation.out !== undefined;
 
+/** The names a document stores, in gsap's words. gsap's `power2` is the cubic curve. */
 const EASES = {
-  linear: (t: number) => t,
-  easeOut: (t: number) => 1 - (1 - t) ** 3,
-  easeInOut: (t: number) =>
-    t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2,
+  linear: gsap.parseEase("none"),
+  easeOut: gsap.parseEase("power2.out"),
+  easeInOut: gsap.parseEase("power2.inOut"),
 } as const;
 
 const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
