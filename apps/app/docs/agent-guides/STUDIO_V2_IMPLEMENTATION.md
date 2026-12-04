@@ -2,6 +2,8 @@
 
 > برای: مهندس (یا agent) که بدون زمینه‌ی قبلی باید کار را پیاده کند. «چرا» در
 > [STUDIO_V2_PERFORMANCE.md](STUDIO_V2_PERFORMANCE.md) است؛ اینجا فقط «چه چیز، در کدام فایل، با چه امضا، با کدام تست».
+> **دامنه (۴ دسامبر ۲۰۲۶):** قابلیت تازه ساخته نمی‌شود. فازهای ۱ تا ۳ انجام شده‌اند و باقی کار فقط جایگزینی کد دست‌نویس
+> با پکیج استاندارد و قابل‌گسترش است (فاز ۴).
 > وضعیت کد: ۲ دسامبر ۲۰۲۶، شاخه‌ی `chore/monorepo`، همه‌ی مسیرها نسبت به `apps/app/src/features/studio-v2/`.
 
 ## ۰. قبل از شروع
@@ -541,7 +543,7 @@ export function createDocumentPainter(document: DesignDocument, size: { width: n
 **تست (مرورگر):** برای سندی با ۴ شیء ثابت و ۱ متحرک، در ۱۰ زمان مختلف خروجی `createDocumentPainter(...).paint` با `paintDocument` مستقیم **بایت‌به‌بایت** یکی است (`getImageData` مساوی)؛ در پخش پشت‌سرهم `OffscreenCanvas` جدید فقط وقتی band عوض می‌شود ساخته می‌شود (شمارنده‌ی تست از `ledger` یا spy)؛ `dispose` بعد از آن `paint` را خطا نمی‌دهد ولی کش را بازسازی می‌کند.
 
 ## P3-03 · جایگزینی (فقط اگر G3)
-`workers/export-video.ts` (و بعداً کار قطعه، P4ب-۹): `paintDocument(...)` → `painter.paint(context, time)` با `createDocumentPainter(document, size, { scale: plan.scale })`؛ `dispose()` در `finally`. `workers/render-frame.ts` همان‌طور (یک فریم، بدون سود کش؛ همان `paintDocument` می‌ماند).
+`workers/export-video.ts`: `paintDocument(...)` → `painter.paint(context, time)` با `createDocumentPainter(document, size, { scale: plan.scale })`؛ `dispose()` در `finally`. `workers/render-frame.ts` همان‌طور (یک فریم، بدون سود کش؛ همان `paintDocument` می‌ماند).
 **Playwright:** تست export موجود سبز؛ بنچمارک P3-01 دوباره، عدد جدید در گزارش.
 
 ## P3-04 · هم‌شکلی ادیتور و رندر
@@ -549,418 +551,72 @@ export function createDocumentPainter(document: DesignDocument, size: { width: n
 
 ---
 
-# فاز ۴الف — spike روی گوشی واقعی (بدون این، ۴ب شروع نمی‌شود)
 
-**چرا:** تصمیم‌های زیر فقط با عدد روی گوشی درست می‌شوند و هیچ‌کس نمی‌تواند از روی کد حدس بزند: پایداری `description` بین دو session، تعداد encoder هم‌زمان، سرعت 4K، رفتار تب پنهان.
-**این فاز را فقط انسان با گوشی واقعی اجرا می‌کند.** agent نمی‌تواند و نباید عدد را حدس بزند.
+# فاز ۴ — جایگزینی کد دست‌نویس با پکیج
 
-## P4a-01 · صفحه‌ی spike (فقط dev)
-**فایل جدید:** `components/export-spike.tsx` و route فقط وقتی `import.meta.env.DEV` (مسیر `/studio-v2/_spike` در `app/router`؛ الگو از route‌های موجود). صفحه دکمه‌ی «اجرا» دارد و نتیجه را به‌صورت جدول و یک JSON قابل‌کپی نشان می‌دهد. گوشی از شبکه‌ی محلی سرور dev را باز می‌کند (`pnpm dev -- --host`؛ پورت ۵۱۷۳ ثابت می‌ماند؛ بعد از spike دوباره `localhost` استریکت).
+**هدف این راهنما از اینجا به بعد:** هیچ قابلیت تازه‌ای ساخته نمی‌شود. فقط جاهایی که ما چیزی را دستی نوشته‌ایم که یک
+پکیج استاندارد درست‌تر و قابل‌گسترش‌ترش را دارد، با آن پکیج جایگزین می‌شوند. رفتار برای کاربر نباید عوض شود.
 
-آزمایش‌ها (هر کدام تابع جدا در `export/spike/*.ts`، همه با `try/catch` و گزارش خطا، هیچ‌کدام کل صفحه را نمی‌شکند):
-1. **پشتیبانی:** برای هر ردیف `TIERS` (P4b-02) و هر codec: `VideoEncoder.isConfigSupported` با `hardwareAcceleration: "prefer-hardware"` و `"no-preference"`، و `navigator.mediaCapabilities.encodingInfo({type:"record", video:{contentType, width, height, bitrate, framerate}})`.
-2. **سرعت:** ۱۲۰ فریم از صحنه‌ی مرجع (۴ متن فارسی، ۴ آیکن، یک متحرک) با `paintDocument` در worker و encode با بهترین config شدنی، برای 1080p30، 1080p60، 4K30، 4K60؛ fps واقعی و `performance.memory` (اگر هست).
-3. **هم‌زمانی:** ۱، ۲ و ۳ worker هم‌زمان هرکدام یک `VideoEncoder` با config یکسان؛ کدام `configure` یا `encode` شکست خورد.
-4. **پایداری `description`:** همان قطعه‌ی ۲ ثانیه‌ای دو بار encode (الف: دو worker هم‌زمان، ب: بعد از reload صفحه). بایت‌های `decoderConfig.description` را مقایسه و هش هر دو را گزارش بده. سپس packetهای قطعه‌ی A (جلسه‌ی ۱) و B (جلسه‌ی ۲) را با mediabunny در یک MP4 mux کن و در `<video>` پخش کن؛ نتیجه (پخش شد یا نه، و تصویر قطعه‌ی B درست است یا سبز/خراب) را گزارش بده.
-5. **OPFS:** نوشتن ۱۰۰MB با `createSyncAccessHandle` در worker (MB/s)؛ `createWritable` در thread اصلی هست یا نه؛ mux نهایی با `fastStart: false` روی `StreamTarget` که در `handle.write(data, { at: position })` می‌نویسد و صحت فایل (پخش در `<video>`).
-6. **IndexedDB:** نوشتن یک ArrayBuffer ۸MB با `studioStore` (relaxed) و خواندنش؛ زمان هر دو.
-7. **تب پنهان:** export 4K شروع می‌شود؛ کاربر تب را ۶۰ ثانیه پنهان می‌کند (یا قفل صفحه)؛ شمارنده‌ی فریم قبل و بعد؛ و اینکه Wake Lock فعال بود یا نه.
+**قاعده‌ی هر جایگزینی:**
+- همه‌ی تست‌های موجود همان بخش **بدون تغییر** سبز بمانند. تست فقط وقتی عوض می‌شود که به جزئیات داخلی کد قدیمی بسته بوده.
+- کد دست‌نویس واقعاً حذف شود. شمارش خطوط قبل و بعد در `REFACTOR_STATUS.md` ثبت شود.
+- اگر کد کم نشد یا تستی بدون دلیل شکست، شاخه دور ریخته می‌شود و دلیلش زیر همان بند ثبت می‌شود.
+- اندازه‌ی bundle (`pnpm build`) قبل و بعد مقایسه شود.
+- پکیجی که نصب نیست با «⚠ نیاز به تأیید نصب» علامت خورده و بدون اجازه‌ی صریح کاربر نصب نمی‌شود.
 
-## P4a-02 · اجرا و ثبت
-اجرا روی: (الف) اندروید میان‌رده با Chrome، (ب) اندروید ضعیف، (پ) iPhone جدید با Safari، (ت) iPhone قدیمی‌تر (iOS ≥ ۱۶.۴)، (ث) دسکتاپ Chrome. نتیجه‌ی هر دستگاه در `docs/agent-guides/STUDIO_V2_SPIKE_RESULTS.md` با جدول (دستگاه، مرورگر و نسخه، هر آزمایش، عدد خام JSON در پیوست).
+## P4-01 · easeها با `gsap` (نصب است)
+**الان:** `model/animation/pose.ts` جدول `EASES` با فرمول‌های دستی `linear`، `easeOut` و `easeInOut` دارد.
+**بعد:** `gsap.parseEase(...)` همان تابع `(t) => number` را می‌دهد و همه‌ی easeهای gsap (`power`، `back`، `elastic`، `steps` و …)
+بدون فرمول تازه در دسترس می‌شوند. نام‌های ذخیره‌شده در سند (`ANIMATION_EASES`) عوض نمی‌شوند و فقط به نام gsap نگاشت می‌شوند
+(`easeOut` → `power3.out`، `easeInOut` → `power3.inOut`). این یعنی سند نیازی به مهاجرت ندارد.
+**ریسک:** `poseAt` در worker export هم اجرا می‌شود. اول تست کن `import { gsap } from "gsap"` در worker خطا نمی‌دهد.
+**تست:** `_tests/animation.spec.ts` بدون تغییر سبز، و `render-parity` و تست export سبز.
 
-## P4a-03 · گیت‌ها (تصمیم از روی عدد، در همان فایل نتیجه ثبت شود)
-| گیت | سؤال | اگر … آنگاه |
-|---|---|---|
-| G4-1الف | `description` بین دو **worker هم‌زمان** یکی است و mux قطعه‌های دو worker درست پخش می‌شود؟ | بله → چند worker آزاد. **خیر** → `maxWorkers = 1` برای همه‌ی دستگاه‌ها (`export/pool.ts`) |
-| G4-1ب | همین بین دو **session** (بعد از reload)؟ | بله → ادامه بی‌قید. **خیر** → با ادامه‌ی بعد از reload، اگر `description` قطعه‌ی تازه با manifest فرق داشت، همه‌ی قطعه‌ها از اول ساخته می‌شوند (`ExportConfigMismatch`، P4b-09 و P4b-11). در این حالت «ادامه» عملاً فقط وقتی کار می‌کند که encoder همان config را دوباره بدهد؛ این به کاربر هم گفته شود |
-| G4-2 | بیشترین encoder هم‌زمان؟ | `maxWorkers` هر کلاس دستگاه (موبایل/دسکتاپ) در `export/pool.ts` از همین‌جا؛ پیش‌فرض ۱ |
-| G4-3 | 4K60 با چه سرعتی؟ | جدول `TIERS` پیش‌فرض‌های «پنهان» را از همین‌جا می‌گیرد؛ اگر روی هیچ گوشی هدف ≥ ۰.۱× نبود، 4K60 فقط روی دسکتاپ پیشنهاد شود |
-| G4-4 | mux با `fastStart:false` روی sync handle درست پخش می‌شود؟ | بله → MP4 استاندارد. نه → `fastStart: "fragmented"` (و در این صورت ثبت شود که شبکه‌های اجتماعی ممکن است رد کنند) |
-| G4-5 | تب پنهان پیشرفت می‌کند؟ | نه (عادی روی iOS) → UI هنگام شروع می‌گوید «تب را باز نگه دارید» |
+## P4-02 · `Playhead` با timeline متوقف `gsap` (نصب است)
+**الان:** `hooks/use-playhead.ts` (۱۱۷ خط) یک ساعت دستی با `requestAnimationFrame`، `performance.now` و مدیریت listener است.
+**بعد:** یک `gsap.timeline({ paused: true })` به طول طرح. `seek`، `play`، `pause` و `onUpdate` را خود gsap می‌دهد و lag smoothing
+و توقف در تب پنهان را هم دارد. `AGENTS.md` استفاده از gsap را دقیقاً برای «timeline قابل seek استودیوی بوم» مجاز کرده است.
+پاک‌سازی با `useGSAP` انجام می‌شود. API بیرونی `Playhead` (`time`، `seek`، `play`، `pause`، `toggle`، `subscribe`) ثابت می‌ماند تا
+مصرف‌کننده‌ها دست نخورند.
+**می‌ماند فقط اگر:** فایل کوتاه‌تر شود و تست‌های پخش و playhead در `studio-v2-designs.spec.ts` بدون تغییر سبز باشند.
 
----
+## P4-03 · ژست‌های تایم‌لاین با `@use-gesture/react` ⚠ نیاز به تأیید نصب
+**الان:** `hooks/use-timeline-zoom.ts` (۱۲۲ خط) pinch با چند pointer و wheel با Ctrl را دستی دنبال می‌کند.
+`followPointer` در `hooks/use-timeline-drags.ts` کشیدن را با `pointermove` روی `window` دستی دنبال می‌کند.
+**بعد:** `usePinch` و `useWheel` برای زوم، و `useDrag` فقط برای کشیدن‌هایی که روی DOM است. کشیدن clip روی Konva می‌ماند، چون
+رویداد DOM نیست.
+**می‌ماند فقط اگر:** حداقل ۴۰ خط کم شود و تست‌های زوم و pinch در `studio-v2-designs.spec.ts` بدون تغییر سبز باشند.
 
-# فاز ۴ب — export پس‌زمینه‌ای و قابل ادامه
+## بررسی‌شده و دست‌نویس می‌ماند
+| کد | چرا پکیج نمی‌خواهد |
+|---|---|
+| `model/snapping.ts` | بنچمارک (`_tests/snap-benchmark.spec.ts`) با ۵۰۰ هدف p95 کمتر از ۱ms داد. `rbush` لازم نیست |
+| `hooks/use-row-window.ts` | ۴۵ خط است و ردیف‌ها روی Konva کشیده می‌شوند. `@tanstack/react-virtual` کدی کم نمی‌کند |
+| `storage/*` | خودش روی `idb-keyval` نوشته شده است. باقی‌اش قواعد مخصوص پرپیکس است (مالک داده، پاک‌سازی) |
+| `storage/opfs.ts` | لایه‌ی نازک روی API مرورگر است و پکیج استاندارد و نگه‌داری‌شده‌ای برایش نیست |
+| `objects/text/text-layout.ts` | شکست خط با `measureText` مرورگر است و شکل‌دهی فارسی را خود مرورگر انجام می‌دهد |
+| `model/design-command.ts` | روی `zod` و `immer` است. چیزی دستی نیست که پکیجی جایش را بگیرد |
+| export (`workers/export-video.ts`) | روی `mediabunny` و `comlink` است |
 
-**پیش‌نیاز:** فاز ۱ و ۲ (سند `fps`دار، `localStore`، janitor) و نتیجه‌ی spike (۴الف). **پکیج جدید ندارد.**
-**اصل‌ها (تفاوت با سند معماری، با دلیل):**
-- **«قطعه کامل است» = وجود رکورد آن قطعه.** هر قطعه یک رکورد IndexedDB است؛ نوشتن یک رکورد اتمیک است، پس لازم نیست manifest هر بار با قطعه در یک تراکنش به‌روز شود. manifest بعد از ساخت job تغییر نمی‌کند (جز `status`، `decoderConfig`، `attempts`)، و یک نویسنده دارد (Web Lock). نتیجه: بدون race و ساده‌تر.
-- **MP4 نهایی استاندارد (`fastStart: false`)** است، نه fragmented، مگر G4-4 چیز دیگری بگوید. قطعه‌ها packet خام‌اند نه MP4.
-- **سرعت = (fps رندر در آن اندازه) ÷ (fps ویدیو)** (برابر زمان واقعی)، نه فرمول بخش ۷ب سند معماری که یک ضریب `30/fps` اضافه دارد.
+## از دامنه‌ی این کار بیرون رفت
+این‌ها قابلیت تازه‌اند، نه جایگزینی، و از این پلن حذف شدند:
+- export پس‌زمینه‌ای و قابل‌ادامه (فاز ۴ب قبلی): قطعه‌ها، job، اعلان، پروفایل دستگاه.
+- WebGPU، `Clock` و Media Worker (فاز ۴ج قبلی).
+- دستیار AI، حذف پس‌زمینه، کپشن و افکت‌ها (فازهای ۵ و ۶ قبلی).
+- شیء تصویر (P2-08).
 
-## P4b-01 · نوع‌ها
-**فایل جدید:** `export/types.ts`:
-```ts
-export type TierId = "4k60" | "4k30" | "1440p60" | "1080p60" | "1080p30" | "720p30";
-export interface Tier { id: TierId; /** The most pixels a frame may have: 3840×2160 for 4K. */ pixels: number; fps: 30 | 60 }
-export type CodecFamily = "hevc" | "avc" | "av1" | "vp9";
-export interface Codec { family: CodecFamily; /** WebCodecs string, e.g. avc1.64002A */ string: string; container: "mp4" | "webm" }
-export interface Offer {
-  tier: Tier; width: number; height: number; fps: 30 | 60; codec: Codec; bitrate: number;
-  hardware: boolean;
-  state: "recommended" | "slow" | "very-slow" | "disabled" | "hidden";
-  /** Seconds the export is expected to take; null if there is no benchmark yet. */
-  estimateSeconds: number | null;
-  reason?: { kind: "storage"; neededBytes: number };
-}
-```
-`TIERS`: `4k60` (3840×2160=8294400 px، 60)، `4k30` (8294400، 30)، `1440p60` (3686400، 60)، `1080p60` (2073600، 60)، `1080p30` (2073600، 30)، `720p30` (921600، 30).
-
-## P4b-02 · اندازه، codec و بیت‌ریت (توابع خالص)
-**فایل جدید:** `export/tiers.ts`.
-
-۱. `tierSize(design: {width,height}, tier): {width,height}`: اگر `design.width*design.height <= tier.pixels` همان اندازه‌ی طرح (هرگز بزرگ‌تر نمی‌کند)؛ وگرنه ضریب `k = sqrt(tier.pixels / (w*h))` و ابعاد `even(w*k)`، `even(h*k)` (`even = max(2, 2*floor(v/2))`). **سقف ضلع برای H.264: ۴۰۹۶**؛ اگر بیشتر شد دوباره با `k` کوچک‌تر.
-۲. `levelFor` برای هر خانواده، **کوچک‌ترین level که هر دو شرط را دارد** (`mbs = ceil(w/16)*ceil(h/16)`، `rate = mbs * fps`):
-   - AVC (`avc1.6400<LL>`، پروفایل High): `1F` (۳.۱: MBPS 108000, FS 3600)، `28` (۴.۰: 245760, 8192)، `2A` (۴.۲: 522240, 8704)، `32` (۵.۰: 589824, 22080)، `33` (۵.۱: 983040, 36864)، `34` (۵.۲: 2073600, 36864).
-   - HEVC (`hvc1.1.6.L<N>.B0`، Main): `93` (۳.۱: luma rate 33,177,600)، `123` (۴.۱: 133,693,440)، `150` (۵.۰: 267,386,880)، `153` (۵.۱: 534,773,760)؛ شرط: `w*h*fps <= rate` و `w*h <= 8,912,896`.
-   - AV1 (`av01.0.<LL>M.08`): `LL` = ۰۸ (۴.۰)، ۰۹ (۴.۱)، ۱۲ (۵.۰: 267,386,880)، ۱۳ (۵.۱: 534,773,760)؛ **4K60 سطح ۵.۱ = `13` است** (سند معماری `12` نوشته که فقط تا 4K30 است).
-   - VP9 (`vp09.00.<LL>.08`): `31`، `40`، `41`، `50`، `51`.
-۳. `bitrateFor(codec, width, height, fps)`: `bpp = { avc: 0.09, hevc: 0.055, av1: 0.045, vp9: 0.07 }[family]` برای ≥ 8,294,400 پیکسل؛ برای کمتر `× 1.6`؛ `Math.round(width*height*fps*bpp)`. (1080p30 AVC ≈ ۸.۹ Mbps، 4K60 AVC ≈ ۴۵ Mbps؛ بعد از spike تنظیم شود.)
-۴. `codecCandidates(tier)`: ترتیب ترجیح: HEVC (mp4)، AVC (mp4)، AV1 (mp4)، VP9 (webm).
-
-**تست‌ها (`_tests/tiers.spec.ts`):** `tierSize({1080,1350}, 1080p30)` → همان؛ `tierSize({4000,3000}, 4k30)` → زوج و `w*h ≤ 8294400`؛ 9:16 در `4k60` → `2160×3840` (ضلع ۳۸۴۰ ≤ ۴۰۹۶)؛ طرح 5000×5000 در H.264 → ضلع ≤ ۴۰۹۶؛ `levelFor`: AVC 1080p30 → `28`؛ 1080p60 → `2A`؛ 4K30 → `33`؛ 4K60 → `34`؛ 720p30 → `1F`؛ HEVC 4K60 → `153`؛ AV1 4K60 → `13`؛ `bitrateFor` AVC 4K60 بین ۴۰ و ۵۰ Mbps.
-
-## P4b-03 · پروفایل دستگاه
-**فایل جدید:** `export/device-profile.ts`:
-```ts
-export interface DeviceProfile {
-  deviceMemory: number;            // navigator.deviceMemory ?? 4
-  cores: number;                   // hardwareConcurrency ?? 2
-  mobile: boolean;                 // userAgentData?.mobile ?? matchMedia("(pointer: coarse)").matches
-  gpuMaxTexture: number | null;    // WebGPU adapter.limits.maxTextureDimension2D
-  encoders: { tierId: TierId; codec: Codec; hardware: boolean; powerEfficient: boolean | null }[]; // فقط شدنی‌ها
-  storage: { quota: number; usage: number } | null;
-  persisted: boolean | null;
-}
-export async function probeDevice(designSize: { width: number; height: number }): Promise<DeviceProfile>;
-```
-- برای هر `Tier × codecCandidates` با اندازه‌ی `tierSize(designSize, tier)`: `isConfigSupported({ codec, width, height, bitrate, framerate: fps, hardwareAcceleration: "prefer-hardware", latencyMode: "quality", ...(avc ? { avc: { format: "avc" } } : hevc ? { hevc: { format: "hevc" } } : {}) })`. اگر `supported` نبود، یک بار با `"no-preference"` → `hardware: false`.
-- `mediaCapabilities.encodingInfo` فقط برای `powerEfficient` (سیگنال کمکی؛ اگر API نبود `null`).
-- هر feature detection جدا و با `try/catch`؛ نبودن یک API هیچ‌گاه پروفایل را رد نمی‌کند.
-- **هیچ تصمیمی بر پایه‌ی user agent یا نام دستگاه.** (`userAgentData.mobile` فقط پیش‌فرض محافظه‌کارانه است.)
-- پروفایل به طرح بسته نیست و ارزان است: نتیجه در **حافظه‌ی ماژول** (یک بار در هر بار باز شدن تب) نگه داشته می‌شود. فقط بنچمارک (P4b-05) در IndexedDB می‌ماند.
-
-**تست (مرورگر):** `probeDevice({1080,1350})` هر ردیف ساختارش درست؛ با `navigator.deviceMemory` حذف‌شده (override با `Object.defineProperty` پیش از import) مقدار ۴ می‌شود؛ شکست `isConfigSupported` (پرتاب خطا) یک ردیف را حذف می‌کند و بقیه می‌مانند.
-
-## P4b-04 · فهرست پیشنهادها (تابع خالص)
-**فایل جدید:** `export/offers.ts`: `buildOffers(input): Offer[]` با
-```ts
-interface OffersInput {
-  design: { width: number; height: number; duration: number; fps: 24 | 30 | 60; hasMotion: boolean };
-  profile: DeviceProfile;
-  /** Frames per second of the reference scene at 1080p, from the benchmark; null if none. */
-  benchmarkFps: number | null;
-  /** How many chunks render at once on this device (P4b-12). */
-  workers: number;
-}
-```
-- برای هر `Tier` و بهترین codec شدنی (به ترتیب `codecCandidates`، اولویت `hardware: true`): `Offer`.
-- `speedX = (benchmarkFps * (2_073_600 / (width*height)) * parallelFactor) / tier.fps` که `parallelFactor = 1 + 0.7 * (workers - 1)`؛ `estimateSeconds = duration / speedX`؛ بدون بنچمارک: `null` و `state` فقط از شدنی‌بودن و فضا.
-- `state` طبق جدول: `hidden` اگر شدنی نیست؛ `disabled` با `reason.storage` اگر `estimate().quota - usage < neededBytes * 2.2` (`neededBytes = bitrate/8 * duration`)؛ `recommended` اگر سخت‌افزاری و `speedX >= 0.5`؛ `slow` اگر `0.1 <= speedX < 0.5` یا نرم‌افزاری؛ `very-slow` اگر `speedX < 0.1`.
-- **انتخاب پیش‌فرض** (`defaultOffer`): بالاترین `recommended` که `tier.fps <= design.fps` یا `hasMotion` و **اندازه‌اش از طرح بزرگ‌تر نباشد**؛ وگرنه اولین `slow`؛ طرح بدون حرکت (`!hasMotion`) فقط تا `30fps`.
-- `hasMotion` = `document.objects.some(hasAnimation)`.
-
-**تست‌ها (`_tests/offers.spec.ts`، همه با `DeviceProfile` ساختگی):**
-- دستگاهی که فقط ۷۲۰p30 را می‌تواند: بقیه `hidden`.
-- `benchmarkFps = 60`، `workers = 1`: 1080p30 → `speedX = 2` → `recommended`؛ 4K60 → `(60 * 0.25) / 60 = 0.25` → `slow`.
-- `benchmarkFps = 3`: 4K60 → `speedX = 0.0125` → `very-slow` (نه hidden).
-- فضای ۱۰MB: همه `disabled` با `neededBytes`.
-- طرح 1080×1350 بدون حرکت: پیش‌فرض 1080p30 است نه 4K60 و نه 1080p60.
-- طرح 4K در دستگاه نرم‌افزاری: `slow` با `hardware: false`.
-- بدون بنچمارک: `estimateSeconds === null` و حداقل یکی `recommended` اگر سخت‌افزاری شدنی است.
-
-## P4b-05 · بنچمارک
-**فایل جدید:** `workers/benchmark.worker.ts` و `export/benchmark.ts`.
-- **ریز-بنچمارک دستگاه:** ۶۰ فریم صحنه‌ی مرجع ثابت (در `export/reference-document.ts`: سند ساختگی با ۴ متن، ۴ آیکن، یک انیمیشن fade) در 1080p، با بهترین encoder سخت‌افزاری، `fps` واقعی. نتیجه با `localStore.putGlobal("benchmark", …)` ذخیره می‌شود (کلید `meta/benchmark`؛ تنها استثنای namespace طرح، چون به دستگاه تعلق دارد). ساختار `{ fps, at, deviceMemory, browser }` که `browser` = `navigator.userAgentData?.brands` یا `navigator.userAgent` (فقط برای باطل‌کردن کش). باطل می‌شود: ≥ ۳۰ روز، یا `deviceMemory` یا `browser` عوض شده.
-- **بنچمارک طرح:** ۱ ثانیه از **سنگین‌ترین بازه‌ی طرح** (بازه‌ی `boundaries` با بیشترین شیء هم‌زمان) در tier انتخاب‌شده، رندر و encode و دور ریخته؛ نتیجه `speedX` را اصلاح می‌کند. وقتی دیالوگ باز می‌شود در پس‌زمینه شروع می‌شود و فهرست پیشنهادها با رسیدنش به‌روز می‌شود.
-
-**تست (مرورگر):** `runDeviceBenchmark()` عدد مثبت می‌دهد و کش را می‌نویسد؛ بار دوم از کش و بدون اجرا؛ تغییر `deviceMemory` (override) کش را باطل می‌کند؛ `heaviestWindow(document)` بازه‌ای را می‌دهد که بیشترین `isVisibleAt` را دارد (تست خالص جدا).
-
-## P4b-06 · طرح قطعه‌ها (خالص)
-**فایل جدید:** `export/chunk-plan.ts`:
-```ts
-export const CHUNK_SECONDS = 2;
-export interface ChunkPlan { totalFrames: number; chunkFrames: number; chunks: { index: number; first: number; end: number /* exclusive */ }[] }
-export const chunkPlan = (duration: number, fps: number): ChunkPlan;
-```
-- `totalFrames = max(1, round(duration * fps))`؛ `chunkFrames = CHUNK_SECONDS * fps`؛ `chunks` پوشش بدون هم‌پوشانی؛ آخرین قطعه کوتاه‌تر مجاز است.
-- `timestampUs(frame, fps) = Math.round(frame * 1_000_000 / fps)` (هرگز جمع‌زنی نمی‌شود).
-
-**تست:** ۵ ثانیه ۳۰fps → ۳ قطعه (۶۰، ۶۰، ۳۰) و `totalFrames 150`؛ ۶۰ ثانیه ۶۰fps → ۳۰ قطعه‌ی ۱۲۰ فریمی؛ ۰.۱ ثانیه → ۱ قطعه ۳ فریمی؛ پوشش: اجتماع بازه‌ها = `[0,total)` بدون فاصله؛ `timestampUs(1, 30) = 33333`، `timestampUs(30, 30) = 1_000_000`، و برای ۲۹.۹۷ نیست (fps فقط ۲۴/۳۰/۶۰ است: `timestampUs(1, 24) = 41667`).
-
-## P4b-07 · رکوردهای job
-**فایل جدید:** `export/job-types.ts` (zod):
-```ts
-export const JOB_STATUSES = ["queued","running","paused","muxing","done","failed","cancelled","expired"] as const;
-export const jobSchema = z.object({
-  jobId: z.string(), designId: z.string(),
-  createdAt: z.number(), updatedAt: z.number(),
-  status: z.enum(JOB_STATUSES),
-  tierId: z.string(), width: z.number(), height: z.number(), fps: z.union([z.literal(24), z.literal(30), z.literal(60)]),
-  codec: z.object({ family: z.string(), string: z.string(), container: z.enum(["mp4","webm"]) }), bitrate: z.number(), hardware: z.boolean(),
-  /** What the video was made from. */
-  revision: z.number(), snapshotHash: z.string(), snapshotAt: z.number(),
-  totalFrames: z.number(), chunkFrames: z.number(), totalChunks: z.number(),
-  /** Set by the first finished chunk; later chunks must match. Base64 of the codec's `description`. */
-  decoderConfig: z.object({ codec: z.string(), codedWidth: z.number(), codedHeight: z.number(), description: z.string().optional() }).optional(),
-  /** How many chunk renders were started, counting renders that were repeated. */
-  attempts: z.number(),
-  error: z.string().optional(),
-  output: z.object({ file: z.string(), bytes: z.number(), createdAt: z.number(), downloaded: z.boolean() }).optional(),
-});
-export type DecoderConfigRecord = NonNullable<z.infer<typeof jobSchema>["decoderConfig"]>;
-export const chunkRecordSchema = z.object({
-  index: z.number(),
-  packets: z.array(z.object({ key: z.boolean(), timestampUs: z.number(), durationUs: z.number(), data: z.instanceof(ArrayBuffer) })),
-});
-```
-- **snapshot:** `localStore.put(designId, "snapshot", jobId, { document })`؛ `snapshotHash = sha256(JSON.stringify(document))` hex (`crypto.subtle.digest`)؛ تابع `hashDocument` خالص-غیرهم‌زمان.
-
-**تست:** `jobSchema.parse` ساختار معتبر را می‌پذیرد و `status: "x"` را رد می‌کند؛ `hashDocument` برای دو سند مساوی یکی و برای تفاوت یک کاراکتر متفاوت است؛ `chunkRecordSchema` ArrayBuffer را می‌پذیرد و `Uint8Array` را رد می‌کند.
-
-## P4b-08 · انبار job
-**فایل جدید:** `export/job-store.ts` (فقط روی `localStore`):
-`createJob(job, document)`، `readJob(designId, jobId)`، `updateJob(designId, jobId, patch)` (خواندن‌ـ‌ادغام‌ـ‌نوشتن؛ فقط نویسنده‌ی دارای قفل)، `listJobs(designId)`، `doneChunks(designId, jobId): Promise<Set<number>>` (از `localStore.list(designId, "export-chunk")` با پیشوند `<jobId>/`)، `putChunk(designId, jobId, record)`، `readChunk(...)`، `readSnapshot(...)`، `removeJob(designId, jobId)` (job، snapshot، همه‌ی قطعه‌ها).
-
-**تست (مرورگر):** `createJob` سپس `readJob` برابر؛ `putChunk` برای index ۰ و ۲ → `doneChunks = {0,2}`؛ `removeJob` همه‌ی کلیدهای job را می‌برد و کلید job دیگر را نه؛ خواندن job با شکل نامعتبر `undefined` می‌دهد و پرتاب نمی‌کند.
-
-## P4b-09 · کارگر قطعه
-**فایل‌های جدید:** `workers/export-chunk-api.ts` و `workers/export-chunk.worker.ts` (+ `export/chunk-renderer.ts` که منطق را دارد و تست‌پذیر است).
-```ts
-export interface ChunkInit { designId: string; jobId: string }
-export interface ChunkWorkerApi {
-  /** Loads the job's snapshot and resources once; later calls use it. */
-  init: (init: ChunkInit) => Promise<void>;
-  /** Renders and stores one chunk. Resolves with its size and the decoder config the encoder gave. */
-  renderChunk: (index: number) => Promise<{ index: number; bytes: number; decoderConfig: DecoderConfigRecord }>;
-  cancel: () => void;
-}
-```
-الگوریتم `renderChunk(index)` (از `readJob`/`readSnapshot`، بدون ارسال سند در پیام):
-۱. `chunk = chunkPlan(...)[index]`؛ `OffscreenCanvas(job.width, job.height)`، context با `{ alpha: false }`؛ `painter` = `createDocumentPainter` (اگر فاز ۳ اجرا شد) یا `paintDocument`.
-۲. `encoder = new VideoEncoder({ output, error })`؛ `output(chunk, meta)`: `packets.push({ key: chunk.type === "key", timestampUs: chunk.timestamp, durationUs: chunk.duration ?? frameUs, data: copy(chunk) })`؛ اولین `meta.decoderConfig` را نگه دار.
-۳. `encoder.configure({ codec, width, height, bitrate, framerate: fps, hardwareAcceleration: job.hardware ? "prefer-hardware" : "no-preference", latencyMode: "quality", avc: {format:"avc"} (یا hevc) })`.
-۴. حلقه `for frame in [first, end)`:
-   - `if (signal.aborted) throw AbortError`.
-   - `context.setTransform(scale,0,0,scale,0,0)`؛ `paintDocument(context, snapshot, {width: designWidth, height: designHeight}, time)` که `time = Math.min(frame / fps, duration)`.
-   - `const videoFrame = new VideoFrame(canvas, { timestamp: timestampUs(frame, fps), duration: Math.round(1_000_000 / fps) })`.
-   - **backpressure:** `if (encoder.encodeQueueSize > 4) await new Promise((r) => encoder.addEventListener("dequeue", r, { once: true }))`.
-   - `encoder.encode(videoFrame, { keyFrame: frame === first })`؛ `videoFrame.close()` در `finally`.
-۵. `await encoder.flush(); encoder.close()` (در `finally` هم `close` اگر باز است).
-۶. اگر `job.decoderConfig` وجود دارد و `description` این قطعه با آن فرق دارد → `throw new ExportConfigMismatch()` (قطعه نوشته نمی‌شود).
-۷. `putChunk(...)` یک رکورد می‌نویسد. داده‌ی هر packet با `const data = new ArrayBuffer(chunk.byteLength); chunk.copyTo(data)` ساخته شده است. `attempts` را مدیر افزایش می‌دهد، worker نمی‌نویسد.
-۸. برگرداندن `{ index, bytes, decoderConfig }`.
-- **تضمین منابع:** هر `VideoFrame` و `VideoEncoder` در `finally` بسته می‌شود؛ `ledger.open("video-frame")` برای هر فریم (در dev).
-- `time` از شاخص محاسبه می‌شود، هرگز جمع نمی‌شود.
-
-**تست‌ها:**
-- (مرورگر، در worker واقعی) `renderChunk(0)` برای طرحی ۵ ثانیه‌ای ۳۰fps رکوردی با ۶۰ packet می‌نویسد که اولی `key: true` و `timestampUs` اولین ۰ و دومین ۳۳۳۳۳ است؛ رکورد `chunkRecordSchema` را می‌گذراند.
-- `cancel()` وسط حلقه: `renderChunk` با `AbortError` رد می‌شود و **رکوردی نوشته نشده**.
-- ۱۰ بار `renderChunk(0)` پشت هم: `ledger.counts()["video-frame"] === 0` (همه بسته).
-- `description` متفاوت (با config ساختگی در `job`) → `ExportConfigMismatch` و رکوردی نوشته نشده.
-
-## P4b-10 · mux نهایی
-**فایل‌های جدید:** `workers/export-mux.worker.ts` + `export/mux.ts`. (درون worker چون `createSyncAccessHandle` فقط آنجاست.)
-- `muxJob({designId, jobId})`: `output = new Output({ format: new Mp4OutputFormat({ fastStart: false }) /* یا WebMOutputFormat برای webm */, target: new StreamTarget(writable) })` که `writable` = `WritableStream` سفارشی (`storage/opfs.ts: syncWritable(handle)`) با `write(chunk) { handle.write(chunk.data, { at: chunk.position }) }`، `close() { handle.flush(); handle.close() }`.
-- `source = new EncodedVideoPacketSource(codecFamilyName)`؛ `output.addVideoTrack(source, { frameRate: fps })`؛ `await output.start()`.
-- برای `index = 0..totalChunks-1` به ترتیب: `readChunk` → برای هر packet: `new EncodedPacket(new Uint8Array(data), key ? "key" : "delta", timestampUs / 1e6, durationUs / 1e6)` و `await source.add(packet, first ? { decoderConfig } : undefined)`. اگر قطعه‌ای نبود: `throw ExportIncomplete`.
-- `await output.finalize()`؛ برگرداندن `{ file, bytes }`.
-- مدیر بعد از موفقیت `status: "done"` و `output` را می‌نویسد و **بعد** `export-chunk`ها و snapshot را پاک می‌کند (ترتیب مهم: اگر وسط پاک‌کردن کرش کرد، job `done` است و janitor قاعده‌ی ۴ باقی‌مانده را می‌برد).
-- ⚠ **پیش از کد:** نام و امضای دقیق `EncodedVideoPacketSource`، `EncodedPacket`، `StreamTarget`، `Output` در **نسخه‌ی نصب‌شده‌ی mediabunny (1.66.5)** را از مستندات رسمی (mediabunny.dev) یا کد نمونه‌ی خودش تأیید کن؛ این راهنما از روی حافظه نوشته شده. اگر فرق داشت، این تسک را با امضای واقعی بنویس و اینجا اصلاح کن.
-
-**تست (مرورگر):** job ساختگی با ۳ قطعه‌ی واقعی از P4b-09 → mux → فایل OPFS با `ftyp` در ۸ بایت اول، `duration` ویدیو در `<video>` ≈ مدت طرح (±۰.۱)، `videoWidth/Height` درست، و بعد از پخش `currentTime = 3` تصویر سیاه نیست (`drawImage` به canvas و `getImageData`). یک قطعه‌ی حذف‌شده → `ExportIncomplete` و فایل ناقص پاک می‌شود.
-
-## P4b-11 · مدیر job
-**فایل جدید:** `export/job-machine.ts` (خالص) و `export/job-manager.ts` (I/O با ports تزریقی).
-
-ماشین حالت (خالص): `nextStatus(status, event): status | null` با رویدادهای `start`، `begin`، `chunkDone`، `allChunksDone`، `muxed`، `fail`، `cancel`، `leave` (خروج از پروژه/بستن)، `resume`، `expire`:
-`queued→running(begin)`، `running→paused(leave)`، `paused→running(resume)`، `running→muxing(allChunksDone)`، `muxing→done(muxed)`، `done→expired(expire)`، هر وضعیت غیرنهایی→`failed(fail)` و →`cancelled(cancel)`. انتقال نامعتبر `null`.
-
-```ts
-export interface JobView { jobId: string; status: JobStatus; percent: number; etaSeconds: number | null; offer: …; startedAt: number; error?: string; /** another tab is rendering */ watching: boolean }
-export class ExportJobManager {
-  constructor(deps: ManagerDeps);                 // designId، store، createChunkWorker، mux، locks، wakeLock، notifier، now، workerCount()
-  getView(): JobView | null;
-  subscribe(listener: () => void): () => void;     // برای useSyncExternalStore
-  start(offer: Offer, document: DesignDocument, revision: number): Promise<void>;
-  resume(): Promise<"resumed" | "none" | "watching">;
-  cancel(): Promise<void>;
-  dispose(): void;                                 // کارگرها، قفل‌ها؛ job رو به paused (قطعه‌ی نیمه‌کاره دور ریخته می‌شود)
-}
-```
-رفتار:
-- **سقف:** یک job فعال برای هر طرح. `start` وقتی job فعال هست خطا نمی‌دهد: در صف (`queued`) می‌گذارد.
-- **قفل:** `navigator.locks.request("export:" + designId, { ifAvailable: true }, run)`. اگر `null` (دست تب دیگر): `watching = true` و فقط `listJobs` هر ۱ ثانیه (یا `BroadcastChannel`) خوانده می‌شود؛ وقتی تب دیگر قفل را رها کرد (`navigator.locks.request` بدون `ifAvailable` در پس‌زمینه) و job هنوز ناتمام بود، این تب ادامه می‌دهد.
-- **اجرا:** `todo = allIndices − doneChunks`؛ تا `workerCount()` کارگر؛ هر کدام `renderChunk(i)` برای اولین index آزاد؛ پس از هر قطعه `percent = done/total`، `etaSeconds` از میانگین زمان قطعه‌های همین اجرا (`null` تا ۲ قطعه)، `attempts++`.
-- **خطای `ExportConfigMismatch`:** طبق G4-1: همه‌ی `export-chunk`های job پاک و از اول (`attempts` شمرده می‌شود). **خطای دیگر:** یک بار تلاش دوباره‌ی همان قطعه؛ دومی `failed` با `error`.
-- **کم‌شدن کارگر:** اگر یک `configure` اضافه شکست خورد، `workerCount` به آنچه کار کرد کم می‌شود (ایمن؛ همان قطعه دوباره در صف).
-- **پایان:** `muxing` → mux → `done` → `notifier.done(view)`.
-- **`dispose()`:** `leave`؛ کارگرها `terminate`؛ قفل و Wake Lock آزاد؛ داده می‌ماند.
-- **`cancel()`:** `cancelled` و فوراً `removeJob`.
-- **Wake Lock** (`export/wake-lock.ts`): با `running` گرفته می‌شود (`navigator.wakeLock.request("screen")`)، با `visibilitychange: visible` دوباره، با پایان آزاد؛ نبودنش خطا نیست.
-- **پیش از شروع:** `navigator.storage.persist()` (یک بار)، و بررسی فضا (P4b-04).
-
-**تست‌ها (`_tests/job-manager.spec.ts` با ports ساختگی: انبار حافظه‌ای، کارگر ساختگی که فوری قطعه می‌نویسد، `locks` ساختگی):**
-- `nextStatus` همه‌ی انتقال‌های جدول، و `done → running` نامعتبر است.
-- `start` → همه‌ی قطعه‌ها رندر → `done`؛ `attempts === totalChunks`.
-- **ادامه:** job با قطعه‌های ۰ و ۱ از قبل موجود: `resume()` فقط بقیه را رندر می‌کند و `attempts` برابر تعداد بقیه است.
-- `dispose()` وسط اجرا: وضعیت `paused` و قطعه‌ی نیمه‌کاره ثبت نشده؛ `resume()` بعدی ادامه می‌دهد.
-- قفل دست دیگری: `resume()` → `"watching"` و هیچ کارگری ساخته نمی‌شود.
-- `ExportConfigMismatch`: همه‌ی قطعه‌ها پاک و دوباره رندر شد؛ `attempts` مجموع.
-- یک خطای معمولی یک‌بار تلاش دوباره می‌شود؛ دو بار → `failed`.
-- `cancel()` همه‌ی کلیدهای job را می‌برد.
-- `workerCount` ۲ و اولین `configure` اضافه شکست: ادامه با ۱ کارگر.
-- `etaSeconds` پیش از ۲ قطعه `null`.
-
-## P4b-12 · تعداد کارگر
-**فایل جدید:** `export/pool.ts`: `workerCount({ mobile, cores, pressure, limit }): number` خالص: دسکتاپ `min(floor(cores/2), 3)`، موبایل ۱؛ `pressure ∈ {"serious","critical"}` یکی کم (حداقل ۱)؛ `limit` از G4-2 (سقف encoder هم‌زمان). `export/pressure.ts`: `observePressure(onChange)` با `PressureObserver` (feature-detect؛ `source: "cpu"`) و `unobserve` در cleanup.
-**تست:** جدول ترکیب‌ها: `(mobile false, cores 8) → 3`، `(cores 2) → 1`، `(mobile true, cores 8) → 1`، `pressure "critical"` از ۳ می‌شود ۲ و از ۱ می‌ماند ۱؛ `limit 1` همه را ۱ می‌کند.
-
-## P4b-13 · اعلان پایان
-**فایل جدید:** `export/notifier.ts`: `createNotifier(deps)` با `done(view)`، `resumed()`، `failed(view)`.
-- صفحه قابل‌دیدن: `toast` با دکمه‌ی «دانلود».
-- تب پنهان و `Notification.permission === "granted"`: `new Notification(title, { body, tag: jobId })` داخل `try/catch`. **اندروید Chrome سازنده‌ی `new Notification()` را رد می‌کند و اعلان واقعی به service worker نیاز دارد که این برنامه عمداً حذف می‌کند (`public/sw.js` kill-switch).** پس روی موبایل در عمل: toast وقتی کاربر برگشت + نشانگر عنوان تب. این محدودیت در UI وعده داده نمی‌شود («وقتی تمام شد خبرتان می‌کنیم» فقط وقتی تب قابل‌دیدن است یا Notification رسمی داریم).
-- fallback همیشگی: `document.title = "✓ " + title` تا `visibilitychange: visible`.
-- اجازه‌ی Notification **فقط هنگام اولین شروع export** و پس از توضیح داخل دیالوگ خواسته می‌شود (`Notification.requestPermission()` در همان gesture کلیک «شروع»)، و فقط روی دسکتاپ (`!profile.mobile`).
-
-**تست:** با `Notification` و `document.visibilityState` ساختگی: صفحه‌ی visible → فقط toast؛ hidden + granted → `Notification` یک بار؛ hidden + سازنده‌ی پرتاب‌کننده → عنوان تب `✓` و استثنا بیرون نمی‌آید؛ بدون اجازه → عنوان تب.
-
-## P4b-14 · UI
-حذف می‌شوند (بعد از سبز شدن مسیر جدید): `hooks/use-video-export.ts`، `services/video-exporter.ts`، `workers/export-video.ts`، `workers/export.worker.ts`، `workers/export-api.ts`، `model/export-plan.ts` (و `components/export-button.tsx` با نسخه‌ی تازه جایگزین می‌شود).
-
-فایل‌های جدید (هرکدام ≤ ۱۰۰ خط؛ الگوی پنل از `components/responsive-panel.tsx`):
-- `hooks/use-export-job.ts`: `ExportJobManager` را برای `design.uuid` می‌سازد (`useState` lazy)، `useSyncExternalStore(manager.subscribe, manager.getView)`، در mount `void manager.resume()` (اگر `"resumed"`، `notifier.resumed()` → toast «ساخت ویدیو ادامه پیدا کرد»)، در unmount `manager.dispose()`.
-- `components/export-dialog.tsx`: با باز شدن `probeDevice` و بنچمارک (P4b-05) در پس‌زمینه؛ فهرست `Offer`ها (`recommended` برچسب «پیشنهادی»، `slow` با زمان تخمینی، `very-slow` با هشدار، `disabled` با دلیل و فضای لازم، `hidden` نمایش داده نمی‌شود)؛ دکمه‌ی «شروع». اگر `VideoEncoder` نیست: دکمه غیرفعال و پیام «این مرورگر نمی‌تواند ویدیو بسازد».
-- `components/export-chip.tsx`: جای `ExportButton` در header: بدون job آیکن دانلود؛ با job «ساخت ویدیو ۴۲٪» با لغو و (با کلیک) جزئیات و زمان تخمینی. `watching` → «در تب دیگر ساخته می‌شود».
-- `components/export-outputs.tsx`: فهرست jobهای `done` همین طرح، «تا ساعت … قابل دانلود است»، دکمه‌ی دانلود (`export/download.ts`).
-- `export/download.ts`: `File` از OPFS (`getFileHandle().getFile()`) → `URL.createObjectURL` → `<a download>` → `revokeObjectURL` بعد از **۶۰ ثانیه** (نه صفر: فایل بزرگ) → `updateJob({ output: { ...downloaded: true } })`. object URL در `ledger` ثبت.
-- کارت طرح (`components/design-card.tsx`): `hooks/use-export-summary.ts` فقط `listJobs` را از IndexedDB می‌خواند (بدون worker) و «ساخت ویدیو نیمه‌کاره ۶۰٪» نشان می‌دهد.
-- **کلیدهای i18n** زیر `features.studioV2.export`: `dialog.title`، `offer.recommended`، `offer.slow`، `offer.verySlow`، `offer.disabled`، `offer.storage` («فضای لازم {{size}}»)، `estimate` («حدود {{time}}»)، `start`، `chip.progress`، `chip.watching`، `chip.cancel`، `resumed`، `done`، `download`، `expiresAt` («تا ساعت {{time}} قابل دانلود است»)، `keepOpen` («برای سریع‌تر شدن، این صفحه را باز نگه دارید»)، `cardInProgress`، `unsupported`، `failed`، `retry`. کلیدهای قدیمی `start/progress/cancel/failed/unsupported` اگر معنایشان عوض نمی‌شود بمانند.
-
-## P4b-15 · تست‌های سرتاسر (Playwright، `_tests/studio-v2-export.spec.ts`)
-۱. **پیشنهادها:** دیالوگ باز می‌شود و حداقل یک ردیف `recommended` یا `slow` و دکمه‌ی شروع دارد.
-۲. **سرتاسر:** طرح کوچک با یک متن → شروع → دانلود می‌شود؛ فایل > ۱۰۰۰ بایت با `ftyp` یا EBML؛ **هیچ long task بالای ۵۰ms** (همان مکانیزم تست موجود).
-۳. **ادامه:** طرح ۶۰ ثانیه‌ای، tier `720p30`. صبر تا `doneChunks ≥ 2` (poll روی IndexedDB با `page.evaluate`)، `page.reload()`، ادیتور خودکار ادامه می‌دهد (toast «ادامه پیدا کرد»)؛ دانلود نهایی معتبر؛ `job.attempts <= totalChunks + 1`.
-۴. **دو تب:** `context.newPage()` همان طرح: فقط یکی رندر می‌کند (`watching` در دیگری)؛ با بستن اولی، دومی ادامه می‌دهد.
-۵. **snapshot:** وسط export متنی اضافه می‌شود؛ سند snapshot ذخیره‌شده با سند لحظه‌ی شروع برابر است و در `JobView` «از نسخه‌ی ساعت …» نشان داده می‌شود.
-۶. **لغو:** همه‌ی کلیدهای `design/<id>/export-*` و snapshot پاک‌اند.
-۷. **انقضا:** `createdAt` خروجی را ۲۵ ساعت عقب ببر؛ صفحه‌ی فهرست را باز کن؛ janitor خروجی و فایل OPFS را می‌برد.
-۸. **کارت:** بعد از reload وسط export، کارت طرح در فهرست «نیمه‌کاره» نشان می‌دهد.
-۹. **نشت:** `window.__studioLedger.counts()` پس از پایان و لغو همه صفر.
-
-## P4b-16 · پایان فاز ۴ب
-- [ ] همه‌ی specهای unit و Playwright تازه + قبلی سبز؛ `typecheck`، `lint`، `build`.
-- [ ] فایل‌های قدیمی export حذف و `STUDIO_V2_PERFORMANCE.md` (بخش‌های ۷ج، ۷ب، ۱۴) به‌روز با تصمیم‌های بالا (قطعه=رکورد، MP4 استاندارد، فرمول سرعت).
-- [ ] روی یک گوشی واقعی، export سرتاسر با ادامه‌ی بعد از بستن تب دستی تست و در `STUDIO_V2_SPIKE_RESULTS.md` ثبت شود.
+**باقی‌مانده‌ی کار قبلی:** صفحه‌ی dev `/studio-v2/_spike` (`export/spike/`، `workers/spike.worker.ts`، `components/export-spike.tsx`)،
+`export/tiers.ts` و `STUDIO_V2_SPIKE_RESULTS.md` برای فاز ۴ب ساخته شده بودند و دیگر مصرف‌کننده ندارند. حذفشان منتظر تأیید کاربر است.
 
 ---
 
-# فاز ۴ج — فقط با عدد: WebGPU و Clock
-
-## P4c-01 · گیت G5
-بعد از ۴ب و عدد spike: اگر روی دستگاه‌های هدف، 4K با Canvas2D (بنچمارک P3-01 و سرعت واقعی export) **زیر ۰.۵× زمان واقعی** است و رندر بیش از ۶۰٪ هر فریم را می‌گیرد (نه encoder)، ادامه بده؛ وگرنه این فاز **رد می‌شود** و عدد ثبت می‌شود.
-
-## P4c-02 · adapter WebGPU (فقط اگر G5)
-- `renderer/webgpu-renderer.ts` با همان قرارداد `paint(target, document, time)`؛ هر شیء یک بار با Canvas2D در بافت (`GPUTexture` از `copyExternalImageToTexture`) رسترایز و کش می‌شود (فقط تغییر ظاهر دوباره)، و هر فریم quadها با ماتریس و آلفای `poseAt` در یک render pass با یک shader WGSL ترکیب می‌شوند. خروجی `OffscreenCanvas` با context `webgpu` → `new VideoFrame(canvas, …)`.
-- feature detection: `navigator.gpu` و `requestAdapter()`؛ رد شدن = adapter Canvas2D بدون خطا. `GPUDevice.destroy()` در `finally` و در `ledger`.
-- **تست:** همان suite P3-04 روی هر دو adapter با تلرانس میانگین < ۳؛ بنچمارک P3-01 برای adapter تازه؛ فقط اگر سریع‌تر از Canvas2D بود به export وصل شود (انتخاب در `probeDevice`، نه user agent).
-
-## P4c-03 · Clock و Media Worker (فعلاً برنامه‌ریزی نمی‌شود)
-`Clock` (`AudioContext.currentTime` برای طرح صدادار) و Media Worker (دیکود ویدیوی منبع، ring buffer) فقط وقتی objectهای صدا/ویدیو در محصول تعریف شدند فاز جدا می‌گیرند (بخش ۳الف، ۴الف سند معماری). تا آن موقع `Playhead` فعلی (rAF) کافی و ساده است.
-
----
-
-# فاز ۵ — تعاملات و AI
-
-## P5-01 · کپشن فارسی (پیش از کد: تحقیق)
-**`@perpix/caption-renderer` (`packages/caption-renderer`) از قبل «ظاهر یک کپشن در یک لحظه» را برای app و پنل admin می‌کشد (export: `.`، `./react`، `./offscreen`). کپشن را از نو ننویس.**
-۱. `packages/caption-renderer/src/index.ts` و `offscreen.ts` را بخوان؛ نوشتن یک صفحه یادداشت (در همین فایل، زیر این بند): چه ورودی‌ای می‌گیرد (کلمه‌ها و زمان‌ها؟ preset؟)، آیا روی `OffscreenCanvasRenderingContext2D` می‌کشد، و آیا از `Painter` ما سازگار است.
-۲. backend از قبل `caption presets` دارد (`perpix-core-api`، `CaptionPresetEntity`). با `grep -n "caption" src/shared/api/api.ts` فقط endpointهای مرتبط را پیدا کن (فایل را کامل نخوان).
-۳. اگر API پکیج با `ObjectPainter` جور است: شیء `caption` در `objects/caption/` (اسکیما با `words: {text,start,end}[]` و `presetId`)، painter که به پکیج واگذار می‌کند (**هیچ منطق کشیدنی تکرار نشود**)، ثبت در `registry.ts` و `painters.ts` و `design-object.ts`، پنل افزودن. «کادر کلمه‌ی فعال» همان است که پکیج می‌کشد.
-**گیت:** یادداشت بند ۱ و ۲ نوشته و کاربر تأیید کند، بعد کد.
-
-### یادداشت تحقیق P5-01 (۳ دسامبر ۲۰۲۶، منتظر تأیید کاربر)
-**۱. پکیج `@perpix/caption-renderer`**
-- **ورودی:**
-  - `CaptionTemplate` (نسخه‌ی ۲): فونت، پر کردن، stroke، سایه، `layout` (`anchor`، `offset`، `maxWidth`، `wordsPerPage`، `pauseMs`، `safeZone`)، `box` و نقش‌ها.
-  - یک آرایه‌ی `CaptionWord` به شکل `{text, startMs, endMs, emphasis?, role?, emoji?}`. زمان‌ها میلی‌ثانیه‌اند، نه ثانیه.
-  - تبدیل `config` خام preset به template با `normalizeTemplate(raw)` انجام می‌شود. فونت را `ensureCaptionFont` بار می‌کند.
-- **روش کشیدن:** روی `OffscreenCanvasRenderingContext2D` نمی‌کشد. `CaptionRenderer` روی یک **لایه‌ی Konva** می‌کشد. `offscreenCaptions(template, words, width, height)` یک لایه‌ی Konva جدا از صفحه در worker می‌سازد و `render(timeMs)` یک **`OffscreenCanvas` به اندازه‌ی کل فریم** برمی‌گرداند. export نسخه‌ی قدیم studio (`features/studio/export/services/render-video.ts`) از همین روش استفاده می‌کند.
-- **جای کپشن:** کپشن خودش جایش را در فریم پیدا می‌کند، با `anchor` و `offset` نسبت به کل فریم. در جعبه‌ی یک شیء نمی‌نشیند.
-
-**۲. API:** backend مسیرهای `GET /api/v1/studio/caption-presets` و `.../mine` (POST، PUT، DELETE) و `.../{uuid}/copy` را دارد. پاسخ `CaptionPresetResponse` شامل `uuid`، `name`، `config` (شیء آزاد، ورودی `normalizeTemplate`)، `schema_version` و `is_active` است. نسخه‌ی قدیم studio همین‌ها را مصرف می‌کند (`features/studio/styles`).
-
-**ناسازگاری با `ObjectPainter` (سه مورد):**
-- **زمان:** `paint(painter, object)` زمان را نمی‌گیرد، ولی کپشن به `timeMs` نیاز دارد. انیمیشن اشیای ما از `poseAt` بیرون از painter می‌آید.
-- **جعبه:** painter ما در جعبه‌ی `width×height` شیء از نقطه‌ی 0,0 می‌کشد، ولی کپشن کل فریم را لازم دارد و جایش را خودش تعیین می‌کند.
-- **Konva و وضعیت:** پکیج Konva را وارد worker export می‌کند و وضعیت دارد: صفحه‌بندی، چیدمان کش‌شده و `destroy`. painter ما بی‌وضعیت است.
-
-**پیشنهاد:** کپشن یک شیء معمولی نباشد، بلکه **یک لایه‌ی جدا بالای همه‌ی اشیا** باشد:
-- سند یک فیلد اختیاری `captions: {presetId, words}` می‌گیرد. این کار مهاجرت `schema_version` ۳ را لازم دارد.
-- ادیتور و export در هر فریم بعد از `paintObjects`، تصویر `offscreenCaptions(...).render(time*1000)` را با `drawImage` روی فریم می‌کشند.
-- `document-painter.ts` نمونه‌ی `offscreenCaptions` را می‌سازد و در `dispose` آزادش می‌کند.
-- هیچ منطق کشیدنی تکرار نمی‌شود.
-- هزینه: یک `drawImage` تمام‌فریم در هر فریم، که باید با بنچمارک P3-01 اندازه گرفته شود.
-- جایگزین: تغییر قرارداد `ObjectPainter` تا زمان و اندازه‌ی فریم را بگیرد. این تغییر به همه‌ی اشیا دست می‌زند و پیشنهاد نمی‌شود.
-
-**سؤال‌های باز برای کاربر:**
-- کلمه‌ها و زمان‌هایشان از کجا می‌آیند؟ طرح استودیو صدا ندارد، پس یا کاربر دستی تایپ می‌کند یا رونویسی از یک فایل صوتی انجام می‌شود که فعلاً شیء صدا هم نداریم.
-- فقط یک کپشن در هر طرح کافی است؟
-
-## P5-02 · دستیار AI (`DesignAssistant`)
-**وابسته به backend:** endpoint وجود ندارد. قرارداد پیشنهادی (در `perpix-core-api`، ماژول `studio`، پس از تصمیم کاربر): `POST /api/v1/studio/designs/{uuid}/assist` با بدنه `{ prompt: string, document: <سند فعلی> }` و پاسخ `{ commands: <آرایه‌ای که frontend با parseCommands اعتبارسنجی می‌کند> }`.
-فرانت (بعد از `scripts:generate-api`):
-- `services/design-assistant.ts`: `DesignAssistant.propose` را روی `apiClient` پیاده می‌کند.
-- `components/assistant-panel.tsx` (≤ ۱۰۰ خط): جعبه‌ی پرامپت، «اعمال» → `const parsed = parseCommands(raw)`؛ اگر `!ok` **هیچ چیز اعمال نمی‌شود** و toast خطا؛ وگرنه `runCommands(commands, canvas)` (یک گام history).
-- **i18n:** `features.studioV2.assistant.*`.
-**تست Playwright:** پاسخ mock شده با دو فرمان (`add` متن و `animate fade`) → هر دو روی بوم، **یک** undo هر دو را برمی‌دارد؛ پاسخ خراب (preset ناشناخته) هیچ تغییری نمی‌دهد و `PUT`ی فرستاده نمی‌شود.
-
-## P5-03 · `@use-gesture/react` (فقط اگر کد کم شود) ⚠ نیاز به تأیید نصب
-روش: در یک شاخه‌ی آزمایشی، فقط pinch و wheel در `hooks/use-timeline-zoom.ts` (۱۲۲ خط) را جایگزین کن (کشیدن clip روی Konva می‌ماند چون رویداد DOM نیست). **می‌ماند فقط اگر:** ≥ ۴۰ خط کم شود و همه‌ی تست‌های زوم/pinch در `studio-v2-designs.spec.ts` (خطوط ~۷۹۷ تا ~۸۲۰ و تست pinch) بدون تغییر سبز شوند. وگرنه شاخه دور ریخته و دلیلش اینجا ثبت می‌شود.
-
-## P5-04 · `rbush` (فقط با عدد)
-`_tests/snap-benchmark.spec.ts` (خالص): `snapBounds` (`model/snapping.ts`) با ۵۰۰ هدف، p95 زمان هر حرکت. اگر بیش از ۲ms بود و به آن بودجه‌ی ۱۶ms drag آسیب می‌زند: ⚠ نصب `rbush`، ساخت index یک بار در `beginGesture` (`design-canvas.tsx`، نه در هر حرکت). وگرنه رد و عدد ثبت.
-
-## P5-05 · حذف پس‌زمینه (فقط اگر محصول بخواهد و P2-08 انجام شده) ⚠ نیاز به تأیید نصب
-`@imgly/background-removal` با `import()` پویا در `workers/background.worker.ts`؛ ورودی `ImageBitmap`، خروجی فایل تازه (طبق تصمیم P2-08)؛ پیشرفت دانلود مدل نشان داده شود؛ بدون WebGPU fallback به wasm؛ لغو با `AbortSignal`؛ تست با تصویر کوچک و mock مدل. bundle اصلی نباید بزرگ شود (`pnpm build` و مقایسه‌ی chunkها قبل و بعد).
-
----
-
-# فاز ۶ — افکت‌ها (فقط با اولین افکت محصول)
-
-وقتی محصول اولین افکت (مثلاً blur، رنگ‌آمیزی، یا انتقال بین صحنه) را تعریف کرد: ۱) افکت را به‌عنوان پارامتر روی `animation` یا فیلد جدا در `base.ts` (با مهاجرت `schema_version` بعدی و `MIGRATIONS[2]`)؛ ۲) پیاده‌سازی Canvas2D (`filter` روی context) و اندازه‌گیری 1080p زیر ۲ms؛ ۳) فقط اگر Canvas2D نرسید و G5 درست بود، shader WGSL با fallback WebGL2 در adapter فاز ۴ج. هیچ افکتی بدون عدد و تست پیکسلی وارد نمی‌شود.
-
----
-
-## ضمیمه الف — درخت فایل‌های تازه
-```
-model/animation/animation.ts        model/animation/pose.ts
-storage/store.ts                    storage/keys.ts          storage/local-store.ts
-storage/opfs.ts                     storage/sweep-plan.ts    storage/janitor.ts     storage/draft.ts
-services/resource-ledger.ts
-renderer/document-painter.ts        (فقط اگر G3)
-export/types.ts  tiers.ts  device-profile.ts  offers.ts  benchmark.ts  reference-document.ts
-export/chunk-plan.ts  job-types.ts  job-store.ts  job-machine.ts  job-manager.ts
-export/pool.ts  pressure.ts  notifier.ts  wake-lock.ts  download.ts  mux.ts  chunk-renderer.ts
-workers/export-chunk.worker.ts  export-chunk-api.ts  export-mux.worker.ts  benchmark.worker.ts
-hooks/use-storage-sweep.ts  use-export-job.ts  use-export-summary.ts
-components/animation-panel.tsx  export-dialog.tsx  export-chip.tsx  export-outputs.tsx
-_tests/*.spec.ts  (animation-schema، pose، object-schema، document، paint-document، export-plan، design-command،
-                   storage، keys، sweep-plan، render-benchmark، render-parity، tiers، offers، chunk-plan، job-types،
-                   job-store، job-manager، pool، notifier، studio-v2-leaks، studio-v2-export)
-```
-حذف‌شده در ۴ب: `hooks/use-video-export.ts`، `services/video-exporter.ts`، `workers/export-video.ts`، `workers/export.worker.ts`، `workers/export-api.ts`، `model/export-plan.ts`.
-
-## ضمیمه ب — ترتیب merge
-۱. فاز ۱ (۱۰ تسک) ← یک PR. ۲. فاز ۲ بدون P2-08 ← یک PR. ۳. فاز ۳ (P3-01 و بسته به G3 بقیه) ← یک PR کوچک. ۴. فاز ۴الف (روی گوشی، بدون merge کد production؛ صفحه‌ی dev-only می‌تواند merge شود) ← نتیجه‌ی spike. ۵. فاز ۴ب ← سه PR: (الف) خالص‌ها P4b-01..۰۷، ۱۲ با تست؛ (ب) کارگرها و job-manager P4b-08..۱۱ و ۱۳؛ (پ) UI و حذف کد قدیمی P4b-14..۱۵. ۶. فاز ۴ج، ۵، ۶ فقط با گیت‌شان.
+## ضمیمه — ترتیب merge
+۱. فاز ۱ ← یک PR. ۲. فاز ۲ ← یک PR. ۳. فاز ۳ ← یک PR. ۴. هر بند فاز ۴ ← یک PR کوچک جدا، تا اگر یکی رد شد بقیه بمانند.
 هر PR: `typecheck`، `lint`، `build`، همه‌ی Playwright studio سبز، `graphify update .`، `REFACTOR_STATUS.md` به‌روز.
 
-## ضمیمه پ — تصمیم‌های باز (کاربر باید جواب بدهد)
+## ضمیمه — تصمیم‌های باز (کاربر باید جواب بدهد)
 | # | سؤال | پیش‌فرض من | کجا اثر دارد |
 |---|---|---|---|
-| D1 | پیش‌نویس ذخیره‌نشده‌ی **طرحی که روی سرور منقضی شده** هم پاک شود؟ (سند معماری می‌گوید «هرگز خودکار»، ولی کاربر طرح منقضی را نمی‌تواند باز کند، پس نگه‌داشتنش یتیم‌ماندن است) | پاک شود | P2-04 قاعده‌ی ۱ |
-| D2 | بایت تصویر: روی سرور (فایل‌منیجر) یا فقط محلی؟ | سرور + کش محلی | P2-08 |
-| D3 | اعلان سیستمی روی موبایل ممکن نیست (service worker حذف شده). قبول است که روی موبایل فقط toast و عنوان تب باشد؟ | بله | P4b-13 |
-| D4 | شروع فاز ۱؟ | بله | — |
-| D5 | قرارداد endpoint دستیار AI در backend | بعد از ۴ب | P5-02 |
+| D1 | پیش‌نویس ذخیره‌نشده‌ی **طرحی که روی سرور منقضی شده** هم پاک شود؟ | پاک شود | P2-04 قاعده‌ی ۱ |
+| D2 | نصب `@use-gesture/react` | بعد از P4-01 و P4-02 | P4-03 |
+| D3 | حذف کد spike و `tiers.ts` که دیگر مصرف‌کننده ندارند | حذف شود | باقی‌مانده‌ی کار قبلی |

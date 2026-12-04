@@ -1,5 +1,8 @@
 # Studio v2 – معماری فنی و پرفورمنس ادیتور گرافیک و ویدیو
 
+> **دامنه (۴ دسامبر ۲۰۲۶):** قابلیت تازه ساخته نمی‌شود. بخش‌های صدا، ویدیو، export پس‌زمینه‌ای، WebGPU، افکت‌ها و AI در این
+> سند فقط مرجع‌اند و برنامه‌ای برایشان نیست. کار جاری فقط جایگزینی کد دست‌نویس با پکیج است (بخش ۱۳، فاز ۴).
+
 این سند مرجع معماری، مدیریت حافظه، پایپ‌لاین رندر و استانداردهای توسعه‌ی Studio v2 است: ادیتور ترکیب تصویر و
 ویدیو (Canvas + Timeline) بر پایه‌ی `react`، `konva`، `jotai`، `gsap`، `zod` و `mediabunny`. پیش از هر تغییری در
 `src/features/studio-v2` این سند و بخش‌های مربوط در `FRONTEND_ARCHITECTURE_FULL.md` را بخوان.
@@ -548,19 +551,13 @@ export یک **job پس‌زمینه** است که کاربر را قفل نمی�
 
 ---
 
-## ۸. تایپوگرافی فارسی/RTL و کپشن
+## ۸. تایپوگرافی فارسی/RTL
 
 - **رندر بومی:**
-  - همه‌ی متن‌ها و زیرنویس‌ها با `ctx.fillText()`، `FontFace` و `ctx.direction = "rtl"` کشیده می‌شوند.
+  - همه‌ی متن‌ها با `ctx.fillText()`، `FontFace` و `ctx.direction = "rtl"` کشیده می‌شوند.
   - Chromium و WebKit شکل‌دهی فارسی را با HarfBuzz داخلی انجام می‌دهند، بدون WASM.
   - worker فونت را خودش با `FontFace` لود می‌کند (`objects/text/text-font.ts`). اندازه‌گیری شد: متن فارسی در
     فریم export با ادیتور هم‌شکل است.
-- **کادر کلمه در کپشن کارائوکه:**
-  - عرض تک‌کلمه در فارسی به‌خاطر اتصال حروف دقیق نیست.
-  - برای کلمه‌ی *k*، دو عرض از ابتدای خط اندازه گرفته و از هم کم می‌شوند:
-    `measureText(line.slice(0, wordEnd)).width - measureText(line.slice(0, wordStart)).width`.
-  - در خط RTL از لبه‌ی راست حساب می‌شود.
-  - نتیجه برای هر خط کش می‌شود، نه برای هر فریم.
 - **متن برداری:** `harfbuzzjs` فقط lazy و در worker لود می‌شود، و فقط وقتی کاربر متن را برداری می‌خواهد. مسیر با
   کلید `text + fontFamily + fontSize` کش می‌شود.
 - **ویرایش روی بوم** با یک `<textarea>` موقت روی بوم انجام می‌شود.
@@ -603,15 +600,8 @@ export یک **job پس‌زمینه** است که کاربر را قفل نمی�
 | RPC با worker | `comlink` | موجود | Transferable |
 | مدیا و mux | `mediabunny` | موجود | demux، encode، mux، `StreamTarget` |
 | IndexedDB | `idb-keyval` | موجود | ChunkStore، پیش‌نویس، کش‌ها |
-| انیمیشن پیچیده | `gsap` | موجود، در studio-v2 استفاده نشده | ارزیاب خالص ما جای آن را می‌گیرد؛ gsap فقط fallback برای easingهای پیچیده |
-| کش با سقف اندازه | `lru-cache` | جدید، **با اولین کش واقعی** (کش تصویر، فاز ۲ب) | امروز هیچ کش بدون سقفی نیست و کش لایه‌ی ثابت فاز ۳ دو-خانه‌ای دستی است |
-| حذف پس‌زمینه | `@imgly/background-removal` | جدید، dynamic import | فقط وقتی ویژگی ساخته شد؛ worker جدا؛ روی bundle اصلی اثر ندارد |
-| رنگ و پالت | `culori` | جدید، tree-shaken | OKLCH، کنتراست، Brand Kit |
-| ژست DOM تایم‌لاین | `@use-gesture/react` | جدید، **بعد از فاز ۱** | فقط pinch، wheel و drag روی DOM در `use-timeline-zoom`؛ کشیدن clip روی Konva می‌ماند |
-| index مکانی | `rbush` | جدید، فقط با اندازه‌گیری | snap و انتخاب گروهی |
-| متن برداری | `harfbuzzjs` | جدید، lazy | فقط text-to-path در worker |
-| هندسه | `polygon-clipping` | جدید، اختیاری | union و intersect مسیرها |
-| AI سمت کلاینت | `onnxruntime-web` | جدید، dynamic | worker جدا، WebGPU، fallback به API |
+| ease و timeline پخش | `gsap` | موجود | easeهای `poseAt` و ساعت `Playhead` (راهنمای اجرایی P4-01 و P4-02) |
+| ژست DOM تایم‌لاین | `@use-gesture/react` | جدید، **با تأیید نصب** | فقط pinch، wheel و drag روی DOM در `use-timeline-zoom`؛ کشیدن clip روی Konva می‌ماند |
 
 **ممنوع:**
 - `fabric` و `pixi.js`: هم‌پوشانی با Konva.
@@ -818,11 +808,7 @@ worker با `comlink`، undo با `immer` patch، schema با `zod`. فازها�
 | ۱. هسته‌ی داده | `fps` و `migrate` روی `schema_version`، فیلد `opacity` و `animation` (ورود/خروج با preset) روی هر شیء، ارزیاب خالص `poseAt`، فرمان `animate` روی `DesignCommand` موجود، پنل انیمیشن. (جزئیات و تصمیم‌ها: راهنمای اجرایی، فاز ۱.) | تست واحد اسکیما، migrate، `poseAt` و فرمان‌ها. طرح‌های قدیمی باز می‌شوند. ویرایش یک المان فقط همان node و ردیف را render می‌کند (Profiler). |
 | ۲. ذخیره‌سازی و asset | `LocalStore` با namespace طرح، `StorageJanitor` و `resourceLedger` (بخش ۱۲). `ChunkStore` روی IndexedDB. لایه‌ی OPFS برای رسانه و خروجی. `AssetWorker` برای دیکود تصویر، hash، thumbnail و proxy ویدیو. | دیکود تصویر 4K بدون long task بالای ۵۰ms. هر `ImageBitmap` بسته می‌شود. تست‌های بخش ۱۲ث پاس. |
 | ۳. رندرر مشترک | انتقال painterها به `core/renderer` با adapter Canvas2D. کش لایه‌های ثابت. | فریم ادیتور و فریم worker با تلرانس یکسان (suite مشترک). |
-| ۴الف. spike روی گوشی | روی گوشی واقعی اندروید و iOS: `isConfigSupported` برای 4K60، سرعت encode، ثبات `description` بین دو جلسه و بین دو worker. | گزارش با عدد. تصمیم fragmented MP4 و تعداد worker بر پایه‌ی آن. |
-| ۴ب. export پس‌زمینه و قابل ادامه | `ExportJobManager`، snapshot سند، ادامه‌ی خودکار با برگشت به پروژه، اعلان پایان، نگه‌داری ۲۴ ساعته (بخش ۷و). پروفایل دستگاه و فهرست خروجی‌های شدنی با زمان تخمینی (بخش ۷ب). قطعه‌ها، manifest، ادامه، mux نهایی به OPFS، صدا با `OfflineAudioContext` و `AudioEncoder`، Wake Lock، Web Locks، بنچمارک پیش از شروع. | بستن تب در نیمه و برگشت از قطعه‌ی ناقص ادامه می‌دهد (Playwright با reload). RAM در export طولانی ثابت. export بدون long task بالای ۵۰ms روی main thread. |
-| ۴ج. WebGPU و موازی | adapter WebGPU با `importExternalTexture`. workerهای موازی. پیش‌نمایش ویدیو با Media Worker، proxy و `Clock`. | 4K60 روی دسکتاپ هدف حداقل با سرعت ۱ برابر زمان واقعی. suite مشترک بین دو adapter پاس. |
-| ۵. تعاملات و AI | بررسی `@use-gesture/react` برای zoom و pinch (فقط اگر کد کم شود). `@imgly/background-removal` با dynamic import اگر ویژگی ساخته شد. کادر کلمه‌ی کپشن فارسی. اتصال `DesignAssistant` به backend و UI پرامپت. `rbush` فقط اگر پروفایل لازم دانست. | drag با ۵۰۰ شیء در ۶۰fps روی پروفایل موبایل. تست Playwright با پاسخ mock شده‌ی AI. |
-| ۶. افکت‌ها | شیدرهای WebGPU و fallback WebGL2، وقتی اولین افکت به محصول اضافه شد. | هر افکت روی 1080p زیر ۲ms روی دستگاه هدف. |
+| ۴. جایگزینی کد دست‌نویس با پکیج | easeها با `gsap.parseEase`، `Playhead` با timeline متوقف gsap، ژست‌های تایم‌لاین با `@use-gesture/react` (با تأیید نصب). قابلیت تازه ساخته نمی‌شود. (جزئیات: راهنمای اجرایی، فاز ۴.) | تست‌های موجود بدون تغییر سبز. کد دست‌نویس کمتر. bundle بزرگ‌تر نشود. |
 
 **بودجه‌ی پرفورمنس:**
 - پخش ۶۰fps با ۲۰۰ شیء روی گوشی میان‌رده.
