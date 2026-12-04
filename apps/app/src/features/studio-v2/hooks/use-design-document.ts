@@ -94,7 +94,8 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
     split: (id: string, time: number, newId: string) =>
       apply(splitObject(id, time, newId)),
     duplicate: (id: string, newId: string) => apply(duplicateObject(id, newId)),
-    moveToLayer: (id: string, layer: number) => apply(moveToLayer(id, layer)),
+    moveToLayer: (id: string, layer: number, placed?: DesignObject) =>
+      apply(moveToLayer(id, layer, placed)),
     /** An assistant's commands, as one step: one undo takes back all of them. */
     runCommands: (commands: readonly DesignCommand[], canvas: CanvasSize) =>
       apply(commandsRecipe(commands, canvas)),

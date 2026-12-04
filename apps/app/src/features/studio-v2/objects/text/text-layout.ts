@@ -7,8 +7,8 @@ const FONT_FAMILY = `${FONT_NAME}, system-ui, sans-serif`;
 export type MeasureText = (text: string) => number;
 
 /** The font, as a canvas `font` string. */
-export const fontOf = (fontSize: number): string =>
-  `${fontSize}px ${FONT_FAMILY}`;
+export const fontOf = (fontSize: number, weight = 400): string =>
+  `${weight} ${fontSize}px ${FONT_FAMILY}`;
 
 const RTL_LETTER = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
 const ANY_LETTER = /\p{L}/u;

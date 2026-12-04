@@ -53,7 +53,12 @@ test("the background is painted into the video, blends included", async ({
       fps: 30,
       duration: 5,
       objects: [],
-      background: { kind: "gradient", from: "#000000", to: "#ffffff", angle: 180 },
+      background: {
+        kind: "gradient",
+        from: "#000000",
+        to: "#ffffff",
+        angle: 180,
+      },
     } as const;
     paintDocument(context, document as never, { width: 100, height: 100 }, 0);
     const at = (y: number) => context.getImageData(50, y, 1, 1).data[0]!;

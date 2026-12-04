@@ -12,6 +12,11 @@ export const textObjectSchema = baseObjectSchema.extend({
   /** In canvas pixels. */
   fontSize: z.number().positive(),
   color: z.string(),
+  /** Older texts have none of these: regular, aligned to where the text starts, with nothing behind it. */
+  weight: z.number().min(100).max(900).optional(),
+  align: z.enum(["start", "center", "end"]).optional(),
+  /** A colour behind the text, as on a caption. */
+  highlight: z.string().optional(),
 });
 export type TextObject = z.infer<typeof textObjectSchema>;
 
@@ -24,7 +29,8 @@ export const heightFor = (
   text: string,
   fontSize: number,
   width: number,
-): number => fitHeight(text, fontSize, width, measureIn(fontSize));
+  weight?: number,
+): number => fitHeight(text, fontSize, width, measureIn(fontSize, weight));
 
 /** A new text is half the canvas wide, in the middle of it, in a size that grows with the canvas. */
 export const createTextObject = (

@@ -9,8 +9,7 @@ type Clip = { id: string; start: number; duration: number; offset?: number };
 const edit = (page: Page, objects: object[], body: string) =>
   page.evaluate(
     async ([objects, body]) => {
-      const edits =
-        await import("/src/features/studio-v2/model/clip-edits.ts");
+      const edits = await import("/src/features/studio-v2/model/clip-edits.ts");
       const draft = { version: 2, duration: 10, objects };
       new Function("edits", "draft", body)(edits, draft);
       return draft.objects as Clip[];
@@ -36,7 +35,11 @@ test.describe("clip edits", () => {
 
   test("a cut at a clip's very edge does nothing", async ({ page }) => {
     const clip = { id: "a", kind: "text", start: 2, duration: 3 };
-    const after = await edit(page, [clip], `edits.splitObject("a", 2, "b")(draft)`);
+    const after = await edit(
+      page,
+      [clip],
+      `edits.splitObject("a", 2, "b")(draft)`,
+    );
     expect(after).toHaveLength(1);
   });
 
@@ -47,7 +50,11 @@ test.describe("clip edits", () => {
       { id: "a", kind: "text", start: 1, duration: 3 },
       { id: "z", kind: "text", start: 0, duration: 1 },
     ];
-    const after = await edit(page, clips, `edits.duplicateObject("a", "b")(draft)`);
+    const after = await edit(
+      page,
+      clips,
+      `edits.duplicateObject("a", "b")(draft)`,
+    );
     expect(after.map(({ id }) => id)).toEqual(["a", "b", "z"]);
     expect(after[1]).toMatchObject({ start: 4, duration: 3 });
   });
@@ -64,6 +71,27 @@ test.describe("clip edits", () => {
     const after = await edit(page, clips, `edits.moveToLayer("a", 2)(draft)`);
     expect(after.map(({ id }) => id)).toEqual(["b", "c", "a"]);
   });
+
+  test("a clip moved along the time and to another layer is placed in one step", async ({
+    page,
+  }) => {
+    const clips = ["a", "b"].map((id) => ({
+      id,
+      kind: "text",
+      text: id,
+      start: 0,
+      duration: 1,
+    }));
+    const after = await edit(
+      page,
+      clips,
+      `edits.moveToLayer("a", 1, { ...draft.objects[0], start: 2 })(draft)`,
+    );
+    expect(after.map(({ id, start }) => [id, start])).toEqual([
+      ["b", 0],
+      ["a", 2],
+    ]);
+  });
 });
 
 test("the selected clip is cut at the playhead with S, and copied from the timeline's bar", async ({
@@ -77,10 +105,7 @@ test("the selected clip is cut at the playhead with S, and copied from the timel
   await addIcon(page, "heart");
 
   const clips = () =>
-    page
-      .getByTestId("timeline")
-      .locator("ul.sr-only li")
-      .allTextContents();
+    page.getByTestId("timeline").locator("ul.sr-only li").allTextContents();
   await expect.poll(clips).toHaveLength(1);
 
   // The icon runs from 0 to 3 s; the playhead goes to 1 s on the ruler.
@@ -100,7 +125,9 @@ test("the selected clip is cut at the playhead with S, and copied from the timel
   await expect.poll(clips).toHaveLength(3);
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   const document = saved.at(-1)?.document as { objects: Clip[] };
-  expect(document.objects.map(({ start, duration }) => [start, duration])).toEqual([
+  expect(
+    document.objects.map(({ start, duration }) => [start, duration]),
+  ).toEqual([
     [0, 1],
     [1, 2],
     // The copy goes right after its clip, as there is room before the end.

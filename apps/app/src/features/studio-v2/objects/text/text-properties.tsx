@@ -1,11 +1,17 @@
 import { useState } from "react";
-import { MinusIcon, PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
+import {
+  MinusIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+  TextAaIcon,
+} from "@phosphor-icons/react";
 
 import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
 import { ColorSwatches } from "../../components/color-swatches";
 import type { PropertiesProps } from "../base";
 import { TextEditPanel } from "./text-edit-panel";
+import { TextStylePanel } from "./text-style-panel";
 import {
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
@@ -22,6 +28,7 @@ export function TextProperties({
 }: PropertiesProps<TextObject>) {
   const { t } = useAppTranslate();
   const [editing, setEditing] = useState(false);
+  const [styling, setStyling] = useState(false);
 
   const resize = (factor: number) => {
     const fontSize = Math.min(
@@ -30,7 +37,7 @@ export function TextProperties({
     );
     onChange({
       fontSize,
-      height: heightFor(object.text, fontSize, object.width),
+      height: heightFor(object.text, fontSize, object.width, object.weight),
     });
   };
 
@@ -55,6 +62,12 @@ export function TextProperties({
         >
           <PlusIcon aria-hidden />
         </ToolbarButton>
+        <ToolbarButton
+          aria-label={t("features.studioV2.textStyle.title")}
+          onClick={() => setStyling(true)}
+        >
+          <TextAaIcon aria-hidden />
+        </ToolbarButton>
       </ToolbarGroup>
       <ColorSwatches
         value={object.color}
@@ -70,9 +83,31 @@ export function TextProperties({
         onConfirm={(text) =>
           onChange({
             text,
-            height: heightFor(text, object.fontSize, object.width),
+            height: heightFor(
+              text,
+              object.fontSize,
+              object.width,
+              object.weight,
+            ),
           })
         }
+      />
+      <TextStylePanel
+        open={styling}
+        onOpenChange={setStyling}
+        object={object}
+        onChange={(style) => {
+          const weight = style.weight ?? object.weight;
+          onChange({
+            ...style,
+            height: heightFor(
+              object.text,
+              object.fontSize,
+              object.width,
+              weight,
+            ),
+          });
+        }}
       />
     </>
   );

@@ -12,7 +12,7 @@ interface ClipActionsOptions {
   playhead: Playhead;
   split: (id: string, time: number, newId: string) => void;
   duplicate: (id: string, newId: string) => void;
-  moveToLayer: (id: string, layer: number) => void;
+  moveToLayer: (id: string, layer: number, placed?: DesignObject) => void;
   select: (id: string) => void;
   /** The keys work only while the timeline is open. */
   enabled: boolean;
@@ -29,7 +29,7 @@ export interface ClipActions {
   raise: () => void;
   lower: () => void;
   /** Moves `id` to `layer` (0 is the bottom), as dragging a clip to another row does. */
-  moveTo: (id: string, layer: number) => void;
+  moveTo: (id: string, layer: number, placed?: DesignObject) => void;
 }
 
 const typing = (target: EventTarget | null) =>

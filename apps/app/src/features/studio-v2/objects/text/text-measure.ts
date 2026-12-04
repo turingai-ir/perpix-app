@@ -11,10 +11,10 @@ const scratch = () => {
 
 /** Measures text with the canvas, in the font the painter draws with, so the box and the drawing agree. */
 export const measureIn =
-  (fontSize: number): MeasureText =>
+  (fontSize: number, weight?: number): MeasureText =>
   (text) => {
     const ctx = scratch();
     if (!ctx) return text.length * fontSize * 0.5;
-    ctx.font = fontOf(fontSize);
+    ctx.font = fontOf(fontSize, weight);
     return ctx.measureText(text).width;
   };

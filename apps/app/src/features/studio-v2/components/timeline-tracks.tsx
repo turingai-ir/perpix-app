@@ -32,7 +32,7 @@ interface TimelineTracksProps {
   onZoomChange: (zoom: number) => void;
   /** The design made this many seconds long. */
   onDurationChange: (duration: number) => void;
-  onMoveToLayer: (id: string, layer: number) => void;
+  onMoveToLayer: (id: string, layer: number, placed?: DesignObject) => void;
 }
 
 /**

@@ -121,11 +121,12 @@ export function useTimelineDrags({
         const timing = moveClip(object, start, latest.current.duration);
         showSpan(null);
         showGuide(null);
-        latest.current.onChange(withTiming(object, timing));
+        const placed = withTiming(object, timing);
         // Rows run from the top layer down.
         const layer = objects.length - 1 - row;
         const current = objects.findIndex(({ id }) => id === object.id);
-        if (layer !== current) latest.current.onMoveToLayer(object.id, layer);
+        if (layer === current) latest.current.onChange(placed);
+        else latest.current.onMoveToLayer(object.id, layer, placed);
       },
       rowCount: () => latest.current.objects.length,
       autoScroll: (clientX) => {

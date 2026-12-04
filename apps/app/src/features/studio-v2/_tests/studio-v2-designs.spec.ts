@@ -181,7 +181,8 @@ test("changes made in a burst are sent once, and the next save moves on from the
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   expect(saved).toHaveLength(1);
 
-  // Three changes within the pause are one save, of the last of them.
+  // Three changes within the pause are one save, of the last of them. On a phone the palette is behind one button.
+  await page.getByRole("button", { name: "رنگ", exact: true }).click();
   for (const colour of ["قرمز", "آبی", "سبز"]) {
     await page.getByRole("button", { name: colour }).click();
   }
@@ -255,13 +256,17 @@ test("selecting an object swaps the dock for its options without resizing the ca
   const before = await canvas.boundingBox();
 
   await addIcon(page, "heart");
-  await expect(page.getByRole("button", { name: "قرمز" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "رنگ", exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "المان‌ها" })).toHaveCount(0);
   expect(await canvas.boundingBox()).toEqual(before);
 
   await deselect(page);
   await expect(page.getByRole("button", { name: "المان‌ها" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "قرمز" })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "رنگ", exact: true }),
+  ).toHaveCount(0);
   expect(await canvas.boundingBox()).toEqual(before);
 });
 
@@ -911,6 +916,34 @@ test("a text typed in the panel lands on the canvas, can be changed, and is save
           ?.objects?.[0]?.fontSize,
     )
     .toBeGreaterThan(90);
+});
+
+test("a text's weight, alignment and highlight are picked in its style panel and saved", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await page.getByRole("button", { name: "المان‌ها" }).click();
+  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await page.getByRole("textbox", { name: "متن" }).fill("سلام");
+  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+
+  const first = () =>
+    (saved.at(-1)?.document as { objects?: Record<string, unknown>[] })
+      ?.objects?.[0];
+  await page.getByRole("button", { name: "سبک متن" }).click();
+  await page.getByRole("button", { name: "ضخیم" }).click();
+  await page.getByRole("button", { name: "وسط‌چین" }).click();
+  await page.getByRole("button", { name: "پس‌زمینهٔ متن زرد" }).click();
+  await expect(page.getByRole("button", { name: "وسط‌چین" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect
+    .poll(first)
+    .toMatchObject({ weight: 800, align: "center", highlight: "#eab308" });
+
+  await page.getByRole("button", { name: "بدون پس‌زمینه" }).click();
+  await expect.poll(() => "highlight" in (first() ?? {})).toBe(false);
 });
 
 test("a design is exported as a video without a long task on the page", async ({

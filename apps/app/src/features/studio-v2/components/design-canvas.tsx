@@ -17,7 +17,6 @@ import { OverflowGhostLayer } from "./overflow-ghost-layer";
 import { SelectionTransformer } from "./selection-transformer";
 import { SnapGuides } from "./snap-guides";
 
-
 interface DesignCanvasProps {
   /** The design on the canvas: its videos' files are kept with it. */
   designId: string;

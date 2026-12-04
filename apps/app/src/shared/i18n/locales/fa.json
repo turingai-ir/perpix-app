@@ -818,6 +818,15 @@
         "gradients": "طیف‌ها",
         "gradient": "طیف"
       },
+      "textStyle": {
+        "title": "سبک متن",
+        "weight": "ضخامت",
+        "weights": { "light": "نازک", "regular": "معمولی", "bold": "ضخیم" },
+        "align": "چینش",
+        "aligns": { "start": "راست‌چین", "center": "وسط‌چین", "end": "چپ‌چین" },
+        "highlight": "پس‌زمینهٔ متن",
+        "none": "بدون پس‌زمینه"
+      },
       "dock": {
         "back": "بازگشت به ابزارها",
         "categories": { "elements": "المان‌ها", "background": "پس‌زمینه" }

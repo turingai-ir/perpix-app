@@ -1,32 +1,88 @@
+import { useState } from "react";
+
+import { Button } from "@perpix/ui/components/button";
 import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { PALETTE, PALETTE_NAMES } from "../model/palette";
+import { ResponsivePanel } from "./responsive-panel";
 
 interface ColorSwatchesProps {
   value: string;
   onChange: (color: string) => void;
 }
 
-/** The palette as a row of toolbar buttons, for any object that has a colour. */
+// A ring around the dot keeps a dark colour visible on a dark dock.
+const Dot = ({ color }: { color: string }) => (
+  <span
+    className="size-5 rounded-full border border-foreground/20 ring-2 ring-foreground/30 ring-offset-1 ring-offset-background"
+    style={{ backgroundColor: color }}
+    aria-hidden
+  />
+);
+
+/**
+ * An object's colour. From a tablet up the palette is a row in the dock; on a phone, where the row would crowd
+ * the dock, one button shows the colour and opens the palette, with a picker for any other.
+ */
 export function ColorSwatches({ value, onChange }: ColorSwatchesProps) {
   const { t } = useAppTranslate();
+  const [open, setOpen] = useState(false);
+  const label = t("features.studioV2.editor.color");
+  const swatches = PALETTE_NAMES.map((name) => (
+    <ToolbarButton
+      key={name}
+      active={value === PALETTE[name]}
+      aria-label={t(`features.studioV2.colors.${name}`)}
+      onClick={() => onChange(PALETTE[name])}
+    >
+      <Dot color={PALETTE[name]} />
+    </ToolbarButton>
+  ));
 
   return (
-    <ToolbarGroup aria-label={t("features.studioV2.editor.color")}>
-      {PALETTE_NAMES.map((name) => (
-        <ToolbarButton
-          key={name}
-          active={value === PALETTE[name]}
-          aria-label={t(`features.studioV2.colors.${name}`)}
-          onClick={() => onChange(PALETTE[name])}
-        >
-          <span
-            className="size-5 rounded-full border border-foreground/20"
-            style={{ backgroundColor: PALETTE[name] }}
-            aria-hidden
-          />
-        </ToolbarButton>
-      ))}
-    </ToolbarGroup>
+    <>
+      <ToolbarGroup aria-label={label} className="max-sm:hidden">
+        {swatches}
+      </ToolbarGroup>
+      <ToolbarButton
+        className="sm:hidden"
+        aria-label={label}
+        onClick={() => setOpen(true)}
+      >
+        <Dot color={value} />
+      </ToolbarButton>
+      <ResponsivePanel
+        open={open}
+        onOpenChange={setOpen}
+        title={label}
+        closeLabel={t("features.studioV2.close")}
+        footer={
+          <Button variant="subtle" onClick={() => setOpen(false)}>
+            {t("features.studioV2.close")}
+          </Button>
+        }
+      >
+        <div className="flex flex-col gap-block">
+          <ToolbarGroup
+            aria-label={label}
+            className="grid grid-cols-8 justify-items-center"
+          >
+            {swatches}
+          </ToolbarGroup>
+          <label className="flex min-h-11 items-center justify-between gap-3">
+            <Typography variant="subhead">
+              {t("features.studioV2.background.custom")}
+            </Typography>
+            <input
+              type="color"
+              value={value}
+              className="h-10 w-16 cursor-pointer rounded-control"
+              onChange={(event) => onChange(event.target.value)}
+            />
+          </label>
+        </div>
+      </ResponsivePanel>
+    </>
   );
 }

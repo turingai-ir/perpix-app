@@ -55,10 +55,12 @@ export const duplicateObject =
 
 /** Puts `id` at layer `layer` (0 is the bottom), the others keeping their order. */
 export const moveToLayer =
-  (id: string, layer: number) => (draft: DesignDocument) => {
+  (id: string, layer: number, placed?: DesignObject) =>
+  (draft: DesignDocument) => {
     const index = draft.objects.findIndex((object) => object.id === id);
     if (index < 0) return;
     const [object] = draft.objects.splice(index, 1);
     const to = Math.min(Math.max(layer, 0), draft.objects.length);
-    draft.objects.splice(to, 0, object!);
+    // A clip dragged to another row and along the time lands in one step, undone as one.
+    draft.objects.splice(to, 0, placed ?? object!);
   };

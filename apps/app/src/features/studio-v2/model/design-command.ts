@@ -121,7 +121,12 @@ const patched = (
       patch.fontSize !== undefined ||
       patch.width !== undefined)
   ) {
-    merged.height = heightFor(merged.text, merged.fontSize, merged.width);
+    merged.height = heightFor(
+      merged.text,
+      merged.fontSize,
+      merged.width,
+      merged.weight,
+    );
   }
   const definition = OBJECT_DEFINITIONS[object.kind];
   const parsed = definition.schema.safeParse(merged);
