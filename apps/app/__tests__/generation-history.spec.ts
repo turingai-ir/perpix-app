@@ -119,12 +119,13 @@ for (const width of [375, 768, 1440]) {
     await page.keyboard.press("Enter");
     await expect(items).toHaveCount(10);
     await expect(more).toBeFocused();
+    // Reduced motion removes every movement; at most a short fade remains (packages/ui/MOTION.md).
     expect(
       await items
         .last()
         .locator("..")
-        .evaluate((element) => getComputedStyle(element).transitionDuration),
-    ).toBe("0s");
+        .evaluate((element) => getComputedStyle(element).transitionProperty),
+    ).not.toMatch(/transform|translate|all/);
     const panel = page.getByRole("region", { name: "ساخته‌های اخیر" });
     expect(
       await panel.evaluate(

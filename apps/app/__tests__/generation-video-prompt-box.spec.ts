@@ -682,12 +682,12 @@ test("updates visible video prompt fields when the generation mode changes", asy
   ).toBeVisible();
   await expect(page.getByRole("combobox", { name: "وضوح تصویر" })).toBeHidden();
   await expect(page.getByRole("combobox", { name: "قاب تصویر" })).toBeHidden();
-  await expect(page.getByText("ویدیوی مرجع", { exact: true })).toBeHidden();
+  await expect(page.getByText("ویدیوهای مرجع", { exact: true })).toBeHidden();
 
   await page.getByRole("button", { name: "کنترل حرکت" }).click();
 
   await expect(
-    page.getByRole("heading", { name: "ویدیوی مرجع" }),
+    page.getByRole("heading", { name: "ویدیوهای مرجع" }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "تصاویر مرجع" }),

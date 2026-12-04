@@ -100,11 +100,14 @@ for (const viewport of [
         ).toBeVisible();
         await menu.getByRole("button", { name: "Close" }).focus();
         await page.keyboard.press("Tab");
-        expect(
-          await menu.evaluate((element) =>
-            element.contains(document.activeElement),
-          ),
-        ).toBe(true);
+        // Tab from the last control lands on Base UI's focus guard, which moves focus back inside a frame later.
+        await expect
+          .poll(() =>
+            menu.evaluate((element) =>
+              element.contains(document.activeElement),
+            ),
+          )
+          .toBe(true);
         await page.keyboard.press("Escape");
         await expect(menu).toBeHidden();
         await expect(

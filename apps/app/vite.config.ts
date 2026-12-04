@@ -105,7 +105,13 @@ export default defineConfig(({ mode }) => {
               },
               {
                 name: "ui-vendor",
-                test: /node_modules[\\/](?:@base-ui|@radix-ui|motion|framer-motion|motion-dom|lucide-react|vaul)[\\/]/,
+                test: /node_modules[\\/](?:@base-ui|@radix-ui|lucide-react|vaul)[\\/]/,
+                priority: 25,
+              },
+              {
+                // Apart from ui-vendor so neither chunk passes the 500 kB budget.
+                name: "motion-vendor",
+                test: /node_modules[\\/](?:motion|framer-motion|motion-dom|motion-utils)[\\/]/,
                 priority: 25,
               },
               {
@@ -115,7 +121,8 @@ export default defineConfig(({ mode }) => {
               },
               {
                 name: "locale-fa",
-                test: /[\\/]src[\\/]paraglide[\\/]/,
+                // The Paraglide plugin serves the messages as `virtual:paraglide/...` modules.
+                test: /[\\/]src[\\/]paraglide[\\/]|virtual:paraglide\//,
                 priority: 20,
               },
               {

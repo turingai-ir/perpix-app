@@ -8,6 +8,17 @@ import {
   test,
 } from "./fixtures/image-conversation";
 
+async function invalidateTask(page: Page) {
+  await page.evaluate(async () => {
+    const path = "/src/shared/lib/react-query.ts";
+    const { queryClient }: typeof import("../src/shared/lib/react-query") =
+      await import(path);
+    await queryClient.invalidateQueries({
+      queryKey: ["get", "/api/v1/ai-task/{task_uuid}"],
+    });
+  });
+}
+
 type Media = "image" | "video";
 const scenarios = [
   { status: 403, title: "به این گفتگو دسترسی نداری" },
@@ -115,40 +126,33 @@ for (const media of ["image", "video"] as const) {
     }
   }
 
-  test(`${media} history retry preserves the draft after a cached-history failure`, async ({
+  // A transient refetch error keeps a loaded chat usable (c2947347); only 403/404 hides it.
+  test(`${media} history keeps the conversation and the draft after a failed refetch`, async ({
     page,
     imageConversationApi,
   }) => {
     if (media === "video") await mockVideoModel(page);
     let failed = false;
-    await page.route(`**/api/v1/ai-task/${taskUuid}`, (route) =>
-      route.fulfill({
+    let refetches = 0;
+    await page.route(`**/api/v1/ai-task/${taskUuid}`, (route) => {
+      if (failed) refetches++;
+      return route.fulfill({
         status: failed ? 500 : 200,
         json: failed ? { detail: "Synthetic failure" } : emptyTask(media),
-      }),
-    );
+      });
+    });
     await page.goto(`/generation/${media}/${taskUuid}`);
     const prompt = page.locator("[data-generation-composer] textarea");
     await expect(prompt).toBeEditable();
     await prompt.fill("متن پیش‌نویس نباید با تلاش مجدد پاک بشه");
     failed = true;
-    await page.evaluate(async () => {
-      const path = "/src/shared/lib/react-query.ts";
-      const { queryClient }: typeof import("../src/shared/lib/react-query") =
-        await import(path);
-      await queryClient.invalidateQueries({
-        queryKey: ["get", "/api/v1/ai-task/{task_uuid}"],
-      });
-    });
-    const alert = page.getByRole("alert", { name: "گفتگو بارگذاری نشد" });
-    await expect(alert).toBeVisible();
-    await expect(prompt).toBeHidden();
-    failed = false;
-    await alert.getByRole("button", { name: "بارگذاری دوباره" }).click();
-    await expect(alert).toHaveCount(0);
-    await expect(prompt).toBeVisible();
-    await expect(prompt).toHaveValue("متن پیش‌نویس نباید با تلاش مجدد پاک بشه");
+    await invalidateTask(page);
+    await expect.poll(() => refetches).toBeGreaterThan(0);
+    await expect(
+      page.getByRole("alert", { name: "گفتگو بارگذاری نشد" }),
+    ).toHaveCount(0);
     await expect(prompt).toBeEditable();
+    await expect(prompt).toHaveValue("متن پیش‌نویس نباید با تلاش مجدد پاک بشه");
     expect(imageConversationApi.generateRequests).toEqual([]);
   });
 }
@@ -181,9 +185,10 @@ test("a delayed regeneration cannot submit after history becomes unavailable", a
     }),
   );
   let failed = false;
+  // Only a definitive 403/404 makes a loaded conversation unavailable.
   await page.route(`**/api/v1/ai-task/${taskUuid}`, (route) =>
     failed
-      ? route.fulfill({ status: 500, json: { detail: "Synthetic failure" } })
+      ? route.fulfill({ status: 404, json: { detail: "Synthetic missing" } })
       : route.fallback(),
   );
   await page.goto(`/generation/image/${taskUuid}`);
@@ -227,7 +232,7 @@ test("a delayed regeneration cannot submit after history becomes unavailable", a
       });
     });
     await expect(
-      page.getByRole("alert", { name: "گفتگو بارگذاری نشد" }),
+      page.getByRole("alert", { name: "این گفتگو پیدا نشد" }),
     ).toBeVisible();
     release();
     await expect
@@ -257,14 +262,16 @@ test("a delayed regeneration cannot submit after history becomes unavailable", a
   }
 });
 
-test("history recovery with a newer completed result does not erase an unsent prompt", async ({
+test("a newer completed result after a failed refetch does not erase an unsent prompt", async ({
   page,
   imageConversationApi,
 }) => {
   let failed = false;
   let completed = false;
-  await page.route(`**/api/v1/ai-task/${taskUuid}`, (route) =>
-    route.fulfill({
+  let refetches = 0;
+  await page.route(`**/api/v1/ai-task/${taskUuid}`, (route) => {
+    if (failed) refetches++;
+    return route.fulfill({
       status: failed ? 500 : 200,
       json: failed
         ? { detail: "Synthetic failure" }
@@ -276,28 +283,19 @@ test("history recovery with a newer completed result does not erase an unsent pr
                 })
               : [],
           },
-    }),
-  );
+    });
+  });
   await page.goto(`/generation/image/${taskUuid}`);
   const prompt = page.locator("[data-generation-composer] textarea");
   await expect(prompt).toBeEditable();
   await prompt.fill("پیش‌نویس تازه هنوز ارسال نشده");
   failed = true;
-  await page.evaluate(async () => {
-    const path = "/src/shared/lib/react-query.ts";
-    const { queryClient }: typeof import("../src/shared/lib/react-query") =
-      await import(path);
-    await queryClient.invalidateQueries({
-      queryKey: ["get", "/api/v1/ai-task/{task_uuid}"],
-    });
-  });
-  const alert = page.getByRole("alert", { name: "گفتگو بارگذاری نشد" });
-  await expect(alert).toBeVisible();
+  await invalidateTask(page);
+  await expect.poll(() => refetches).toBeGreaterThan(0);
   failed = false;
   completed = true;
-  await alert.getByRole("button", { name: "بارگذاری دوباره" }).click();
-  await expect(alert).toHaveCount(0);
-  await expect(prompt).toBeVisible();
+  await invalidateTask(page);
+  await expect(page.getByText("A different completed request")).toBeVisible();
   await expect(prompt).toBeEditable();
   await expect(prompt).toHaveValue("پیش‌نویس تازه هنوز ارسال نشده");
   expect(imageConversationApi.generateRequests).toEqual([]);

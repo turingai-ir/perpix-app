@@ -98,7 +98,7 @@ test.describe("local data and the list", () => {
     await leave(page, A);
     const left = await page.evaluate(async () => {
       const studio = await import(
-        /* @vite-ignore */ "/src/features/studio-v2/index.ts"
+        /* @vite-ignore */ "/src/features/studio-v2/session.ts"
       );
       await studio.purgeStudioData();
       const { localStore } = await import(

@@ -292,6 +292,13 @@ for (const [index, entrance] of brandEntrances.entries()) {
         // Lazy navigation updates the URL before the new route has committed.
         await expect(brand).toHaveCount(0);
         await expect(page.locator("[data-generation-composer]")).toBeVisible();
+        // Each visit draws a new entrance: make the next draw land on the next one.
+        await page.evaluate(
+          (value) => {
+            Math.random = () => value;
+          },
+          (((index + 1) % brandEntrances.length) + 0.5) / brandEntrances.length,
+        );
         await page.goBack();
         await expect(brand).toHaveAttribute(
           "data-brand-entrance",
@@ -675,7 +682,8 @@ test("keeps the sidebar navigation usable across screen sizes", async ({
       .first();
     await expect(navigation).toBeVisible();
     const links = navigation.locator("ul > li > a");
-    await expect(links).toHaveCount(5);
+    // Home, image, video, studio, gallery, editor.
+    await expect(links).toHaveCount(6);
     for (const link of await links.all()) {
       expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     }

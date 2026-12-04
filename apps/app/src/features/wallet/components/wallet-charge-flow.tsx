@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { atom, useAtom } from "jotai";
 
 import { usePaymentRedirect } from "@/features/payment";
 import ErrorSection from "@/shared/components/error-section";
@@ -23,6 +23,10 @@ type WalletChargeFlowProps = {
   reason?: WalletChargeReason;
 };
 
+// The flow mounts only while the dialog is open, so the last amount lives outside it: reopening after the
+// payment review keeps what was chosen.
+const lastChargeAmountAtom = atom("");
+
 export function WalletChargeFlow({
   balanceUsdmicro,
   open,
@@ -34,7 +38,7 @@ export function WalletChargeFlow({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const chargeWalletState = useChargeWallet();
   const { openPaymentUrl } = usePaymentRedirect();
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useAtom(lastChargeAmountAtom);
   const policy = useTopupPolicy(open && !requiresSubscription);
 
   const handleOpenChange = (nextOpen: boolean) => {

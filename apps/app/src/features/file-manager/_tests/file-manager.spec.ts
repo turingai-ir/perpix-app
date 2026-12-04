@@ -394,8 +394,8 @@ test("short-lived URLs refresh before expiry without writing persistent cache", 
     "renewed.test/file-0/2",
   );
   const storedKeys = await page.evaluate(async () => {
-    const path = "/src/features/runtime/_tests/storage.ts";
-    return (await import(/* @vite-ignore */ path)).storedData();
+    const path = "/src/features/app-runtime/_tests/browser-store.ts";
+    return (await import(/* @vite-ignore */ path)).inspectStorage();
   });
   expect(storedKeys.keys).not.toContain("REACT_QUERY_OFFLINE_CACHE");
 });

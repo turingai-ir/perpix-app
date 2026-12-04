@@ -6,9 +6,12 @@ const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 
 // The dev server's Paraglide plugin writes `src/paraglide` as `virtual:` modules that only Vite can serve.
 // Specs import app code in Node before any setup runs, so the messages are compiled to plain files here.
-execFileSync(pnpmCommand, ["exec", "perpix-i18n", "compile"], {
-  stdio: "ignore",
-});
+// Every worker loads this file again; only the main process compiles, so workers never race on the output.
+if (!process.env.TEST_WORKER_INDEX) {
+  execFileSync(pnpmCommand, ["exec", "perpix-i18n", "compile"], {
+    stdio: "ignore",
+  });
+}
 
 /**
  * Read environment variables from file.

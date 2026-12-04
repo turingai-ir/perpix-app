@@ -87,9 +87,13 @@ export function useGenerationPromptBox(input: Input) {
     }
 
     lastSuccessfulMessageClearKeyRef.current = input.successfulMessageClearKey;
+    // `getFieldState().isDirty` is only correct once `formState.dirtyFields` is subscribed to, which this hook
+    // never does, so a typed draft read as clean and was wiped. The value itself tells an unsent prompt.
+    const prompt = dynamicForm.getValues("prompt");
     const hasUnsubmittedPrompt =
-      dynamicForm.form.getFieldState("prompt").isDirty &&
-      dynamicForm.getValues("prompt") !== lastSubmissionRef.current?.prompt;
+      typeof prompt === "string" &&
+      prompt.trim() !== "" &&
+      prompt !== lastSubmissionRef.current?.prompt;
     if (hasUnsubmittedPrompt) return;
 
     dynamicForm.setValue("prompt", "", {

@@ -68,36 +68,19 @@ test("stops reloading when a nested route stays unavailable", async ({
   page,
 }) => {
   let childModuleRequests = 0;
-  await page.addInitScript(() => {
-    sessionStorage.removeItem("perpix:test-layout-ready");
-  });
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== "localhost") {
       return route.abort("blockedbyclient");
     }
     const path = decodeURIComponent(url.pathname);
-    if (
-      path.includes("/pages/(app)/_layout") ||
-      path.includes("/features/app-layout")
-    ) {
-      return route.fulfill({
-        contentType: "application/javascript",
-        body: `
-          setTimeout(() => sessionStorage.setItem("perpix:test-layout-ready", "true"), 0);
-          export default function Layout() { return null; }
-        `,
-      });
-    }
+    // The app layout is bundled with the router now; only the page itself loads on demand.
     if (path.includes("/pages/(app)/gallery/page")) {
       childModuleRequests += 1;
       expect(
         childModuleRequests,
         "A nested route failure permits at most one automatic refresh",
       ).toBeLessThanOrEqual(2);
-      await page.waitForFunction(
-        () => sessionStorage.getItem("perpix:test-layout-ready") === "true",
-      );
       return route.abort("failed");
     }
     return route.continue();

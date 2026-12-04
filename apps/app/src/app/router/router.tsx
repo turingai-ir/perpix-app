@@ -17,10 +17,13 @@ import {
 } from "@/features/auth";
 import LoadingSection from "@/shared/components/loading-section";
 
+import { loadRouteModule } from "./dynamic-import-recovery";
+
 /** A route that loads its page on demand, keeping non-initial bundles lean. */
 const lazyPage =
   (load: () => Promise<{ default: ComponentType }>) => async () => ({
-    Component: (await load()).default,
+    // A chunk missing after a deployment reloads the page once (dynamic-import-recovery).
+    Component: (await loadRouteModule(load)).default,
   });
 
 const requireSession = async ({ request }: LoaderFunctionArgs) => {

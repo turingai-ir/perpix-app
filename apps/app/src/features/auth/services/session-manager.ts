@@ -75,10 +75,6 @@ export function endSession(reason: SessionEndReason, announce: boolean) {
     reason === "credentials-changed"
   ) {
     localSignOut(true);
-    // The next person on this device must not find the last one's drafts and exports.
-    void import("@/features/studio-v2").then((studio) =>
-      studio.purgeStudioData(),
-    );
   }
   clearTimeout(proactiveTimer);
   sessionStore.clear();

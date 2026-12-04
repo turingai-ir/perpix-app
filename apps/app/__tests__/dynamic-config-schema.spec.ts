@@ -302,7 +302,7 @@ test("validates all 10 real backend model fixtures from perpix-core-api", async 
     "GOOGLE_VEO_3_1_FAST.json",
     "IDEOGRAM_4_0.json",
     "KLINGAI_VIDEO_3_0_STANDARD.json",
-    "OPENAI_IMAGE_2.json",
+    "OPENAI_GPT_IMAGE_2.json",
     "RUNWAY_ALEPH_2_0.json",
   ];
   const missing = fixtureFiles.filter(
