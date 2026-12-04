@@ -76,9 +76,9 @@
   - **حذف از پلن:** export پس‌زمینه‌ای و قابل‌ادامه، WebGPU و Clock، دستیار AI، حذف پس‌زمینه، کپشن، افکت‌ها و شیء تصویر.
   - **spike حذف شد:** صفحه‌ی `/studio-v2/_spike`، `export/`، `workers/spike.worker.ts`، تست‌هایش، کلیدهای `spike-*` و `STUDIO_V2_SPIKE_RESULTS.md`.
 - **شکستن فایل‌های بزرگ Studio v2 (۴ دسامبر ۲۰۲۶):** بدون تغییر رفتار، هر فایل بر اساس مسئولیتش:
-  - `design-canvas.tsx` از ۴۲۹ به ۲۲۷ خط رسید. جدا شدند: `useElementSize`، `useCanvasPlayback` (نمایش و حرکت objectها با playhead)، `useSelectionHandles`، `useCanvasSnapping` و `SelectionTransformer`.
+  - `design-canvas.tsx` از ۴۲۹ به ۱۷۳ خط رسید. جدا شدند: `useElementSize`، `useCanvasFit`، `OverflowGhostLayer`، `useCanvasPlayback` (نمایش و حرکت objectها با playhead)، `useSelectionHandles`، `useCanvasSnapping` و `SelectionTransformer`.
   - `design-editor.tsx` از ۲۵۹ به ۲۱۰ خط رسید. جدا شدند: `EditorActions` (سرصفحه) و `SelectedObjectProperties`.
-  - `icon-canvas-grid.tsx` از ۲۶۲ به ۲۱۴ خط رسید. نقاشی و تشخیص کاشی زیر pointer به تابع‌های خالص `icon-grid-paint.ts` رفتند.
+  - `icon-canvas-grid.tsx` از ۲۶۲ به ۹۹ خط رسید. نقاشی و تشخیص کاشی زیر pointer به تابع‌های خالص `icon-grid-paint.ts` رفتند و وضعیت نما به `useIconGridView`.
   - `timeline-tracks.tsx` از ۲۱۴ به ۱۷۹ خط رسید. `followPointer` به فایل خودش رفت، `useDurationPull` و `useTimelineLatest` ساخته شدند.
   - `timeline-panel.tsx` و `timing-nudge.tsx`: `TimeReadout` و `NudgeButton` به فایل خودشان رفتند. دو هشدار lint «خواندن ref هنگام render» هم برطرف شد.
   - دست نخوردند: فایل‌های model (`snapping`، `sweep-plan`، `janitor`، `design-command`)، `clip-row` و `timeline-stages`. هر کدام یک مسئولیت دارند و طبق AGENTS.md فقط برای رسیدن به سقف خط شکسته نمی‌شوند.

@@ -1,37 +1,22 @@
-import { useEffect, useRef } from "react";
-import { Group, Layer, Stage } from "react-konva";
+import { useRef } from "react";
+import { Layer, Stage } from "react-konva";
 import type Konva from "konva";
 
 import type { DesignDocument } from "../model/document";
 import { definitionOf, type DesignObject } from "../objects/registry";
 import type { Playhead } from "../hooks/use-playhead";
 import { useCanvasPlayback } from "../hooks/use-canvas-playback";
+import { OVERSCAN, useCanvasFit } from "../hooks/use-canvas-fit";
 import { useCanvasSnapping } from "../hooks/use-canvas-snapping";
 import { useElementSize } from "../hooks/use-element-size";
 import { useSelectionHandles } from "../hooks/use-selection-handles";
-import { ObjectGhost } from "./object-ghost";
 import { ObjectNode } from "./object-node";
+import { OverflowGhostLayer } from "./overflow-ghost-layer";
 import { SelectionTransformer } from "./selection-transformer";
 import { SnapGuides } from "./snap-guides";
 
-/**
- * Phones draw at three device pixels to a CSS pixel; the canvas looks the same at two and costs less than half
- * as much to paint.
- */
-const MAX_PIXEL_RATIO = 2;
-/** How strongly the part of a selected object beyond the paper shows. */
-const OVERFLOW_OPACITY = 0.5;
-/** Larger than any screen, for the regions outside the paper. */
-const FAR = 100_000;
 /** The paper is artwork, not UI, so it is white in every theme. */
 const PAPER_COLOR = "#ffffff";
-/** Breathing room kept around the canvas inside its area, in screen pixels. */
-const MARGIN = 16;
-/**
- * How far the stage reaches beyond the working area on every side, in screen pixels, so that what hangs over the
- * paper has room to show. The screen's edge clips whatever goes further.
- */
-const OVERSCAN = 96;
 
 interface DesignCanvasProps {
   width: number;
@@ -46,15 +31,6 @@ interface DesignCanvasProps {
   /** How long the design runs, in seconds. */
   duration: number;
 }
-
-/** Everything but the paper, as four bands around it: the region the ghost of a selected object may fill. */
-const clipOutsidePaper =
-  (width: number, height: number) => (context: Konva.Context) => {
-    context.rect(-FAR, -FAR, width + 2 * FAR, FAR);
-    context.rect(-FAR, height, width + 2 * FAR, FAR);
-    context.rect(-FAR, 0, FAR, height);
-    context.rect(width, 0, FAR, height);
-  };
 
 /**
  * The canvas: a stage the size of the design, drawn smaller to fit the screen. Everything on it is in canvas
@@ -76,20 +52,12 @@ export function DesignCanvas({
   const transformerRef = useRef<Konva.Transformer>(null);
   const ghostRef = useRef<Konva.Group>(null);
   const objectsLayerRef = useRef<Konva.Layer>(null);
-  const pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
-
-  const scale = Math.min(
-    Math.max(area.width - MARGIN * 2, 0) / width,
-    Math.max(area.height - MARGIN * 2, 0) / height,
-  );
-
-  // The paper sits in the middle of the working area; the stage covers the whole area, so what hangs over the
-  // paper's edge can be drawn.
-  const paper = { width: width * scale, height: height * scale };
-  const offset = {
-    x: (area.width - paper.width) / 2 + OVERSCAN,
-    y: (area.height - paper.height) / 2 + OVERSCAN,
-  };
+  const { scale, paper, offset, cachePixelRatio } = useCanvasFit({
+    area,
+    width,
+    height,
+    stageRef,
+  });
 
   useCanvasPlayback({
     objects,
@@ -108,23 +76,6 @@ export function DesignCanvas({
     transformerRef,
     ghostRef,
   });
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    for (const layer of stage.getLayers()) {
-      layer.getCanvas().setPixelRatio(pixelRatio);
-      layer.batchDraw();
-    }
-  }, [pixelRatio, scale]);
-
-  // Objects are kept as bitmaps while they move, at about the screen's own resolution. The resolution moves in
-  // half steps, so a small change of the canvas's size (the timeline opening beside it) keeps the bitmaps and
-  // does not make every object draw itself again.
-  const cachePixelRatio = Math.min(
-    MAX_PIXEL_RATIO,
-    Math.max(0.5, Math.ceil(scale * pixelRatio * 2) / 2),
-  );
 
   // What the selected object allows, from its kind: the handles follow it.
   const rules = selected ? definitionOf(selected).transform : undefined;
@@ -191,18 +142,13 @@ export function DesignCanvas({
                   />
                 ))}
               </Layer>
-              {/* The selected object, dimmed and only where the paper is not. */}
-              <Layer listening={false} opacity={OVERFLOW_OPACITY}>
-                {selected ? (
-                  <Group clipFunc={clipOutsidePaper(width, height)}>
-                    <ObjectGhost
-                      ref={ghostRef}
-                      object={selected}
-                      cachePixelRatio={cachePixelRatio}
-                    />
-                  </Group>
-                ) : null}
-              </Layer>
+              <OverflowGhostLayer
+                ghostRef={ghostRef}
+                selected={selected}
+                width={width}
+                height={height}
+                cachePixelRatio={cachePixelRatio}
+              />
               <Layer>
                 <SnapGuides
                   handle={guides}
