@@ -48,10 +48,24 @@ export const wrapLines = (
 export const textHeight = (lineCount: number, fontSize: number): number =>
   Math.max(1, lineCount) * fontSize * LINE_HEIGHT;
 
+/**
+ * How far lines stay from the sides of the box, as a share of the font size: the first and last letters of a
+ * script like Persian reach past their measured width, and would touch the frame or be lost under its handles.
+ */
+const SIDE_INSET = 0.12;
+export const sideInset = (fontSize: number): number => fontSize * SIDE_INSET;
+/** How wide a line may run in a box of `width`. */
+export const lineWidth = (width: number, fontSize: number): number =>
+  Math.max(1, width - sideInset(fontSize) * 2);
+
 /** The height a box of `width` needs to hold `text`. */
 export const fitHeight = (
   text: string,
   fontSize: number,
   width: number,
   measure: MeasureText,
-): number => textHeight(wrapLines(text, width, measure).length, fontSize);
+): number =>
+  textHeight(
+    wrapLines(text, lineWidth(width, fontSize), measure).length,
+    fontSize,
+  );

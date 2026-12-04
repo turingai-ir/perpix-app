@@ -1,6 +1,13 @@
 import type { ObjectPainter } from "../base";
 import { loadTextFont } from "./text-font";
-import { LINE_HEIGHT, fontOf, isRtl, wrapLines } from "./text-layout";
+import {
+  LINE_HEIGHT,
+  fontOf,
+  isRtl,
+  lineWidth,
+  sideInset,
+  wrapLines,
+} from "./text-layout";
 import type { TextObject } from "./text-model";
 
 /** How far a highlight reaches past the text, as a share of the font size. */
@@ -11,11 +18,14 @@ const anchorOf = (
   align: TextObject["align"],
   rtl: boolean,
   width: number,
+  inset: number,
 ): { x: number; textAlign: CanvasTextAlign } => {
   if (align === "center") return { x: width / 2, textAlign: "center" };
   // The start of a right-to-left text is on the right.
   const right = (align === "end") !== rtl;
-  return right ? { x: width, textAlign: "right" } : { x: 0, textAlign: "left" };
+  return right
+    ? { x: width - inset, textAlign: "right" }
+    : { x: inset, textAlign: "left" };
 };
 
 export const textPainter: ObjectPainter<TextObject> = {
@@ -39,12 +49,17 @@ export const textPainter: ObjectPainter<TextObject> = {
     painter.font = fontOf(object.fontSize, object.weight);
     painter.fillStyle = object.color;
     painter.direction = rtl ? "rtl" : "ltr";
-    const { x, textAlign } = anchorOf(object.align, rtl, object.width);
+    const { x, textAlign } = anchorOf(
+      object.align,
+      rtl,
+      object.width,
+      sideInset(object.fontSize),
+    );
     painter.textAlign = textAlign;
     painter.textBaseline = "middle";
     const lines = wrapLines(
       object.text,
-      object.width,
+      lineWidth(object.width, object.fontSize),
       (line) => painter.measureText(line).width,
     );
     const step = object.fontSize * LINE_HEIGHT;

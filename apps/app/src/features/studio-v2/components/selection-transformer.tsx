@@ -29,6 +29,28 @@ interface SelectionTransformerProps {
 }
 
 /** The handles around the selected object. */
+const FRAME_GAP = 6;
+const PILL = { long: COARSE_POINTER ? 24 : 18, short: COARSE_POINTER ? 8 : 6 };
+
+/** The handles in the middle of the sides are slim pills along their side, as in other editors, not circles. */
+const slimSideAnchors = (anchor: Konva.Rect) => {
+  const name = anchor.name();
+  const side =
+    name.includes("middle-left") || name.includes("middle-right");
+  const edge = name.includes("top-center") || name.includes("bottom-center");
+  if (!side && !edge) return;
+  const width = side ? PILL.short : PILL.long;
+  const height = side ? PILL.long : PILL.short;
+  // Konva's own offset carries the frame's padding: it is kept, and moved by only half the change in size.
+  anchor.offsetX(anchor.offsetX() + (width - anchor.width()) / 2);
+  anchor.offsetY(anchor.offsetY() + (height - anchor.height()) / 2);
+  anchor.width(width);
+  anchor.height(height);
+  anchor.cornerRadius(PILL.short / 2);
+  // Slim to the eye, but as easy to catch as before.
+  anchor.hitStrokeWidth(COARSE_POINTER ? 16 : 8);
+};
+
 export function SelectionTransformer({
   ref,
   rules,
@@ -45,6 +67,9 @@ export function SelectionTransformer({
       enabledAnchors={rules?.keepRatio === false ? ALL_ANCHORS : CORNER_ANCHORS}
       anchorSize={COARSE_POINTER ? 22 : 14}
       anchorCornerRadius={COARSE_POINTER ? 11 : 7}
+      // The frame stands a little off the object, so its handles do not sit on a text's first or last letter.
+      padding={FRAME_GAP}
+      anchorStyleFunc={slimSideAnchors}
       borderStroke={SELECTION_COLOR}
       anchorStroke={SELECTION_COLOR}
       anchorStrokeWidth={2}
