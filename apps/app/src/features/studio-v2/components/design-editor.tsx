@@ -4,16 +4,17 @@ import { useAppTranslate } from "@/shared/hooks";
 import { useDeleteKey } from "../hooks/use-delete-key";
 import { useHistoryKeys } from "../hooks/use-history-keys";
 import { useVideoExport } from "../hooks/use-video-export";
-import { TOOL_CATEGORIES } from "../model/tool-categories";
 import { useDesignDocument } from "../hooks/use-design-document";
 import type { DesignDocument } from "../model/document";
 import { usePlayhead } from "../hooks/use-playhead";
 import { timelinePanelHeight } from "../model/timeline-layout";
 import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
 import type { Design } from "../model/design";
-import { ALL_DEFINITIONS, type DesignObject } from "../objects/registry";
+import type { DesignObject } from "../objects/registry";
+import { useDockCategories } from "../hooks/use-dock-categories";
+import { AddObjectPanels } from "./add-object-panels";
 import { DesignCanvas } from "./design-canvas";
-import { DesignDock, type DockCategory } from "./design-dock";
+import { DesignDock } from "./design-dock";
 import { EditorActions } from "./editor-actions";
 import { SelectedObjectProperties } from "./selected-object-properties";
 import { TimingNudge } from "./timing-nudge";
@@ -92,21 +93,11 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   };
   useDeleteKey(removeSelected);
 
-  const categories: DockCategory[] = TOOL_CATEGORIES.map((category) => ({
-    ...category,
-    tools: ALL_DEFINITIONS.filter(
-      ({ add: tool }) => tool.category === category.id,
-    ).map(({ kind, add: tool }) => ({
-      kind,
-      labelKey: tool.labelKey,
-      Icon: tool.Icon,
-      onSelect: () => {
-        // New objects appear from where the playhead is.
-        setAddTiming(timingAt(playhead.time, document.duration));
-        setAdding(kind);
-      },
-    })),
-  }));
+  // New objects appear from where the playhead is.
+  const categories = useDockCategories((kind) => {
+    setAddTiming(timingAt(playhead.time, document.duration));
+    setAdding(kind);
+  });
 
   return (
     <StudioV2Screen
@@ -195,16 +186,13 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         playhead={timelineOpen ? playhead : null}
         duration={document.duration}
       />
-      {ALL_DEFINITIONS.map(({ kind, add: { Panel } }) => (
-        <Panel
-          key={kind}
-          open={adding === kind}
-          onOpenChange={(open) => setAdding(open ? kind : null)}
-          canvas={design}
-          timing={addTiming}
-          onCreate={create}
-        />
-      ))}
+      <AddObjectPanels
+        adding={adding}
+        onAddingChange={setAdding}
+        canvas={design}
+        timing={addTiming}
+        onCreate={create}
+      />
     </StudioV2Screen>
   );
 }
