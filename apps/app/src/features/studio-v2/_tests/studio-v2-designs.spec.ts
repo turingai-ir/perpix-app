@@ -696,6 +696,83 @@ test("the timeline opens at its start, and zooming in spreads the seconds out", 
   expect(await scrolled()).toBe(0);
 });
 
+/** The timeline's horizontal scroller, and the time under a point `offset` pixels into it. */
+const timeUnder = (page: Page, offset: number) =>
+  page
+    .getByTestId("timeline")
+    .locator(".overflow-x-auto")
+    .evaluate(
+      (element, [offset, pad]) => {
+        const pps = Number(
+          element
+            .closest("[data-testid='timeline']")
+            ?.getAttribute("data-pixels-per-second"),
+        );
+        return (element.scrollLeft + offset - pad) / pps;
+      },
+      [offset, TIMELINE_PAD],
+    );
+
+test("the wheel with Ctrl held zooms around the pointer, and without it does not zoom", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const fitted = await pixelsPerSecond(page);
+  const box = await page
+    .getByTestId("timeline")
+    .locator(".overflow-x-auto")
+    .boundingBox();
+  if (!box) throw new Error("no timeline");
+  const offset = 150;
+  await page.mouse.move(box.x + offset, box.y + box.height / 2);
+
+  await page.mouse.wheel(0, -100);
+  expect(await pixelsPerSecond(page)).toBe(fitted);
+
+  const before = await timeUnder(page, offset);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up("Control");
+  await expect.poll(() => pixelsPerSecond(page)).toBeGreaterThan(fitted * 1.2);
+  expect(await timeUnder(page, offset)).toBeCloseTo(before, 1);
+});
+
+test("two fingers spread on the timeline zoom it in", async ({ page }) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const fitted = await pixelsPerSecond(page);
+  const box = await page
+    .getByTestId("timeline")
+    .locator(".overflow-x-auto")
+    .boundingBox();
+  if (!box) throw new Error("no timeline");
+  const y = box.y + box.height / 2;
+  const middle = box.x + box.width / 2;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  const touch = (type: string, spread: number) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints:
+        type === "touchEnd"
+          ? []
+          : [
+              { x: middle - spread, y, id: 1 },
+              { x: middle + spread, y, id: 2 },
+            ],
+    });
+  await touch("touchStart", 40);
+  for (let spread = 45; spread <= 100; spread += 5)
+    await touch("touchMove", spread);
+  await touch("touchEnd", 0);
+  await expect.poll(() => pixelsPerSecond(page)).toBeGreaterThan(fitted * 1.8);
+});
+
 test("a design with no objects still has a ruler to pull the length of the video out of", async ({
   page,
 }) => {

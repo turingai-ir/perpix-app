@@ -8,9 +8,6 @@ const isMissing = (error: unknown) =>
   error instanceof DOMException && error.name === "NotFoundError";
 
 async function designsDirectory(create = false): Promise<Directory | null> {
-  if (typeof navigator === "undefined" || !navigator.storage?.getDirectory) {
-    return null;
-  }
   try {
     const root = await navigator.storage.getDirectory();
     return await root.getDirectoryHandle(ROOT, { create });
@@ -128,9 +125,6 @@ export async function removeDesignFolder(designId: string): Promise<void> {
 }
 
 export async function removeAllFiles(): Promise<void> {
-  if (typeof navigator === "undefined" || !navigator.storage?.getDirectory) {
-    return;
-  }
   const root = await navigator.storage.getDirectory();
   try {
     await root.removeEntry(ROOT, { recursive: true });

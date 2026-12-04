@@ -1,7 +1,8 @@
 # Studio v2 – معماری فنی و پرفورمنس ادیتور گرافیک و ویدیو
 
 > **دامنه (۴ دسامبر ۲۰۲۶):** قابلیت تازه ساخته نمی‌شود. بخش‌های صدا، ویدیو، export پس‌زمینه‌ای، WebGPU، افکت‌ها و AI در این
-> سند فقط مرجع‌اند و برنامه‌ای برایشان نیست. کار جاری فقط جایگزینی کد دست‌نویس با پکیج است (بخش ۱۳، فاز ۴).
+> سند فقط مرجع‌اند و برنامه‌ای برایشان نیست. مبنای پشتیبانی دستگاه‌های ۲۰۲۲ به بعد است: API بومی مرورگر بر پکیج مقدم است و برای مرورگر قدیمی‌تر fallback نوشته نمی‌شود
+> (راهنمای اجرایی، فاز ۴).
 
 این سند مرجع معماری، مدیریت حافظه، پایپ‌لاین رندر و استانداردهای توسعه‌ی Studio v2 است: ادیتور ترکیب تصویر و
 ویدیو (Canvas + Timeline) بر پایه‌ی `react`، `konva`، `jotai`، `gsap`، `zod` و `mediabunny`. پیش از هر تغییری در
@@ -16,10 +17,9 @@
 
 SEO اهمیتی ندارد. دسترسی‌پذیری با کیبورد و screen reader و RTL حفظ می‌شود، چون هزینه‌ی پرفورمنسی ندارد.
 
-**مرورگرهای هدف** (هر چیز دیگری fallback دارد):
-- Chrome و Edge نسخه‌ی ۱۲۱ به بعد، روی دسکتاپ و اندروید
-- Safari نسخه‌ی ۲۶ به بعد، روی macOS و iOS
-- Firefox: پشتیبانی می‌شود، با fallback
+**مرورگرهای هدف:** دستگاه‌های ۲۰۲۲ به بعد با مرورگر به‌روز: Chrome و Edge و Firefox تازه، و Safari 16.4 به بعد
+روی macOS و iOS. هر API که «Baseline widely available» است بدون fallback استفاده می‌شود. برای مرورگر زیر این مبنا
+fallback نوشته نمی‌شود.
 
 > **راهنمای اجرایی:** «چه چیز، در کدام فایل، با کدام تست» در [STUDIO_V2_IMPLEMENTATION.md](STUDIO_V2_IMPLEMENTATION.md) است.
 > هر جا آن راهنما با این سند فرق دارد (بخش ۱ آن: بدون پوشه‌ی `core/`، انیمیشن با preset، قطعه = یک رکورد، MP4 استاندارد،
@@ -575,8 +575,8 @@ export یک **job پس‌زمینه** است که کاربر را قفل نمی�
   - هر دو adapter یک suite تست مشترک دارند.
 - **ژست‌ها:**
   - zoom و pan بوم مستقیم با رویدادهای `Konva.Stage` انجام می‌شود.
-  - zoom، pinch و اسکرول پنل تایم‌لاین در `hooks/use-timeline-zoom.ts` است. `@use-gesture/react` جایگزین کد
-    دستی همین یک فایل می‌شود، اگر نصبش درخواست شد.
+  - zoom، pinch و اسکرول پنل تایم‌لاین در `hooks/use-timeline-zoom.ts` با Pointer Events
+    بومی است و کتابخانه‌ی ژست لازم ندارد.
 - **لایه‌ها بر اساس نرخ تغییر:**
   - ایستا (grid، خط‌کش)
   - اشیاء
@@ -600,8 +600,7 @@ export یک **job پس‌زمینه** است که کاربر را قفل نمی�
 | RPC با worker | `comlink` | موجود | Transferable |
 | مدیا و mux | `mediabunny` | موجود | demux، encode، mux، `StreamTarget` |
 | IndexedDB | `idb-keyval` | موجود | ChunkStore، پیش‌نویس، کش‌ها |
-| ease و timeline پخش | `gsap` | موجود | easeهای `poseAt` و ساعت `Playhead` (راهنمای اجرایی P4-01 و P4-02) |
-| ژست DOM تایم‌لاین | `@use-gesture/react` | جدید، **با تأیید نصب** | فقط pinch، wheel و drag روی DOM در `use-timeline-zoom`؛ کشیدن clip روی Konva می‌ماند |
+| انیمیشن روی canvas | `gsap` + `@gsap/react` | موجود | برای انیمیشن‌های canvas نگه داشته می‌شود. ease و ساعت پخش studio فعلاً بومی‌اند |
 
 **ممنوع:**
 - `fabric` و `pixi.js`: هم‌پوشانی با Konva.
@@ -624,7 +623,6 @@ export یک **job پس‌زمینه** است که کاربر را قفل نمی�
 | `hooks/use-playhead.ts` (ساعت rAF) | port `Clock` (بخش ۳الف) | ۴ج |
 | `hooks/use-bitmap-cache.ts`: فیلدهای `start`، `duration`، `opacity`، `animation` از کلید ظاهر بیرون می‌روند | همان هوک (کش Konva است، نه Map؛ `lru-cache` ربطی ندارد) | ۱ |
 | `model/design-command.ts` (`DesignCommand`) | Semantic Actions و dispatcher (بخش ۲د) | ۱ |
-| بخش‌هایی از `hooks/use-timeline-zoom.ts` | `@use-gesture/react`، فقط اگر تست‌های e2e زوم و pinch بدون تغییر پاس شوند | بعد از ۱ |
 | `workers/export-video.ts` با `BufferTarget` در RAM | قطعه‌ها، `StreamTarget` و OPFS (بخش ۷ج) | ۴ب |
 | سقف ثابت 1920 و ۳۰fps در export | `fps` از سند و پروفایل دستگاه (بخش ۷ب) | ۴ب |
 | هر `Map` یا کش بدون سقف در studio-v2 | `lru-cache` یا مالک مشخص (بخش ۱۲ت) | ۲ |
@@ -683,7 +681,7 @@ worker با `comlink`، undo با `immer` patch، schema با `zod`. فازها�
    - هر نوشتن در IndexedDB یا OPFS از `LocalStore` و زیر namespace یک طرح انجام می‌شود.
    - هر نوع داده‌ی جدید باید یک قاعده‌ی پاک‌سازی در جدول بخش ۱۲ب داشته باشد، وگرنه merge نمی‌شود.
    - هر منبع زمان اجرا یک مالک در جدول بخش ۱۲ت دارد.
-8. **هر امکان جدید مرورگر با feature detection و fallback** وارد می‌شود. هرگز با تشخیص user agent.
+8. **API بومی بر پکیج مقدم است.** هر امکانی که در مبنای پشتیبانی (بالای سند) هست بدون fallback استفاده می‌شود. امکانی که در مبنا نیست با feature detection وارد می‌شود، هرگز با تشخیص user agent.
 9. **قواعد عمومی پروژه:**
    - بدون `any`.
    - بدون ternary تودرتو.
@@ -808,7 +806,7 @@ worker با `comlink`، undo با `immer` patch، schema با `zod`. فازها�
 | ۱. هسته‌ی داده | `fps` و `migrate` روی `schema_version`، فیلد `opacity` و `animation` (ورود/خروج با preset) روی هر شیء، ارزیاب خالص `poseAt`، فرمان `animate` روی `DesignCommand` موجود، پنل انیمیشن. (جزئیات و تصمیم‌ها: راهنمای اجرایی، فاز ۱.) | تست واحد اسکیما، migrate، `poseAt` و فرمان‌ها. طرح‌های قدیمی باز می‌شوند. ویرایش یک المان فقط همان node و ردیف را render می‌کند (Profiler). |
 | ۲. ذخیره‌سازی و asset | `LocalStore` با namespace طرح، `StorageJanitor` و `resourceLedger` (بخش ۱۲). `ChunkStore` روی IndexedDB. لایه‌ی OPFS برای رسانه و خروجی. `AssetWorker` برای دیکود تصویر، hash، thumbnail و proxy ویدیو. | دیکود تصویر 4K بدون long task بالای ۵۰ms. هر `ImageBitmap` بسته می‌شود. تست‌های بخش ۱۲ث پاس. |
 | ۳. رندرر مشترک | انتقال painterها به `core/renderer` با adapter Canvas2D. کش لایه‌های ثابت. | فریم ادیتور و فریم worker با تلرانس یکسان (suite مشترک). |
-| ۴. جایگزینی کد دست‌نویس با پکیج | easeها با `gsap.parseEase`، `Playhead` با timeline متوقف gsap، ژست‌های تایم‌لاین با `@use-gesture/react` (با تأیید نصب). قابلیت تازه ساخته نمی‌شود. (جزئیات: راهنمای اجرایی، فاز ۴.) | تست‌های موجود بدون تغییر سبز. کد دست‌نویس کمتر. bundle بزرگ‌تر نشود. |
+| ۴. اول API بومی | پکیج روی API بومی Baseline اضافه نمی‌شود و fallback برای مرورگر زیر مبنا حذف می‌شود. قابلیت تازه ساخته نمی‌شود. (جزئیات: راهنمای اجرایی، فاز ۴.) | تست‌های موجود بدون تغییر سبز. |
 
 **بودجه‌ی پرفورمنس:**
 - پخش ۶۰fps با ۲۰۰ شیء روی گوشی میان‌رده.

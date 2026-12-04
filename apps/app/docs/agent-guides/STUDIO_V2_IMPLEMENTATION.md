@@ -552,40 +552,33 @@ export function createDocumentPainter(document: DesignDocument, size: { width: n
 ---
 
 
-# فاز ۴ — جایگزینی کد دست‌نویس با پکیج
+# فاز ۴ — اول API بومی مرورگر، بعد پکیج
 
-**هدف این راهنما از اینجا به بعد:** هیچ قابلیت تازه‌ای ساخته نمی‌شود. فقط جاهایی که ما چیزی را دستی نوشته‌ایم که یک
-پکیج استاندارد درست‌تر و قابل‌گسترش‌ترش را دارد، با آن پکیج جایگزین می‌شوند. رفتار برای کاربر نباید عوض شود.
+**هدف این راهنما از اینجا به بعد:** هیچ قابلیت تازه‌ای ساخته نمی‌شود. کد دست‌نویس فقط وقتی با چیز دیگری عوض می‌شود که
+آن چیز واقعاً ساده‌ترش کند. رفتار برای کاربر نباید عوض شود.
 
-**قاعده‌ی هر جایگزینی:**
-- همه‌ی تست‌های موجود همان بخش **بدون تغییر** سبز بمانند. تست فقط وقتی عوض می‌شود که به جزئیات داخلی کد قدیمی بسته بوده.
-- کد دست‌نویس واقعاً حذف شود. شمارش خطوط قبل و بعد در `REFACTOR_STATUS.md` ثبت شود.
-- اگر کد کم نشد یا تستی بدون دلیل شکست، شاخه دور ریخته می‌شود و دلیلش زیر همان بند ثبت می‌شود.
-- اندازه‌ی bundle (`pnpm build`) قبل و بعد مقایسه شود.
-- پکیجی که نصب نیست با «⚠ نیاز به تأیید نصب» علامت خورده و بدون اجازه‌ی صریح کاربر نصب نمی‌شود.
+**مبنای پشتیبانی:** دستگاه‌های ۲۰۲۲ به بعد با مرورگر به‌روز، یعنی Chrome و Edge و Firefox تازه، و Safari 16.4 به بعد
+(iOS 16.4، مارس ۲۰۲۳). هر چیزی که «Baseline widely available» است بدون شرط و بدون fallback استفاده می‌شود:
+Pointer Events، `requestAnimationFrame`، `Worker` با `OffscreenCanvas`، OPFS، Web Locks، `structuredClone` و WebCodecs.
 
-## P4-01 · easeها با `gsap` (نصب است) ✅ انجام شد
-**الان:** `model/animation/pose.ts` جدول `EASES` با فرمول‌های دستی `linear`، `easeOut` و `easeInOut` دارد.
-**بعد:** `gsap.parseEase(...)` همان تابع `(t) => number` را می‌دهد و همه‌ی easeهای gsap (`power`، `back`، `elastic`، `steps` و …)
-بدون فرمول تازه در دسترس می‌شوند. نام‌های ذخیره‌شده در سند (`ANIMATION_EASES`) عوض نمی‌شوند و فقط به نام gsap نگاشت می‌شوند
-(`linear` → `none`، `easeOut` → `power2.out`، `easeInOut` → `power2.inOut`؛ `power2` در gsap همان منحنی درجه‌ی ۳ است). این یعنی سند نیازی به مهاجرت ندارد.
-**ریسک:** `poseAt` در worker export هم اجرا می‌شود. اول تست کن `import { gsap } from "gsap"` در worker خطا نمی‌دهد.
-**تست:** `_tests/animation.spec.ts` بدون تغییر سبز، و `render-parity` و تست export سبز.
+**قاعده‌ی هر جایگزینی (به ترتیب):**
+1. اگر API بومی مرورگر کار را می‌کند، همان می‌ماند. پکیج روی API بومی و پشتیبانی‌شده اضافه نمی‌شود، حتی اگر نصب باشد.
+2. fallback برای مرورگری زیر مبنای بالا نوشته نمی‌شود و اگر هست حذف می‌شود.
+3. پکیج فقط وقتی اضافه می‌شود که مرورگر آن کار را نمی‌کند (مثل mux با `mediabunny`)، حداقل صد خط را حذف کند یا یک باگ
+   پیچیده را از ما بگیرد. نصب فقط با اجازه‌ی صریح کاربر انجام می‌شود.
+4. همه‌ی تست‌های موجود همان بخش بدون تغییر سبز بمانند.
 
-## P4-02 · `Playhead` با timeline متوقف `gsap` (نصب است) ✅ انجام شد
-**الان:** `hooks/use-playhead.ts` (۱۱۷ خط) یک ساعت دستی با `requestAnimationFrame`، `performance.now` و مدیریت listener است.
-**بعد:** یک `gsap.timeline({ paused: true })` به طول طرح. `seek`، `play`، `pause` و `onUpdate` را خود gsap می‌دهد و lag smoothing
-و توقف در تب پنهان را هم دارد. `AGENTS.md` استفاده از gsap را دقیقاً برای «timeline قابل seek استودیوی بوم» مجاز کرده است.
-پاک‌سازی با `useGSAP` انجام می‌شود. API بیرونی `Playhead` (`time`، `seek`، `play`، `pause`، `toggle`، `subscribe`) ثابت می‌ماند تا
-مصرف‌کننده‌ها دست نخورند.
-**می‌ماند فقط اگر:** فایل کوتاه‌تر شود و تست‌های پخش و playhead در `studio-v2-designs.spec.ts` بدون تغییر سبز باشند.
+## نتیجه‌ی فاز ۴ (۴ دسامبر ۲۰۲۶)
+| بند | نتیجه | چرا |
+|---|---|---|
+| P4-01 · easeها با `gsap.parseEase` | **برگشت داده شد** | چهار خط ریاضی بومی را با import کردن gsap در worker عوض می‌کرد |
+| P4-02 · `Playhead` با timeline gsap | **برگشت داده شد** | `requestAnimationFrame` بومی است و ۱۲ خط کمتر ارزش یک لایه‌ی کتابخانه را نداشت |
+| زوم و pinch تایم‌لاین | **با Pointer Events بومی می‌ماند** | Pointer Events از ۲۰۲۳ همه‌جا Baseline است و کتابخانه‌ی ژست لازم نیست |
+| fallback رندر روی main thread | **حذف شد** | `Worker` و `OffscreenCanvas` در مبنا هستند و `createFrameRenderer` مصرف‌کننده‌ای نداشت |
+| چک وجود OPFS در `storage/opfs.ts` | **حذف شد** | `navigator.storage.getDirectory` در مبنا هست |
 
-## P4-03 · ژست‌های تایم‌لاین با `@use-gesture/react` ⚠ نیاز به تأیید نصب
-**الان:** `hooks/use-timeline-zoom.ts` (۱۲۲ خط) pinch با چند pointer و wheel با Ctrl را دستی دنبال می‌کند.
-`followPointer` در `hooks/use-timeline-drags.ts` کشیدن را با `pointermove` روی `window` دستی دنبال می‌کند.
-**بعد:** `usePinch` و `useWheel` برای زوم، و `useDrag` فقط برای کشیدن‌هایی که روی DOM است. کشیدن clip روی Konva می‌ماند، چون
-رویداد DOM نیست.
-**می‌ماند فقط اگر:** حداقل ۴۰ خط کم شود و تست‌های زوم و pinch در `studio-v2-designs.spec.ts` بدون تغییر سبز باشند.
+از این کار دو تست ماند که کد بومی را پوشش می‌دهند: زوم با Ctrl+wheel و pinch با دو انگشت (`studio-v2-designs.spec.ts`)، و
+easeها در worker رندر (`animation.spec.ts`).
 
 ## بررسی‌شده و دست‌نویس می‌ماند
 | کد | چرا پکیج نمی‌خواهد |
@@ -617,4 +610,3 @@ export function createDocumentPainter(document: DesignDocument, size: { width: n
 | # | سؤال | پیش‌فرض من | کجا اثر دارد |
 |---|---|---|---|
 | D1 | پیش‌نویس ذخیره‌نشده‌ی **طرحی که روی سرور منقضی شده** هم پاک شود؟ | پاک شود | P2-04 قاعده‌ی ۱ |
-| D2 | نصب `@use-gesture/react` | بعد از P4-01 و P4-02 | P4-03 |

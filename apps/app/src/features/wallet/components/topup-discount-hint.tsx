@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useDebounce } from "react-use";
+import { useEffect, useState } from "react";
 import { BadgePercent } from "lucide-react";
 
 import { useAppTranslate } from "@/shared/hooks";
@@ -30,7 +29,10 @@ export function TopupDiscountHint({
 }: TopupDiscountHintProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const [settled, setSettled] = useState(amount);
-  useDebounce(() => setSettled(amount), DEBOUNCE_MS, [amount]);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(amount), DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [amount]);
 
   const usdmicro = parseTokenAmount(settled);
   const inRange =

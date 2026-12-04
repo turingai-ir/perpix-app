@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDebounce } from "react-use";
 
 import { getAiTasksListQueryKey } from "./use-ai-tasks-list";
 import {
@@ -20,13 +19,13 @@ const AI_TASK_RESULT_INITIAL_DELAY = 5_000;
 const useDelayedPollingStart = (shouldPoll: boolean, resetKey?: string) => {
   const [delayedPollingKey, setDelayedPollingKey] = useState<string>();
 
-  useDebounce(
-    () => {
-      setDelayedPollingKey(shouldPoll ? resetKey : undefined);
-    },
-    AI_TASK_RESULT_INITIAL_DELAY,
-    [resetKey, shouldPoll],
-  );
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setDelayedPollingKey(shouldPoll ? resetKey : undefined),
+      AI_TASK_RESULT_INITIAL_DELAY,
+    );
+    return () => clearTimeout(timer);
+  }, [resetKey, shouldPoll]);
 
   return shouldPoll && !!resetKey && delayedPollingKey === resetKey;
 };

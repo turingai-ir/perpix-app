@@ -1,8 +1,7 @@
-import { useRef, type FC } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { useEffect, type FC } from "react";
+import { useAnimate, useReducedMotion } from "motion/react";
 
-gsap.registerPlugin(useGSAP);
+import { EASE } from "@/shared/lib/motion";
 
 interface AuthReactionProps {
   kind: "password" | "code";
@@ -10,46 +9,42 @@ interface AuthReactionProps {
 }
 
 export const AuthReaction: FC<AuthReactionProps> = ({ kind, message }) => {
-  const scope = useRef<HTMLDivElement>(null);
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  const reduceMotion = useReducedMotion();
 
-  useGSAP(
-    () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const timeline = gsap.timeline();
-      timeline
-        .fromTo(
-          "[data-reaction-flash]",
-          { opacity: 0 },
-          { opacity: 1, duration: 0.07, repeat: 3, yoyo: true },
-        )
-        .fromTo(
-          "[data-reaction-bolt]",
-          { strokeDashoffset: 180, opacity: 1 },
-          { strokeDashoffset: 0, duration: 0.28, ease: "power4.in" },
-          0.05,
-        )
-        .fromTo(
-          "[data-reaction-left]",
-          { xPercent: 0, opacity: 0.94 },
-          { xPercent: -105, opacity: 0, duration: 0.54, ease: "power3.out" },
-          0.22,
-        )
-        .fromTo(
-          "[data-reaction-right]",
-          { xPercent: 0, opacity: 0.94 },
-          { xPercent: 105, opacity: 0, duration: 0.54, ease: "power3.out" },
-          0.22,
-        )
-        .fromTo(
-          "[data-reaction-caption]",
-          { y: 18, scale: 0.8, opacity: 0 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.38, ease: "back.out(1.8)" },
-          0.3,
-        )
-        .to(scope.current, { opacity: 0, duration: 0.24 }, "+=0.75");
-    },
-    { scope },
-  );
+  useEffect(() => {
+    if (reduceMotion || !scope.current) return;
+    const slide = (to: string) => ({ x: ["0%", to], opacity: [0.94, 0] });
+    void animate([
+      // Four blinks: up, down, up, down.
+      [
+        "[data-reaction-flash]",
+        { opacity: [0, 1, 0, 1, 0] },
+        { duration: 0.28, at: 0 },
+      ],
+      [
+        "[data-reaction-bolt]",
+        { strokeDashoffset: [180, 0], opacity: 1 },
+        { duration: 0.28, ease: EASE.power4In, at: 0.05 },
+      ],
+      [
+        "[data-reaction-left]",
+        slide("-105%"),
+        { duration: 0.54, ease: EASE.power3Out, at: 0.22 },
+      ],
+      [
+        "[data-reaction-right]",
+        slide("105%"),
+        { duration: 0.54, ease: EASE.power3Out, at: 0.22 },
+      ],
+      [
+        "[data-reaction-caption]",
+        { y: [18, 0], scale: [0.8, 1], opacity: [0, 1] },
+        { duration: 0.38, ease: "backOut", at: 0.3 },
+      ],
+      [scope.current, { opacity: 0 }, { duration: 0.24, at: "+0.75" }],
+    ]);
+  }, [animate, reduceMotion, scope]);
 
   return (
     <div

@@ -81,12 +81,14 @@
   - **کجا استفاده می‌شود:** `workers/export-video.ts` از همین painter استفاده می‌کند و `render-frame` بدون تغییر ماند.
   - **هم‌شکلی آیکن:** کشیدن آیکن در ادیتور و در export با `_tests/render-parity.spec.ts` تست شد و یکی است.
 - **دامنه عوض شد (۴ دسامبر ۲۰۲۶):** به خواست کاربر قابلیت تازه ساخته نمی‌شود. باقی کار فقط جایگزینی کد دست‌نویس با پکیج است (فاز ۴ تازه در `STUDIO_V2_IMPLEMENTATION.md`):
-  - **P4-01 انجام شد:** easeهای `pose.ts` حالا `gsap.parseEase` هستند (`none`، `power2.out`، `power2.inOut`، همان منحنی‌های قبلی). نام‌های سند عوض نشد. تست تازه در `animation.spec.ts` نشان می‌دهد worker رندر هم gsap را بی‌خطا اجرا می‌کند. همه‌ی ۹۸ تست studio سبز.
-  - **P4-02 انجام شد:** `Playhead` حالا روی یک `gsap.timeline` متوقف است. `requestAnimationFrame`، `performance.now` و سقف گام دستی حذف شدند و lag smoothing خود gsap جای آن سقف را گرفت. API بیرونی ثابت ماند و هیچ مصرف‌کننده‌ای دست نخورد. فایل از ۱۱۷ به ۱۰۵ خط رسید و همه‌ی ۹۸ تست studio بدون تغییر سبز ماندند.
-  - **P4-03:** pinch، wheel و drag دستی تایم‌لاین با `@use-gesture/react`. به اجازه‌ی نصب نیاز دارد.
+  - **فاز ۴، اول API بومی:** مبنا دستگاه‌های ۲۰۲۲ به بعد است. gsap از `pose.ts` و `use-playhead.ts` برداشته شد و ریاضی ease و `requestAnimationFrame` بومی برگشتند. زوم و pinch تایم‌لاین با Pointer Events بومی می‌ماند. fallback رندر روی main thread (که مصرف‌کننده‌ای نداشت) و چک وجود OPFS حذف شدند. دو تست تازه برای Ctrl+wheel و pinch ماندند. جزئیات: «نتیجه‌ی فاز ۴» در `STUDIO_V2_IMPLEMENTATION.md`.
   - **`rbush` رد شد:** `_tests/snap-benchmark.spec.ts` با ۵۰۰ هدف p95 بین ۰.۵۶ و ۰.۷۴ms داد.
   - **حذف از پلن:** export پس‌زمینه‌ای و قابل‌ادامه، WebGPU و Clock، دستیار AI، حذف پس‌زمینه، کپشن، افکت‌ها و شیء تصویر.
   - **spike حذف شد:** صفحه‌ی `/studio-v2/_spike`، `export/`، `workers/spike.worker.ts`، تست‌هایش، کلیدهای `spike-*` و `STUDIO_V2_SPIKE_RESULTS.md`.
+- **پاک‌سازی پکیج‌های app (۴ دسامبر ۲۰۲۶):**
+  - **حذف شد:** `next-themes` (Provider آن mount نبود؛ sonner حالا `theme="system"` است)، `react-icons` (تنها آیکن تلگرام با `TelegramLogoIcon` از phosphor)، `react-use` (دو `useDebounce` با `setTimeout` در `useEffect`).
+  - **انیمیشن‌های auth** (`otp-field`، `auth-reaction`، `auth-celebration`) از gsap به `useAnimate` در `motion` رفتند. قاعده: انیمیشن‌های UI با `motion`، و gsap برای canvas می‌ماند. easeها در `shared/lib/motion.ts`.
+  - **می‌ماند:** `dayjs` (تصمیم کاربر)، `@microsoft/fetch-event-source` (هدر `Authorization`)، `idb-keyval`، `comlink`، `mediabunny`، `react-number-format`.
 - **منتظر backend:** thumbnail کارت‌ها (فیلد `document` در `designSummarySchema`)، autosave با `PATCH`.
 - **عمداً انجام نشده:** `rbush` (اندازه‌گیری گفت لازم نیست)، `harfbuzzjs`، ویرایش درجای متن، `culori`، صدا در export.
 - تغییر `design-page.tsx` (آیکون خانه به‌جای فلش برگشت) در working tree است و از این کار نیست؛ کلاس `ltr:rotate-180` روی آن دیگر معنایی ندارد.

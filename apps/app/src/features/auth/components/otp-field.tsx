@@ -1,6 +1,5 @@
-import { useRef, type FC } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { useEffect, type FC } from "react";
+import { stagger, useAnimate, useReducedMotion } from "motion/react";
 
 import { AuthField } from "./auth-field";
 
@@ -8,33 +7,21 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/shared/ui/input-otp";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
-gsap.registerPlugin(useGSAP);
-
 const OTP_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 
 export const OtpField: FC = () => {
-  const scope = useRef<HTMLDivElement>(null);
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  const reduceMotion = useReducedMotion();
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
-  useGSAP(
-    () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.fromTo(
-        "[data-otp-slot]",
-        { y: 18, rotation: -8, scale: 0.72, opacity: 0 },
-        {
-          y: 0,
-          rotation: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.55,
-          stagger: 0.075,
-          ease: "back.out(1.9)",
-        },
-      );
-    },
-    { scope },
-  );
+  useEffect(() => {
+    if (reduceMotion) return;
+    void animate(
+      "[data-otp-slot]",
+      { y: [18, 0], rotate: [-8, 0], scale: [0.72, 1], opacity: [0, 1] },
+      { duration: 0.55, delay: stagger(0.075), ease: "backOut" },
+    );
+  }, [animate, reduceMotion]);
 
   return (
     <div ref={scope}>

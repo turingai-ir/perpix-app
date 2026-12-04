@@ -1,5 +1,5 @@
 import { type FC } from "react";
-import { FaTelegramPlane } from "react-icons/fa";
+import { TelegramLogoIcon } from "@phosphor-icons/react";
 
 import { buttonVariants } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
@@ -25,7 +25,8 @@ const AppLayoutSidebarUserActions: FC = () => {
           "w-full justify-start gap-3 rounded-2xl border border-foreground/10 bg-foreground/4 text-xs font-semibold text-sidebar-foreground/85",
         )}
       >
-        <FaTelegramPlane
+        <TelegramLogoIcon
+          weight="fill"
           aria-hidden="true"
           className="size-4 text-accent-sky"
         />
