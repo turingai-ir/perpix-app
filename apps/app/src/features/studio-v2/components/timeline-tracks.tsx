@@ -1,20 +1,16 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type Konva from "konva";
 
 import { useElementWidth } from "../hooks/use-element-width";
 import { usePlayheadNodes } from "../hooks/use-playhead-nodes";
 import { useRowWindow } from "../hooks/use-row-window";
-import type { TimelineLatest } from "../hooks/timeline-latest";
-import { useTimelineDrags, followPointer } from "../hooks/use-timeline-drags";
+import { useTimelineLatest } from "../hooks/timeline-latest";
+import { useDurationPull } from "../hooks/use-duration-pull";
+import { useTimelineDrags } from "../hooks/use-timeline-drags";
 import type { ClipDraft } from "../hooks/use-timeline-drags";
 import { useTimelineZoom } from "../hooks/use-timeline-zoom";
 import type { Playhead } from "../hooks/use-playhead";
-import {
-  DEFAULT_DURATION,
-  MAX_DURATION,
-  MIN_DURATION,
-  roundTime,
-} from "../model/timeline";
+import { DEFAULT_DURATION } from "../model/timeline";
 import { ROW, tracksHeight } from "../model/timeline-layout";
 import { PAD, PAD_END } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
@@ -63,8 +59,12 @@ export function TimelineTracks({
   const tracksRef = useRef<Konva.Stage>(null);
   const rulerHead = useRef<Konva.Group>(null);
   const tracksHead = useRef<Konva.Line>(null);
-  // The length being dragged out of the design's end handle, so the rest of the editor is not rendered by it.
-  const [draftDuration, setDraftDuration] = useState<number | null>(null);
+  const { draftDuration, pullDuration } = useDurationPull({
+    duration,
+    rulerRef,
+    readout,
+    onDurationChange,
+  });
   const [draft, setDraft] = useState<ClipDraft>(null);
   // Read once: asking the page for its font on every render would make it recalculate its styles.
   const [fontFamily] = useState(() =>
@@ -84,7 +84,7 @@ export function TimelineTracks({
   const viewportHeight = tracksHeight(rows.length);
   const contentHeight = Math.max(rows.length, 1) * ROW;
 
-  const latest = useRef<TimelineLatest>({
+  const latest = useTimelineLatest({
     objects,
     duration: total,
     pixelsPerSecond,
@@ -93,18 +93,6 @@ export function TimelineTracks({
     onChange,
     onZoomChange,
     playhead,
-  });
-  useLayoutEffect(() => {
-    latest.current = {
-      objects,
-      duration: total,
-      pixelsPerSecond,
-      zoom,
-      onSelect,
-      onChange,
-      onZoomChange,
-      playhead,
-    };
   });
 
   const pinch = useTimelineZoom({
@@ -134,29 +122,6 @@ export function TimelineTracks({
     width > 0,
   );
 
-  /** Pulled out or in, the end of the design changes the length of the whole timeline. */
-  const pullDuration = (event: { cancelBubble: boolean }) => {
-    event.cancelBubble = true;
-    let pulled = duration;
-    followPointer(
-      latest,
-      rulerRef.current,
-      (time) => {
-        pulled = Math.min(
-          Math.max(roundTime(time), MIN_DURATION),
-          MAX_DURATION,
-        );
-        setDraftDuration(pulled);
-        readout.current?.show({ length: pulled });
-      },
-      () => {
-        setDraftDuration(null);
-        readout.current?.show(null);
-        if (pulled !== duration) onDurationChange(pulled);
-      },
-    );
-  };
-
   const scale = { contentWidth, total, pixelsPerSecond, fontFamily };
 
   return (
@@ -176,7 +141,7 @@ export function TimelineTracks({
               stageRef={rulerRef}
               headRef={rulerHead}
               onScrub={(event) => scrub(rulerRef.current, event)}
-              onDurationPointerDown={pullDuration}
+              onDurationPointerDown={(event) => pullDuration(event, latest)}
             />
             <div
               ref={verticalScroller}

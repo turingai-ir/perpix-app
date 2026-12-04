@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+
 import type { Playhead } from "./use-playhead";
 import type { DesignObject } from "../objects/registry";
 
@@ -14,4 +16,13 @@ export interface TimelineLatest {
   onChange: (object: DesignObject) => void;
   onZoomChange: (zoom: number) => void;
   playhead: Playhead;
+}
+
+/** A ref to the latest of what the timeline's handlers need, brought up to date after every render. */
+export function useTimelineLatest(value: TimelineLatest) {
+  const latest = useRef(value);
+  useLayoutEffect(() => {
+    latest.current = value;
+  });
+  return latest;
 }

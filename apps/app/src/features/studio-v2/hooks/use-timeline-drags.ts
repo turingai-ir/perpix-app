@@ -8,7 +8,6 @@ import type Konva from "konva";
 
 import type { ClipController } from "../components/clip-row";
 import type { ReadoutHandle } from "../components/gesture-readout";
-import { holdPageCursor } from "../components/stage-cursor";
 import {
   endOf,
   moveClip,
@@ -18,41 +17,12 @@ import {
   snapTime,
   type Timing,
 } from "../model/timeline";
-import { PAD, SNAP_DISTANCE } from "../model/timeline-style";
+import { SNAP_DISTANCE } from "../model/timeline-style";
+import { followPointer } from "./follow-pointer";
 import type { TimelineLatest } from "./timeline-latest";
 
 /** The one clip whose length is being dragged, so only its row renders while it is. */
 export type ClipDraft = ({ id: string } & Timing) | null;
-
-/**
- * Follows the pointer across the window until it is released, so a drag survives leaving the canvas. Returns
- * what turns a pointer's `clientX` into a time, or nothing if there is no stage.
- */
-export function followPointer(
-  latest: RefObject<TimelineLatest>,
-  stage: Konva.Stage | null,
-  onMove: (time: number, event: PointerEvent) => void,
-  onEnd?: () => void,
-) {
-  if (!stage) return;
-  const left = stage.container().getBoundingClientRect().left;
-  const timeAt = (clientX: number) =>
-    (clientX - left - PAD) / latest.current.pixelsPerSecond;
-  // The resize cursor stays for the whole drag, even where the pointer has left the canvas.
-  const releaseCursor = holdPageCursor("ew-resize");
-  const move = (event: PointerEvent) => onMove(timeAt(event.clientX), event);
-  const end = () => {
-    window.removeEventListener("pointermove", move);
-    window.removeEventListener("pointerup", end);
-    window.removeEventListener("pointercancel", end);
-    releaseCursor();
-    onEnd?.();
-  };
-  window.addEventListener("pointermove", move);
-  window.addEventListener("pointerup", end);
-  window.addEventListener("pointercancel", end);
-  return timeAt;
-}
 
 interface DragOptions {
   latest: RefObject<TimelineLatest>;

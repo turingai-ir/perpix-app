@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
-import { iconPath2D, type IconCatalog } from "./icon-catalog";
+import type { IconCatalog } from "./icon-catalog";
+import {
+  CELL,
+  GAP,
+  MAX_PIXEL_RATIO,
+  gridLayout,
+  iconIndexAt,
+  paintIconGrid,
+} from "./icon-grid-paint";
 
 interface GridIcon {
   name: string;
@@ -15,12 +23,6 @@ interface IconCanvasGridProps {
   onPick: (name: string) => void;
 }
 
-const CELL = 56;
-const GAP = 8;
-const ICON_SIZE = 24;
-const RADIUS = 10;
-const VIEWBOX = 256;
-const MAX_PIXEL_RATIO = 2;
 /** Room kept at the inline end for the scrollbar. */
 const SCROLLBAR_ROOM = 12;
 /** Rows kept ready beyond the edge of the view, for the hidden buttons. */
@@ -48,10 +50,11 @@ export function IconCanvasGrid({
   const [rows, setRows] = useState({ first: 0, last: 0 });
   const frame = useRef(0);
 
-  const width = Math.max(0, size.width - SCROLLBAR_ROOM);
-  const columns = Math.max(1, Math.floor((width + GAP) / (CELL + GAP)));
-  const cellWidth = (width - GAP * (columns - 1)) / columns;
-  const rowCount = Math.ceil(icons.length / columns);
+  const layout = gridLayout(
+    Math.max(0, size.width - SCROLLBAR_ROOM),
+    icons.length,
+  );
+  const { width, columns, rowCount } = layout;
   const totalHeight = Math.max(0, rowCount * (CELL + GAP) - GAP);
 
   // The size of the view.
@@ -72,61 +75,17 @@ export function IconCanvasGrid({
     const viewport = scrollRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !viewport || !context || width === 0) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, size.height);
-
-    // The tiles take the text colour, so they follow the theme and the language's direction.
-    const style = getComputedStyle(canvas);
-    const color = style.color;
-    const ring = style.getPropertyValue("--ring").trim() || "#8b5cf6";
-    const rtl = style.direction === "rtl";
-    const scale = ICON_SIZE / VIEWBOX;
-    const top = viewport.scrollTop;
-    const firstRow = Math.max(0, Math.floor(top / (CELL + GAP)));
-    const lastRow = Math.min(
-      rowCount - 1,
-      Math.ceil((top + size.height) / (CELL + GAP)),
-    );
-
-    for (let row = firstRow; row <= lastRow; row++) {
-      for (let column = 0; column < columns; column++) {
-        const index = row * columns + column;
-        const icon = icons[index];
-        if (!icon) break;
-        const x = (rtl ? columns - 1 - column : column) * (cellWidth + GAP);
-        const y = row * (CELL + GAP) - top;
-
-        context.fillStyle = color;
-        context.globalAlpha = index === hovered ? 0.14 : 0.06;
-        context.beginPath();
-        context.roundRect(x, y, cellWidth, CELL, RADIUS);
-        context.fill();
-
-        const path = iconPath2D(catalog, icon.name);
-        if (path) {
-          context.globalAlpha = 1;
-          context.save();
-          context.translate(
-            x + (cellWidth - ICON_SIZE) / 2,
-            y + (CELL - ICON_SIZE) / 2,
-          );
-          context.scale(scale, scale);
-          context.fill(path);
-          context.restore();
-        }
-
-        if (index === focused) {
-          context.globalAlpha = 1;
-          context.strokeStyle = ring;
-          context.lineWidth = 2;
-          context.beginPath();
-          context.roundRect(x + 1, y + 1, cellWidth - 2, CELL - 2, RADIUS);
-          context.stroke();
-        }
-      }
-    }
-    context.globalAlpha = 1;
+    paintIconGrid({
+      context,
+      layout,
+      height: size.height,
+      scrollTop: viewport.scrollTop,
+      icons,
+      catalog,
+      hovered,
+      focused,
+      style: getComputedStyle(canvas),
+    });
   };
 
   // Everything that changes how the grid looks repaints it; the scroll handler below uses the latest of these.
@@ -179,20 +138,13 @@ export function IconCanvasGrid({
     const viewport = scrollRef.current;
     if (!canvas || !viewport) return null;
     const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top + viewport.scrollTop;
-    const visualColumn = Math.floor(x / (cellWidth + GAP));
-    const column =
-      getComputedStyle(canvas).direction === "rtl"
-        ? columns - 1 - visualColumn
-        : visualColumn;
-    const row = Math.floor(y / (CELL + GAP));
-    if (x - visualColumn * (cellWidth + GAP) > cellWidth) return null;
-    if (y - row * (CELL + GAP) > CELL) return null;
-    const index = row * columns + column;
-    return visualColumn < columns && column >= 0 && index < icons.length
-      ? index
-      : null;
+    return iconIndexAt(
+      layout,
+      clientX - rect.left,
+      clientY - rect.top + viewport.scrollTop,
+      getComputedStyle(canvas).direction === "rtl",
+      icons.length,
+    );
   };
 
   // Keyboard focus moves the ring, and brings the tile into view.

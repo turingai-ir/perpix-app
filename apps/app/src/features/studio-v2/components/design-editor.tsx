@@ -1,11 +1,4 @@
-import {
-  ArrowArcLeftIcon,
-  ArrowArcRightIcon,
-  FilmStripIcon,
-} from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
-
-import { Button } from "@perpix/ui/components/button";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { useDeleteKey } from "../hooks/use-delete-key";
@@ -18,16 +11,11 @@ import { usePlayhead } from "../hooks/use-playhead";
 import { timelinePanelHeight } from "../model/timeline-layout";
 import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
 import type { Design } from "../model/design";
-import {
-  ALL_DEFINITIONS,
-  definitionOf,
-  type DesignObject,
-} from "../objects/registry";
-import { AnimationPanel } from "./animation-panel";
+import { ALL_DEFINITIONS, type DesignObject } from "../objects/registry";
 import { DesignCanvas } from "./design-canvas";
-import { ExportButton } from "./export-button";
 import { DesignDock, type DockCategory } from "./design-dock";
-import { SaveStatus } from "./save-status";
+import { EditorActions } from "./editor-actions";
+import { SelectedObjectProperties } from "./selected-object-properties";
 import { TimingNudge } from "./timing-nudge";
 import { TimelinePanel } from "./timeline-panel";
 import { StudioV2Screen } from "./studio-v2-screen";
@@ -70,7 +58,6 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const [adding, setAdding] = useState<string | null>(null);
 
   const selected = document.objects.find((object) => object.id === selectedId);
-  const Properties = selected ? definitionOf(selected).Properties : undefined;
 
   const create = (object: DesignObject) => {
     add(object);
@@ -125,53 +112,27 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     <StudioV2Screen
       title={design.title}
       action={
-        <>
-          <SaveStatus status={status} onRetry={retry} />
-          {/* Arrows point the way of time, which in RTL runs the other way: they are mirrored there. */}
-          <Button
-            size="icon-sm"
-            variant="subtle"
-            shape="pill"
-            aria-label={t("features.studioV2.editor.undo")}
-            disabled={!canUndo}
-            onClick={undo}
-          >
-            <ArrowArcLeftIcon aria-hidden className="rtl:-scale-x-100" />
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="subtle"
-            shape="pill"
-            aria-label={t("features.studioV2.editor.redo")}
-            disabled={!canRedo}
-            onClick={redo}
-          >
-            <ArrowArcRightIcon aria-hidden className="rtl:-scale-x-100" />
-          </Button>
-          <ExportButton
-            percent={videoExport.percent}
-            onStart={() =>
-              void videoExport.start({
-                title: design.title,
-                width: design.width,
-                height: design.height,
-                document,
-              })
-            }
-            onCancel={videoExport.cancel}
-          />
-          <Button
-            size="icon-sm"
-            variant={timelineOpen ? "tinted" : "subtle"}
-            shape="pill"
-            aria-pressed={timelineOpen}
-            aria-label={t("features.studioV2.timeline.toggle")}
-            onClick={toggleTimeline}
-          >
-            <FilmStripIcon aria-hidden />
-          </Button>
-          {back}
-        </>
+        <EditorActions
+          status={status}
+          onRetry={retry}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          onUndo={undo}
+          onRedo={redo}
+          exportPercent={videoExport.percent}
+          onExport={() =>
+            void videoExport.start({
+              title: design.title,
+              width: design.width,
+              height: design.height,
+              document,
+            })
+          }
+          onCancelExport={videoExport.cancel}
+          timelineOpen={timelineOpen}
+          onToggleTimeline={toggleTimeline}
+          back={back}
+        />
       }
       footer={
         <DesignDock
@@ -191,25 +152,15 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
                     />
                   ) : undefined,
                   properties: (
-                    <>
-                      {Properties ? (
-                        <Properties
-                          object={selected}
-                          onChange={(patch) =>
-                            replace({ ...selected, ...patch })
-                          }
-                        />
-                      ) : null}
-                      <AnimationPanel
-                        object={selected}
-                        onChange={replace}
-                        onPreview={() => {
-                          setTimelineOpen(true);
-                          playhead.seek(selected.start);
-                          playhead.play();
-                        }}
-                      />
-                    </>
+                    <SelectedObjectProperties
+                      object={selected}
+                      onChange={replace}
+                      onPreview={() => {
+                        setTimelineOpen(true);
+                        playhead.seek(selected.start);
+                        playhead.play();
+                      }}
+                    />
                   ),
                 }
               : null

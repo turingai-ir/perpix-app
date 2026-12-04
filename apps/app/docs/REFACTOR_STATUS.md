@@ -75,6 +75,13 @@
   - **`rbush` رد شد:** `_tests/snap-benchmark.spec.ts` با ۵۰۰ هدف p95 بین ۰.۵۶ و ۰.۷۴ms داد.
   - **حذف از پلن:** export پس‌زمینه‌ای و قابل‌ادامه، WebGPU و Clock، دستیار AI، حذف پس‌زمینه، کپشن، افکت‌ها و شیء تصویر.
   - **spike حذف شد:** صفحه‌ی `/studio-v2/_spike`، `export/`، `workers/spike.worker.ts`، تست‌هایش، کلیدهای `spike-*` و `STUDIO_V2_SPIKE_RESULTS.md`.
+- **شکستن فایل‌های بزرگ Studio v2 (۴ دسامبر ۲۰۲۶):** بدون تغییر رفتار، هر فایل بر اساس مسئولیتش:
+  - `design-canvas.tsx` از ۴۲۹ به ۲۲۷ خط رسید. جدا شدند: `useElementSize`، `useCanvasPlayback` (نمایش و حرکت objectها با playhead)، `useSelectionHandles`، `useCanvasSnapping` و `SelectionTransformer`.
+  - `design-editor.tsx` از ۲۵۹ به ۲۱۰ خط رسید. جدا شدند: `EditorActions` (سرصفحه) و `SelectedObjectProperties`.
+  - `icon-canvas-grid.tsx` از ۲۶۲ به ۲۱۴ خط رسید. نقاشی و تشخیص کاشی زیر pointer به تابع‌های خالص `icon-grid-paint.ts` رفتند.
+  - `timeline-tracks.tsx` از ۲۱۴ به ۱۷۹ خط رسید. `followPointer` به فایل خودش رفت، `useDurationPull` و `useTimelineLatest` ساخته شدند.
+  - `timeline-panel.tsx` و `timing-nudge.tsx`: `TimeReadout` و `NudgeButton` به فایل خودشان رفتند. دو هشدار lint «خواندن ref هنگام render» هم برطرف شد.
+  - دست نخوردند: فایل‌های model (`snapping`، `sweep-plan`، `janitor`، `design-command`)، `clip-row` و `timeline-stages`. هر کدام یک مسئولیت دارند و طبق AGENTS.md فقط برای رسیدن به سقف خط شکسته نمی‌شوند.
 - **پاک‌سازی پکیج‌های app (۴ دسامبر ۲۰۲۶):**
   - **حذف شد:** `next-themes` (Provider آن mount نبود؛ sonner حالا `theme="system"` است)، `react-icons` (تنها آیکن تلگرام با `TelegramLogoIcon` از phosphor)، `react-use` (دو `useDebounce` با `setTimeout` در `useEffect`).
   - **انیمیشن‌های auth** (`otp-field`، `auth-reaction`، `auth-celebration`) از gsap به `useAnimate` در `motion` رفتند. قاعده: انیمیشن‌های UI با `motion`، و gsap برای canvas می‌ماند. easeها در `shared/lib/motion.ts`.

@@ -1,7 +1,6 @@
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
-import { ToolbarButton } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
 import {
   TIME_STEP,
@@ -10,54 +9,7 @@ import {
   moveClip,
   type Timing,
 } from "../model/timeline";
-
-const REPEAT_DELAY = 350;
-const REPEAT_EVERY = 70;
-
-interface NudgeButtonProps {
-  label: string;
-  onStep: () => void;
-  children: React.ReactNode;
-}
-
-/** A button that steps once on press and keeps stepping while it is held, so a long distance is not a hundred taps. */
-function NudgeButton({ label, onStep, children }: NudgeButtonProps) {
-  const step = useRef(onStep);
-  step.current = onStep;
-  const timer = useRef<number>(0);
-  const stop = () => window.clearTimeout(timer.current);
-  useEffect(() => stop, []);
-
-  const press = (event: React.PointerEvent<HTMLButtonElement>) => {
-    // Keep the press even if the readout beside it changes width and moves the button under the finger.
-    event.currentTarget.setPointerCapture(event.pointerId);
-    step.current();
-    const again = () => {
-      step.current();
-      timer.current = window.setTimeout(again, REPEAT_EVERY);
-    };
-    timer.current = window.setTimeout(again, REPEAT_DELAY);
-  };
-
-  return (
-    <ToolbarButton
-      aria-label={label}
-      onPointerDown={press}
-      onPointerUp={stop}
-      onPointerCancel={stop}
-      // Keyboard users get one step per key press.
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          if (!event.repeat) step.current();
-        }
-      }}
-      onContextMenu={(event) => event.preventDefault()}
-    >
-      {children}
-    </ToolbarButton>
-  );
-}
+import { NudgeButton } from "./nudge-button";
 
 interface TimingNudgeProps {
   timing: Timing;
@@ -71,8 +23,11 @@ interface TimingNudgeProps {
  */
 export function TimingNudge({ timing, total, onChange }: TimingNudgeProps) {
   const { t } = useAppTranslate();
+  // The held buttons step from the latest timing, which `push` moves on before the next render brings it.
   const latest = useRef(timing);
-  latest.current = timing;
+  useLayoutEffect(() => {
+    latest.current = timing;
+  }, [timing]);
   const push = (next: Timing) => {
     latest.current = next;
     onChange(next);

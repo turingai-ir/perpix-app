@@ -10,12 +10,8 @@ import {
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
-import {
-  usePlayheadTenths,
-  usePlaying,
-  type Playhead,
-} from "../hooks/use-playhead";
-import { MAX_DURATION, MIN_DURATION, formatTime } from "../model/timeline";
+import { usePlaying, type Playhead } from "../hooks/use-playhead";
+import { MAX_DURATION, MIN_DURATION } from "../model/timeline";
 import type { DesignObject } from "../objects/registry";
 import {
   MAX_ZOOM,
@@ -25,6 +21,7 @@ import {
   ZOOM_STEP,
   clampZoom,
 } from "../model/timeline-layout";
+import { TimeReadout } from "./time-readout";
 import { TimelineTracks } from "./timeline-tracks";
 
 interface TimelinePanelProps {
@@ -150,33 +147,5 @@ export function TimelinePanel({
         )}
       </div>
     </section>
-  );
-}
-
-/**
- * The time as text. It is a component of its own so that the ten renders a second while playing are this one
- * line of text, and not the panel with its timeline.
- */
-function TimeReadout({
-  playhead,
-  duration,
-}: {
-  playhead: Playhead;
-  duration: number;
-}) {
-  const { t } = useAppTranslate();
-  const tenths = usePlayheadTenths(playhead);
-
-  return (
-    <Typography
-      render={<output />}
-      variant="footnote"
-      numeric
-      aria-label={t("features.studioV2.timeline.time")}
-      className="min-w-0 flex-1 truncate ps-1"
-      dir="ltr"
-    >
-      {formatTime(tenths / 10)} / {formatTime(duration)}
-    </Typography>
   );
 }

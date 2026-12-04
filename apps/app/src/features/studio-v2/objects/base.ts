@@ -63,7 +63,7 @@ type ObjectPatch<T extends KindedObject> = T extends unknown
   : never;
 
 /** How a kind of object may be transformed on the canvas. */
-interface TransformRules {
+export interface TransformRules {
   rotate: boolean;
   /** Resizing keeps the proportions; the handles are then only the corners. */
   keepRatio: boolean;
