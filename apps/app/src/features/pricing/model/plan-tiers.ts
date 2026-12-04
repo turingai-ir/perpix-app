@@ -3,9 +3,9 @@ import type {
   SchemaUserSubscriptionResponse,
 } from "@/shared/api";
 
-export type PlanTierStatus = "free" | "upgradable" | "top";
+type PlanTierStatus = "free" | "upgradable" | "top";
 
-export const EXPIRING_SOON_DAYS = 7;
+const EXPIRING_SOON_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface PlanTiers {
@@ -29,7 +29,7 @@ const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
 /** Backend has no tier field yet, so the discounted price is the tier rank. */
-export const getPlanRank = (plan: SchemaSubscriptionPlanResponse): number => {
+const getPlanRank = (plan: SchemaSubscriptionPlanResponse): number => {
   if (isFiniteNumber(plan.discounted_price_usdmicro)) {
     return plan.discounted_price_usdmicro;
   }
@@ -112,7 +112,7 @@ export function resolvePlanTiers(
   };
 }
 
-export type PlanAccess = "buy" | "upgrade" | "renew" | "current" | "lower";
+type PlanAccess = "buy" | "upgrade" | "renew" | "current" | "lower";
 
 /** What the user may do with a plan given the plan they already own. */
 export function getPlanAccess(

@@ -25,7 +25,7 @@ type Selector = {
   widget?: string;
 };
 
-export type ModelDynamicConfig = {
+type ModelDynamicConfig = {
   configDefaults?: Record<string, unknown>;
   configMeta: JsonConfigMeta | null;
   configSchema: JsonConfigSchema | null;

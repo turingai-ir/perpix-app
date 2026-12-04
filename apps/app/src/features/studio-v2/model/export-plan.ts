@@ -1,9 +1,9 @@
 /** Frames per second of an exported video. */
-export const EXPORT_FPS = 30;
+const EXPORT_FPS = 30;
 /** The longest side of an exported video, in pixels: the design is drawn smaller to fit, never larger. */
-export const EXPORT_MAX_SIDE = 1920;
+const EXPORT_MAX_SIDE = 1920;
 
-export interface ExportPlan {
+interface ExportPlan {
   width: number;
   height: number;
   /** How much the design is scaled down to get to `width` by `height`. */

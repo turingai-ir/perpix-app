@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const projectSummarySchema = z.object({
+const projectSummarySchema = z.object({
   uuid: z.string(),
   title: z.string(),
   schema_version: z.number(),
@@ -16,7 +16,7 @@ export const projectListSchema = z.object({
   has_next: z.boolean(),
 });
 
-export const projectFileSchema = z.object({
+const projectFileSchema = z.object({
   file_uuid: z.string(),
   role: z.enum(["SOURCE", "EXPORT", "THUMBNAIL"]),
   available: z.boolean(),
@@ -41,7 +41,7 @@ export const PROJECT_SCHEMA_VERSION = 1;
  * The studio's document, which the backend only keeps. Clips and words are
  * filled in by later phases; a new project starts with none.
  */
-export type ProjectDocument = {
+type ProjectDocument = {
   canvas: { width: number; height: number; fps: number };
   tracks: Array<
     { kind: "video"; clips: unknown[] } | { kind: "caption"; words: unknown[] }

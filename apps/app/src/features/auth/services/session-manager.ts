@@ -4,13 +4,14 @@ import {
   announceSessionStarted,
   listenForSessionChanges,
 } from "./session-channel";
+import { localSignOut } from "./sign-out-intent";
 import { sessionStore } from "./session-store";
 
-import { AuthRequestError, isAuthRequestError } from "../model/auth-failure";
+import { isAuthRequestError } from "../model/auth-failure";
 import type { AuthStatus, IssuedSession } from "../model/types";
 
-export type RefreshOutcome = "refreshed" | "unauthenticated" | "unavailable";
-export type SignOutConfirmation = "confirmed" | "unconfirmed" | "superseded";
+type RefreshOutcome = "refreshed" | "unauthenticated" | "unavailable";
+type SignOutConfirmation = "confirmed" | "unconfirmed" | "superseded";
 export type SessionEndReason =
   | "expired"
   | "signed-out"
@@ -20,7 +21,6 @@ export type SessionEndReason =
   | "replaced";
 
 const REFRESH_LOCK_NAME = "perpix-auth-refresh";
-const LOCAL_SIGN_OUT_KEY = "perpix:local-sign-out";
 const EARLY_REFRESH_MS = 60_000;
 const MIN_REFRESH_DELAY_MS = 5_000;
 const SIGN_OUT_TIMEOUT_MS = 10_000;
@@ -37,17 +37,6 @@ let stopListeningToTabs: (() => void) | undefined;
 
 const endListeners = new Set<(reason: SessionEndReason) => void>();
 
-// Persist only the user's sign-out intent, never a credential or token.
-function localSignOut(value?: boolean): boolean | undefined {
-  try {
-    if (value === true) localStorage.setItem(LOCAL_SIGN_OUT_KEY, "1");
-    if (value === false) localStorage.removeItem(LOCAL_SIGN_OUT_KEY);
-    return localStorage.getItem(LOCAL_SIGN_OUT_KEY) === "1";
-  } catch {
-    return undefined;
-  }
-}
-
 /** Subscribes to sign-outs so the app can wipe private client data. */
 export function onSessionEnded(listener: (reason: SessionEndReason) => void) {
   endListeners.add(listener);
@@ -61,9 +50,7 @@ function withBrowserLock<T>(
   work: () => Promise<T>,
   signal?: AbortSignal,
 ): Promise<T> {
-  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
-
-  return locks ? locks.request(REFRESH_LOCK_NAME, { signal }, work) : work();
+  return navigator.locks.request(REFRESH_LOCK_NAME, { signal }, work);
 }
 
 function scheduleProactiveRefresh(expiresInSeconds: number) {
@@ -80,7 +67,7 @@ function adoptSession(issued: IssuedSession, startsNewCycle: boolean) {
   scheduleProactiveRefresh(issued.expiresInSeconds);
 }
 
-function endSession(reason: SessionEndReason, announce: boolean) {
+export function endSession(reason: SessionEndReason, announce: boolean) {
   invalidatePendingAuth();
   if (
     reason === "signed-out" ||
@@ -106,7 +93,7 @@ function invalidatePendingAuth() {
   previous?.controller.abort();
 }
 
-function assertSessionCycle(cycle: number) {
+export function assertSessionCycle(cycle: number) {
   if (cycle !== sessionStore.getCycle()) {
     throw new DOMException("Auth session changed", "AbortError");
   }
@@ -270,37 +257,6 @@ export async function recoverAccessToken(
     : null;
 }
 
-async function withBearer<T>(
-  call: (token: string) => Promise<T>,
-  retryOnUnauthorized: boolean,
-): Promise<T> {
-  const cycle = sessionStore.getCycle();
-  const token = await ensureAccessToken();
-  assertSessionCycle(cycle);
-  if (!token) {
-    if (sessionStore.getStatus() === "anonymous") {
-      throw new AuthRequestError({ kind: "invalid-credentials" }, 401);
-    }
-    throw new AuthRequestError({ kind: "network" });
-  }
-  try {
-    const result = await call(token);
-    assertSessionCycle(cycle);
-    return result;
-  } catch (error) {
-    assertSessionCycle(cycle);
-    const unauthorized = isAuthRequestError(error) && error.status === 401;
-    if (!retryOnUnauthorized || !unauthorized) throw error;
-    const next = await recoverAccessToken(token, cycle);
-    assertSessionCycle(cycle);
-    if (!next) throw error;
-
-    const result = await call(next);
-    assertSessionCycle(cycle);
-    return result;
-  }
-}
-
 export async function signOut(
   expectedCycle = sessionStore.getCycle(),
 ): Promise<SignOutConfirmation> {
@@ -354,32 +310,4 @@ export async function signOut(
     stopListening();
     stopListeningToStarts();
   }
-}
-
-export async function signOutEverywhere(): Promise<void> {
-  const cycle = sessionStore.getCycle();
-  await withBearer(authHttp.logoutAll, true);
-  assertSessionCycle(cycle);
-  endSession("signed-out", true);
-}
-
-export async function changePassword(body: {
-  current_password: string;
-  new_password: string;
-}): Promise<void> {
-  const cycle = sessionStore.getCycle();
-  await withBearer((token) => authHttp.changePassword(token, body), false);
-  assertSessionCycle(cycle);
-  endSession("credentials-changed", true);
-}
-
-export async function completePasswordReset(body: {
-  challenge_id: string;
-  otp_code: string;
-  new_password: string;
-}): Promise<void> {
-  const cycle = sessionStore.getCycle();
-  await authHttp.completePasswordReset(body);
-  assertSessionCycle(cycle);
-  endSession("credentials-changed", true);
 }

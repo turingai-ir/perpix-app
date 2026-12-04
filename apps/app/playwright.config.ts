@@ -1,6 +1,14 @@
+import { execFileSync } from "node:child_process";
+
 import { defineConfig, devices } from "@playwright/test";
 
 const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+
+// The dev server's Paraglide plugin writes `src/paraglide` as `virtual:` modules that only Vite can serve.
+// Specs import app code in Node before any setup runs, so the messages are compiled to plain files here.
+execFileSync(pnpmCommand, ["exec", "perpix-i18n", "compile"], {
+  stdio: "ignore",
+});
 
 /**
  * Read environment variables from file.
@@ -16,7 +24,16 @@ const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 export default defineConfig({
   testDir: ".",
   testMatch: ["__tests__/**/*.spec.ts", "src/**/_tests/**/*.spec.ts"],
-  testIgnore: [".kilo/**"],
+  // Unit specs run by Vitest share the `.spec.ts` suffix and break Playwright's collection.
+  testIgnore: [
+    ".kilo/**",
+    "__tests__/history-core.spec.ts",
+    "__tests__/studio-v2-design-command.spec.ts",
+    "__tests__/studio-v2-export-plan.spec.ts",
+    "__tests__/studio-v2-paint-document.spec.ts",
+    "__tests__/studio-v2-text-layout.spec.ts",
+    "__tests__/studio-v2-timeline-bands.spec.ts",
+  ],
   /* The mocked image-composer harness is not safe across concurrent contexts. */
   fullyParallel: false,
   /* Fail the build on CI if you accidentally left test.only in the source code. */

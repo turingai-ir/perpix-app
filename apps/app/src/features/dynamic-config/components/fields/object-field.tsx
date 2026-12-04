@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib/utils";
 import { resolvePropertyInputType } from "../../model/field-schema";
 import type { DynamicConfigFieldProps } from "../../model/field-types";
 
-export type RenderDynamicConfigField = (props: {
+type RenderDynamicConfigField = (props: {
   fieldName: string;
   property: JsonSchemaProperty;
 }) => ReactNode;

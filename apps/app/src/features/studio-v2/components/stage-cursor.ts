@@ -4,7 +4,7 @@ import type Konva from "konva";
  * The mouse cursors of the canvases. A canvas has one element, so what the pointer is over has to be told to
  * it: the cursor is set on the stage's container as the pointer enters a node and leaves it.
  */
-export type StageCursor =
+type StageCursor =
   | "default"
   | "pointer"
   | "move"

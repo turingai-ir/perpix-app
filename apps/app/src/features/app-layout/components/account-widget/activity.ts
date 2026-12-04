@@ -1,4 +1,4 @@
-export interface ActivityTransaction {
+interface ActivityTransaction {
   amount_usdmicro: number;
   created_at: string;
 }

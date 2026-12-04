@@ -8,7 +8,7 @@ export type CropRatioId =
   | "9:16"
   | "1.91:1";
 
-export interface CropRatioOption {
+interface CropRatioOption {
   id: CropRatioId;
   label: string;
   value: number | null;

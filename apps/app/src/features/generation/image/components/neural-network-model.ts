@@ -1,10 +1,10 @@
-export interface NeuralNode {
+interface NeuralNode {
   x: number;
   y: number;
   depth: number;
 }
 
-export interface NeuralEdge {
+interface NeuralEdge {
   from: number;
   to: number;
 }

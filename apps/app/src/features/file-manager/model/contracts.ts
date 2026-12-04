@@ -16,13 +16,13 @@ export const FILE_MANAGER_ALLOWED_CONTENT_TYPES = [
 import { z } from "zod";
 import type { SchemaFileManagerUploadFileResponse } from "@/shared/api/api";
 
-export const mediaFactsSchema = z.object({
+const mediaFactsSchema = z.object({
   kind: z.enum(["image", "video", "audio"]),
   width: z.number().positive().nullable().optional(),
   height: z.number().positive().nullable().optional(),
   duration_seconds: z.number().nonnegative().nullable().optional(),
 });
-export type MediaFacts = z.infer<typeof mediaFactsSchema>;
+type MediaFacts = z.infer<typeof mediaFactsSchema>;
 export type UserFileItem = SchemaFileManagerUploadFileResponse & {
   media_metadata?: MediaFacts | null;
 };

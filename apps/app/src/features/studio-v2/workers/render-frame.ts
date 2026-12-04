@@ -3,7 +3,7 @@ import { paintDocument } from "../model/paint-document";
 import type { FrameRequest } from "./frame-api";
 
 /** The size of the picture for `request`: the design's proportions, its longest side at most `maxSide`. */
-export const frameSize = ({ width, height, maxSide }: FrameRequest) => {
+const frameSize = ({ width, height, maxSide }: FrameRequest) => {
   const scale = Math.min(1, maxSide / Math.max(width, height));
   return {
     width: Math.max(1, Math.round(width * scale)),

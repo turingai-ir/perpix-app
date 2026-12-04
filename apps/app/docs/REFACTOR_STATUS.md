@@ -1,6 +1,6 @@
 # وضعیت بازسازی فرانت PerPix
 
-> به‌روزرسانی: ۱۰ نوامبر ۲۰۲۶ · قواعد پایدار معماری در `docs/agent-guides/FRONTEND_ARCHITECTURE_FULL.md` هستند. این فایل فقط وضعیت کار جاری است و با پیشرفت کار به‌روز یا حذف می‌شود.
+> به‌روزرسانی: ۴ دسامبر ۲۰۲۶ · قواعد پایدار معماری در `docs/agent-guides/FRONTEND_ARCHITECTURE_FULL.md` هستند. این فایل فقط وضعیت کار جاری است و با پیشرفت کار به‌روز یا حذف می‌شود.
 
 ## کارهای ادغام‌شده در `main`
 
@@ -16,37 +16,27 @@
 | `84badaa` | راهنمای شارژ کیف پول بعد از خرید اشتراک                                                                                    |
 | `892d814` | حفظ همه‌ی ورودی‌ها (رفرنس، تنظیمات) هنگام retry و بعد از شکست                                                              |
 
-## کار refactor که در این ریپو پیدا نمی‌شود
+## کار refactor جداسازی منطق
 
-برنچ `refactor/separate-logic-from-ui` در worktree `../perpix-app-refactor` ساخته شده بود. نه برنچ، نه worktree و نه کامیت‌های زیر در این ریپو (محلی یا remote) وجود ندارند. اگر روی سیستم دیگری است باید push شود، وگرنه کار از نو انجام می‌شود.
-
-| کامیت     | خلاصه                                                                                                                 | وضعیت گزارش‌شده                  |
-| --------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `22d9450` | providerهای رویداد (`ai-task-events`، `payment`) فقط یک هوک صدا می‌زنند؛ منطق به `model/` و `hooks/` رفت              | tsc و lint تمیز                  |
-| `7508fe5` | شکستن `generation/hooks/model.ts` و `generation-page.ts`؛ قواعد گفتگو در `model/conversation-messages.ts` با تست      | tsc و lint تمیز، ۱۵ تست واحد پاس |
-| `10994c5` | انتقال فایل‌های جابه‌جا: `use-account-widget`، `account-activity`، `file-media`، `neural-network`، `use-video-output` | tsc و lint تمیز                  |
-| `7e3d349` | منطق `file-field.tsx` به `useFileField`                                                                               | ۱۲ خطای ESLint                   |
-
-درس `7e3d349` برای انجام دوباره: قاعده‌ی `react-hooks` خطای «Cannot access refs during render» می‌دهد اگر `containerRef` داخل آبجکت برگشتی هوک باشد و کامپوننت آن را در render بخواند. ref را در خود کامپوننت بساز (`useRef`) و به `useFileField` پاس بده.
+برنچ `refactor/separate-logic-from-ui` پیدا شد و در این شاخه ادغام شده است. کارش در یک کامیت (`bff7cac2`، ۷۷ فایل) است، نه چهار کامیت جدایی که قبلاً گزارش شده بود: providerهای رویداد، شکستن `generation/hooks/model.ts` و `generation-page.ts`، و انتقال منطق کامپوننت‌ها به هوک.
 
 ## مشکلات باز
 
-1. **۴۰ تست e2e در baseline شکست خورده‌اند** (تا تست ۲۸۳ از ۶۷۲، قبل از ادغام در `main`). هنوز بررسی نشده‌اند. بعضی (`generation-history*`، `image-conversation`، `generation-video-prompt-box`، `dynamic-config-schema`) کدی را لمس می‌کنند که در همین دوره عوض شده، پس ممکن است از تغییرات جدید باشند.
+1. **۲۸ تست e2e روی همین شاخه شکست می‌خورند** (اجرای کامل ۴ دسامبر ۲۰۲۶: ۸۹۵ تست، ۸۲۶ پاس با ۴ worker؛ هر شکست جدا با یک worker دوباره اجرا شد و ۱۰ تا پاس شدند). هر ۲۸ تا روی `b8955e6c` بدون تغییرات این دور هم شکست می‌خورند، پس از کار این دور نیستند:
 
-   | فایل تست                                                                                                                                                                        | تعداد شکست |
-   | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-   | `sidebar-install-accessibility.spec.ts`                                                                                                                                         | ۱۰         |
-   | `login-hero-motion.spec.ts`                                                                                                                                                     | ۷          |
-   | `release-readiness.spec.ts`                                                                                                                                                     | ۶          |
-   | `media-preview-actions.spec.ts`                                                                                                                                                 | ۴          |
-   | `generation-history-recovery.spec.ts`                                                                                                                                           | ۴          |
-   | `profile-settings.spec.ts`                                                                                                                                                      | ۳          |
-   | `generation-history.spec.ts`                                                                                                                                                    | ۳          |
-   | `image-settings.spec.ts`                                                                                                                                                        | ۲          |
-   | بقیه (هر کدام ۱): `support-chat-provider`، `production-bundle`، `number`، `image-conversation`، `generation-video-prompt-box`، `dynamic-config-schema`، `animation-performance` | ۷          |
+   | فایل تست | تعداد |
+   | --- | --- |
+   | `auth/_tests/auth-sign-out-pending.spec.ts` | ۵ |
+   | `auth/_tests/auth-sign-out.spec.ts` | ۴ |
+   | `dashboard/_tests/home-dashboard.spec.ts` | ۴ |
+   | `generation-history-recovery.spec.ts` | ۴ |
+   | `generation-history.spec.ts` | ۳ |
+   | `router/_tests/dynamic-import-recovery.spec.ts` | ۲ |
+   | بقیه (هر کدام ۱): `dynamic-config-schema`، `generation-video-prompt-box`، `production-bundle`، `sidebar-install-accessibility`، `wallet-checkout`، `file-manager` | ۶ |
 
-2. **`shared` از `features` import می‌کند** در پنج فایل. فهرست و جهت اصلاح در بخش ۱ سند معماری است.
-3. **چرخه در تست‌ها:** `file-manager/_tests/harness.tsx` از `media-uploader` import می‌کند.
+   ۲۷ تست هم اجرا نشدند (بلوک‌های سریالی بعد از اولین شکست متوقف می‌شوند).
+2. **چرخه در تست‌ها رفع شد:** `Picker` به `media-uploader/_tests/picker-harness.tsx` رفت.
+3. **`shared` → `features`:** فقط `shared/api/client.ts` مانده که استثنای مستند سند معماری است.
 
 ## Studio v2 (شاخه‌ی `chore/monorepo`، دسامبر ۲۰۲۶)
 
@@ -95,35 +85,19 @@
 
 ## کارهای باقی‌مانده به ترتیب اولویت
 
-1. پیدا کردن و push کردن برنچ refactor، یا تصمیم به انجام دوباره‌ی آن.
-2. baseline کامل روی `main` و دسته‌بندی هر ۴۰ شکست (و هر شکست جدید): قدیمی، ناشی از تغییرات این دوره، یا ناپایدار. شکست‌های ناشی از تغییرات این دوره قبل از هر کار دیگری رفع شوند.
-3. جدا کردن منطق از کامپوننت‌هایی که منطق داده دارند:
-   - `ai-task-events/components/ai-task-events-provider.tsx` و provider رویداد `payment`
-   - `app-layout/components/sidebar/history.tsx`
-   - `auth/components/login-form.tsx` و `challenge-start-form.tsx`
-   - `app/app.tsx`
-   - `shared/components/media-preview-item.tsx`
-   - `media-uploader/components/video-preview-button.tsx` و `audio-preview-button.tsx`
-   - `generation/video/components/reference-board.tsx` و `studio-footer.tsx`
-   - `dynamic-config/components/setting-help-popover.tsx`
-   - `payment/components/payment-redirect-controls.tsx`
+انجام‌شده در ۴ دسامبر ۲۰۲۶:
+- جداسازی منطق از کامپوننت‌ها: بیشترش در `bff7cac2` بود. منطق پخش `audio-`/`video-preview-button` در `useMediaPreview` یکی شد. بقیه‌ی کامپوننت‌های فهرست قبلی فقط state بصری دارند.
+- `auth/services/session-manager.ts` (۳۸۵ → ۳۱۳ خط): کارهای حساب (`signOutEverywhere`، `changePassword`، `completePasswordReset`) در `account-actions.ts` و نیت خروج در `sign-out-intent.ts`. fallback نبودن Web Locks حذف شد.
+- `use-dynamic-config-form.ts` (۳۲۳ → ۲۷۹ خط): دو effect همگام‌سازی در `use-dynamic-config-sync.ts`.
+- `appLayoutAtom` و `pendingUploadsGroupedAtom` دیگر export نمی‌شوند؛ جایشان `useCloseSidebar` و `clearPendingUploads` است.
+- `export` از ۹۵ نماد که فقط در فایل خودشان استفاده می‌شدند برداشته شد؛ `writeStream` و `DesignAssistant` که هیچ استفاده‌ای نداشتند حذف شدند.
+- Playwright: پیام‌های Paraglide قبل از بارگذاری specها به فایل معمولی compile می‌شوند (dev server آن‌ها را `virtual:` می‌سازد) و specهای Vitest در `__tests__` از جمع‌آوری کنار گذاشته شدند.
 
-   کامپوننت‌هایی که فقط effect بصری دارند (`editor-ruler-layer`، `image-crop-overlay`، `dashboard-scroll-companion`) مجازند و دست نمی‌خورند.
-
-4. شکستن فایل‌های بزرگ:
-   - `generation/hooks/model.ts` (۳۷۵ خط) و `generation/hooks/generation-page.ts` (۴۵۳ خط) طبق نقشه‌ی بخش ۲ سند معماری
-   - `dynamic-config/model/form-schema.ts` (۱۰۰۰ خط) به visibility، sanitize، defaults، resolver و field-meta
-   - `auth/services/session-manager.ts` (۳۸۱ خط)
-   - `dynamic-config/hooks/use-dynamic-config-form.ts` (۳۲۳ خط)
-   - `editor/components/editor-studio-inspector.tsx` (۳۲۰ خط)
-5. رفع تخلف‌های `shared` → `features`.
-6. برداشتن `export` از نمادهایی که فقط داخل فایل خودشان استفاده می‌شوند (به جز API کامپوننت‌های shadcn).
-7. کارهای کوچکی که بخش ۳ و ۷ سند معماری مشخص کرده‌اند:
-   - جایگزینی رنگ‌های hex در CSS Moduleهای صحنه‌های هنری با token (۱۲ فایل). نیاز به بررسی بصری دارد.
-   - انتقال منطق snap از `editor/hooks/use-image-alignment-snap.ts` به `editor/model/image-alignment.ts` با تست واحد.
-   - export هوک به‌جای atom برای `appLayoutAtom` و `pendingUploadsGroupedAtom`.
-   - حذف `public/sw.js` (kill-switch) بعد از چند هفته از ۷ نوامبر ۲۰۲۶.
-   - رفع چرخه‌ی تست `file-manager/_tests/harness.tsx` → `media-uploader`.
+باقی‌مانده:
+1. رفع ۲۸ تست شکست‌خورده‌ی بالا.
+2. شکستن `dynamic-config/model/form-schema` و `editor-studio-inspector` لازم نیست (حالا ۱۲ و ۵۰ خط‌اند).
+3. جایگزینی رنگ‌های hex در CSS Moduleهای صحنه‌های هنری با token (۱۲ فایل). نیاز به بررسی بصری دارد.
+4. حذف `public/sw.js` (kill-switch) بعد از چند هفته از ۷ نوامبر ۲۰۲۶؛ تصمیمش با تیم است.
 
 ## ابزار پیدا کردن کد مرده
 

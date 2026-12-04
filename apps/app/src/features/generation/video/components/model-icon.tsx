@@ -3,7 +3,7 @@ import { useState } from "react";
 import { getModelLogo } from "@/features/generation/model/model-logo";
 import { cn } from "@/shared/lib/utils";
 
-export function getModelMark(name: string) {
+function getModelMark(name: string) {
   const normalizedName = name.toLocaleLowerCase();
   if (normalizedName.includes("wan")) return "W";
   if (normalizedName.includes("grok")) return "x";

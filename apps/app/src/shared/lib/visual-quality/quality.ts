@@ -11,7 +11,7 @@ type NavigatorHints = Navigator & {
   connection?: { saveData?: boolean };
 };
 
-export const VISUAL_QUALITY_STORAGE_KEY = "perpix:visual-quality";
+const VISUAL_QUALITY_STORAGE_KEY = "perpix:visual-quality";
 const QUERY_PARAM = "fx";
 // Re-check automatic decisions weekly: hardware, browser and displays change.
 const AUTO_DECISION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -67,9 +67,7 @@ function usesSoftwareRenderer(): boolean {
   }
 }
 
-export function detectHardwareQuality(
-  nav: NavigatorHints = navigator,
-): VisualQuality {
+function detectHardwareQuality(nav: NavigatorHints = navigator): VisualQuality {
   if (nav.connection?.saveData) return "lite";
   if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return "lite";
   if (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency < 4) return "lite";

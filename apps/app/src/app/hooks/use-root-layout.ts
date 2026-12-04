@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useMatches } from "react-router";
 import { toast } from "sonner";
-import { useSetAtom } from "jotai";
 
 import {
   FetchHttpError,
@@ -14,7 +13,7 @@ import { getViewportBreakpoints } from "@/shared/hooks/use-viewport-breakpoint";
 import { appEventBus } from "@/shared/lib/event-bus";
 import { useAuthStatus, useSessionLifecycle } from "@/features/auth";
 import { usePricingFeature } from "@/features/pricing";
-import { appLayoutAtom } from "@/features/app-layout";
+import { useCloseSidebar } from "@/features/app-layout";
 
 const AUTH_ENDPOINT_PREFIX = "/api/v1/auth/";
 const AUTH_ENDPOINTS_WITH_OWN_ERRORS = "api-tokens";
@@ -37,7 +36,7 @@ export function useRootLayout() {
   useSessionLifecycle();
   const { openPricingFeature } = usePricingFeature();
   const location = useLocation();
-  const setAppLayoutState = useSetAtom(appLayoutAtom);
+  const closeSidebar = useCloseSidebar();
   const previousPathnameRef = useRef(location.pathname);
 
   useEffect(() => {
@@ -148,11 +147,8 @@ export function useRootLayout() {
 
     if (getViewportBreakpoints().lg) return;
 
-    setAppLayoutState((state) => ({
-      ...state,
-      isSidebarOpen: false,
-    }));
-  }, [location.pathname, setAppLayoutState]);
+    closeSidebar();
+  }, [location.pathname, closeSidebar]);
 
   const matches = useMatches();
   const matchWithTitle = [...matches]

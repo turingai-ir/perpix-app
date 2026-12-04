@@ -8,7 +8,7 @@ import {
   type UseIdentityCardProps,
 } from "../../hooks/use-identity-card";
 
-export type IdentityCardProps = UseIdentityCardProps;
+type IdentityCardProps = UseIdentityCardProps;
 
 export const IdentityCard: FC<IdentityCardProps> = ({ user, displayName }) => {
   const {

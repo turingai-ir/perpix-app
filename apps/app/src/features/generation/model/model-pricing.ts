@@ -1,6 +1,6 @@
 type PricingTier = Record<string, unknown>;
 
-export type ModelUsdmicroRange = {
+type ModelUsdmicroRange = {
   max: number;
   min: number;
 };

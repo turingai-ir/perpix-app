@@ -8,9 +8,9 @@ import {
 
 /** The version of the document format the editor writes; the backend only stores it next to the document. */
 export const DOCUMENT_SCHEMA_VERSION = 2;
-export const ALLOWED_FPS = [24, 30, 60] as const;
-export const DEFAULT_FPS = 30;
-export type DocumentFps = (typeof ALLOWED_FPS)[number];
+const ALLOWED_FPS = [24, 30, 60] as const;
+const DEFAULT_FPS = 30;
+type DocumentFps = (typeof ALLOWED_FPS)[number];
 
 type Raw = Record<string, unknown>;
 

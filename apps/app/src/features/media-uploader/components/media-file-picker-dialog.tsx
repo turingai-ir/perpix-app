@@ -16,7 +16,7 @@ import {
   type UseMediaFilePickerDialogOptions,
 } from "../hooks/use-media-file-picker-dialog";
 
-export type MediaFilePickerDialogProps = UseMediaFilePickerDialogOptions;
+type MediaFilePickerDialogProps = UseMediaFilePickerDialogOptions;
 
 export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
   props,

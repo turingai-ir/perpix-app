@@ -34,7 +34,7 @@ export const BASE_DEFAULTS: Pick<BaseObject, "opacity" | "animation"> = {
 };
 
 /** A kind of object is told apart from the others by its `kind`. */
-export interface KindedObject extends BaseObject {
+interface KindedObject extends BaseObject {
   kind: string;
 }
 
@@ -58,12 +58,12 @@ export interface ObjectPainter<T extends KindedObject> {
 }
 
 /** The fields of an object that a property panel may change; its identity and kind never change. */
-export type ObjectPatch<T extends KindedObject> = T extends unknown
+type ObjectPatch<T extends KindedObject> = T extends unknown
   ? Partial<Omit<T, "id" | "kind">>
   : never;
 
 /** How a kind of object may be transformed on the canvas. */
-export interface TransformRules {
+interface TransformRules {
   rotate: boolean;
   /** Resizing keeps the proportions; the handles are then only the corners. */
   keepRatio: boolean;

@@ -72,7 +72,7 @@ export function formatLocalizedNumber({ value }: FormatLocalizedNumberParams) {
   }).format(value);
 }
 
-export const persianNumbersToEnglish = (str: string) => {
+const persianNumbersToEnglish = (str: string) => {
   return str.replace(/[\u06F0-\u06F9\u0660-\u0669]/g, (char) => {
     const code = char.charCodeAt(0);
     // Persian digits: \u06F0 - \u06F9 → 0-9

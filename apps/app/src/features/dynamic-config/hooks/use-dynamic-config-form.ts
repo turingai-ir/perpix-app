@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -7,12 +7,15 @@ import {
   buildFieldMeta,
   createValidationMessages,
   EMPTY_CONFIG_SCHEMA,
-  getConditionalProperty,
   getOrderedFieldNames,
   getVisibleConfigFields,
   sanitizeConfigValues,
   stripUndefinedDeep,
 } from "../model/form-schema";
+import {
+  useKeepEnumValuesAllowed,
+  useResetOnSchemaChange,
+} from "./use-dynamic-config-sync";
 
 const EMPTY_PRESERVED_FIELDS: readonly string[] = [];
 import type {
@@ -127,62 +130,15 @@ export function useDynamicConfigForm({
   });
   const currentValues = useWatch({ control: form.control });
 
-  useEffect(() => {
-    for (const fieldName of Object.keys(safeConfigSchema.properties)) {
-      const property = getConditionalProperty(
-        safeConfigSchema,
-        fieldName,
-        currentValues,
-      );
-      const options = property?.enum;
-      const currentValue = currentValues[fieldName];
-
-      const isCurrentValueAllowed = options?.some((option) =>
-        Object.is(option, currentValue),
-      );
-
-      if (!options || currentValue === undefined || isCurrentValueAllowed) {
-        continue;
-      }
-
-      const nextValue =
-        property.default !== undefined &&
-        options.some((option) => Object.is(option, property.default))
-          ? property.default
-          : options[0];
-
-      if (nextValue !== undefined) {
-        form.setValue(fieldName, nextValue, { shouldValidate: true });
-      }
-    }
-  }, [currentValues, form, safeConfigSchema]);
-
-  const prevSchemaKeyRef = useRef(resolvedSchemaKey);
-
-  useEffect(() => {
-    if (!autoResetOnSchemaChange) return;
-
-    if (prevSchemaKeyRef.current !== resolvedSchemaKey) {
-      prevSchemaKeyRef.current = resolvedSchemaKey;
-      const currentFormValues = form.getValues();
-      const preservedValues = Object.fromEntries(
-        preserveFieldsOnSchemaChange.flatMap((fieldName) =>
-          fieldName in safeConfigSchema.properties &&
-          currentFormValues[fieldName] !== undefined
-            ? [[fieldName, currentFormValues[fieldName]]]
-            : [],
-        ),
-      );
-      form.reset({ ...defaultValues, ...preservedValues });
-    }
-  }, [
-    resolvedSchemaKey,
-    autoResetOnSchemaChange,
+  useKeepEnumValuesAllowed(form, safeConfigSchema, currentValues);
+  useResetOnSchemaChange({
     form,
+    schemaKey: resolvedSchemaKey,
+    enabled: autoResetOnSchemaChange,
     defaultValues,
-    preserveFieldsOnSchemaChange,
-    safeConfigSchema.properties,
-  ]);
+    preserveFields: preserveFieldsOnSchemaChange,
+    schemaProperties: safeConfigSchema.properties,
+  });
 
   const visibleFieldSignature = useWatch({
     control: form.control,
@@ -291,7 +247,7 @@ export function useDynamicConfigForm({
     ) => {
       return handleSubmit((values) => onValid(values), onInvalid);
     },
-    [form, handleSubmit],
+    [handleSubmit],
   );
 
   return {

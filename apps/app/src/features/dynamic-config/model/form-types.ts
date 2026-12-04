@@ -11,7 +11,7 @@ export type JsonSchemaType =
   | "object"
   | "null";
 
-export type JsonConfigUiField = {
+type JsonConfigUiField = {
   widget?: string | null;
   title?: string | null;
   description?: string | null;

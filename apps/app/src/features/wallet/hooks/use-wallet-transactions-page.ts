@@ -16,7 +16,7 @@ export const transactionFilters = [
   WalletTransactionTypeEnumMap.WITHDRAW,
   WalletTransactionTypeEnumMap.REFUND,
 ] as const;
-export type WalletFilterType = (typeof transactionFilters)[number];
+type WalletFilterType = (typeof transactionFilters)[number];
 
 export function useWalletTransactionsPage() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);

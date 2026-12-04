@@ -13,7 +13,7 @@ import {
 import { useAppTranslate } from "@/shared/hooks";
 import type { ToolCategory } from "../model/tool-categories";
 
-export interface DockTool {
+interface DockTool {
   kind: string;
   /** The message key of its label. */
   labelKey: string;

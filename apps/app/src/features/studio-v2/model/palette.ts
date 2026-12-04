@@ -10,7 +10,7 @@ export const PALETTE = {
   purple: "#8b5cf6",
 } as const;
 
-export type PaletteName = keyof typeof PALETTE;
+type PaletteName = keyof typeof PALETTE;
 
 export const PALETTE_NAMES = Object.keys(PALETTE) as PaletteName[];
 

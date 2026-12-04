@@ -5,7 +5,7 @@ import type { DynamicConfigForm } from "../../model/field-types";
 
 export type { MediaPreviewType };
 
-export const DEFAULT_FILE_ACCEPT = ["image/jpeg", "image/png"] as const;
+const DEFAULT_FILE_ACCEPT = ["image/jpeg", "image/png"] as const;
 
 // Browsers label one format several ways; the gateway stores the first label of each.
 const CONTENT_TYPE_LABELS: Record<string, string> = {

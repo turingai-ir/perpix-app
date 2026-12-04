@@ -3,13 +3,13 @@ import { localStore, type DesignMeta } from "./local-store";
 import { listAllFiles, removePath } from "./opfs";
 import { planSweep, type JobStatus, type SweepInput } from "./sweep-plan";
 
-export interface SweepContext {
+interface SweepContext {
   /** The designs the server listed, or `null` when the list was partial or failed. */
   serverDesigns: ReadonlySet<string> | null;
   serverListAt: number;
 }
 
-export interface SweepReport {
+interface SweepReport {
   ran: boolean;
   removed: number;
   failed: number;

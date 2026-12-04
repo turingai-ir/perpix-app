@@ -38,7 +38,7 @@ const placement = {
  * What an assistant may ask the editor to do, as data. Every command is checked before any of them is applied,
  * so a reply that is partly wrong changes nothing.
  */
-export const designCommandSchema = z.discriminatedUnion("op", [
+const designCommandSchema = z.discriminatedUnion("op", [
   z.object({
     op: z.literal("add"),
     object: z.discriminatedUnion("kind", [
@@ -67,7 +67,7 @@ export const designCommandSchema = z.discriminatedUnion("op", [
 ]);
 export type DesignCommand = z.infer<typeof designCommandSchema>;
 
-export type ParsedCommands =
+type ParsedCommands =
   | { ok: true; commands: DesignCommand[] }
   | { ok: false; error: string };
 
@@ -167,8 +167,3 @@ export const commandsRecipe =
       }
     }
   };
-
-/** Where an assistant is asked for commands: the backend's AI, a fake in a test. */
-export interface DesignAssistant {
-  propose: (prompt: string, document: DesignDocument) => Promise<unknown>;
-}

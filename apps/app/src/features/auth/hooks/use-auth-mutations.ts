@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import * as authHttp from "../services/auth-http";
+import * as accountActions from "../services/account-actions";
 import * as sessionManager from "../services/session-manager";
 import { sessionStore } from "../services/session-store";
 
@@ -47,13 +48,13 @@ export const useCompleteRegistrationMutation = () =>
 export const useCompletePasswordResetMutation = () =>
   useMutation({
     ...AUTH_MUTATION_OPTIONS,
-    mutationFn: sessionManager.completePasswordReset,
+    mutationFn: accountActions.completePasswordReset,
   });
 
 export const useChangePasswordMutation = () =>
   useMutation({
     ...AUTH_MUTATION_OPTIONS,
-    mutationFn: sessionManager.changePassword,
+    mutationFn: accountActions.changePassword,
   });
 
 export const useSignOutMutation = () =>
@@ -65,7 +66,7 @@ export const useSignOutMutation = () =>
 export const useSignOutEverywhereMutation = () =>
   useMutation({
     ...AUTH_MUTATION_OPTIONS,
-    mutationFn: sessionManager.signOutEverywhere,
+    mutationFn: accountActions.signOutEverywhere,
   });
 
 export const useStartAuthMutation = () =>

@@ -1,7 +1,7 @@
 /** The space one line takes, as a multiple of the font size. */
 export const LINE_HEIGHT = 1.5;
 export const FONT_NAME = "Dastkhat";
-export const FONT_FAMILY = `${FONT_NAME}, system-ui, sans-serif`;
+const FONT_FAMILY = `${FONT_NAME}, system-ui, sans-serif`;
 
 /** Measures how wide a piece of text is, in the font the text is drawn in. */
 export type MeasureText = (text: string) => number;

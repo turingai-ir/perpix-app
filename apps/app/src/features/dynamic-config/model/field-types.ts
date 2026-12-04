@@ -7,7 +7,7 @@ import type {
 export type DynamicConfigForm = ReturnType<typeof useDynamicConfigForm>;
 export type FieldLayout = "inline" | "stacked";
 export type FieldInputType = FieldMeta["inputType"];
-export type DynamicConfigOption = string | number | boolean | null;
+type DynamicConfigOption = string | number | boolean | null;
 export type DynamicConfigOptions = readonly DynamicConfigOption[];
 
 export interface DynamicConfigFieldProps {

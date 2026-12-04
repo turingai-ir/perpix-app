@@ -46,7 +46,7 @@ interface Removal {
   opfsFiles: string[];
 }
 
-export interface SweepPlan extends Removal {
+interface SweepPlan extends Removal {
   designs: string[];
   pressureSteps: Removal[];
   unknownKeys: string[];

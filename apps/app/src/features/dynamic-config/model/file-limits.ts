@@ -1,7 +1,7 @@
 import type { JsonSchemaProperty } from "./form-types";
 
 /** The gateway's size and length limits for one file field (its `file_constraints`). */
-export type FileLimits = {
+type FileLimits = {
   maxBytes?: number;
   minSeconds?: number;
   maxSeconds?: number;

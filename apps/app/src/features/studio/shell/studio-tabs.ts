@@ -2,7 +2,7 @@ import { Captions, FolderOpen, type LucideIcon } from "lucide-react";
 
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 
-export interface StudioTab {
+interface StudioTab {
   to: string;
   labelKey: string;
   icon: LucideIcon;

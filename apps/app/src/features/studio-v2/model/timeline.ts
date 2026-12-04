@@ -7,7 +7,7 @@ export const MAX_DURATION = 60;
 /** Times are kept to a tenth of a second, which is as fine as the timeline lets anyone place anything. */
 export const TIME_STEP = 0.1;
 /** The shortest a clip can be: one step. */
-export const MIN_CLIP = TIME_STEP;
+const MIN_CLIP = TIME_STEP;
 
 /** `time` to the nearest tenth of a second, without the float noise that `0.1 * 3` brings. */
 export const roundTime = (time: number): number =>

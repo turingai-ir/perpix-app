@@ -14,7 +14,7 @@ export interface Guide {
   position: number;
 }
 
-export interface Snap {
+interface Snap {
   /** How far to move the object so it sits on the lines. */
   dx: number;
   dy: number;

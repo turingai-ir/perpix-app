@@ -5,12 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
-export type PricingPlanActionKind =
-  | "buy"
-  | "upgrade"
-  | "renew"
-  | "current"
-  | "lower";
+type PricingPlanActionKind = "buy" | "upgrade" | "renew" | "current" | "lower";
 
 type PricingPlanActionProps = {
   kind: PricingPlanActionKind;

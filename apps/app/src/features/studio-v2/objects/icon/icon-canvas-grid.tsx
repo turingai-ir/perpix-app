@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { iconPath2D, type IconCatalog } from "./icon-catalog";
 
-export interface GridIcon {
+interface GridIcon {
   name: string;
   /** What the icon is called to a person: the search words, also its accessible name. */
   words: string;

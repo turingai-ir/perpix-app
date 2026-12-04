@@ -8,9 +8,9 @@ export const ANIMATION_PRESETS = [
   "slideRight",
   "zoom",
 ] as const;
-export const ANIMATION_EASES = ["linear", "easeOut", "easeInOut"] as const;
-export const MIN_EFFECT = 0.1;
-export const MAX_EFFECT = 3;
+const ANIMATION_EASES = ["linear", "easeOut", "easeInOut"] as const;
+const MIN_EFFECT = 0.1;
+const MAX_EFFECT = 3;
 export const DEFAULT_EFFECT_DURATION = 0.6;
 
 export const effectSchema = z.object({

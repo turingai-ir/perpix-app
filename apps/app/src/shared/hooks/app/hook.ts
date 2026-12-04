@@ -5,7 +5,7 @@ import { appContext } from "./context";
 
 import { useAppTranslate } from "@/shared/hooks/i18";
 
-export class OfflineMutationGuardError extends Error {
+class OfflineMutationGuardError extends Error {
   constructor() {
     super("Mutation cannot run while the app is offline.");
     this.name = "OfflineMutationGuardError";

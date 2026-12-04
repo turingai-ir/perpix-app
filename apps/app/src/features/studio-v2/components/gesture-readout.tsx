@@ -4,7 +4,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { formatTime } from "../model/timeline";
 
 /** What a gesture is setting right now: the span of a clip, or the length of the design. */
-export type ReadoutValue =
+type ReadoutValue =
   | { start: number; end: number; length: number }
   | { length: number; start?: undefined; end?: undefined };
 

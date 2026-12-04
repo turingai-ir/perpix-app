@@ -1,6 +1,6 @@
 import type { AuthStatus, IssuedSession } from "../model/types";
 
-export interface SessionSnapshot {
+interface SessionSnapshot {
   status: AuthStatus;
   /** Changes on sign-in and sign-out, never on refresh. */
   cycle: number;

@@ -11,11 +11,11 @@ import type {
   SchemaAiTaskMessageResponse,
 } from "@/shared/api";
 
-export type ConfigDefaultsResolver = (
+type ConfigDefaultsResolver = (
   lastMessageConfig: SchemaAiTaskMessageResponse["ai_model_config"] | undefined,
 ) => Record<string, unknown> | undefined;
 
-export interface PromptBoxExtraContentProps {
+interface PromptBoxExtraContentProps {
   dynamicForm: DynamicConfigForm;
   isFormBusy: boolean;
   isUploadingMedia: boolean;

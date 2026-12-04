@@ -10,7 +10,7 @@ import {
   SLIDER_CLASS,
 } from "./editor-styles";
 
-export type EditorExportFormat = "png" | "jpeg" | "webp";
+type EditorExportFormat = "png" | "jpeg" | "webp";
 
 export interface EditorExportPanelProps {
   editor: ImageEditorWorkspaceViewModel;

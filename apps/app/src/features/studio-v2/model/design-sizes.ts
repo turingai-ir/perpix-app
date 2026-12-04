@@ -2,7 +2,7 @@
 export const MIN_DESIGN_SIDE = 16;
 export const MAX_DESIGN_SIDE = 8000;
 
-export interface DesignSize {
+interface DesignSize {
   id: string;
   width: number;
   height: number;

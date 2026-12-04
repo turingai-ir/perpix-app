@@ -13,7 +13,7 @@ export const paymentFilters = [
   "pending",
   "failed",
 ] as const;
-export type PaymentFilterType = (typeof paymentFilters)[number];
+type PaymentFilterType = (typeof paymentFilters)[number];
 
 export function usePaymentsPage() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);

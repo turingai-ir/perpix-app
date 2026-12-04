@@ -2,9 +2,10 @@ import { queryClient } from "@/shared/lib/react-query";
 
 import { clearPaymentSession } from "@/features/payment";
 import { onSessionEnded } from "@/features/auth/session";
-import { clearUploadSession } from "@/features/file-manager/services/upload-session";
-import { pendingUploadsGroupedAtom } from "@/features/file-manager/hooks/upload-state";
-import { jotaiStore } from "@/shared/lib/jotai-store";
+import {
+  clearPendingUploads,
+  clearUploadSession,
+} from "@/features/file-manager";
 import { clearExportStorage } from "@/features/studio/session";
 import { captureError } from "@/shared/lib/observability";
 
@@ -19,5 +20,5 @@ onSessionEnded(() => {
   clearPaymentSession();
   clearUploadSession();
   void clearExportStorage().catch(captureError);
-  jotaiStore.set(pendingUploadsGroupedAtom, new Map());
+  clearPendingUploads();
 });

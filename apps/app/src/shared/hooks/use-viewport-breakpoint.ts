@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export const BREAKPOINTS = {
+const BREAKPOINTS = {
   sm: "(min-width: 40rem)",
   md: "(min-width: 48rem)",
   lg: "(min-width: 64rem)",
@@ -8,7 +8,7 @@ export const BREAKPOINTS = {
   "2xl": "(min-width: 96rem)",
 } as const;
 
-export type BreakpointKey = keyof typeof BREAKPOINTS;
+type BreakpointKey = keyof typeof BREAKPOINTS;
 
 let lastMatches: Record<BreakpointKey, boolean> | null = null;
 

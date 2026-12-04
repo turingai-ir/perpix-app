@@ -9,7 +9,7 @@ import { isVisibleAt } from "../model/timeline";
 import type { Painter } from "../objects/base";
 import type { DesignObject } from "../objects/registry";
 
-export interface DocumentPainter {
+interface DocumentPainter {
   /** Paints the design at `time` on a painter already scaled by `options.scale`, as `paintDocument` would. */
   paint: (painter: Painter, time: number) => void;
   dispose: () => void;

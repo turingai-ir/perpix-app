@@ -6,7 +6,7 @@ import { useAppReady } from "./use-app-ready";
 
 export type ReadySource = Parameters<typeof useAppReady>[0];
 
-export interface UseBootSplashOptions {
+interface UseBootSplashOptions {
   router: ReadySource;
   onVisibilityChange: (visible: boolean) => void;
 }

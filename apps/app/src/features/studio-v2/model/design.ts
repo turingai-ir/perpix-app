@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const designSummarySchema = z.object({
+const designSummarySchema = z.object({
   uuid: z.string(),
   title: z.string(),
   width: z.number(),

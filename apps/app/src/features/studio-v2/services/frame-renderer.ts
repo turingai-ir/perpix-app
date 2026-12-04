@@ -3,7 +3,7 @@ import { ledger } from "./resource-ledger";
 import type { FrameApi, FrameRequest } from "../workers/frame-api";
 
 /** Paints a frame of a design. Every browser it targets has `Worker` and `OffscreenCanvas`, so it is always a worker. */
-export interface FrameRenderer {
+interface FrameRenderer {
   render: (request: FrameRequest) => Promise<ImageBitmap>;
   dispose: () => void;
 }

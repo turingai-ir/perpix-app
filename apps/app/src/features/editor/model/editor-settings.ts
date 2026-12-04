@@ -15,7 +15,7 @@ const defaultSettings: EditorSettings = {
   showGrid: true,
 };
 
-export const editorSettingsAtom = atomWithSyncStorage<EditorSettings>(
+const editorSettingsAtom = atomWithSyncStorage<EditorSettings>(
   APP_KEYS.LOCAL_STORAGE.EDITOR_SETTINGS,
   defaultSettings,
   createSyncJotaiStorage(),

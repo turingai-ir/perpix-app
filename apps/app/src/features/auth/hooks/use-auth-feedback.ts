@@ -7,7 +7,7 @@ import { useAppTranslate, useSecondsCountDown } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { isErrorAbortError } from "@/shared/utils/custom-fetch/helpers";
 
-export type FailureContext = "default" | "change-password";
+type FailureContext = "default" | "change-password";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 

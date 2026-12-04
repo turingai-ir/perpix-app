@@ -38,7 +38,7 @@ export const createDesign = async (design: NewDesign): Promise<Design> => {
   return designSchema.parse(data);
 };
 
-export interface DesignSave {
+interface DesignSave {
   document: Record<string, unknown>;
   schema_version: number;
   /** The revision the document was made from. */

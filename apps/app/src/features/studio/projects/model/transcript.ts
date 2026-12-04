@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { SchemaStudioTranscriptLanguage } from "@/shared/api";
 
-export const transcriptSummarySchema = z.object({
+const transcriptSummarySchema = z.object({
   uuid: z.string(),
   file_uuid: z.string(),
   status: z.enum(["PROCESSING", "COMPLETED", "FAILED"]),
@@ -17,7 +17,7 @@ export const transcriptListSchema = z.object({
   items: z.array(transcriptSummarySchema),
 });
 
-export const transcriptWordSchema = z.object({
+const transcriptWordSchema = z.object({
   text: z.string(),
   start_ms: z.number(),
   end_ms: z.number(),

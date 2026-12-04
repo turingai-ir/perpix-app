@@ -1,5 +1,7 @@
 import { atom, useAtom } from "jotai";
 
+import { jotaiStore } from "@/shared/lib/jotai-store";
+
 export enum FileManagerUploadStatus {
   UPLOADING = "UPLOADING",
   UPLOADED = "UPLOADED",
@@ -12,9 +14,13 @@ export interface PendingFile {
   status: FileManagerUploadStatus;
   errorKey?: string;
 }
-export const pendingUploadsGroupedAtom = atom<
-  Map<string, Map<string, PendingFile>>
->(new Map());
+const pendingUploadsGroupedAtom = atom<Map<string, Map<string, PendingFile>>>(
+  new Map(),
+);
+
+/** Drops every pending upload, as when the session that started them ends. */
+export const clearPendingUploads = () =>
+  jotaiStore.set(pendingUploadsGroupedAtom, new Map());
 export function useUploadState(scope: string) {
   const [groups, setGroups] = useAtom(pendingUploadsGroupedAtom);
   const update = (id: string, item?: PendingFile) =>

@@ -197,7 +197,7 @@ test("staged picker selection preserves toggling and excludes near-expiry files"
     }),
   );
   await page.evaluate(async () => {
-    const path = "/src/features/file-manager/_tests/harness.tsx";
+    const path = "/src/features/media-uploader/_tests/picker-harness.tsx";
     (await import(/* @vite-ignore */ path)).mountPicker();
   });
   await page.getByRole("button", { name: "Choose file" }).click();
@@ -252,7 +252,7 @@ for (const viewport of [
       );
     });
     await page.evaluate(async () => {
-      const path = "/src/features/file-manager/_tests/harness.tsx";
+      const path = "/src/features/media-uploader/_tests/picker-harness.tsx";
       (await import(/* @vite-ignore */ path)).mountPicker();
     });
     await page.getByRole("button", { name: "Choose file" }).click();
@@ -337,7 +337,7 @@ test("file picker recovers from an initial load error", async ({ page }) => {
     ),
   );
   await page.evaluate(async () => {
-    const path = "/src/features/file-manager/_tests/harness.tsx";
+    const path = "/src/features/media-uploader/_tests/picker-harness.tsx";
     (await import(/* @vite-ignore */ path)).mountPicker();
   });
   await page.getByRole("button", { name: "Choose file" }).click();

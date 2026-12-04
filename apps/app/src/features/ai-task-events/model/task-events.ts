@@ -11,7 +11,7 @@ export const getTaskUrl = (task: SchemaAiTaskResponse, messageUuid: string) => {
   return `${APP_ROUTES_KEY.generation.image.path}/${task.uuid}#${messageUuid}`;
 };
 
-export const PROCESSED_EVENT_TTL_MS = 5 * 60 * 1000;
+const PROCESSED_EVENT_TTL_MS = 5 * 60 * 1000;
 
 const getEventKey = (payload: AiTaskMessageEvent) =>
   `${payload.task_uuid}:${payload.task_message_uuid}:${payload.task_status}`;

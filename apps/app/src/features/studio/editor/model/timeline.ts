@@ -2,7 +2,7 @@ import type { CaptionWord } from "@perpix/caption-renderer";
 import type { Clip } from "../../projects/model/clips";
 
 /** A clip placed on the project's timeline: where it starts and ends in the output, in order. */
-export interface Segment {
+interface Segment {
   clip: Clip;
   startMs: number;
   endMs: number;
@@ -14,7 +14,7 @@ export interface Timeline {
 }
 
 /** The part of its file a clip plays, in milliseconds. */
-export const clipLength = (clip: Clip): number =>
+const clipLength = (clip: Clip): number =>
   Math.max(0, clip.source_out_ms - clip.source_in_ms);
 
 /** Clips played one after another; each starts where the one before it ends. */

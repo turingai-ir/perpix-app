@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const presetSchema = z.object({
+const presetSchema = z.object({
   uuid: z.string(),
   name: z.string(),
   config: z.record(z.string(), z.unknown()),

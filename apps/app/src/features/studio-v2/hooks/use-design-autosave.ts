@@ -12,7 +12,7 @@ import { clearDraft, saveDraft } from "../storage/draft";
 import { designKey, designsKey } from "./use-designs";
 
 /** How long the user has to stop changing the design before it is sent. */
-export const AUTOSAVE_DELAY_MS = 800;
+const AUTOSAVE_DELAY_MS = 800;
 
 export type SaveStatus = "saved" | "saving" | "error" | "conflict";
 

@@ -43,7 +43,7 @@ export function useAppReady(
   return initialized && waited && !shellPending;
 }
 
-export const SPLASH_OPT_IN_KEY = "perpix:boot-splash";
+const SPLASH_OPT_IN_KEY = "perpix:boot-splash";
 
 /**
  * Automated browsers skip the splash so E2E suites are not delayed or

@@ -1,5 +1,4 @@
 export { AppLayout } from "./components/app-layout";
-export { appLayoutAtom } from "./model/app-layout-state";
-export type { AppLayoutState } from "./model/app-layout-state";
+export { useCloseSidebar } from "./hooks/use-close-sidebar";
 export { useAppLayout } from "./hooks/use-app-layout";
 export { useAccountWidget } from "./components/account-widget/use-account-widget";

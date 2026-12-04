@@ -31,7 +31,7 @@ export const opfsPath = (designId: string, kind: DesignKind, file: string) =>
 
 export const isGlobalKey = (key: string) => GLOBAL.test(key);
 
-export interface ParsedKey {
+interface ParsedKey {
   designId: string;
   kind: DesignKind | "meta";
   id: string;

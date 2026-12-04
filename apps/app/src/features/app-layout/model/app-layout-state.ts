@@ -2,7 +2,7 @@ import { atom } from "jotai";
 
 import { getViewportBreakpoints } from "@/shared/hooks/use-viewport-breakpoint";
 
-export interface AppLayoutState {
+interface AppLayoutState {
   isSidebarOpen: boolean;
 }
 

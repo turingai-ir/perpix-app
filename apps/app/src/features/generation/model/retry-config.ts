@@ -117,7 +117,7 @@ type TaskMessage = Pick<
  * Finds the USER request and ASSISTANT reply of one turn, starting from
  * either of them, so actions on a message see the whole request.
  */
-export function findRequestPair<T extends TaskMessage>(
+function findRequestPair<T extends TaskMessage>(
   messages: readonly T[],
   message: T,
 ): { assistant?: T; request?: T } {

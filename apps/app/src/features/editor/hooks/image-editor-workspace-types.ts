@@ -4,7 +4,7 @@ import type { CropArea, CropDisplayOrigin } from "../model/crop-area";
 import type { CropRatioId } from "../model/crop-ratios";
 import type { EditorEdits } from "../model/editor-edits";
 
-export interface DisplaySize {
+interface DisplaySize {
   height: number;
   width: number;
 }

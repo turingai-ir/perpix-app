@@ -59,7 +59,7 @@ type Edit = {
  * and sends it back from that revision. If someone saved in between, the
  * backend refuses with a conflict and nothing is lost.
  */
-export const editProject = async (uuid: string, edit: Edit) =>
+const editProject = async (uuid: string, edit: Edit) =>
   saveProjectEdit(await getProject(uuid), edit);
 
 /** Save an editor draft against the revision it was based on. */

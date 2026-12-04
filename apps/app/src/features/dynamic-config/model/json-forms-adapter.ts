@@ -9,7 +9,7 @@ import {
 
 import type { JsonConfigMeta, JsonFormsUiSchemaControl } from "./form-types";
 
-export type JsonFormsControlEntry = {
+type JsonFormsControlEntry = {
   control: JsonFormsUiSchemaControl;
   fieldName: string;
 };

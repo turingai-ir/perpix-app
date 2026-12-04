@@ -10,7 +10,7 @@ const localSourceSchema = z.object({
 export type LocalVideoSource = z.infer<typeof localSourceSchema>;
 
 /** One video in the project: which file, which part of it, and its name for the user. */
-export const clipSchema = z.object({
+const clipSchema = z.object({
   id: z.string(),
   file_uuid: z.string(),
   name: z.string(),

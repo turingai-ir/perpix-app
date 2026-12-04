@@ -33,18 +33,6 @@ async function directoryOf(
   }
 }
 
-/** A file being written: chunks are appended and `close` makes them the file. */
-export async function writeStream(
-  designId: string,
-  kind: DesignKind,
-  file: string,
-): Promise<FileSystemWritableFileStream> {
-  const directory = await directoryOf(designId, kind, true);
-  if (!directory) throw new Error("OPFS is not available");
-  const handle = await directory.getFileHandle(file, { create: true });
-  return handle.createWritable();
-}
-
 export async function readFile(
   designId: string,
   kind: DesignKind,
@@ -81,7 +69,7 @@ async function namesIn(directory: Directory): Promise<string[]> {
 }
 
 /** Every file of one design as `designs/<id>/<kind>/<file>`. */
-export async function listDesignFiles(designId: string): Promise<string[]> {
+async function listDesignFiles(designId: string): Promise<string[]> {
   const designs = await designsDirectory();
   if (!designs) return [];
   const files: string[] = [];

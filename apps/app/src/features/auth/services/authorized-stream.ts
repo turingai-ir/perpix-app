@@ -35,7 +35,7 @@ class StreamAttemptError extends Error {
   }
 }
 
-export interface AuthorizedStreamOptions {
+interface AuthorizedStreamOptions {
   /** Path including `/api/v1`, e.g. `/api/v1/payment-events`. */
   path: string;
   signal: AbortSignal;

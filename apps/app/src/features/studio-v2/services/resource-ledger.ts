@@ -1,4 +1,4 @@
-export type LedgerKind =
+type LedgerKind =
   | "worker"
   | "object-url"
   | "bitmap"

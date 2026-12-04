@@ -8,7 +8,7 @@ export { useDeleteUserFile } from "./hooks/use-file-actions";
 export { useCachedUserFiles } from "./hooks/use-cached-user-files";
 export {
   FileManagerUploadStatus,
-  pendingUploadsGroupedAtom,
+  clearPendingUploads,
 } from "./hooks/upload-state";
 export type { PendingFile } from "./hooks/upload-state";
 export type { UserFileItem, FilePreviewUrls } from "./model/contracts";
