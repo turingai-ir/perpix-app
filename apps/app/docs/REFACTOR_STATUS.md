@@ -82,7 +82,7 @@
   - **هم‌شکلی آیکن:** کشیدن آیکن در ادیتور و در export با `_tests/render-parity.spec.ts` تست شد و یکی است.
 - **دامنه عوض شد (۴ دسامبر ۲۰۲۶):** به خواست کاربر قابلیت تازه ساخته نمی‌شود. باقی کار فقط جایگزینی کد دست‌نویس با پکیج است (فاز ۴ تازه در `STUDIO_V2_IMPLEMENTATION.md`):
   - **P4-01 انجام شد:** easeهای `pose.ts` حالا `gsap.parseEase` هستند (`none`، `power2.out`، `power2.inOut`، همان منحنی‌های قبلی). نام‌های سند عوض نشد. تست تازه در `animation.spec.ts` نشان می‌دهد worker رندر هم gsap را بی‌خطا اجرا می‌کند. همه‌ی ۹۸ تست studio سبز.
-  - **P4-02:** ساعت دستی `use-playhead.ts` با timeline متوقف gsap. gsap نصب است.
+  - **P4-02 انجام شد:** `Playhead` حالا روی یک `gsap.timeline` متوقف است. `requestAnimationFrame`، `performance.now` و سقف گام دستی حذف شدند و lag smoothing خود gsap جای آن سقف را گرفت. API بیرونی ثابت ماند و هیچ مصرف‌کننده‌ای دست نخورد. فایل از ۱۱۷ به ۱۰۵ خط رسید و همه‌ی ۹۸ تست studio بدون تغییر سبز ماندند.
   - **P4-03:** pinch، wheel و drag دستی تایم‌لاین با `@use-gesture/react`. به اجازه‌ی نصب نیاز دارد.
   - **`rbush` رد شد:** `_tests/snap-benchmark.spec.ts` با ۵۰۰ هدف p95 بین ۰.۵۶ و ۰.۷۴ms داد.
   - **حذف از پلن:** export پس‌زمینه‌ای و قابل‌ادامه، WebGPU و Clock، دستیار AI، حذف پس‌زمینه، کپشن، افکت‌ها و شیء تصویر.

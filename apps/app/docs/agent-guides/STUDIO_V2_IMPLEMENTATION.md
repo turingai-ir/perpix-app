@@ -572,7 +572,7 @@ export function createDocumentPainter(document: DesignDocument, size: { width: n
 **ریسک:** `poseAt` در worker export هم اجرا می‌شود. اول تست کن `import { gsap } from "gsap"` در worker خطا نمی‌دهد.
 **تست:** `_tests/animation.spec.ts` بدون تغییر سبز، و `render-parity` و تست export سبز.
 
-## P4-02 · `Playhead` با timeline متوقف `gsap` (نصب است)
+## P4-02 · `Playhead` با timeline متوقف `gsap` (نصب است) ✅ انجام شد
 **الان:** `hooks/use-playhead.ts` (۱۱۷ خط) یک ساعت دستی با `requestAnimationFrame`، `performance.now` و مدیریت listener است.
 **بعد:** یک `gsap.timeline({ paused: true })` به طول طرح. `seek`، `play`، `pause` و `onUpdate` را خود gsap می‌دهد و lag smoothing
 و توقف در تب پنهان را هم دارد. `AGENTS.md` استفاده از gsap را دقیقاً برای «timeline قابل seek استودیوی بوم» مجاز کرده است.
