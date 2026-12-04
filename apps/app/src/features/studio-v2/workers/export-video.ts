@@ -1,11 +1,16 @@
+import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import {
+  AudioSampleSource,
   BufferTarget,
   CanvasSource,
   Mp4OutputFormat,
   Output,
   QUALITY_HIGH,
   WebMOutputFormat,
+  canEncodeAudio,
+  getFirstEncodableAudioCodec,
   getFirstEncodableVideoCodec,
+  type AudioCodec,
   type VideoCodec,
 } from "mediabunny";
 
@@ -13,6 +18,8 @@ import { frameTime, planExport } from "../model/export-plan";
 import { loadPainterResources } from "../objects/painters";
 import { createDocumentPainter } from "../renderer/document-painter";
 import type { ExportRequest, ExportResult } from "./export-api";
+import { MIX_CHANNELS, MIX_RATE, createAudioMixer } from "./export-audio";
+import { createFrameFeeder } from "./export-frames";
 
 export class ExportCancelled extends Error {
   constructor() {
@@ -32,11 +39,14 @@ const FORMATS = {
   mp4: {
     create: () => new Mp4OutputFormat({ fastStart: "in-memory" }),
     codecs: ["avc"] as VideoCodec[],
+    // Safari has no AAC encoder in some versions; MP3 is then encoded in WebAssembly.
+    audioCodecs: ["aac", "mp3"] as AudioCodec[],
     mimeType: "video/mp4",
   },
   webm: {
     create: () => new WebMOutputFormat(),
     codecs: ["vp9", "vp8"] as VideoCodec[],
+    audioCodecs: ["opus", "vorbis"] as AudioCodec[],
     mimeType: "video/webm",
   },
 };
@@ -79,6 +89,21 @@ export async function exportVideo(
   });
   output.addVideoTrack(video, { frameRate: plan.fps });
 
+  const frames = await createFrameFeeder(request.document, request.media);
+  const mixer = await createAudioMixer(request.document, request.media);
+  let sound: AudioSampleSource | null = null;
+  if (mixer.audible) {
+    if (!(await canEncodeAudio("mp3"))) registerMp3Encoder();
+    const audioCodec = await getFirstEncodableAudioCodec(format.audioCodecs, {
+      numberOfChannels: MIX_CHANNELS,
+      sampleRate: MIX_RATE,
+    });
+    if (audioCodec) {
+      sound = new AudioSampleSource({ codec: audioCodec, bitrate: QUALITY_HIGH });
+      output.addAudioTrack(sound);
+    }
+  }
+
   // The still objects at the bottom are painted once for each stretch in which they stay the same.
   const painter = createDocumentPainter(request.document, request, {
     scale: plan.scale,
@@ -88,13 +113,13 @@ export async function exportVideo(
     await output.start();
     for (let index = 0; index < plan.frames; index++) {
       if (isCancelled()) throw new ExportCancelled();
+      // The last frame is held just inside the design, so what runs to its end is on it.
+      const time = Math.min(frameTime(index, plan), request.document.duration);
+      await frames.prepare(time);
       context.setTransform(plan.scale, 0, 0, plan.scale, 0, 0);
-      painter.paint(
-        context,
-        // The last frame is held just inside the design, so what runs to its end is on it.
-        Math.min(frameTime(index, plan), request.document.duration),
-      );
+      painter.paint(context, time);
       await video.add(frameTime(index, plan), 1 / plan.fps);
+      if (sound) await mixer.mixUntil(frameTime(index + 1, plan), sound);
       const percent = Math.min(99, Math.floor((index * 100) / plan.frames));
       if (percent !== lastPercent) {
         lastPercent = percent;
@@ -102,14 +127,24 @@ export async function exportVideo(
       }
     }
     video.close();
+    if (sound) {
+      await mixer.mixUntil(request.document.duration, sound);
+      sound.close();
+    }
     await output.finalize();
   } catch (error) {
     await output.cancel().catch(() => {});
     throw error;
   } finally {
     painter.dispose();
+    frames.dispose();
+    mixer.dispose();
   }
   if (!target.buffer) throw new ExportUnsupported();
   onProgress(100);
-  return { buffer: target.buffer, mimeType: format.mimeType };
+  return {
+    buffer: target.buffer,
+    mimeType: format.mimeType,
+    silent: mixer.audible && !sound,
+  };
 }

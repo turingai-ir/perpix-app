@@ -18,6 +18,7 @@ import {
   type Timing,
 } from "../model/timeline";
 import { SNAP_DISTANCE } from "../model/timeline-style";
+import { withTiming } from "../objects/registry";
 import { followPointer } from "./follow-pointer";
 import type { TimelineLatest } from "./timeline-latest";
 
@@ -92,7 +93,7 @@ export function useTimelineDrags({
       commitMove: (object, start) => {
         const timing = moveClip(object, start, latest.current.duration);
         showSpan(null);
-        latest.current.onChange({ ...object, ...timing });
+        latest.current.onChange(withTiming(object, timing));
       },
       startResize: (object, edge, event) => {
         event.cancelBubble = true;
@@ -104,17 +105,20 @@ export function useTimelineDrags({
           tracksRef.current,
           (time, pointer) => {
             const at = snapTime(time, pointer.altKey ? [] : lines, threshold());
-            result =
+            const raw =
               edge === "start"
                 ? resizeClipStart(object, at)
                 : resizeClipEnd(object, at, latest.current.duration);
+            // A video's clip cannot outrun the video: the draft shows where it really ends up.
+            const next = withTiming(object, raw);
+            result = { start: next.start, duration: next.duration };
             setDraft({ id: object.id, ...result });
-            showSpan({ ...object, ...result });
+            showSpan(next);
           },
           () => {
             setDraft(null);
             showSpan(null);
-            if (result) latest.current.onChange({ ...object, ...result });
+            if (result) latest.current.onChange(withTiming(object, result));
           },
         );
       },

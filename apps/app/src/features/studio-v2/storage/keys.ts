@@ -7,6 +7,8 @@ export const DESIGN_KINDS = [
   "thumbnail",
   "waveform",
   "proxy",
+  /** Videos the user brought from their own device: they stay on it and are never uploaded. */
+  "media",
 ] as const;
 export type DesignKind = (typeof DESIGN_KINDS)[number];
 

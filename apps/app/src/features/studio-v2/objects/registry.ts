@@ -1,7 +1,9 @@
+import type { Timing } from "../model/timeline";
 import type { ObjectDefinition } from "./base";
 import { iconObjectDefinition } from "./icon/icon-object";
 import type { DesignObject } from "./design-object";
 import { textObjectDefinition } from "./text/text-object";
+import { videoObjectDefinition } from "./video/video-object";
 
 export type { DesignObject };
 
@@ -14,6 +16,7 @@ type Definitions = {
 export const OBJECT_DEFINITIONS: Definitions = {
   icon: iconObjectDefinition,
   text: textObjectDefinition,
+  video: videoObjectDefinition,
 };
 
 export const ALL_DEFINITIONS = Object.values(OBJECT_DEFINITIONS);
@@ -26,6 +29,12 @@ export const definitionOf = <T extends DesignObject>(
   object: T,
 ): ObjectDefinition<T> =>
   OBJECT_DEFINITIONS[object.kind] as unknown as ObjectDefinition<T>;
+
+/** The object with its clip at `timing`, within whatever limits its kind sets on its clip. */
+export const withTiming = <T extends DesignObject>(object: T, timing: Timing): T => {
+  const { retime } = definitionOf(object);
+  return retime ? retime(object, timing) : { ...object, ...timing };
+};
 
 /** Makes everything the kinds need ready to draw. */
 export const loadObjectResources = (): Promise<unknown[]> =>

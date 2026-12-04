@@ -3,7 +3,8 @@ import type { BaseObject } from "../objects/base";
 /** The length of a new design, in seconds. */
 export const DEFAULT_DURATION = 5;
 export const MIN_DURATION = 1;
-export const MAX_DURATION = 60;
+/** Ten minutes: room for a video the user brings, which sets how long the design is. */
+export const MAX_DURATION = 600;
 /** Times are kept to a tenth of a second, which is as fine as the timeline lets anyone place anything. */
 export const TIME_STEP = 0.1;
 /** The shortest a clip can be: one step. */

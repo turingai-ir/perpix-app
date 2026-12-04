@@ -10,7 +10,7 @@ import { usePlayhead } from "../hooks/use-playhead";
 import { timelinePanelHeight } from "../model/timeline-layout";
 import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
 import type { Design } from "../model/design";
-import type { DesignObject } from "../objects/registry";
+import { withTiming, type DesignObject } from "../objects/registry";
 import { useDockCategories } from "../hooks/use-dock-categories";
 import { AddObjectPanels } from "./add-object-panels";
 import { DesignCanvas } from "./design-canvas";
@@ -79,7 +79,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   // A nudge that moves the clip off the playhead would make the object vanish from the canvas: follow it.
   const nudgeSelected = (timing: Timing) => {
     if (!selected) return;
-    const next = { ...selected, ...timing };
+    const next = withTiming(selected, timing);
     // A held nudge is one step to undo.
     replace(next, `nudge:${selected.id}`);
     if (!isVisibleAt(next, playhead.time, document.duration)) {
@@ -113,6 +113,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           exportPercent={videoExport.percent}
           onExport={() =>
             void videoExport.start({
+              designId: design.uuid,
               title: design.title,
               width: design.width,
               height: design.height,
@@ -144,6 +145,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
                   ) : undefined,
                   properties: (
                     <SelectedObjectProperties
+                      designId={design.uuid}
                       object={selected}
                       onChange={replace}
                       onPreview={() => {
@@ -176,6 +178,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       panelHeight={timelinePanelHeight(document.objects.length)}
     >
       <DesignCanvas
+        designId={design.uuid}
         width={design.width}
         height={design.height}
         objects={document.objects}
@@ -184,11 +187,13 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         onObjectChange={replace}
         label={t("features.studioV2.editor.canvas")}
         playhead={timelineOpen ? playhead : null}
+        clock={playhead}
         duration={document.duration}
       />
       <AddObjectPanels
         adding={adding}
         onAddingChange={setAdding}
+        designId={design.uuid}
         canvas={design}
         timing={addTiming}
         onCreate={create}

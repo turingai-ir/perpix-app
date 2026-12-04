@@ -8,12 +8,16 @@ export interface ExportRequest {
   width: number;
   height: number;
   format: ExportFormat;
+  /** The videos' files, by their `mediaId`. A `File` is sent to the worker without being read. */
+  media: Record<string, Blob>;
 }
 
 export interface ExportResult {
   /** The finished file. It is transferred to the caller, not copied. */
   buffer: ArrayBuffer;
   mimeType: string;
+  /** The design had sound, but this browser could not encode any: the video was made without it. */
+  silent: boolean;
 }
 
 /** What the export worker offers. One export runs at a time. */

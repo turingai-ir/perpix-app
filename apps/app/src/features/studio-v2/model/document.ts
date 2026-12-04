@@ -3,6 +3,7 @@ import {
   DEFAULT_DURATION,
   MAX_DURATION,
   MIN_DURATION,
+  endOf,
   fitClip,
 } from "./timeline";
 
@@ -91,8 +92,14 @@ export const parseDocument = (
 
 // Edits are immer recipes: they change a draft, and the history keeps the patches they make.
 
+/**
+ * Adds `object`. An object whose clip runs past the end (a video longer than the design) makes the design as
+ * long as it needs, up to the longest a design can be, in the same step, so one undo takes both back.
+ */
 export const addObject = (object: DesignObject) => (draft: DesignDocument) => {
-  draft.objects.push(object);
+  const end = Math.min(MAX_DURATION, endOf(object));
+  if (end > draft.duration) draft.duration = end;
+  draft.objects.push({ ...object, ...fitClip(object, draft.duration) });
 };
 
 /** Puts `object` where the object of the same id was. */

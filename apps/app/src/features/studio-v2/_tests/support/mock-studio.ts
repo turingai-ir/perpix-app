@@ -11,6 +11,8 @@ export interface MockDesign {
   schema_version?: number;
   /** ISO time the server removes the design. */
   expire_at?: string;
+  /** What the server has saved; an empty design when left out. */
+  document?: Record<string, unknown>;
 }
 
 const NOW = () => new Date().toISOString();
@@ -23,7 +25,7 @@ const summary = (design: MockDesign) => ({
 
 const full = (design: MockDesign) => ({
   ...summary(design),
-  document: {},
+  document: design.document ?? {},
   schema_version: design.schema_version ?? 1,
   revision: 1,
 });

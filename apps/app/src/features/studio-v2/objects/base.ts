@@ -54,6 +54,8 @@ export interface ObjectPainter<T extends KindedObject> {
   kind: T["kind"];
   /** Fetches what drawing needs (a font, an icon set) before the first paint. */
   load?: () => Promise<unknown>;
+  /** Its picture changes with time (a video), so it is never kept as a still picture between frames. */
+  live?: boolean;
   paint: (painter: Painter, object: T) => void;
 }
 
@@ -77,6 +79,8 @@ export interface CanvasSize {
 }
 
 export interface AddPanelProps<T extends KindedObject> {
+  /** The design the object is added to: what it brings along (a video) is kept with it. */
+  designId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The canvas the object will be put on, so it can start at a fitting size. */
@@ -87,6 +91,8 @@ export interface AddPanelProps<T extends KindedObject> {
 }
 
 export interface PropertiesProps<T extends KindedObject> {
+  /** The design the object is in: what it brought along (a video's file) is kept with it. */
+  designId: string;
   object: T;
   onChange: (patch: ObjectPatch<T>) => void;
 }
@@ -101,6 +107,10 @@ export interface ObjectDefinition<T extends KindedObject> {
   /** Reads one stored object of this kind. */
   schema: z.ZodType<T>;
   transform: TransformRules;
+  /** Its picture changes with time (a video): it is never cached as a bitmap on the canvas. */
+  live?: boolean;
+  /** The object with a new clip timing; a kind whose clip has limits (a video's length) keeps them here. */
+  retime?: (object: T, timing: Timing) => T;
   /** Fetches what drawing the object needs (a font, an icon set) before the editor opens. */
   load?: () => Promise<unknown>;
   /** What the object is called on the timeline. */

@@ -43,10 +43,10 @@ export const ObjectNode = memo(function ObjectNode({
   controller,
   selected,
 }: ObjectNodeProps) {
-  const { Content, transform } = definitionOf(object);
+  const { Content, transform, live } = definitionOf(object);
   const group = useRef<Konva.Group>(null);
 
-  useBitmapCache(group, object, cachePixelRatio);
+  useBitmapCache(group, object, cachePixelRatio, !live);
 
   return (
     <Group

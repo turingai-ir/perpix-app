@@ -11,6 +11,8 @@ export function useBitmapCache(
   node: RefObject<Konva.Group | null>,
   object: DesignObject,
   pixelRatio: number,
+  /** False for a picture that changes every frame (a video): a bitmap of it would only be out of date. */
+  enabled = true,
 ) {
   const {
     x: _x,
@@ -28,7 +30,8 @@ export function useBitmapCache(
     const group = node.current;
     if (!group) return;
     group.clearCache();
+    if (!enabled) return;
     group.cache({ pixelRatio });
     group.getLayer()?.batchDraw();
-  }, [node, appearance, pixelRatio]);
+  }, [node, appearance, pixelRatio, enabled]);
 }

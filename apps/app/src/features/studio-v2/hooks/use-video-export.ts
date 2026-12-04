@@ -4,13 +4,38 @@ import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
 import type { DesignDocument } from "../model/document";
 import { ledger } from "../services/resource-ledger";
+import { resolveMedia } from "../services/video-media";
 import {
   exportDesignVideo,
   type VideoExport,
 } from "../services/video-exporter";
 import type { ExportFormat } from "../workers/export-api";
 
+/** A video of the design is not on this device, so the design cannot be made into a video yet. */
+class MediaMissing extends Error {
+  constructor() {
+    super("A video of the design is missing on this device");
+    this.name = "MediaMissing";
+  }
+}
+
+/** Every video's file, by its `mediaId`, from this device's storage. */
+async function collectMedia(
+  designId: string,
+  document: DesignDocument,
+): Promise<Record<string, Blob>> {
+  const media: Record<string, Blob> = {};
+  for (const object of document.objects) {
+    if (object.kind !== "video" || media[object.mediaId]) continue;
+    const file = await resolveMedia(designId, object).catch(() => null);
+    if (!file) throw new MediaMissing();
+    media[object.mediaId] = file;
+  }
+  return media;
+}
+
 interface Source {
+  designId: string;
   title: string;
   width: number;
   height: number;
@@ -52,19 +77,29 @@ export function useVideoExport() {
     format: ExportFormat = "mp4",
   ): Promise<void> => {
     if (running.current) return;
+    let media: Record<string, Blob>;
+    try {
+      media = await collectMedia(source.designId, source.document);
+    } catch {
+      toast.error(t("features.studioV2.video.missingForExport"));
+      return;
+    }
     const job = exportDesignVideo(
       {
         document: source.document,
         width: source.width,
         height: source.height,
         format,
+        media,
       },
       setPercent,
     );
     running.current = job;
     setPercent(0);
     try {
-      download(await job.result, `${source.title}.${extensionOf(format)}`);
+      const { blob, silent } = await job.result;
+      download(blob, `${source.title}.${extensionOf(format)}`);
+      if (silent) toast.warning(t("features.studioV2.video.exportSilent"));
     } catch (error) {
       const name = error instanceof Error ? error.name : "";
       if (name === "ExportUnsupported" && format === "mp4") {

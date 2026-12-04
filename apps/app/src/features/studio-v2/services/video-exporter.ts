@@ -4,7 +4,7 @@ import type { ExportApi, ExportRequest } from "../workers/export-api";
 
 export interface VideoExport {
   /** Resolves with the finished video. Rejects if it was cancelled or the browser cannot make it. */
-  result: Promise<Blob>;
+  result: Promise<{ blob: Blob; silent: boolean }>;
   cancel: () => void;
 }
 
@@ -25,7 +25,10 @@ export function exportDesignVideo(
   let finished = false;
   const result = port.api
     .exportVideo(request, callback(onProgress))
-    .then(({ buffer, mimeType }) => new Blob([buffer], { type: mimeType }))
+    .then(({ buffer, mimeType, silent }) => ({
+      blob: new Blob([buffer], { type: mimeType }),
+      silent,
+    }))
     .finally(() => {
       finished = true;
       port.dispose();

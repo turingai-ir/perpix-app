@@ -19,6 +19,11 @@ export class Playhead {
   private last = 0;
   private readonly onTime = new Set<(time: number) => void>();
   private readonly onState = new Set<Listener>();
+  /**
+   * Where the time comes from while playing, when something keeps better time than the frame clock: the sound,
+   * so picture and sound stay together. When it answers null, the frame clock is used.
+   */
+  clock: (() => number | null) | null = null;
 
   constructor(duration: number) {
     this.duration = duration;
@@ -67,7 +72,7 @@ export class Playhead {
     // A tab that was in the background comes back with a long gap; the time does not jump by it.
     const elapsed = Math.min((now - this.last) / 1000, MAX_STEP);
     this.last = now;
-    this.seek(this.current + elapsed);
+    this.seek(this.clock?.() ?? this.current + elapsed);
     if (this.current >= this.duration) this.pause();
     else this.frame = requestAnimationFrame(this.tick);
   };

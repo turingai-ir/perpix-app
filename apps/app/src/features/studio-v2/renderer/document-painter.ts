@@ -7,6 +7,7 @@ import {
 } from "../model/paint-document";
 import { isVisibleAt } from "../model/timeline";
 import type { Painter } from "../objects/base";
+import { paintOf } from "../objects/painters";
 import type { DesignObject } from "../objects/registry";
 
 interface DocumentPainter {
@@ -38,7 +39,10 @@ function split(document: DesignDocument, time: number) {
   const on = document.objects.filter((object) =>
     isVisibleAt(object, time, document.duration),
   );
-  const moving = on.findIndex(hasAnimation);
+  // A video changes every frame, as a moving object does.
+  const moving = on.findIndex(
+    (object) => hasAnimation(object) || paintOf(object).live === true,
+  );
   const still = moving === -1 ? on.length : moving;
   return { still: on.slice(0, still), rest: on.slice(still) };
 }

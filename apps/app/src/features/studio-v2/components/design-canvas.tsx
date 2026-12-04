@@ -10,6 +10,7 @@ import { OVERSCAN, useCanvasFit } from "../hooks/use-canvas-fit";
 import { useCanvasSnapping } from "../hooks/use-canvas-snapping";
 import { useElementSize } from "../hooks/use-element-size";
 import { useSelectionHandles } from "../hooks/use-selection-handles";
+import { useVideoPlayback } from "../hooks/use-video-playback";
 import { ObjectNode } from "./object-node";
 import { OverflowGhostLayer } from "./overflow-ghost-layer";
 import { SelectionTransformer } from "./selection-transformer";
@@ -19,6 +20,8 @@ import { SnapGuides } from "./snap-guides";
 const PAPER_COLOR = "#ffffff";
 
 interface DesignCanvasProps {
+  /** The design on the canvas: its videos' files are kept with it. */
+  designId: string;
   width: number;
   height: number;
   objects: DesignDocument["objects"];
@@ -28,6 +31,8 @@ interface DesignCanvasProps {
   label: string;
   /** The time the design is at: only the objects that are on at that time are shown. Without one, all are. */
   playhead: Playhead | null;
+  /** The editor's playhead even while the canvas does not follow it, for the videos' sound in a preview. */
+  clock: Playhead;
   /** How long the design runs, in seconds. */
   duration: number;
 }
@@ -37,6 +42,7 @@ interface DesignCanvasProps {
  * pixels, so what is saved does not depend on the screen it was made on.
  */
 export function DesignCanvas({
+  designId,
   width,
   height,
   objects,
@@ -45,6 +51,7 @@ export function DesignCanvas({
   onObjectChange,
   label,
   playhead,
+  clock,
   duration,
 }: DesignCanvasProps) {
   const [areaRef, area] = useElementSize<HTMLDivElement>();
@@ -67,6 +74,14 @@ export function DesignCanvas({
     layerRef: objectsLayerRef,
     ghostRef,
     transformerRef,
+  });
+  useVideoPlayback({
+    designId,
+    objects,
+    playhead: clock,
+    timed: playhead !== null,
+    duration,
+    layerRef: objectsLayerRef,
   });
   useSelectionHandles({
     selected,
