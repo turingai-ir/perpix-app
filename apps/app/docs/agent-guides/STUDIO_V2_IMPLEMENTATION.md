@@ -318,11 +318,11 @@ z.object({
 **تست Playwright:** object انتخاب می‌شود، «انیمیشن» → «ورود: محو» انتخاب می‌شود؛ ذخیره‌ی خودکار `document.objects[0].animation.in.preset === "fade"` می‌فرستد؛ undo آن را برمی‌دارد.
 
 ## P1-10 · پایان فاز ۱
-- [ ] همه‌ی specهای تازه و ۳۳ تست قبلی سبز (chromium).
-- [ ] `pnpm typecheck`، `pnpm lint` بدون خطای تازه. `pnpm build` موفق.
-- [ ] `REFACTOR_STATUS.md` و بخش ۱۴ `STUDIO_V2_PERFORMANCE.md` به‌روز: «فاز ۱ انجام شد» با تاریخ و تعداد تست‌ها.
-- [ ] خطوط پوشه‌ها دوباره شمرده و در بخش «وضعیت پایه» همین راهنما ثبت.
-- [ ] `graphify update .`
+- [x] همه‌ی specهای تازه و ۳۳ تست قبلی سبز (chromium).
+- [x] `pnpm typecheck`، `pnpm lint` بدون خطای تازه. `pnpm build` موفق.
+- [x] `REFACTOR_STATUS.md` و بخش ۱۴ `STUDIO_V2_PERFORMANCE.md` به‌روز: «فاز ۱ انجام شد» با تاریخ و تعداد تست‌ها.
+- [x] خطوط پوشه‌ها دوباره شمرده و در بخش «وضعیت پایه» همین راهنما ثبت.
+- [x] `graphify update .`
 
 ---
 
@@ -513,10 +513,10 @@ export const ledger: { open: (kind: LedgerKind) => () => void; counts: () => Rec
 بعد از انتخاب: `objects/image/` (اسکیما با `fileUuid`، painter، `ImageBitmap` تا سقف ۲۰۴۸px با `createImageBitmap(blob, { resizeWidth })`)، `workers/asset.worker.ts` (دیکود، `crypto.subtle.digest("SHA-256")`)، و **اولین کش واقعی → اینجا `lru-cache` ⚠ نیاز به تأیید نصب.** هر `ImageBitmap` در `ledger` ثبت و در `finally` `close()` می‌شود.
 
 ## P2-09 · پایان فاز ۲
-- [ ] specهای تازه (`storage`، `keys`، `sweep-plan`) و Playwright (sweep، پیش‌نویس، نشت) سبز؛ ۳۳+ تست قبلی سبز.
-- [ ] هر نوع داده‌ی تازه یک ردیف در جدول قواعد `sweep-plan` و تست دارد (قاعده‌ی ۷ guardrail).
-- [ ] `STUDIO_V2_PERFORMANCE.md` بخش ۱۲ با «تصمیم: پیش‌نویس طرح منقضی هم پاک می‌شود» به‌روز.
-- [ ] `REFACTOR_STATUS.md`، `graphify update .`.
+- [x] specهای تازه (`storage`، `keys`، `sweep-plan`) و Playwright (sweep، پیش‌نویس، نشت) سبز؛ ۳۳+ تست قبلی سبز.
+- [x] هر نوع داده‌ی تازه یک ردیف در جدول قواعد `sweep-plan` و تست دارد (قاعده‌ی ۷ guardrail).
+- [x] `STUDIO_V2_PERFORMANCE.md` بخش ۱۲ با «تصمیم: پیش‌نویس طرح منقضی هم پاک می‌شود» به‌روز.
+- [x] `REFACTOR_STATUS.md`، `graphify update .`.
 
 ---
 
@@ -576,6 +576,7 @@ Pointer Events، `requestAnimationFrame`، `Worker` با `OffscreenCanvas`، OPF
 | زوم و pinch تایم‌لاین | **با Pointer Events بومی می‌ماند** | Pointer Events از ۲۰۲۳ همه‌جا Baseline است و کتابخانه‌ی ژست لازم نیست |
 | fallback رندر روی main thread | **حذف شد** | `Worker` و `OffscreenCanvas` در مبنا هستند و `createFrameRenderer` مصرف‌کننده‌ای نداشت |
 | چک وجود OPFS در `storage/opfs.ts` | **حذف شد** | `navigator.storage.getDirectory` در مبنا هست |
+| شاخه‌ی `document.createElement("canvas")` در `text-measure.ts`، چک `matchMedia` در `pointer.ts`، چک `window` در `design-canvas.tsx` | **حذف شد** | `OffscreenCanvas` و `matchMedia` در مبنا هستند. فقط محافظ Node برای تست واحد ماند |
 
 از این کار دو تست ماند که کد بومی را پوشش می‌دهند: زوم با Ctrl+wheel و pinch با دو انگشت (`studio-v2-designs.spec.ts`)، و
 easeها در worker رندر (`animation.spec.ts`).
@@ -606,7 +607,7 @@ easeها در worker رندر (`animation.spec.ts`).
 ۱. فاز ۱ ← یک PR. ۲. فاز ۲ ← یک PR. ۳. فاز ۳ ← یک PR. ۴. هر بند فاز ۴ ← یک PR کوچک جدا، تا اگر یکی رد شد بقیه بمانند.
 هر PR: `typecheck`، `lint`، `build`، همه‌ی Playwright studio سبز، `graphify update .`، `REFACTOR_STATUS.md` به‌روز.
 
-## ضمیمه — تصمیم‌های باز (کاربر باید جواب بدهد)
-| # | سؤال | پیش‌فرض من | کجا اثر دارد |
+## ضمیمه — تصمیم‌ها
+| # | سؤال | تصمیم | کجا اثر دارد |
 |---|---|---|---|
-| D1 | پیش‌نویس ذخیره‌نشده‌ی **طرحی که روی سرور منقضی شده** هم پاک شود؟ | پاک شود | P2-04 قاعده‌ی ۱ |
+| D1 | پیش‌نویس ذخیره‌نشده‌ی **طرحی که روی سرور منقضی شده** هم پاک شود؟ | پاک می‌شود (پیاده‌شده) | P2-04 قاعده‌ی ۱ |

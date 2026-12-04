@@ -118,10 +118,7 @@ export function DesignCanvas({
   // What the object being moved can lock to. It does not change during a gesture, so it is worked out once at
   // the start of it, not on every frame.
   const targets = useRef<Bounds[]>([]);
-  const pixelRatio = Math.min(
-    typeof window === "undefined" ? 1 : window.devicePixelRatio,
-    MAX_PIXEL_RATIO,
-  );
+  const pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
 
   const scale = Math.min(
     Math.max(area.width - MARGIN * 2, 0) / width,

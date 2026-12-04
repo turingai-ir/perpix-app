@@ -1,17 +1,11 @@
 import { fontOf, type MeasureText } from "./text-layout";
 
-let context:
-  | CanvasRenderingContext2D
-  | OffscreenCanvasRenderingContext2D
-  | null = null;
+let context: OffscreenCanvasRenderingContext2D | null = null;
 
+// OffscreenCanvas is on every supported browser, on the page and in a worker. Only unit tests in Node lack it.
 const scratch = () => {
-  context ??=
-    typeof OffscreenCanvas !== "undefined"
-      ? new OffscreenCanvas(1, 1).getContext("2d")
-      : typeof document !== "undefined"
-        ? document.createElement("canvas").getContext("2d")
-        : null;
+  if (typeof OffscreenCanvas === "undefined") return null;
+  context ??= new OffscreenCanvas(1, 1).getContext("2d");
   return context;
 };
 
