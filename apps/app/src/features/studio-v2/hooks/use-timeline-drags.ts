@@ -74,7 +74,7 @@ export function useTimelineDrags({
 
   const controller = useMemo<ClipController>(() => {
     // The design's length when a move began: while a clip is carried past the end the timeline grows with it.
-    let moveBase: number | null = null;
+    const move: { base: number | null } = { base: null };
     // The guide is moved on its node, like the playhead, so a drag renders nothing for it.
     const showGuide = (time: number | null) => {
       const line = guide.current;
@@ -126,12 +126,12 @@ export function useTimelineDrags({
               : best,
           start,
         );
-        moveBase ??= latest.current.duration;
+        move.base ??= latest.current.duration;
         // A clip can be carried past the end, and the design grows to hold it, up to the longest it can be.
         const timing = moveClip(object, at, MAX_DURATION);
         const end = endOf(timing);
-        const growing = end > moveBase;
-        if (growing || latest.current.duration !== moveBase) {
+        const growing = end > move.base;
+        if (growing || latest.current.duration !== move.base) {
           setDraft(
             growing
               ? { id: object.id, ...timing, total: roundTime(end) }
@@ -144,7 +144,7 @@ export function useTimelineDrags({
       commitMove: (object, start, row) => {
         const { objects } = latest.current;
         const timing = moveClip(object, start, MAX_DURATION);
-        moveBase = null;
+        move.base = null;
         setDraft(null);
         showSpan(null);
         showGuide(null);
