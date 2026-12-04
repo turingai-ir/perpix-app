@@ -1,4 +1,5 @@
 import type { DesignDocument } from "../model/document";
+import type { AudioFeedHost } from "./audio-feed";
 
 export type ExportFormat = "mp4" | "webm";
 
@@ -13,8 +14,10 @@ export interface ExportRequest {
 }
 
 export interface ExportResult {
-  /** The finished file. It is transferred to the caller, not copied. */
-  buffer: ArrayBuffer;
+  /** The finished file, when it was made in memory. It is transferred to the caller, not copied. */
+  buffer?: ArrayBuffer;
+  /** The finished file's name in OPFS's `export-tmp` folder, when it was written there as it was made. */
+  file?: string;
   mimeType: string;
   /** The design had sound, but this browser could not encode any: the video was made without it. */
   silent: boolean;
@@ -26,6 +29,8 @@ export interface ExportApi {
   exportVideo: (
     request: ExportRequest,
     onProgress: (percent: number) => void,
+    /** The page, which decodes the sound this worker cannot. */
+    audioHost: AudioFeedHost,
   ) => Promise<ExportResult>;
   /** Stops the export that is running; its `exportVideo` rejects. */
   cancel: () => void;

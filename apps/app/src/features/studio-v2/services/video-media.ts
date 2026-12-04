@@ -1,21 +1,13 @@
 import { loadPreview } from "@/features/file-manager";
-import { createWorkerPort } from "@/shared/lib/worker";
 import type {
   VideoFacts,
   VideoObject,
 } from "../objects/video/video-model";
-import { readFile } from "../storage/opfs";
-import type { MediaStoreApi } from "../workers/media-store-api";
-import { ledger } from "./resource-ledger";
+import { listFiles, readFile, removeFile } from "../storage/opfs";
+import { mediaKey, memory, saveMedia } from "./media-store";
 import { probeVideo } from "./video-probe";
 
-/** There is not room on the device for a copy of the video. */
-export class MediaStorageFull extends Error {
-  constructor() {
-    super("Not enough storage for the video");
-    this.name = "MediaStorageFull";
-  }
-}
+export { MediaStorageFull } from "./media-store";
 
 /** The file picked to stand in for a missing video is not the same video. */
 export class VideoMismatch extends Error {
@@ -27,37 +19,14 @@ export class VideoMismatch extends Error {
 
 export type MediaStatus = "loading" | "ready" | "missing" | "unsupported";
 
-/** Room left over a video's size, for the rest of what the design keeps. */
-const HEADROOM = 1.1;
 /** How far apart two lengths may be for two files to be taken as one video. */
 const SAME_LENGTH = 0.25;
 
-async function saveMedia(designId: string, name: string, file: Blob) {
-  const { quota, usage } = await navigator.storage.estimate();
-  if (quota !== undefined && quota - (usage ?? 0) < file.size * HEADROOM) {
-    throw new MediaStorageFull();
-  }
-  // Safari wipes what a site keeps after a week without a visit unless it may keep it; ask, it costs nothing.
-  void navigator.storage.persist?.().catch(() => false);
-  const port = createWorkerPort<MediaStoreApi>(
-    new Worker(new URL("../workers/media-store.worker.ts", import.meta.url), {
-      type: "module",
-    }),
-  );
-  const release = ledger.open("worker");
-  try {
-    await port.api.save(designId, name, file);
-  } finally {
-    port.dispose();
-    release();
-  }
-}
-
 const statuses = new Map<string, MediaStatus>();
 const listeners = new Set<() => void>();
-const loads = new Map<string, Promise<File | null>>();
+const loads = new Map<string, Promise<Blob | null>>();
 
-const keyOf = (designId: string, mediaId: string) => `${designId}/${mediaId}`;
+const keyOf = mediaKey;
 
 let version = 0;
 
@@ -69,6 +38,28 @@ const setStatus = (key: string, status: MediaStatus) => {
 
 export const mediaStatus = (designId: string, mediaId: string) =>
   statuses.get(keyOf(designId, mediaId)) ?? "loading";
+
+/** A copy no video of the design has used for this long is let go; a fresh one may belong to another tab. */
+const ORPHAN_AGE = 24 * 60 * 60_000;
+
+/**
+ * Removes the copies of videos the design no longer has (a deleted video's file would otherwise stay on the
+ * phone for as long as the design does). Run when the editor opens, before any undo could bring one back.
+ */
+export async function pruneMedia(
+  designId: string,
+  inUse: ReadonlySet<string>,
+): Promise<void> {
+  const now = Date.now();
+  for (const { name, file } of await listFiles(designId, "media")) {
+    if (inUse.has(name) || now - file.lastModified < ORPHAN_AGE) continue;
+    await removeFile(designId, "media", name);
+  }
+}
+
+/** The file is here, but this browser could not decode it. */
+export const markUnsupported = (designId: string, mediaId: string) =>
+  setStatus(keyOf(designId, mediaId), "unsupported");
 
 /** Moves on whenever any video's status changes, so whoever waits for a file knows to look again. */
 export const mediaVersion = () => version;
@@ -94,10 +85,11 @@ export async function importLocalVideo(
 ): Promise<VideoFacts> {
   const probed = await probeVideo(file);
   const mediaId = crypto.randomUUID();
-  await saveMedia(designId, mediaId, file);
+  const kept = await saveMedia(designId, mediaId, file);
   setStatus(keyOf(designId, mediaId), "ready");
   return {
     ...probed,
+    kept,
     mediaId,
     source: {
       kind: "local",
@@ -117,18 +109,22 @@ export async function importGalleryVideo(
   const blob = await downloadGallery(fileId);
   const probed = await probeVideo(blob);
   const mediaId = crypto.randomUUID();
+  // A gallery video that could not be kept is fetched again next time: nothing to tell the user.
   await saveMedia(designId, mediaId, blob);
   setStatus(keyOf(designId, mediaId), "ready");
-  return { ...probed, mediaId, source: { kind: "gallery", fileId, name } };
+  return { ...probed, kept: true, mediaId, source: { kind: "gallery", fileId, name } };
 }
 
-async function load(designId: string, object: VideoObject) {
-  const kept = await readFile(designId, "media", object.mediaId);
+async function load(designId: string, object: VideoObject): Promise<Blob | null> {
+  const held = memory.get(keyOf(designId, object.mediaId));
+  if (held) return held;
+  const kept = await readFile(designId, "media", object.mediaId).catch(() => null);
   if (kept) return kept;
   if (object.source.kind !== "gallery") return null;
   // The browser let the copy go; a gallery video is simply fetched again.
-  await saveMedia(designId, object.mediaId, await downloadGallery(object.source.fileId));
-  return readFile(designId, "media", object.mediaId);
+  const blob = await downloadGallery(object.source.fileId);
+  await saveMedia(designId, object.mediaId, blob);
+  return blob;
 }
 
 /**
@@ -138,7 +134,7 @@ async function load(designId: string, object: VideoObject) {
 export function resolveMedia(
   designId: string,
   object: VideoObject,
-): Promise<File | null> {
+): Promise<Blob | null> {
   const key = keyOf(designId, object.mediaId);
   const known = loads.get(key);
   if (known) return known;
@@ -165,7 +161,7 @@ export async function relinkLocalVideo(
   designId: string,
   object: VideoObject,
   file: File,
-): Promise<void> {
+): Promise<boolean> {
   const { source } = object;
   const sameFile =
     source.kind === "local" &&
@@ -178,7 +174,8 @@ export async function relinkLocalVideo(
     }
   }
   const key = keyOf(designId, object.mediaId);
-  await saveMedia(designId, object.mediaId, file);
+  const kept = await saveMedia(designId, object.mediaId, file);
   loads.delete(key);
   await resolveMedia(designId, object);
+  return kept;
 }

@@ -6,10 +6,15 @@ import { exportVideo } from "./export-video";
 let cancelled = false;
 
 const api: ExportApi = {
-  exportVideo: async (request, onProgress) => {
+  exportVideo: async (request, onProgress, audioHost) => {
     cancelled = false;
-    const result = await exportVideo(request, onProgress, () => cancelled);
-    return transfer(result, [result.buffer]);
+    const result = await exportVideo(
+      request,
+      onProgress,
+      () => cancelled,
+      audioHost,
+    );
+    return transfer(result, result.buffer ? [result.buffer] : []);
   },
   cancel: () => {
     cancelled = true;

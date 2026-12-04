@@ -120,3 +120,45 @@ export async function removeAllFiles(): Promise<void> {
     if (!isMissing(error)) throw error;
   }
 }
+
+/**
+ * Writes `blob` to `designs/<id>/<kind>/<file>` from the page, streamed, with `createWritable`. It is the way
+ * when a worker's sync access handle fails; a browser without either throws.
+ */
+export async function writeFileFromPage(
+  designId: string,
+  kind: DesignKind,
+  file: string,
+  blob: Blob,
+): Promise<void> {
+  const directory = await directoryOf(designId, kind, true);
+  if (!directory) throw new Error("OPFS is not available");
+  const handle = await directory.getFileHandle(file, { create: true });
+  if (typeof handle.createWritable !== "function") {
+    throw new Error("createWritable is not available");
+  }
+  const writable = await handle.createWritable();
+  try {
+    await blob.stream().pipeTo(writable);
+  } catch (error) {
+    await directory.removeEntry(file).catch(() => {});
+    throw error;
+  }
+}
+
+/** The files of one kind of one design, each with its name. */
+export async function listFiles(
+  designId: string,
+  kind: DesignKind,
+): Promise<Array<{ name: string; file: File }>> {
+  const directory = await directoryOf(designId, kind, false);
+  if (!directory) return [];
+  const files: Array<{ name: string; file: File }> = [];
+  for (const name of await namesIn(directory)) {
+    const file = await (await directory.getFileHandle(name))
+      .getFile()
+      .catch(() => null);
+    if (file) files.push({ name, file });
+  }
+  return files;
+}

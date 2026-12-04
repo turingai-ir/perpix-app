@@ -1,6 +1,4 @@
-import { AudioBufferSink } from "mediabunny";
-
-import { openVideo } from "./video-probe";
+import { audioPieces } from "./audio-buffers";
 
 /** A stretch of a video's sound on the design's time. */
 export interface AudioClip {
@@ -86,26 +84,25 @@ export class AudioPlayback {
     time: number,
     generation: number,
   ) {
-    const input = openVideo(clip.file);
+    const gain = context.createGain();
+    gain.gain.value = clip.volume;
+    gain.connect(context.destination);
+    const from = clip.offset + Math.max(0, time - clip.start);
+    const to = clip.offset + clip.duration;
+    const pieces = audioPieces(clip.file, context, from, to);
     try {
-      const track = await input.getPrimaryAudioTrack();
-      if (!track || generation !== this.generation) return;
-      const gain = context.createGain();
-      gain.gain.value = clip.volume;
-      gain.connect(context.destination);
-      const from = clip.offset + Math.max(0, time - clip.start);
-      const to = clip.offset + clip.duration;
-      const sink = new AudioBufferSink(track);
-      for await (const { buffer, timestamp } of sink.buffers(from, to)) {
+      for await (const { buffer, timestamp, offset } of pieces) {
         if (generation !== this.generation) break;
+        // `offset` into the buffer is `timestamp` in the video, which is this moment on the sound's clock.
         const at = this.base + clip.start + (timestamp - clip.offset);
         const skip = Math.max(0, from - timestamp, context.currentTime - at);
-        const length = Math.min(buffer.duration, to - timestamp) - skip;
+        const length =
+          Math.min(buffer.duration - offset, to - timestamp) - skip;
         if (length > 0) {
           const node = context.createBufferSource();
           node.buffer = buffer;
           node.connect(gain);
-          node.start(Math.max(at, context.currentTime), skip, length);
+          node.start(Math.max(at, context.currentTime), offset + skip, length);
           this.nodes.add(node);
           node.onended = () => this.nodes.delete(node);
         }
@@ -117,7 +114,7 @@ export class AudioPlayback {
         }
       }
     } finally {
-      input.dispose();
+      await pieces.return();
     }
   }
 

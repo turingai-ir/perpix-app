@@ -6,6 +6,7 @@ export const VIDEO_ACCEPT = "video/*,.mp4,.mov,.webm,.m4v";
 
 const KEYS: Record<string, string> = {
   VideoUnsupported: "features.studioV2.video.unsupported",
+  VideoBrowserUnsupported: "features.studioV2.video.browserUnsupported",
   MediaStorageFull: "features.studioV2.video.storageFull",
   VideoMismatch: "features.studioV2.video.mismatch",
 };

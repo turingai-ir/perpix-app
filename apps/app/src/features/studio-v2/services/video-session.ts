@@ -1,6 +1,6 @@
 import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
-import { openVideo } from "./video-probe";
+import { openVideo } from "./media-input";
 
 /**
  * The longest side a video is decoded at in the editor. The canvas is never shown bigger than the screen, and a
@@ -26,14 +26,25 @@ export class VideoSession {
   private lastTime = -1;
   private seekId = 0;
   private disposed = false;
+  private failed = false;
   private readonly input;
 
   constructor(
     file: Blob,
     private readonly target: HTMLCanvasElement,
     private readonly onFrame: () => void,
+    /** The browser could not decode the video after all (an HEVC file on a device without HEVC, say). */
+    private readonly onError: () => void = () => {},
   ) {
     this.input = openVideo(file);
+  }
+
+  /** A decoder can say it supports a file and still fail on it; that is reported once and the session stops. */
+  private fail() {
+    if (this.failed || this.disposed) return;
+    this.failed = true;
+    this.stopFrames();
+    this.onError();
   }
 
   private async ensureSink(): Promise<CanvasSink | null> {
@@ -66,6 +77,15 @@ export class VideoSession {
 
   /** Shows the frame at `time` (seconds into the video) while the design stands still. The latest call wins. */
   async seek(time: number) {
+    if (this.failed) return;
+    try {
+      await this.seekTo(time);
+    } catch {
+      this.fail();
+    }
+  }
+
+  private async seekTo(time: number) {
     this.stopFrames();
     if (time === this.lastTime) return;
     this.lastTime = time;
@@ -77,6 +97,15 @@ export class VideoSession {
 
   /** Follows `time` while the design plays: frames are decoded in order, ahead of when they are shown. */
   async play(time: number) {
+    if (this.failed) return;
+    try {
+      await this.follow(time);
+    } catch {
+      this.fail();
+    }
+  }
+
+  private async follow(time: number) {
     const jumped =
       time < this.lastTime || time - this.lastTime > MAX_CATCH_UP;
     this.lastTime = time;

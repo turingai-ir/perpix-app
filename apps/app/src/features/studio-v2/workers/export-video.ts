@@ -1,7 +1,6 @@
 import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import {
   AudioSampleSource,
-  BufferTarget,
   CanvasSource,
   Mp4OutputFormat,
   Output,
@@ -19,6 +18,8 @@ import { loadPainterResources } from "../objects/painters";
 import { createDocumentPainter } from "../renderer/document-painter";
 import type { ExportRequest, ExportResult } from "./export-api";
 import { MIX_CHANNELS, MIX_RATE, createAudioMixer } from "./export-audio";
+import type { AudioFeedHost } from "./audio-feed";
+import { createExportTarget } from "./export-target";
 import { createFrameFeeder } from "./export-frames";
 
 export class ExportCancelled extends Error {
@@ -37,14 +38,16 @@ export class ExportUnsupported extends Error {
 
 const FORMATS = {
   mp4: {
-    create: () => new Mp4OutputFormat({ fastStart: "in-memory" }),
+    // Written to OPFS as it is made, the index goes at the end: putting it first would hold the file in memory.
+    create: (streamed: boolean) =>
+      new Mp4OutputFormat({ fastStart: streamed ? false : "in-memory" }),
     codecs: ["avc"] as VideoCodec[],
     // Safari has no AAC encoder in some versions; MP3 is then encoded in WebAssembly.
     audioCodecs: ["aac", "mp3"] as AudioCodec[],
     mimeType: "video/mp4",
   },
   webm: {
-    create: () => new WebMOutputFormat(),
+    create: (_streamed: boolean) => new WebMOutputFormat(),
     codecs: ["vp9", "vp8"] as VideoCodec[],
     audioCodecs: ["opus", "vorbis"] as AudioCodec[],
     mimeType: "video/webm",
@@ -59,6 +62,7 @@ export async function exportVideo(
   request: ExportRequest,
   onProgress: (percent: number) => void,
   isCancelled: () => boolean,
+  audioHost: AudioFeedHost | null = null,
 ): Promise<ExportResult> {
   const plan = planExport(
     {
@@ -80,8 +84,11 @@ export async function exportVideo(
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) throw new ExportUnsupported();
 
-  const target = new BufferTarget();
-  const output = new Output({ format: format.create(), target });
+  const file = await createExportTarget();
+  const output = new Output({
+    format: format.create(file.streamed),
+    target: file.target,
+  });
   const video = new CanvasSource(canvas, {
     codec,
     bitrate: QUALITY_HIGH,
@@ -89,8 +96,16 @@ export async function exportVideo(
   });
   output.addVideoTrack(video, { frameRate: plan.fps });
 
-  const frames = await createFrameFeeder(request.document, request.media);
-  const mixer = await createAudioMixer(request.document, request.media);
+  const frames = await createFrameFeeder(
+    request.document,
+    request.media,
+    plan.scale,
+  );
+  const mixer = await createAudioMixer(
+    request.document,
+    request.media,
+    audioHost,
+  );
   let sound: AudioSampleSource | null = null;
   if (mixer.audible) {
     if (!(await canEncodeAudio("mp3"))) registerMp3Encoder();
@@ -134,16 +149,17 @@ export async function exportVideo(
     await output.finalize();
   } catch (error) {
     await output.cancel().catch(() => {});
+    await file.abort();
     throw error;
   } finally {
     painter.dispose();
     frames.dispose();
     mixer.dispose();
   }
-  if (!target.buffer) throw new ExportUnsupported();
+  const written = await file.finish();
   onProgress(100);
   return {
-    buffer: target.buffer,
+    ...written,
     mimeType: format.mimeType,
     silent: mixer.audible && !sound,
   };

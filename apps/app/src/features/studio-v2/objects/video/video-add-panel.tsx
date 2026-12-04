@@ -39,6 +39,7 @@ export function VideoAddPanel({
     try {
       const facts = await load();
       onCreate(createVideoObject(facts, canvas, timing));
+      if (!facts.kept) toast.warning(t("features.studioV2.video.notKept"));
       onOpenChange(false);
     } catch (error) {
       toast.error(t(videoErrorKey(error)));

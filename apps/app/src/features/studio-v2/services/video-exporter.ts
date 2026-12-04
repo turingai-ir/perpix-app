@@ -1,4 +1,6 @@
 import { callback, createWorkerPort } from "@/shared/lib/worker";
+import { EXPORT_FOLDER } from "../workers/export-target";
+import { createAudioFeedHost } from "./audio-feed-host";
 import { ledger } from "./resource-ledger";
 import type { ExportApi, ExportRequest } from "../workers/export-api";
 
@@ -6,6 +8,21 @@ export interface VideoExport {
   /** Resolves with the finished video. Rejects if it was cancelled or the browser cannot make it. */
   result: Promise<{ blob: Blob; silent: boolean }>;
   cancel: () => void;
+}
+
+/** The finished export: read from OPFS when the worker wrote it there, else made from its bytes. */
+async function finishedFile(
+  buffer: ArrayBuffer | undefined,
+  file: string | undefined,
+  type: string,
+): Promise<Blob> {
+  if (buffer) return new Blob([buffer], { type });
+  if (!file) throw new Error("The export has no file");
+  const root = await navigator.storage.getDirectory();
+  const folder = await root.getDirectoryHandle(EXPORT_FOLDER);
+  const written = await (await folder.getFileHandle(file)).getFile();
+  // The type is the export's, whatever OPFS says; it names the download's kind.
+  return new Blob([written], { type });
 }
 
 /**
@@ -22,15 +39,17 @@ export function exportDesignVideo(
     }),
   );
   const release = ledger.open("worker");
+  const audioHost = createAudioFeedHost(request.media);
   let finished = false;
   const result = port.api
-    .exportVideo(request, callback(onProgress))
-    .then(({ buffer, mimeType, silent }) => ({
-      blob: new Blob([buffer], { type: mimeType }),
+    .exportVideo(request, callback(onProgress), callback(audioHost))
+    .then(async ({ buffer, file, mimeType, silent }) => ({
+      blob: await finishedFile(buffer, file, mimeType),
       silent,
     }))
     .finally(() => {
       finished = true;
+      audioHost.dispose();
       port.dispose();
       release();
     });

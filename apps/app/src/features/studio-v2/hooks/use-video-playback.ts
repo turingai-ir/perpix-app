@@ -18,7 +18,9 @@ import {
 import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
 import { AudioPlayback, type AudioClip } from "../services/audio-playback";
 import {
+  markUnsupported,
   mediaVersion,
+  pruneMedia,
   resolveMedia,
   subscribeMedia,
 } from "../services/video-media";
@@ -28,7 +30,7 @@ import type { Playhead } from "./use-playhead";
 interface Entry {
   session: VideoSession;
   mediaId: string;
-  file: File;
+  file: Blob;
 }
 
 interface Input {
@@ -67,6 +69,12 @@ export function useVideoPlayback({
     latest.current = { videos, timed, duration };
   });
 
+  // Once per design, when the editor opens: the copies of videos it no longer has go.
+  useEffect(() => {
+    const inUse = new Set(latest.current.videos.map((video) => video.mediaId));
+    void pruneMedia(designId, inUse).catch(() => {});
+  }, [designId]);
+
   // A session for each video whose file is here; a video that went away, or whose file changed, lets its go.
   useEffect(() => {
     let cancelled = false;
@@ -84,7 +92,9 @@ export function useVideoPlayback({
         .then((file) => {
           if (cancelled || !file || sessions.current.has(video.id)) return;
           const canvas = displayCanvas(video.id);
-          const session = new VideoSession(file, canvas, redraw);
+          const session = new VideoSession(file, canvas, redraw, () =>
+            markUnsupported(designId, video.mediaId),
+          );
           sessions.current.set(video.id, {
             session,
             mediaId: video.mediaId,

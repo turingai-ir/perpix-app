@@ -49,6 +49,8 @@ export interface VideoFacts {
   height: number;
   duration: number;
   hasAudio: boolean;
+  /** The file could be kept on the device; if not, it is here only until the page is left. */
+  kept: boolean;
 }
 
 /** The moment of the video shown at design time `time`. */

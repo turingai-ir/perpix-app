@@ -1,23 +1,31 @@
-import { AudioSample, AudioSampleSink, type AudioSampleSource } from "mediabunny";
+import {
+  AudioSample,
+  type AudioSampleSource,
+  type InputAudioTrack,
+} from "mediabunny";
 
 import type { DesignDocument } from "../model/document";
 import { endOf } from "../model/timeline";
 import type { VideoObject } from "../objects/video/video-model";
-import { openVideo } from "../services/video-probe";
+import { openVideo } from "../services/media-input";
+import {
+  nativeFeed,
+  remoteFeed,
+  type AudioFeed,
+  type AudioFeedHost,
+} from "./audio-feed";
 
 export const MIX_RATE = 48_000;
 export const MIX_CHANNELS = 2;
 /** The mix is made a second at a time, so a long design never holds all its sound in memory. */
 const CHUNK = MIX_RATE;
 
-type Samples = AsyncGenerator<AudioSample, void, unknown>;
-
 /**
  * Reads one clip's sound as stereo at the mix's rate, in order. There is no `AudioContext` in a worker, so the
  * sound is resampled here, by straight-line steps between samples, which is plenty for a video's sound.
  */
 class ClipReader {
-  private samples: Samples | null = null;
+  private feed: AudioFeed | null = null;
   private left: Float32Array = new Float32Array(0);
   private right: Float32Array = new Float32Array(0);
   /** Where reading is, in the clip's own samples from the start of what is held. */
@@ -27,38 +35,30 @@ class ClipReader {
   private started = false;
 
   constructor(
-    private readonly sink: AudioSampleSink,
+    private readonly openFeed: (from: number, to: number) => AudioFeed,
     private readonly from: number,
     private readonly to: number,
     private readonly volume: number,
   ) {}
 
   private async fill(): Promise<boolean> {
-    this.samples ??= this.sink.samples(this.from, this.to);
-    const result = await this.samples.next();
-    if (result.done) {
+    this.feed ??= this.openFeed(this.from, this.to);
+    const piece = await this.feed.next();
+    if (!piece) {
       this.ended = true;
       return false;
     }
-    const sample = result.value;
-    const frames = sample.numberOfFrames;
-    const planes = [0, 1].map((channel) => {
-      const plane = new Float32Array(frames);
-      sample.copyTo(plane, {
-        planeIndex: Math.min(channel, sample.numberOfChannels - 1),
-        format: "f32-planar",
-      });
-      return plane;
-    });
     if (!this.started) {
       this.started = true;
-      this.step = sample.sampleRate / MIX_RATE;
+      this.step = piece.sampleRate / MIX_RATE;
       // The first piece may begin before the clip does.
-      this.position = Math.max(0, (this.from - sample.timestamp) * sample.sampleRate);
+      this.position = Math.max(
+        0,
+        (this.from - piece.timestamp) * piece.sampleRate,
+      );
     }
-    sample.close();
-    this.left = join(this.left, planes[0]!);
-    this.right = join(this.right, planes[1]!);
+    this.left = join(this.left, piece.left);
+    this.right = join(this.right, piece.right);
     return true;
   }
 
@@ -84,7 +84,7 @@ class ClipReader {
   }
 
   close() {
-    void this.samples?.return();
+    this.feed?.close();
   }
 }
 
@@ -98,15 +98,31 @@ const join = (a: Float32Array, b: Float32Array) => {
 
 interface Clip {
   video: VideoObject;
-  sink: AudioSampleSink;
+  openFeed: (from: number, to: number) => AudioFeed;
   reader: ClipReader | null;
   dispose: () => void;
+}
+
+/** How a clip's sound is read: decoded here if this worker can, else by the page, else not at all. */
+async function feedFor(
+  track: InputAudioTrack | null,
+  mediaId: string,
+  host: AudioFeedHost | null,
+) {
+  if (!track) return null;
+  if (typeof AudioDecoder !== "undefined" && (await track.canDecode())) {
+    return (from: number, to: number) => nativeFeed(track, from, to);
+  }
+  if (!host) return null;
+  return (from: number, to: number) => remoteFeed(host, mediaId, from, to);
 }
 
 /** The sound of every video that has some, mixed into one stereo track, a second at a time. */
 export async function createAudioMixer(
   document: DesignDocument,
   media: Readonly<Record<string, Blob>>,
+  /** The page, for the sound this worker cannot decode. */
+  host: AudioFeedHost | null,
 ) {
   const clips: Clip[] = [];
   for (const object of document.objects) {
@@ -115,13 +131,14 @@ export async function createAudioMixer(
     if (!file) continue;
     const input = openVideo(file);
     const track = await input.getPrimaryAudioTrack();
-    if (!track) {
+    const openFeed = await feedFor(track, object.mediaId, host);
+    if (!openFeed) {
       input.dispose();
       continue;
     }
     clips.push({
       video: object,
-      sink: new AudioSampleSink(track),
+      openFeed,
       reader: null,
       dispose: () => input.dispose(),
     });
@@ -141,7 +158,7 @@ export async function createAudioMixer(
       const last = Math.min(mixed + count, Math.round(endOf(video) * MIX_RATE));
       if (last <= first) continue;
       clip.reader ??= new ClipReader(
-        clip.sink,
+        clip.openFeed,
         video.offset + (first / MIX_RATE - video.start),
         video.offset + video.duration,
         video.volume,

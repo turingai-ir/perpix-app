@@ -4,7 +4,7 @@ import type { DesignDocument } from "../model/document";
 import { isVisibleAt } from "../model/timeline";
 import { setVideoFrame } from "../objects/video/video-frames";
 import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
-import { openVideo } from "../services/video-probe";
+import { openVideo } from "../services/media-input";
 
 type Frames = AsyncGenerator<WrappedCanvas, void, unknown>;
 
@@ -53,6 +53,8 @@ interface Track {
 export async function createFrameFeeder(
   document: DesignDocument,
   media: Readonly<Record<string, Blob>>,
+  /** How much the design is scaled in the export: frames are decoded no bigger than they are shown. */
+  scale: number,
 ) {
   const tracks: Track[] = [];
   for (const object of document.objects) {
@@ -61,10 +63,23 @@ export async function createFrameFeeder(
     if (!file) continue;
     const input = openVideo(file);
     const track = await input.getPrimaryVideoTrack();
+    // A 4K phone video shown a third of the frame wide needs no 4K canvases: on a phone, three of them in the
+    // pool are a hundred megabytes.
+    const shown = Math.max(object.width, object.height) * scale;
+    const fit = track
+      ? Math.min(1, shown / Math.max(track.displayWidth, track.displayHeight))
+      : 1;
     tracks.push({
       video: object,
       // Three in the pool: the frame in use, the next one, and one being decoded.
-      sink: track ? new CanvasSink(track, { poolSize: 3 }) : null,
+      sink: track
+        ? new CanvasSink(track, {
+            width: Math.max(2, Math.ceil(track.displayWidth * fit)),
+            height: Math.max(2, Math.ceil(track.displayHeight * fit)),
+            fit: "fill",
+            poolSize: 3,
+          })
+        : null,
       cursor: null,
       dispose: () => input.dispose(),
     });

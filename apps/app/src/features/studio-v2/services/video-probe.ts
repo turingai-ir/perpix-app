@@ -1,10 +1,21 @@
-import { ALL_FORMATS, BlobSource, Input } from "mediabunny";
+import { canDecodeAudio } from "./audio-buffers";
+import { openVideo } from "./media-input";
+
+export { openVideo };
 
 /** The browser cannot decode this video (on iOS, often an HEVC file that Chrome or Firefox are given). */
 export class VideoUnsupported extends Error {
   constructor() {
     super("This browser cannot decode the video");
     this.name = "VideoUnsupported";
+  }
+}
+
+/** The browser has no WebCodecs video decoding at all (Firefox on Android, Safari before 16.4). */
+export class VideoBrowserUnsupported extends Error {
+  constructor() {
+    super("This browser cannot decode video");
+    this.name = "VideoBrowserUnsupported";
   }
 }
 
@@ -17,12 +28,9 @@ export interface ProbedVideo {
   hasAudio: boolean;
 }
 
-/** Opens a video kept as a `Blob` (a `File` from OPFS or from the picker); it is read in pieces, never whole. */
-export const openVideo = (blob: Blob) =>
-  new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
-
 /** What the video is, read from its header and checked against what this browser can decode. */
 export async function probeVideo(blob: Blob): Promise<ProbedVideo> {
+  if (typeof VideoDecoder === "undefined") throw new VideoBrowserUnsupported();
   const input = openVideo(blob);
   try {
     const video = await input.getPrimaryVideoTrack();
@@ -34,10 +42,11 @@ export async function probeVideo(blob: Blob): Promise<ProbedVideo> {
       width: video.displayWidth,
       height: video.displayHeight,
       duration,
-      hasAudio: !!audio && (await audio.canDecode()),
+      hasAudio: !!audio && (await canDecodeAudio(audio)),
     };
   } catch (error) {
     if (error instanceof VideoUnsupported) throw error;
+    if (error instanceof VideoBrowserUnsupported) throw error;
     // A file that is not a video, or one in a container mediabunny does not read.
     throw new VideoUnsupported();
   } finally {

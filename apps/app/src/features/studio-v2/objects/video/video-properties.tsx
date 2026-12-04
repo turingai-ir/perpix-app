@@ -4,6 +4,7 @@ import {
   FileArrowUpIcon,
   SpeakerHighIcon,
   SpeakerSlashIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 
 import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
@@ -31,7 +32,8 @@ export function VideoProperties({
     if (!file) return;
     setBusy(true);
     try {
-      await relinkLocalVideo(designId, object, file);
+      const kept = await relinkLocalVideo(designId, object, file);
+      if (!kept) toast.warning(t("features.studioV2.video.notKept"));
     } catch (error) {
       toast.error(t(videoErrorKey(error)));
     } finally {
@@ -69,6 +71,14 @@ export function VideoProperties({
           onClick={() => void resolveMedia(designId, object).catch(() => {})}
         >
           <ArrowClockwiseIcon aria-hidden />
+        </ToolbarButton>
+      ) : null}
+      {status === "unsupported" ? (
+        <ToolbarButton
+          aria-label={t("features.studioV2.video.cannotPlay")}
+          onClick={() => toast.error(t("features.studioV2.video.cannotPlay"))}
+        >
+          <WarningIcon aria-hidden className="text-warning" />
         </ToolbarButton>
       ) : null}
       {object.hasAudio ? (
