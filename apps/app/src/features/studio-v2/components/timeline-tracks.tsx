@@ -33,6 +33,7 @@ interface TimelineTracksProps {
   /** The design made this many seconds long. */
   onDurationChange: (duration: number) => void;
   onMoveToLayer: (id: string, layer: number, placed?: DesignObject) => void;
+  onResize: (object: DesignObject, ripple: boolean) => void;
 }
 
 /**
@@ -56,6 +57,7 @@ export function TimelineTracks({
   onZoomChange,
   onDurationChange,
   onMoveToLayer,
+  onResize,
 }: TimelineTracksProps) {
   const [boxRef, width] = useElementWidth();
   const scroller = useRef<HTMLDivElement>(null);
@@ -80,7 +82,7 @@ export function TimelineTracks({
       : getComputedStyle(document.body).fontFamily,
   );
 
-  const total = draftDuration ?? duration;
+  const total = draft?.total ?? draftDuration ?? duration;
   // Zoomed out, five seconds fill the width, whatever the length of the design: making the design longer
   // extends the timeline and does not squeeze it.
   const pixelsPerSecond =
@@ -99,6 +101,7 @@ export function TimelineTracks({
     onSelect,
     onChange,
     onMoveToLayer,
+    onResize,
     onZoomChange,
     playhead,
   });

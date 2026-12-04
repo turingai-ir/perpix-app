@@ -3,8 +3,8 @@ import { Group, Layer, Line, Rect, Stage } from "react-konva";
 import type Konva from "konva";
 
 import { RULER } from "../model/timeline-layout";
-import type { Timing } from "../model/timeline";
 import type { Filmstrip } from "../hooks/use-filmstrips";
+import type { ClipDraft } from "../hooks/use-timeline-drags";
 import { PLAYHEAD, SNAP_GUIDE } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
 import { ClipRow, type ClipController } from "./clip-row";
@@ -87,10 +87,18 @@ interface TracksStageProps extends Scale {
   /** The index of the first row in `shown` among all the rows. */
   from: number;
   selectedId: string | null;
-  draft: ({ id: string; offset?: number } & Timing) | null;
+  draft: ClipDraft;
   controller: ClipController;
   onScrub: (event: StagePointer) => void;
 }
+
+/** What a row shows while a clip is resized: the clip as drafted, or a clip it carries at its new start. */
+const draftTiming = (draft: ClipDraft, object: DesignObject) => {
+  if (!draft) return object;
+  if (draft.id === object.id) return draft;
+  const start = draft.others?.[object.id];
+  return start === undefined ? object : { start, duration: object.duration };
+};
 
 /** The rows in view, each with its clip, over the grid, with the playhead's line across them. */
 export function TracksStage({
@@ -134,7 +142,7 @@ export function TracksStage({
             <ClipRow
               key={object.id}
               object={object}
-              timing={draft?.id === object.id ? draft : object}
+              timing={draftTiming(draft, object)}
               index={from + offset}
               selected={object.id === selectedId}
               pixelsPerSecond={pixelsPerSecond}

@@ -89,6 +89,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     split: editing.split,
     duplicate: editing.duplicate,
     moveToLayer: editing.moveToLayer,
+    resize: editing.resize,
     select: setSelectedId,
     enabled: timelineOpen,
   });

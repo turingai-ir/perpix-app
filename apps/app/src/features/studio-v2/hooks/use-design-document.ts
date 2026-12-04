@@ -1,5 +1,6 @@
 import { commandsRecipe, type DesignCommand } from "../model/design-command";
 import { duplicateObject, moveToLayer, splitObject } from "../model/clip-edits";
+import { placeRippled } from "../model/ripple";
 import type { Background } from "../model/background";
 import type { CanvasSize } from "../objects/base";
 import { useEffect, useState } from "react";
@@ -87,6 +88,8 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
     replace: (object: DesignObject, key?: string) =>
       apply(replaceObject(object), key),
     remove: (id: string) => apply(removeObject(id)),
+    resize: (object: DesignObject, ripple: boolean) =>
+      apply(placeRippled(object, ripple)),
     changeDuration: (duration: number) => apply(setDuration(duration)),
     /** With a `key`, a run of changes (a colour being dragged in a picker) is undone as one step. */
     changeBackground: (background: Background, key?: string) =>

@@ -9,6 +9,7 @@ import type Konva from "konva";
 import type { ClipController } from "../components/clip-row";
 import type { ReadoutHandle } from "../components/gesture-readout";
 import {
+  MAX_DURATION,
   endOf,
   moveClip,
   resizeClipEnd,
@@ -17,6 +18,7 @@ import {
   snapTime,
   type Timing,
 } from "../model/timeline";
+import { rippleOf } from "../model/ripple";
 import { SNAP_DISTANCE, timeToX } from "../model/timeline-style";
 import { withTiming, type DesignObject } from "../objects/registry";
 import { followPointer } from "./follow-pointer";
@@ -26,8 +28,18 @@ import type { TimelineLatest } from "./timeline-latest";
 const EDGE = 40;
 const SCROLL_STEP = 12;
 
-/** The one clip whose length is being dragged, so only its row renders while it is. */
-export type ClipDraft = ({ id: string; offset?: number } & Timing) | null;
+/**
+ * The clip whose length is being dragged, and what it carries along until it is let go: the new starts of the
+ * clips after it, and the design's length.
+ */
+export type ClipDraft =
+  | ({
+      id: string;
+      offset?: number;
+      others?: Record<string, number>;
+      total?: number;
+    } & Timing)
+  | null;
 
 interface DragOptions {
   latest: RefObject<TimelineLatest>;
@@ -144,6 +156,10 @@ export function useTimelineDrags({
         event.cancelBubble = true;
         latest.current.onSelect(object.id);
         const lines = linesFor(object.id);
+        // Read once: while the drag lasts the timeline shows the design as it would be, longer or shorter.
+        const { objects, duration } = latest.current;
+        // Pulled from its end, a clip carries the ones after it, as in other video editors.
+        const ripple = edge === "end";
         let result: DesignObject | null = null;
         followPointer(
           latest,
@@ -153,11 +169,15 @@ export function useTimelineDrags({
             const raw =
               edge === "start"
                 ? resizeClipStart(object, at)
-                : resizeClipEnd(object, at, latest.current.duration);
+                : // Past the end of the design, which grows to hold it.
+                  resizeClipEnd(object, at, MAX_DURATION);
             // A video's clip cannot outrun the video: the draft shows where it really ends up.
             const next = withTiming(object, raw);
             result = next;
+            const rippled = rippleOf(objects, duration, next, ripple);
             setDraft({
+              others: rippled.starts,
+              total: rippled.duration,
               id: object.id,
               start: next.start,
               duration: next.duration,
@@ -171,7 +191,7 @@ export function useTimelineDrags({
             showGuide(null);
             // The resized object as the draft showed it: timing it again from the old one would read a clip
             // carried along by its edge as a moved one.
-            if (result) latest.current.onChange(result);
+            if (result) latest.current.onResize(result, ripple);
           },
         );
       },

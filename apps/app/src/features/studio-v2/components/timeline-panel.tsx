@@ -94,6 +94,7 @@ export function TimelinePanel({
           onZoomChange={setZoom}
           onDurationChange={onDurationChange}
           onMoveToLayer={actions.moveTo}
+          onResize={actions.resize}
         />
         {objects.length ? null : (
           <Typography
