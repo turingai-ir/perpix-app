@@ -114,7 +114,10 @@ export async function exportVideo(
       sampleRate: MIX_RATE,
     });
     if (audioCodec) {
-      sound = new AudioSampleSource({ codec: audioCodec, bitrate: QUALITY_HIGH });
+      sound = new AudioSampleSource({
+        codec: audioCodec,
+        bitrate: QUALITY_HIGH,
+      });
       output.addAudioTrack(sound);
     }
   }

@@ -17,8 +17,14 @@ export function SelectedObjectProperties({
   onPreview,
 }: SelectedObjectPropertiesProps) {
   const { Properties } = definitionOf(object);
+  // The animation comes first, named, so it is in reach on a narrow screen before the kind's own controls.
   return (
     <>
+      <AnimationPanel
+        object={object}
+        onChange={onChange}
+        onPreview={onPreview}
+      />
       {Properties ? (
         <Properties
           designId={designId}
@@ -26,11 +32,6 @@ export function SelectedObjectProperties({
           onChange={(patch) => onChange({ ...object, ...patch })}
         />
       ) : null}
-      <AnimationPanel
-        object={object}
-        onChange={onChange}
-        onPreview={onPreview}
-      />
     </>
   );
 }

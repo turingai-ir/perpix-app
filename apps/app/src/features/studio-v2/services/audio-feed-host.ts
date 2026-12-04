@@ -10,7 +10,9 @@ const toPcm = ({ buffer, timestamp, offset }: AudioPiece): PcmPiece => {
   const first = Math.round(offset * buffer.sampleRate);
   const left = buffer.getChannelData(0).slice(first);
   const right =
-    buffer.numberOfChannels > 1 ? buffer.getChannelData(1).slice(first) : left.slice();
+    buffer.numberOfChannels > 1
+      ? buffer.getChannelData(1).slice(first)
+      : left.slice();
   return { left, right, sampleRate: buffer.sampleRate, timestamp };
 };
 

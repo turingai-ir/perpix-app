@@ -42,7 +42,9 @@ async function removeStale(folder: FileSystemDirectoryHandle) {
 export async function createExportTarget(): Promise<ExportTarget> {
   try {
     const root = await navigator.storage.getDirectory();
-    const folder = await root.getDirectoryHandle(EXPORT_FOLDER, { create: true });
+    const folder = await root.getDirectoryHandle(EXPORT_FOLDER, {
+      create: true,
+    });
     await removeStale(folder).catch(() => {});
     const name = crypto.randomUUID();
     const handle = (await folder.getFileHandle(name, {
@@ -56,11 +58,13 @@ export async function createExportTarget(): Promise<ExportTarget> {
       access.flush();
       access.close();
     };
-    const writable = new WritableStream<{ data: Uint8Array; position: number }>({
-      write: ({ data, position }) => {
-        access.write(data, { at: position });
+    const writable = new WritableStream<{ data: Uint8Array; position: number }>(
+      {
+        write: ({ data, position }) => {
+          access.write(data, { at: position });
+        },
       },
-    });
+    );
     return {
       target: new StreamTarget(writable),
       streamed: true,

@@ -25,23 +25,41 @@ export function VideoGalleryList({
     contentTypes: VIDEO_TYPES,
     enabled,
   });
-  const { data, isPending, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    getUserFilesState;
+  const {
+    data,
+    isPending,
+    isError,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = getUserFilesState;
   const files = (data?.pages ?? []).flatMap((page) => page.files);
 
   if (isPending) {
-    return <p className="text-sm text-muted-foreground">{t("features.studioV2.video.galleryLoading")}</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t("features.studioV2.video.galleryLoading")}
+      </p>
+    );
   }
   if (isError) {
-    return <p className="text-sm text-destructive">{t("features.studioV2.video.galleryFailed")}</p>;
+    return (
+      <p className="text-sm text-destructive">
+        {t("features.studioV2.video.galleryFailed")}
+      </p>
+    );
   }
   if (files.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t("features.studioV2.video.galleryEmpty")}</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t("features.studioV2.video.galleryEmpty")}
+      </p>
+    );
   }
 
   return (
-    <div className="flex flex-col gap-tight">
-      <ul className="flex flex-col gap-tight" data-testid="video-gallery">
+    <div className="gap-tight flex flex-col">
+      <ul className="gap-tight flex flex-col" data-testid="video-gallery">
         {files.map((file) =>
           file.uuid ? (
             <li key={file.uuid}>

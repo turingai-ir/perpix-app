@@ -5,7 +5,7 @@ import { ROW } from "./timeline-layout";
 export const PAD = 14;
 /** More room after the end, for the last label of the ruler. */
 export const PAD_END = 30;
-export const BAR_INSET = 4;
+export const BAR_INSET = 5;
 export const BAR_HEIGHT = ROW - 2 * BAR_INSET;
 /** The handles at a clip's ends: wide enough for a finger on a touch screen. */
 export const HANDLE = COARSE_POINTER ? 24 : 16;
@@ -17,8 +17,18 @@ export const SNAP_DISTANCE = 4;
 export const OVERSCAN_ROWS = 2;
 
 // Artwork on a canvas, not UI: the colours are the same in every theme.
-export const BAR = "#475569";
-export const BAR_SELECTED = "#3b82f6";
+/** Each kind of object has its colour on the timeline, so a glance tells a text from a video. */
+export const CLIP_COLORS: Record<string, string> = {
+  text: "#7c3aed",
+  icon: "#0f9f8f",
+  video: "#2563eb",
+};
+export const CLIP_FALLBACK = "#475569";
+export const CLIP_OUTLINE = "#ffffff";
+/** The line shown where a dragged edge has locked onto another. */
+export const SNAP_GUIDE = "#facc15";
+/** The rest of a video's file beyond its clip: how far the clip's edges can still be pulled. */
+export const MEDIA_REACH = "rgba(59,130,246,0.22)";
 export const BAR_TEXT = "#ffffff";
 export const HANDLE_COLOR = "rgba(255,255,255,0.85)";
 export const RULER_TEXT = "#94a3b8";

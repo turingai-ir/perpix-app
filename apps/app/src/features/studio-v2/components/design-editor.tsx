@@ -19,6 +19,7 @@ import { EditorActions } from "./editor-actions";
 import { SelectedObjectProperties } from "./selected-object-properties";
 import { TimingNudge } from "./timing-nudge";
 import { TimelinePanel } from "./timeline-panel";
+import { useClipActions } from "../hooks/use-clip-actions";
 import { StudioV2Screen } from "./studio-v2-screen";
 
 interface DesignEditorProps {
@@ -43,6 +44,10 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     replace,
     remove,
     changeDuration,
+    changeBackground,
+    split,
+    duplicate,
+    moveToLayer,
     undo,
     redo,
     canUndo,
@@ -92,12 +97,26 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     setSelectedId(null);
   };
   useDeleteKey(removeSelected);
+  const clipActions = useClipActions({
+    selected,
+    count: document.objects.length,
+    layerOf: (id) => document.objects.findIndex((object) => object.id === id),
+    playhead,
+    split,
+    duplicate,
+    moveToLayer,
+    select: setSelectedId,
+    enabled: timelineOpen,
+  });
 
   // New objects appear from where the playhead is.
-  const categories = useDockCategories((kind) => {
-    setAddTiming(timingAt(playhead.time, document.duration));
-    setAdding(kind);
-  });
+  const categories = useDockCategories(
+    (kind) => {
+      setAddTiming(timingAt(playhead.time, document.duration));
+      setAdding(kind);
+    },
+    () => setAdding("background"),
+  );
 
   return (
     <StudioV2Screen
@@ -164,6 +183,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       panel={
         timelineOpen ? (
           <TimelinePanel
+            designId={design.uuid}
             objects={document.objects}
             duration={document.duration}
             selectedId={selectedId}
@@ -172,6 +192,8 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             onChange={replace}
             onDurationChange={changeDuration}
             onClose={toggleTimeline}
+            actions={clipActions}
+            onDelete={removeSelected}
           />
         ) : undefined
       }
@@ -186,6 +208,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         onSelect={setSelectedId}
         onObjectChange={replace}
         label={t("features.studioV2.editor.canvas")}
+        background={document.background}
         playhead={timelineOpen ? playhead : null}
         clock={playhead}
         duration={document.duration}
@@ -197,6 +220,8 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         canvas={design}
         timing={addTiming}
         onCreate={create}
+        background={document.background}
+        onBackgroundChange={changeBackground}
       />
     </StudioV2Screen>
   );

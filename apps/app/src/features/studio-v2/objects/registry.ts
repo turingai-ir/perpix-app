@@ -31,7 +31,10 @@ export const definitionOf = <T extends DesignObject>(
   OBJECT_DEFINITIONS[object.kind] as unknown as ObjectDefinition<T>;
 
 /** The object with its clip at `timing`, within whatever limits its kind sets on its clip. */
-export const withTiming = <T extends DesignObject>(object: T, timing: Timing): T => {
+export const withTiming = <T extends DesignObject>(
+  object: T,
+  timing: Timing,
+): T => {
   const { retime } = definitionOf(object);
   return retime ? retime(object, timing) : { ...object, ...timing };
 };

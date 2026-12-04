@@ -57,13 +57,11 @@ test.beforeEach(async ({ page }) => {
  * Playwright's WebKit runs without a profile on disk, where OPFS refuses writes, as Safari does in a private
  * window: the video is then kept only for the visit, and the user is told.
  */
-const expectKept = async (
-  page: Page,
-  browserName: string,
-  mediaId: string,
-) => {
+const expectKept = async (page: Page, browserName: string, mediaId: string) => {
   if (browserName === "webkit") {
-    await expect(page.getByText(/نمی‌تواند ویدیو را روی دستگاه نگه دارد/)).toBeVisible();
+    await expect(
+      page.getByText(/نمی‌تواند ویدیو را روی دستگاه نگه دارد/),
+    ).toBeVisible();
     return;
   }
   // The copy is written while the video already plays from memory: wait for it.
@@ -162,9 +160,8 @@ test("an export of a design with a video has the video's sound", async ({
   const bytes = [...readFileSync(file)];
 
   const tracks = await page.evaluate(async (data) => {
-    const { openVideo } = await import(
-      "/src/features/studio-v2/services/video-probe.ts"
-    );
+    const { openVideo } =
+      await import("/src/features/studio-v2/services/video-probe.ts");
     const input = openVideo(new Blob([new Uint8Array(data)]));
     return {
       video: !!(await input.getPrimaryVideoTrack()),
@@ -183,19 +180,15 @@ test("a portrait video from a phone, stored on its side with a rotation, stands 
   await page.goto("/");
   const bytes = [
     ...readFileSync(
-      fileURLToPath(
-        new URL("./fixtures/portrait-rot90.mp4", import.meta.url),
-      ),
+      fileURLToPath(new URL("./fixtures/portrait-rot90.mp4", import.meta.url)),
     ),
   ];
   // The file is 320 by 180, red on the left and blue on the right, turned a quarter by its metadata.
   const shown = await page.evaluate(async (data) => {
-    const { probeVideo } = await import(
-      "/src/features/studio-v2/services/video-probe.ts"
-    );
-    const { VideoSession } = await import(
-      "/src/features/studio-v2/services/video-session.ts"
-    );
+    const { probeVideo } =
+      await import("/src/features/studio-v2/services/video-probe.ts");
+    const { VideoSession } =
+      await import("/src/features/studio-v2/services/video-session.ts");
     const blob = new Blob([new Uint8Array(data)]);
     const probed = await probeVideo(blob);
     const canvas = document.createElement("canvas");
@@ -225,12 +218,10 @@ test("without AudioDecoder (Safari before 26) a video's sound is still read whol
   const bytes = [...readFileSync(CLIP)];
   const result = await page.evaluate(async (data) => {
     Object.defineProperty(window, "AudioDecoder", { value: undefined });
-    const { probeVideo } = await import(
-      "/src/features/studio-v2/services/video-probe.ts"
-    );
-    const { createAudioFeedHost } = await import(
-      "/src/features/studio-v2/services/audio-feed-host.ts"
-    );
+    const { probeVideo } =
+      await import("/src/features/studio-v2/services/video-probe.ts");
+    const { createAudioFeedHost } =
+      await import("/src/features/studio-v2/services/audio-feed-host.ts");
     const blob = new Blob([new Uint8Array(data)]);
     const probed = await probeVideo(blob);
     const host = createAudioFeedHost({ m: blob });

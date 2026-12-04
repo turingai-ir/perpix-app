@@ -1,4 +1,6 @@
 import { commandsRecipe, type DesignCommand } from "../model/design-command";
+import { duplicateObject, moveToLayer, splitObject } from "../model/clip-edits";
+import type { Background } from "../model/background";
 import type { CanvasSize } from "../objects/base";
 import { useEffect, useState } from "react";
 import { createStore, useAtomValue } from "jotai";
@@ -9,6 +11,7 @@ import {
   addObject,
   parseDocument,
   removeObject,
+  setBackground,
   replaceObject,
   setDuration,
   type DesignDocument,
@@ -85,6 +88,13 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
       apply(replaceObject(object), key),
     remove: (id: string) => apply(removeObject(id)),
     changeDuration: (duration: number) => apply(setDuration(duration)),
+    /** With a `key`, a run of changes (a colour being dragged in a picker) is undone as one step. */
+    changeBackground: (background: Background, key?: string) =>
+      apply(setBackground(background), key),
+    split: (id: string, time: number, newId: string) =>
+      apply(splitObject(id, time, newId)),
+    duplicate: (id: string, newId: string) => apply(duplicateObject(id, newId)),
+    moveToLayer: (id: string, layer: number) => apply(moveToLayer(id, layer)),
     /** An assistant's commands, as one step: one undo takes back all of them. */
     runCommands: (commands: readonly DesignCommand[], canvas: CanvasSize) =>
       apply(commandsRecipe(commands, canvas)),

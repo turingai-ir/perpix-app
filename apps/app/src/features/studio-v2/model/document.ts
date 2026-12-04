@@ -6,6 +6,11 @@ import {
   endOf,
   fitClip,
 } from "./timeline";
+import {
+  DEFAULT_BACKGROUND,
+  parseBackground,
+  type Background,
+} from "./background";
 
 /** The version of the document format the editor writes; the backend only stores it next to the document. */
 export const DOCUMENT_SCHEMA_VERSION = 2;
@@ -39,12 +44,15 @@ export type DesignDocument = {
   fps: DocumentFps;
   /** In seconds. */
   duration: number;
+  /** What is behind every object. */
+  background: Background;
   objects: DesignObject[];
 };
 
 export const EMPTY_DOCUMENT: DesignDocument = {
   fps: DEFAULT_FPS,
   duration: DEFAULT_DURATION,
+  background: DEFAULT_BACKGROUND,
   objects: [],
 };
 
@@ -83,6 +91,7 @@ export const parseDocument = (
   return {
     fps,
     duration,
+    background: parseBackground(raw.background),
     objects: objects.map((object) => ({
       ...object,
       ...fitClip(object, duration),
@@ -113,6 +122,11 @@ export const removeObject = (id: string) => (draft: DesignDocument) => {
   const index = draft.objects.findIndex((object) => object.id === id);
   if (index >= 0) draft.objects.splice(index, 1);
 };
+
+export const setBackground =
+  (background: Background) => (draft: DesignDocument) => {
+    draft.background = background;
+  };
 
 /** The design made `duration` seconds long; clips that no longer fit are shortened or moved in. */
 export const setDuration = (duration: number) => (draft: DesignDocument) => {

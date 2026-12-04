@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SparkleIcon } from "@phosphor-icons/react";
 
 import { Button } from "@perpix/ui/components/button";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import {
   ANIMATION_PRESETS,
@@ -9,7 +10,11 @@ import {
   type Animation,
 } from "../model/animation/animation";
 import type { DesignObject } from "../objects/registry";
+import { AnimationPreview } from "./animation-preview";
 import { ResponsivePanel } from "./responsive-panel";
+
+/** The shape in the previews: artwork, the same in every theme. */
+const PREVIEW_COLOR = "#8b5cf6";
 
 interface AnimationPanelProps {
   object: DesignObject;
@@ -44,13 +49,14 @@ export function AnimationPanel({
   return (
     <>
       <Button
-        size="icon-sm"
+        size="sm"
         variant={open ? "tinted" : "subtle"}
         shape="pill"
-        aria-label={t("features.studioV2.animation.title")}
+        className="shrink-0 gap-1"
         onClick={() => setOpen(true)}
       >
         <SparkleIcon aria-hidden />
+        {t("features.studioV2.animation.title")}
       </Button>
       <ResponsivePanel
         open={open}
@@ -74,26 +80,34 @@ export function AnimationPanel({
         }
       >
         {(["in", "out"] as const).map((end) => (
-          <fieldset key={end} className="flex flex-col gap-2">
+          <fieldset key={end} className="flex flex-col gap-2 pb-block">
             <legend className="text-caption text-muted-foreground">
               {t(`features.studioV2.animation.${end}`)}
             </legend>
-            <div className="flex flex-wrap gap-2">
+            {/* Each choice shows itself moving, so it is picked by eye, not by its name. */}
+            <div className="grid grid-cols-4 gap-1.5">
               {[null, ...ANIMATION_PRESETS].map((preset) => {
                 const selected =
                   (object.animation[end]?.preset ?? null) === preset;
                 return (
-                  <Button
+                  <button
                     key={preset ?? "none"}
-                    size="sm"
-                    variant={selected ? "tinted" : "subtle"}
+                    type="button"
                     aria-pressed={selected}
                     onClick={() => choose(end, preset)}
+                    className="flex flex-col items-center gap-1 rounded-control bg-muted/50 p-1.5 ring-1 ring-border transition-transform active:scale-95 aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary"
                   >
-                    {preset === null
-                      ? t("features.studioV2.animation.none")
-                      : t(`features.studioV2.animation.presets.${preset}`)}
-                  </Button>
+                    <AnimationPreview
+                      end={end}
+                      preset={preset}
+                      color={PREVIEW_COLOR}
+                    />
+                    <Typography variant="caption" render={<span />}>
+                      {preset === null
+                        ? t("features.studioV2.animation.none")
+                        : t(`features.studioV2.animation.presets.${preset}`)}
+                    </Typography>
+                  </button>
                 );
               })}
             </div>

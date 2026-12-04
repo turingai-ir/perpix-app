@@ -9,6 +9,7 @@ import { useDurationPull } from "../hooks/use-duration-pull";
 import { useTimelineDrags } from "../hooks/use-timeline-drags";
 import type { ClipDraft } from "../hooks/use-timeline-drags";
 import { useTimelineZoom } from "../hooks/use-timeline-zoom";
+import { useFilmstrips } from "../hooks/use-filmstrips";
 import type { Playhead } from "../hooks/use-playhead";
 import { DEFAULT_DURATION } from "../model/timeline";
 import { ROW, tracksHeight } from "../model/timeline-layout";
@@ -19,6 +20,7 @@ import { GestureReadout, type ReadoutHandle } from "./gesture-readout";
 import { RulerStage, TracksStage } from "./timeline-stages";
 
 interface TimelineTracksProps {
+  designId: string;
   objects: readonly DesignObject[];
   duration: number;
   selectedId: string | null;
@@ -30,6 +32,7 @@ interface TimelineTracksProps {
   onZoomChange: (zoom: number) => void;
   /** The design made this many seconds long. */
   onDurationChange: (duration: number) => void;
+  onMoveToLayer: (id: string, layer: number) => void;
 }
 
 /**
@@ -42,6 +45,7 @@ interface TimelineTracksProps {
  * being dragged is moved on its node, and the playhead is moved on its nodes, so playing renders nothing.
  */
 export function TimelineTracks({
+  designId,
   objects,
   duration,
   selectedId,
@@ -51,6 +55,7 @@ export function TimelineTracks({
   zoom,
   onZoomChange,
   onDurationChange,
+  onMoveToLayer,
 }: TimelineTracksProps) {
   const [boxRef, width] = useElementWidth();
   const scroller = useRef<HTMLDivElement>(null);
@@ -59,6 +64,8 @@ export function TimelineTracks({
   const tracksRef = useRef<Konva.Stage>(null);
   const rulerHead = useRef<Konva.Group>(null);
   const tracksHead = useRef<Konva.Line>(null);
+  const guide = useRef<Konva.Line>(null);
+  const filmstrips = useFilmstrips(designId, objects);
   const { draftDuration, pullDuration } = useDurationPull({
     duration,
     rulerRef,
@@ -91,6 +98,7 @@ export function TimelineTracks({
     zoom,
     onSelect,
     onChange,
+    onMoveToLayer,
     onZoomChange,
     playhead,
   });
@@ -107,6 +115,8 @@ export function TimelineTracks({
     readout,
     tracksRef,
     setDraft,
+    guide,
+    scroller,
   });
   usePlayheadNodes({
     playhead,
@@ -158,6 +168,8 @@ export function TimelineTracks({
                     {...scale}
                     stageRef={tracksRef}
                     headRef={tracksHead}
+                    guideRef={guide}
+                    filmstrips={filmstrips}
                     rowsRef={rowsGroup}
                     viewportHeight={viewportHeight}
                     shown={shown}

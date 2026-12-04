@@ -2,19 +2,20 @@ import { memo } from "react";
 import { Group, Rect, Shape } from "react-konva";
 import type Konva from "konva";
 
+import type { Filmstrip } from "../hooks/use-filmstrips";
 import { ROW } from "../model/timeline-layout";
 import type { Timing } from "../model/timeline";
 import {
-  BAR,
   BAR_HEIGHT,
   BAR_INSET,
-  BAR_SELECTED,
-  BAR_TEXT,
+  CLIP_COLORS,
+  CLIP_FALLBACK,
   HANDLE,
-  HANDLE_COLOR,
+  MEDIA_REACH,
   PAD,
 } from "../model/timeline-style";
 import { definitionOf, type DesignObject } from "../objects/registry";
+import { paintClip } from "./clip-paint";
 import { cursorProps, setStageCursor, stopBubbling } from "./stage-cursor";
 
 /** What a clip's row can ask of the timeline. Its identity never changes, so a row is rendered only for itself. */
@@ -22,7 +23,12 @@ export interface ClipController {
   select: (id: string) => void;
   /** Where a clip dragged to start at `start` should land, locked onto the lines nearby unless `free`. */
   snapMove: (object: DesignObject, start: number, free: boolean) => number;
-  commitMove: (object: DesignObject, start: number) => void;
+  /** A clip let go at `start`, on row `row` (0 is the top). */
+  commitMove: (object: DesignObject, start: number, row: number) => void;
+  /** Scrolls the timeline when a drag comes near its edge; the pixels it scrolled. */
+  autoScroll: (clientX: number) => number;
+  /** The number of rows, which bounds where a clip can be dragged to. */
+  rowCount: () => number;
   startResize: (
     object: DesignObject,
     edge: "start" | "end",
@@ -32,15 +38,18 @@ export interface ClipController {
 
 interface ClipRowProps {
   object: DesignObject;
-  /** The timing to draw: the object's own, or what is being dragged. */
-  timing: Timing;
+  /** The timing to draw: the object's own, or what is being dragged (with a video's offset into its file). */
+  timing: Timing & { offset?: number };
   index: number;
   selected: boolean;
   pixelsPerSecond: number;
   duration: number;
   fontFamily: string;
   controller: ClipController;
+  filmstrip?: Filmstrip;
 }
+
+const rowOf = (y: number) => Math.round((y - BAR_INSET) / ROW);
 
 /** One object's clip. It is rendered again only when its own timing, selection or scale changes. */
 export const ClipRow = memo(function ClipRow({
@@ -52,6 +61,7 @@ export const ClipRow = memo(function ClipRow({
   duration,
   fontFamily,
   controller,
+  filmstrip,
 }: ClipRowProps) {
   const width = timing.duration * pixelsPerSecond;
   const label = definitionOf(object).describe(object);
@@ -59,6 +69,16 @@ export const ClipRow = memo(function ClipRow({
     PAD + Math.max(0, duration - timing.duration) * pixelsPerSecond;
   // A very short clip has less room than the handles ask for, and they give way, so that it can still be moved.
   const handle = Math.min(HANDLE, Math.max(8, width / 3));
+  const offset = object.kind === "video" ? (timing.offset ?? object.offset) : 0;
+  // A selected video shows the whole of its file, faded, around its clip: how far its edges can be pulled.
+  const reach =
+    object.kind === "video" && selected
+      ? {
+          x: -offset * pixelsPerSecond,
+          width: object.mediaDuration * pixelsPerSecond,
+        }
+      : null;
+  const frames = filmstrip?.place(offset, timing.duration, pixelsPerSecond);
 
   return (
     <Group
@@ -66,73 +86,67 @@ export const ClipRow = memo(function ClipRow({
       y={index * ROW + BAR_INSET}
       draggable
       dragBoundFunc={function (this: Konva.Node, position) {
+        // Sideways along the time; up and down across the rows, to another layer.
+        const origin = this.getParent()?.getAbsolutePosition().y ?? 0;
+        const lowest = (controller.rowCount() - 1) * ROW + BAR_INSET;
+        const y = position.y - origin;
         return {
           x: Math.min(Math.max(position.x, PAD), furthest),
-          y: this.absolutePosition().y,
+          y: origin + Math.min(Math.max(y, BAR_INSET), lowest),
         };
       }}
       onPointerDown={() => controller.select(object.id)}
-      onDragStart={(event) => setStageCursor(event.target, "grabbing")}
+      onDragStart={(event) => {
+        setStageCursor(event.target, "grabbing");
+        event.target.moveToTop();
+      }}
       onDragMove={(event) => {
         // The clip is moved on its node; React is told only when the drag is over. Holding Alt turns the
-        // locking onto other clips off.
+        // locking onto other clips off. Near the edge of the view the timeline scrolls, and the clip with it.
+        const scrolled = controller.autoScroll(event.evt.clientX);
+        if (scrolled) event.target.x(event.target.x() + scrolled);
         const start = (event.target.x() - PAD) / pixelsPerSecond;
         const snapped = controller.snapMove(object, start, event.evt.altKey);
         event.target.x(PAD + snapped * pixelsPerSecond);
       }}
       onDragEnd={(event) => {
         setStageCursor(event.target, "grab");
+        const row = rowOf(event.target.y());
+        // The node goes back to its own row; a new layer, if any, comes back from the document.
+        event.target.y(index * ROW + BAR_INSET);
         controller.commitMove(
           object,
           (event.target.x() - PAD) / pixelsPerSecond,
+          row,
         );
       }}
     >
-      {/* The bar, its grips and its label are drawn in one go: a bar is four nodes, not a dozen. */}
+      {reach ? (
+        <Rect
+          x={reach.x}
+          width={reach.width}
+          height={BAR_HEIGHT}
+          cornerRadius={8}
+          fill={MEDIA_REACH}
+          listening={false}
+        />
+      ) : null}
       <Shape
         width={width}
         height={BAR_HEIGHT}
         listening
         {...cursorProps("grab")}
-        sceneFunc={(context) => {
-          // A rounded bar, its corners rounder than a short bar is wide.
-          const r = Math.min(8, width / 2, BAR_HEIGHT / 2);
-          context.beginPath();
-          context.moveTo(r, 0);
-          context.lineTo(width - r, 0);
-          context.arc(width - r, r, r, -Math.PI / 2, 0);
-          context.lineTo(width, BAR_HEIGHT - r);
-          context.arc(width - r, BAR_HEIGHT - r, r, 0, Math.PI / 2);
-          context.lineTo(r, BAR_HEIGHT);
-          context.arc(r, BAR_HEIGHT - r, r, Math.PI / 2, Math.PI);
-          context.lineTo(0, r);
-          context.arc(r, r, r, Math.PI, (3 * Math.PI) / 2);
-          context.closePath();
-          context.setAttr("fillStyle", selected ? BAR_SELECTED : BAR);
-          context.fill();
-
-          // The grips at both ends.
-          context.setAttr("fillStyle", HANDLE_COLOR);
-          const grip = Math.min(3, handle / 3);
-          context.fillRect(handle / 2 - grip / 2, BAR_HEIGHT / 2 - 7, grip, 14);
-          context.fillRect(
-            width - handle / 2 - grip / 2,
-            BAR_HEIGHT / 2 - 7,
-            grip,
-            14,
-          );
-
-          // The label, clipped to what is between the grips.
-          context.save();
-          context.beginPath();
-          context.rect(handle, 0, Math.max(0, width - 2 * handle), BAR_HEIGHT);
-          context.clip();
-          context.setAttr("fillStyle", BAR_TEXT);
-          context.setAttr("font", `12px ${fontFamily}`);
-          context.setAttr("textBaseline", "middle");
-          context.fillText(label, handle, BAR_HEIGHT / 2);
-          context.restore();
-        }}
+        sceneFunc={(context) =>
+          paintClip(context, {
+            width,
+            color: CLIP_COLORS[object.kind] ?? CLIP_FALLBACK,
+            selected,
+            handle,
+            label,
+            fontFamily,
+            filmstrip: frames,
+          })
+        }
         hitFunc={(context, shape) => {
           context.beginPath();
           context.rect(0, 0, width, BAR_HEIGHT);

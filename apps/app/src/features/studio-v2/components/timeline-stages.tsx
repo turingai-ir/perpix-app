@@ -4,7 +4,8 @@ import type Konva from "konva";
 
 import { RULER } from "../model/timeline-layout";
 import type { Timing } from "../model/timeline";
-import { PLAYHEAD } from "../model/timeline-style";
+import type { Filmstrip } from "../hooks/use-filmstrips";
+import { PLAYHEAD, SNAP_GUIDE } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
 import { ClipRow, type ClipController } from "./clip-row";
 import { DurationHandle, GridLines, RulerTicks } from "./timeline-ruler";
@@ -58,13 +59,16 @@ export function RulerStage({
       <Layer listening={false}>
         <Group ref={headRef}>
           <Line points={[0, 0, 0, RULER]} stroke={PLAYHEAD} strokeWidth={2} />
+          {/* A knob big enough to see and grab, as in other video editors. */}
           <Rect
-            x={-5}
-            y={0}
-            width={10}
-            height={9}
-            cornerRadius={3}
+            x={-7}
+            y={2}
+            width={14}
+            height={16}
+            cornerRadius={5}
             fill={PLAYHEAD}
+            stroke="#ffffff"
+            strokeWidth={1.5}
           />
         </Group>
       </Layer>
@@ -75,13 +79,15 @@ export function RulerStage({
 interface TracksStageProps extends Scale {
   stageRef: RefObject<Konva.Stage | null>;
   headRef: RefObject<Konva.Line | null>;
+  guideRef: RefObject<Konva.Line | null>;
+  filmstrips: ReadonlyMap<string, Filmstrip>;
   rowsRef: RefObject<Konva.Group | null>;
   viewportHeight: number;
   shown: readonly DesignObject[];
   /** The index of the first row in `shown` among all the rows. */
   from: number;
   selectedId: string | null;
-  draft: ({ id: string } & Timing) | null;
+  draft: ({ id: string; offset?: number } & Timing) | null;
   controller: ClipController;
   onScrub: (event: StagePointer) => void;
 }
@@ -90,6 +96,8 @@ interface TracksStageProps extends Scale {
 export function TracksStage({
   stageRef,
   headRef,
+  guideRef,
+  filmstrips,
   rowsRef,
   contentWidth,
   viewportHeight,
@@ -133,11 +141,24 @@ export function TracksStage({
               duration={total}
               fontFamily={fontFamily}
               controller={controller}
+              filmstrip={
+                object.kind === "video"
+                  ? filmstrips.get(object.mediaId)
+                  : undefined
+              }
             />
           ))}
         </Group>
       </Layer>
       <Layer listening={false}>
+        <Line
+          ref={guideRef}
+          points={[0, 0, 0, viewportHeight]}
+          stroke={SNAP_GUIDE}
+          strokeWidth={1}
+          dash={[4, 3]}
+          visible={false}
+        />
         <Line
           ref={headRef}
           points={[0, 0, 0, viewportHeight]}

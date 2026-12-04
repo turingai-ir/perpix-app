@@ -17,8 +17,20 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 const clockLabel = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${pad2(seconds % 60)}`;
 
-const seconds = (duration: number) =>
-  Array.from({ length: Math.floor(duration) + 1 }, (_, second) => second);
+/** The spacings marks are drawn at, in seconds; zoomed out, a longer one keeps the marks apart. */
+const STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300];
+const MIN_MARK_GAP = 8;
+const MIN_LABEL_GAP = 40;
+const stepFor = (pixelsPerSecond: number, gap: number) =>
+  STEPS.find((step) => step * pixelsPerSecond >= gap) ??
+  STEPS[STEPS.length - 1]!;
+
+/** Every `step` seconds from the start to `duration`. */
+const marks = (duration: number, step: number) =>
+  Array.from(
+    { length: Math.floor(duration / step) + 1 },
+    (_, index) => index * step,
+  );
 
 interface TicksProps {
   duration: number;
@@ -31,10 +43,18 @@ export const RulerTicks = memo(function RulerTicks({
   pixelsPerSecond,
   fontFamily,
 }: TicksProps & { fontFamily: string }) {
-  const labelEvery = pixelsPerSecond >= 40 ? 1 : pixelsPerSecond >= 20 ? 2 : 5;
+  const step = stepFor(pixelsPerSecond, MIN_MARK_GAP);
+  // A label's spacing is a whole number of marks, so every label sits on a mark.
+  const labelEvery = Math.max(
+    step,
+    STEPS.find(
+      (candidate) =>
+        candidate % step === 0 && candidate * pixelsPerSecond >= MIN_LABEL_GAP,
+    ) ?? STEPS[STEPS.length - 1]!,
+  );
   return (
     <Layer listening={false}>
-      {seconds(duration).map((second) => (
+      {marks(duration, step).map((second) => (
         <Group key={second} x={timeToX(second, pixelsPerSecond)}>
           <Line
             points={[0, RULER - (second % labelEvery === 0 ? 10 : 5), 0, RULER]}
@@ -57,7 +77,7 @@ export const RulerTicks = memo(function RulerTicks({
   );
 });
 
-/** A line for each second behind the rows. */
+/** A line behind the rows at each of the ruler's marks. */
 export const GridLines = memo(function GridLines({
   duration,
   pixelsPerSecond,
@@ -73,7 +93,7 @@ export const GridLines = memo(function GridLines({
         height={height}
         fill={BEYOND}
       />
-      {seconds(duration).map((second) => (
+      {marks(duration, stepFor(pixelsPerSecond, MIN_MARK_GAP)).map((second) => (
         <Line
           key={second}
           points={[

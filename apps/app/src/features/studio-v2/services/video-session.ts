@@ -71,7 +71,13 @@ export class VideoSession {
     if (this.disposed) return;
     const context = this.target.getContext("2d");
     if (!context) return;
-    context.drawImage(frame.canvas, 0, 0, this.target.width, this.target.height);
+    context.drawImage(
+      frame.canvas,
+      0,
+      0,
+      this.target.width,
+      this.target.height,
+    );
     this.onFrame();
   }
 
@@ -106,8 +112,7 @@ export class VideoSession {
   }
 
   private async follow(time: number) {
-    const jumped =
-      time < this.lastTime || time - this.lastTime > MAX_CATCH_UP;
+    const jumped = time < this.lastTime || time - this.lastTime > MAX_CATCH_UP;
     this.lastTime = time;
     if (!this.frames || jumped) {
       this.stopFrames();

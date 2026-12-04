@@ -14,6 +14,7 @@ export interface TimelineLatest {
   zoom: number;
   onSelect: (id: string) => void;
   onChange: (object: DesignObject) => void;
+  onMoveToLayer: (id: string, layer: number) => void;
   onZoomChange: (zoom: number) => void;
   playhead: Playhead;
 }

@@ -155,7 +155,9 @@ export async function listFiles(
   if (!directory) return [];
   const files: Array<{ name: string; file: File }> = [];
   for (const name of await namesIn(directory)) {
-    const file = await (await directory.getFileHandle(name))
+    const file = await (
+      await directory.getFileHandle(name)
+    )
       .getFile()
       .catch(() => null);
     if (file) files.push({ name, file });

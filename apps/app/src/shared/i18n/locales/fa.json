@@ -802,11 +802,25 @@
         "readoutSpan": "{{start}} ← {{end}} · {{length}}s",
         "readoutLength": "طول طرح {{length}}s",
         "empty": "با افزودن المان، اینجا می‌بینیدش.",
-        "clip": "{{name}}، از {{start}} تا {{end}}"
+        "clip": "{{name}}، از {{start}} تا {{end}}",
+        "split": "برش در محل پخش (S)",
+        "duplicate": "کپی (Ctrl+D)",
+        "raise": "یک لایه بالاتر",
+        "lower": "یک لایه پایین‌تر",
+        "delete": "حذف",
+        "zoom": "بزرگ‌نمایی",
+        "fit": "نمایش کل طرح"
+      },
+      "background": {
+        "title": "پس‌زمینه طرح",
+        "colors": "رنگ‌ها",
+        "custom": "رنگ دلخواه",
+        "gradients": "طیف‌ها",
+        "gradient": "طیف"
       },
       "dock": {
         "back": "بازگشت به ابزارها",
-        "categories": { "elements": "المان‌ها" }
+        "categories": { "elements": "المان‌ها", "background": "پس‌زمینه" }
       },
       "video": {
         "label": "ویدیو",

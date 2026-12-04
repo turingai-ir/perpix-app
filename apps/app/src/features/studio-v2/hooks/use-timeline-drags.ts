@@ -17,19 +17,26 @@ import {
   snapTime,
   type Timing,
 } from "../model/timeline";
-import { SNAP_DISTANCE } from "../model/timeline-style";
-import { withTiming } from "../objects/registry";
+import { SNAP_DISTANCE, timeToX } from "../model/timeline-style";
+import { withTiming, type DesignObject } from "../objects/registry";
 import { followPointer } from "./follow-pointer";
 import type { TimelineLatest } from "./timeline-latest";
 
+/** How near the edge of the view a dragged clip makes the timeline scroll, and by how much each move. */
+const EDGE = 40;
+const SCROLL_STEP = 12;
+
 /** The one clip whose length is being dragged, so only its row renders while it is. */
-export type ClipDraft = ({ id: string } & Timing) | null;
+export type ClipDraft = ({ id: string; offset?: number } & Timing) | null;
 
 interface DragOptions {
   latest: RefObject<TimelineLatest>;
   readout: RefObject<ReadoutHandle | null>;
   tracksRef: RefObject<Konva.Stage | null>;
   setDraft: Dispatch<SetStateAction<ClipDraft>>;
+  /** The line shown where a dragged edge locked onto another. */
+  guide: RefObject<Konva.Line | null>;
+  scroller: RefObject<HTMLDivElement | null>;
 }
 
 /** What the timeline's clips and playhead can be dragged to do. The controller keeps its identity. */
@@ -38,6 +45,8 @@ export function useTimelineDrags({
   readout,
   tracksRef,
   setDraft,
+  guide,
+  scroller,
 }: DragOptions) {
   const scrub = (
     stage: Konva.Stage | null,
@@ -52,6 +61,14 @@ export function useTimelineDrags({
   };
 
   const controller = useMemo<ClipController>(() => {
+    // The guide is moved on its node, like the playhead, so a drag renders nothing for it.
+    const showGuide = (time: number | null) => {
+      const line = guide.current;
+      if (!line) return;
+      line.visible(time !== null);
+      if (time !== null) line.x(timeToX(time, latest.current.pixelsPerSecond));
+      line.getLayer()?.batchDraw();
+    };
     /** The times a clip's edge can lock onto: the ends of the design, the playhead and the other clips' edges. */
     const linesFor = (id: string) => [
       0,
@@ -62,6 +79,12 @@ export function useTimelineDrags({
         .flatMap((other) => [other.start, endOf(other)]),
     ];
     const threshold = () => SNAP_DISTANCE / latest.current.pixelsPerSecond;
+    /** `time` locked onto a line nearby, with the guide shown on it while it is. */
+    const snapShown = (time: number, lines: readonly number[]) => {
+      const snapped = snapTime(time, lines, threshold());
+      showGuide(snapped === time ? null : snapped);
+      return snapped;
+    };
     const showSpan = (timing: Timing | null) =>
       readout.current?.show(
         timing && {
@@ -79,6 +102,9 @@ export function useTimelineDrags({
         const byEnd =
           snapTime(start + object.duration, lines, threshold()) -
           object.duration;
+        if (byStart !== start) showGuide(byStart);
+        else if (byEnd !== start) showGuide(byEnd + object.duration);
+        else showGuide(null);
         const at = [byStart, byEnd].reduce(
           (best, candidate) =>
             Math.abs(candidate - start) < Math.abs(best - start)
@@ -90,40 +116,66 @@ export function useTimelineDrags({
         showSpan({ ...object, ...timing });
         return timing.start;
       },
-      commitMove: (object, start) => {
+      commitMove: (object, start, row) => {
+        const { objects } = latest.current;
         const timing = moveClip(object, start, latest.current.duration);
         showSpan(null);
+        showGuide(null);
         latest.current.onChange(withTiming(object, timing));
+        // Rows run from the top layer down.
+        const layer = objects.length - 1 - row;
+        const current = objects.findIndex(({ id }) => id === object.id);
+        if (layer !== current) latest.current.onMoveToLayer(object.id, layer);
+      },
+      rowCount: () => latest.current.objects.length,
+      autoScroll: (clientX) => {
+        const element = scroller.current;
+        if (!element) return 0;
+        const { left, right } = element.getBoundingClientRect();
+        let step = 0;
+        if (clientX < left + EDGE) step = -SCROLL_STEP;
+        else if (clientX > right - EDGE) step = SCROLL_STEP;
+        const before = element.scrollLeft;
+        element.scrollBy({ left: step });
+        return element.scrollLeft - before;
       },
       startResize: (object, edge, event) => {
         event.cancelBubble = true;
         latest.current.onSelect(object.id);
         const lines = linesFor(object.id);
-        let result: Timing | null = null;
+        let result: DesignObject | null = null;
         followPointer(
           latest,
           tracksRef.current,
           (time, pointer) => {
-            const at = snapTime(time, pointer.altKey ? [] : lines, threshold());
+            const at = snapShown(time, pointer.altKey ? [] : lines);
             const raw =
               edge === "start"
                 ? resizeClipStart(object, at)
                 : resizeClipEnd(object, at, latest.current.duration);
             // A video's clip cannot outrun the video: the draft shows where it really ends up.
             const next = withTiming(object, raw);
-            result = { start: next.start, duration: next.duration };
-            setDraft({ id: object.id, ...result });
+            result = next;
+            setDraft({
+              id: object.id,
+              start: next.start,
+              duration: next.duration,
+              offset: next.kind === "video" ? next.offset : undefined,
+            });
             showSpan(next);
           },
           () => {
             setDraft(null);
             showSpan(null);
-            if (result) latest.current.onChange(withTiming(object, result));
+            showGuide(null);
+            // The resized object as the draft showed it: timing it again from the old one would read a clip
+            // carried along by its edge as a moved one.
+            if (result) latest.current.onChange(result);
           },
         );
       },
     };
-  }, [latest, readout, tracksRef, setDraft]);
+  }, [latest, readout, tracksRef, setDraft, guide, scroller]);
 
   return { controller, scrub };
 }

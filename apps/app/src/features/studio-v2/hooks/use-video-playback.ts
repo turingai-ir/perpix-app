@@ -123,8 +123,11 @@ export function useVideoPlayback({
 
   useEffect(() => {
     const show = (time: number) => {
-      const { videos: current, timed: following, duration: total } =
-        latest.current;
+      const {
+        videos: current,
+        timed: following,
+        duration: total,
+      } = latest.current;
       for (const video of current) {
         const entry = sessions.current.get(video.id);
         if (!entry) continue;

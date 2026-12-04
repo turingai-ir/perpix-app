@@ -1,7 +1,7 @@
 import { COARSE_POINTER } from "./pointer";
 
 /** The height of a row on the timeline, which for a finger is also the height of its target. */
-export const ROW = COARSE_POINTER ? 44 : 36;
+export const ROW = COARSE_POINTER ? 52 : 44;
 export const RULER = COARSE_POINTER ? 36 : 28;
 /** The most rows shown before the tracks scroll. */
 export const MAX_VISIBLE_ROWS = 4;
@@ -19,8 +19,11 @@ export const timelinePanelHeight = (rows: number) =>
 
 export const TIMELINE_HEADER = HEADER;
 
-/** The timeline shows five seconds across at a zoom of 1; zooming in spreads them out. */
-export const MIN_ZOOM = 1;
+/**
+ * The timeline shows five seconds across at a zoom of 1; zooming in spreads them out. Zoomed all the way out,
+ * the longest design (ten minutes) fits across.
+ */
+export const MIN_ZOOM = 1 / 120;
 export const MAX_ZOOM = 16;
 export const ZOOM_STEP = 1.5;
 export const clampZoom = (zoom: number) =>

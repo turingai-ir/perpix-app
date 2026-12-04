@@ -11,7 +11,6 @@ export class MediaStorageFull extends Error {
   }
 }
 
-
 /** Room left over a video's size, for the rest of what the design keeps. */
 const HEADROOM = 1.1;
 
@@ -76,7 +75,6 @@ async function saveInWorker(designId: string, name: string, file: Blob) {
     release();
   }
 }
-
 
 /** How a design's video is known in the caches of this visit. */
 export const mediaKey = (designId: string, mediaId: string) =>

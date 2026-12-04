@@ -93,8 +93,13 @@ export async function createFrameFeeder(
           setVideoFrame(video.id, null);
           continue;
         }
-        track.cursor ??= new FrameCursor(sink.canvases(mediaTimeAt(video, time)));
-        setVideoFrame(video.id, await track.cursor.at(mediaTimeAt(video, time)));
+        track.cursor ??= new FrameCursor(
+          sink.canvases(mediaTimeAt(video, time)),
+        );
+        setVideoFrame(
+          video.id,
+          await track.cursor.at(mediaTimeAt(video, time)),
+        );
       }
     },
     dispose: () => {

@@ -1,3 +1,5 @@
+import { CloudArrowUpIcon, CloudCheckIcon } from "@phosphor-icons/react";
+
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
@@ -23,10 +25,17 @@ export function SaveStatus({ status, onRetry }: SaveStatusProps) {
 
   return (
     <div className="flex shrink-0 items-center gap-1" data-save-status={status}>
+      {/* On a phone a quiet state is an icon, leaving the bar's room to the title; a problem is always spelled out. */}
+      {status === "saved" || status === "saving" ? (
+        <span className="text-muted-foreground sm:hidden" aria-hidden>
+          {status === "saved" ? <CloudCheckIcon /> : <CloudArrowUpIcon />}
+        </span>
+      ) : null}
       <Typography
         render={<output />}
         variant="caption"
         tone={failed || conflict ? "destructive" : "muted"}
+        className={failed || conflict ? undefined : "max-sm:sr-only"}
       >
         {t(MESSAGES[status])}
       </Typography>

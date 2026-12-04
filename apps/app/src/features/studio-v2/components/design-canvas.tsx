@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Layer, Stage } from "react-konva";
 import type Konva from "konva";
+import { backgroundCss, type Background } from "../model/background";
 
 import type { DesignDocument } from "../model/document";
 import { definitionOf, type DesignObject } from "../objects/registry";
@@ -16,8 +17,6 @@ import { OverflowGhostLayer } from "./overflow-ghost-layer";
 import { SelectionTransformer } from "./selection-transformer";
 import { SnapGuides } from "./snap-guides";
 
-/** The paper is artwork, not UI, so it is white in every theme. */
-const PAPER_COLOR = "#ffffff";
 
 interface DesignCanvasProps {
   /** The design on the canvas: its videos' files are kept with it. */
@@ -29,6 +28,7 @@ interface DesignCanvasProps {
   onSelect: (id: string | null) => void;
   onObjectChange: (object: DesignObject) => void;
   label: string;
+  background: Background;
   /** The time the design is at: only the objects that are on at that time are shown. Without one, all are. */
   playhead: Playhead | null;
   /** The editor's playhead even while the canvas does not follow it, for the videos' sound in a preview. */
@@ -50,6 +50,7 @@ export function DesignCanvas({
   onSelect,
   onObjectChange,
   label,
+  background,
   playhead,
   clock,
   duration,
@@ -124,7 +125,8 @@ export function DesignCanvas({
           style={{
             width: paper.width,
             height: paper.height,
-            backgroundColor: PAPER_COLOR,
+            // The paper is artwork, not UI: its background is the design's in every theme.
+            background: backgroundCss(background),
           }}
         >
           {/* The stage is the whole working area, laid over the paper. */}

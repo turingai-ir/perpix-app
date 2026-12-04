@@ -66,7 +66,10 @@ export const createVideoObject = (
   canvas: CanvasSize,
   timing: Timing,
 ): VideoObject => {
-  const fit = Math.min(canvas.width / facts.width, canvas.height / facts.height);
+  const fit = Math.min(
+    canvas.width / facts.width,
+    canvas.height / facts.height,
+  );
   return {
     id: crypto.randomUUID(),
     kind: "video",
@@ -88,30 +91,45 @@ export const createVideoObject = (
 };
 
 /**
- * A new timing for a video's clip. A clip cannot run past the end of the video, and trimming its start moves the
- * moment the video starts from, so what is on screen at a given time stays the same.
+ * A new timing for a video's clip. Trimming its start moves the moment the video starts from, so what is on
+ * screen at a given time stays the same. An edge cannot be pulled past the video's first or last frame: what
+ * is dragged beyond them carries the whole clip along instead.
  */
 export const retimeVideo = (
   object: VideoObject,
   timing: Timing,
 ): VideoObject => {
-  const startEdgeMoved =
-    timing.start + timing.duration === object.start + object.duration &&
-    timing.start !== object.start;
-  const offset = startEdgeMoved
-    ? Math.max(0, object.offset + timing.start - object.start)
-    : object.offset;
-  const start = startEdgeMoved
-    ? object.start + (offset - object.offset)
-    : timing.start;
-  const end = Math.min(
-    timing.start + timing.duration,
-    start + object.mediaDuration - offset,
-  );
+  const end = object.start + object.duration;
+  const nextEnd = timing.start + timing.duration;
+  const room = object.mediaDuration - object.offset;
+  let next: Pick<VideoObject, "offset" | "start" | "duration">;
+  if (nextEnd === end && timing.start !== object.start) {
+    const offset = object.offset + timing.start - object.start;
+    next =
+      offset >= 0
+        ? { offset, start: timing.start, duration: timing.duration }
+        : {
+            offset: 0,
+            start: timing.start,
+            duration: object.duration + object.offset,
+          };
+  } else if (
+    timing.start === object.start &&
+    nextEnd !== end &&
+    timing.duration > room
+  ) {
+    next = { offset: object.offset, start: nextEnd - room, duration: room };
+  } else {
+    next = {
+      offset: object.offset,
+      start: timing.start,
+      duration: Math.min(timing.duration, room),
+    };
+  }
   return {
     ...object,
-    offset: roundTime(offset),
-    start: roundTime(start),
-    duration: roundTime(Math.max(0.1, end - start)),
+    offset: roundTime(next.offset),
+    start: roundTime(Math.max(0, next.start)),
+    duration: roundTime(Math.max(0.1, next.duration)),
   };
 };

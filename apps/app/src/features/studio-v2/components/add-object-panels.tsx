@@ -1,6 +1,8 @@
+import type { Background } from "../model/background";
 import type { CanvasSize } from "../objects/base";
 import type { Timing } from "../model/timeline";
 import { ALL_DEFINITIONS, type DesignObject } from "../objects/registry";
+import { BackgroundPanel } from "./background-panel";
 
 interface AddObjectPanelsProps {
   designId: string;
@@ -10,9 +12,12 @@ interface AddObjectPanelsProps {
   canvas: CanvasSize;
   timing: Timing;
   onCreate: (object: DesignObject) => void;
+  /** The design's background, whose panel opens as the kind "background". */
+  background: Background;
+  onBackgroundChange: (background: Background, key?: string) => void;
 }
 
-/** One panel per kind of object, for making a new one; at most one is open. */
+/** One panel per kind of object, for making a new one, and the background's; at most one is open. */
 export function AddObjectPanels({
   designId,
   adding,
@@ -20,8 +25,10 @@ export function AddObjectPanels({
   canvas,
   timing,
   onCreate,
+  background,
+  onBackgroundChange,
 }: AddObjectPanelsProps) {
-  return ALL_DEFINITIONS.map(({ kind, add: { Panel } }) => (
+  const panels = ALL_DEFINITIONS.map(({ kind, add: { Panel } }) => (
     <Panel
       key={kind}
       designId={designId}
@@ -32,4 +39,15 @@ export function AddObjectPanels({
       onCreate={onCreate}
     />
   ));
+  return (
+    <>
+      {panels}
+      <BackgroundPanel
+        open={adding === "background"}
+        onOpenChange={(open) => onAddingChange(open ? "background" : null)}
+        background={background}
+        onChange={onBackgroundChange}
+      />
+    </>
+  );
 }

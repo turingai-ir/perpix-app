@@ -53,9 +53,11 @@ test("on a phone a finished video opens the share sheet, from which it is saved 
     .getByRole("button", { name: "ذخیره یا اشتراک‌گذاری" })
     .click({ timeout: 60_000 });
 
-  await expect.poll(() => page.evaluate(() => window.shared)).toEqual([
-    expect.objectContaining({ name: "ویدیو.mp4", type: "video/mp4" }),
-  ]);
+  await expect
+    .poll(() => page.evaluate(() => window.shared))
+    .toEqual([
+      expect.objectContaining({ name: "ویدیو.mp4", type: "video/mp4" }),
+    ]);
   const [file] = (await page.evaluate(() => window.shared)) ?? [];
   expect(file?.size).toBeGreaterThan(10_000);
   expect(downloaded).toBe(false);

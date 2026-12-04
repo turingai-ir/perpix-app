@@ -1,8 +1,5 @@
 import { loadPreview } from "@/features/file-manager";
-import type {
-  VideoFacts,
-  VideoObject,
-} from "../objects/video/video-model";
+import type { VideoFacts, VideoObject } from "../objects/video/video-model";
 import { listFiles, readFile, removeFile } from "../storage/opfs";
 import { mediaKey, memory, saveMedia } from "./media-store";
 import { probeVideo } from "./video-probe";
@@ -112,13 +109,23 @@ export async function importGalleryVideo(
   // A gallery video that could not be kept is fetched again next time: nothing to tell the user.
   await saveMedia(designId, mediaId, blob);
   setStatus(keyOf(designId, mediaId), "ready");
-  return { ...probed, kept: true, mediaId, source: { kind: "gallery", fileId, name } };
+  return {
+    ...probed,
+    kept: true,
+    mediaId,
+    source: { kind: "gallery", fileId, name },
+  };
 }
 
-async function load(designId: string, object: VideoObject): Promise<Blob | null> {
+async function load(
+  designId: string,
+  object: VideoObject,
+): Promise<Blob | null> {
   const held = memory.get(keyOf(designId, object.mediaId));
   if (held) return held;
-  const kept = await readFile(designId, "media", object.mediaId).catch(() => null);
+  const kept = await readFile(designId, "media", object.mediaId).catch(
+    () => null,
+  );
   if (kept) return kept;
   if (object.source.kind !== "gallery") return null;
   // The browser let the copy go; a gallery video is simply fetched again.

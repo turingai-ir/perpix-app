@@ -4,6 +4,7 @@ import { paintOf } from "../objects/painters";
 import type { DesignDocument } from "./document";
 import { poseAt } from "./animation/pose";
 import { isVisibleAt } from "./timeline";
+import { DEFAULT_BACKGROUND, paintBackground } from "./background";
 
 /** The paper is artwork, not UI, so it is white in every theme. */
 export const PAPER_COLOR = "#ffffff";
@@ -59,8 +60,13 @@ export function paintDocument(
   paintObject: PaintObject = paintByKind,
 ): void {
   painter.save();
-  painter.fillStyle = PAPER_COLOR;
-  painter.fillRect(0, 0, size.width, size.height);
+  // A document from before backgrounds (an old test, a stored export request) is on white.
+  paintBackground(
+    painter,
+    document.background ?? DEFAULT_BACKGROUND,
+    size.width,
+    size.height,
+  );
   clipToPaper(painter, size);
   paintObjects(painter, document.objects, time, document.duration, paintObject);
   painter.restore();

@@ -71,9 +71,11 @@ class ClipReader {
       const next = Math.min(whole + 1, this.left.length - 1);
       const part = this.position - whole;
       mix[0][at + index]! +=
-        (this.left[whole]! * (1 - part) + this.left[next]! * part) * this.volume;
+        (this.left[whole]! * (1 - part) + this.left[next]! * part) *
+        this.volume;
       mix[1][at + index]! +=
-        (this.right[whole]! * (1 - part) + this.right[next]! * part) * this.volume;
+        (this.right[whole]! * (1 - part) + this.right[next]! * part) *
+        this.volume;
       this.position += this.step;
     }
     // What has been read is let go.
@@ -126,7 +128,8 @@ export async function createAudioMixer(
 ) {
   const clips: Clip[] = [];
   for (const object of document.objects) {
-    if (object.kind !== "video" || !object.hasAudio || object.volume === 0) continue;
+    if (object.kind !== "video" || !object.hasAudio || object.volume === 0)
+      continue;
     const file = media[object.mediaId];
     if (!file) continue;
     const input = openVideo(file);

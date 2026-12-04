@@ -23,6 +23,8 @@ interface DockTool {
 
 export interface DockCategory extends ToolCategory {
   tools: readonly DockTool[];
+  /** A category that is one action (the background) runs it at once instead of listing tools. */
+  onSelect?: () => void;
 }
 
 interface DesignDockProps {
@@ -104,12 +106,12 @@ export function DesignDock({ categories, selection }: DesignDockProps) {
 
   return (
     <Toolbar aria-label={t("features.studioV2.editor.tools")}>
-      {categories.map(({ id, labelKey, Icon }) => (
+      {categories.map(({ id, labelKey, Icon, onSelect }) => (
         <ToolbarButton
           key={id}
           size="default"
           className="gap-1.5"
-          onClick={() => setOpenId(id)}
+          onClick={() => (onSelect ? onSelect() : setOpenId(id))}
         >
           <Icon aria-hidden />
           <span>{t(labelKey)}</span>

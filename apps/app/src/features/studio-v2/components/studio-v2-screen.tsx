@@ -38,8 +38,8 @@ export function StudioV2Screen({
     <div className="relative isolate flex h-dvh flex-col">
       <Backdrop />
       <header className="absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg">
-        <div className="mx-auto flex max-w-6xl items-center gap-block rounded-full glass py-2 ps-inset pe-2">
-          <h1 className="min-w-0 flex-1">
+        <div className="mx-auto flex max-w-6xl items-center gap-1 rounded-full glass py-2 ps-inset pe-2 sm:gap-block">
+          <h1 className="min-w-16 flex-1">
             <Typography
               render={<span />}
               variant="headline"

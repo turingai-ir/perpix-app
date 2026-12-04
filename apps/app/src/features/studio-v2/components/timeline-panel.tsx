@@ -1,30 +1,21 @@
 import { useState } from "react";
-import {
-  MagnifyingGlassMinusIcon,
-  MagnifyingGlassPlusIcon,
-  PauseIcon,
-  PlayIcon,
-  XIcon,
-} from "@phosphor-icons/react";
 
-import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
-import { usePlaying, type Playhead } from "../hooks/use-playhead";
-import { MAX_DURATION, MIN_DURATION } from "../model/timeline";
-import type { DesignObject } from "../objects/registry";
+import type { ClipActions } from "../hooks/use-clip-actions";
+import type { Playhead } from "../hooks/use-playhead";
 import {
-  MAX_ZOOM,
-  MIN_ZOOM,
-  ROW,
-  TIMELINE_HEADER,
-  ZOOM_STEP,
-  clampZoom,
-} from "../model/timeline-layout";
-import { TimeReadout } from "./time-readout";
+  DEFAULT_DURATION,
+  MAX_DURATION,
+  MIN_DURATION,
+} from "../model/timeline";
+import type { DesignObject } from "../objects/registry";
+import { ROW, clampZoom } from "../model/timeline-layout";
+import { TimelineHeader } from "./timeline-header";
 import { TimelineTracks } from "./timeline-tracks";
 
 interface TimelinePanelProps {
+  designId: string;
   objects: readonly DesignObject[];
   duration: number;
   selectedId: string | null;
@@ -33,10 +24,13 @@ interface TimelinePanelProps {
   onChange: (object: DesignObject) => void;
   onDurationChange: (duration: number) => void;
   onClose: () => void;
+  actions: ClipActions;
+  onDelete: () => void;
 }
 
 /** The timeline with its controls: play and pause, the time, the length of the design, and close. */
 export function TimelinePanel({
+  designId,
   objects,
   duration,
   selectedId,
@@ -45,65 +39,30 @@ export function TimelinePanel({
   onChange,
   onDurationChange,
   onClose,
+  actions,
+  onDelete,
 }: TimelinePanelProps) {
   const { t } = useAppTranslate();
-  const playing = usePlaying(playhead);
-  const [zoom, setZoom] = useState(MIN_ZOOM);
+  // It opens with the whole design in view, and never closer than five seconds across.
+  const [zoom, setZoom] = useState(() =>
+    clampZoom(Math.min(1, DEFAULT_DURATION / duration)),
+  );
 
   return (
     <section
       aria-label={t("features.studioV2.timeline.title")}
       className="overflow-hidden rounded-card glass"
     >
-      <header
-        className="flex items-center gap-1 px-2"
-        style={{ height: TIMELINE_HEADER }}
-      >
-        <Button
-          size="icon-sm"
-          variant="tinted"
-          shape="pill"
-          aria-label={t(
-            playing
-              ? "features.studioV2.timeline.pause"
-              : "features.studioV2.timeline.play",
-          )}
-          onClick={playhead.toggle}
-        >
-          {playing ? (
-            <PauseIcon weight="fill" aria-hidden />
-          ) : (
-            <PlayIcon weight="fill" aria-hidden />
-          )}
-        </Button>
-        <TimeReadout playhead={playhead} duration={duration} />
-        <Button
-          size="icon-sm"
-          variant="subtle"
-          aria-label={t("features.studioV2.timeline.zoomOut")}
-          disabled={zoom <= MIN_ZOOM}
-          onClick={() => setZoom((current) => clampZoom(current / ZOOM_STEP))}
-        >
-          <MagnifyingGlassMinusIcon aria-hidden />
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="subtle"
-          aria-label={t("features.studioV2.timeline.zoomIn")}
-          disabled={zoom >= MAX_ZOOM}
-          onClick={() => setZoom((current) => clampZoom(current * ZOOM_STEP))}
-        >
-          <MagnifyingGlassPlusIcon aria-hidden />
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="subtle"
-          aria-label={t("features.studioV2.timeline.close")}
-          onClick={onClose}
-        >
-          <XIcon aria-hidden />
-        </Button>
-      </header>
+      <TimelineHeader
+        playhead={playhead}
+        duration={duration}
+        zoom={zoom}
+        onZoomChange={setZoom}
+        fitZoom={clampZoom(DEFAULT_DURATION / duration)}
+        actions={actions}
+        onDelete={onDelete}
+        onClose={onClose}
+      />
       {/* The length of the design is pulled out by its handle; this is the way to it for the keyboard. */}
       <div className="sr-only">
         <button
@@ -124,6 +83,7 @@ export function TimelinePanel({
       {/* Without objects the ruler, the zoom and the end handle stay: the length of the design is still its own. */}
       <div className="relative">
         <TimelineTracks
+          designId={designId}
           objects={objects}
           duration={duration}
           selectedId={selectedId}
@@ -133,6 +93,7 @@ export function TimelinePanel({
           zoom={zoom}
           onZoomChange={setZoom}
           onDurationChange={onDurationChange}
+          onMoveToLayer={actions.moveTo}
         />
         {objects.length ? null : (
           <Typography

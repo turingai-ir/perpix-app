@@ -1,9 +1,13 @@
 import type { ComponentType } from "react";
-import { ShapesIcon, type IconProps } from "@phosphor-icons/react";
+import {
+  PaintBucketIcon,
+  ShapesIcon,
+  type IconProps,
+} from "@phosphor-icons/react";
 
 /** A group of tools in the dock's first level. */
 export interface ToolCategory {
-  id: "elements";
+  id: "elements" | "background";
   /** The message key of its label. */
   labelKey: string;
   Icon: ComponentType<IconProps>;
@@ -17,5 +21,10 @@ export const TOOL_CATEGORIES: readonly ToolCategory[] = [
     id: "elements",
     labelKey: "features.studioV2.dock.categories.elements",
     Icon: ShapesIcon,
+  },
+  {
+    id: "background",
+    labelKey: "features.studioV2.dock.categories.background",
+    Icon: PaintBucketIcon,
   },
 ];
