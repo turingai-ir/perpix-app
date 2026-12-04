@@ -16,8 +16,7 @@ import { AddObjectPanels } from "./add-object-panels";
 import { DesignCanvas } from "./design-canvas";
 import { DesignDock } from "./design-dock";
 import { EditorActions } from "./editor-actions";
-import { SelectedObjectProperties } from "./selected-object-properties";
-import { TimingNudge } from "./timing-nudge";
+import { selectionDock } from "./selection-dock";
 import { TimelinePanel } from "./timeline-panel";
 import { useClipActions } from "../hooks/use-clip-actions";
 import { StudioV2Screen } from "./studio-v2-screen";
@@ -36,23 +35,8 @@ interface DesignEditorProps {
  */
 export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const { t } = useAppTranslate();
-  const {
-    document,
-    status,
-    retry,
-    add,
-    replace,
-    remove,
-    changeDuration,
-    changeBackground,
-    split,
-    duplicate,
-    moveToLayer,
-    undo,
-    redo,
-    canUndo,
-    canRedo,
-  } = useDesignDocument(design, restored);
+  const editing = useDesignDocument(design, restored);
+  const { document, replace, undo, redo } = editing;
   useHistoryKeys({ undo, redo });
   const videoExport = useVideoExport();
   const playhead = usePlayhead(document.duration);
@@ -66,7 +50,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const selected = document.objects.find((object) => object.id === selectedId);
 
   const create = (object: DesignObject) => {
-    add(object);
+    editing.add(object);
     setSelectedId(object.id);
   };
   // Picking an object on the timeline brings the playhead into its clip if it is outside it, so it can be seen.
@@ -93,7 +77,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   };
   const removeSelected = () => {
     if (!selected) return;
-    remove(selected.id);
+    editing.remove(selected.id);
     setSelectedId(null);
   };
   useDeleteKey(removeSelected);
@@ -102,9 +86,9 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     count: document.objects.length,
     layerOf: (id) => document.objects.findIndex((object) => object.id === id),
     playhead,
-    split,
-    duplicate,
-    moveToLayer,
+    split: editing.split,
+    duplicate: editing.duplicate,
+    moveToLayer: editing.moveToLayer,
     select: setSelectedId,
     enabled: timelineOpen,
   });
@@ -123,10 +107,10 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       title={design.title}
       action={
         <EditorActions
-          status={status}
-          onRetry={retry}
-          canUndo={canUndo}
-          canRedo={canRedo}
+          status={editing.status}
+          onRetry={editing.retry}
+          canUndo={editing.canUndo}
+          canRedo={editing.canRedo}
           onUndo={undo}
           onRedo={redo}
           exportPercent={videoExport.percent}
@@ -148,35 +132,21 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       footer={
         <DesignDock
           categories={categories}
-          selection={
-            selected
-              ? {
-                  onDelete: removeSelected,
-                  extra: timelineOpen ? (
-                    <TimingNudge
-                      timing={{
-                        start: selected.start,
-                        duration: selected.duration,
-                      }}
-                      total={document.duration}
-                      onChange={nudgeSelected}
-                    />
-                  ) : undefined,
-                  properties: (
-                    <SelectedObjectProperties
-                      designId={design.uuid}
-                      object={selected}
-                      onChange={replace}
-                      onPreview={() => {
-                        setTimelineOpen(true);
-                        playhead.seek(selected.start);
-                        playhead.play();
-                      }}
-                    />
-                  ),
-                }
-              : null
-          }
+          selection={selectionDock({
+            designId: design.uuid,
+            selected,
+            total: document.duration,
+            timelineOpen,
+            onChange: replace,
+            onNudge: nudgeSelected,
+            onDelete: removeSelected,
+            onPreview: () => {
+              if (!selected) return;
+              setTimelineOpen(true);
+              playhead.seek(selected.start);
+              playhead.play();
+            },
+          })}
         />
       }
       fill
@@ -190,7 +160,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             playhead={playhead}
             onSelect={selectFromTimeline}
             onChange={replace}
-            onDurationChange={changeDuration}
+            onDurationChange={editing.changeDuration}
             onClose={toggleTimeline}
             actions={clipActions}
             onDelete={removeSelected}
@@ -221,7 +191,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         timing={addTiming}
         onCreate={create}
         background={document.background}
-        onBackgroundChange={changeBackground}
+        onBackgroundChange={editing.changeBackground}
       />
     </StudioV2Screen>
   );
