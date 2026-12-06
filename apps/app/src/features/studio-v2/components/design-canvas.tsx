@@ -76,6 +76,9 @@ export function DesignCanvas({
     offset,
     objects,
     background,
+    duration,
+    following: playhead,
+    clock,
   });
   useCanvasPlayback({
     objects,
