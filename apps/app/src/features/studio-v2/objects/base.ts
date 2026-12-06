@@ -5,6 +5,7 @@ import { z } from "zod";
 import { animationSchema } from "../model/animation/animation";
 import { DEFAULT_CLIP, type Timing } from "../model/timeline";
 import type { ToolCategoryId } from "../model/tool-categories";
+import type { DesignObject } from "./design-object";
 
 /** What every object on the canvas has, whatever it is: where it is, how big, how turned. */
 export const baseObjectSchema = z.object({
@@ -56,7 +57,8 @@ export interface ObjectPainter<T extends KindedObject> {
   load?: () => Promise<unknown>;
   /** Its picture changes with time (a video), so it is never kept as a still picture between frames. */
   live?: boolean;
-  paint: (painter: Painter, object: T) => void;
+  /** `time` is where the design is, in seconds, for what changes with it (a caption); most kinds ignore it. */
+  paint: (painter: Painter, object: T, time: number) => void;
 }
 
 /** The fields of an object that a property panel may change; its identity and kind never change. */
@@ -95,6 +97,10 @@ export interface PropertiesProps<T extends KindedObject> {
   designId: string;
   object: T;
   onChange: (patch: ObjectPatch<T>) => void;
+  /** The canvas the object is on, for what it makes from itself (a video's captions). */
+  canvas: CanvasSize;
+  /** Puts a new object on the canvas and selects it. */
+  onAdd: (object: DesignObject) => void;
 }
 
 /**
@@ -119,8 +125,8 @@ export interface ObjectDefinition<T extends KindedObject> {
   Content: ComponentType<{ object: T }>;
   /** Its own controls, shown in the toolbar while it is selected. */
   Properties?: ComponentType<PropertiesProps<T>>;
-  /** How a new one is made. */
-  add: {
+  /** How a new one is made; a kind that is only made from another (captions, from a video) has none. */
+  add?: {
     /** Where its tool is found in the dock. */
     category: ToolCategoryId;
     /** The message key of the button's label. */

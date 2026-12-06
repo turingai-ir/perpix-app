@@ -52,9 +52,7 @@ export function rippleOf(
   const wanted = fitted && ripple ? nextEnd : Math.max(duration, nextEnd);
   return {
     starts,
-    duration: roundTime(
-      Math.min(Math.max(wanted, MIN_DURATION), MAX_DURATION),
-    ),
+    duration: roundTime(Math.min(Math.max(wanted, MIN_DURATION), MAX_DURATION)),
   };
 }
 

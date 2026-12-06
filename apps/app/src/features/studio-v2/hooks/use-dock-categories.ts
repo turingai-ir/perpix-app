@@ -10,13 +10,17 @@ export function useDockCategories(
   return TOOL_CATEGORIES.map((category) => ({
     ...(category.id === "background" ? { onSelect: onBackground } : {}),
     ...category,
-    tools: ALL_DEFINITIONS.filter(
-      ({ add: tool }) => tool.category === category.id,
-    ).map(({ kind, add: tool }) => ({
-      kind,
-      labelKey: tool.labelKey,
-      Icon: tool.Icon,
-      onSelect: () => onPick(kind),
-    })),
+    tools: ALL_DEFINITIONS.flatMap(({ kind, add }) =>
+      add?.category === category.id
+        ? [
+            {
+              kind,
+              labelKey: add.labelKey,
+              Icon: add.Icon,
+              onSelect: () => onPick(kind),
+            },
+          ]
+        : [],
+    ),
   }));
 }

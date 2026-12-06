@@ -1,8 +1,11 @@
+import type { CanvasSize } from "../objects/base";
 import { definitionOf, type DesignObject } from "../objects/registry";
 import { AnimationPanel } from "./animation-panel";
 
 interface SelectedObjectPropertiesProps {
   designId: string;
+  canvas: CanvasSize;
+  onAdd: (object: DesignObject) => void;
   object: DesignObject;
   onChange: (object: DesignObject) => void;
   /** Plays the object's clip so its animation can be seen. */
@@ -12,6 +15,8 @@ interface SelectedObjectPropertiesProps {
 /** What the selected object's kind lets the user change, and its animation. */
 export function SelectedObjectProperties({
   designId,
+  canvas,
+  onAdd,
   object,
   onChange,
   onPreview,
@@ -28,6 +33,8 @@ export function SelectedObjectProperties({
       {Properties ? (
         <Properties
           designId={designId}
+          canvas={canvas}
+          onAdd={onAdd}
           object={object}
           onChange={(patch) => onChange({ ...object, ...patch })}
         />

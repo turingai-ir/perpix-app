@@ -1,0 +1,72 @@
+import { useState } from "react";
+
+import { extractLocalAudio } from "@/features/studio";
+import { useFileManager } from "@/features/file-manager";
+import { resolveMedia } from "../../services/video-media";
+import type { VideoObject } from "../video/video-model";
+import type { SpokenWord } from "./caption-model";
+import { transcribeFile, type SpeechLanguage } from "./transcribe";
+
+export type WordsStage = "idle" | "extracting" | "uploading" | "transcribing";
+
+/** The audio could not be got from a video on this device; `reason` is the key under `studio.localVideo`. */
+export class AudioUnavailable extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+  }
+}
+
+/**
+ * The words spoken in a video, in the video's own time. A gallery video is already on the server. For one from
+ * the device only its sound is made into a small audio file here and sent; the picture never leaves the device.
+ */
+export function useVideoWords(designId: string) {
+  const [stage, setStage] = useState<WordsStage>("idle");
+  const { requestUpload } = useFileManager(`studio-v2:${designId}`, {
+    allowedFileTypes: ["audio/mpeg"],
+  });
+
+  const fileOf = async (video: VideoObject, signal: AbortSignal) => {
+    if (video.source.kind === "gallery") {
+      return { uuid: video.source.fileId, shiftMs: 0 };
+    }
+    const blob = await resolveMedia(designId, video);
+    if (!blob) throw new AudioUnavailable("missing");
+    setStage("extracting");
+    const encoded = await extractLocalAudio(
+      new File([blob], video.source.name, { type: blob.type }),
+    );
+    if (!encoded.ok) throw new AudioUnavailable(encoded.reason);
+    signal.throwIfAborted();
+    setStage("uploading");
+    const uuid = await requestUpload(
+      new File([encoded.audio], `${crypto.randomUUID()}.mp3`, {
+        type: "audio/mpeg",
+      }),
+    );
+    // The sound starts where the video's own sound track does.
+    return { uuid, shiftMs: encoded.audioStartMs };
+  };
+
+  const run = async (
+    video: VideoObject,
+    language: SpeechLanguage,
+    signal: AbortSignal,
+  ): Promise<SpokenWord[]> => {
+    try {
+      const file = await fileOf(video, signal);
+      signal.throwIfAborted();
+      setStage("transcribing");
+      const { words } = await transcribeFile(file.uuid, language, signal);
+      return words.map((word) => ({
+        text: word.text,
+        startMs: word.start_ms + file.shiftMs,
+        endMs: word.end_ms + file.shiftMs,
+      }));
+    } finally {
+      setStage("idle");
+    }
+  };
+
+  return { run, stage };
+}

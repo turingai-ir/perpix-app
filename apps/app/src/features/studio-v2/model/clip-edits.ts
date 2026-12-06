@@ -17,7 +17,7 @@ export const canSplitAt = (object: DesignObject, time: number): boolean => {
 
 /**
  * Cuts the clip of `id` in two at `time`: the first part keeps the object, the second is a copy with `newId`,
- * just above it. A video's second part goes on from where the first stopped in its file.
+ * just above it. A video's second part goes on from where the first stopped in its file, and so do its words.
  */
 export const splitObject =
   (id: string, time: number, newId: string) => (draft: DesignDocument) => {
@@ -32,7 +32,8 @@ export const splitObject =
       start: at,
       duration: roundTime(end - at),
     };
-    if (second.kind === "video" && object.kind === "video") {
+    // What plays from a point in something longer (a video, its words) goes on from where the first part stopped.
+    if ("offset" in second && "offset" in object) {
       second.offset = roundTime(object.offset + (at - object.start));
     }
     object.duration = roundTime(at - object.start);

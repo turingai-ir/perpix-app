@@ -135,6 +135,8 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           categories={categories}
           selection={selectionDock({
             designId: design.uuid,
+            canvas: design,
+            onAdd: create,
             selected,
             total: document.duration,
             timelineOpen,

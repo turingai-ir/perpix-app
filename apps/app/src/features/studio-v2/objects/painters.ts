@@ -1,4 +1,5 @@
 import type { ObjectPainter } from "./base";
+import { captionPainter } from "./caption/caption-painter";
 import { iconPainter } from "./icon/icon-painter";
 import type { DesignObject } from "./design-object";
 import { textPainter } from "./text/text-painter";
@@ -15,6 +16,7 @@ type Painters = {
  * This file and what it imports have no React and no translations, so a worker can import it.
  */
 export const OBJECT_PAINTERS: Painters = {
+  caption: captionPainter,
   icon: iconPainter,
   text: textPainter,
   video: videoPainter,

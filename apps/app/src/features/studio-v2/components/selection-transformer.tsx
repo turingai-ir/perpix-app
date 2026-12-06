@@ -35,8 +35,7 @@ const PILL = { long: COARSE_POINTER ? 24 : 18, short: COARSE_POINTER ? 8 : 6 };
 /** The handles in the middle of the sides are slim pills along their side, as in other editors, not circles. */
 const slimSideAnchors = (anchor: Konva.Rect) => {
   const name = anchor.name();
-  const side =
-    name.includes("middle-left") || name.includes("middle-right");
+  const side = name.includes("middle-left") || name.includes("middle-right");
   const edge = name.includes("top-center") || name.includes("bottom-center");
   if (!side && !edge) return;
   const width = side ? PILL.short : PILL.long;

@@ -5,13 +5,17 @@ import type { DesignDocument } from "../model/document";
 import type { DesignObject } from "../objects/registry";
 import type { Playhead } from "./use-playhead";
 import { REST_POSE, hasAnimation, poseAt } from "../model/animation/pose";
+import { setLayerTime } from "../model/design-clock";
 import { bandAt, boundariesOf, isVisibleAt } from "../model/timeline";
+import { definitionOf } from "../objects/registry";
 
 interface Input {
   objects: DesignDocument["objects"];
   selected: DesignObject | undefined;
   duration: number;
   playhead: Playhead | null;
+  /** The time to draw at while the canvas does not follow the playhead. */
+  restTime: number;
   layerRef: RefObject<Konva.Layer | null>;
   ghostRef: RefObject<Konva.Group | null>;
   transformerRef: RefObject<Konva.Transformer | null>;
@@ -26,6 +30,7 @@ export function useCanvasPlayback({
   selected,
   duration,
   playhead,
+  restTime,
   layerRef,
   ghostRef,
   transformerRef,
@@ -99,11 +104,21 @@ export function useCanvasPlayback({
       if (moved) layer.batchDraw();
     };
 
+    // What is drawn from the time (a caption) is drawn again when the time moves, while it is on.
+    const timed = objects.filter((object) => definitionOf(object).live);
+    const redrawTimed = (time: number) => {
+      setLayerTime(layer, time);
+      if (timed.some((object) => isVisibleAt(object, time, duration))) {
+        layer.batchDraw();
+      }
+    };
+
     const frame = (time: number) => {
       apply(time);
       applyPoses(time);
+      redrawTimed(time);
     };
-    frame(playhead?.time ?? 0);
+    frame(playhead?.time ?? restTime);
     if (!playhead) return;
     const stopTime = playhead.subscribe(frame);
     const stopState = playhead.subscribeState(() => applyPoses(playhead.time));
@@ -116,6 +131,7 @@ export function useCanvasPlayback({
     selected,
     duration,
     playhead,
+    restTime,
     layerRef,
     ghostRef,
     transformerRef,

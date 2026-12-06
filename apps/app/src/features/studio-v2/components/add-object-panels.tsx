@@ -28,7 +28,9 @@ export function AddObjectPanels({
   background,
   onBackgroundChange,
 }: AddObjectPanelsProps) {
-  const panels = ALL_DEFINITIONS.map(({ kind, add: { Panel } }) => (
+  const panels = ALL_DEFINITIONS.flatMap(({ kind, add }) =>
+    add ? [{ kind, Panel: add.Panel }] : [],
+  ).map(({ kind, Panel }) => (
     <Panel
       key={kind}
       designId={designId}

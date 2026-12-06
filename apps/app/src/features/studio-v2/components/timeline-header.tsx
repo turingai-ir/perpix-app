@@ -175,7 +175,8 @@ export function TimelineHeader({
         haptic={false}
         onValueChange={(value) => {
           const next = Array.isArray(value) ? value[0] : value;
-          if (typeof next === "number") onZoomChange(clampZoom(Math.exp(next), maxZoom));
+          if (typeof next === "number")
+            onZoomChange(clampZoom(Math.exp(next), maxZoom));
         }}
       />
       <Tool

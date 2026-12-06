@@ -71,6 +71,7 @@ export function DesignCanvas({
     selected,
     duration,
     playhead,
+    restTime: clock.time,
     layerRef: objectsLayerRef,
     ghostRef,
     transformerRef,

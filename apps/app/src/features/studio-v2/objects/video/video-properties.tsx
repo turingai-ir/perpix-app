@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   ArrowClockwiseIcon,
+  ClosedCaptioningIcon,
   FileArrowUpIcon,
   SpeakerHighIcon,
   SpeakerSlashIcon,
@@ -10,6 +11,7 @@ import {
 import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
+import { AutoCaptionPanel } from "../caption/auto-caption-button";
 import { relinkLocalVideo, resolveMedia } from "../../services/video-media";
 import type { PropertiesProps } from "../base";
 import { VIDEO_ACCEPT, videoErrorKey } from "./video-errors";
@@ -21,11 +23,14 @@ export function VideoProperties({
   designId,
   object,
   onChange,
+  canvas,
+  onAdd,
 }: PropertiesProps<VideoObject>) {
   const { t } = useAppTranslate();
   const status = useMediaStatus(designId, object.mediaId);
   const picker = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [captioning, setCaptioning] = useState(false);
   const muted = object.volume === 0;
 
   const relink = async (file: File | undefined) => {
@@ -46,6 +51,8 @@ export function VideoProperties({
       {status === "missing" && object.source.kind === "local" ? (
         <>
           <ToolbarButton
+            size="default"
+            className="gap-1.5"
             disabled={busy}
             onClick={() => picker.current?.click()}
           >
@@ -80,6 +87,26 @@ export function VideoProperties({
         >
           <WarningIcon aria-hidden className="text-warning" />
         </ToolbarButton>
+      ) : null}
+      {object.hasAudio ? (
+        <>
+          <ToolbarButton
+            size="default"
+            className="gap-1.5"
+            onClick={() => setCaptioning(true)}
+          >
+            <ClosedCaptioningIcon aria-hidden />
+            {t("features.studioV2.caption.auto")}
+          </ToolbarButton>
+          <AutoCaptionPanel
+            video={object}
+            designId={designId}
+            canvas={canvas}
+            open={captioning}
+            onOpenChange={setCaptioning}
+            onAdd={onAdd}
+          />
+        </>
       ) : null}
       {object.hasAudio ? (
         <ToolbarButton

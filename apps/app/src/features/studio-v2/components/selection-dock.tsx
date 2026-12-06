@@ -1,10 +1,13 @@
 import type { Timing } from "../model/timeline";
+import type { CanvasSize } from "../objects/base";
 import type { DesignObject } from "../objects/registry";
 import { SelectedObjectProperties } from "./selected-object-properties";
 import { TimingNudge } from "./timing-nudge";
 
 interface SelectionDockOptions {
   designId: string;
+  canvas: CanvasSize;
+  onAdd: (object: DesignObject) => void;
   selected: DesignObject | undefined;
   total: number;
   /** With the timeline open, the dock also nudges the clip's timing. */
@@ -18,6 +21,8 @@ interface SelectionDockOptions {
 /** What the dock shows for the selected object, or nothing when none is. */
 export function selectionDock({
   designId,
+  canvas,
+  onAdd,
   selected,
   total,
   timelineOpen,
@@ -39,6 +44,8 @@ export function selectionDock({
     properties: (
       <SelectedObjectProperties
         designId={designId}
+        canvas={canvas}
+        onAdd={onAdd}
         object={selected}
         onChange={onChange}
         onPreview={onPreview}

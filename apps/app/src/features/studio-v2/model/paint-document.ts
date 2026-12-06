@@ -9,10 +9,17 @@ import { DEFAULT_BACKGROUND, paintBackground } from "./background";
 /** The paper is artwork, not UI, so it is white in every theme. */
 export const PAPER_COLOR = "#ffffff";
 
-const paintByKind = (painter: Painter, object: DesignObject): void =>
-  paintOf(object).paint(painter, object);
+const paintByKind = (
+  painter: Painter,
+  object: DesignObject,
+  time: number,
+): void => paintOf(object).paint(painter, object, time);
 
-type PaintObject = (painter: Painter, object: DesignObject) => void;
+type PaintObject = (
+  painter: Painter,
+  object: DesignObject,
+  time: number,
+) => void;
 
 /** Paints `objects`, bottom first, as they are at `time`; the ones that are off at that moment are skipped. */
 export function paintObjects(
@@ -31,7 +38,7 @@ export function paintObjects(
     painter.rotate((object.rotation * Math.PI) / 180);
     if (pose.scale !== 1) painter.scale(pose.scale, pose.scale);
     painter.translate(-object.width / 2, -object.height / 2);
-    paintObject(painter, object);
+    paintObject(painter, object, time);
     painter.restore();
   }
 }
