@@ -226,6 +226,10 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         width={design.width}
         height={design.height}
         duration={document.duration}
+        hasSound={document.objects.some(
+          (object) =>
+            object.kind === "video" && object.hasAudio && object.volume > 0,
+        )}
         percent={videoExport.percent}
         quality={exportQuality}
         onQualityChange={(quality) => {

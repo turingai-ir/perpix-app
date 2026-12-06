@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { planExport } from "./export-plan";
-import { QUALITY_MAX_SIDE, isExportQuality } from "./export-quality";
+import {
+  QUALITY_MAX_SIDE,
+  estimatedExportBytes,
+  isExportQuality,
+} from "./export-quality";
 
 const sizeOf = (
   width: number,
@@ -34,5 +38,56 @@ describe("export quality", () => {
   it("knows what a quality is", () => {
     expect(isExportQuality("medium")).toBe(true);
     expect(isExportQuality("ultra")).toBe(false);
+  });
+});
+
+describe("estimatedExportBytes", () => {
+  const MB = 1024 * 1024;
+  const full = { width: 1080, height: 1920 };
+
+  it("matches a measured export: 73.7 s at 1080 by 1920 with sound came out at 40 MiB", () => {
+    const measured = { high: 40.0, medium: 12.3, low: 5.2 };
+    const sizes = {
+      high: full,
+      medium: { width: 720, height: 1280 },
+      low: { width: 480, height: 854 },
+    };
+    for (const quality of ["high", "medium", "low"] as const) {
+      const estimate =
+        estimatedExportBytes(quality, sizes[quality], 73.7, true) / MB;
+      expect(
+        Math.abs(estimate - measured[quality]) / measured[quality],
+      ).toBeLessThan(0.1);
+    }
+  });
+
+  it("falls with the quality and with the size of the picture", () => {
+    const high = estimatedExportBytes("high", full, 60, false);
+    const medium = estimatedExportBytes(
+      "medium",
+      { width: 720, height: 1280 },
+      60,
+      false,
+    );
+    const low = estimatedExportBytes(
+      "low",
+      { width: 480, height: 854 },
+      60,
+      false,
+    );
+    expect(high).toBeGreaterThan(medium);
+    expect(medium).toBeGreaterThan(low);
+  });
+
+  it("adds the sound track and grows with the length", () => {
+    const quiet = estimatedExportBytes("low", full, 10, false);
+    expect(estimatedExportBytes("low", full, 10, true)).toBeCloseTo(
+      quiet + 160_000,
+      -2,
+    );
+    expect(estimatedExportBytes("low", full, 20, false)).toBeCloseTo(
+      quiet * 2,
+      0,
+    );
   });
 });

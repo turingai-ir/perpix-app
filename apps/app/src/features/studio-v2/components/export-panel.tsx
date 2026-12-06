@@ -11,11 +11,22 @@ import { formatSize } from "../model/design-sizes";
 import { planExport } from "../model/export-plan";
 import {
   EXPORT_QUALITIES,
+  estimatedExportBytes,
   QUALITY_MAX_SIDE,
   isExportQuality,
   type ExportQuality,
 } from "../model/export-quality";
 import { ResponsivePanel } from "./responsive-panel";
+
+const MEGABYTE = 1024 * 1024;
+
+/** "۱٫۳" or "۱۲": a tenth is shown below 10, where it still matters. */
+const megabytes = (bytes: number): string => {
+  const size = bytes / MEGABYTE;
+  return size.toLocaleString("fa-IR", {
+    maximumFractionDigits: size < 10 ? 1 : 0,
+  });
+};
 
 interface ExportPanelProps {
   open: boolean;
@@ -24,6 +35,8 @@ interface ExportPanelProps {
   height: number;
   /** How long the design runs, in seconds: what the sizes are worked out for. */
   duration: number;
+  /** Whether the video will carry sound. */
+  hasSound: boolean;
   /** 0 to 100 while a video is being made, `null` when none is. */
   percent: number | null;
   quality: ExportQuality;
@@ -39,6 +52,7 @@ export function ExportPanel({
   width,
   height,
   duration,
+  hasSound,
   percent,
   quality,
   onQualityChange,
@@ -101,7 +115,7 @@ export function ExportPanel({
               return (
                 <RadioGroupCard key={option}>
                   <RadioGroupItem value={option} />
-                  <span className="flex flex-1 items-center justify-between gap-group">
+                  <span className="flex flex-1 items-center justify-between gap-2 whitespace-nowrap">
                     {t(`features.studioV2.export.qualities.${option}`)}
                     <Typography
                       render={<span />}
@@ -109,7 +123,17 @@ export function ExportPanel({
                       tone="muted"
                       numeric
                     >
-                      {formatSize(size.width, size.height)}
+                      {formatSize(size.width, size.height)} ·{" "}
+                      {t("features.studioV2.export.about", {
+                        size: megabytes(
+                          estimatedExportBytes(
+                            option,
+                            size,
+                            duration,
+                            hasSound,
+                          ),
+                        ),
+                      })}
                     </Typography>
                   </span>
                 </RadioGroupCard>

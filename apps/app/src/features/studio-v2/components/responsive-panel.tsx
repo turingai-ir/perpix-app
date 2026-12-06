@@ -80,7 +80,7 @@ export function ResponsivePanel({
       <SheetContent
         closeLabel={label}
         scrim={detent !== "half"}
-        className={detent === "half" ? "max-h-[56dvh]" : undefined}
+        className={detent === "half" ? "max-h-[60dvh]" : undefined}
       >
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
