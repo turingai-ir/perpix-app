@@ -5,6 +5,8 @@ import {
   Mp4OutputFormat,
   Output,
   QUALITY_HIGH,
+  QUALITY_LOW,
+  QUALITY_MEDIUM,
   WebMOutputFormat,
   canEncodeAudio,
   getFirstEncodableAudioCodec,
@@ -14,6 +16,10 @@ import {
 } from "mediabunny";
 
 import { frameTime, planExport } from "../model/export-plan";
+import {
+  DEFAULT_EXPORT_QUALITY,
+  QUALITY_MAX_SIDE,
+} from "../model/export-quality";
 import { loadPainterResources } from "../objects/painters";
 import { createDocumentPainter } from "../renderer/document-painter";
 import type { ExportRequest, ExportResult } from "./export-api";
@@ -21,6 +27,13 @@ import { MIX_CHANNELS, MIX_RATE, createAudioMixer } from "./export-audio";
 import type { AudioFeedHost } from "./audio-feed";
 import { createExportTarget } from "./export-target";
 import { createFrameFeeder } from "./export-frames";
+
+/** What each quality asks of the encoder: a smaller picture needs less to look as good. */
+const VIDEO_BITRATE = {
+  high: QUALITY_HIGH,
+  medium: QUALITY_MEDIUM,
+  low: QUALITY_LOW,
+};
 
 export class ExportCancelled extends Error {
   constructor() {
@@ -64,6 +77,7 @@ export async function exportVideo(
   isCancelled: () => boolean,
   audioHost: AudioFeedHost | null = null,
 ): Promise<ExportResult> {
+  const quality = request.quality ?? DEFAULT_EXPORT_QUALITY;
   const plan = planExport(
     {
       width: request.width,
@@ -71,6 +85,7 @@ export async function exportVideo(
       duration: request.document.duration,
     },
     request.document.fps,
+    QUALITY_MAX_SIDE[quality],
   );
   const format = FORMATS[request.format];
   const codec = await getFirstEncodableVideoCodec(format.codecs, {
@@ -91,7 +106,7 @@ export async function exportVideo(
   });
   const video = new CanvasSource(canvas, {
     codec,
-    bitrate: QUALITY_HIGH,
+    bitrate: VIDEO_BITRATE[quality],
     keyFrameInterval: 2,
   });
   output.addVideoTrack(video, { frameRate: plan.fps });

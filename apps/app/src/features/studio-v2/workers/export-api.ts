@@ -1,6 +1,8 @@
 import type { DesignDocument } from "../model/document";
 import type { AudioFeedHost } from "./audio-feed";
 
+import type { ExportQuality } from "../model/export-quality";
+
 export type ExportFormat = "mp4" | "webm";
 
 export interface ExportRequest {
@@ -9,6 +11,8 @@ export interface ExportRequest {
   width: number;
   height: number;
   format: ExportFormat;
+  /** How sharp the video is; the sharpest when it is not given. */
+  quality?: ExportQuality;
   /** The videos' files, by their `mediaId`. A `File` is sent to the worker without being read. */
   media: Record<string, Blob>;
 }

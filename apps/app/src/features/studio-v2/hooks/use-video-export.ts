@@ -13,6 +13,7 @@ import {
   exportDesignVideo,
   type VideoExport,
 } from "../services/video-exporter";
+import type { ExportQuality } from "../model/export-quality";
 import type { ExportFormat } from "../workers/export-api";
 
 /** A video of the design is not on this device, so the design cannot be made into a video yet. */
@@ -39,6 +40,7 @@ async function collectMedia(
 }
 
 interface Source {
+  quality: ExportQuality;
   designId: string;
   title: string;
   width: number;
@@ -78,6 +80,7 @@ export function useVideoExport() {
         width: source.width,
         height: source.height,
         format,
+        quality: source.quality,
         media,
       },
       setPercent,

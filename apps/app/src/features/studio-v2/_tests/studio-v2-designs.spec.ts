@@ -947,6 +947,54 @@ test("a text's weight, alignment and highlight are picked in its style panel and
   await expect.poll(() => "highlight" in (first() ?? {})).toBe(false);
 });
 
+/** The picture size of an mp4: the first track that has one, from its `tkhd` box (16.16 fixed point). */
+const mp4Size = (bytes: Buffer) => {
+  let at = bytes.indexOf("tkhd", 0, "latin1");
+  while (at >= 0) {
+    // After the name: version and flags, then 72 bytes of times, ids, layer and matrix, then width and height.
+    const base = at + 4;
+    const width = bytes.readUInt32BE(base + 76) / 65536;
+    const height = bytes.readUInt32BE(base + 80) / 65536;
+    if (width > 0 && height > 0) return { width, height };
+    at = bytes.indexOf("tkhd", at + 4, "latin1");
+  }
+  return null;
+};
+
+test("the quality chosen for an export sets the size of the video", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await page.getByRole("button", { name: "المان‌ها" }).click();
+  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
+  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const download = page.waitForEvent("download", { timeout: 60_000 });
+  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  await page.getByRole("radio", { name: /کم‌حجم/ }).click();
+  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
+  const file = await download;
+
+  const chunks: Buffer[] = [];
+  for await (const chunk of await file.createReadStream()) {
+    chunks.push(chunk as Buffer);
+  }
+  const bytes = Buffer.concat(chunks);
+  if (bytes.subarray(4, 8).toString("latin1") !== "ftyp") {
+    // A browser that cannot make mp4 makes webm, whose size this reads differently.
+    test.skip(true, "this browser makes webm, not mp4");
+  }
+  // 1080 by 1350 at the lowest quality: its longer side is 854 pixels, both sides even.
+  expect(mp4Size(bytes)).toEqual({ width: 682, height: 854 });
+
+  // The choice is kept for the next export.
+  await page.reload();
+  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  await expect(page.getByRole("radio", { name: /کم‌حجم/ })).toBeChecked();
+});
+
 test("a design is exported as a video without a long task on the page", async ({
   page,
 }) => {

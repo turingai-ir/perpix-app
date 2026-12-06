@@ -5,6 +5,10 @@ import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { useDeleteKey } from "../hooks/use-delete-key";
 import { useHistoryKeys } from "../hooks/use-history-keys";
 import { useVideoExport } from "../hooks/use-video-export";
+import {
+  rememberExportQuality,
+  storedExportQuality,
+} from "../services/export-quality-pref";
 import { useDesignDocument } from "../hooks/use-design-document";
 import type { DesignDocument } from "../model/document";
 import { usePlayhead } from "../hooks/use-playhead";
@@ -67,6 +71,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   useHistoryKeys({ undo, redo });
   const videoExport = useVideoExport();
   const [exportOpen, setExportOpen] = useState(false);
+  const [exportQuality, setExportQuality] = useState(storedExportQuality);
   const playhead = usePlayhead(document.duration);
   const { md } = useViewportBreakpoint();
   const [timelineOpen, setTimelineOpen] = useState(() => timelineWanted(md));
@@ -222,6 +227,11 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         height={design.height}
         duration={document.duration}
         percent={videoExport.percent}
+        quality={exportQuality}
+        onQualityChange={(quality) => {
+          rememberExportQuality(quality);
+          setExportQuality(quality);
+        }}
         onStart={() =>
           void videoExport.start({
             designId: design.uuid,
@@ -229,6 +239,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             width: design.width,
             height: design.height,
             document,
+            quality: exportQuality,
           })
         }
         onCancel={videoExport.cancel}
