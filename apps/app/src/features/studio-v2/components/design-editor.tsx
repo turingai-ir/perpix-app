@@ -1,3 +1,4 @@
+import { isLinked } from "../model/caption-link";
 import { useState, type ReactNode } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
@@ -47,11 +48,14 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
 
+  // A caption that follows a video is part of it and has no row of its own.
+  const clips = document.objects.filter((object) => !isLinked(object));
   const selected = document.objects.find((object) => object.id === selectedId);
 
   const create = (object: DesignObject) => {
     editing.add(object);
-    setSelectedId(object.id);
+    // A caption is part of its video, which stays the one selected.
+    setSelectedId((isLinked(object) && object.videoId) || object.id);
   };
   // Picking an object on the timeline brings the playhead into its clip if it is outside it, so it can be seen.
   const selectFromTimeline = (id: string) => {
@@ -136,6 +140,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           selection={selectionDock({
             designId: design.uuid,
             canvas: design,
+            objects: document.objects,
             onAdd: create,
             selected,
             total: document.duration,
@@ -157,7 +162,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         timelineOpen ? (
           <TimelinePanel
             designId={design.uuid}
-            objects={document.objects}
+            objects={clips}
             duration={document.duration}
             selectedId={selectedId}
             playhead={playhead}
@@ -170,7 +175,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           />
         ) : undefined
       }
-      panelHeight={timelinePanelHeight(document.objects.length)}
+      panelHeight={timelinePanelHeight(clips.length)}
     >
       <DesignCanvas
         designId={design.uuid}

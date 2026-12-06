@@ -7,6 +7,7 @@ import { TimingNudge } from "./timing-nudge";
 interface SelectionDockOptions {
   designId: string;
   canvas: CanvasSize;
+  objects: readonly DesignObject[];
   onAdd: (object: DesignObject) => void;
   selected: DesignObject | undefined;
   total: number;
@@ -22,6 +23,7 @@ interface SelectionDockOptions {
 export function selectionDock({
   designId,
   canvas,
+  objects,
   onAdd,
   selected,
   total,
@@ -45,6 +47,7 @@ export function selectionDock({
       <SelectedObjectProperties
         designId={designId}
         canvas={canvas}
+        objects={objects}
         onAdd={onAdd}
         object={selected}
         onChange={onChange}

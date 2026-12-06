@@ -25,6 +25,11 @@ const wordSchema: z.ZodType<CaptionWord> = z.object({
  */
 export const captionObjectSchema = baseObjectSchema.extend({
   kind: z.literal("caption"),
+  /**
+   * The video these words were made from. The caption runs exactly with that clip: cutting, trimming or moving
+   * the video does the same to it, so it is made once per video and never drifts from it.
+   */
+  videoId: z.string().optional(),
   /** Where in the words' time the clip starts, in seconds. */
   offset: z.number().min(0).default(0),
   /** The style it was picked from, to show which one is in use; the template is what is drawn. */
@@ -43,7 +48,9 @@ export const MIN_CAPTION_SIZE = 24;
 export const retimeCaption = (
   object: CaptionObject,
   timing: Timing,
-): CaptionObject => retimeWithOffset(object, timing, Infinity);
+): CaptionObject =>
+  // A caption that follows a video is timed by the video alone.
+  object.videoId ? object : retimeWithOffset(object, timing, Infinity);
 
 /** What a transcript says: a word and when it was spoken, in milliseconds of the video. */
 export interface SpokenWord {
@@ -52,19 +59,33 @@ export interface SpokenWord {
   endMs: number;
 }
 
+const PERSIAN_LETTER = /[\u0600-\u06FF]/;
+const PERSIAN_MARKS: Record<string, string> = { "?": "؟", ",": "،", ";": "؛" };
+
+/** Persian is written with its own question mark, comma and semicolon; the model often gives the Latin ones. */
+export const persianPunctuation = (text: string): string =>
+  PERSIAN_LETTER.test(text)
+    ? text.replace(/[?,;]/g, (mark) => PERSIAN_MARKS[mark] ?? mark)
+    : text;
+
 /** A caption that runs with a video clip: the same place on the timeline and the same moment of the video. */
 export const captionForVideo = (
-  video: Timing & { offset: number },
+  video: Timing & { id: string; offset: number },
   spoken: readonly SpokenWord[],
   canvas: CanvasSize,
   style?: { uuid: string; config: unknown },
 ): CaptionObject => ({
   id: crypto.randomUUID(),
   kind: "caption",
+  videoId: video.id,
   offset: video.offset,
   words: spoken
     .filter((word) => word.text.trim() !== "")
-    .map(({ text, startMs, endMs }) => ({ text: text.trim(), startMs, endMs })),
+    .map(({ text, startMs, endMs }) => ({
+      text: persianPunctuation(text.trim()),
+      startMs,
+      endMs,
+    })),
   ...(style ? { preset: style.uuid } : {}),
   template: normalizeTemplate(style?.config),
   x: canvas.width / 2,

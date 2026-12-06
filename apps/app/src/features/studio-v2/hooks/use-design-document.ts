@@ -1,5 +1,6 @@
 import { commandsRecipe, type DesignCommand } from "../model/design-command";
 import { duplicateObject, moveToLayer, splitObject } from "../model/clip-edits";
+import { followVideos } from "../model/caption-link";
 import { placeRippled } from "../model/ripple";
 import type { Background } from "../model/background";
 import type { CanvasSize } from "../objects/base";
@@ -73,7 +74,14 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
   const canRedo = useAtomValue(history.canRedoAtom, { store });
   // Edits are applied to the store's latest history, so edits made in the same tick build on one another.
   const apply = (recipe: (draft: DesignDocument) => void, key?: string) =>
-    store.set(history.applyAtom, recipe, key);
+    store.set(
+      history.applyAtom,
+      (draft) => {
+        recipe(draft);
+        followVideos(draft);
+      },
+      key,
+    );
 
   return {
     document,

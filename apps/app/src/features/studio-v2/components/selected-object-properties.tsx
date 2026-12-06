@@ -1,10 +1,13 @@
 import type { CanvasSize } from "../objects/base";
 import { definitionOf, type DesignObject } from "../objects/registry";
+import { captionsOfVideo } from "../model/caption-link";
+import { CaptionProperties } from "../objects/caption/caption-properties";
 import { AnimationPanel } from "./animation-panel";
 
 interface SelectedObjectPropertiesProps {
   designId: string;
   canvas: CanvasSize;
+  objects: readonly DesignObject[];
   onAdd: (object: DesignObject) => void;
   object: DesignObject;
   onChange: (object: DesignObject) => void;
@@ -16,6 +19,7 @@ interface SelectedObjectPropertiesProps {
 export function SelectedObjectProperties({
   designId,
   canvas,
+  objects,
   onAdd,
   object,
   onChange,
@@ -34,11 +38,26 @@ export function SelectedObjectProperties({
         <Properties
           designId={designId}
           canvas={canvas}
+          objects={objects}
           onAdd={onAdd}
           object={object}
           onChange={(patch) => onChange({ ...object, ...patch })}
         />
       ) : null}
+      {/* A video's caption is edited from the video. */}
+      {object.kind === "video"
+        ? captionsOfVideo(objects, object.id).map((caption) => (
+            <CaptionProperties
+              key={caption.id}
+              designId={designId}
+              canvas={canvas}
+              objects={objects}
+              onAdd={onAdd}
+              object={caption}
+              onChange={(patch) => onChange({ ...caption, ...patch })}
+            />
+          ))
+        : null}
     </>
   );
 }

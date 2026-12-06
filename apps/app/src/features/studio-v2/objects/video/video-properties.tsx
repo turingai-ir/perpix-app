@@ -11,6 +11,7 @@ import {
 import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
+import { captionsOfVideo } from "../../model/caption-link";
 import { AutoCaptionPanel } from "../caption/auto-caption-button";
 import { relinkLocalVideo, resolveMedia } from "../../services/video-media";
 import type { PropertiesProps } from "../base";
@@ -24,10 +25,12 @@ export function VideoProperties({
   object,
   onChange,
   canvas,
+  objects,
   onAdd,
 }: PropertiesProps<VideoObject>) {
   const { t } = useAppTranslate();
   const status = useMediaStatus(designId, object.mediaId);
+  const captioned = captionsOfVideo(objects, object.id).length > 0;
   const picker = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [captioning, setCaptioning] = useState(false);
@@ -93,15 +96,21 @@ export function VideoProperties({
           <ToolbarButton
             size="default"
             className="gap-1.5"
+            disabled={captioned}
             onClick={() => setCaptioning(true)}
           >
             <ClosedCaptioningIcon aria-hidden />
-            {t("features.studioV2.caption.auto")}
+            {t(
+              captioned
+                ? "features.studioV2.caption.captioned"
+                : "features.studioV2.caption.auto",
+            )}
           </ToolbarButton>
           <AutoCaptionPanel
             video={object}
             designId={designId}
             canvas={canvas}
+            objects={objects}
             open={captioning}
             onOpenChange={setCaptioning}
             onAdd={onAdd}

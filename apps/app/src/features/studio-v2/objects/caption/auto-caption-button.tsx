@@ -20,6 +20,7 @@ import type { CanvasSize } from "../base";
 import type { DesignObject } from "../design-object";
 import type { VideoObject } from "../video/video-model";
 import { captionForVideo } from "./caption-model";
+import { knownWords } from "./known-words";
 import type { SpeechLanguage } from "./transcribe";
 import { AudioUnavailable, useVideoWords } from "./use-video-words";
 
@@ -29,6 +30,7 @@ interface AutoCaptionPanelProps {
   designId: string;
   video: VideoObject;
   canvas: CanvasSize;
+  objects: readonly DesignObject[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAdd: (object: DesignObject) => void;
@@ -39,6 +41,7 @@ export function AutoCaptionPanel({
   designId,
   video,
   canvas,
+  objects,
   open,
   onOpenChange,
   onAdd,
@@ -81,7 +84,10 @@ export function AutoCaptionPanel({
     running.current = controller;
     setWorking(true);
     try {
-      const words = await run(video, language, controller.signal);
+      // The same file heard before in this design is not paid for again.
+      const words =
+        knownWords(objects, video) ??
+        (await run(video, language, controller.signal));
       if (words.length === 0) {
         toast.warning(t("features.studioV2.caption.noSpeech"));
         return;
@@ -106,6 +112,8 @@ export function AutoCaptionPanel({
     <ResponsivePanel
       open={open}
       onOpenChange={close}
+      // Once the sound is on its way PerPix pays for it, so the work is not stopped half way.
+      dismissible={!working}
       title={t("features.studioV2.caption.autoTitle")}
       description={t(
         working
@@ -124,9 +132,11 @@ export function AutoCaptionPanel({
                 : "features.studioV2.caption.start",
             )}
           </Button>
-          <Button variant="plain" onClick={() => close(false)}>
-            {t("features.studioV2.delete.cancel")}
-          </Button>
+          {working ? null : (
+            <Button variant="plain" onClick={() => close(false)}>
+              {t("features.studioV2.delete.cancel")}
+            </Button>
+          )}
         </>
       }
     >

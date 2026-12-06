@@ -99,6 +99,8 @@ export interface PropertiesProps<T extends KindedObject> {
   onChange: (patch: ObjectPatch<T>) => void;
   /** The canvas the object is on, for what it makes from itself (a video's captions). */
   canvas: CanvasSize;
+  /** Everything on the canvas, for what depends on the others (a video's caption). */
+  objects: readonly DesignObject[];
   /** Puts a new object on the canvas and selects it. */
   onAdd: (object: DesignObject) => void;
 }

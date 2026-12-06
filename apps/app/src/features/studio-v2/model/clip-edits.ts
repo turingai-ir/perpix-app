@@ -1,5 +1,6 @@
 import type { DesignObject } from "../objects/registry";
 import type { DesignDocument } from "./document";
+import { copyCaptions, subjectOf } from "./caption-link";
 import { MAX_DURATION, endOf, roundTime, TIME_STEP } from "./timeline";
 
 /**
@@ -20,10 +21,13 @@ export const canSplitAt = (object: DesignObject, time: number): boolean => {
  * just above it. A video's second part goes on from where the first stopped in its file, and so do its words.
  */
 export const splitObject =
-  (id: string, time: number, newId: string) => (draft: DesignDocument) => {
-    const index = draft.objects.findIndex((object) => object.id === id);
-    const object = draft.objects[index];
+  (clipId: string, time: number, newId: string) => (draft: DesignDocument) => {
+    const picked = draft.objects.find((object) => object.id === clipId);
+    // A caption is cut with its video, and so is every other caption of that video.
+    const object = picked && subjectOf(draft.objects, picked);
+    const index = draft.objects.findIndex(({ id }) => id === object?.id);
     if (!object || !canSplitAt(object, time)) return;
+    const id = object.id;
     const at = roundTime(time);
     const end = endOf(object);
     const second: DesignObject = {
@@ -38,13 +42,15 @@ export const splitObject =
     }
     object.duration = roundTime(at - object.start);
     draft.objects.splice(index + 1, 0, second);
+    copyCaptions(draft, id, newId, index + 2);
   };
 
 /** A copy of `id` with `newId`, just above it, and right after it on the timeline when there is room. */
 export const duplicateObject =
-  (id: string, newId: string) => (draft: DesignDocument) => {
-    const index = draft.objects.findIndex((object) => object.id === id);
-    const object = draft.objects[index];
+  (clipId: string, newId: string) => (draft: DesignDocument) => {
+    const picked = draft.objects.find((object) => object.id === clipId);
+    const object = picked && subjectOf(draft.objects, picked);
+    const index = draft.objects.findIndex(({ id }) => id === object?.id);
     if (!object) return;
     const fitsAfter = endOf(object) + object.duration <= draft.duration;
     draft.objects.splice(index + 1, 0, {
@@ -52,6 +58,7 @@ export const duplicateObject =
       id: newId,
       start: fitsAfter ? endOf(object) : object.start,
     });
+    copyCaptions(draft, object.id, newId, index + 2);
   };
 
 /** Puts `id` at layer `layer` (0 is the bottom), the others keeping their order. */

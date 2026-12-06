@@ -4,6 +4,7 @@ import type Konva from "konva";
 
 import { cursorProps, setStageCursor } from "./stage-cursor";
 import { useBitmapCache } from "../hooks/use-bitmap-cache";
+import { isLinked } from "../model/caption-link";
 import { definitionOf, type DesignObject } from "../objects/registry";
 
 /**
@@ -45,6 +46,8 @@ export const ObjectNode = memo(function ObjectNode({
 }: ObjectNodeProps) {
   const { Content, transform, live } = definitionOf(object);
   const group = useRef<Konva.Group>(null);
+  // A caption that follows a video is part of it: the video under it is what is picked and moved.
+  const part = isLinked(object);
 
   useBitmapCache(group, object, cachePixelRatio, !live);
 
@@ -60,7 +63,8 @@ export const ObjectNode = memo(function ObjectNode({
       offsetY={object.height / 2}
       rotation={object.rotation}
       opacity={object.opacity}
-      draggable
+      draggable={!part}
+      listening={!part}
       onPointerDown={() => controller.select(object.id)}
       onDragStart={(event) => {
         setStageCursor(event.target, "grabbing");

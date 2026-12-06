@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { captionForVideo } from "./caption-model";
+import { captionForVideo, persianPunctuation } from "./caption-model";
 
 const canvas = { width: 1080, height: 1920 };
 
@@ -24,5 +24,13 @@ describe("captionForVideo", () => {
     expect(caption.words).toEqual([
       { text: "سلام", startMs: 3000, endMs: 3400 },
     ]);
+  });
+});
+
+describe("persianPunctuation", () => {
+  it("uses the Persian marks in Persian words only", () => {
+    expect(persianPunctuation("درسته?")).toBe("درسته؟");
+    expect(persianPunctuation("خب,")).toBe("خب،");
+    expect(persianPunctuation("right?")).toBe("right?");
   });
 });
