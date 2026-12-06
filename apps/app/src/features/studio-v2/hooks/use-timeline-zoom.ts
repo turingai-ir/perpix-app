@@ -103,6 +103,8 @@ export function useTimelineZoom({
 
   return {
     onPointerDownCapture: (event: PointerEvent) => {
+      // A first finger means none is down: one the page never heard lifted must not make a drag a pinch.
+      if (event.isPrimary) fingers.current.clear();
       fingers.current.set(event.pointerId, event.clientX);
       if (fingers.current.size === 2) {
         pinch.current = { distance: spread(), zoom };

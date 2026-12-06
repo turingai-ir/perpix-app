@@ -1,4 +1,7 @@
+import { useEffect } from "react";
+
 import { Button } from "@perpix/ui/components/button";
+import { ButtonGroup } from "@perpix/ui/components/button-group";
 import { Progress } from "@perpix/ui/components/progress";
 import {
   RadioGroup,
@@ -16,6 +19,13 @@ import {
   isExportQuality,
   type ExportQuality,
 } from "../model/export-quality";
+import {
+  EXPORT_FPS_CHOICES,
+  isSlow,
+  qualityIssue,
+  type EncodingSpeeds,
+  type ExportFps,
+} from "../model/export-capability";
 import { ResponsivePanel } from "./responsive-panel";
 
 const MEGABYTE = 1024 * 1024;
@@ -39,6 +49,10 @@ interface ExportPanelProps {
   hasSound: boolean;
   /** 0 to 100 while a video is being made, `null` when none is. */
   percent: number | null;
+  /** What this device can encode and how much room it has; `null` while that is measured. */
+  capabilities: { speeds: EncodingSpeeds; freeBytes: number } | null;
+  fps: ExportFps;
+  onFpsChange: (fps: ExportFps) => void;
   quality: ExportQuality;
   onQualityChange: (quality: ExportQuality) => void;
   onStart: () => void;
@@ -54,6 +68,9 @@ export function ExportPanel({
   duration,
   hasSound,
   percent,
+  capabilities,
+  fps,
+  onFpsChange,
   quality,
   onQualityChange,
   onStart,
@@ -61,6 +78,32 @@ export function ExportPanel({
 }: ExportPanelProps) {
   const { t } = useAppTranslate();
   const making = percent !== null;
+  const issueOf = (option: ExportQuality) => {
+    if (!capabilities) return undefined;
+    const size = planExport(
+      { width, height, duration },
+      undefined,
+      QUALITY_MAX_SIDE[option],
+    );
+    return qualityIssue(
+      capabilities.speeds[option],
+      estimatedExportBytes(option, size, duration, hasSound),
+      capabilities.freeBytes,
+    );
+  };
+  // The quality chosen before the device was measured may be one it cannot make: the sharpest it can is picked.
+  const chosenIssue = issueOf(quality);
+  useEffect(() => {
+    if (!chosenIssue) return;
+    const usable = EXPORT_QUALITIES.find((option) => !issueOf(option));
+    if (usable) onQualityChange(usable);
+    // Only when the measure arrives or the choice changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosenIssue, capabilities]);
+  const slow = isSlow(capabilities?.speeds[quality], fps);
+  const noQuality = capabilities
+    ? EXPORT_QUALITIES.every((option) => issueOf(option))
+    : false;
 
   return (
     <ResponsivePanel
@@ -76,7 +119,7 @@ export function ExportPanel({
             {t("features.studioV2.export.cancel")}
           </Button>
         ) : (
-          <Button onClick={onStart}>
+          <Button onClick={onStart} disabled={noQuality}>
             {t("features.studioV2.export.begin")}
           </Button>
         )
@@ -112,9 +155,23 @@ export function ExportPanel({
                 undefined,
                 QUALITY_MAX_SIDE[option],
               );
+              const issue = issueOf(option);
+              const detail = issue
+                ? t(`features.studioV2.export.issue.${issue}`)
+                : `${formatSize(size.width, size.height)} · ${t(
+                    "features.studioV2.export.about",
+                    {
+                      size: megabytes(
+                        estimatedExportBytes(option, size, duration, hasSound),
+                      ),
+                    },
+                  )}`;
               return (
-                <RadioGroupCard key={option}>
-                  <RadioGroupItem value={option} />
+                <RadioGroupCard
+                  key={option}
+                  data-disabled={issue ? "" : undefined}
+                >
+                  <RadioGroupItem value={option} disabled={!!issue} />
                   <span className="flex flex-1 items-center justify-between gap-2 whitespace-nowrap">
                     {t(`features.studioV2.export.qualities.${option}`)}
                     <Typography
@@ -123,23 +180,41 @@ export function ExportPanel({
                       tone="muted"
                       numeric
                     >
-                      {formatSize(size.width, size.height)} ·{" "}
-                      {t("features.studioV2.export.about", {
-                        size: megabytes(
-                          estimatedExportBytes(
-                            option,
-                            size,
-                            duration,
-                            hasSound,
-                          ),
-                        ),
-                      })}
+                      {detail}
                     </Typography>
                   </span>
                 </RadioGroupCard>
               );
             })}
           </RadioGroup>
+        )}
+        {making ? null : (
+          <div className="flex flex-col gap-1.5">
+            <Typography variant="footnote" tone="muted">
+              {t("features.studioV2.export.fps")}
+            </Typography>
+            <ButtonGroup
+              variant="outline"
+              aria-label={t("features.studioV2.export.fps")}
+            >
+              {EXPORT_FPS_CHOICES.map((choice) => (
+                <Button
+                  key={choice}
+                  variant={fps === choice ? "tinted" : "plain"}
+                  aria-pressed={fps === choice}
+                  className="flex-1"
+                  onClick={() => onFpsChange(choice)}
+                >
+                  {choice.toLocaleString("fa-IR")}
+                </Button>
+              ))}
+            </ButtonGroup>
+            {slow ? (
+              <Typography variant="footnote" tone="muted">
+                {t("features.studioV2.export.slow")}
+              </Typography>
+            ) : null}
+          </div>
         )}
       </div>
     </ResponsivePanel>

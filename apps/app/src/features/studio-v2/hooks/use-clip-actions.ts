@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 
 import { canSplitAt } from "../model/clip-edits";
 import type { DesignObject } from "../objects/registry";
+import { isTrimmed, restoreVideo } from "../objects/video/video-model";
 import type { Playhead } from "./use-playhead";
 
 interface ClipActionsOptions {
@@ -25,6 +26,8 @@ export interface ClipActions {
   selected: DesignObject | undefined;
   split: () => void;
   duplicate: () => void;
+  /** Gives a cut or trimmed video back its whole length; null when the selected clip is not one. */
+  restore: (() => void) | null;
   canRaise: boolean;
   canLower: boolean;
   raise: () => void;
@@ -61,6 +64,10 @@ export function useClipActions(options: ClipActionsOptions): ClipActions {
       options.duplicate(selected.id, id);
       options.select(id);
     },
+    restore:
+      selected?.kind === "video" && isTrimmed(selected)
+        ? () => options.resize(restoreVideo(selected), false)
+        : null,
     canRaise: layer >= 0 && layer < count - 1,
     canLower: layer > 0,
     raise: () => selected && options.moveToLayer(selected.id, layer + 1),

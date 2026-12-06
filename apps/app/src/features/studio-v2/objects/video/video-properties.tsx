@@ -96,6 +96,7 @@ export function VideoProperties({
         <>
           <ToolbarButton
             size="default"
+            variant="tinted"
             className="gap-1.5"
             onClick={() => setCaptioning(true)}
           >

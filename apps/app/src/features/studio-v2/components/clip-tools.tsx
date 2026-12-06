@@ -1,4 +1,8 @@
-import { CopyIcon, ScissorsIcon } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwiseIcon,
+  CopyIcon,
+  ScissorsIcon,
+} from "@phosphor-icons/react";
 
 import { ToolbarButton, ToolbarSeparator } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
@@ -40,6 +44,15 @@ export function ClipTools({ actions, playhead }: ClipToolsProps) {
       >
         <CopyIcon aria-hidden />
       </ToolbarButton>
+      {actions.restore ? (
+        <ToolbarButton
+          className="sm:hidden"
+          aria-label={t("features.studioV2.timeline.restore")}
+          onClick={actions.restore}
+        >
+          <ArrowCounterClockwiseIcon aria-hidden />
+        </ToolbarButton>
+      ) : null}
     </>
   );
 }

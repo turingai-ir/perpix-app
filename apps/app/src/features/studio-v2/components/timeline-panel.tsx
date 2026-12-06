@@ -8,6 +8,7 @@ import {
   DEFAULT_DURATION,
   MAX_DURATION,
   MIN_DURATION,
+  endOf,
 } from "../model/timeline";
 import type { DesignObject } from "../objects/registry";
 import { MAX_ZOOM, ROW, clampZoom } from "../model/timeline-layout";
@@ -50,6 +51,16 @@ export function TimelinePanel({
   // The tracks say how close a design this long can be zoomed in, which depends on how wide they are.
   const [maxZoom, setMaxZoom] = useState(MAX_ZOOM);
   const shownZoom = Math.min(zoom, maxZoom);
+  // The design is made as long as what is in it, and all of it is shown: the way back after pulling and zooming.
+  const fit = () => {
+    const end = objects.reduce(
+      (end, object) => Math.max(end, endOf(object)),
+      0,
+    );
+    const length = Math.min(Math.max(end, MIN_DURATION), MAX_DURATION);
+    if (length !== duration) onDurationChange(length);
+    setZoom(clampZoom(DEFAULT_DURATION / length, maxZoom));
+  };
 
   return (
     <section
@@ -61,7 +72,7 @@ export function TimelinePanel({
         duration={duration}
         zoom={shownZoom}
         onZoomChange={setZoom}
-        fitZoom={clampZoom(DEFAULT_DURATION / duration, maxZoom)}
+        onFit={fit}
         maxZoom={maxZoom}
         actions={actions}
         onDelete={onDelete}

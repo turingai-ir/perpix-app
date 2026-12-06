@@ -11,6 +11,8 @@ export interface ExportRequest {
   width: number;
   height: number;
   format: ExportFormat;
+  /** Frames a second; the design's own when it is not given. */
+  fps?: number;
   /** How sharp the video is; the sharpest when it is not given. */
   quality?: ExportQuality;
   /** The videos' files, by their `mediaId`. A `File` is sent to the worker without being read. */
@@ -36,6 +38,8 @@ export interface ExportApi {
     /** The page, which decodes the sound this worker cannot. */
     audioHost: AudioFeedHost,
   ) => Promise<ExportResult>;
+  /** How many frames a second this device encodes at each size, 0 where it cannot encode it. */
+  probe: (sizes: { width: number; height: number }[]) => Promise<number[]>;
   /** Stops the export that is running; its `exportVideo` rejects. */
   cancel: () => void;
 }

@@ -171,6 +171,8 @@ export function useTimelineDrags({
         else if (clientX > right - EDGE) step = SCROLL_STEP;
         const before = element.scrollLeft;
         element.scrollBy({ left: step });
+        // The canvas follows at once, so the clip being carried is placed against where it now is.
+        tracksRef.current?.x(-element.scrollLeft);
         return element.scrollLeft - before;
       },
       startResize: (object, edge, event) => {

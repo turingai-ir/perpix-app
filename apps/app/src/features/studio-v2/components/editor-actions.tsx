@@ -49,7 +49,7 @@ export function EditorActions({
       {/* Arrows point the way of time, which in RTL runs the other way: they are mirrored there. */}
       <Button
         size="icon-sm"
-        variant="subtle"
+        variant="ghost"
         shape="pill"
         aria-label={t("features.studioV2.editor.undo")}
         disabled={!canUndo}
@@ -59,7 +59,7 @@ export function EditorActions({
       </Button>
       <Button
         size="icon-sm"
-        variant="subtle"
+        variant="ghost"
         shape="pill"
         aria-label={t("features.studioV2.editor.redo")}
         disabled={!canRedo}
@@ -74,7 +74,7 @@ export function EditorActions({
       />
       <Button
         size="icon-sm"
-        variant={timelineOpen ? "tinted" : "subtle"}
+        variant="ghost"
         shape="pill"
         aria-pressed={timelineOpen}
         aria-label={t("features.studioV2.timeline.toggle")}

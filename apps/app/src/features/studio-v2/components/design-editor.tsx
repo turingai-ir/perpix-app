@@ -22,6 +22,8 @@ import { DesignCanvas } from "./design-canvas";
 import { DesignDock } from "./design-dock";
 import { EditorActions } from "./editor-actions";
 import { ExportPanel } from "./export-panel";
+import { useExportCapabilities } from "../hooks/use-export-capabilities";
+import { isExportFps, type ExportFps } from "../model/export-capability";
 import { ClipTools } from "./clip-tools";
 import { selectionDock } from "./selection-dock";
 import { TimelinePanel } from "./timeline-panel";
@@ -72,6 +74,14 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const videoExport = useVideoExport();
   const [exportOpen, setExportOpen] = useState(false);
   const [exportQuality, setExportQuality] = useState(storedExportQuality);
+  const [exportFps, setExportFps] = useState<ExportFps>(() =>
+    isExportFps(document.fps) ? document.fps : 30,
+  );
+  const capabilities = useExportCapabilities(
+    exportOpen,
+    design.width,
+    design.height,
+  );
   const playhead = usePlayhead(document.duration);
   const { md } = useViewportBreakpoint();
   const [timelineOpen, setTimelineOpen] = useState(() => timelineWanted(md));
@@ -232,6 +242,9 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             object.kind === "video" && object.hasAudio && object.volume > 0,
         )}
         percent={videoExport.percent}
+        capabilities={capabilities}
+        fps={exportFps}
+        onFpsChange={setExportFps}
         quality={exportQuality}
         onQualityChange={(quality) => {
           rememberExportQuality(quality);
@@ -245,6 +258,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             height: design.height,
             document,
             quality: exportQuality,
+            fps: exportFps,
           })
         }
         onCancel={videoExport.cancel}

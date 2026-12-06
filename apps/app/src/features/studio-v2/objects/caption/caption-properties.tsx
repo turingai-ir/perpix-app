@@ -32,7 +32,13 @@ export function CaptionProperties({
       {/* One button for the caption: its two jobs are in a menu, so the dock has room for the rest on a phone. */}
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<ToolbarButton size="default" className="gap-1.5" />}
+          render={
+            <ToolbarButton
+              size="default"
+              variant="tinted"
+              className="gap-1.5"
+            />
+          }
         >
           <ClosedCaptioningIcon aria-hidden />
           {t("features.studioV2.caption.label")}

@@ -91,6 +91,25 @@ export const createVideoObject = (
   };
 };
 
+/** Whether the clip is only a part of its video: it was cut or trimmed. */
+export const isTrimmed = (object: VideoObject): boolean =>
+  object.offset > 0.05 || object.duration < object.mediaDuration - 0.05;
+
+/**
+ * The clip as it was before any cutting: the whole video, in the place it had when its first moment was where it
+ * is now (as far back as the design starts), so what is on screen at a given time stays the same.
+ */
+export const restoreVideo = (object: VideoObject): VideoObject => {
+  const start = Math.max(0, roundTime(object.start - object.offset));
+  const offset = roundTime(object.offset - (object.start - start));
+  return {
+    ...object,
+    start,
+    offset,
+    duration: roundTime(object.mediaDuration - offset),
+  };
+};
+
 /** A new timing for a video's clip: see {@link retimeWithOffset}; the video's own length is its limit. */
 export const retimeVideo = (object: VideoObject, timing: Timing): VideoObject =>
   retimeWithOffset(object, timing, object.mediaDuration);

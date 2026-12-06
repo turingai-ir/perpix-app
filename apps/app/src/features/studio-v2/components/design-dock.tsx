@@ -62,6 +62,21 @@ export function DesignDock({ categories, selection }: DesignDockProps) {
         >
           <PlusIcon aria-hidden />
         </ToolbarButton>
+        {/* What the object can do (a video's caption first) comes first: on a phone the bar scrolls, and what is last is out of sight. */}
+        {selection.properties ? (
+          <>
+            <ToolbarSeparator />
+            {selection.properties}
+          </>
+        ) : null}
+        {selection.clipTools}
+        {selection.extra ? (
+          <>
+            <ToolbarSeparator />
+            {selection.extra}
+          </>
+        ) : null}
+        <ToolbarSeparator />
         <ToolbarButton
           variant="destructive"
           onClick={selection.onDelete}
@@ -69,20 +84,6 @@ export function DesignDock({ categories, selection }: DesignDockProps) {
         >
           <TrashIcon aria-hidden />
         </ToolbarButton>
-        {selection.clipTools}
-        {/* What the object can do comes first: on a phone the bar scrolls, and what is last is out of sight. */}
-        {selection.properties ? (
-          <>
-            <ToolbarSeparator />
-            {selection.properties}
-          </>
-        ) : null}
-        {selection.extra ? (
-          <>
-            <ToolbarSeparator />
-            {selection.extra}
-          </>
-        ) : null}
       </Toolbar>
     );
   }

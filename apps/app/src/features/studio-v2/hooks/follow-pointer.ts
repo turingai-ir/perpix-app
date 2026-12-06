@@ -17,8 +17,9 @@ export function followPointer(
 ) {
   if (!stage) return;
   const left = stage.container().getBoundingClientRect().left;
+  // The canvas is as wide as the view and moves along the timeline: how far it has is the stage's offset.
   const timeAt = (clientX: number) =>
-    (clientX - left - PAD) / latest.current.pixelsPerSecond;
+    (clientX - left - stage.x() - PAD) / latest.current.pixelsPerSecond;
   // The resize cursor stays for the whole drag, even where the pointer has left the canvas.
   const releaseCursor = holdPageCursor("ew-resize");
   const move = (event: PointerEvent) => onMove(timeAt(event.clientX), event);

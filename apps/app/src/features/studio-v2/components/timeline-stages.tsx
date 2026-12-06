@@ -14,6 +14,8 @@ type StagePointer = Konva.KonvaEventObject<PointerEvent>;
 
 interface Scale {
   contentWidth: number;
+  /** What is in view: the canvases are only this wide, and are moved along the timeline as it scrolls. */
+  viewWidth: number;
   /** The length of the design, or what it is being dragged to. */
   total: number;
   pixelsPerSecond: number;
@@ -31,7 +33,7 @@ interface RulerStageProps extends Scale {
 export function RulerStage({
   stageRef,
   headRef,
-  contentWidth,
+  viewWidth,
   total,
   pixelsPerSecond,
   fontFamily,
@@ -41,7 +43,7 @@ export function RulerStage({
   return (
     <Stage
       ref={stageRef}
-      width={contentWidth}
+      width={viewWidth}
       height={RULER}
       className="cursor-ew-resize touch-none"
       onPointerDown={onScrub}
@@ -110,6 +112,7 @@ export function TracksStage({
   filmstrips,
   rowsRef,
   contentWidth,
+  viewWidth,
   viewportHeight,
   total,
   pixelsPerSecond,
@@ -125,7 +128,7 @@ export function TracksStage({
   return (
     <Stage
       ref={stageRef}
-      width={contentWidth}
+      width={viewWidth}
       height={viewportHeight}
       className="touch-none"
       onPointerDown={(event) => {

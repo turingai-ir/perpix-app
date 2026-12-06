@@ -8,6 +8,7 @@ import {
   shareFile,
   shareableFile,
 } from "../services/deliver-export";
+import { guardExport } from "../services/export-guard";
 import { resolveMedia } from "../services/video-media";
 import {
   exportDesignVideo,
@@ -41,6 +42,7 @@ async function collectMedia(
 
 interface Source {
   quality: ExportQuality;
+  fps?: number;
   designId: string;
   title: string;
   width: number;
@@ -81,12 +83,14 @@ export function useVideoExport() {
         height: source.height,
         format,
         quality: source.quality,
+        fps: source.fps,
         media,
       },
       setPercent,
     );
     running.current = job;
     setPercent(0);
+    const release = guardExport();
     try {
       const { blob, silent } = await job.result;
       const name = `${source.title}.${extensionOf(format)}`;
@@ -116,6 +120,7 @@ export function useVideoExport() {
         toast.error(t("features.studioV2.export.failed"));
       }
     } finally {
+      release();
       running.current = null;
       setPercent(null);
     }

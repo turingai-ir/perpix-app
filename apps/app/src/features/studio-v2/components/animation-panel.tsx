@@ -52,7 +52,7 @@ export function AnimationPanel({
     <>
       <Button
         size="sm"
-        variant={open ? "tinted" : "subtle"}
+        variant={open ? "tinted" : "ghost"}
         shape="pill"
         className="shrink-0 gap-1"
         onClick={() => setOpen(true)}

@@ -9,6 +9,7 @@ import { useDurationPull } from "../hooks/use-duration-pull";
 import { useTimelineDrags } from "../hooks/use-timeline-drags";
 import type { ClipDraft } from "../hooks/use-timeline-drags";
 import { startTouchPan } from "../hooks/use-timeline-pan";
+import { useStageScroll } from "../hooks/use-stage-scroll";
 import { useTimelineZoom } from "../hooks/use-timeline-zoom";
 import { useFilmstrips } from "../hooks/use-filmstrips";
 import type { Playhead } from "../hooks/use-playhead";
@@ -141,8 +142,15 @@ export function TimelineTracks({
     selectedId,
     width > 0,
   );
+  useStageScroll(scroller, [rulerRef, tracksRef], width > 0, contentWidth);
 
-  const scale = { contentWidth, total, pixelsPerSecond, fontFamily };
+  const scale = {
+    contentWidth,
+    viewWidth: width,
+    total,
+    pixelsPerSecond,
+    fontFamily,
+  };
 
   return (
     <div
@@ -156,57 +164,64 @@ export function TimelineTracks({
       {width > 0 ? (
         <div ref={scroller} className="overflow-x-auto" {...pinch}>
           <div style={{ width: contentWidth }}>
-            <RulerStage
-              {...scale}
-              stageRef={rulerRef}
-              headRef={rulerHead}
-              onScrub={(event) => scrub(rulerRef.current, event)}
-              onDurationPointerDown={(event) => pullDuration(event, latest)}
-            />
-            <div
-              ref={verticalScroller}
-              className="overflow-y-auto overscroll-contain"
-              style={{ height: viewportHeight }}
-              onScroll={onScroll}
-            >
-              <div style={{ height: contentHeight }}>
-                <div
-                  className="sticky top-0"
-                  style={{ height: viewportHeight }}
-                >
-                  <TracksStage
-                    {...scale}
-                    stageRef={tracksRef}
-                    headRef={tracksHead}
-                    guideRef={guide}
-                    filmstrips={filmstrips}
-                    rowsRef={rowsGroup}
-                    viewportHeight={viewportHeight}
-                    shown={shown}
-                    from={from}
-                    selectedId={selectedId}
-                    draft={draft}
-                    controller={controller}
-                    onScrub={(event) => scrub(tracksRef.current, event)}
-                    onTouch={(event) =>
-                      startTouchPan(event, {
-                        scroller,
-                        verticalScroller,
-                        selectedId,
-                        onTap: () => {
-                          const left =
-                            tracksRef.current
-                              ?.container()
-                              .getBoundingClientRect().left ?? 0;
-                          const { playhead: head, pixelsPerSecond: pps } =
-                            latest.current;
-                          head.seek(
-                            roundTime((event.evt.clientX - left - PAD) / pps),
-                          );
-                        },
-                      })
-                    }
-                  />
+            <div className="sticky left-0" style={{ width }}>
+              <RulerStage
+                {...scale}
+                stageRef={rulerRef}
+                headRef={rulerHead}
+                onScrub={(event) => scrub(rulerRef.current, event)}
+                onDurationPointerDown={(event) => pullDuration(event, latest)}
+              />
+              <div
+                ref={verticalScroller}
+                className="overflow-y-auto overscroll-contain"
+                style={{ height: viewportHeight }}
+                onScroll={onScroll}
+              >
+                <div style={{ height: contentHeight }}>
+                  <div
+                    className="sticky top-0"
+                    style={{ height: viewportHeight }}
+                  >
+                    <TracksStage
+                      {...scale}
+                      stageRef={tracksRef}
+                      headRef={tracksHead}
+                      guideRef={guide}
+                      filmstrips={filmstrips}
+                      rowsRef={rowsGroup}
+                      viewportHeight={viewportHeight}
+                      shown={shown}
+                      from={from}
+                      selectedId={selectedId}
+                      draft={draft}
+                      controller={controller}
+                      onScrub={(event) => scrub(tracksRef.current, event)}
+                      onTouch={(event) =>
+                        startTouchPan(event, {
+                          scroller,
+                          verticalScroller,
+                          onTap: () => {
+                            const left =
+                              tracksRef.current
+                                ?.container()
+                                .getBoundingClientRect().left ?? 0;
+                            const { playhead: head, pixelsPerSecond: pps } =
+                              latest.current;
+                            head.seek(
+                              roundTime(
+                                (event.evt.clientX -
+                                  left -
+                                  (tracksRef.current?.x() ?? 0) -
+                                  PAD) /
+                                  pps,
+                              ),
+                            );
+                          },
+                        })
+                      }
+                    />
+                  </div>
                 </div>
               </div>
             </div>

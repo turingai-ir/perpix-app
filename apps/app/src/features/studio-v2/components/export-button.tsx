@@ -20,7 +20,7 @@ export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
     return (
       <Button
         size="icon-sm"
-        variant="subtle"
+        variant="ghost"
         shape="pill"
         aria-label={t("features.studioV2.export.start")}
         onClick={onOpen}
@@ -42,7 +42,7 @@ export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
       </Typography>
       <Button
         size="icon-sm"
-        variant="subtle"
+        variant="ghost"
         shape="pill"
         aria-label={t("features.studioV2.export.cancel")}
         onClick={onCancel}

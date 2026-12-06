@@ -1,4 +1,5 @@
 import {
+  ArrowCounterClockwiseIcon,
   ArrowsInLineHorizontalIcon,
   CopyIcon,
   MagnifyingGlassMinusIcon,
@@ -36,8 +37,8 @@ interface TimelineHeaderProps {
   duration: number;
   zoom: number;
   onZoomChange: (zoom: number) => void;
-  /** The zoom at which the whole design fits across. */
-  fitZoom: number;
+  /** Makes the design as long as its objects and shows all of it. */
+  onFit: () => void;
   /** The closest the timeline can zoom in, which a long design brings down. */
   maxZoom: number;
   actions: ClipActions;
@@ -66,7 +67,7 @@ const Tool = ({
 }) => (
   <Button
     size="icon-sm"
-    variant="subtle"
+    variant="ghost"
     aria-label={label}
     title={label}
     disabled={disabled}
@@ -87,7 +88,7 @@ export function TimelineHeader({
   duration,
   zoom,
   onZoomChange,
-  fitZoom,
+  onFit,
   maxZoom,
   actions,
   onDelete,
@@ -131,6 +132,11 @@ export function TimelineHeader({
             <Tool label={key("duplicate")} onClick={actions.duplicate}>
               <CopyIcon aria-hidden />
             </Tool>
+            {actions.restore ? (
+              <Tool label={key("restore")} onClick={actions.restore}>
+                <ArrowCounterClockwiseIcon aria-hidden />
+              </Tool>
+            ) : null}
             <Tool
               className={WIDE_ONLY}
               label={key("raise")}
@@ -186,11 +192,7 @@ export function TimelineHeader({
       >
         <MagnifyingGlassPlusIcon aria-hidden />
       </Tool>
-      <Tool
-        className={WIDE_ONLY}
-        label={key("fit")}
-        onClick={() => onZoomChange(fitZoom)}
-      >
+      <Tool label={key("fit")} onClick={onFit}>
         <ArrowsInLineHorizontalIcon aria-hidden />
       </Tool>
       <Tool label={key("close")} onClick={onClose}>

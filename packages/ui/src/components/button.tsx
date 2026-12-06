@@ -15,6 +15,7 @@ import { triggerHaptic, type HapticFeedbackType } from "@perpix/ui/lib/haptic";
  *  - destructive: red warning/danger action
  *  - outline: crisp crystal glass with subtle fill
  *  - subtle: low-contrast frosted glass for toolbars
+ *  - ghost: no surface at rest, so secondary tools do not compete with the content; a tint when pressed or on
  *  - plain: text-only with hover tint
  *
  * Shapes:
@@ -39,6 +40,8 @@ const buttonVariants = cva(
           "glass-tinted glass-tint-destructive hover:brightness-110 active:brightness-95",
         outline: "glass-outline active:brightness-95",
         subtle: "glass-subtle active:brightness-95",
+        ghost:
+          "text-muted-foreground hover:bg-foreground/8 hover:text-foreground active:bg-foreground/12 aria-pressed:bg-primary/14 aria-pressed:text-primary",
         plain:
           "text-primary hover:bg-foreground/6 active:bg-foreground/10 forced-colors:text-[ButtonText]",
       },

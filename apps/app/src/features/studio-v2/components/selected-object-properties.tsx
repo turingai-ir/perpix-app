@@ -26,38 +26,41 @@ export function SelectedObjectProperties({
   onPreview,
 }: SelectedObjectPropertiesProps) {
   const { Properties } = definitionOf(object);
-  // The animation comes first, named, so it is in reach on a narrow screen before the kind's own controls.
+  const properties = Properties ? (
+    <Properties
+      designId={designId}
+      canvas={canvas}
+      objects={objects}
+      onAdd={onAdd}
+      object={object}
+      onChange={(patch) => onChange({ ...object, ...patch })}
+    />
+  ) : null;
+  // A video's caption is what the editor is for: its tools come first, then the animation.
+  const captions =
+    object.kind === "video"
+      ? captionsOfVideo(objects, object.id).map((caption) => (
+          <CaptionProperties
+            key={caption.id}
+            designId={designId}
+            canvas={canvas}
+            objects={objects}
+            onAdd={onAdd}
+            object={caption}
+            onChange={(patch) => onChange({ ...caption, ...patch })}
+          />
+        ))
+      : null;
   return (
     <>
+      {captions}
+      {object.kind === "video" ? properties : null}
       <AnimationPanel
         object={object}
         onChange={onChange}
         onPreview={onPreview}
       />
-      {Properties ? (
-        <Properties
-          designId={designId}
-          canvas={canvas}
-          objects={objects}
-          onAdd={onAdd}
-          object={object}
-          onChange={(patch) => onChange({ ...object, ...patch })}
-        />
-      ) : null}
-      {/* A video's caption is edited from the video. */}
-      {object.kind === "video"
-        ? captionsOfVideo(objects, object.id).map((caption) => (
-            <CaptionProperties
-              key={caption.id}
-              designId={designId}
-              canvas={canvas}
-              objects={objects}
-              onAdd={onAdd}
-              object={caption}
-              onChange={(patch) => onChange({ ...caption, ...patch })}
-            />
-          ))
-        : null}
+      {object.kind === "video" ? null : properties}
     </>
   );
 }

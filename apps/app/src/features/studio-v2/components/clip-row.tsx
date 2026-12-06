@@ -90,8 +90,10 @@ export const ClipRow = memo(function ClipRow({
         const origin = this.getParent()?.getAbsolutePosition().y ?? 0;
         const lowest = (controller.rowCount() - 1) * ROW + BAR_INSET;
         const y = position.y - origin;
+        // The position is in the page's terms, and the canvas is moved along the timeline.
+        const along = this.getStage()?.x() ?? 0;
         return {
-          x: Math.min(Math.max(position.x, PAD), furthest),
+          x: Math.min(Math.max(position.x - along, PAD), furthest) + along,
           y: origin + Math.min(Math.max(y, BAR_INSET), lowest),
         };
       }}
