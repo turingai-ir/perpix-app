@@ -17,13 +17,12 @@ export function downloadBlob(blob: Blob, name: string) {
 }
 
 /**
- * The finished video as a file the phone's share sheet takes, or null where there is none. On a phone a
- * download ends up in Files (iOS) or Downloads; the share sheet offers "Save Video" into Photos and every app.
- * Desktop browsers download instead.
+ * The finished video as a file the device's share sheet takes, or null where there is none. On a phone the sheet
+ * offers "Save Video" into Photos and every app (Instagram, Telegram, WhatsApp); a browser with no share sheet for
+ * files has the download only.
  */
 export function shareableFile(blob: Blob, name: string): File | null {
   if (typeof navigator.canShare !== "function") return null;
-  if (!window.matchMedia("(pointer: coarse)").matches) return null;
   const file = new File([blob], name, { type: blob.type });
   return navigator.canShare({ files: [file] }) ? file : null;
 }
@@ -34,7 +33,7 @@ export function shareableFile(blob: Blob, name: string): File | null {
  */
 export async function shareFile(file: File) {
   try {
-    await navigator.share({ files: [file] });
+    await navigator.share({ files: [file], title: file.name });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") return;
     downloadBlob(file, file.name);

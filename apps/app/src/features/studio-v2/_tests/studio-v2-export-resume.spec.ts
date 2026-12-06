@@ -72,7 +72,7 @@ test("an export cut short by closing the page goes on from its last finished pie
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
   expect(await keptPieces(page)).toContain("v-0");
 
-  const download = page.waitForEvent("download", { timeout: 90_000 });
+  const ready = page.getByTestId("export-preview");
   await page.getByRole("button", { name: "خروجی ویدیو" }).click();
   await page.getByRole("button", { name: "ساخت ویدیو" }).click();
   // It does not begin again from nothing: the first progress it shows is how far it already was.
@@ -94,7 +94,12 @@ test("an export cut short by closing the page goes on from its last finished pie
   }
   expect(first).toBeGreaterThan(25);
 
-  const file = await download;
+  await expect(ready).toBeVisible({ timeout: 90_000 });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "ذخیره در دستگاه" }).click(),
+  ]);
+  const file = download;
   const chunks: Buffer[] = [];
   for await (const chunk of await file.createReadStream()) {
     chunks.push(chunk as Buffer);

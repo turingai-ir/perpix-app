@@ -1,13 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "@perpix/ui/components/toast";
 
 import { useAppTranslate } from "@/shared/hooks";
 import type { DesignDocument } from "../model/document";
-import {
-  downloadBlob,
-  shareFile,
-  shareableFile,
-} from "../services/deliver-export";
 import { guardExport } from "../services/export-guard";
 import { resolveMedia } from "../services/video-media";
 import {
@@ -50,6 +45,12 @@ interface Source {
   document: DesignDocument;
 }
 
+/** The finished video: what the user previews, saves and shares. */
+export interface ExportedVideo {
+  blob: Blob;
+  name: string;
+}
+
 const extensionOf = (format: ExportFormat) => format;
 
 /**
@@ -59,6 +60,7 @@ const extensionOf = (format: ExportFormat) => format;
 export function useVideoExport() {
   const { t } = useAppTranslate();
   const [percent, setPercent] = useState<number | null>(null);
+  const [result, setResult] = useState<ExportedVideo | null>(null);
   const running = useRef<VideoExport | null>(null);
 
   useEffect(() => () => running.current?.cancel(), []);
@@ -86,26 +88,15 @@ export function useVideoExport() {
         fps: source.fps,
         media,
       },
-      setPercent,
+      // Progress comes often and is not urgent: the editor draws it in slices, never in one long task.
+      (value) => startTransition(() => setPercent(value)),
     );
     running.current = job;
-    setPercent(0);
+    startTransition(() => setPercent(0));
     const release = guardExport();
     try {
       const { blob, silent } = await job.result;
-      const name = `${source.title}.${extensionOf(format)}`;
-      const file = shareableFile(blob, name);
-      if (file) {
-        toast.success(t("features.studioV2.export.ready"), {
-          duration: 0,
-          action: {
-            label: t("features.studioV2.export.save"),
-            onClick: () => void shareFile(file),
-          },
-        });
-      } else {
-        downloadBlob(blob, name);
-      }
+      setResult({ blob, name: `${source.title}.${extensionOf(format)}` });
       if (silent) toast.warning(t("features.studioV2.video.exportSilent"));
     } catch (error) {
       const name = error instanceof Error ? error.name : "";
@@ -126,5 +117,11 @@ export function useVideoExport() {
     }
   };
 
-  return { percent, start, cancel: () => running.current?.cancel() };
+  return {
+    percent,
+    result,
+    dismissResult: () => setResult(null),
+    start,
+    cancel: () => running.current?.cancel(),
+  };
 }

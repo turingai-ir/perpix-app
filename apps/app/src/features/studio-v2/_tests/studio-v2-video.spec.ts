@@ -154,9 +154,15 @@ test("an export of a design with a video has the video's sound", async ({
   await addVideo(page);
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
-  const download = page.waitForEvent("download");
+  const ready = page.getByTestId("export-preview");
   await page.getByRole("button", { name: "خروجی ویدیو" }).click();
-  const file = await (await download).path();
+  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
+  await expect(ready).toBeVisible({ timeout: 90_000 });
+  const [saved] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "ذخیره در دستگاه" }).click(),
+  ]);
+  const file = await saved.path();
   const bytes = [...readFileSync(file)];
 
   const tracks = await page.evaluate(async (data) => {

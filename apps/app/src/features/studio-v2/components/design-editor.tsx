@@ -22,6 +22,7 @@ import { DesignCanvas } from "./design-canvas";
 import { DesignDock } from "./design-dock";
 import { EditorActions } from "./editor-actions";
 import { ExportPanel } from "./export-panel";
+import { ExportResultPanel } from "./export-result-panel";
 import { useExportCapabilities } from "../hooks/use-export-capabilities";
 import { isExportFps, type ExportFps } from "../model/export-capability";
 import { ClipTools } from "./clip-tools";
@@ -262,6 +263,10 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           })
         }
         onCancel={videoExport.cancel}
+      />
+      <ExportResultPanel
+        video={videoExport.result}
+        onClose={videoExport.dismissResult}
       />
       <AddObjectPanels
         adding={adding}
