@@ -6,9 +6,7 @@ import {
   clearPendingUploads,
   clearUploadSession,
 } from "@/features/file-manager";
-import { clearExportStorage } from "@/features/studio/session";
-import { purgeStudioData } from "@/features/studio-v2/session";
-import { captureError } from "@/shared/lib/observability";
+import { purgeStudioData } from "@/features/studio/session";
 
 /**
  * Whenever an auth session ends (or a different one starts), drop everything
@@ -20,7 +18,6 @@ onSessionEnded((reason) => {
   queryClient.clear();
   clearPaymentSession();
   clearUploadSession();
-  void clearExportStorage().catch(captureError);
   clearPendingUploads();
   // The next person on this device must not find the last one's drafts. A refresh that expired or a new
   // session in another tab is the same person, so their drafts stay.

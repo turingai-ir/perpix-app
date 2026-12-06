@@ -175,47 +175,15 @@ export const router = createBrowserRouter([
       },
       {
         path: APP_ROUTES_KEY.studio.path,
-        lazy: lazyPage(() => import("@/pages/studio/layout")),
+        lazy: lazyPage(() => import("@/pages/studio/page")),
         loader: requireSession,
-        children: [
-          {
-            lazy: lazyPage(() => import("@/pages/studio/tabs-layout")),
-            children: [
-              {
-                index: true,
-                lazy: lazyPage(() => import("@/pages/studio/page")),
-                handle: { title: APP_ROUTES_KEY.studio.meta.title },
-              },
-              {
-                path: "styles",
-                lazy: lazyPage(() => import("@/pages/studio/styles/page")),
-                handle: { title: APP_ROUTES_KEY.studio.styles.meta.title },
-              },
-            ],
-          },
-          {
-            path: APP_ROUTES_KEY.studio.edit.path,
-            lazy: lazyPage(() => import("@/pages/studio/edit/page")),
-            handle: { title: APP_ROUTES_KEY.studio.edit.meta.title },
-          },
-          {
-            path: APP_ROUTES_KEY.studio.project.path,
-            lazy: lazyPage(() => import("@/pages/studio/project/page")),
-            handle: { title: APP_ROUTES_KEY.studio.project.meta.title },
-          },
-        ],
+        handle: { title: APP_ROUTES_KEY.studio.meta.title },
       },
       {
-        path: APP_ROUTES_KEY.studioV2.path,
-        lazy: lazyPage(() => import("@/pages/studio-v2/page")),
+        path: APP_ROUTES_KEY.studio.design.path,
+        lazy: lazyPage(() => import("@/pages/studio/design/page")),
         loader: requireSession,
-        handle: { title: APP_ROUTES_KEY.studioV2.meta.title },
-      },
-      {
-        path: APP_ROUTES_KEY.studioV2.design.path,
-        lazy: lazyPage(() => import("@/pages/studio-v2/design/page")),
-        loader: requireSession,
-        handle: { title: APP_ROUTES_KEY.studioV2.design.meta.title },
+        handle: { title: APP_ROUTES_KEY.studio.design.meta.title },
       },
       {
         path: APP_ROUTES_KEY.auth.login.path,

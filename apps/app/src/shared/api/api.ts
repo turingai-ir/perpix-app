@@ -377,60 +377,6 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/v1/studio/projects": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        /**
-         * List Projects
-         * @description The user's live projects, the most recently changed first.
-         */
-        readonly get: operations["studio_list_projects"];
-        readonly put?: never;
-        /**
-         * Create Project
-         * @description Start a project. It ends with the common lifetime of user content, whatever is saved later.
-         */
-        readonly post: operations["studio_create_project"];
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
-    readonly "/api/v1/studio/projects/{project_uuid}": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path: {
-                readonly project_uuid: string;
-            };
-            readonly cookie?: never;
-        };
-        /**
-         * Get Project
-         * @description The whole project; each file says whether it is still available.
-         */
-        readonly get: operations["studio_get_project"];
-        /**
-         * Save Project
-         * @description Replace the project, from the `revision` the caller last read; a save from an older revision is a 409.
-         */
-        readonly put: operations["studio_save_project"];
-        readonly post?: never;
-        /**
-         * Delete Project
-         * @description Remove the project; the files it used are the user's and stay.
-         */
-        readonly delete: operations["studio_delete_project"];
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
     readonly "/api/v1/studio/designs": {
         readonly parameters: {
             readonly query?: never;
@@ -494,7 +440,7 @@ export interface paths {
         };
         /**
          * List Transcripts
-         * @description The transcripts of these files, without words: what a project needs to know when it opens.
+         * @description The transcripts of these files, without words: what a design needs to know when it opens.
          */
         readonly get: operations["studio_list_transcripts"];
         readonly put?: never;
@@ -1566,7 +1512,7 @@ export interface components {
          * ApplicationErrorCode
          * @enum {integer}
          */
-        readonly ApplicationErrorCode: 900 | 901 | 902 | 999 | 1000 | 1100 | 1103 | 1104 | 1106 | 1107 | 1108 | 1109 | 1200 | 1201 | 1202 | 1203 | 1204 | 1205 | 1206 | 1300 | 1301 | 1302 | 1303 | 1304 | 1305 | 1306 | 1307 | 1308 | 1309 | 1310 | 1400 | 1401 | 1500 | 1501 | 1502 | 1503 | 1504 | 1505 | 1506 | 1507 | 1600 | 1601 | 1602 | 1603 | 1604 | 1605 | 1700 | 1701 | 1702 | 1800 | 1801 | 1802 | 1803 | 1804 | 1805 | 1806 | 1807 | 1808 | 1810 | 1811 | 1812 | 1813 | 1814 | 1815 | 1816 | 1900 | 1901 | 1902 | 1903 | 1904 | 1906 | 1907 | 1908 | 1909 | 1910;
+        readonly ApplicationErrorCode: 900 | 901 | 902 | 999 | 1000 | 1100 | 1103 | 1104 | 1106 | 1107 | 1108 | 1109 | 1200 | 1201 | 1202 | 1203 | 1204 | 1205 | 1206 | 1300 | 1301 | 1302 | 1303 | 1304 | 1305 | 1306 | 1307 | 1308 | 1309 | 1310 | 1400 | 1401 | 1500 | 1501 | 1502 | 1503 | 1504 | 1505 | 1506 | 1507 | 1600 | 1601 | 1602 | 1603 | 1604 | 1605 | 1700 | 1701 | 1702 | 1800 | 1801 | 1802 | 1803 | 1804 | 1805 | 1806 | 1807 | 1808 | 1810 | 1811 | 1812 | 1813 | 1814 | 1815 | 1816 | 1900 | 1901 | 1904 | 1906 | 1907 | 1908 | 1909 | 1910;
         /** ApplicationErrorResponse */
         readonly ApplicationErrorResponse: {
             /**
@@ -1787,6 +1733,12 @@ export interface components {
              * Format: date-time
              */
             readonly updated_at: string;
+            /**
+             * Expire At
+             * Format: date-time
+             * @description When the design ends and is removed; saving never moves it. Local copies go with it.
+             */
+            readonly expire_at: string;
         };
         /** DesignSummaryResponse */
         readonly DesignSummaryResponse: {
@@ -1811,6 +1763,12 @@ export interface components {
              * Format: date-time
              */
             readonly updated_at: string;
+            /**
+             * Expire At
+             * Format: date-time
+             * @description When the design ends and is removed.
+             */
+            readonly expire_at: string;
         };
         /** FileManagerMediaMetadataResponse */
         readonly FileManagerMediaMetadataResponse: {
@@ -2256,115 +2214,6 @@ export interface components {
         readonly PlanSettings: {
             readonly studio?: components["schemas"]["StudioPlanSettings"];
         };
-        /** ProjectFileRequest */
-        readonly ProjectFileRequest: {
-            /**
-             * File Uuid
-             * Format: uuid
-             */
-            readonly file_uuid: string;
-            /**
-             * @description SOURCE: a clip the project is made of. EXPORT: the rendered video (MP4 only). THUMBNAIL: a cover.
-             * @default SOURCE
-             */
-            readonly role: components["schemas"]["StudioProjectFileRole"];
-        };
-        /** ProjectFileResponse */
-        readonly ProjectFileResponse: {
-            /**
-             * File Uuid
-             * Format: uuid
-             */
-            readonly file_uuid: string;
-            readonly role: components["schemas"]["StudioProjectFileRole"];
-            /**
-             * Available
-             * @description False once the file has expired or been deleted.
-             */
-            readonly available: boolean;
-            /** Content Type */
-            readonly content_type: string | null;
-            /**
-             * Expire At
-             * @description When the file itself ends, which can be sooner than the project.
-             */
-            readonly expire_at: string | null;
-        };
-        /** ProjectListResponse */
-        readonly ProjectListResponse: {
-            /**
-             * Items
-             * @description The most recently changed first, without documents.
-             */
-            readonly items: readonly components["schemas"]["ProjectSummaryResponse"][];
-            /** Has Next */
-            readonly has_next: boolean;
-        };
-        /** ProjectResponse */
-        readonly ProjectResponse: {
-            /**
-             * Uuid
-             * Format: uuid
-             */
-            readonly uuid: string;
-            /** Title */
-            readonly title: string;
-            /** Document */
-            readonly document: {
-                readonly [key: string]: unknown;
-            };
-            /** Schema Version */
-            readonly schema_version: number;
-            /** Revision */
-            readonly revision: number;
-            /**
-             * Expire At
-             * Format: date-time
-             * @description When the project ends; saving never moves it.
-             */
-            readonly expire_at: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            readonly created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            readonly updated_at: string;
-            /** Files */
-            readonly files: readonly components["schemas"]["ProjectFileResponse"][];
-        };
-        /** ProjectSummaryResponse */
-        readonly ProjectSummaryResponse: {
-            /**
-             * Uuid
-             * Format: uuid
-             */
-            readonly uuid: string;
-            /** Title */
-            readonly title: string;
-            /** Schema Version */
-            readonly schema_version: number;
-            /** Revision */
-            readonly revision: number;
-            /**
-             * Expire At
-             * Format: date-time
-             */
-            readonly expire_at: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            readonly created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            readonly updated_at: string;
-        };
         /**
          * RegistrationChallengeRequest
          * @example {
@@ -2481,29 +2330,6 @@ export interface components {
              */
             readonly revision: number;
         };
-        /** SaveProjectRequest */
-        readonly SaveProjectRequest: {
-            /** Title */
-            readonly title: string;
-            /**
-             * Document
-             * @description The whole project in the frontend's own format; the backend only keeps it.
-             */
-            readonly document: {
-                readonly [key: string]: unknown;
-            };
-            /**
-             * Schema Version
-             * @description Which version of the frontend's format `document` is in.
-             * @default 1
-             */
-            readonly schema_version: number;
-            /**
-             * Files
-             * @description The files the project uses. Each must be the user's own and still alive.
-             */
-            readonly files?: readonly components["schemas"]["ProjectFileRequest"][];
-        };
         /**
          * StudioPlanSettings
          * @description What one subscription plan allows in the studio; a new limit is a new field with a default here.
@@ -2519,11 +2345,6 @@ export interface components {
              */
             readonly caption_preset_limit: number;
         };
-        /**
-         * StudioProjectFileRole
-         * @enum {string}
-         */
-        readonly StudioProjectFileRole: "SOURCE" | "EXPORT" | "THUMBNAIL";
         /**
          * StudioTranscriptLanguage
          * @enum {string}
@@ -2752,34 +2573,6 @@ export interface components {
             readonly end_ms: number;
             /** Speaker */
             readonly speaker: string | null;
-        };
-        /** UpdateProjectRequest */
-        readonly UpdateProjectRequest: {
-            /** Title */
-            readonly title: string;
-            /**
-             * Document
-             * @description The whole project in the frontend's own format; the backend only keeps it.
-             */
-            readonly document: {
-                readonly [key: string]: unknown;
-            };
-            /**
-             * Schema Version
-             * @description Which version of the frontend's format `document` is in.
-             * @default 1
-             */
-            readonly schema_version: number;
-            /**
-             * Files
-             * @description The files the project uses. Each must be the user's own and still alive.
-             */
-            readonly files?: readonly components["schemas"]["ProjectFileRequest"][];
-            /**
-             * Revision
-             * @description The revision this save was made from; a save from an older one is refused with 409.
-             */
-            readonly revision: number;
         };
         /** UserCaptionPresetsResponse */
         readonly UserCaptionPresetsResponse: {
@@ -3025,20 +2818,13 @@ export type SchemaPaymentHistoryItemResponse = components['schemas']['PaymentHis
 export type SchemaPaymentListResponse = components['schemas']['PaymentListResponse'];
 export type SchemaPaymentResponse = components['schemas']['PaymentResponse'];
 export type SchemaPlanSettings = components['schemas']['PlanSettings'];
-export type SchemaProjectFileRequest = components['schemas']['ProjectFileRequest'];
-export type SchemaProjectFileResponse = components['schemas']['ProjectFileResponse'];
-export type SchemaProjectListResponse = components['schemas']['ProjectListResponse'];
-export type SchemaProjectResponse = components['schemas']['ProjectResponse'];
-export type SchemaProjectSummaryResponse = components['schemas']['ProjectSummaryResponse'];
 export type SchemaRegistrationChallengeRequest = components['schemas']['RegistrationChallengeRequest'];
 export type SchemaRegistrationRequest = components['schemas']['RegistrationRequest'];
 export type SchemaRegistrationStepResponse = components['schemas']['RegistrationStepResponse'];
 export type SchemaRequestTranscriptRequest = components['schemas']['RequestTranscriptRequest'];
 export type SchemaSaveCaptionPresetRequest = components['schemas']['SaveCaptionPresetRequest'];
 export type SchemaSaveDesignRequest = components['schemas']['SaveDesignRequest'];
-export type SchemaSaveProjectRequest = components['schemas']['SaveProjectRequest'];
 export type SchemaStudioPlanSettings = components['schemas']['StudioPlanSettings'];
-export type SchemaStudioProjectFileRole = components['schemas']['StudioProjectFileRole'];
 export type SchemaStudioTranscriptLanguage = components['schemas']['StudioTranscriptLanguage'];
 export type SchemaStudioTranscriptStatus = components['schemas']['StudioTranscriptStatus'];
 export type SchemaSubscriptionPlanListResponse = components['schemas']['SubscriptionPlanListResponse'];
@@ -3054,7 +2840,6 @@ export type SchemaTranscriptListResponse = components['schemas']['TranscriptList
 export type SchemaTranscriptResponse = components['schemas']['TranscriptResponse'];
 export type SchemaTranscriptSummaryResponse = components['schemas']['TranscriptSummaryResponse'];
 export type SchemaTranscriptWordResponse = components['schemas']['TranscriptWordResponse'];
-export type SchemaUpdateProjectRequest = components['schemas']['UpdateProjectRequest'];
 export type SchemaUserCaptionPresetsResponse = components['schemas']['UserCaptionPresetsResponse'];
 export type SchemaUserChargeWalletRequest = components['schemas']['UserChargeWalletRequest'];
 export type SchemaUserEditInfoRequest = components['schemas']['UserEditInfoRequest'];
@@ -3924,247 +3709,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    readonly studio_list_projects: {
-        readonly parameters: {
-            readonly query?: {
-                readonly limit?: number;
-                readonly offset?: number;
-            };
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description Successful Response */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ProjectListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Upgrade Required */
-            readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-        };
-    };
-    readonly studio_create_project: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": components["schemas"]["SaveProjectRequest"];
-            };
-        };
-        readonly responses: {
-            /** @description Successful Response */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ProjectResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Upgrade Required */
-            readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-        };
-    };
-    readonly studio_get_project: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path: {
-                readonly project_uuid: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description Successful Response */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ProjectResponse"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Upgrade Required */
-            readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-        };
-    };
-    readonly studio_save_project: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path: {
-                readonly project_uuid: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": components["schemas"]["UpdateProjectRequest"];
-            };
-        };
-        readonly responses: {
-            /** @description Successful Response */
-            readonly 200: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ProjectResponse"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Conflict */
-            readonly 409: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Content */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Upgrade Required */
-            readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-        };
-    };
-    readonly studio_delete_project: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path: {
-                readonly project_uuid: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody?: never;
-        readonly responses: {
-            /** @description Successful Response */
-            readonly 204: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Upgrade Required */
-            readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -6017,7 +5561,7 @@ export const aiRegistryModelSupportedTypesEnumValues: ReadonlyArray<FlattenedDee
 export const aiTaskMessageStatusEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiTaskMessageStatusEnum"]> = ["PENDING", "IN_PROGRESS", "SUCCESS", "FAILED"];
 export const aiTaskRuleEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiTaskRuleEnum"]> = ["SYSTEM", "USER", "ASSISTANT", "TOOL", "FUNCTION", "INLINE"];
 export const aiTaskTypeEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiTaskTypeEnum"]> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
-export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]> = [900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200, 1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816, 1900, 1901, 1902, 1903, 1904, 1906, 1907, 1908, 1909, 1910];
+export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]> = [900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200, 1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816, 1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910];
 export const fileManagerMediaMetadataResponseKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FileManagerMediaMetadataResponse"]["kind"]> = ["image", "video", "audio"];
 export const generationFailureActionEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GenerationFailureActionEnum"]> = ["MODIFY_INPUT", "RETRY_LATER", "RETRY_NOW", "CONTACT_SUPPORT"];
 export const generationFailureReasonEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GenerationFailureReasonEnum"]> = ["CONTENT_POLICY", "INVALID_INPUT", "RATE_LIMITED", "PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT", "PROVIDER_OUT_OF_CREDIT", "PROVIDER_AUTH_FAILED", "PLATFORM_CONFIGURATION", "PROVIDER_FAILED", "INTERNAL", "OPERATOR"];
@@ -6027,7 +5571,6 @@ export const paymentExecutionStatusValues: ReadonlyArray<FlattenedDeepRequired<c
 export const paymentFinancialStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentFinancialStatus"]> = ["PENDING", "SUCCEEDED", "CLOSED"];
 export const paymentFulfillmentStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentFulfillmentStatus"]> = ["NOT_READY", "PENDING", "SUCCEEDED", "NEEDS_REVIEW"];
 export const registrationStepResponseNext_stepValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RegistrationStepResponse"]["next_step"]> = ["registration"];
-export const studioProjectFileRoleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioProjectFileRole"]> = ["SOURCE", "EXPORT", "THUMBNAIL"];
 export const studioTranscriptLanguageValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioTranscriptLanguage"]> = ["auto", "en", "fa"];
 export const studioTranscriptStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioTranscriptStatus"]> = ["PROCESSING", "COMPLETED", "FAILED"];
 export const supportedCurrencyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupportedCurrency"]> = ["IRR"];
@@ -6166,8 +5709,6 @@ export const ApplicationErrorCodeMap = {
   1816: 1816,
   1900: 1900,
   1901: 1901,
-  1902: 1902,
-  1903: 1903,
   1904: 1904,
   1906: 1906,
   1907: 1907,
@@ -6238,14 +5779,6 @@ export const PaymentFulfillmentStatusMap = {
 } as const;
 export type PaymentFulfillmentStatusKey = keyof typeof PaymentFulfillmentStatusMap;
 export type PaymentFulfillmentStatusValue = (typeof PaymentFulfillmentStatusMap)[PaymentFulfillmentStatusKey];
-
-export const StudioProjectFileRoleMap = {
-  "SOURCE": "SOURCE",
-  "EXPORT": "EXPORT",
-  "THUMBNAIL": "THUMBNAIL",
-} as const;
-export type StudioProjectFileRoleKey = keyof typeof StudioProjectFileRoleMap;
-export type StudioProjectFileRoleValue = (typeof StudioProjectFileRoleMap)[StudioProjectFileRoleKey];
 
 export const StudioTranscriptLanguageMap = {
   "auto": "auto",

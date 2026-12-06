@@ -1,0 +1,93 @@
+import type { ReactNode } from "react";
+
+import { Backdrop } from "@perpix/ui/components/backdrop";
+import { Typography } from "@perpix/ui/components/typography";
+import { cn } from "@perpix/ui/lib/utils";
+
+interface StudioScreenProps {
+  title: ReactNode;
+  /** Sits beside the title in the floating bar. */
+  action?: ReactNode;
+  /** A floating bar under the content, within thumb reach on a phone. */
+  footer?: ReactNode;
+  /**
+   * An editor: the content fills the space between the bars instead of scrolling under them, and the footer
+   * stays at every width.
+   */
+  fill?: boolean;
+  /** With `fill`: a panel above the footer (the timeline), and how tall it is, so the content leaves room. */
+  panel?: ReactNode;
+  panelHeight?: number;
+  children: ReactNode;
+}
+
+/**
+ * A studio v2 page: floating glass bars over a colourful backdrop, and solid content that scrolls
+ * under them edge to edge.
+ */
+export function StudioScreen({
+  title,
+  action,
+  footer,
+  fill = false,
+  panel,
+  panelHeight = 0,
+  children,
+}: StudioScreenProps) {
+  return (
+    <div className="relative isolate flex h-dvh flex-col">
+      <Backdrop />
+      <header className="absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg">
+        <div className="mx-auto flex max-w-6xl items-center gap-1 rounded-full glass py-2 ps-inset pe-2 sm:gap-block">
+          <h1 className="min-w-16 flex-1">
+            <Typography
+              render={<span />}
+              variant="headline"
+              truncate
+              className="block"
+            >
+              {title}
+            </Typography>
+          </h1>
+          {action}
+        </div>
+      </header>
+      <main
+        style={
+          fill && panel
+            ? {
+                paddingBottom: `calc(env(safe-area-inset-bottom) + 5.25rem + ${panelHeight + 8}px)`,
+              }
+            : undefined
+        }
+        className={cn(
+          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+5.5rem)] md:px-inset-lg",
+          fill
+            ? "overflow-clip pb-[calc(env(safe-area-inset-bottom)+5.25rem)]"
+            : "overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",
+        )}
+      >
+        <div className={cn("mx-auto max-w-6xl", fill && "size-full")}>
+          {children}
+        </div>
+      </main>
+      {footer ? (
+        <footer
+          className={cn(
+            "absolute inset-x-0 bottom-0 z-10 px-inset pb-[calc(env(safe-area-inset-bottom)+0.75rem)]",
+            !fill && "md:hidden",
+          )}
+        >
+          {fill ? (
+            <div className="mx-auto flex max-w-6xl flex-col gap-2">
+              {panel}
+              <div className="flex justify-center">{footer}</div>
+            </div>
+          ) : (
+            <div className="rounded-full glass p-1">{footer}</div>
+          )}
+        </footer>
+      ) : null}
+    </div>
+  );
+}

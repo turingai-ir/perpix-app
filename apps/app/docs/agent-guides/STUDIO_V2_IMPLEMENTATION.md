@@ -4,7 +4,7 @@
 > [STUDIO_V2_PERFORMANCE.md](STUDIO_V2_PERFORMANCE.md) است؛ اینجا فقط «چه چیز، در کدام فایل، با چه امضا، با کدام تست».
 > **دامنه (۴ دسامبر ۲۰۲۶):** قابلیت تازه ساخته نمی‌شود. فازهای ۱ تا ۳ انجام شده‌اند و باقی کار فقط جایگزینی کد دست‌نویس
 > با پکیج استاندارد و قابل‌گسترش است (فاز ۴).
-> وضعیت کد: ۲ دسامبر ۲۰۲۶، شاخه‌ی `chore/monorepo`، همه‌ی مسیرها نسبت به `apps/app/src/features/studio-v2/`.
+> وضعیت کد: ۲ دسامبر ۲۰۲۶، شاخه‌ی `chore/monorepo`، همه‌ی مسیرها نسبت به `apps/app/src/features/studio/`.
 
 ## ۰. قبل از شروع
 
@@ -12,7 +12,7 @@
 - بدون نصب، ارتقا یا حذف پکیج مگر کاربر صریحاً بگوید. هر تسکی که پکیج می‌خواهد با «⚠ نیاز به تأیید نصب» علامت خورده.
 - `src/shared/api/api.ts` را دستی نویس. فقط `pnpm --filter perpix-app scripts:generate-api`، وقتی backend عوض شد.
 - `src/shared/i18n/locales/fa.json` را کامل نخوان. با جستجوی `"studioV2": {` (زیر `features`) فقط همان بلوک را ببین. فقط `fa.json` وجود دارد.
-- متن کاربر فقط با `t("features.studioV2....")`. رنگ UI از token، نه hex.
+- متن کاربر فقط با `t("features.studio....")`. رنگ UI از token، نه hex.
 - بدون `any`، بدون ternary تودرتو، کامپوننت و هوک زیر ~۱۰۰ خط.
 - commit فقط وقتی کاربر خواست. بعد از تغییر کد: `graphify update .` از ریشه‌ی مخزن.
 - پاسخ به کاربر فارسی.
@@ -22,21 +22,21 @@
 |---|---|
 | typecheck | `pnpm typecheck` |
 | lint | `pnpm lint` |
-| یک فایل تست | `pnpm exec playwright test src/features/studio-v2/_tests/<file>.spec.ts --project=chromium` |
-| همه‌ی تست‌های studio | `pnpm exec playwright test src/features/studio-v2/_tests --project=chromium` |
+| یک فایل تست | `pnpm exec playwright test src/features/studio/_tests/<file>.spec.ts --project=chromium` |
+| همه‌ی تست‌های studio | `pnpm exec playwright test src/features/studio/_tests --project=chromium` |
 | build | `pnpm build` |
 
 - **تست واحد هم Playwright است:** فایل `_tests/*.spec.ts` با `import { expect, test } from "@playwright/test"`، بدون `page`
   (نمونه: `features/generation/_tests/model-price.spec.ts`). `webServer` سرور dev را بالا می‌آورد.
 - **تست روی ماژول در مرورگر** (برای هر چیزی که `OffscreenCanvas`، `indexedDB` یا `Worker` می‌خواهد): بعد از
-  `page.goto("/")`، با `page.evaluate(async () => { const m = await import("/src/features/studio-v2/..."); ... })`.
+  `page.goto("/")`، با `page.evaluate(async () => { const m = await import("/src/features/studio/..."); ... })`.
   سرور dev مسیر source را سرو می‌کند.
 - **اگر `chromium` ورژن مورد انتظار Playwright نصب نبود** (در ۲ دسامبر ۱۲۵۵ نبود و ۱۲۴۸ بود): یک config موقت خارج از مخزن بساز
   که config پروژه را extend کند و `launchOptions.executablePath` بدهد. آن config را commit نکن.
 
 ### روش کار هر تسک
 ۱. تست را اول بنویس و شکستنش را ببین (قرمز). ۲. کد حداقلی تا سبز. ۳. `pnpm typecheck` و `pnpm lint`. ۴. تست‌های
-Playwright موجود studio (`_tests/studio-v2-designs.spec.ts`، ۳۳ تست) هنوز سبز باشند. ۵. تسک بعدی.
+Playwright موجود studio (`_tests/studio-designs.spec.ts`، ۳۳ تست) هنوز سبز باشند. ۵. تسک بعدی.
 
 ### وضعیت پایه‌ی کد (برای مقایسه)
 خطوط (بدون تست): `components/` ۳۰۸۷، `objects/` ۱۱۱۰ (۱۵۳۲ خط آن `icon-paths.json`)، `hooks/` ۹۷۵، `model/` ۹۳۰،
@@ -202,8 +202,8 @@ export function migrate(raw: Raw, from: number): Raw; // از `from` تا DOCUME
 ۴. `parseDocument(raw: unknown, schemaVersion = 1)`: اگر `raw` شیء نبود → `EMPTY_DOCUMENT`؛ وگرنه `migrate` و بعد منطق فعلی؛ `fps` اگر در `ALLOWED_FPS` نبود → `DEFAULT_FPS`.
 ۵. `use-design-document.ts`: `parseDocument(design.document, design.schema_version)`.
 ۶. نسخه‌ی تازه‌تر از ویرایشگر: در `components/design-page.tsx` (خط ~39)، **قبل از** رندر `DesignEditor`:
-   `if (design.isSuccess && !isSupportedVersion(design.data.schema_version))` → `StudioV2Screen` با `DesignsError message={t("features.studioV2.design.newerVersion")}` و **بدون** `onRetry`؛ ویرایشگر نباید باز شود چون ذخیره‌اش فیلد ناشناخته را پاک می‌کند.
-۷. i18n: `features.studioV2.design.newerVersion` = «این طرح با نسخه‌ی جدیدتری ساخته شده. برنامه را به‌روز کنید.»
+   `if (design.isSuccess && !isSupportedVersion(design.data.schema_version))` → `StudioScreen` با `DesignsError message={t("features.studio.design.newerVersion")}` و **بدون** `onRetry`؛ ویرایشگر نباید باز شود چون ذخیره‌اش فیلد ناشناخته را پاک می‌کند.
+۷. i18n: `features.studio.design.newerVersion` = «این طرح با نسخه‌ی جدیدتری ساخته شده. برنامه را به‌روز کنید.»
 
 **تست‌ها:**
 - `_tests/document.spec.ts`: سند ورژن ۱ `{duration: 5, objects: [icon بدون opacity]}` → `fps 30`، `opacity 1`، `animation {}`؛ `fps: 45` → ۳۰؛ `fps: 60` می‌ماند؛ `raw = null` → خالی؛ شیء با `kind` ناشناخته حذف می‌شود و بقیه می‌مانند؛ `isSupportedVersion(3) === false`.
@@ -312,7 +312,7 @@ z.object({
 - دکمه‌ی «انیمیشن» در dock وقتی object انتخاب است. **dock یک ردیف با ارتفاع ثابت است** (`design-dock.tsx`)؛ دکمه را در slot `selection.properties` در `DesignEditor` کنار `Properties` نوع object بگذار (`<>{Properties && <Properties .../>}<AnimationButton .../></>`)؛ پنل خودش در `ResponsivePanel` باز می‌شود، پس ارتفاع dock عوض نمی‌شود.
 - محتوا: دو گروه «ورود» و «خروج»، هر کدام یک انتخاب از: «بدون» + ۶ preset. با انتخاب، `replace({ ...selected, animation: {...selected.animation, in: { preset, duration: DEFAULT_EFFECT_DURATION, ease: "easeOut" }} })` (با «بدون» کلید حذف می‌شود). از `replace` موجود استفاده کن تا هر انتخاب یک گام history باشد.
 - دکمه‌ی «پیش‌نمایش»: timeline را باز می‌کند (اگر بسته است)، `playhead.seek(selected.start)` و `playhead.play()`.
-- **کلیدهای i18n** (زیر `features.studioV2.animation`): `title` «انیمیشن»، `in` «ورود»، `out` «خروج»، `none` «بدون»، `preview` «پیش‌نمایش»، `presets.fade` «محو»، `presets.slideUp` «حرکت به بالا»، `presets.slideDown` «حرکت به پایین»، `presets.slideLeft` «حرکت به چپ»، `presets.slideRight` «حرکت به راست»، `presets.zoom` «بزرگ‌نمایی». سپس `pnpm typecheck` (`perpix-i18n compile` را هم اجرا می‌کند).
+- **کلیدهای i18n** (زیر `features.studio.animation`): `title` «انیمیشن»، `in` «ورود»، `out` «خروج»، `none` «بدون»، `preview` «پیش‌نمایش»، `presets.fade` «محو»، `presets.slideUp` «حرکت به بالا»، `presets.slideDown` «حرکت به پایین»، `presets.slideLeft` «حرکت به چپ»، `presets.slideRight` «حرکت به راست»، `presets.zoom` «بزرگ‌نمایی». سپس `pnpm typecheck` (`perpix-i18n compile` را هم اجرا می‌کند).
 - اندازه‌ی لمس را دستی ندهید (`pointer-coarse:` را `shared/ui` مدیریت می‌کند).
 
 **تست Playwright:** object انتخاب می‌شود، «انیمیشن» → «ورود: محو» انتخاب می‌شود؛ ذخیره‌ی خودکار `document.objects[0].animation.in.preset === "fade"` می‌فرستد؛ undo آن را برمی‌دارد.
@@ -360,7 +360,7 @@ export const studioStore: UseStore = (mode, run) =>
 ```
 سپس `get`، `set`، `setMany`، `del`، `delMany` از `idb-keyval` را با `studioStore` به‌عنوان آرگومان آخر صدا می‌زنیم. برای کلیدها با پیشوند، `studioStore("readonly", (s) => s.getAllKeys(IDBKeyRange.bound(prefix, prefix + "￿")))` (چون `keys()` همه را می‌خواند).
 
-**تست (`_tests/storage.spec.ts`، در مرورگر با `page.evaluate` و import از `/src/features/studio-v2/storage/store.ts`):** `set` سپس `get` همان مقدار؛ `setMany` سه کلید در یک تراکنش (با `get` هر سه برمی‌گردند)؛ `setMany` با مقدار غیرقابل clone (تابع) **هیچ‌کدام** را نمی‌نویسد (اتمیک)؛ پیشوند `design/a/` فقط کلیدهای خودش را می‌دهد و `design/ab/...` را نه.
+**تست (`_tests/storage.spec.ts`، در مرورگر با `page.evaluate` و import از `/src/features/studio/storage/store.ts`):** `set` سپس `get` همان مقدار؛ `setMany` سه کلید در یک تراکنش (با `get` هر سه برمی‌گردند)؛ `setMany` با مقدار غیرقابل clone (تابع) **هیچ‌کدام** را نمی‌نویسد (اتمیک)؛ پیشوند `design/a/` فقط کلیدهای خودش را می‌دهد و `design/ab/...` را نه.
 
 ## P2-02 · کلیدها (تنها جایی که رشته‌ی کلید ساخته می‌شود)
 **فایل جدید:** `storage/keys.ts` (خالص).
@@ -470,7 +470,7 @@ export const purgeDesign = (designId: string): Promise<void>; // = localStore.pu
 - **dev:** گزارش با `console.debug` (`import.meta.env.DEV`).
 
 **محرک‌ها (فقط این‌ها):**
-۱. `hooks/use-storage-sweep.ts` (≤۳۰ خط) در `components/studio-v2-home.tsx`: وقتی فهرست طرح‌ها لود شد، `requestIdleCallback` (fallback `setTimeout 2000`) → `runSweep`. `serverDesigns` فقط وقتی `!hasNextPage` و هیچ خطایی نیست مجموعه است، وگرنه `null`. قبل از sweep، `expire_at` هر طرح فهرست با `localStore.touch` در meta ثبت می‌شود (فقط اگر عوض شده).
+۱. `hooks/use-storage-sweep.ts` (≤۳۰ خط) در `components/studio-home.tsx`: وقتی فهرست طرح‌ها لود شد، `requestIdleCallback` (fallback `setTimeout 2000`) → `runSweep`. `serverDesigns` فقط وقتی `!hasNextPage` و هیچ خطایی نیست مجموعه است، وگرنه `null`. قبل از sweep، `expire_at` هر طرح فهرست با `localStore.touch` در meta ثبت می‌شود (فقط اگر عوض شده).
 ۲. `hooks/use-design-actions.ts` → `remove.onSuccess`: `void purgeDesign(uuid)`.
 ۳. باز شدن ادیتور: `use-design-document.ts` یک `useEffect` که `localStore.touch(design.uuid, { expireAt })` را با `Date.parse(design.expire_at)` صدا می‌زند (اگر `expire_at` نبود، `undefined`).
 ۴. خروج از حساب: در `features/auth/services/session-manager.ts` جایی که پاک‌سازی محلی هنگام sign-out انجام می‌شود را پیدا کن (`grep -n "signOut\|clear" session-manager.ts`) و `void localStore.purgeAll()` اضافه کن. **`cleanup-offline-support.ts` نه:** آن فقط در شروع اپ، داده‌ی قدیمی PWA را پاک می‌کند.
@@ -503,7 +503,7 @@ export const ledger: { open: (kind: LedgerKind) => () => void; counts: () => Rec
 - وصل‌کردن: `services/video-exporter.ts` و `services/frame-renderer.ts` هنگام ساخت worker `const release = ledger.open("worker")` و در `dispose`/`finally` `release()`؛ `hooks/use-video-export.ts` برای `URL.createObjectURL`.
 - هر منبع تازه‌ای که در فازهای بعد اضافه می‌شود همین‌جا ثبت می‌شود (checklist PR).
 
-**تست Playwright (`_tests/studio-v2-leaks.spec.ts`):** (۱) ۱۰ بار طرح را باز کن، یک متن اضافه کن، export را شروع و لغو کن، برگرد به فهرست؛ در پایان `window.__studioLedger.counts()` همه صفر. (۲) رشد heap: با `page.context().newCDPSession(page)` و `HeapProfiler.collectGarbage` قبل و بعد از ۱۰ دور، `performance.memory.usedJSHeapSize` (فقط chromium) کمتر از ۵MB رشد کند. (۳) تعداد workerها: `page.workers().length` پس از بازگشت به فهرست صفر است.
+**تست Playwright (`_tests/studio-leaks.spec.ts`):** (۱) ۱۰ بار طرح را باز کن، یک متن اضافه کن، export را شروع و لغو کن، برگرد به فهرست؛ در پایان `window.__studioLedger.counts()` همه صفر. (۲) رشد heap: با `page.context().newCDPSession(page)` و `HeapProfiler.collectGarbage` قبل و بعد از ۱۰ دور، `performance.memory.usedJSHeapSize` (فقط chromium) کمتر از ۵MB رشد کند. (۳) تعداد workerها: `page.workers().length` پس از بازگشت به فهرست صفر است.
 
 ## P2-08 · (مسدود، نیازمند تصمیم محصول) شیء تصویر و asset
 **اجرا نکن تا کاربر یکی از دو گزینه را انتخاب کند:**

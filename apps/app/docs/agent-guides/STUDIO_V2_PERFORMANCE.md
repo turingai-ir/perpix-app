@@ -6,7 +6,7 @@
 
 این سند مرجع معماری، مدیریت حافظه، پایپ‌لاین رندر و استانداردهای توسعه‌ی Studio v2 است: ادیتور ترکیب تصویر و
 ویدیو (Canvas + Timeline) بر پایه‌ی `react`، `konva`، `jotai`، `gsap`، `zod` و `mediabunny`. پیش از هر تغییری در
-`src/features/studio-v2` این سند و بخش‌های مربوط در `FRONTEND_ARCHITECTURE_FULL.md` را بخوان.
+`src/features/studio` این سند و بخش‌های مربوط در `FRONTEND_ARCHITECTURE_FULL.md` را بخوان.
 
 **هدف‌ها:**
 - ۶۰fps در محیط تعاملی.
@@ -53,7 +53,7 @@ fallback نوشته نمی‌شود.
      thumbnail.
    - دکمه، فرم، منو، dialog و ورودی متن DOM می‌مانند (`@perpix/ui`)، به‌خاطر IME فارسی، RTL، focus و screen reader.
    - هر ویجت canvas یک لیست DOM پنهان برای کیبورد دارد (نمونه: `ClipList`).
-6. **هسته مستقل از فریم‌ورک.** منطق در TypeScript خالص است (`features/studio-v2/core/`). React، Jotai، Konva،
+6. **هسته مستقل از فریم‌ورک.** منطق در TypeScript خالص است (`features/studio/core/`). React، Jotai، Konva،
    comlink، WebGPU و HTTP فقط adapter هستند.
 7. **تصمیم پرفورمنسی با اندازه‌گیری.** ساختار پیچیده‌تر (index مکانی، atom جدا برای هر المان، WebGPU برای یک
    مسیر) فقط وقتی اضافه می‌شود که پروفایل روی دستگاه هدف نیازش را نشان دهد. **port از اول ساخته می‌شود، adapter
@@ -798,7 +798,7 @@ worker با `comlink`، undo با `immer` patch، schema با `zod`. فازها�
 
 ## ۱۳. نقشه‌ی راه
 
-هر فاز جداگانه merge می‌شود و رفتار قبلی را نمی‌شکند. تست‌های Playwright (`_tests/studio-v2-designs.spec.ts`) شبکه‌ی
+هر فاز جداگانه merge می‌شود و رفتار قبلی را نمی‌شکند. تست‌های Playwright (`_tests/studio-designs.spec.ts`) شبکه‌ی
 ایمنی هر فاز هستند.
 
 | فاز | محتوا | پذیرش |
@@ -835,12 +835,12 @@ worker با `comlink`، undo با `immer` patch، schema با `zod`. فازها�
 ## ۱۵. تست
 
 - **هسته (اسکیما، migrate، ارزیاب انیمیشن، dispatcher، snap):** تست واحد با `vp test` در
-  `apps/app/__tests__/studio-v2-*.spec.ts`.
+  `apps/app/__tests__/studio-*.spec.ts`.
 - **adapterهای یک port:** suite مشترک قرارداد:
   - Canvas2D و WebGPU
   - index خطی و `rbush`
   - ساعت `performance` و `AudioContext`
-- **رفتار:** Playwright در `features/studio-v2/_tests/`، با انتخاب بر اساس role، متن یا `data-*`.
+- **رفتار:** Playwright در `features/studio/_tests/`، با انتخاب بر اساس role، متن یا `data-*`.
 - **پرفورمنس:** Playwright با `PerformanceObserver` برای long task، روی viewport موبایل (نمونه: تست export).
 - **ادامه‌ی export:** Playwright که در نیمه‌ی export صفحه را reload می‌کند و بررسی می‌کند قطعه‌های کامل دوباره
   رندر نمی‌شوند.

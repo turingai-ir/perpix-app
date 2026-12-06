@@ -1,0 +1,1141 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { addIcon, openIconMenu } from "./support/editor";
+import { mockStudio, type Failures } from "./support/mock-studio";
+
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+const posted = (requests: Array<{ method: string; body: unknown }>) =>
+  requests.find((request) => request.method === "POST")?.body;
+
+test("an empty studio invites the user to start a design", async ({ page }) => {
+  await mockStudio(page);
+  await page.goto("/studio");
+
+  await expect(page.getByRole("heading", { name: "طرح‌های من" })).toBeVisible();
+  await expect(page.getByText("هنوز طرحی نساختی")).toBeVisible();
+  await expect(page.getByRole("button", { name: "طرح جدید" })).toBeVisible();
+});
+
+test("lists designs with their canvas size", async ({ page }) => {
+  await mockStudio(page, [
+    { uuid: "a", title: "پست معرفی", width: 1080, height: 1350 },
+    { uuid: "b", title: "کاور یوتیوب", width: 1280, height: 720 },
+  ]);
+  await page.goto("/studio");
+
+  await expect(page.getByText("پست معرفی")).toBeVisible();
+  await expect(page.getByText("۱۰۸۰ × ۱۳۵۰")).toBeVisible();
+  await expect(page.getByText("۱۲۸۰ × ۷۲۰")).toBeVisible();
+});
+
+test("a design made from a social size opens on its own page", async ({
+  page,
+}) => {
+  const { requests } = await mockStudio(page);
+  await page.goto("/studio");
+
+  await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByRole("radio", { name: /استوری و ریلز اینستاگرام/ }).click();
+  await page.getByRole("textbox", { name: "اسم طرح" }).fill("استوری تخفیف");
+  await page.getByRole("button", { name: "ساخت طرح" }).click();
+
+  await expect(page).toHaveURL(/\/studio\/d-1$/);
+  await expect(
+    page.getByRole("heading", { name: "استوری تخفیف" }),
+  ).toBeVisible();
+  expect(posted(requests)).toEqual({
+    title: "استوری تخفیف",
+    width: 1080,
+    height: 1920,
+  });
+});
+
+test("a custom size is checked before it is saved", async ({ page }) => {
+  const { requests } = await mockStudio(page);
+  await page.goto("/studio");
+
+  await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByRole("radio", { name: /اندازهٔ دلخواه/ }).click();
+  const width = page.getByRole("textbox", { name: "عرض" });
+  const height = page.getByRole("textbox", { name: "ارتفاع" });
+  await width.fill("10");
+  await height.fill("500");
+  await expect(page.getByRole("button", { name: "ساخت طرح" })).toBeDisabled();
+
+  await width.fill("2000");
+  await page.getByRole("button", { name: "ساخت طرح" }).click();
+
+  await expect(page).toHaveURL(/\/studio\/d-1$/);
+  expect(posted(requests)).toMatchObject({ width: 2000, height: 500 });
+});
+
+test("deleting asks once more and then removes the card", async ({ page }) => {
+  await mockStudio(page, [
+    { uuid: "a", title: "یکی", width: 1080, height: 1080 },
+    { uuid: "b", title: "دیگری", width: 1080, height: 1080 },
+  ]);
+  await page.goto("/studio");
+
+  await page.getByRole("button", { name: "گزینه‌های «یکی»" }).click();
+  await page.getByRole("menuitem", { name: "حذف" }).click();
+  await page.getByRole("button", { name: "بله، حذف کن" }).click();
+
+  await expect(page.getByText("یکی", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("دیگری")).toBeVisible();
+});
+
+test("a delete that fails puts the card back and says so", async ({ page }) => {
+  await mockStudio(
+    page,
+    [{ uuid: "a", title: "یکی", width: 1080, height: 1080 }],
+    {
+      delete: 1,
+    },
+  );
+  await page.goto("/studio");
+
+  await page.getByRole("button", { name: "گزینه‌های «یکی»" }).click();
+  await page.getByRole("menuitem", { name: "حذف" }).click();
+  await page.getByRole("button", { name: "بله، حذف کن" }).click();
+
+  await expect(
+    page.getByText("مشکلی پیش اومد. کمی بعد دوباره امتحان کن."),
+  ).toBeVisible();
+  await expect(page.getByText("یکی", { exact: true })).toBeVisible();
+});
+
+test("a list that fails to load can be retried", async ({ page }) => {
+  await mockStudio(
+    page,
+    [{ uuid: "a", title: "یکی", width: 1080, height: 1080 }],
+    {
+      // The first load and its one automatic retry.
+      list: 2,
+    },
+  );
+  await page.goto("/studio");
+
+  await page.getByRole("button", { name: "دوباره امتحان کن" }).click();
+
+  await expect(page.getByText("یکی", { exact: true })).toBeVisible();
+});
+
+test("a missing design says so", async ({ page }) => {
+  await mockStudio(page);
+  await page.goto("/studio/nope");
+
+  await expect(page.getByText("این طرح دیگه وجود نداره.")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "برگشت به طرح‌ها" }),
+  ).toBeVisible();
+});
+
+const openEditor = async (page: Page, failures: Failures = {}) => {
+  const studio = await mockStudio(
+    page,
+    [{ uuid: "a", title: "پوستر", width: 1080, height: 1350 }],
+    failures,
+  );
+  await page.goto("/studio/a");
+  await expect(page.getByTestId("design-canvas-area")).toBeVisible();
+  return studio;
+};
+
+/** Selecting an object swaps the dock for its options; a tap on the empty canvas brings the tools back. */
+const deselect = (page: Page) =>
+  page.getByRole("figure").click({ position: { x: 4, y: 4 } });
+
+test("an icon picked from the menu lands on the canvas and is saved after a pause", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+
+  await addIcon(page, "heart");
+
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved).toHaveLength(1);
+  expect(saved[0]).toMatchObject({
+    revision: 1,
+    document: {
+      objects: [
+        {
+          kind: "icon",
+          icon: "Heart",
+          x: 540,
+          y: 675,
+          width: 216,
+          height: 216,
+          rotation: 0,
+        },
+      ],
+    },
+  });
+});
+
+test("changes made in a burst are sent once, and the next save moves on from the new revision", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved).toHaveLength(1);
+
+  // Three changes within the pause are one save, of the last of them. On a phone the palette is behind one button.
+  await page.getByRole("button", { name: "رنگ", exact: true }).click();
+  for (const colour of ["قرمز", "آبی", "سبز"]) {
+    await page.getByRole("button", { name: colour }).click();
+  }
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved).toHaveLength(2);
+  expect(saved[1]?.revision).toBe(2);
+  const [coloured] = saved[1]?.document.objects as Array<{ color: string }>;
+  expect(coloured.color).toBe("#22c55e");
+});
+
+test("a save that fails says so and can be retried", async ({ page }) => {
+  const { saved } = await openEditor(page, { save: 1 });
+
+  await addIcon(page, "heart");
+  await expect(page.getByText("ذخیره نشد")).toBeVisible();
+
+  await page.getByRole("button", { name: "دوباره امتحان کن" }).click();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved).toHaveLength(1);
+});
+
+test("the icon menu is one canvas, with a button per icon for the keyboard", async ({
+  page,
+}) => {
+  await openEditor(page);
+
+  await openIconMenu(page);
+
+  await expect(page.getByTestId("icon-grid-canvas")).toBeVisible();
+  // Painted, not built: a tile and an icon on the canvas rather than an element each.
+  const painted = await page
+    .getByTestId("icon-grid-canvas")
+    .evaluate((canvas: HTMLCanvasElement) => {
+      const data = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, canvas.width, 80).data;
+      return data.some((value, index) => index % 4 === 3 && value > 0);
+    });
+  expect(painted).toBe(true);
+  expect(
+    await page.locator("canvas[data-testid='icon-grid-canvas'] svg").count(),
+  ).toBe(0);
+
+  // All of the icons are in the list, but only the ones near the view are built: a thousand and a half of them
+  // are a scroll away, not in the page.
+  const buttons = page.getByTestId("icon-grid").getByRole("button");
+  expect(await buttons.count()).toBeGreaterThan(5);
+  expect(await buttons.count()).toBeLessThan(120);
+  await page.getByTestId("icon-grid").getByTestId("icon-grid-canvas").hover();
+  await page.mouse.wheel(0, 60000);
+  await expect(
+    page.getByRole("button", { name: "yin yang", exact: true }),
+  ).toHaveCount(1);
+  expect(await buttons.count()).toBeLessThan(120);
+
+  // The keyboard and screen readers get a real button for each icon, named for it.
+  await page.getByRole("searchbox").fill("heart");
+  await expect(
+    page.getByRole("button", { name: "heart", exact: true }),
+  ).toHaveCount(1);
+
+  await page.getByRole("searchbox").fill("zzzz-nothing");
+  await expect(page.getByText("آیکونی پیدا نشد.")).toBeVisible();
+});
+
+test("selecting an object swaps the dock for its options without resizing the canvas", async ({
+  page,
+}) => {
+  await openEditor(page);
+  const canvas = page.getByRole("figure");
+  const before = await canvas.boundingBox();
+
+  await addIcon(page, "heart");
+  await expect(
+    page.getByRole("button", { name: "رنگ", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "افزودن متن" })).toHaveCount(0);
+  expect(await canvas.boundingBox()).toEqual(before);
+
+  await deselect(page);
+  await expect(page.getByRole("button", { name: "افزودن متن" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "رنگ", exact: true }),
+  ).toHaveCount(0);
+  expect(await canvas.boundingBox()).toEqual(before);
+});
+
+test("an object dragged close to the middle of the canvas locks onto it", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const box = await page.getByRole("figure").boundingBox();
+  if (!box) throw new Error("no canvas");
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+  // A few pixels off the middle, which is within the snap distance.
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.down();
+  await page.mouse.move(centre.x + 3, centre.y + 4, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const locked = saved.at(-1)?.document.objects as Array<{
+    x: number;
+    y: number;
+  }>;
+  expect([locked[0]?.x, locked[0]?.y]).toEqual([540, 675]);
+
+  // Far from every line, it goes where it was dropped.
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.down();
+  await page.mouse.move(centre.x + 60, centre.y + 60, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const free = saved.at(-1)?.document.objects as Array<{ x: number }>;
+  expect(free[0]?.x).toBeGreaterThan(560);
+});
+
+test("resizing an object by its corner locks the edge onto the canvas edge", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const box = await page.getByRole("figure").boundingBox();
+  if (!box) throw new Error("no canvas");
+  const scale = box.width / 1080;
+  // The icon is 216 wide, centred; its bottom-right handle sits at its corner.
+  const handle = {
+    x: box.x + (540 + 108) * scale,
+    y: box.y + (675 + 108) * scale,
+  };
+
+  // Dragged to a few pixels short of the right edge of the canvas, which is within the snap distance.
+  await page.mouse.move(handle.x, handle.y);
+  await page.mouse.down();
+  // Along the diagonal, so the proportional resize follows the pointer exactly.
+  const reach = box.x + box.width - 3 - handle.x;
+  await page.mouse.move(handle.x + reach, handle.y + reach, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const [resized] = saved.at(-1)?.document.objects as Array<{
+    x: number;
+    width: number;
+    height: number;
+  }>;
+  // Its right edge (centre + half the width) is exactly the canvas's, and it kept its proportions.
+  expect(resized.x + resized.width / 2).toBeCloseTo(1080, 0);
+  expect(resized.width / resized.height).toBeCloseTo(1, 1);
+});
+
+test("turning an object settles on the right angles", async ({ page }) => {
+  const { saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const box = await page.getByRole("figure").boundingBox();
+  if (!box) throw new Error("no canvas");
+  const scale = box.width / 1080;
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  // The turn handle floats a fixed distance above the object, in screen pixels.
+  const handle = { x: centre.x, y: centre.y - 108 * scale - 50 };
+
+  // Dragged round to about 87 degrees clockwise, a few degrees short of a right angle.
+  await page.mouse.move(handle.x, handle.y);
+  await page.mouse.down();
+  await page.mouse.move(centre.x + 100, centre.y - 5, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const [turned] = saved.at(-1)?.document.objects as Array<{
+    rotation: number;
+  }>;
+  expect(turned.rotation).toBeCloseTo(90, 0);
+});
+
+test("a selected object shows beyond the paper, an unselected one does not", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const paper = await page.getByRole("figure").boundingBox();
+  if (!paper) throw new Error("no canvas");
+  const scale = paper.width / 1080;
+  const centre = {
+    x: paper.x + paper.width / 2,
+    y: paper.y + paper.height / 2,
+  };
+
+  // Dragged so that most of the icon hangs over the right-hand edge of the paper.
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.down();
+  await page.mouse.move(paper.x + paper.width + 6 * scale, centre.y, {
+    steps: 10,
+  });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  /** Whether anything is painted on the stage just outside the paper's right edge. */
+  const paintedBeyond = () =>
+    page.locator("canvas").evaluateAll(
+      (canvases, edge) =>
+        canvases.some((canvas) => {
+          const rect = canvas.getBoundingClientRect();
+          const context = (canvas as HTMLCanvasElement).getContext("2d");
+          if (!context) return false;
+          const ratio = canvas.width / rect.width;
+          const x = Math.round((edge.x + 12 - rect.left) * ratio);
+          const y = Math.round((edge.y - rect.top) * ratio);
+          if (x < 0 || x >= canvas.width) return false;
+          return context.getImageData(x, y, 1, 1).data[3] > 0;
+        }),
+      { x: paper.x + paper.width, y: centre.y },
+    );
+
+  // The canvas is repainted on the next frame, so it is polled for rather than read once.
+  await expect.poll(paintedBeyond).toBe(true);
+
+  // Tapping empty canvas deselects; the part beyond the paper goes with the selection.
+  await page.getByRole("figure").click({ position: { x: 4, y: 4 } });
+  await expect(page.getByRole("button", { name: "افزودن متن" })).toBeVisible();
+  await expect.poll(paintedBeyond).toBe(false);
+});
+
+/**
+ * The timeline paints in layers, one canvas each, and a press lands on the top one of a stage: the ruler's
+ * playhead layer (the third canvas), and the tracks' playhead layer (the sixth).
+ */
+const rulerCanvas = (page: Page) =>
+  page.getByTestId("timeline").locator("canvas").nth(2);
+const tracksCanvas = (page: Page) =>
+  page.getByTestId("timeline").locator("canvas").nth(5);
+
+const pixelsPerSecond = async (page: Page) =>
+  Number(
+    await page.getByTestId("timeline").getAttribute("data-pixels-per-second"),
+  );
+
+/** 14 pixels of room come before the start of the timeline. */
+const TIMELINE_PAD = 14;
+
+const openTimeline = async (page: Page) => {
+  await page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
+};
+
+/** The most solid any canvas is at the middle of the paper: the stage is transparent where nothing is drawn. */
+const centerAlpha = (page: Page) =>
+  page.locator("canvas").evaluateAll((canvases) => {
+    const paper = document.querySelector("figure")?.getBoundingClientRect();
+    if (!paper) return 0;
+    return Math.max(
+      0,
+      ...canvases.map((canvas) => {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < paper.width) return 0;
+        const context = (canvas as HTMLCanvasElement).getContext("2d");
+        if (!context) return 0;
+        const ratio = canvas.width / rect.width;
+        const x = Math.round(
+          (paper.left + paper.width / 2 - rect.left) * ratio,
+        );
+        const y = Math.round((paper.top + paper.height / 2 - rect.top) * ratio);
+        return context.getImageData(x, y, 1, 1).data[3];
+      }),
+    );
+  });
+
+/** Whether the icon is painted at the middle of the paper. */
+const iconShown = async (page: Page) => (await centerAlpha(page)) > 0;
+
+test("an object starts at the playhead for three seconds and is saved with its time", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await expect(
+    page.getByText("با افزودن المان، اینجا می‌بینیدش."),
+  ).toBeVisible();
+
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const document = saved.at(-1)?.document as {
+    duration: number;
+    objects: Array<{ start: number; duration: number }>;
+  };
+  expect(document.duration).toBe(5);
+  expect(document.objects[0]).toMatchObject({ start: 0, duration: 3 });
+  // The clip is on the timeline for the keyboard and screen readers too.
+  await expect(
+    page.getByRole("button", { name: /heart، از 0:00.0 تا 0:03.0/ }),
+  ).toHaveCount(1);
+});
+
+test("undo takes an added object back, redo puts it again, and both are saved", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  const undo = page.getByRole("button", { name: "برگرداندن", exact: true });
+  const redo = page.getByRole("button", { name: "انجام دوباره", exact: true });
+  await expect(undo).toBeDisabled();
+
+  await addIcon(page, "heart");
+  await expect(page.getByRole("button", { name: /heart، از/ })).toHaveCount(1);
+
+  await undo.click();
+  await expect(page.getByRole("button", { name: /heart، از/ })).toHaveCount(0);
+  await expect(redo).toBeEnabled();
+  await expect
+    .poll(() => (saved.at(-1)?.document as { objects?: unknown[] })?.objects)
+    .toHaveLength(0);
+
+  await page.keyboard.press("Control+Shift+Z");
+  await expect(page.getByRole("button", { name: /heart، از/ })).toHaveCount(1);
+});
+
+test("an object is on the canvas only while the playhead is within its clip", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await deselect(page);
+  await expect.poll(() => iconShown(page)).toBe(true);
+
+  // The playhead moved to four seconds, past the three the clip lasts.
+  const pps = await pixelsPerSecond(page);
+  await rulerCanvas(page).click({
+    position: { x: TIMELINE_PAD + 4 * pps, y: 14 },
+  });
+  await expect.poll(() => iconShown(page)).toBe(false);
+
+  // Closing the timeline goes back to showing everything, to edit the design as a whole.
+  await openTimeline(page);
+  await expect.poll(() => iconShown(page)).toBe(true);
+});
+
+test("a clip can be moved and have its length changed, and both are saved", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const pps = await pixelsPerSecond(page);
+  const tracks = tracksCanvas(page);
+  const box = await tracks.boundingBox();
+  if (!box) throw new Error("no tracks");
+  const row = box.y + 18;
+
+  // Dragged a second to the right by its middle.
+  const middle = box.x + TIMELINE_PAD + 1.5 * pps;
+  await page.mouse.move(middle, row);
+  await page.mouse.down();
+  await page.mouse.move(middle + pps, row, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const moved = saved.at(-1)?.document.objects as Array<{
+    start: number;
+    duration: number;
+  }>;
+  expect(moved[0]?.start).toBeCloseTo(1, 0);
+  expect(moved[0]?.duration).toBeCloseTo(3, 1);
+
+  // Its right end pulled a second further, which is as far as the design goes (1 + 3 = 4 of 5 seconds).
+  const end = box.x + TIMELINE_PAD + 4 * pps - 8;
+  await page.mouse.move(end, row);
+  await page.mouse.down();
+  await page.mouse.move(end + pps, row, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const longer = saved.at(-1)?.document.objects as Array<{
+    start: number;
+    duration: number;
+  }>;
+  expect(longer[0]?.start + longer[0]?.duration).toBeCloseTo(5, 0);
+});
+
+test("making the design shorter fits the clips into it", async ({ page }) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  for (let i = 0; i < 3; i++) {
+    await page
+      .getByRole("button", { name: "یک ثانیه کوتاه‌تر" })
+      .dispatchEvent("click");
+  }
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const document = saved.at(-1)?.document as {
+    duration: number;
+    objects: Array<{ start: number; duration: number }>;
+  };
+  expect(document.duration).toBe(2);
+  expect(document.objects[0]).toMatchObject({ start: 0, duration: 2 });
+});
+
+test("playing runs the time forward and stops at the end of the design", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  // A design of one second, so the end comes quickly.
+  for (let i = 0; i < 4; i++) {
+    await page
+      .getByRole("button", { name: "یک ثانیه کوتاه‌تر" })
+      .dispatchEvent("click");
+  }
+  await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
+    "0:00.0 / 0:01.0",
+  );
+
+  await page.getByRole("button", { name: "پخش" }).click();
+  await expect(page.getByRole("button", { name: "توقف" })).toBeVisible();
+
+  // It ran to the end and stopped there, ready to play again.
+  await expect(page.getByRole("button", { name: "پخش" })).toBeVisible();
+  await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
+    "0:01.0 / 0:01.0",
+  );
+});
+
+const openWithClip = async (page: Page) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const pps = await pixelsPerSecond(page);
+  const box = await tracksCanvas(page).boundingBox();
+  if (!box) throw new Error("no tracks");
+  const clip = () =>
+    (
+      saved.at(-1)?.document.objects as Array<{
+        start: number;
+        duration: number;
+      }>
+    )[0];
+  return { saved, pps, box, clip, row: box.y + 18 };
+};
+
+test("pulling a clip's right end changes its length and never moves its start", async ({
+  page,
+}) => {
+  const { pps, box, clip, row } = await openWithClip(page);
+  const end = box.x + TIMELINE_PAD + 3 * pps - 8;
+
+  // Longer.
+  await page.mouse.move(end, row);
+  await page.mouse.down();
+  await page.mouse.move(end + 1.5 * pps, row, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(clip().start).toBe(0);
+  expect(clip().duration).toBeCloseTo(4.5, 0);
+
+  // And shorter.
+  const longEnd = box.x + TIMELINE_PAD + clip().duration * pps - 8;
+  await page.mouse.move(longEnd, row);
+  await page.mouse.down();
+  await page.mouse.move(longEnd - 2 * pps, row, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(clip().start).toBe(0);
+  expect(clip().duration).toBeCloseTo(2.5, 0);
+});
+
+test("pulling a clip's left end changes its length and never moves its end", async ({
+  page,
+}) => {
+  const { pps, box, clip, row } = await openWithClip(page);
+  // First moved a second in, so there is room to pull its start both ways.
+  const middle = box.x + TIMELINE_PAD + 1.5 * pps;
+  await page.mouse.move(middle, row);
+  await page.mouse.down();
+  await page.mouse.move(middle + pps, row, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const before = { start: clip().start, end: clip().start + clip().duration };
+
+  const left = box.x + TIMELINE_PAD + before.start * pps + 8;
+  await page.mouse.move(left, row);
+  await page.mouse.down();
+  await page.mouse.move(left + pps, row, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  expect(clip().start).toBeGreaterThan(before.start + 0.5);
+  expect(clip().start + clip().duration).toBeCloseTo(before.end, 1);
+});
+
+test("the timeline opens at its start, and zooming in spreads the seconds out", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const fitted = await pixelsPerSecond(page);
+  const scrolled = () =>
+    page
+      .getByTestId("timeline")
+      .locator(".overflow-x-auto")
+      .evaluate((element) => element.scrollLeft);
+  expect(await scrolled()).toBe(0);
+
+  await page.getByRole("button", { name: "بزرگ‌نمایی تایم‌لاین" }).click();
+  expect(await pixelsPerSecond(page)).toBeGreaterThan(fitted * 1.4);
+
+  await page.getByRole("button", { name: "کوچک‌نمایی تایم‌لاین" }).click();
+  expect(await pixelsPerSecond(page)).toBeCloseTo(fitted, 1);
+  expect(await scrolled()).toBe(0);
+});
+
+/** The timeline's horizontal scroller, and the time under a point `offset` pixels into it. */
+const timeUnder = (page: Page, offset: number) =>
+  page
+    .getByTestId("timeline")
+    .locator(".overflow-x-auto")
+    .evaluate(
+      (element, [offset, pad]) => {
+        const pps = Number(
+          element
+            .closest("[data-testid='timeline']")
+            ?.getAttribute("data-pixels-per-second"),
+        );
+        return (element.scrollLeft + offset - pad) / pps;
+      },
+      [offset, TIMELINE_PAD],
+    );
+
+test("the wheel with Ctrl held zooms around the pointer, and without it does not zoom", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const fitted = await pixelsPerSecond(page);
+  const box = await page
+    .getByTestId("timeline")
+    .locator(".overflow-x-auto")
+    .boundingBox();
+  if (!box) throw new Error("no timeline");
+  const offset = 150;
+  await page.mouse.move(box.x + offset, box.y + box.height / 2);
+
+  await page.mouse.wheel(0, -100);
+  expect(await pixelsPerSecond(page)).toBe(fitted);
+
+  const before = await timeUnder(page, offset);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up("Control");
+  await expect.poll(() => pixelsPerSecond(page)).toBeGreaterThan(fitted * 1.2);
+  expect(await timeUnder(page, offset)).toBeCloseTo(before, 1);
+});
+
+test("two fingers spread on the timeline zoom it in", async ({ page }) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const fitted = await pixelsPerSecond(page);
+  const box = await page
+    .getByTestId("timeline")
+    .locator(".overflow-x-auto")
+    .boundingBox();
+  if (!box) throw new Error("no timeline");
+  const y = box.y + box.height / 2;
+  const middle = box.x + box.width / 2;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  const touch = (type: string, spread: number) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints:
+        type === "touchEnd"
+          ? []
+          : [
+              { x: middle - spread, y, id: 1 },
+              { x: middle + spread, y, id: 2 },
+            ],
+    });
+  await touch("touchStart", 40);
+  for (let spread = 45; spread <= 100; spread += 5)
+    await touch("touchMove", spread);
+  await touch("touchEnd", 0);
+  await expect.poll(() => pixelsPerSecond(page)).toBeGreaterThan(fitted * 1.8);
+});
+
+test("a design with no objects still has a ruler to pull the length of the video out of", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await expect(
+    page.getByText("با افزودن المان، اینجا می‌بینیدش."),
+  ).toBeVisible();
+  const pps = await pixelsPerSecond(page);
+  const box = await rulerCanvas(page).boundingBox();
+  if (!box) throw new Error("no ruler");
+
+  const end = box.x + TIMELINE_PAD + 5 * pps;
+  await page.mouse.move(end, box.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(end + 3 * pps, box.y + 14, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
+    "0:00.0 / 0:08.0",
+  );
+  await page.getByRole("button", { name: "بزرگ‌نمایی تایم‌لاین" }).click();
+  expect(await pixelsPerSecond(page)).toBeGreaterThan(pps);
+});
+
+test("pulling the end of the design changes the length of the whole timeline", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  const pps = await pixelsPerSecond(page);
+  const ruler = rulerCanvas(page);
+  const box = await ruler.boundingBox();
+  if (!box) throw new Error("no ruler");
+
+  // Five seconds, pulled out to eight.
+  const end = box.x + TIMELINE_PAD + 5 * pps;
+  await page.mouse.move(end, box.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(end + 3 * pps, box.y + 14, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
+    "0:00.0 / 0:08.0",
+  );
+  await expect
+    .poll(() => (saved.at(-1)?.document as { duration?: number })?.duration)
+    .toBe(8);
+});
+
+test("the selected clip is nudged by a tenth of a second and its exact span is shown", async ({
+  page,
+}) => {
+  const { clip } = await openWithClip(page);
+  const span = page.getByRole("status", { name: "بازه نمایش" });
+  await expect(span).toHaveText("0:00.0 ← 0:03.0");
+
+  await page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" }).click();
+  await expect(span).toHaveText("0:00.1 ← 0:03.1");
+  await page.getByRole("button", { name: "۰٫۱ ثانیه بلندتر" }).click();
+  await expect(span).toHaveText("0:00.1 ← 0:03.2");
+  await page.getByRole("button", { name: "۰٫۱ ثانیه کوتاه‌تر" }).click();
+  await page.getByRole("button", { name: "۰٫۱ ثانیه کوتاه‌تر" }).click();
+  await expect(span).toHaveText("0:00.1 ← 0:03.0");
+
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(clip().start).toBeCloseTo(0.1, 5);
+  expect(clip().duration).toBeCloseTo(2.9, 5);
+});
+
+test("a held nudge button keeps stepping", async ({ page }) => {
+  const { clip } = await openWithClip(page);
+  const later = page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" });
+  // The object's own tools come first in the dock, so the nudges follow them and the dock scrolls to reach them.
+  await later.scrollIntoViewIfNeeded();
+  await expect(later).toBeInViewport();
+  const box = await later.boundingBox();
+  if (!box) throw new Error("no button");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(900);
+  await page.mouse.up();
+  await expect.poll(() => clip().start).toBeGreaterThan(0.3);
+  expect(Math.round(clip().start * 10) / 10).toBe(clip().start);
+});
+
+test("the cursor tells what can be done: a hand over a button, a move over a selected clip", async ({
+  page,
+}) => {
+  await openWithClip(page);
+  const cursor = (locator: ReturnType<Page["locator"]>) =>
+    locator.evaluate((node) => getComputedStyle(node).cursor);
+  expect(
+    await cursor(page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" })),
+  ).toBe("pointer");
+  expect(await cursor(page.getByRole("button", { name: "بستن تایم‌لاین" }))).toBe(
+    "pointer",
+  );
+
+  const box = await tracksCanvas(page).boundingBox();
+  if (!box) throw new Error("no tracks");
+  await page.mouse.move(
+    box.x + 14 + 1.5 * (await pixelsPerSecond(page)),
+    box.y + 18,
+  );
+  await expect
+    .poll(() =>
+      tracksCanvas(page).evaluate(
+        (canvas) => canvas.parentElement?.parentElement?.style.cursor,
+      ),
+    )
+    .toBe("grab");
+});
+
+test("a text typed in the panel lands on the canvas, can be changed, and is saved", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+
+  await page.getByRole("button", { name: "افزودن متن" }).click();
+  const confirm = page.getByRole("button", { name: "افزودن متن" }).last();
+  await expect(confirm).toBeDisabled();
+  await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
+  await confirm.click();
+
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  expect(saved.at(-1)?.document).toMatchObject({
+    objects: [{ kind: "text", text: "سلام دنیا", x: 540, y: 675 }],
+  });
+
+  await page.getByRole("button", { name: "بزرگ‌تر کردن متن" }).click();
+  await expect
+    .poll(
+      () =>
+        (saved.at(-1)?.document as { objects?: { fontSize: number }[] })
+          ?.objects?.[0]?.fontSize,
+    )
+    .toBeGreaterThan(90);
+});
+
+test("a text's weight, alignment and highlight are picked in its style panel and saved", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await page.getByRole("textbox", { name: "متن" }).fill("سلام");
+  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+
+  const first = () =>
+    (saved.at(-1)?.document as { objects?: Record<string, unknown>[] })
+      ?.objects?.[0];
+  await page.getByRole("button", { name: "سبک متن" }).click();
+  await page.getByRole("button", { name: "ضخیم" }).click();
+  await page.getByRole("button", { name: "وسط‌چین" }).click();
+  await page.getByRole("button", { name: "پس‌زمینهٔ متن زرد" }).click();
+  await expect(page.getByRole("button", { name: "وسط‌چین" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect
+    .poll(first)
+    .toMatchObject({ weight: 800, align: "center", highlight: "#eab308" });
+
+  await page.getByRole("button", { name: "بدون پس‌زمینه" }).click();
+  await expect.poll(() => "highlight" in (first() ?? {})).toBe(false);
+});
+
+/** The picture size of an mp4: the first track that has one, from its `tkhd` box (16.16 fixed point). */
+const mp4Size = (bytes: Buffer) => {
+  let at = bytes.indexOf("tkhd", 0, "latin1");
+  while (at >= 0) {
+    // After the name: version and flags, then 72 bytes of times, ids, layer and matrix, then width and height.
+    const base = at + 4;
+    const width = bytes.readUInt32BE(base + 76) / 65536;
+    const height = bytes.readUInt32BE(base + 80) / 65536;
+    if (width > 0 && height > 0) return { width, height };
+    at = bytes.indexOf("tkhd", at + 4, "latin1");
+  }
+  return null;
+};
+
+test("the quality chosen for an export sets the size of the video", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
+  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  const ready = page.getByTestId("export-preview");
+  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  await page.getByRole("radio", { name: /کم‌حجم/ }).click();
+  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
+  await expect(ready).toBeVisible({ timeout: 90_000 });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "ذخیره در دستگاه" }).click(),
+  ]);
+  const file = download;
+
+  const chunks: Buffer[] = [];
+  for await (const chunk of await file.createReadStream()) {
+    chunks.push(chunk as Buffer);
+  }
+  const bytes = Buffer.concat(chunks);
+  if (bytes.subarray(4, 8).toString("latin1") !== "ftyp") {
+    // A browser that cannot make mp4 makes webm, whose size this reads differently.
+    test.skip(true, "this browser makes webm, not mp4");
+  }
+  // 1080 by 1350 at the lowest quality: its longer side is 854 pixels, both sides even.
+  expect(mp4Size(bytes)).toEqual({ width: 682, height: 854 });
+
+  // The choice is kept for the next export.
+  await page.reload();
+  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  await expect(page.getByRole("radio", { name: /کم‌حجم/ })).toBeChecked();
+});
+
+test("a design is exported as a video without a long task on the page", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await page.evaluate(() => {
+    const tasks: { end: number; duration: number }[] = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        tasks.push({
+          end: entry.startTime + entry.duration,
+          duration: entry.duration,
+        });
+      }
+    }).observe({ type: "longtask", buffered: true });
+    // When the finished video is first shown: showing it is not the export's cost.
+    const shown = { at: Infinity };
+    new MutationObserver(() => {
+      if (document.querySelector("[data-testid='export-preview']")) {
+        shown.at = Math.min(shown.at, performance.now());
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+    Object.assign(window, { __longTasks: tasks, __shown: shown });
+  });
+  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
+  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  // Only what the export itself costs the page counts, not loading the editor or adding the text.
+
+  const ready = page.getByTestId("export-preview");
+  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  // Opening the panel is not the export either: its tasks are left out.
+  await expect(page.getByRole("button", { name: "ساخت ویدیو" })).toBeVisible();
+  await page.evaluate(() =>
+    (window as unknown as { __longTasks: unknown[] }).__longTasks.splice(0),
+  );
+  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
+  await expect(ready).toBeVisible({ timeout: 90_000 });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "ذخیره در دستگاه" }).click(),
+  ]);
+  const file = download;
+
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const bytes = Buffer.concat(chunks);
+
+  expect(bytes.length).toBeGreaterThan(1000);
+  const isMp4 = bytes.subarray(4, 8).toString("latin1") === "ftyp";
+  const isWebm = bytes.readUInt32BE(0) === 0x1a45dfa3;
+  expect(isMp4 || isWebm).toBe(true);
+  expect(file.suggestedFilename()).toMatch(/\.(mp4|webm)$/);
+
+  const longTasks = await page.evaluate(() => {
+    const { __longTasks, __shown } = window as unknown as {
+      __longTasks: { end: number; duration: number }[];
+      __shown: { at: number };
+    };
+    return __longTasks
+      .filter(({ end }) => end < __shown.at - 1)
+      .map(({ duration }) => duration);
+  });
+  expect(longTasks.filter((duration) => duration > 100)).toEqual([]);
+});
+
+test("a design made by a newer editor is not opened and is never saved over", async ({
+  page,
+}) => {
+  const { saved } = await mockStudio(page, [
+    { uuid: "a", title: "پوستر", width: 1080, height: 1350, schema_version: 3 },
+  ]);
+  await page.goto("/studio/a");
+
+  await expect(page.getByText(/برنامه را به‌روز کن/)).toBeVisible();
+  await expect(page.getByTestId("design-canvas-area")).toHaveCount(0);
+  expect(saved).toHaveLength(0);
+});
+
+const setAnimation = async (
+  page: Page,
+  end: "ورود" | "خروج",
+  preset: string,
+) => {
+  await page.getByRole("button", { name: "انیمیشن", exact: true }).click();
+  // Entrance and exit are one choice at a time.
+  const panel = page.getByRole("dialog");
+  await panel.getByRole("button", { name: end, exact: true }).click();
+  await panel.getByRole("button", { name: preset, exact: true }).click();
+};
+
+test("an entrance chosen in the animation panel is saved, and undo takes it back", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  await setAnimation(page, "ورود", "محو");
+  await page.getByRole("button", { name: "بستن" }).first().click();
+  await expect
+    .poll(
+      () =>
+        (
+          saved.at(-1)?.document as {
+            objects?: Array<{ animation: { in?: { preset: string } } }>;
+          }
+        )?.objects?.[0]?.animation.in?.preset,
+    )
+    .toBe("fade");
+
+  await page.getByRole("button", { name: "برگرداندن", exact: true }).click();
+  await expect
+    .poll(
+      () =>
+        (saved.at(-1)?.document as { objects?: Array<{ animation: object }> })
+          ?.objects?.[0]?.animation,
+    )
+    .toEqual({});
+});
+
+test("playing an entrance fades the object in, and a stopped design shows it whole", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openTimeline(page);
+  await addIcon(page, "heart");
+  await setAnimation(page, "ورود", "محو");
+  await page.getByRole("button", { name: "پیش‌نمایش" }).click();
+
+  // Just after play it is still clear; a moment later it is whole.
+  await expect
+    .poll(() => centerAlpha(page), { intervals: [50] })
+    .toBeLessThan(255);
+  await expect.poll(() => centerAlpha(page), { intervals: [100] }).toBe(255);
+
+  // Paused, every object is back at rest, whatever the playhead says.
+  await page.getByRole("button", { name: "توقف" }).click();
+  await expect.poll(() => centerAlpha(page)).toBe(255);
+});

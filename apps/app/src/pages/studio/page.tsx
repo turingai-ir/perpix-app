@@ -1,1 +1,1 @@
-export { ProjectsHome as default } from "@/features/studio";
+export { StudioHome as default } from "@/features/studio";

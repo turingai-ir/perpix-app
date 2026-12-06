@@ -74,7 +74,7 @@
   - **فاز ۴، اول API بومی:** مبنا دستگاه‌های ۲۰۲۲ به بعد است. gsap از `pose.ts` و `use-playhead.ts` برداشته شد و ریاضی ease و `requestAnimationFrame` بومی برگشتند. زوم و pinch تایم‌لاین با Pointer Events بومی می‌ماند. fallback رندر روی main thread (که مصرف‌کننده‌ای نداشت) و چک وجود OPFS حذف شدند. دو تست تازه برای Ctrl+wheel و pinch ماندند. جزئیات: «نتیجه‌ی فاز ۴» در `STUDIO_V2_IMPLEMENTATION.md`.
   - **`rbush` رد شد:** `_tests/snap-benchmark.spec.ts` با ۵۰۰ هدف p95 بین ۰.۵۶ و ۰.۷۴ms داد.
   - **حذف از پلن:** export پس‌زمینه‌ای و قابل‌ادامه، WebGPU و Clock، دستیار AI، حذف پس‌زمینه، کپشن، افکت‌ها و شیء تصویر.
-  - **spike حذف شد:** صفحه‌ی `/studio-v2/_spike`، `export/`، `workers/spike.worker.ts`، تست‌هایش، کلیدهای `spike-*` و `STUDIO_V2_SPIKE_RESULTS.md`.
+  - **spike حذف شد:** صفحه‌ی `/studio/_spike`، `export/`، `workers/spike.worker.ts`، تست‌هایش، کلیدهای `spike-*` و `STUDIO_V2_SPIKE_RESULTS.md`.
 - **شکستن فایل‌های بزرگ Studio v2 (۴ دسامبر ۲۰۲۶):** بدون تغییر رفتار، هر فایل بر اساس مسئولیتش:
   - `design-canvas.tsx` از ۴۲۹ به ۱۷۳ خط رسید. جدا شدند: `useElementSize`، `useCanvasFit`، `OverflowGhostLayer`، `useCanvasPlayback` (نمایش و حرکت objectها با playhead)، `useSelectionHandles`، `useCanvasSnapping` و `SelectionTransformer`.
   - `design-editor.tsx` از ۲۵۹ به ۲۱۰ خط رسید. جدا شدند: `EditorActions` (سرصفحه) و `SelectedObjectProperties`.

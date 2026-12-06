@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as Phosphor from "@phosphor-icons/react";
 
 const OUTPUT = new URL(
-  "../src/features/studio-v2/objects/icon/icon-paths.json",
+  "../src/features/studio/objects/icon/icon-paths.json",
   import.meta.url,
 );
 

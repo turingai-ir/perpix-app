@@ -4,11 +4,11 @@ export default defineConfig({
   ...base,
   testIgnore: [
     "**/__tests__/history-core.spec.ts",
-    "**/__tests__/studio-v2-design-command.spec.ts",
-    "**/__tests__/studio-v2-paint-document.spec.ts",
-    "**/__tests__/studio-v2-text-layout.spec.ts",
-    "**/__tests__/studio-v2-export-plan.spec.ts",
-    "**/__tests__/studio-v2-timeline-bands.spec.ts",
+    "**/__tests__/studio-design-command.spec.ts",
+    "**/__tests__/studio-paint-document.spec.ts",
+    "**/__tests__/studio-text-layout.spec.ts",
+    "**/__tests__/studio-export-plan.spec.ts",
+    "**/__tests__/studio-timeline-bands.spec.ts",
   ],
   projects: [
     {

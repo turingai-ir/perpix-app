@@ -2490,8 +2490,6 @@ export interface components {
       | 1816
       | 1900
       | 1901
-      | 1902
-      | 1903
       | 1904
       | 1906
       | 1907
@@ -9117,7 +9115,7 @@ export const applicationErrorCodeValues: ReadonlyArray<
   1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506,
   1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802,
   1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816,
-  1900, 1901, 1902, 1903, 1904, 1906, 1907, 1908, 1909, 1910,
+  1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910,
 ];
 export const currencyUnitEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CurrencyUnitEnum"]
@@ -9350,8 +9348,6 @@ export const ApplicationErrorCodeMap = {
   1816: 1816,
   1900: 1900,
   1901: 1901,
-  1902: 1902,
-  1903: 1903,
   1904: 1904,
   1906: 1906,
   1907: 1907,
