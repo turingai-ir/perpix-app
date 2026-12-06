@@ -69,7 +69,7 @@ export function EditorActions({
       </Button>
       <ExportButton
         percent={exportPercent}
-        onStart={onExport}
+        onOpen={onExport}
         onCancel={onCancelExport}
       />
       <Button

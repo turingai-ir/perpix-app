@@ -17,6 +17,7 @@ import { AddObjectPanels } from "./add-object-panels";
 import { DesignCanvas } from "./design-canvas";
 import { DesignDock } from "./design-dock";
 import { EditorActions } from "./editor-actions";
+import { ExportPanel } from "./export-panel";
 import { ClipTools } from "./clip-tools";
 import { selectionDock } from "./selection-dock";
 import { TimelinePanel } from "./timeline-panel";
@@ -65,6 +66,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const { document, replace, undo, redo } = editing;
   useHistoryKeys({ undo, redo });
   const videoExport = useVideoExport();
+  const [exportOpen, setExportOpen] = useState(false);
   const playhead = usePlayhead(document.duration);
   const { md } = useViewportBreakpoint();
   const [timelineOpen, setTimelineOpen] = useState(() => timelineWanted(md));
@@ -146,15 +148,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           onUndo={undo}
           onRedo={redo}
           exportPercent={videoExport.percent}
-          onExport={() =>
-            void videoExport.start({
-              designId: design.uuid,
-              title: design.title,
-              width: design.width,
-              height: design.height,
-              document,
-            })
-          }
+          onExport={() => setExportOpen(true)}
           onCancelExport={videoExport.cancel}
           timelineOpen={timelineOpen}
           onToggleTimeline={toggleTimeline}
@@ -220,6 +214,24 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         playhead={timelineOpen ? playhead : null}
         clock={playhead}
         duration={document.duration}
+      />
+      <ExportPanel
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        width={design.width}
+        height={design.height}
+        duration={document.duration}
+        percent={videoExport.percent}
+        onStart={() =>
+          void videoExport.start({
+            designId: design.uuid,
+            title: design.title,
+            width: design.width,
+            height: design.height,
+            document,
+          })
+        }
+        onCancel={videoExport.cancel}
       />
       <AddObjectPanels
         adding={adding}

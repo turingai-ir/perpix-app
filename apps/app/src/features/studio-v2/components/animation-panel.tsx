@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SparkleIcon } from "@phosphor-icons/react";
 
 import { Button } from "@perpix/ui/components/button";
+import { ButtonGroup } from "@perpix/ui/components/button-group";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import {
@@ -32,6 +33,7 @@ export function AnimationPanel({
 }: AnimationPanelProps) {
   const { t } = useAppTranslate();
   const [open, setOpen] = useState(false);
+  const [end, setEnd] = useState<keyof Animation>("in");
 
   const choose = (end: keyof Animation, preset: string | null) => {
     const animation = { ...object.animation };
@@ -61,58 +63,66 @@ export function AnimationPanel({
       <ResponsivePanel
         open={open}
         onOpenChange={setOpen}
+        detent="half"
         title={t("features.studioV2.animation.title")}
         closeLabel={t("features.studioV2.close")}
         footer={
-          <>
-            <Button variant="subtle" onClick={() => setOpen(false)}>
-              {t("features.studioV2.close")}
-            </Button>
-            <Button
-              onClick={() => {
-                setOpen(false);
-                onPreview();
-              }}
-            >
-              {t("features.studioV2.animation.preview")}
-            </Button>
-          </>
+          <Button
+            onClick={() => {
+              setOpen(false);
+              onPreview();
+            }}
+          >
+            {t("features.studioV2.animation.preview")}
+          </Button>
         }
       >
-        {(["in", "out"] as const).map((end) => (
-          <fieldset key={end} className="flex flex-col gap-2 pb-block">
-            <legend className="text-caption text-muted-foreground">
-              {t(`features.studioV2.animation.${end}`)}
-            </legend>
-            {/* Each choice shows itself moving, so it is picked by eye, not by its name. */}
-            <div className="grid grid-cols-4 gap-1.5">
-              {[null, ...ANIMATION_PRESETS].map((preset) => {
-                const selected =
-                  (object.animation[end]?.preset ?? null) === preset;
-                return (
-                  <button
-                    key={preset ?? "none"}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => choose(end, preset)}
-                    className="flex flex-col items-center gap-1 rounded-control bg-muted/50 p-1.5 ring-1 ring-border transition-transform active:scale-95 aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary"
-                  >
-                    <AnimationPreview
-                      end={end}
-                      preset={preset}
-                      color={PREVIEW_COLOR}
-                    />
-                    <Typography variant="caption" render={<span />}>
-                      {preset === null
-                        ? t("features.studioV2.animation.none")
-                        : t(`features.studioV2.animation.presets.${preset}`)}
-                    </Typography>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))}
+        <div className="flex flex-col gap-block">
+          {/* Entrance and exit are one choice at a time, so the presets fit a half-height sheet without scrolling. */}
+          <ButtonGroup
+            variant="outline"
+            aria-label={t("features.studioV2.animation.title")}
+          >
+            {(["in", "out"] as const).map((side) => (
+              <Button
+                key={side}
+                variant={end === side ? "tinted" : "plain"}
+                aria-pressed={end === side}
+                className="flex-1"
+                onClick={() => setEnd(side)}
+              >
+                {t(`features.studioV2.animation.${side}`)}
+              </Button>
+            ))}
+          </ButtonGroup>
+          {/* One row that scrolls sideways, as a phone's own pickers do. Each choice shows itself moving. */}
+          <div className="-mx-inset-lg no-scrollbar flex gap-1.5 overflow-x-auto px-inset-lg py-1">
+            {[null, ...ANIMATION_PRESETS].map((preset) => {
+              const selected =
+                (object.animation[end]?.preset ?? null) === preset;
+              return (
+                <button
+                  key={preset ?? "none"}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => choose(end, preset)}
+                  className="flex w-20 shrink-0 flex-col items-center gap-1 rounded-control bg-muted/50 p-1.5 ring-1 ring-border transition-transform active:scale-95 aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary"
+                >
+                  <AnimationPreview
+                    end={end}
+                    preset={preset}
+                    color={PREVIEW_COLOR}
+                  />
+                  <Typography variant="caption" render={<span />}>
+                    {preset === null
+                      ? t("features.studioV2.animation.none")
+                      : t(`features.studioV2.animation.presets.${preset}`)}
+                  </Typography>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </ResponsivePanel>
     </>
   );

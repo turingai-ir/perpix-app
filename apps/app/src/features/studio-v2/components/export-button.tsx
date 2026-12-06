@@ -7,16 +7,13 @@ import { useAppTranslate } from "@/shared/hooks";
 interface ExportButtonProps {
   /** 0 to 100 while a video is being made, `null` when none is. */
   percent: number | null;
-  onStart: () => void;
+  /** Opens the panel where the video is made. */
+  onOpen: () => void;
   onCancel: () => void;
 }
 
 /** The way to a video of the design; while one is made, its progress and the way to stop it. */
-export function ExportButton({
-  percent,
-  onStart,
-  onCancel,
-}: ExportButtonProps) {
+export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
   const { t } = useAppTranslate();
 
   if (percent === null) {
@@ -26,7 +23,7 @@ export function ExportButton({
         variant="subtle"
         shape="pill"
         aria-label={t("features.studioV2.export.start")}
-        onClick={onStart}
+        onClick={onOpen}
       >
         <DownloadSimpleIcon aria-hidden />
       </Button>

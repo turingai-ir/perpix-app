@@ -29,6 +29,11 @@ interface ResponsivePanelProps {
   footer: ReactNode;
   /** Whether it can be closed (close button, Escape, a tap outside); off while work that costs money runs. */
   dismissible?: boolean;
+  /**
+   * "half": on a phone the sheet takes about half the screen and does not dim the rest, so what the panel is
+   * about (the canvas) stays in view. Where it is a dialog this changes nothing.
+   */
+  detent?: "half";
   /** How wide the dialog gets from a tablet up. */
   size?: "default" | "lg";
   children?: ReactNode;
@@ -44,6 +49,7 @@ export function ResponsivePanel({
   footer,
   size = "default",
   dismissible = true,
+  detent,
   children,
 }: ResponsivePanelProps) {
   const { md } = useViewportBreakpoint();
@@ -71,7 +77,11 @@ export function ResponsivePanel({
 
   return (
     <Sheet open={open} onOpenChange={change}>
-      <SheetContent closeLabel={label}>
+      <SheetContent
+        closeLabel={label}
+        scrim={detent !== "half"}
+        className={detent === "half" ? "max-h-[56dvh]" : undefined}
+      >
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           {description ? (

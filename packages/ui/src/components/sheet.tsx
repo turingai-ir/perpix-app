@@ -67,6 +67,8 @@ function SheetOverlay({ className, ...props }: SheetOverlayProps) {
 type SheetContentProps = SheetPrimitive.Popup.Props &
   VariantProps<typeof sheetVariants> & {
     side?: SheetSide;
+    /** Whether the page behind is dimmed; off for a sheet that leaves what it is about in view. Default on. */
+    scrim?: boolean;
     /** Accessible, localized label for the corner close button; omit to hide the button (provide an explicit SheetClose instead). */
     closeLabel?: string;
     ref?: Ref<HTMLDivElement>;
@@ -97,6 +99,7 @@ function SheetContent({
   children,
   variant = "glass",
   side = "bottom",
+  scrim = true,
   closeLabel,
   ref,
   ...props
@@ -116,7 +119,7 @@ function SheetContent({
 
   return (
     <SheetPrimitive.Portal>
-      <SheetOverlay />
+      <SheetOverlay className={scrim ? undefined : "bg-transparent!"} />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={resolvedSide}
