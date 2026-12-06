@@ -30,6 +30,26 @@ interface DesignEditorProps {
   restored?: DesignDocument;
 }
 
+const TIMELINE_OFF_KEY = "studio-v2:timeline-off";
+
+/** The timeline is open until the user closes it; that choice is kept on this device. */
+const timelineWanted = () => {
+  try {
+    return localStorage.getItem(TIMELINE_OFF_KEY) !== "1";
+  } catch {
+    return true;
+  }
+};
+
+const rememberTimeline = (open: boolean) => {
+  try {
+    if (open) localStorage.removeItem(TIMELINE_OFF_KEY);
+    else localStorage.setItem(TIMELINE_OFF_KEY, "1");
+  } catch {
+    // Storage is not available: the choice lasts until the page is left.
+  }
+};
+
 /**
  * The editor of one design: the canvas, the toolbar and the save status, put together. It knows objects only
  * through their definitions, so it does not change when a new kind of object is added.
@@ -41,7 +61,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   useHistoryKeys({ undo, redo });
   const videoExport = useVideoExport();
   const playhead = usePlayhead(document.duration);
-  const [timelineOpen, setTimelineOpen] = useState(false);
+  const [timelineOpen, setTimelineOpen] = useState(timelineWanted);
   const [addTiming, setAddTiming] = useState<Timing>(() =>
     timingAt(0, document.duration),
   );
@@ -67,7 +87,8 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   };
   const toggleTimeline = () => {
     playhead.pause();
-    setTimelineOpen((open) => !open);
+    rememberTimeline(!timelineOpen);
+    setTimelineOpen(!timelineOpen);
   };
   // A nudge that moves the clip off the playhead would make the object vanish from the canvas: follow it.
   const nudgeSelected = (timing: Timing) => {
