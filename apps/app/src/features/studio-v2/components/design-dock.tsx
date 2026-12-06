@@ -32,7 +32,9 @@ interface DesignDockProps {
   /** The selected object: its own controls (if its kind has any) and how to remove it. Null when none is. */
   selection: {
     properties?: ReactNode;
-    /** More controls before the properties (they must stay in reach on a narrow screen), e.g. the timing nudges while the timeline is open. */
+    /** Tools of the clip (cut, copy) while the timeline is open, before the object's own. */
+    clipTools?: ReactNode;
+    /** More controls after the properties, e.g. the timing nudges while the timeline is open. */
     extra?: ReactNode;
     onDelete: () => void;
   } | null;
@@ -58,16 +60,18 @@ export function DesignDock({ categories, selection }: DesignDockProps) {
         >
           <TrashIcon aria-hidden />
         </ToolbarButton>
-        {selection.extra ? (
-          <>
-            <ToolbarSeparator />
-            {selection.extra}
-          </>
-        ) : null}
+        {selection.clipTools}
+        {/* What the object can do comes first: on a phone the bar scrolls, and what is last is out of sight. */}
         {selection.properties ? (
           <>
             <ToolbarSeparator />
             {selection.properties}
+          </>
+        ) : null}
+        {selection.extra ? (
+          <>
+            <ToolbarSeparator />
+            {selection.extra}
           </>
         ) : null}
       </Toolbar>

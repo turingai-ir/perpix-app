@@ -1,0 +1,47 @@
+import { CopyIcon, ScissorsIcon } from "@phosphor-icons/react";
+
+import { ToolbarButton, ToolbarSeparator } from "@perpix/ui/components/toolbar";
+import { useAppTranslate } from "@/shared/hooks";
+import type { ClipActions } from "../hooks/use-clip-actions";
+import { usePlayheadTenths, type Playhead } from "../hooks/use-playhead";
+import { canSplitAt } from "../model/clip-edits";
+
+interface ClipToolsProps {
+  actions: ClipActions;
+  playhead: Playhead;
+}
+
+/**
+ * Cut and copy of the selected clip, in the dock with a name each (on a phone only; a wider screen has them in
+ * the timeline's bar): on a phone the timeline's own bar has no room
+ * for them, and the tools of what is selected belong together at the bottom, where the thumb is.
+ */
+export function ClipTools({ actions, playhead }: ClipToolsProps) {
+  const { t } = useAppTranslate();
+  const time = usePlayheadTenths(playhead) / 10;
+  const { selected } = actions;
+  if (!selected) return null;
+
+  return (
+    <>
+      <ToolbarSeparator className="sm:hidden" />
+      <ToolbarButton
+        size="default"
+        className="gap-1.5 sm:hidden"
+        disabled={!canSplitAt(selected, time)}
+        onClick={actions.split}
+      >
+        <ScissorsIcon aria-hidden />
+        {t("features.studioV2.timeline.splitShort")}
+      </ToolbarButton>
+      <ToolbarButton
+        size="default"
+        className="gap-1.5 sm:hidden"
+        onClick={actions.duplicate}
+      >
+        <CopyIcon aria-hidden />
+        {t("features.studioV2.timeline.duplicateShort")}
+      </ToolbarButton>
+    </>
+  );
+}

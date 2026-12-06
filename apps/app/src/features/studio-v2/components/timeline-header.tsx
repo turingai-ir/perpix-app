@@ -118,7 +118,7 @@ export function TimelineHeader({
         )}
       </Button>
       <TimeReadout playhead={playhead} duration={duration} />
-      <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto">
+      <div className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto sm:flex">
         {selected ? (
           <>
             <Tool

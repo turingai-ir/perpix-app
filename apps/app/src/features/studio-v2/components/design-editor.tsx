@@ -1,7 +1,7 @@
 import { isLinked } from "../model/caption-link";
 import { useState, type ReactNode } from "react";
 
-import { useAppTranslate } from "@/shared/hooks";
+import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { useDeleteKey } from "../hooks/use-delete-key";
 import { useHistoryKeys } from "../hooks/use-history-keys";
 import { useVideoExport } from "../hooks/use-video-export";
@@ -17,6 +17,7 @@ import { AddObjectPanels } from "./add-object-panels";
 import { DesignCanvas } from "./design-canvas";
 import { DesignDock } from "./design-dock";
 import { EditorActions } from "./editor-actions";
+import { ClipTools } from "./clip-tools";
 import { selectionDock } from "./selection-dock";
 import { TimelinePanel } from "./timeline-panel";
 import { useClipActions } from "../hooks/use-clip-actions";
@@ -30,21 +31,25 @@ interface DesignEditorProps {
   restored?: DesignDocument;
 }
 
-const TIMELINE_OFF_KEY = "studio-v2:timeline-off";
+const TIMELINE_KEY = "studio-v2:timeline";
 
-/** The timeline is open until the user closes it; that choice is kept on this device. */
-const timelineWanted = () => {
+/**
+ * Whether the timeline starts open. What the user last chose is kept on this device; before any choice it is open
+ * where there is room (a tablet and up) and closed on a phone, where it would leave the canvas too small to use.
+ */
+const timelineWanted = (roomy: boolean) => {
   try {
-    return localStorage.getItem(TIMELINE_OFF_KEY) !== "1";
+    const chosen = localStorage.getItem(TIMELINE_KEY);
+    if (chosen) return chosen === "open";
   } catch {
-    return true;
+    // Storage is not available: the default applies.
   }
+  return roomy;
 };
 
 const rememberTimeline = (open: boolean) => {
   try {
-    if (open) localStorage.removeItem(TIMELINE_OFF_KEY);
-    else localStorage.setItem(TIMELINE_OFF_KEY, "1");
+    localStorage.setItem(TIMELINE_KEY, open ? "open" : "closed");
   } catch {
     // Storage is not available: the choice lasts until the page is left.
   }
@@ -61,7 +66,8 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   useHistoryKeys({ undo, redo });
   const videoExport = useVideoExport();
   const playhead = usePlayhead(document.duration);
-  const [timelineOpen, setTimelineOpen] = useState(timelineWanted);
+  const { md } = useViewportBreakpoint();
+  const [timelineOpen, setTimelineOpen] = useState(() => timelineWanted(md));
   const [addTiming, setAddTiming] = useState<Timing>(() =>
     timingAt(0, document.duration),
   );
@@ -162,6 +168,9 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             designId: design.uuid,
             canvas: design,
             objects: document.objects,
+            clipTools: timelineOpen ? (
+              <ClipTools actions={clipActions} playhead={playhead} />
+            ) : undefined,
             onAdd: create,
             selected,
             total: document.duration,

@@ -804,6 +804,8 @@
         "empty": "با افزودن المان، اینجا می‌بینیدش.",
         "clip": "{{name}}، از {{start}} تا {{end}}",
         "split": "برش در محل پخش (S)",
+        "splitShort": "برش",
+        "duplicateShort": "کپی",
         "duplicate": "کپی (Ctrl+D)",
         "raise": "یک لایه بالاتر",
         "lower": "یک لایه پایین‌تر",

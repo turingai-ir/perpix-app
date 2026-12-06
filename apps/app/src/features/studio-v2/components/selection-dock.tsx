@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { Timing } from "../model/timeline";
 import type { CanvasSize } from "../objects/base";
 import type { DesignObject } from "../objects/registry";
@@ -11,6 +13,8 @@ interface SelectionDockOptions {
   onAdd: (object: DesignObject) => void;
   selected: DesignObject | undefined;
   total: number;
+  /** With the timeline open, the tools to cut and copy the clip, before its own tools. */
+  clipTools?: ReactNode;
   /** With the timeline open, the dock also nudges the clip's timing. */
   timelineOpen: boolean;
   onChange: (object: DesignObject) => void;
@@ -24,6 +28,7 @@ export function selectionDock({
   designId,
   canvas,
   objects,
+  clipTools,
   onAdd,
   selected,
   total,
@@ -36,6 +41,7 @@ export function selectionDock({
   if (!selected) return null;
   return {
     onDelete,
+    clipTools,
     extra: timelineOpen ? (
       <TimingNudge
         timing={{ start: selected.start, duration: selected.duration }}
