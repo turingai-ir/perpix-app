@@ -31,7 +31,6 @@ const heap = async (page: Page) => {
 const round = async (page: Page) => {
   await page.getByText("پوستر", { exact: true }).click();
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن متن" }).click();
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
   await page.getByRole("button", { name: "افزودن متن" }).last().click();

@@ -81,7 +81,6 @@ const openWithVideo = async (page: Page) => {
   const sent = await mockSpeech(page);
   await page.goto(`/studio-v2/${DESIGN_ID}`);
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن ویدیو" }).click();
   await page.getByTestId("video-file-input").setInputFiles(CLIP);
   return sent;
@@ -98,7 +97,6 @@ test("a caption cannot be added by hand", async ({ page }) => {
     { uuid: DESIGN_ID, title: "زیرنویس", width: 1080, height: 1920 },
   ]);
   await page.goto(`/studio-v2/${DESIGN_ID}`);
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await expect(page.getByRole("button", { name: /زیرنویس/ })).toHaveCount(0);
 });
 

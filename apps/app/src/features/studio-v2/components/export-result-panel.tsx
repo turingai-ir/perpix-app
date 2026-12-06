@@ -70,7 +70,7 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
           controls
           playsInline
           data-testid="export-preview"
-          className="mx-auto max-h-[50dvh] w-full rounded-control bg-black object-contain"
+          className="mx-auto block max-h-[50dvh] max-w-full rounded-control"
         />
       ) : null}
     </ResponsivePanel>

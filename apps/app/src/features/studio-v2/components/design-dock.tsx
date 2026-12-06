@@ -1,10 +1,5 @@
-import { useState, type ComponentType, type ReactNode } from "react";
-import {
-  ArrowRightIcon,
-  PlusIcon,
-  TrashIcon,
-  type IconProps,
-} from "@phosphor-icons/react";
+import type { ComponentType, ReactNode } from "react";
+import { PlusIcon, TrashIcon, type IconProps } from "@phosphor-icons/react";
 
 import {
   Toolbar,
@@ -50,8 +45,6 @@ interface DesignDockProps {
  */
 export function DesignDock({ categories, selection }: DesignDockProps) {
   const { t } = useAppTranslate();
-  const [openId, setOpenId] = useState<ToolCategory["id"] | null>(null);
-  const open = categories.find((category) => category.id === openId);
 
   if (selection) {
     return (
@@ -88,48 +81,27 @@ export function DesignDock({ categories, selection }: DesignDockProps) {
     );
   }
 
-  if (open) {
-    return (
-      <Toolbar aria-label={t(open.labelKey)}>
-        <ToolbarButton
-          onClick={() => setOpenId(null)}
-          aria-label={t("features.studioV2.dock.back")}
-        >
-          <ArrowRightIcon className="ltr:rotate-180" aria-hidden />
-        </ToolbarButton>
-        <ToolbarSeparator />
-        {open.tools.map(({ kind, labelKey, Icon, onSelect }) => (
+  return (
+    <Toolbar aria-label={t("features.studioV2.editor.tools")}>
+      {/* The tools to add are in the bar itself: nothing is opened first. */}
+      {categories
+        .flatMap(({ id, labelKey, Icon, onSelect, tools }) =>
+          onSelect
+            ? [{ key: id, labelKey, Icon, onSelect }]
+            : tools.map(({ kind, ...tool }) => ({ key: kind, ...tool })),
+        )
+        .map(({ key, labelKey, Icon, onSelect }) => (
           <ToolbarButton
-            key={kind}
+            key={key}
             size="default"
-            className="gap-1.5"
-            onClick={() => {
-              // Back to the categories, so the dock is where the user left it once the object is added.
-              setOpenId(null);
-              onSelect();
-            }}
+            // Icon over its label, as in a tab bar: four tools fit across a phone.
+            className="h-auto flex-col gap-0.5 px-1.5 py-1.5 text-caption"
+            onClick={onSelect}
           >
             <Icon aria-hidden />
             <span>{t(labelKey)}</span>
           </ToolbarButton>
         ))}
-      </Toolbar>
-    );
-  }
-
-  return (
-    <Toolbar aria-label={t("features.studioV2.editor.tools")}>
-      {categories.map(({ id, labelKey, Icon, onSelect }) => (
-        <ToolbarButton
-          key={id}
-          size="default"
-          className="gap-1.5"
-          onClick={() => (onSelect ? onSelect() : setOpenId(id))}
-        >
-          <Icon aria-hidden />
-          <span>{t(labelKey)}</span>
-        </ToolbarButton>
-      ))}
     </Toolbar>
   );
 }

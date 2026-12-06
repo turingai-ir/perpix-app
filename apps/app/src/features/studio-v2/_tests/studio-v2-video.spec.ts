@@ -25,7 +25,6 @@ const openEditor = async (page: Page, document?: Record<string, unknown>) => {
 };
 
 const addVideo = async (page: Page) => {
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن ویدیو" }).click();
   await page.getByTestId("video-file-input").setInputFiles(CLIP);
 };

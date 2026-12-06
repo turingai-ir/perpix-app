@@ -39,7 +39,6 @@ test("on a phone a finished video opens the share sheet, from which it is saved 
     { uuid: DESIGN_ID, title: "ویدیو", width: 1080, height: 1350 },
   ]);
   await page.goto(`/studio-v2/${DESIGN_ID}`);
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن ویدیو" }).click();
   await page.getByTestId("video-file-input").setInputFiles(CLIP);
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();

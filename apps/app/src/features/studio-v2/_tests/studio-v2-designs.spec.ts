@@ -259,11 +259,11 @@ test("selecting an object swaps the dock for its options without resizing the ca
   await expect(
     page.getByRole("button", { name: "رنگ", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "المان‌ها" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "افزودن متن" })).toHaveCount(0);
   expect(await canvas.boundingBox()).toEqual(before);
 
   await deselect(page);
-  await expect(page.getByRole("button", { name: "المان‌ها" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "افزودن متن" })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "رنگ", exact: true }),
   ).toHaveCount(0);
@@ -405,7 +405,7 @@ test("a selected object shows beyond the paper, an unselected one does not", asy
 
   // Tapping empty canvas deselects; the part beyond the paper goes with the selection.
   await page.getByRole("figure").click({ position: { x: 4, y: 4 } });
-  await expect(page.getByRole("button", { name: "المان‌ها" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "افزودن متن" })).toBeVisible();
   await expect.poll(paintedBeyond).toBe(false);
 });
 
@@ -897,7 +897,6 @@ test("a text typed in the panel lands on the canvas, can be changed, and is save
 }) => {
   const { saved } = await openEditor(page);
 
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن متن" }).click();
   const confirm = page.getByRole("button", { name: "افزودن متن" }).last();
   await expect(confirm).toBeDisabled();
@@ -923,7 +922,6 @@ test("a text's weight, alignment and highlight are picked in its style panel and
   page,
 }) => {
   const { saved } = await openEditor(page);
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن متن" }).click();
   await page.getByRole("textbox", { name: "متن" }).fill("سلام");
   await page.getByRole("button", { name: "افزودن متن" }).last().click();
@@ -965,7 +963,6 @@ test("the quality chosen for an export sets the size of the video", async ({
   page,
 }) => {
   await openEditor(page);
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن متن" }).click();
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
   await page.getByRole("button", { name: "افزودن متن" }).last().click();
@@ -1023,7 +1020,6 @@ test("a design is exported as a video without a long task on the page", async ({
     }).observe(document.body, { childList: true, subtree: true });
     Object.assign(window, { __longTasks: tasks, __shown: shown });
   });
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن متن" }).click();
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
   await page.getByRole("button", { name: "افزودن متن" }).last().click();

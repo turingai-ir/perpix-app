@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 
 export const openIconMenu = async (page: Page) => {
-  await page.getByRole("button", { name: "المان‌ها" }).click();
   await page.getByRole("button", { name: "افزودن آیکون" }).click();
 };
 
