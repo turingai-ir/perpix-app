@@ -48,7 +48,7 @@ export const CanvasLayerContextMenu: Story = {
 
     return (
       <ContextMenu>
-        <ContextMenuTrigger className="glass flex h-44 w-80 items-center justify-center rounded-overlay border border-dashed border-border/70 p-6 text-center text-body text-muted-foreground select-none">
+        <ContextMenuTrigger className="flex h-44 w-80 items-center justify-center rounded-overlay border border-dashed glass border-border/70 p-6 text-center text-body text-muted-foreground select-none">
           روی این ناحیه کلیک راست کنید (منوی لایه استودیو)
         </ContextMenuTrigger>
         <ContextMenuContent className="w-60">
@@ -68,7 +68,10 @@ export const CanvasLayerContextMenu: Story = {
 
           <ContextMenuSeparator />
 
-          <ContextMenuCheckboxItem checked={visible} onCheckedChange={setVisible}>
+          <ContextMenuCheckboxItem
+            checked={visible}
+            onCheckedChange={setVisible}
+          >
             <EyeIcon aria-hidden="true" />
             نمایش لایه
           </ContextMenuCheckboxItem>

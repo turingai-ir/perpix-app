@@ -2,7 +2,9 @@
   "$schema": "https://inlang.com/schema/project-settings",
   "baseLocale": "fa",
   "locales": ["fa"],
-  "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@6.5.5/dist/index.js"],
+  "modules": [
+    "https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@6.5.5/dist/index.js"
+  ],
   "plugin.inlang.i18next": {
     "pathPattern": "./src/services/i18/locales/{locale}.json"
   }

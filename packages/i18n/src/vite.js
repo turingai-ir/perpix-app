@@ -7,4 +7,5 @@ import { resolveCompileOptions } from "./config.js";
  * Plain JS because Vite loads it from the config without a TS loader.
  * @param {import("./config.js").I18nCompileOptions} [options]
  */
-export const perpixI18n = (options) => paraglideVitePlugin(resolveCompileOptions(options));
+export const perpixI18n = (options) =>
+  paraglideVitePlugin(resolveCompileOptions(options));

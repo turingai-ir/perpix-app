@@ -333,10 +333,26 @@
 /* A still, colourful field for glass to refract; content stays solid on top of it. */
 @utility backdrop-mesh {
   background:
-    radial-gradient(ellipse 60% 40% at 80% 0%, var(--backdrop-mesh-1), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 10% 20%, var(--backdrop-mesh-3), transparent 70%),
-    radial-gradient(ellipse 70% 55% at 85% 85%, var(--backdrop-mesh-2), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 20% 75%, var(--backdrop-mesh-4), transparent 65%),
+    radial-gradient(
+      ellipse 60% 40% at 80% 0%,
+      var(--backdrop-mesh-1),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 10% 20%,
+      var(--backdrop-mesh-3),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 55% at 85% 85%,
+      var(--backdrop-mesh-2),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 40% at 20% 75%,
+      var(--backdrop-mesh-4),
+      transparent 65%
+    ),
     var(--background);
 }
 

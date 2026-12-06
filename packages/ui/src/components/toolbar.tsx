@@ -78,7 +78,7 @@ function ToolbarGroup({ className, ...props }: ToolbarGroupProps) {
 }
 
 const toolbarButtonVariants = cva(
-  "relative inline-flex shrink-0 cursor-pointer pressable items-center justify-center gap-1 rounded-control text-footnote font-semibold whitespace-nowrap focus-ring transition-[background-color,color,transform] duration-(--duration-tap) select-none disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-45 forced-colors:data-active:bg-[Highlight] forced-colors:data-active:text-[HighlightText] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center gap-1 rounded-control text-footnote font-semibold whitespace-nowrap focus-ring transition-[background-color,color,transform] duration-(--duration-tap) select-none disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-45 forced-colors:data-active:bg-[Highlight] forced-colors:data-active:text-[HighlightText] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

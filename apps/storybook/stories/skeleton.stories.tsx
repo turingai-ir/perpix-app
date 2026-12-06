@@ -159,8 +159,14 @@ export const VideoProjectCardSkeleton: Story = {
       </div>
 
       <div className="flex items-center gap-2 pt-1">
-        <Skeleton shape="rounded" className="h-9 flex-1 pointer-coarse:h-touch" />
-        <Skeleton shape="rounded" className="size-9 pointer-coarse:size-touch" />
+        <Skeleton
+          shape="rounded"
+          className="h-9 flex-1 pointer-coarse:h-touch"
+        />
+        <Skeleton
+          shape="rounded"
+          className="size-9 pointer-coarse:size-touch"
+        />
       </div>
     </Card>
   ),

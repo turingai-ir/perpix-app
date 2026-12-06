@@ -17,7 +17,8 @@ const OUTPUT = new URL(
 const paths = {};
 for (const [exportName, Icon] of Object.entries(Phosphor)) {
   // Every icon is exported as `<Name>Icon`; `IconBase` and `IconContext` are not icons.
-  if (!exportName.endsWith("Icon") || exportName === "IconBase" || !Icon) continue;
+  if (!exportName.endsWith("Icon") || exportName === "IconBase" || !Icon)
+    continue;
   const markup = renderToStaticMarkup(createElement(Icon, { weight: "fill" }));
   const outline = [...markup.matchAll(/<path[^>]*\sd="([^"]+)"/g)]
     .map((match) => match[1])

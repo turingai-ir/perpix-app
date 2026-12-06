@@ -31,7 +31,7 @@ export const LayersPanel: Story = {
   render: (args) => (
     <ScrollArea
       {...args}
-      className="glass h-72 w-72 rounded-overlay p-2 shadow-popover"
+      className="h-72 w-72 rounded-overlay glass p-2 shadow-popover"
     >
       <div className="flex flex-col gap-1 pe-2">
         {LAYERS.map((layer) => (
@@ -51,13 +51,13 @@ export const HorizontalFilmstrip: Story = {
   render: () => (
     <ScrollArea
       orientation="horizontal"
-      className="glass w-96 rounded-overlay p-3 shadow-popover"
+      className="w-96 rounded-overlay glass p-3 shadow-popover"
     >
       <div className="flex w-max gap-3 pb-2">
         {Array.from({ length: 10 }, (_, i) => (
           <div
             key={i}
-            className="glass-subtle flex size-20 shrink-0 items-center justify-center rounded-control text-footnote font-medium tabular-nums"
+            className="flex size-20 shrink-0 items-center justify-center rounded-control glass-subtle text-footnote font-medium tabular-nums"
           >
             فریم {i + 1}
           </div>

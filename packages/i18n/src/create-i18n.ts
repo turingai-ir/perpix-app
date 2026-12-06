@@ -5,11 +5,17 @@ export type ParaglideRuntime<Locale extends string = string> = {
   baseLocale: Locale;
   locales: readonly Locale[];
   getLocale: () => Locale;
-  setLocale: (locale: Locale, options?: { reload?: boolean }) => void | Promise<void>;
+  setLocale: (
+    locale: Locale,
+    options?: { reload?: boolean },
+  ) => void | Promise<void>;
   getTextDirection: (locale?: string) => "ltr" | "rtl";
 };
 
-export type I18n<M extends object, Locale extends string> = ParaglideRuntime<Locale> & {
+export type I18n<
+  M extends object,
+  Locale extends string,
+> = ParaglideRuntime<Locale> & {
   /** Typed message functions: `m["common.save"]()`. */
   m: M;
   /** Key-based translate: `t("common.save")`. */
@@ -32,7 +38,8 @@ export const createI18n = <M extends object, Locale extends string>(
   runtime: ParaglideRuntime<Locale>,
 ): I18n<M, Locale> => {
   const t = createTranslator(m);
-  const { baseLocale, locales, getLocale, setLocale, getTextDirection } = runtime;
+  const { baseLocale, locales, getLocale, setLocale, getTextDirection } =
+    runtime;
 
   return {
     m,

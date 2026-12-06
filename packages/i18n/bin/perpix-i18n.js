@@ -12,7 +12,9 @@ const { positionals, values } = parseArgs({
 });
 
 if (positionals[0] !== "compile") {
-  console.error("Usage: perpix-i18n compile [--project <path>] [--outdir <path>]");
+  console.error(
+    "Usage: perpix-i18n compile [--project <path>] [--outdir <path>]",
+  );
   process.exit(1);
 }
 

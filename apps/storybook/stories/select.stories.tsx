@@ -67,7 +67,9 @@ function PlaygroundDemo(args: {
         <SelectContent>
           <SelectGroup>
             <SelectLabel>{m["select.standardPersianFonts"]()}</SelectLabel>
-            <SelectItem value="dastkhat">{m["select.fontDastkhat"]()}</SelectItem>
+            <SelectItem value="dastkhat">
+              {m["select.fontDastkhat"]()}
+            </SelectItem>
             <SelectItem value="sahel">{m["select.fontSahel"]()}</SelectItem>
             <SelectItem value="shabnam">{m["select.fontShabnam"]()}</SelectItem>
             <SelectItem value="samim">{m["select.fontSamim"]()}</SelectItem>
@@ -105,7 +107,9 @@ function DefaultDemo() {
         <SelectContent>
           <SelectGroup>
             <SelectLabel>{m["select.standardPersianFonts"]()}</SelectLabel>
-            <SelectItem value="dastkhat">{m["select.fontDastkhat"]()}</SelectItem>
+            <SelectItem value="dastkhat">
+              {m["select.fontDastkhat"]()}
+            </SelectItem>
             <SelectItem value="sahel">{m["select.fontSahel"]()}</SelectItem>
             <SelectItem value="shabnam">{m["select.fontShabnam"]()}</SelectItem>
             <SelectItem value="samim">{m["select.fontSamim"]()}</SelectItem>

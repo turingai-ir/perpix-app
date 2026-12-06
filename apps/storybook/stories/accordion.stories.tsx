@@ -53,8 +53,7 @@ export const Playground: Story = {
       <AccordionItem value="appearance">
         <AccordionTrigger>رنگ، حاشیه و سایه</AccordionTrigger>
         <AccordionContent>
-          تنظیم رنگ پس‌زمینه کادر زیرنویس، میزان شفافیت، حاشیه نرم و عمق
-          سایه.
+          تنظیم رنگ پس‌زمینه کادر زیرنویس، میزان شفافیت، حاشیه نرم و عمق سایه.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="export" disabled>
