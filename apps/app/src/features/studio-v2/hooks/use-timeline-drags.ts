@@ -15,6 +15,7 @@ import {
   resizeClipEnd,
   resizeClipStart,
   roundTime,
+  snapClip,
   snapTime,
   type Timing,
 } from "../model/timeline";
@@ -112,20 +113,11 @@ export function useTimelineDrags({
       select: (id) => latest.current.onSelect(id),
       snapMove: (object, start, free) => {
         const lines = free ? [] : linesFor(object.id);
-        const byStart = snapTime(start, lines, threshold());
-        const byEnd =
-          snapTime(start + object.duration, lines, threshold()) -
-          object.duration;
-        if (byStart !== start) showGuide(byStart);
-        else if (byEnd !== start) showGuide(byEnd + object.duration);
-        else showGuide(null);
-        const at = [byStart, byEnd].reduce(
-          (best, candidate) =>
-            Math.abs(candidate - start) < Math.abs(best - start)
-              ? candidate
-              : best,
-          start,
-        );
+        // The start or the end of the clip locks onto a line nearby: the other clips' edges, the playhead, the
+        // ends of the design.
+        const snap = snapClip(start, object.duration, lines, threshold());
+        showGuide(snap.line);
+        const at = snap.start;
         move.base ??= latest.current.duration;
         // A clip can be carried past the end, and the design grows to hold it, up to the longest it can be.
         const timing = moveClip(object, at, MAX_DURATION);

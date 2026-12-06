@@ -127,6 +127,42 @@ export const snapTime = (
   return roundTime(best);
 };
 
+/**
+ * Where a clip dragged to start at `start` lands: its start or its end locks onto the closest of `lines` within
+ * `threshold` (whichever edge is nearer one), and that line is returned so it can be shown. With no line near, the
+ * clip lands where it is, to a tenth of a second.
+ */
+export const snapClip = (
+  start: number,
+  duration: number,
+  lines: readonly number[],
+  threshold: number,
+): { start: number; line: number | null } => {
+  const nearest = (time: number) => {
+    let found: number | null = null;
+    let distance = threshold;
+    for (const line of lines) {
+      const gap = Math.abs(line - time);
+      if (gap <= distance) {
+        found = line;
+        distance = gap;
+      }
+    }
+    return found;
+  };
+  const byStart = nearest(start);
+  const byEnd = nearest(start + duration);
+  const gapStart = byStart === null ? Infinity : Math.abs(byStart - start);
+  const gapEnd =
+    byEnd === null ? Infinity : Math.abs(byEnd - (start + duration));
+  if (byStart === null && byEnd === null) {
+    return { start: roundTime(start), line: null };
+  }
+  return gapStart <= gapEnd
+    ? { start: roundTime(byStart!), line: byStart }
+    : { start: roundTime(byEnd! - duration), line: byEnd };
+};
+
 /** `3.2` as `0:03.2`. */
 export const formatTime = (seconds: number): string => {
   const tenths = Math.round(Math.max(0, seconds) * 10);
