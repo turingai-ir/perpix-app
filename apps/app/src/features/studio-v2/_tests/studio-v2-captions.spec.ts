@@ -114,10 +114,10 @@ test("a video from the device sends only its sound and gets a caption clip", asy
     page.getByRole("button", { name: "در حال ساخت…" }),
   ).toBeVisible();
 
-  // The new caption is selected, so its own tools show.
-  await expect(page.getByRole("button", { name: "ویرایش کلمه‌ها" })).toBeVisible(
-    { timeout: 20_000 },
-  );
+  // The video keeps its caption: the caption's button (a menu of its words and its style) takes its place.
+  await expect(
+    page.getByRole("button", { name: "زیرنویس", exact: true }),
+  ).toBeVisible({ timeout: 20_000 });
   expect(sent.upload).toBe("audio/mpeg");
   expect(sent.transcript).toMatchObject({
     file_uuid: AUDIO_FILE,
@@ -130,9 +130,10 @@ test("the words of a caption can be corrected and the style picked", async ({
 }) => {
   await openWithVideo(page);
   await makeCaptions(page);
-  await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click({
+  await page.getByRole("button", { name: "زیرنویس", exact: true }).click({
     timeout: 20_000,
   });
+  await page.getByRole("menuitem", { name: "ویرایش کلمه‌ها" }).click();
 
   const words = page.getByTestId("caption-words").getByRole("button");
   await expect(words).toHaveCount(3);
@@ -144,7 +145,8 @@ test("the words of a caption can be corrected and the style picked", async ({
   await expect(words).toHaveCount(2);
   await page.getByRole("button", { name: "تمام" }).click();
 
-  await page.getByRole("button", { name: "استایل" }).click();
+  await page.getByRole("button", { name: "زیرنویس", exact: true }).click();
+  await page.getByRole("menuitem", { name: "استایل" }).click();
   const card = page.getByRole("button", { name: "طلایی براق" });
   await card.click();
   await expect(card).toHaveAttribute("aria-pressed", "true");

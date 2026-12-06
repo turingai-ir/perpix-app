@@ -91,20 +91,16 @@ export function VideoProperties({
           <WarningIcon aria-hidden className="text-warning" />
         </ToolbarButton>
       ) : null}
-      {object.hasAudio ? (
+      {/* Once the video has its caption, the caption's own button takes this one's place. */}
+      {object.hasAudio && !captioned ? (
         <>
           <ToolbarButton
             size="default"
             className="gap-1.5"
-            disabled={captioned}
             onClick={() => setCaptioning(true)}
           >
             <ClosedCaptioningIcon aria-hidden />
-            {t(
-              captioned
-                ? "features.studioV2.caption.captioned"
-                : "features.studioV2.caption.auto",
-            )}
+            {t("features.studioV2.caption.auto")}
           </ToolbarButton>
           <AutoCaptionPanel
             video={object}

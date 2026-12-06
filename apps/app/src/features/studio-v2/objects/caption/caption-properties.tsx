@@ -1,6 +1,16 @@
 import { useState } from "react";
-import { PaletteIcon, PencilSimpleLineIcon } from "@phosphor-icons/react";
+import {
+  ClosedCaptioningIcon,
+  PaletteIcon,
+  PencilSimpleLineIcon,
+} from "@phosphor-icons/react";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@perpix/ui/components/dropdown-menu";
 import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
 import type { PropertiesProps } from "../base";
@@ -8,7 +18,7 @@ import { CaptionStylePanel } from "./caption-style-panel";
 import { CaptionEditPanel } from "./caption-edit-panel";
 import type { CaptionObject } from "./caption-model";
 
-/** A caption's own controls: correcting its words and when each is said. */
+/** A caption's own controls: its words and when each is said, and its style. */
 export function CaptionProperties({
   object,
   onChange,
@@ -19,22 +29,25 @@ export function CaptionProperties({
 
   return (
     <ToolbarGroup aria-label={t("features.studioV2.caption.label")}>
-      <ToolbarButton
-        size="default"
-        className="gap-1.5"
-        onClick={() => setEditing(true)}
-      >
-        <PencilSimpleLineIcon aria-hidden />
-        {t("features.studioV2.caption.edit")}
-      </ToolbarButton>
-      <ToolbarButton
-        size="default"
-        className="gap-1.5"
-        onClick={() => setStyling(true)}
-      >
-        <PaletteIcon aria-hidden />
-        {t("features.studioV2.caption.style")}
-      </ToolbarButton>
+      {/* One button for the caption: its two jobs are in a menu, so the dock has room for the rest on a phone. */}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={<ToolbarButton size="default" className="gap-1.5" />}
+        >
+          <ClosedCaptioningIcon aria-hidden />
+          {t("features.studioV2.caption.label")}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => setEditing(true)}>
+            <PencilSimpleLineIcon aria-hidden />
+            {t("features.studioV2.caption.edit")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setStyling(true)}>
+            <PaletteIcon aria-hidden />
+            {t("features.studioV2.caption.style")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <CaptionStylePanel
         open={styling}
         onOpenChange={setStyling}

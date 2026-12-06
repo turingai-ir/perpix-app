@@ -12,7 +12,7 @@ interface ClipToolsProps {
 }
 
 /**
- * Cut and copy of the selected clip, in the dock with a name each (on a phone only; a wider screen has them in
+ * Cut and copy of the selected clip, in the dock as icons (on a phone only; a wider screen has them in
  * the timeline's bar): on a phone the timeline's own bar has no room
  * for them, and the tools of what is selected belong together at the bottom, where the thumb is.
  */
@@ -26,21 +26,19 @@ export function ClipTools({ actions, playhead }: ClipToolsProps) {
     <>
       <ToolbarSeparator className="sm:hidden" />
       <ToolbarButton
-        size="default"
-        className="gap-1.5 sm:hidden"
+        className="sm:hidden"
+        aria-label={t("features.studioV2.timeline.splitShort")}
         disabled={!canSplitAt(selected, time)}
         onClick={actions.split}
       >
         <ScissorsIcon aria-hidden />
-        {t("features.studioV2.timeline.splitShort")}
       </ToolbarButton>
       <ToolbarButton
-        size="default"
-        className="gap-1.5 sm:hidden"
+        className="sm:hidden"
+        aria-label={t("features.studioV2.timeline.duplicateShort")}
         onClick={actions.duplicate}
       >
         <CopyIcon aria-hidden />
-        {t("features.studioV2.timeline.duplicateShort")}
       </ToolbarButton>
     </>
   );
