@@ -6,6 +6,8 @@ import { cn } from "@perpix/ui/lib/utils";
 
 interface StudioScreenProps {
   title: ReactNode;
+  /** Sits before the title in the floating bar (a way back). */
+  leading?: ReactNode;
   /** Sits beside the title in the floating bar. */
   action?: ReactNode;
   /** A floating bar under the content, within thumb reach on a phone. */
@@ -27,6 +29,7 @@ interface StudioScreenProps {
  */
 export function StudioScreen({
   title,
+  leading,
   action,
   footer,
   fill = false,
@@ -39,6 +42,7 @@ export function StudioScreen({
       <Backdrop />
       <header className="absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg">
         <div className="mx-auto flex max-w-6xl items-center gap-1 rounded-full glass py-2 ps-inset pe-2 sm:gap-block">
+          {leading}
           <h1 className="min-w-16 flex-1">
             <Typography
               render={<span />}

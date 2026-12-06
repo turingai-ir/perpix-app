@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { PlusIcon, SquaresFourIcon } from "@phosphor-icons/react";
+import { Link as RouterLink, useNavigate } from "react-router";
+import { HouseIcon, PlusIcon, SquaresFourIcon } from "@phosphor-icons/react";
 
 import { Button } from "@perpix/ui/components/button";
+import { Link } from "@perpix/ui/components/link";
 import { Typography } from "@perpix/ui/components/typography";
-import { studioDesignPath } from "@/app/router/routes";
+import { APP_ROUTES_KEY, studioDesignPath } from "@/app/router/routes";
 import { useAppTranslate, useInfiniteScroll } from "@/shared/hooks";
 import { useDesignActions } from "../hooks/use-design-actions";
 import { useStorageSweep } from "../hooks/use-storage-sweep";
@@ -54,6 +55,17 @@ export function StudioHome() {
   return (
     <StudioScreen
       title={t("features.studio.list.title")}
+      leading={
+        <Link
+          href={APP_ROUTES_KEY.app.path}
+          render={<RouterLink to={APP_ROUTES_KEY.app.path} />}
+          variant="muted"
+          aria-label={t("features.studio.list.home")}
+          className="shrink-0 gap-1 pe-2"
+        >
+          <HouseIcon className="size-4" aria-hidden />
+        </Link>
+      }
       action={
         <Button
           variant="tinted"
