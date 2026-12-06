@@ -23,6 +23,7 @@ COPY apps/app/package.json apps/app/
 COPY apps/admin/package.json apps/admin/
 COPY packages/tooling/package.json packages/tooling/
 COPY apps/storybook/package.json apps/storybook/
+COPY packages/i18n/ packages/i18n/
 COPY packages/ui/package.json packages/ui/
 COPY packages/caption-renderer/package.json packages/caption-renderer/
 RUN --mount=type=cache,id=perpix-admin-pnpm-store,target=/pnpm/store \
@@ -39,23 +40,14 @@ ENV NODE_ENV=production
 
 RUN pnpm --filter perpix-admin-panel build
 
-FROM caddy:2-alpine AS runner
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner
 
-# Port 8080 needs no privileged bind capability. Remove the file capability
-# so Caddy can execute with Compose's cap_drop: ALL.
-RUN setcap -r /usr/bin/caddy
+USER nginx
+WORKDIR /usr/share/nginx/html
 
-ENV XDG_DATA_HOME=/tmp/data \
-    XDG_CONFIG_HOME=/tmp/config
-
-WORKDIR /srv
-
-COPY --chown=nobody:nobody apps/admin/Caddyfile /etc/caddy/Caddyfile
-COPY --from=builder --chown=nobody:nobody /app/apps/admin/dist /srv
-
-USER nobody
+COPY --chown=nginx:nginx apps/admin/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder --chown=nginx:nginx /app/apps/admin/dist .
 
 EXPOSE 8080
 
-CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
-
+CMD ["nginx", "-g", "daemon off;"]

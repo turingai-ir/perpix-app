@@ -27,6 +27,7 @@ COPY apps/app/package.json apps/app/
 COPY apps/admin/package.json apps/admin/
 COPY packages/tooling/package.json packages/tooling/
 COPY apps/storybook/package.json apps/storybook/
+COPY packages/i18n/ packages/i18n/
 COPY packages/ui/package.json packages/ui/
 COPY packages/caption-renderer/package.json packages/caption-renderer/
 RUN --mount=type=cache,id=perpix-pnpm-store,target=/pnpm/store \
@@ -67,6 +68,6 @@ WORKDIR /usr/share/nginx/html
 COPY --chown=nginx:nginx apps/app/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder --chown=nginx:nginx /app/apps/app/dist .
 
-EXPOSE 8081
+EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]
