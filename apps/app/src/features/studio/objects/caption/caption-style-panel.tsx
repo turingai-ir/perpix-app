@@ -47,18 +47,20 @@ function StyleCard({
         type="button"
         aria-pressed={selected}
         onClick={onSelect}
-        className="gap-tight flex flex-col items-center rounded-control p-1.5 focus-visible:outline-ring aria-pressed:bg-primary/10"
+        className="group gap-tight flex w-full cursor-pointer flex-col items-center rounded-card p-2 transition-colors hover:bg-muted/60 focus-visible:outline-ring aria-pressed:bg-primary/10"
       >
-        <span className="block overflow-hidden rounded-control">
-          <CaptionPreview
-            template={template}
-            words={sample.words}
-            timeMs={sample.timeMs}
-            width={width}
-            height={CARD_HEIGHT}
-          />
+        <span className="flex w-full items-center justify-center rounded-control bg-linear-to-br from-muted to-background py-3 ring-1 ring-border group-aria-pressed:ring-2 group-aria-pressed:ring-primary">
+          <span className="block overflow-hidden rounded-control">
+            <CaptionPreview
+              template={template}
+              words={sample.words}
+              timeMs={sample.timeMs}
+              width={width}
+              height={CARD_HEIGHT}
+            />
+          </span>
         </span>
-        <bdi className="text-xs" style={{ maxWidth: width }}>
+        <bdi className="max-w-full truncate text-sm group-aria-pressed:font-semibold">
           {preset.name}
         </bdi>
       </button>
@@ -136,7 +138,7 @@ export function CaptionStylePanel({
             className="flex flex-col gap-group"
           >
             <h3 className="text-sm font-semibold">{title}</h3>
-            <ul className="flex flex-wrap gap-group">
+            <ul className="grid grid-cols-2 gap-group sm:grid-cols-3">
               {items.map((preset) => (
                 <StyleCard
                   key={preset.uuid}
