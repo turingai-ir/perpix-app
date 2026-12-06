@@ -20,6 +20,7 @@ import {
   DataTable,
   type DataTableColumn,
 } from "@/components/custom/data-table";
+import { CopyableUuid } from "@/components/custom/copyable-uuid";
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -92,9 +93,10 @@ export function AiProvidersListPage() {
             <span className="block text-xs font-bold text-foreground">
               {item.display_name || item.name}
             </span>
-            <code className="font-mono text-[11px] text-muted-foreground">
+            <code className="block font-mono text-[11px] text-muted-foreground">
               {item.name}
             </code>
+            <CopyableUuid value={item.uuid} />
           </div>
         ),
       },
