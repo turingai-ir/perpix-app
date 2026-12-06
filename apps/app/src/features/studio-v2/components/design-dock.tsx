@@ -1,6 +1,7 @@
 import { useState, type ComponentType, type ReactNode } from "react";
 import {
   ArrowRightIcon,
+  PlusIcon,
   TrashIcon,
   type IconProps,
 } from "@phosphor-icons/react";
@@ -37,6 +38,8 @@ interface DesignDockProps {
     /** More controls after the properties, e.g. the timing nudges while the timeline is open. */
     extra?: ReactNode;
     onDelete: () => void;
+    /** Lets go of the object, so the tools to add are shown again. */
+    onDeselect: () => void;
   } | null;
 }
 
@@ -53,6 +56,12 @@ export function DesignDock({ categories, selection }: DesignDockProps) {
   if (selection) {
     return (
       <Toolbar aria-label={t("features.studioV2.editor.selection")}>
+        <ToolbarButton
+          onClick={selection.onDeselect}
+          aria-label={t("features.studioV2.dock.add")}
+        >
+          <PlusIcon aria-hidden />
+        </ToolbarButton>
         <ToolbarButton
           variant="destructive"
           onClick={selection.onDelete}

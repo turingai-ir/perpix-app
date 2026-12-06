@@ -8,10 +8,11 @@ import { useTimelineLatest } from "../hooks/timeline-latest";
 import { useDurationPull } from "../hooks/use-duration-pull";
 import { useTimelineDrags } from "../hooks/use-timeline-drags";
 import type { ClipDraft } from "../hooks/use-timeline-drags";
+import { startTouchPan } from "../hooks/use-timeline-pan";
 import { useTimelineZoom } from "../hooks/use-timeline-zoom";
 import { useFilmstrips } from "../hooks/use-filmstrips";
 import type { Playhead } from "../hooks/use-playhead";
-import { DEFAULT_DURATION } from "../model/timeline";
+import { DEFAULT_DURATION, roundTime } from "../model/timeline";
 import { ROW, tracksHeight, zoomLimit } from "../model/timeline-layout";
 import { PAD, PAD_END } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
@@ -187,6 +188,24 @@ export function TimelineTracks({
                     draft={draft}
                     controller={controller}
                     onScrub={(event) => scrub(tracksRef.current, event)}
+                    onTouch={(event) =>
+                      startTouchPan(event, {
+                        scroller,
+                        verticalScroller,
+                        selectedId,
+                        onTap: () => {
+                          const left =
+                            tracksRef.current
+                              ?.container()
+                              .getBoundingClientRect().left ?? 0;
+                          const { playhead: head, pixelsPerSecond: pps } =
+                            latest.current;
+                          head.seek(
+                            roundTime((event.evt.clientX - left - PAD) / pps),
+                          );
+                        },
+                      })
+                    }
                   />
                 </div>
               </div>

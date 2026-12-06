@@ -177,6 +177,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             onChange: replace,
             onNudge: nudgeSelected,
             onDelete: removeSelected,
+            onDeselect: () => setSelectedId(null),
             onPreview: () => {
               if (!selected) return;
               setTimelineOpen(true);

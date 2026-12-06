@@ -841,6 +841,7 @@
       },
       "dock": {
         "back": "بازگشت به ابزارها",
+        "add": "افزودن المان",
         "categories": { "elements": "المان‌ها", "background": "پس‌زمینه" }
       },
       "video": {

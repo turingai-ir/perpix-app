@@ -90,6 +90,8 @@ interface TracksStageProps extends Scale {
   draft: ClipDraft;
   controller: ClipController;
   onScrub: (event: StagePointer) => void;
+  /** A finger's press: true when it is taken as a pan of the timeline, so it does nothing else. */
+  onTouch: (event: StagePointer) => boolean;
 }
 
 /** What a row shows while a clip is resized: the clip as drafted, or a clip it carries at its new start. */
@@ -118,14 +120,16 @@ export function TracksStage({
   draft,
   controller,
   onScrub,
+  onTouch,
 }: TracksStageProps) {
   return (
     <Stage
       ref={stageRef}
       width={contentWidth}
       height={viewportHeight}
-      className="touch-pan-y"
+      className="touch-none"
       onPointerDown={(event) => {
+        if (onTouch(event)) return;
         // A press on empty track moves the playhead there; a clip handles its own presses.
         if (event.target === event.target.getStage()) onScrub(event);
       }}

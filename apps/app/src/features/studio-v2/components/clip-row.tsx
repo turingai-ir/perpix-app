@@ -81,6 +81,7 @@ export const ClipRow = memo(function ClipRow({
 
   return (
     <Group
+      id={object.id}
       x={PAD + timing.start * pixelsPerSecond}
       y={index * ROW + BAR_INSET}
       draggable

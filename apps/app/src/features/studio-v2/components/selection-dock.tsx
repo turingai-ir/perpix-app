@@ -20,6 +20,7 @@ interface SelectionDockOptions {
   onChange: (object: DesignObject) => void;
   onNudge: (timing: Timing) => void;
   onDelete: () => void;
+  onDeselect: () => void;
   onPreview: () => void;
 }
 
@@ -36,11 +37,13 @@ export function selectionDock({
   onChange,
   onNudge,
   onDelete,
+  onDeselect,
   onPreview,
 }: SelectionDockOptions) {
   if (!selected) return null;
   return {
     onDelete,
+    onDeselect,
     clipTools,
     extra: timelineOpen ? (
       <TimingNudge
