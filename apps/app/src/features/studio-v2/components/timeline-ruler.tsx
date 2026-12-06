@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Group, Layer, Line, Rect, Text } from "react-konva";
+import { Group, Layer, Rect, Shape } from "react-konva";
 import type Konva from "konva";
 
 import { RULER } from "../model/timeline-layout";
@@ -26,18 +26,23 @@ const stepFor = (pixelsPerSecond: number, gap: number) =>
   STEPS[STEPS.length - 1]!;
 
 /** Every `step` seconds from the start to `duration`. */
-const marks = (duration: number, step: number) =>
-  Array.from(
-    { length: Math.floor(duration / step) + 1 },
-    (_, index) => index * step,
-  );
+const forEachMark = (
+  duration: number,
+  step: number,
+  visit: (second: number) => void,
+) => {
+  for (let second = 0; second <= duration; second += step) visit(second);
+};
 
 interface TicksProps {
   duration: number;
   pixelsPerSecond: number;
 }
 
-/** The ruler's marks and labels. They change only with the length of the design and the scale, not with a scroll. */
+/**
+ * The ruler's marks and labels, painted as one shape: a mark per node would make zooming (which changes every
+ * one of them) rebuild hundreds of nodes. They change only with the length of the design and the scale.
+ */
 export const RulerTicks = memo(function RulerTicks({
   duration,
   pixelsPerSecond,
@@ -54,25 +59,31 @@ export const RulerTicks = memo(function RulerTicks({
   );
   return (
     <Layer listening={false}>
-      {marks(duration, step).map((second) => (
-        <Group key={second} x={timeToX(second, pixelsPerSecond)}>
-          <Line
-            points={[0, RULER - (second % labelEvery === 0 ? 10 : 5), 0, RULER]}
-            stroke={GRID}
-            strokeWidth={1}
-          />
-          {second % labelEvery === 0 ? (
-            <Text
-              x={3}
-              y={4}
-              text={clockLabel(second)}
-              fontSize={10}
-              fontFamily={fontFamily}
-              fill={RULER_TEXT}
-            />
-          ) : null}
-        </Group>
-      ))}
+      <Shape
+        listening={false}
+        sceneFunc={(context) => {
+          context.beginPath();
+          forEachMark(duration, step, (second) => {
+            const x = timeToX(second, pixelsPerSecond);
+            context.moveTo(x, RULER - (second % labelEvery === 0 ? 10 : 5));
+            context.lineTo(x, RULER);
+          });
+          context.setAttr("strokeStyle", GRID);
+          context.setAttr("lineWidth", 1);
+          context.stroke();
+          context.setAttr("fillStyle", RULER_TEXT);
+          context.setAttr("font", `10px ${fontFamily}`);
+          context.setAttr("textBaseline", "middle");
+          forEachMark(duration, step, (second) => {
+            if (second % labelEvery !== 0) return;
+            context.fillText(
+              clockLabel(second),
+              timeToX(second, pixelsPerSecond) + 3,
+              9,
+            );
+          });
+        }}
+      />
     </Layer>
   );
 });
@@ -84,28 +95,30 @@ export const GridLines = memo(function GridLines({
   height,
   width,
 }: TicksProps & { height: number; width: number }) {
+  const end = timeToX(duration, pixelsPerSecond);
   return (
     <Layer listening={false}>
-      {/* What lies beyond the end of the design. */}
-      <Rect
-        x={timeToX(duration, pixelsPerSecond)}
-        width={Math.max(0, width - timeToX(duration, pixelsPerSecond))}
-        height={height}
-        fill={BEYOND}
+      <Shape
+        listening={false}
+        sceneFunc={(context) => {
+          // What lies beyond the end of the design.
+          context.setAttr("fillStyle", BEYOND);
+          context.fillRect(end, 0, Math.max(0, width - end), height);
+          context.beginPath();
+          forEachMark(
+            duration,
+            stepFor(pixelsPerSecond, MIN_MARK_GAP),
+            (second) => {
+              const x = timeToX(second, pixelsPerSecond);
+              context.moveTo(x, 0);
+              context.lineTo(x, height);
+            },
+          );
+          context.setAttr("strokeStyle", GRID);
+          context.setAttr("lineWidth", 1);
+          context.stroke();
+        }}
       />
-      {marks(duration, stepFor(pixelsPerSecond, MIN_MARK_GAP)).map((second) => (
-        <Line
-          key={second}
-          points={[
-            timeToX(second, pixelsPerSecond),
-            0,
-            timeToX(second, pixelsPerSecond),
-            height,
-          ]}
-          stroke={GRID}
-          strokeWidth={1}
-        />
-      ))}
     </Layer>
   );
 });
