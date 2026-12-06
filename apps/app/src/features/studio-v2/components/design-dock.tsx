@@ -88,7 +88,6 @@ export function DesignDock({ categories, selection }: DesignDockProps) {
           <ToolbarButton
             key={kind}
             size="default"
-            variant="tinted"
             className="gap-1.5"
             onClick={() => {
               // Back to the categories, so the dock is where the user left it once the object is added.

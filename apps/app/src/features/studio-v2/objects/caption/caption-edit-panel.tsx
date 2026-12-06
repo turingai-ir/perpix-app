@@ -1,54 +1,45 @@
-import { useLayoutEffect, useRef } from "react";
-import { MinusIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import type { CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
-import { Input } from "@perpix/ui/components/input";
-import { ToolbarButton } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
-import { NudgeButton } from "../../components/nudge-button";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import { formatTime } from "../../model/timeline";
 import {
-  WORD_STEP_MS,
   nudgeWord,
+  phraseRanges,
   removeWord,
   setWordText,
 } from "./caption-words";
+import { WordEditor } from "./word-editor";
 
-interface TimeStepperProps {
-  label: string;
-  ms: number;
-  onStep: (deltaMs: number) => void;
+const WORDS_PER_PHRASE = 6;
+
+interface WordChipProps {
+  index: number;
+  text: string;
+  selected: boolean;
+  onPick: (index: number) => void;
 }
 
-function TimeStepper({ label, ms, onStep }: TimeStepperProps) {
-  const { t } = useAppTranslate();
+/** One word of a phrase; it is drawn again only when it or its selection changes, not on every key typed elsewhere. */
+const WordChip = memo(function WordChip({
+  index,
+  text,
+  selected,
+  onPick,
+}: WordChipProps) {
   return (
-    <div
-      className="gap-tight flex items-center"
-      role="group"
-      aria-label={label}
+    <Button
+      size="default"
+      variant={selected ? "tinted" : "outline"}
+      aria-pressed={selected}
+      onClick={() => onPick(index)}
     >
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <NudgeButton
-        label={t("features.studioV2.caption.earlier", { what: label })}
-        onStep={() => onStep(-WORD_STEP_MS)}
-      >
-        <MinusIcon aria-hidden />
-      </NudgeButton>
-      <output className="min-w-12 text-center text-xs tabular-nums">
-        {formatTime(ms / 1000)}
-      </output>
-      <NudgeButton
-        label={t("features.studioV2.caption.later", { what: label })}
-        onStep={() => onStep(WORD_STEP_MS)}
-      >
-        <PlusIcon aria-hidden />
-      </NudgeButton>
-    </div>
+      <bdi>{text || "…"}</bdi>
+    </Button>
   );
-}
+});
 
 interface CaptionEditPanelProps {
   open: boolean;
@@ -57,7 +48,10 @@ interface CaptionEditPanelProps {
   onChange: (words: CaptionWord[]) => void;
 }
 
-/** Every word of a caption with its text and the moment it starts and ends, to correct what was heard. */
+/**
+ * The caption read as phrases, as on a phone's own text editor: touch a word to select it, and its text and
+ * timing are corrected in the bar below, which stays in reach while the phrases scroll.
+ */
 export function CaptionEditPanel({
   open,
   onOpenChange,
@@ -65,6 +59,9 @@ export function CaptionEditPanel({
   onChange,
 }: CaptionEditPanelProps) {
   const { t } = useAppTranslate();
+  const [picked, setPicked] = useState(0);
+  const selected = Math.min(picked, Math.max(0, words.length - 1));
+  const phrases = useMemo(() => phraseRanges(words, WORDS_PER_PHRASE), [words]);
   // A held nudge steps from the latest words, which are one render behind.
   const latest = useRef(words);
   useLayoutEffect(() => {
@@ -74,6 +71,7 @@ export function CaptionEditPanel({
     latest.current = next;
     onChange(next);
   };
+  const word = words[selected];
 
   return (
     <ResponsivePanel
@@ -84,47 +82,48 @@ export function CaptionEditPanel({
       description={t("features.studioV2.caption.editHint")}
       closeLabel={t("features.studioV2.close")}
       footer={
-        <Button onClick={() => onOpenChange(false)}>
-          {t("features.studioV2.caption.done")}
-        </Button>
+        <div className="flex w-full flex-col gap-block">
+          {word ? (
+            <WordEditor
+              word={word}
+              index={selected}
+              count={words.length}
+              onText={(text, index) =>
+                push(setWordText(latest.current, index, text))
+              }
+              onNudge={(edge, delta) =>
+                push(nudgeWord(latest.current, selected, edge, delta))
+              }
+              onRemove={() => push(removeWord(latest.current, selected))}
+              onMove={setPicked}
+            />
+          ) : null}
+          <Button onClick={() => onOpenChange(false)}>
+            {t("features.studioV2.caption.done")}
+          </Button>
+        </div>
       }
     >
-      <ul className="gap-tight flex flex-col" data-testid="caption-words">
-        {words.map((word, index) => (
-          <li key={index} className="gap-tight flex flex-wrap items-center">
-            <Input
-              className="min-w-32 flex-1"
-              aria-label={t("features.studioV2.caption.word", {
-                number: index + 1,
-              })}
-              value={word.text}
-              onChange={(event) =>
-                push(setWordText(latest.current, index, event.target.value))
-              }
-            />
-            <TimeStepper
-              label={t("features.studioV2.caption.starts")}
-              ms={word.startMs}
-              onStep={(delta) =>
-                push(nudgeWord(latest.current, index, "start", delta))
-              }
-            />
-            <TimeStepper
-              label={t("features.studioV2.caption.ends")}
-              ms={word.endMs}
-              onStep={(delta) =>
-                push(nudgeWord(latest.current, index, "end", delta))
-              }
-            />
-            <ToolbarButton
-              aria-label={t("features.studioV2.caption.removeWord")}
-              onClick={() => push(removeWord(latest.current, index))}
-            >
-              <TrashIcon aria-hidden />
-            </ToolbarButton>
+      <ol className="flex flex-col gap-group" data-testid="caption-words">
+        {phrases.map(({ from, to }) => (
+          <li key={from} className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {formatTime((words[from]?.startMs ?? 0) / 1000)}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {words.slice(from, to).map((item, offset) => (
+                <WordChip
+                  key={from + offset}
+                  index={from + offset}
+                  text={item.text}
+                  selected={from + offset === selected}
+                  onPick={setPicked}
+                />
+              ))}
+            </div>
           </li>
         ))}
-      </ul>
+      </ol>
     </ResponsivePanel>
   );
 }

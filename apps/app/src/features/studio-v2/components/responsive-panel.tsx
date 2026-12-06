@@ -27,6 +27,8 @@ interface ResponsivePanelProps {
   description?: string;
   closeLabel: string;
   footer: ReactNode;
+  /** Whether it can be closed (close button, Escape, a tap outside); off while work that costs money runs. */
+  dismissible?: boolean;
   /** How wide the dialog gets from a tablet up. */
   size?: "default" | "lg";
   children?: ReactNode;
@@ -41,14 +43,19 @@ export function ResponsivePanel({
   closeLabel,
   footer,
   size = "default",
+  dismissible = true,
   children,
 }: ResponsivePanelProps) {
   const { md } = useViewportBreakpoint();
+  const label = dismissible ? closeLabel : undefined;
+  const change = (next: boolean) => {
+    if (dismissible || next) onOpenChange(next);
+  };
 
   if (md) {
     return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent closeLabel={closeLabel} size={size}>
+      <Dialog open={open} onOpenChange={change}>
+        <DialogContent closeLabel={label} size={size}>
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description ? (
@@ -63,8 +70,8 @@ export function ResponsivePanel({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent closeLabel={closeLabel}>
+    <Sheet open={open} onOpenChange={change}>
+      <SheetContent closeLabel={label}>
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           {description ? (

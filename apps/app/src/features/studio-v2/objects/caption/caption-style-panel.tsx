@@ -1,12 +1,9 @@
 import { useId, useMemo } from "react";
 
 import { CaptionPreview } from "@perpix/caption-renderer/react";
-import {
-  normalizeTemplate,
-  type Anchor,
-  type CaptionTemplate,
-} from "@perpix/caption-renderer";
+import { type Anchor, type CaptionTemplate } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
+import { ButtonGroup } from "@perpix/ui/components/button-group";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Switch } from "@perpix/ui/components/switch";
 import { useAppTranslate } from "@/shared/hooks";
@@ -20,14 +17,17 @@ import {
   withSafeZone,
 } from "./caption-style";
 
-const CARD_WIDTH = 160;
-const CARD_HEIGHT = 90;
+const CARD_HEIGHT = 176;
+const MIN_CARD_WIDTH = 112;
+const MAX_CARD_WIDTH = 240;
 const ANCHORS: Anchor[] = ["top", "middle", "bottom"];
 
 interface StyleCardProps {
   preset: CaptionPreset;
   template: CaptionTemplate;
   sample: ReturnType<typeof sampleOf>;
+  /** The card has the shape of the design, so a style is seen as it will look on it. */
+  width: number;
   selected: boolean;
   onSelect: () => void;
 }
@@ -36,6 +36,7 @@ function StyleCard({
   preset,
   template,
   sample,
+  width,
   selected,
   onSelect,
 }: StyleCardProps) {
@@ -45,18 +46,20 @@ function StyleCard({
         type="button"
         aria-pressed={selected}
         onClick={onSelect}
-        className="gap-tight flex w-full flex-col items-center rounded-control p-1 focus-visible:outline-ring aria-pressed:bg-primary/10"
+        className="gap-tight flex flex-col items-center rounded-control p-1.5 focus-visible:outline-ring aria-pressed:bg-primary/10"
       >
         <span className="block overflow-hidden rounded-control">
           <CaptionPreview
             template={template}
             words={sample.words}
             timeMs={sample.timeMs}
-            width={CARD_WIDTH}
+            width={width}
             height={CARD_HEIGHT}
           />
         </span>
-        <bdi className="text-xs">{preset.name}</bdi>
+        <bdi className="text-xs" style={{ maxWidth: width }}>
+          {preset.name}
+        </bdi>
       </button>
     </li>
   );
@@ -79,6 +82,12 @@ export function CaptionStylePanel({
   const { t } = useAppTranslate();
   const presets = usePresets();
   const safeZoneId = useId();
+  const cardWidth = Math.round(
+    Math.min(
+      MAX_CARD_WIDTH,
+      Math.max(MIN_CARD_WIDTH, (CARD_HEIGHT * object.width) / object.height),
+    ),
+  );
   const sample = useMemo(() => sampleOf(object.words), [object.words]);
   const groups = [
     {
@@ -126,13 +135,15 @@ export function CaptionStylePanel({
             className="flex flex-col gap-group"
           >
             <h3 className="text-sm font-semibold">{title}</h3>
-            <ul className="grid grid-cols-2 gap-group sm:grid-cols-3">
+            <ul className="flex flex-wrap gap-group">
               {items.map((preset) => (
                 <StyleCard
                   key={preset.uuid}
                   preset={preset}
-                  template={normalizeTemplate(preset.config)}
+                  // What a pick would make of this caption, with its position and safe area kept.
+                  template={withPreset(object.template, preset.config)}
                   sample={sample}
+                  width={cardWidth}
                   selected={object.preset === preset.uuid}
                   onSelect={() =>
                     onChange({
@@ -152,14 +163,15 @@ export function CaptionStylePanel({
           <h3 className="text-sm font-semibold">
             {t("features.studioV2.caption.position")}
           </h3>
-          <div className="gap-tight flex">
+          <ButtonGroup
+            variant="outline"
+            aria-label={t("features.studioV2.caption.position")}
+          >
             {ANCHORS.map((anchor) => (
               <Button
                 key={anchor}
                 variant={
-                  object.template.layout.anchor === anchor
-                    ? "tinted"
-                    : "outline"
+                  object.template.layout.anchor === anchor ? "tinted" : "plain"
                 }
                 aria-pressed={object.template.layout.anchor === anchor}
                 onClick={() =>
@@ -169,7 +181,7 @@ export function CaptionStylePanel({
                 {t(`features.studioV2.caption.anchors.${anchor}`)}
               </Button>
             ))}
-          </div>
+          </ButtonGroup>
         </section>
         <label
           htmlFor={safeZoneId}

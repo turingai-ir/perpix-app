@@ -1,4 +1,4 @@
-import type { CaptionWord } from "@perpix/caption-renderer";
+import { buildPages, type CaptionWord } from "@perpix/caption-renderer";
 
 /** The shortest a word may be shown, so a word cannot be shrunk away by nudging. */
 export const MIN_WORD_MS = 50;
@@ -45,3 +45,22 @@ export const removeWord = (
   words: readonly CaptionWord[],
   index: number,
 ): CaptionWord[] => words.filter((_, i) => i !== index);
+
+/** The index range `[from, to)` of one phrase: the words that are on screen together. */
+export interface PhraseRange {
+  from: number;
+  to: number;
+}
+
+/** Cuts the words into the phrases the caption shows, in order, so a correction is made where it is read. */
+export const phraseRanges = (
+  words: readonly CaptionWord[],
+  perPhrase: number,
+): PhraseRange[] => {
+  let from = 0;
+  return buildPages(words, perPhrase).map((page) => {
+    const range = { from, to: from + page.words.length };
+    from = range.to;
+    return range;
+  });
+};

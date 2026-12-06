@@ -107,10 +107,17 @@ test("a video from the device sends only its sound and gets a caption clip", asy
 }) => {
   const sent = await openWithVideo(page);
   await makeCaptions(page);
-
+  // Work that costs money cannot be cancelled half way: no way out until it ends.
+  await expect(page.getByRole("button", { name: "انصراف" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await expect(
-    page.getByRole("button", { name: /^سلام به پرپیکس/ }),
-  ).toBeVisible({ timeout: 20_000 });
+    page.getByRole("button", { name: "در حال ساخت…" }),
+  ).toBeVisible();
+
+  // The new caption is selected, so its own tools show.
+  await expect(page.getByRole("button", { name: "ویرایش کلمه‌ها" })).toBeVisible(
+    { timeout: 20_000 },
+  );
   expect(sent.upload).toBe("audio/mpeg");
   expect(sent.transcript).toMatchObject({
     file_uuid: AUDIO_FILE,
@@ -127,10 +134,13 @@ test("the words of a caption can be corrected and the style picked", async ({
     timeout: 20_000,
   });
 
-  const words = page.getByTestId("caption-words").getByRole("textbox");
+  const words = page.getByTestId("caption-words").getByRole("button");
   await expect(words).toHaveCount(3);
-  await words.nth(2).fill("پرپیکس!");
-  await page.getByRole("button", { name: "حذف کلمه" }).first().click();
+  // A word is picked, and its text and timing are corrected in the bar below.
+  await words.nth(2).click();
+  await page.getByRole("textbox").fill("پرپیکس!");
+  await expect(words.nth(2)).toHaveText("پرپیکس!");
+  await page.getByRole("button", { name: "حذف کلمه" }).click();
   await expect(words).toHaveCount(2);
   await page.getByRole("button", { name: "تمام" }).click();
 
