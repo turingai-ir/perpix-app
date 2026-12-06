@@ -9,6 +9,14 @@ import {
 import { REFERENCE_TEMPLATES } from "../references";
 
 describe("normalizeTemplate", () => {
+  it("reads a newer version as version 2, not as the first format", () => {
+    const template = normalizeTemplate({
+      version: 3,
+      base: { font: { size: 100 } },
+    });
+    expect(template.base.font.size).toBe(100);
+  });
+
   it("never throws on junk and gives a complete template", () => {
     for (const junk of [
       null,

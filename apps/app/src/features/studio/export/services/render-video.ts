@@ -1,3 +1,4 @@
+import { captionFamilies } from "@perpix/caption-renderer";
 import { offscreenCaptions } from "@perpix/caption-renderer/offscreen";
 import {
   AudioSampleSource,
@@ -21,8 +22,11 @@ import { exportDirectory } from "./export-storage";
 type RenderRequest = Extract<ExportRequest, { type: "render" }>;
 
 async function loadFont(project: RenderRequest["project"]) {
-  const { family } = project.template.base.font;
-  if (family.toLowerCase() !== "dastkhat") return;
+  // Any family of the template counts, not only the base one: a role may use the bundled font.
+  const family = captionFamilies(project.template).find(
+    (name) => name.toLowerCase() === "dastkhat",
+  );
+  if (!family) return;
   const face = await new FontFace(
     family,
     "url(/fonts/dastkhat/Dastkhat-Variable.woff2)",

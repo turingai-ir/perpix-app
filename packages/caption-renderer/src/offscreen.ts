@@ -3,21 +3,29 @@ import { CaptionRenderer } from "./renderer";
 import type { CaptionTemplate } from "./template";
 import type { CaptionWord } from "./words";
 
-/** A detached Konva layer draws the same caption as the editor in a dedicated worker. */
+/**
+ * A detached Konva layer draws the same caption as the editor, in a dedicated worker or on the page. In a worker
+ * Konva's globals are set for it alone; on the page they are left as they are, because the editor's stage uses them.
+ */
 export function offscreenCaptions(
   template: CaptionTemplate,
   words: readonly CaptionWord[],
   width: number,
   height: number,
 ) {
-  Konva.Util.createCanvasElement = () =>
-    Object.assign(new OffscreenCanvas(1, 1), {
-      style: {},
-    }) as unknown as HTMLCanvasElement;
-  Konva.pixelRatio = 1;
-  Konva.autoDrawEnabled = false;
+  const inWorker = typeof document === "undefined";
+  if (inWorker) {
+    Konva.Util.createCanvasElement = () =>
+      Object.assign(new OffscreenCanvas(1, 1), {
+        style: {},
+      }) as unknown as HTMLCanvasElement;
+    Konva.pixelRatio = 1;
+    Konva.autoDrawEnabled = false;
+  }
   const layer = new Layer({ listening: false });
   layer.batchDraw = () => layer;
+  // One canvas pixel per design pixel, whatever the screen's density.
+  layer.getCanvas().setPixelRatio(1);
   layer.getCanvas().setSize(width, height);
   const renderer = new CaptionRenderer(layer, template);
   renderer.setWords(words);

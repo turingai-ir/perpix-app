@@ -304,6 +304,9 @@ const normalizeV2 = (raw: Raw): CaptionTemplate => {
  */
 export const normalizeTemplate = (raw: unknown): CaptionTemplate => {
   if (!isRecord(raw)) return DEFAULT_TEMPLATE;
-  if (raw.version === 2) return normalizeV2(raw);
+  // Version 1 has no `version` field. A newer one is read as far as this version understands it.
+  if (typeof raw.version === "number" && raw.version >= 2) {
+    return normalizeV2(raw);
+  }
   return normalizeV2(legacyToTemplate(raw));
 };

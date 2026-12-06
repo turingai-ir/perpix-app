@@ -56,8 +56,11 @@ const makeSegmenter = (): SegmenterLike | null => {
   return ctor ? new ctor(undefined, { granularity: "grapheme" }) : null;
 };
 
+/** Built once: making a segmenter is costly, and every word of every page asks for it. */
+let segmenter: SegmenterLike | null | undefined;
+
 const splitLetters = (text: string): string[] => {
-  const segmenter = makeSegmenter();
+  if (segmenter === undefined) segmenter = makeSegmenter();
   return segmenter
     ? Array.from(segmenter.segment(text), (part) => part.segment)
     : Array.from(text);

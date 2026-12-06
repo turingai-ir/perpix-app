@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Layer, Rect, Stage } from "./konva";
-import { ensureCaptionFont } from "./fonts";
+import { captionFamilies, ensureCaptionFont } from "./fonts";
 import { CaptionRenderer } from "./renderer";
 import type { CaptionTemplate } from "./template";
 import type { CaptionWord } from "./words";
@@ -55,6 +55,7 @@ export function CaptionPreview({
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [width, height, background]);
 
+  const families = captionFamilies(template).join("|");
   useEffect(() => {
     let cancelled = false;
     void ensureCaptionFont(template).then(() => {
@@ -67,11 +68,7 @@ export function CaptionPreview({
       cancelled = true;
     };
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    template.base.font.family,
-    template.base.font.weight,
-    template.base.font.italic,
-  ]);
+  }, [families, template.base.font.weight, template.base.font.italic]);
 
   // Each input has its own effect, so a new moment only redraws and never
   // rebuilds the laid-out words, which is the costly part.
