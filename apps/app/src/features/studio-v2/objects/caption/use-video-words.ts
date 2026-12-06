@@ -7,7 +7,7 @@ import type { VideoObject } from "../video/video-model";
 import type { SpokenWord } from "./caption-model";
 import { transcribeFile, type SpeechLanguage } from "./transcribe";
 
-export type WordsStage = "idle" | "extracting" | "uploading" | "transcribing";
+export type WordsStage = "idle" | "extracting" | "uploading" | "transcribing" | "reviewing";
 
 /** The audio could not be got from a video on this device; `reason` is the key under `studio.localVideo`. */
 export class AudioUnavailable extends Error {
@@ -57,7 +57,13 @@ export function useVideoWords(designId: string) {
       const file = await fileOf(video, signal);
       signal.throwIfAborted();
       setStage("transcribing");
-      const { words } = await transcribeFile(file.uuid, language, signal);
+      const { words } = await transcribeFile(
+        file.uuid,
+        language,
+        signal,
+        // A transcript an operator is checking takes longer; say so instead of looking stuck.
+        (current) => setStage(current.in_review ? "reviewing" : "transcribing"),
+      );
       return words.map((word) => ({
         text: word.text,
         startMs: word.start_ms + file.shiftMs,

@@ -5,6 +5,8 @@ const transcriptSummarySchema = z.object({
   uuid: z.string(),
   file_uuid: z.string(),
   status: z.enum(["PROCESSING", "COMPLETED", "FAILED"]),
+  /** An operator is checking the words before they are released. */
+  in_review: z.boolean().default(false),
   language: z.string().nullable(),
   duration_ms: z.number().nullable(),
   failure_message: z.string().nullable(),

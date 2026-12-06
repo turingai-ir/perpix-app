@@ -9,12 +9,18 @@ import {
 import { toast } from "@perpix/ui/components/toast";
 import { usePresets } from "@/features/studio";
 import { useAppTranslate } from "@/shared/hooks";
+import { HttpStatus } from "@/shared/utils";
+import {
+  FetchHttpError,
+  FetchNetworkError,
+  FetchTimeoutError,
+} from "@/shared/utils/custom-fetch/fetch-errors";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import type { CanvasSize } from "../base";
 import type { DesignObject } from "../design-object";
 import type { VideoObject } from "../video/video-model";
 import { captionForVideo } from "./caption-model";
-import { TranscriptFailedError, type SpeechLanguage } from "./transcribe";
+import type { SpeechLanguage } from "./transcribe";
 import { AudioUnavailable, useVideoWords } from "./use-video-words";
 
 const LANGUAGES: SpeechLanguage[] = ["auto", "fa", "en"];
@@ -48,14 +54,26 @@ export function AutoCaptionPanel({
   const presets = usePresets();
   const isLocal = video.source.kind === "local";
 
-  const failureKey = (error: unknown) => {
+  /**
+   * The message for a failure, or null when the app already told the user: every failed request is reported by
+   * the app (network, pricing sheet, daily limit, the server's own message), so only what it cannot know is said here.
+   */
+  const failureKey = (error: unknown): string | null => {
     if (error instanceof AudioUnavailable) {
       return `features.studio.localVideo.${error.reason}`;
     }
-    if (error instanceof TranscriptFailedError) {
-      return "features.studioV2.caption.failed";
+    if (error instanceof FetchHttpError) {
+      return error.response.status === HttpStatus.NOT_FOUND
+        ? "features.studioV2.caption.expired"
+        : null;
     }
-    return "features.studioV2.caption.network";
+    if (
+      error instanceof FetchNetworkError ||
+      error instanceof FetchTimeoutError
+    ) {
+      return null;
+    }
+    return "features.studioV2.caption.failed";
   };
 
   const start = async () => {
@@ -72,7 +90,8 @@ export function AutoCaptionPanel({
       onAdd(captionForVideo(video, words, canvas, first));
       onOpenChange(false);
     } catch (error) {
-      if (!controller.signal.aborted) toast.error(t(failureKey(error)));
+      const key = controller.signal.aborted ? null : failureKey(error);
+      if (key) toast.error(t(key));
     } finally {
       setWorking(false);
     }

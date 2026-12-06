@@ -31,6 +31,7 @@ export async function transcribeFile(
   fileUuid: string,
   language: SpeechLanguage,
   signal: AbortSignal,
+  onUpdate?: (transcript: Transcript) => void,
 ): Promise<Transcript> {
   const deadline = Date.now() + GIVE_UP_MS;
   let transcript = await requestTranscript({
@@ -38,6 +39,7 @@ export async function transcribeFile(
     language,
   });
   while (transcript.status === "PROCESSING") {
+    onUpdate?.(transcript);
     if (Date.now() > deadline) throw new TranscriptFailedError("timeout");
     await sleep(TRANSCRIPT_POLL_MS, signal);
     transcript = await getTranscript(transcript.uuid, signal);
