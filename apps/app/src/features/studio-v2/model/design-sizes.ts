@@ -8,11 +8,11 @@ interface DesignSize {
   height: number;
 }
 
-/** The common social media canvases a new design can start from. */
+/** The common social media canvases a new design can start from. A video starts vertical, as a story or a reel. */
 export const DESIGN_SIZE_PRESETS: readonly DesignSize[] = [
+  { id: "instagramStory", width: 1080, height: 1920 },
   { id: "instagramSquare", width: 1080, height: 1080 },
   { id: "instagramPortrait", width: 1080, height: 1350 },
-  { id: "instagramStory", width: 1080, height: 1920 },
   { id: "youtubeThumbnail", width: 1280, height: 720 },
   { id: "xPost", width: 1600, height: 900 },
   { id: "linkedinPost", width: 1200, height: 627 },

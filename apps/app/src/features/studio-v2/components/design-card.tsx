@@ -12,10 +12,13 @@ import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import type { DesignSummary } from "../model/design";
 import { formatSize } from "../model/design-sizes";
+import type { ThumbnailView } from "../hooks/use-design-thumbnails";
 import { SizeThumb } from "./size-thumb";
 
 interface DesignCardProps {
   design: DesignSummary;
+  /** The picture this device has of the design, if any. */
+  thumbnail?: ThumbnailView;
   onOpen: (design: DesignSummary) => void;
   onDelete: (design: DesignSummary) => void;
 }
@@ -24,7 +27,12 @@ interface DesignCardProps {
  * A design in the list. On a phone it is a full-width row (thumbnail, title, size); from a tablet up it is a
  * tile. The whole card opens the design; the menu is the only other control, so there is no nested button.
  */
-export function DesignCard({ design, onOpen, onDelete }: DesignCardProps) {
+export function DesignCard({
+  design,
+  thumbnail,
+  onOpen,
+  onDelete,
+}: DesignCardProps) {
   const { t } = useAppTranslate();
   const menuLabel = t("features.studioV2.list.menuLabel", {
     title: design.title,
@@ -39,11 +47,32 @@ export function DesignCard({ design, onOpen, onDelete }: DesignCardProps) {
         className="flex w-full pressable items-center gap-block rounded-card p-inset-sm pe-14 text-start focus-ring md:flex-col md:items-stretch md:gap-group md:pe-inset-sm"
       >
         <CardMedia className="flex size-16 shrink-0 items-center justify-center md:aspect-4/3 md:size-auto">
-          <SizeThumb
-            width={design.width}
-            height={design.height}
-            className="size-8 md:size-20"
-          />
+          {thumbnail ? (
+            <span className="flex size-full items-center justify-center">
+              <span
+                className="overflow-hidden rounded-sm shadow-raised"
+                style={{
+                  aspectRatio: `${design.width} / ${design.height}`,
+                  [design.width >= design.height ? "width" : "height"]: "100%",
+                  maxHeight: "100%",
+                  maxWidth: "100%",
+                  background: thumbnail.background,
+                }}
+              >
+                <img
+                  src={thumbnail.url}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              </span>
+            </span>
+          ) : (
+            <SizeThumb
+              width={design.width}
+              height={design.height}
+              className="size-8 md:size-20"
+            />
+          )}
         </CardMedia>
         <span className="flex min-w-0 flex-1 flex-col md:px-1 md:pe-10">
           <Typography

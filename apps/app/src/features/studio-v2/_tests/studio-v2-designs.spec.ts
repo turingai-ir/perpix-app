@@ -851,7 +851,8 @@ test("the selected clip is nudged by a tenth of a second and its exact span is s
 test("a held nudge button keeps stepping", async ({ page }) => {
   const { clip } = await openWithClip(page);
   const later = page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" });
-  // On a phone the nudges must be on screen without scrolling the dock.
+  // The object's own tools come first in the dock, so the nudges follow them and the dock scrolls to reach them.
+  await later.scrollIntoViewIfNeeded();
   await expect(later).toBeInViewport();
   const box = await later.boundingBox();
   if (!box) throw new Error("no button");
@@ -969,6 +970,7 @@ test("a design is exported as a video without a long task on the page", async ({
   );
   const download = page.waitForEvent("download", { timeout: 60_000 });
   await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
   const file = await download;
 
   const stream = await file.createReadStream();
@@ -1007,10 +1009,10 @@ const setAnimation = async (
   preset: string,
 ) => {
   await page.getByRole("button", { name: "انیمیشن", exact: true }).click();
-  await page
-    .getByRole("group", { name: end })
-    .getByRole("button", { name: preset, exact: true })
-    .click();
+  // Entrance and exit are one choice at a time.
+  const panel = page.getByRole("dialog");
+  await panel.getByRole("button", { name: end, exact: true }).click();
+  await panel.getByRole("button", { name: preset, exact: true }).click();
 };
 
 test("an entrance chosen in the animation panel is saved, and undo takes it back", async ({

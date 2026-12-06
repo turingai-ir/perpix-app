@@ -2,6 +2,7 @@ import type { Ref } from "react";
 
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import type { DesignSummary } from "../model/design";
+import { useDesignThumbnails } from "../hooks/use-design-thumbnails";
 import { DesignCard } from "./design-card";
 
 const GRID =
@@ -22,6 +23,7 @@ export function DesignGrid({
   onOpen,
   onDelete,
 }: DesignGridProps) {
+  const thumbnails = useDesignThumbnails(designs.map((design) => design.uuid));
   return (
     <>
       <ul className={GRID}>
@@ -29,6 +31,7 @@ export function DesignGrid({
           <DesignCard
             key={design.uuid}
             design={design}
+            thumbnail={thumbnails.get(design.uuid)}
             onOpen={onOpen}
             onDelete={onDelete}
           />

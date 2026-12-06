@@ -11,6 +11,7 @@ import { OVERSCAN, useCanvasFit } from "../hooks/use-canvas-fit";
 import { useCanvasSnapping } from "../hooks/use-canvas-snapping";
 import { useElementSize } from "../hooks/use-element-size";
 import { useSelectionHandles } from "../hooks/use-selection-handles";
+import { useThumbnailCapture } from "../hooks/use-thumbnail-capture";
 import { useVideoPlayback } from "../hooks/use-video-playback";
 import { ObjectNode } from "./object-node";
 import { OverflowGhostLayer } from "./overflow-ghost-layer";
@@ -66,6 +67,16 @@ export function DesignCanvas({
     stageRef,
   });
 
+  useThumbnailCapture({
+    designId,
+    layerRef: objectsLayerRef,
+    width,
+    height,
+    scale,
+    offset,
+    objects,
+    background,
+  });
   useCanvasPlayback({
     objects,
     selected,
