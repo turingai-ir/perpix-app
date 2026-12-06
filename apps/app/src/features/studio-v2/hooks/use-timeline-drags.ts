@@ -16,6 +16,7 @@ import {
   resizeClipStart,
   roundTime,
   snapClip,
+  steppedTotal,
   snapTime,
   type Timing,
 } from "../model/timeline";
@@ -41,6 +42,9 @@ export type ClipDraft =
       total?: number;
     } & Timing)
   | null;
+
+/** About how many pixels the timeline grows by at once while a clip is carried past the end of the design. */
+const GROW_STEP_PX = 120;
 
 interface DragOptions {
   latest: RefObject<TimelineLatest>;
@@ -75,7 +79,10 @@ export function useTimelineDrags({
 
   const controller = useMemo<ClipController>(() => {
     // The design's length when a move began: while a clip is carried past the end the timeline grows with it.
-    const move: { base: number | null } = { base: null };
+    const move: { base: number | null; shown: number | null } = {
+      base: null,
+      shown: null,
+    };
     // The guide is moved on its node, like the playhead, so a drag renders nothing for it.
     const showGuide = (time: number | null) => {
       const line = guide.current;
@@ -122,12 +129,17 @@ export function useTimelineDrags({
         // A clip can be carried past the end, and the design grows to hold it, up to the longest it can be.
         const timing = moveClip(object, at, MAX_DURATION);
         const end = endOf(timing);
-        const growing = end > move.base;
-        if (growing || latest.current.duration !== move.base) {
+        const shown = steppedTotal(
+          move.base,
+          end,
+          Math.max(1, Math.ceil(GROW_STEP_PX / latest.current.pixelsPerSecond)),
+          MAX_DURATION,
+        );
+        // The timeline is drawn again only when it grows a step, not at every move.
+        if (shown !== move.shown) {
+          move.shown = shown;
           setDraft(
-            growing
-              ? { id: object.id, ...timing, total: roundTime(end) }
-              : null,
+            shown === null ? null : { id: object.id, ...timing, total: shown },
           );
         }
         showSpan({ ...object, ...timing });
@@ -137,6 +149,7 @@ export function useTimelineDrags({
         const { objects } = latest.current;
         const timing = moveClip(object, start, MAX_DURATION);
         move.base = null;
+        move.shown = null;
         setDraft(null);
         showSpan(null);
         showGuide(null);

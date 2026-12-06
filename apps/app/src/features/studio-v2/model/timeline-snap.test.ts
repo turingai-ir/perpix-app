@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { snapClip } from "./timeline";
+import { snapClip, steppedTotal } from "./timeline";
 
 describe("snapClip", () => {
   const lines = [0, 10, 40];
@@ -26,5 +26,22 @@ describe("snapClip", () => {
 
   it("locks onto nothing without lines", () => {
     expect(snapClip(10.01, 5, [], 0.38)).toEqual({ start: 10, line: null });
+  });
+});
+
+describe("steppedTotal", () => {
+  it("is null while the clip is inside the design", () => {
+    expect(steppedTotal(60, 55, 5, 600)).toBeNull();
+    expect(steppedTotal(60, 60, 5, 600)).toBeNull();
+  });
+
+  it("grows in whole steps past the end", () => {
+    expect(steppedTotal(60, 60.1, 5, 600)).toBe(65);
+    expect(steppedTotal(60, 65, 5, 600)).toBe(65);
+    expect(steppedTotal(60, 65.1, 5, 600)).toBe(70);
+  });
+
+  it("never grows past the longest a design can be", () => {
+    expect(steppedTotal(598, 599, 5, 600)).toBe(600);
   });
 });

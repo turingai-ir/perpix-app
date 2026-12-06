@@ -163,6 +163,21 @@ export const snapClip = (
     : { start: roundTime(byEnd! - duration), line: byEnd };
 };
 
+/**
+ * How long the design is drawn while a clip is carried to `end`, past the design's `base` length: it grows in
+ * steps of `step` seconds, up to `max`, or is null while the clip is inside. Growing at every move would draw
+ * the whole timeline again for each one; the design's real length is set when the clip is let go.
+ */
+export const steppedTotal = (
+  base: number,
+  end: number,
+  step: number,
+  max: number,
+): number | null =>
+  end <= base
+    ? null
+    : Math.min(max, base + Math.ceil((end - base) / step) * step);
+
 /** `3.2` as `0:03.2`. */
 export const formatTime = (seconds: number): string => {
   const tenths = Math.round(Math.max(0, seconds) * 10);
