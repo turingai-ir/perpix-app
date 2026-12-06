@@ -2130,11 +2130,15 @@ export interface components {
      * @enum {string}
      */
     readonly AiRegistryModelSupportedTypesEnum:
-      "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
+      | "TEXT"
+      | "IMAGE"
+      | "AUDIO"
+      | "VIDEO";
     /** AiRegistryModelUpdateRequest */
     readonly AiRegistryModelUpdateRequest: {
       readonly model_owner?:
-        components["schemas"]["AiRegistryModelOwnerEnum"] | null;
+        | components["schemas"]["AiRegistryModelOwnerEnum"]
+        | null;
       /** Name */
       readonly name?: string | null;
       /** Display Name */
@@ -2205,7 +2209,8 @@ export interface components {
       /** Cost To Usdmicro */
       readonly cost_to_usdmicro?: number | null;
       readonly unavailable_reason?:
-        components["schemas"]["AiRegistryProviderUnavailableReasonEnum"] | null;
+        | components["schemas"]["AiRegistryProviderUnavailableReasonEnum"]
+        | null;
       /**
        * Has Api Key
        * @default false
@@ -2241,7 +2246,8 @@ export interface components {
       /** Label */
       readonly label: string | null;
       readonly unavailable_reason?:
-        components["schemas"]["AiRegistryProviderUnavailableReasonEnum"] | null;
+        | components["schemas"]["AiRegistryProviderUnavailableReasonEnum"]
+        | null;
     };
     /**
      * AiRegistryProviderKeyRequest
@@ -2260,14 +2266,20 @@ export interface components {
      * @enum {string}
      */
     readonly AiRegistryProviderNameEnum:
-      "RUNWARE" | "AIMLAPI" | "KIE" | "OPENAI" | "GOOGLE" | "OPENROUTER";
+      | "RUNWARE"
+      | "AIMLAPI"
+      | "KIE"
+      | "OPENAI"
+      | "GOOGLE"
+      | "OPENROUTER";
     /**
      * AiRegistryProviderUnavailableReasonEnum
      * @description Why routing skips a provider for new requests until it is cleared.
      * @enum {string}
      */
     readonly AiRegistryProviderUnavailableReasonEnum:
-      "OUT_OF_CREDIT" | "AUTH_FAILED";
+      | "OUT_OF_CREDIT"
+      | "AUTH_FAILED";
     /** AiRegistryProviderUpdateRequest */
     readonly AiRegistryProviderUpdateRequest: {
       /** Display Name */
@@ -2276,13 +2288,15 @@ export interface components {
       readonly base_api_url?: string | null;
       /** Api Keys */
       readonly api_keys?:
-        readonly components["schemas"]["AiRegistryProviderKeyRequest"][] | null;
+        | readonly components["schemas"]["AiRegistryProviderKeyRequest"][]
+        | null;
       /** Rate Limit Per Min */
       readonly rate_limit_per_min?: number | null;
       /** Cost To Usdmicro */
       readonly cost_to_usdmicro?: number | null;
       readonly unavailable_reason?:
-        components["schemas"]["AiRegistryProviderUnavailableReasonEnum"] | null;
+        | components["schemas"]["AiRegistryProviderUnavailableReasonEnum"]
+        | null;
       /** Meta */
       readonly meta?: {
         readonly [key: string]: unknown;
@@ -2339,7 +2353,8 @@ export interface components {
        * @example SUCCESS
        */
       readonly task_status?:
-        components["schemas"]["AiTaskMessageStatusEnum"] | null;
+        | components["schemas"]["AiTaskMessageStatusEnum"]
+        | null;
       /**
        * Message
        * @description Text content, normalized prompt, or error explanation associated with this message.
@@ -2383,13 +2398,21 @@ export interface components {
      * @enum {string}
      */
     readonly AiTaskMessageStatusEnum:
-      "PENDING" | "IN_PROGRESS" | "SUCCESS" | "FAILED";
+      | "PENDING"
+      | "IN_PROGRESS"
+      | "SUCCESS"
+      | "FAILED";
     /**
      * AiTaskRuleEnum
      * @enum {string}
      */
     readonly AiTaskRuleEnum:
-      "SYSTEM" | "USER" | "ASSISTANT" | "TOOL" | "FUNCTION" | "INLINE";
+      | "SYSTEM"
+      | "USER"
+      | "ASSISTANT"
+      | "TOOL"
+      | "FUNCTION"
+      | "INLINE";
     /**
      * AiTaskTypeEnum
      * @enum {string}
@@ -2471,7 +2494,10 @@ export interface components {
       | 1903
       | 1904
       | 1906
-      | 1907;
+      | 1907
+      | 1908
+      | 1909
+      | 1910;
     /** ApplicationErrorResponse */
     readonly ApplicationErrorResponse: {
       /**
@@ -2793,7 +2819,10 @@ export interface components {
       /** Reason */
       readonly reason: string;
     };
-    /** GenerationDetail */
+    /**
+     * GenerationDetail
+     * @description The workflow state of one generation, with its endpoint and the Wallet reservation it holds.
+     */
     readonly GenerationDetail: {
       /**
        * Uuid
@@ -2815,7 +2844,8 @@ export interface components {
       readonly provider_name: string | null;
       readonly status: components["schemas"]["GenerationStatusEnum"];
       readonly review_reason:
-        components["schemas"]["GenerationReviewReasonEnum"] | null;
+        | components["schemas"]["GenerationReviewReasonEnum"]
+        | null;
       /** Last Error */
       readonly last_error: string | null;
       /** Attempts */
@@ -2860,7 +2890,10 @@ export interface components {
      * @enum {string}
      */
     readonly GenerationFailureActionEnum:
-      "MODIFY_INPUT" | "RETRY_LATER" | "RETRY_NOW" | "CONTACT_SUPPORT";
+      | "MODIFY_INPUT"
+      | "RETRY_LATER"
+      | "RETRY_NOW"
+      | "CONTACT_SUPPORT";
     /**
      * GenerationFailureReasonEnum
      * @description Why a generation failed, as far as the user can act on it; the provider's own code is kept apart.
@@ -2883,7 +2916,8 @@ export interface components {
      * @enum {string}
      */
     readonly GenerationReviewReasonEnum:
-      "COST_UNRESOLVED" | "RESULT_UNREADABLE";
+      | "COST_UNRESOLVED"
+      | "RESULT_UNREADABLE";
     /** GenerationReviewResponse */
     readonly GenerationReviewResponse: {
       /**
@@ -2893,7 +2927,8 @@ export interface components {
       readonly uuid: string;
       readonly status: components["schemas"]["GenerationStatusEnum"];
       readonly review_reason:
-        components["schemas"]["GenerationReviewReasonEnum"] | null;
+        | components["schemas"]["GenerationReviewReasonEnum"]
+        | null;
     };
     /** GenerationSetCostRequest */
     readonly GenerationSetCostRequest: {
@@ -3029,7 +3064,10 @@ export interface components {
      * @enum {string}
      */
     readonly PaymentFulfillmentStatus:
-      "NOT_READY" | "PENDING" | "SUCCEEDED" | "NEEDS_REVIEW";
+      | "NOT_READY"
+      | "PENDING"
+      | "SUCCEEDED"
+      | "NEEDS_REVIEW";
     /** PaymentsRow */
     readonly PaymentsRow: {
       /**
@@ -3144,7 +3182,8 @@ export interface components {
       /** Has Api Key */
       readonly has_api_key: boolean;
       readonly unavailable_reason:
-        components["schemas"]["AiRegistryProviderUnavailableReasonEnum"] | null;
+        | components["schemas"]["AiRegistryProviderUnavailableReasonEnum"]
+        | null;
       /**
        * Created At
        * Format: date-time
@@ -3600,7 +3639,10 @@ export interface components {
      * @enum {string}
      */
     readonly WalletOperationSourceEnum:
-      "admin" | "ai_gateway_request" | "ai_task_message" | "subscription";
+      | "admin"
+      | "ai_gateway_request"
+      | "ai_task_message"
+      | "subscription";
     /** WalletTransactionResponse */
     readonly WalletTransactionResponse: {
       /**
@@ -4186,9 +4228,11 @@ export interface operations {
         readonly user_uuid?: string | null;
         readonly search?: string | null;
         readonly financial_status?:
-          components["schemas"]["PaymentFinancialStatus"] | null;
+          | components["schemas"]["PaymentFinancialStatus"]
+          | null;
         readonly fulfillment_status?:
-          components["schemas"]["PaymentFulfillmentStatus"] | null;
+          | components["schemas"]["PaymentFulfillmentStatus"]
+          | null;
         readonly target_type?: string | null;
       };
       readonly header?: never;
@@ -4245,9 +4289,11 @@ export interface operations {
         readonly user_uuid?: string | null;
         readonly search?: string | null;
         readonly financial_status?:
-          components["schemas"]["PaymentFinancialStatus"] | null;
+          | components["schemas"]["PaymentFinancialStatus"]
+          | null;
         readonly fulfillment_status?:
-          components["schemas"]["PaymentFulfillmentStatus"] | null;
+          | components["schemas"]["PaymentFulfillmentStatus"]
+          | null;
         readonly target_type?: string | null;
       };
       readonly header?: never;
@@ -4304,9 +4350,11 @@ export interface operations {
         readonly user_uuid?: string | null;
         readonly search?: string | null;
         readonly financial_status?:
-          components["schemas"]["PaymentFinancialStatus"] | null;
+          | components["schemas"]["PaymentFinancialStatus"]
+          | null;
         readonly fulfillment_status?:
-          components["schemas"]["PaymentFulfillmentStatus"] | null;
+          | components["schemas"]["PaymentFulfillmentStatus"]
+          | null;
         readonly target_type?: string | null;
       };
       readonly header?: never;
@@ -4470,9 +4518,11 @@ export interface operations {
         readonly search?: string | null;
         readonly wallet_uuid?: string | null;
         readonly type?:
-          components["schemas"]["WalletTransactionTypeEnum"] | null;
+          | components["schemas"]["WalletTransactionTypeEnum"]
+          | null;
         readonly source?:
-          components["schemas"]["WalletOperationSourceEnum"] | null;
+          | components["schemas"]["WalletOperationSourceEnum"]
+          | null;
         readonly performed_by_admin_uuid?: string | null;
         readonly direction?: ("credit" | "debit") | null;
       };
@@ -4531,9 +4581,11 @@ export interface operations {
         readonly search?: string | null;
         readonly wallet_uuid?: string | null;
         readonly type?:
-          components["schemas"]["WalletTransactionTypeEnum"] | null;
+          | components["schemas"]["WalletTransactionTypeEnum"]
+          | null;
         readonly source?:
-          components["schemas"]["WalletOperationSourceEnum"] | null;
+          | components["schemas"]["WalletOperationSourceEnum"]
+          | null;
         readonly performed_by_admin_uuid?: string | null;
         readonly direction?: ("credit" | "debit") | null;
       };
@@ -4592,9 +4644,11 @@ export interface operations {
         readonly search?: string | null;
         readonly wallet_uuid?: string | null;
         readonly type?:
-          components["schemas"]["WalletTransactionTypeEnum"] | null;
+          | components["schemas"]["WalletTransactionTypeEnum"]
+          | null;
         readonly source?:
-          components["schemas"]["WalletOperationSourceEnum"] | null;
+          | components["schemas"]["WalletOperationSourceEnum"]
+          | null;
         readonly performed_by_admin_uuid?: string | null;
         readonly direction?: ("credit" | "debit") | null;
       };
@@ -4759,9 +4813,11 @@ export interface operations {
         readonly search?: string | null;
         readonly wallet_uuid?: string | null;
         readonly type?:
-          components["schemas"]["WalletTransactionTypeEnum"] | null;
+          | components["schemas"]["WalletTransactionTypeEnum"]
+          | null;
         readonly source?:
-          components["schemas"]["WalletOperationSourceEnum"] | null;
+          | components["schemas"]["WalletOperationSourceEnum"]
+          | null;
         readonly performed_by_admin_uuid?: string | null;
         readonly direction?: ("credit" | "debit") | null;
       };
@@ -4991,7 +5047,8 @@ export interface operations {
         readonly search?: string | null;
         readonly plan_uuid?: string | null;
         readonly status?:
-          ("active" | "expired" | "replaced" | "scheduled") | null;
+          | ("active" | "expired" | "replaced" | "scheduled")
+          | null;
       };
       readonly header?: never;
       readonly path?: never;
@@ -5048,7 +5105,8 @@ export interface operations {
         readonly search?: string | null;
         readonly plan_uuid?: string | null;
         readonly status?:
-          ("active" | "expired" | "replaced" | "scheduled") | null;
+          | ("active" | "expired" | "replaced" | "scheduled")
+          | null;
       };
       readonly header?: never;
       readonly path?: never;
@@ -5105,7 +5163,8 @@ export interface operations {
         readonly search?: string | null;
         readonly plan_uuid?: string | null;
         readonly status?:
-          ("active" | "expired" | "replaced" | "scheduled") | null;
+          | ("active" | "expired" | "replaced" | "scheduled")
+          | null;
       };
       readonly header?: never;
       readonly path?: never;
@@ -5698,7 +5757,8 @@ export interface operations {
         readonly search?: string | null;
         readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
         readonly review_reason?:
-          components["schemas"]["GenerationReviewReasonEnum"] | null;
+          | components["schemas"]["GenerationReviewReasonEnum"]
+          | null;
         readonly open_only?: boolean;
         readonly model_uuid?: string | null;
         readonly provider_uuid?: string | null;
@@ -5801,7 +5861,8 @@ export interface operations {
         readonly search?: string | null;
         readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
         readonly review_reason?:
-          components["schemas"]["GenerationReviewReasonEnum"] | null;
+          | components["schemas"]["GenerationReviewReasonEnum"]
+          | null;
         readonly open_only?: boolean;
         readonly model_uuid?: string | null;
         readonly provider_uuid?: string | null;
@@ -5859,7 +5920,8 @@ export interface operations {
         readonly search?: string | null;
         readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
         readonly review_reason?:
-          components["schemas"]["GenerationReviewReasonEnum"] | null;
+          | components["schemas"]["GenerationReviewReasonEnum"]
+          | null;
         readonly open_only?: boolean;
         readonly model_uuid?: string | null;
         readonly provider_uuid?: string | null;
@@ -5917,7 +5979,8 @@ export interface operations {
         readonly search?: string | null;
         readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
         readonly review_reason?:
-          components["schemas"]["GenerationReviewReasonEnum"] | null;
+          | components["schemas"]["GenerationReviewReasonEnum"]
+          | null;
         readonly open_only?: boolean;
         readonly model_uuid?: string | null;
         readonly provider_uuid?: string | null;
@@ -5975,7 +6038,8 @@ export interface operations {
         readonly search?: string | null;
         readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
         readonly review_reason?:
-          components["schemas"]["GenerationReviewReasonEnum"] | null;
+          | components["schemas"]["GenerationReviewReasonEnum"]
+          | null;
         readonly open_only?: boolean;
         readonly model_uuid?: string | null;
         readonly provider_uuid?: string | null;
@@ -6030,15 +6094,18 @@ export interface operations {
         readonly created_to?: string | null;
         readonly tag?: string | null;
         readonly input_type?:
-          components["schemas"]["AiRegistryModelSupportedTypesEnum"] | null;
+          | components["schemas"]["AiRegistryModelSupportedTypesEnum"]
+          | null;
         readonly output_type?:
-          components["schemas"]["AiRegistryModelSupportedTypesEnum"] | null;
+          | components["schemas"]["AiRegistryModelSupportedTypesEnum"]
+          | null;
         readonly provider_uuid?: string | null;
         readonly resource_uuid?: string | null;
         readonly search?: string | null;
         readonly is_active?: boolean | null;
         readonly model_owner?:
-          components["schemas"]["AiRegistryModelOwnerEnum"] | null;
+          | components["schemas"]["AiRegistryModelOwnerEnum"]
+          | null;
       };
       readonly header?: never;
       readonly path?: never;
@@ -6123,15 +6190,18 @@ export interface operations {
         readonly created_to?: string | null;
         readonly tag?: string | null;
         readonly input_type?:
-          components["schemas"]["AiRegistryModelSupportedTypesEnum"] | null;
+          | components["schemas"]["AiRegistryModelSupportedTypesEnum"]
+          | null;
         readonly output_type?:
-          components["schemas"]["AiRegistryModelSupportedTypesEnum"] | null;
+          | components["schemas"]["AiRegistryModelSupportedTypesEnum"]
+          | null;
         readonly provider_uuid?: string | null;
         readonly resource_uuid?: string | null;
         readonly search?: string | null;
         readonly is_active?: boolean | null;
         readonly model_owner?:
-          components["schemas"]["AiRegistryModelOwnerEnum"] | null;
+          | components["schemas"]["AiRegistryModelOwnerEnum"]
+          | null;
       };
       readonly header?: never;
       readonly path?: never;
@@ -6927,7 +6997,8 @@ export interface operations {
     readonly requestBody?: {
       readonly content: {
         readonly "application/json":
-          components["schemas"]["AdminReasonRequest"] | null;
+          | components["schemas"]["AdminReasonRequest"]
+          | null;
       };
     };
     readonly responses: {
@@ -6983,7 +7054,8 @@ export interface operations {
     readonly requestBody?: {
       readonly content: {
         readonly "application/json":
-          components["schemas"]["AdminReasonRequest"] | null;
+          | components["schemas"]["AdminReasonRequest"]
+          | null;
       };
     };
     readonly responses: {
@@ -7038,7 +7110,8 @@ export interface operations {
     readonly requestBody?: {
       readonly content: {
         readonly "application/json":
-          components["schemas"]["AdminReasonRequest"] | null;
+          | components["schemas"]["AdminReasonRequest"]
+          | null;
       };
     };
     readonly responses: {
@@ -7093,7 +7166,8 @@ export interface operations {
     readonly requestBody?: {
       readonly content: {
         readonly "application/json":
-          components["schemas"]["AdminReasonRequest"] | null;
+          | components["schemas"]["AdminReasonRequest"]
+          | null;
       };
     };
     readonly responses: {
@@ -7510,9 +7584,11 @@ export interface operations {
       readonly query: {
         readonly user_uuid: string;
         readonly type?:
-          components["schemas"]["WalletTransactionTypeEnum"] | null;
+          | components["schemas"]["WalletTransactionTypeEnum"]
+          | null;
         readonly source?:
-          components["schemas"]["WalletOperationSourceEnum"] | null;
+          | components["schemas"]["WalletOperationSourceEnum"]
+          | null;
         readonly offset?: number;
         readonly limit?: number;
       };
@@ -9041,7 +9117,7 @@ export const applicationErrorCodeValues: ReadonlyArray<
   1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506,
   1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802,
   1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816,
-  1900, 1901, 1902, 1903, 1904, 1906, 1907,
+  1900, 1901, 1902, 1903, 1904, 1906, 1907, 1908, 1909, 1910,
 ];
 export const currencyUnitEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CurrencyUnitEnum"]
@@ -9279,6 +9355,9 @@ export const ApplicationErrorCodeMap = {
   1904: 1904,
   1906: 1906,
   1907: 1907,
+  1908: 1908,
+  1909: 1909,
+  1910: 1910,
 } as const;
 export type ApplicationErrorCodeKey = keyof typeof ApplicationErrorCodeMap;
 export type ApplicationErrorCodeValue =
