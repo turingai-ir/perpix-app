@@ -3,12 +3,14 @@ import {
   Captions,
   Check,
   Edit,
+  ListOrdered,
   PlusCircle,
   Trash2,
   XCircle,
 } from "lucide-react";
 import { useCaptionPresets } from "../hooks/use-caption-presets";
 import { useCaptionPresetActions } from "../hooks/use-caption-preset-actions";
+import { CaptionPresetsOrderDialog } from "./caption-presets-order-dialog";
 import { CaptionPresetFormDialog } from "./caption-preset-form-dialog";
 import {
   DataTable,
@@ -27,6 +29,7 @@ export function CaptionPresetsPage() {
   const { t } = useAppTranslate();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editing, setEditing] = useState<CaptionPreset | null>(null);
+  const [isOrdering, setIsOrdering] = useState(false);
   const [deleting, setDeleting] = useState<CaptionPreset | null>(null);
 
   const { data, isPending, isError, refetch } = useCaptionPresets();
@@ -199,18 +202,29 @@ export function CaptionPresetsPage() {
               })}
             </p>
           </div>
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setIsDialogOpen(true);
-            }}
-            className="cursor-pointer gap-2 shadow-xs"
-          >
-            <PlusCircle className="size-4" />
-            {t("features.studio.captionPresets.createNew", {
-              defaultValue: "افزودن قالب جدید",
-            })}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              disabled={items.length < 2}
+              onClick={() => setIsOrdering(true)}
+              className="cursor-pointer gap-2 shadow-xs"
+            >
+              <ListOrdered className="size-4" />
+              ترتیب نمایش
+            </Button>
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setIsDialogOpen(true);
+              }}
+              className="cursor-pointer gap-2 shadow-xs"
+            >
+              <PlusCircle className="size-4" />
+              {t("features.studio.captionPresets.createNew", {
+                defaultValue: "افزودن قالب جدید",
+              })}
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -234,6 +248,12 @@ export function CaptionPresetsPage() {
         onOpenChange={setIsDialogOpen}
         initialPreset={editing}
         nextSortOrder={nextSortOrder}
+      />
+
+      <CaptionPresetsOrderDialog
+        open={isOrdering}
+        onOpenChange={setIsOrdering}
+        presets={items}
       />
 
       <ConfirmDialog

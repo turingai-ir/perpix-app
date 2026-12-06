@@ -4,6 +4,7 @@ import { useAppTranslate } from "@/hooks";
 import {
   createCaptionPreset,
   deleteCaptionPreset,
+  reorderCaptionPresets,
   updateCaptionPreset,
 } from "../services/caption-preset-service";
 import type { SaveCaptionPresetBody } from "../model/caption-preset";
@@ -64,7 +65,23 @@ export function useCaptionPresetActions() {
     onError: fail,
   });
 
+  const reorderMutation = useMutation({
+    mutationFn: (presetUuids: readonly string[]) =>
+      reorderCaptionPresets(presetUuids),
+    onSuccess: () => {
+      toast.success(
+        t("features.studio.captionPresets.actions.reorderSuccess", {
+          defaultValue: "ترتیب نمایش قالب‌ها ذخیره شد.",
+        }),
+      );
+      refresh();
+    },
+    onError: fail,
+  });
+
   return {
+    reorderPresets: reorderMutation.mutateAsync,
+    isReordering: reorderMutation.isPending,
     createPreset: createMutation.mutateAsync,
     updatePreset: updateMutation.mutateAsync,
     deletePreset: deleteMutation.mutateAsync,

@@ -971,6 +971,26 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/admin/v1/studio/caption-presets/order": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /**
+     * Reorder Caption Presets
+     * @description Show these presets first, in this order, in one step.
+     */
+    readonly put: operations["admin_studio_reorder_caption_presets"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/admin/v1/studio/caption-presets/{preset_uuid}": {
     readonly parameters: {
       readonly query?: never;
@@ -2555,6 +2575,14 @@ export interface components {
       /** Items */
       readonly items: readonly components["schemas"]["CaptionPresetResponse"][];
     };
+    /** CaptionPresetOrderRequest */
+    readonly CaptionPresetOrderRequest: {
+      /**
+       * Preset Uuids
+       * @description Presets to show first, in this order; each at most once.
+       */
+      readonly preset_uuids: readonly string[];
+    };
     /** CaptionPresetResponse */
     readonly CaptionPresetResponse: {
       /**
@@ -4089,6 +4117,8 @@ export type SchemaApplicationErrorResponse =
 export type SchemaAuditRow = components["schemas"]["AuditRow"];
 export type SchemaCaptionPresetListResponse =
   components["schemas"]["CaptionPresetListResponse"];
+export type SchemaCaptionPresetOrderRequest =
+  components["schemas"]["CaptionPresetOrderRequest"];
 export type SchemaCaptionPresetResponse =
   components["schemas"]["CaptionPresetResponse"];
 export type SchemaChargeWalletRequest =
@@ -7429,6 +7459,48 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["CaptionPresetResponse"];
+        };
+      };
+      /** @description Unprocessable Content */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+        };
+      };
+    };
+  };
+  readonly admin_studio_reorder_caption_presets: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["CaptionPresetOrderRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["CaptionPresetListResponse"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
         };
       };
       /** @description Unprocessable Content */

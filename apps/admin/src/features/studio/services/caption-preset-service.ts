@@ -99,3 +99,16 @@ export async function deleteCaptionPreset(presetUuid: string) {
     handleFetchError(error);
   }
 }
+
+export async function reorderCaptionPresets(presetUuids: readonly string[]) {
+  try {
+    const result = await apiClient.PUT(
+      "/api/admin/v1/studio/caption-presets/order",
+      { body: { preset_uuids: [...presetUuids] } },
+    );
+    if (result.error) throw new CaptionPresetActionError("server");
+    return result.data;
+  } catch (error) {
+    handleFetchError(error);
+  }
+}
