@@ -4,7 +4,7 @@ type DefaultRouteModule = { default: ComponentType };
 
 const reloadStorageKey = "perpix:dynamic-import-reload";
 const dynamicImportFailurePattern =
-  /Failed to fetch|Importing a module script failed/i;
+  /Failed to fetch|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i;
 let pendingRouteImports = 0;
 let routeImportFailed = false;
 
@@ -16,7 +16,7 @@ function shouldReloadForDynamicImportFailure(error: unknown): boolean {
   return dynamicImportFailurePattern.test(error.message);
 }
 
-function reloadOnce(): boolean {
+export function reloadOnce(): boolean {
   try {
     if (window.sessionStorage.getItem(reloadStorageKey)) {
       return false;
@@ -58,4 +58,14 @@ export async function loadRouteModule(
       }
     }
   }
+}
+
+/**
+ * Vite reports a failed preload of any dynamic import (a `lazy()` component, not only a route) with this event.
+ * After a deployment the open page still asks for files of the build before, so it is reloaded once to get the new one.
+ */
+export function recoverFromPreloadErrors() {
+  window.addEventListener("vite:preloadError", (event) => {
+    if (reloadOnce()) event.preventDefault();
+  });
 }
