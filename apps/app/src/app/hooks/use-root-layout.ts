@@ -129,6 +129,19 @@ export function useRootLayout() {
         if (error.response.status === HttpStatus.INTERNAL_SERVER_ERROR) {
           toast.error(t("common.fetchErrors.serverError"));
         }
+        // An unavailable service carries a message written for the user (say, a model not switched on).
+        if (error.response.status === HttpStatus.SERVICE_UNAVAILABLE) {
+          let message = t("common.fetchErrors.serverError");
+          try {
+            const parseError = await error.response.clone().json();
+            if (typeof parseError?.detail === "string") {
+              message = parseError.detail;
+            }
+          } catch {
+            /* empty */
+          }
+          toast.error(message);
+        }
       }
     };
 
