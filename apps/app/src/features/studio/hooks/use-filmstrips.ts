@@ -62,6 +62,16 @@ async function decodeFilmstrip(file: Blob): Promise<Filmstrip | null> {
 }
 
 const strips = new Map<string, Promise<Filmstrip | null>>();
+/**
+ * One filmstrip is decoded at a time. A phone allows only a few hardware decoders at once (iOS above all), and
+ * the ones that play the design must not lose theirs to a strip.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+const inQueue = <T>(job: () => Promise<T>): Promise<T> => {
+  const next = queue.then(job, job);
+  queue = next.catch(() => {});
+  return next;
+};
 
 /**
  * The filmstrip of every video in the design, by `mediaId`, decoded once per video and kept for the visit. A
@@ -87,7 +97,9 @@ export function useFilmstrips(
         strips.set(
           key,
           resolveMedia(designId, video)
-            .then((file) => (file ? decodeFilmstrip(file) : null))
+            .then((file) =>
+              file ? inQueue(() => decodeFilmstrip(file)) : null,
+            )
             .catch(() => null),
         );
       }

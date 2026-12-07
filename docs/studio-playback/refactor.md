@@ -26,7 +26,7 @@
 | R6 | منتظر محک |
 | R7 | انجام شد جز proxy: بازسازی decoder یک‌بار پس از خطا، توقف در `hidden`، آزادسازی decoder ویدیوهایی که در لحظه‌ی فعلی روی صفحه نیستند. **انجام نشده:** proxy برای >1080p (به محک و تصمیم سمت دستگاه/سرور وابسته است)، سقف سخت‌گیرانه وقتی بیش از `maxDecoders` ویدیو هم‌زمان دیده می‌شوند، یکپارچگی با `resource-ledger`. در مرورگر واقعاً background‌شده تست نشده |
 | R8 | نیازمند تأیید نصب `pixi.js` |
-| R9 | مانده |
+| R9 | نیمه: مسیر legacy و پرچم `engine` وجود ندارد (بررسی شد). filmstrip حالا یکی‌یکی decode می‌شود تا decoderهای پخش را در iOS نگیرد. **انجام نشده:** filmstrip در Worker (به همان دروازه‌ی Worker/Safari در R6 وابسته است)؛ RUM (Sentry فعلی `tracesSampleRate: 0` دارد و زیرساخت/تصمیم جمع‌آوری معیارها لازم است) |
 
 پروفایل `batchDraw` (Chromium headless روی دسکتاپ، CPU کند‌شده ۴×، dev build، ویدیوی ۸ ثانیه‌ای، ۴ ثانیه play، CDP Profiler): **فرضیه رد شد.** کل رسم Konva (`drawScene`/`_drawChildren`/`batchDraw`) حدود ۱٫۱٪ زمان نمونه‌ها بود (`redrawTimed` و `place` هر کدام ~۰٫۱٪). ۷۲٪ زمان `(program)` است، یعنی کار native (decode، raster، compositor) که پروفایل JS نشان نمی‌دهد. در سمت JS بزرگ‌ترین مورد رندر مجدد React هنگام play است (~۱۵٪ شامل dev overhead؛ `TimelineHeader` با `TimeReadout`/`Slider`/دکمه‌ها ~۲٫۵٪). رسیدن به ۱۷fps در این شرایط یعنی گلوگاه در کار native است؛ برای تأیید روی گوشی به trace واقعی Safari/Chrome Android نیاز است. نتیجه: حذف `batchDraw` ارزش اولویت ندارد؛ اولویت بعدی رندر مجدد `TimelineHeader` در play و سپس trace native.
 
