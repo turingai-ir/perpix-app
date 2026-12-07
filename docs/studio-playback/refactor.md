@@ -11,7 +11,24 @@
 - **export:** ‏`workers/export-*.ts` و `render-frame.ts` (رسم `paintDocument` روی `OffscreenCanvas` در Worker) با `FrameCursor` جدا در `export-frames.ts`.
 - **منابع:** ‏`services/resource-ledger.ts`، `media-store.worker.ts` (OPFS).
 
-یعنی اساس WebCodecs و Web Audio از قبل هست؛ ریفکتور بیشتر «جابه‌جایی کار از main thread، ساعت و lifecycle درست، و یکی‌کردن مسیر preview/export» است و بازنویسی از صفر نیست. قاعده‌ی کلی: هر فاز پشت feature flag و با مسیر قدیمی قابل برگشت.
+یعنی اساس WebCodecs و Web Audio از قبل هست؛ ریفکتور بیشتر «جابه‌جایی کار از main thread، ساعت و lifecycle درست، و یکی‌کردن مسیر preview/export» است و بازنویسی از صفر نیست. قاعده‌ی کلی (تصمیم نهایی): **مسیر قدیمی کنار گذاشته شد؛ پرچم `engine` و مسیر دوگانه نداریم.** هر فاز مستقیم روی همین کد، با تست رفتاری و در PR کوچک.
+
+## وضعیت اجرا
+
+| فاز | وضعیت |
+|---|---|
+| R0 | محک ساخته شد (`apps/app/bench/`)؛ **نتیجه‌ی گوشی واقعی هنوز نیست**؛ پرچم `engine` حذف شد |
+| R1 | انجام شد: `audioSignature` پایدار؛ صدا با ویرایش طرح قطع نمی‌شود |
+| R2 | انجام شد: `AudioClock` (مهلت شروع ۱٫۵ ثانیه؛ مقدار حدسی) |
+| R3 | انجام شد به شکل ساده‌تر: `FrameCursor` مشترک بین preview و export؛ رابط `FrameSource` **عمداً ساخته نشد** (قاعده‌ی سه‌گانه) |
+| R4 | منتظر trace/محک |
+| R5 | نیمه: `FrameGovernor` انجام شد (۲۰٪ فریم دیرتر از ۵۰ms در پنجره‌ی ۶۰ تایی ⇒ کاهش اندازه‌ی decode تا ۷۵٪، حداقل ۴۸۰px؛ **آستانه‌ها حدسی**). `pickTier` و probe قابلیت منتظر داده‌ی دستگاه |
+| R6 | منتظر محک |
+| R7 | بخش اصلی انجام شد: بازسازی decoder یک‌بار پس از خطا، توقف در `hidden`. مانده: proxy و ledger حافظه. تست در مرورگر واقعاً background‌شده انجام نشده |
+| R8 | نیازمند تأیید نصب `pixi.js` |
+| R9 | مانده |
+
+تأییدنشده: فرضیه‌ی `batchDraw` در هر فریم (`redrawTimed`، `use-playhead-nodes`) هنوز پروفایل نشده.
 
 ## فازها
 
@@ -19,7 +36,7 @@
 - اجرای محک `apps/app/bench/` روی ≥۳ گوشی؛ ثبت نتیجه در `docs/studio-playback/bench-results.md`.
 - ثبت trace پخش فعلی (Safari Web Inspector و Chrome) برای تأیید گلوگاه‌ها: هزینه‌ی به‌روزرسانی نودهای Konva هنگام play، decode روی main thread، رسم کپشن. [تأیید در R0]
 - شمارنده‌های dev-only: frame-time، فریم افتاده، زمان decode/رسم، حافظه‌ی تخمینی.
-- پرچم `engine` (legacy | new) و تست‌های رفتاری پخش فعلی (seek، pause، cut، صدا) که قبل و بعد باید سبز بمانند.
+- تست‌های رفتاری پخش فعلی (seek، pause، cut، صدا) که قبل و بعد باید سبز بمانند.
 - **خروج:** عددهای پایه‌ی هر دستگاه و تصمیم نهایی دروازه‌ها در `plan.md` §۴.
 
 ### R1 — اصلاح‌های ارزان روی مسیر فعلی (۱–۲ روز، موازی با R0)
@@ -50,7 +67,7 @@
 فقط اگر دروازه‌ی `texImage2D(VideoFrame)` و پروفایل کپشن (S3) برد را نشان دهد. نصب `pixi.js` نیازمند **تأیید صریح** (AGENTS.md). پشت Tier T2/پرچم؛ Canvas2D همیشه fallback.
 
 ### R9 — filmstrip، RUM، پاک‌سازی
-filmstrip در Worker؛ RUM برای تنظیم آستانه‌ها؛ حذف مسیر legacy و پرچم `engine` پس از یک چرخه‌ی پایدار.
+filmstrip در Worker؛ RUM برای تنظیم آستانه‌ها؛ حذف مسیر legacy (مسیر legacy از قبل حذف شده است).
 
 ## ترتیب و وابستگی
 R0 → (R1 ∥ R2) → R3 → R4 → R5 → R6 → R7 → R8? → R9. فازهای R1 تا R5 به نتیجه‌ی محک بسته نیستند و می‌توانند قبل از R6 مرج شوند.
