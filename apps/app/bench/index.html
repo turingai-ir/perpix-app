@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PerPix playback bench</title>
+    <style>
+      body { font: 14px system-ui; margin: 12px; background: #111; color: #eee; }
+      button { font: inherit; padding: 10px 14px; margin: 4px 4px 4px 0; }
+      pre { white-space: pre-wrap; background: #000; padding: 8px; border-radius: 6px; }
+      canvas, video { max-width: 100%; background: #222; }
+      h2 { margin: 18px 0 4px; font-size: 15px; }
+    </style>
+  </head>
+  <body>
+    <h1>PerPix playback bench</h1>
+    <p>Pick a phone video (H.264, ideally 1080p+), then run each test. Copy the JSON at the bottom and send it back.</p>
+    <input id="file" type="file" accept="video/*" />
+    <h2>0. Capabilities</h2><button data-t="caps">Run</button>
+    <h2>1. Decode speed (main thread vs Worker)</h2><button data-t="decode">Run</button>
+    <h2>2. Concurrent decoders</h2><button data-t="concurrent">Run</button>
+    <h2>3. Frame upload cost (2D / WebGL texImage2D)</h2><button data-t="upload">Run</button>
+    <h2>4. &lt;video&gt; from File vs OPFS file</h2><button data-t="opfs">Run</button>
+    <h2>5. Persian text in Worker vs main</h2><button data-t="persian">Run</button><div id="persian"></div>
+    <h2>6. Decoder after background</h2><button data-t="background">Run</button>
+    <h2>Results</h2><pre id="out">{}</pre>
+    <button id="copy">Copy JSON</button>
+    <video id="v" muted playsinline hidden></video>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
