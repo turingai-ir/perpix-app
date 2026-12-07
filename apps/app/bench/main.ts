@@ -300,6 +300,35 @@ const tests: Record<string, () => Promise<unknown>> = {
       );
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
+    // Pixi: the same two textures, updated every frame, drawn by its renderer.
+    const { Application, ImageSource, Sprite, Texture } =
+      await import("pixi.js");
+    const cp = makeCanvas();
+    const app = new Application();
+    await app.init({
+      canvas: cp,
+      width: cw,
+      height: ch,
+      preference: "webgl",
+      autoStart: false,
+      antialias: false,
+      resolution: 1,
+    });
+    const videoSource = new ImageSource({ resource: frames[0]! });
+    const captionSource = new ImageSource({ resource: caption });
+    const videoSprite = new Sprite(new Texture({ source: videoSource }));
+    const captionSprite = new Sprite(new Texture({ source: captionSource }));
+    videoSprite.width = cw;
+    videoSprite.height = ch;
+    app.stage.addChild(videoSprite, captionSprite);
+    const rPixi = await run((fr) => {
+      videoSource.resource = fr;
+      videoSource.update();
+      captionSource.update();
+      app.renderer.render(app.stage);
+    });
+    app.destroy(false, { children: true });
+    cp.remove();
     c2.remove();
     cg.remove();
     frames.forEach((x) => x.close());
@@ -307,6 +336,7 @@ const tests: Record<string, () => Promise<unknown>> = {
       canvas: `${cw}x${ch}`,
       canvas2d: r2d,
       webgl2: rGl,
+      pixi: rPixi,
       note: "The caption texture is uploaded every frame (worst case: a caption that changes each frame). Compare cpuP95 and lateFrames; WebGL only wins if lateFrames is lower AND cpu is not several x higher.",
     };
   },
