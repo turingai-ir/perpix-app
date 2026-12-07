@@ -141,6 +141,9 @@ export function useVideoPlayback({
           const at = mediaTimeAt(video, time);
           if (playhead.playing) void entry.session.play(at);
           else void entry.session.seek(at);
+        } else {
+          // Not on screen now: its decoder is not needed, and a phone allows only a few at once.
+          entry.session.release();
         }
       }
     },

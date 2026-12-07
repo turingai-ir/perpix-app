@@ -3,6 +3,7 @@ import { CanvasSink, type WrappedCanvas } from "mediabunny";
 import { DecodeRecovery } from "../model/decode-recovery";
 import { FrameGovernor } from "../model/frame-governor";
 import { FrameCursor } from "./frame-cursor";
+import { deviceTier } from "./engine-capability";
 import { openVideo } from "./media-input";
 
 /**
@@ -31,7 +32,7 @@ export class VideoSession {
   private failed = false;
   private readonly recovery = new DecodeRecovery();
   private readonly governor = new FrameGovernor();
-  private maxSide = PREVIEW_MAX_SIDE;
+  private maxSide = Math.min(PREVIEW_MAX_SIDE, deviceTier().maxSide);
   private readonly input;
 
   constructor(
@@ -171,6 +172,14 @@ export class VideoSession {
     this.maxSide = Math.max(MIN_SIDE, Math.round(this.maxSide * 0.75));
     this.stopFrames();
     this.sink = null;
+  }
+
+  /** Lets go of the decoder while the video is not on screen; the next frame asked for builds it again. */
+  release() {
+    this.stopFrames();
+    this.sink = null;
+    this.lastTime = -1;
+    this.seekId++;
   }
 
   private stopFrames() {
