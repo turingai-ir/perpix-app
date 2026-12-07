@@ -1,8 +1,10 @@
 # معماری موتور پخش استودیو (نسخهٔ ۳ — WebGL2 + Worker + AudioWorklet)
 
-> **به‌روزرسانی دامنهٔ پشتیبانی:** هدف دستگاه‌های ۲۰۲۳ به بعد است (کف iOS 17 و Android 13+)؛ اشاره‌های قدیمی به iOS 16.4 در این سند اصلاح شده‌اند. برای نتیجهٔ تحقیق و معماری پیشنهادی نهایی ببینید [research/reports/معماری بهینه پخش ویدیو موبایل.md](research/reports/معماری بهینه پخش ویدیو موبایل.md) و [studio-playback-engine-v3-pixi.md](studio-playback-engine-v3-pixi.md).
+> **بایگانی:** این سند پیش‌نویس تاریخی است و پلن معتبر در [`../plan.md`](../plan.md) است. اگر با آن تناقض دارد، `plan.md` ملاک است.
 
-> این سند طراحی کامل **مسیر ۳** برای حل مشکل افت فریم، کندی روی موبایل و قطع‌ووصلی صدا در پخش استودیو است و در امتداد [STUDIO_V2_PERFORMANCE.md](../apps/app/docs/agent-guides/STUDIO_V2_PERFORMANCE.md) و [FRONTEND_ARCHITECTURE_FULL.md](../apps/app/docs/agent-guides/FRONTEND_ARCHITECTURE_FULL.md) نوشته شده است.
+> **به‌روزرسانی دامنهٔ پشتیبانی:** هدف دستگاه‌های ۲۰۲۳ به بعد است (کف iOS 17 و Android 13+)؛ اشاره‌های قدیمی به iOS 16.4 در این سند اصلاح شده‌اند. برای نتیجهٔ تحقیق و معماری پیشنهادی نهایی ببینید [research/reports/معماری بهینه پخش ویدیو موبایل.md](../../research/reports/معماری بهینه پخش ویدیو موبایل.md) و [studio-playback-engine-v3-pixi.md](./v3-pixi.md).
+
+> این سند طراحی کامل **مسیر ۳** برای حل مشکل افت فریم، کندی روی موبایل و قطع‌ووصلی صدا در پخش استودیو است و در امتداد [STUDIO_V2_PERFORMANCE.md](../../../apps/app/docs/agent-guides/STUDIO_V2_PERFORMANCE.md) و [FRONTEND_ARCHITECTURE_FULL.md](../../../apps/app/docs/agent-guides/FRONTEND_ARCHITECTURE_FULL.md) نوشته شده است.
 
 ---
 
@@ -45,7 +47,7 @@
 - همچنین در `hooks/use-video-playback.ts` آرایهٔ `videos` (که با هر تغییر `objects` مرجع جدید می‌گیرد) در آرایهٔ وابستگی‌های `useEffect` صدا قرار دارد؛ بنابراین ویرایش هر شیء سند هنگام پخش می‌تواند افکت را پاک‌سازی (`audio.stop()`) و صدا را قطع کند.
 
 ### ۱.۵ چرا پیاده‌سازی فعلی با سند معماری Studio v2 فاصله افتاد؟
-در [STUDIO_V2_PERFORMANCE.md](../apps/app/docs/agent-guides/STUDIO_V2_PERFORMANCE.md) (§۳، §۴ و §۶) از ابتدا طراحی درست پیش‌بینی شده بود (دیکود در Media Worker، آزادسازی فوری `VideoFrame.close()`، کش لایه‌های ثابت، و رندر GPU)، اما هنگام پیاده‌سازی اولیهٔ ویدیو، `VideoSession`، `AudioPlayback` و `useFilmstrips` همگی روی Main Thread و درون چرخهٔ Konva 2D قرار گرفتند. معماری زیر، سیستم را دقیقاً به مسیر اصولی و استاندارد برمی‌گرداند.
+در [STUDIO_V2_PERFORMANCE.md](../../../apps/app/docs/agent-guides/STUDIO_V2_PERFORMANCE.md) (§۳، §۴ و §۶) از ابتدا طراحی درست پیش‌بینی شده بود (دیکود در Media Worker، آزادسازی فوری `VideoFrame.close()`، کش لایه‌های ثابت، و رندر GPU)، اما هنگام پیاده‌سازی اولیهٔ ویدیو، `VideoSession`، `AudioPlayback` و `useFilmstrips` همگی روی Main Thread و درون چرخهٔ Konva 2D قرار گرفتند. معماری زیر، سیستم را دقیقاً به مسیر اصولی و استاندارد برمی‌گرداند.
 
 ---
 
