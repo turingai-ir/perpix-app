@@ -1,6 +1,7 @@
 import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
 import { DecodeRecovery } from "../model/decode-recovery";
+import { FrameGovernor } from "../model/frame-governor";
 import { FrameCursor } from "./frame-cursor";
 import { openVideo } from "./media-input";
 
@@ -10,6 +11,8 @@ import { openVideo } from "./media-input";
  * full size.
  */
 const PREVIEW_MAX_SIDE = 1280;
+/** A device that cannot keep up is asked for smaller frames, down to this side. */
+const MIN_SIDE = 480;
 /** A jump further than this while playing starts the decoder again from there, instead of decoding up to it. */
 const MAX_CATCH_UP = 1;
 
@@ -27,6 +30,8 @@ export class VideoSession {
   private disposed = false;
   private failed = false;
   private readonly recovery = new DecodeRecovery();
+  private readonly governor = new FrameGovernor();
+  private maxSide = PREVIEW_MAX_SIDE;
   private readonly input;
 
   constructor(
@@ -53,7 +58,7 @@ export class VideoSession {
     if (!track || this.disposed) return null;
     const scale = Math.min(
       1,
-      PREVIEW_MAX_SIDE / Math.max(track.displayWidth, track.displayHeight),
+      this.maxSide / Math.max(track.displayWidth, track.displayHeight),
     );
     this.target.width = Math.max(1, Math.round(track.displayWidth * scale));
     this.target.height = Math.max(1, Math.round(track.displayHeight * scale));
@@ -150,10 +155,22 @@ export class VideoSession {
     try {
       const shown = await cursor.advance(time);
       // A seek or jump that came meanwhile replaced the cursor: its frame is not this one's to show.
-      if (shown && cursor === this.cursor) this.draw(shown);
+      if (shown && cursor === this.cursor) {
+        this.draw(shown);
+        this.adapt(time - shown.timestamp);
+      }
     } finally {
       this.pulling = false;
     }
+  }
+
+  /** Playing late over a stretch of frames: the next decoder is built at three quarters of the size. */
+  private adapt(lateness: number) {
+    if (this.governor.record(lateness) !== "downscale") return;
+    if (this.maxSide <= MIN_SIDE) return;
+    this.maxSide = Math.max(MIN_SIDE, Math.round(this.maxSide * 0.75));
+    this.stopFrames();
+    this.sink = null;
   }
 
   private stopFrames() {
