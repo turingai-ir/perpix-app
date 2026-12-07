@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -9,6 +10,7 @@ import {
 } from "react";
 import type Konva from "konva";
 
+import { audioSignature } from "../model/audio-signature";
 import { isVisibleAt } from "../model/timeline";
 import type { DesignObject } from "../objects/registry";
 import {
@@ -121,8 +123,10 @@ export function useVideoPlayback({
     };
   }, [audio]);
 
-  useEffect(() => {
-    const show = (time: number) => {
+  // Both read what they need from `latest`, so they stay the same functions across edits: an edit while the
+  // design plays must not tear the audio down.
+  const show = useCallback(
+    (time: number) => {
       const {
         videos: current,
         timed: following,
@@ -139,13 +143,20 @@ export function useVideoPlayback({
           else void entry.session.seek(at);
         }
       }
-    };
-    const clips = (): AudioClip[] =>
+    },
+    [playhead],
+  );
+  const clips = useCallback(
+    (): AudioClip[] =>
       latest.current.videos.flatMap((video) => {
         const entry = sessions.current.get(video.id);
         if (!entry || !video.hasAudio) return [];
         return [{ ...video, file: entry.file }];
-      });
+      }),
+    [],
+  );
+
+  useEffect(() => {
     // Runs in the same task as the tap on play, which iOS needs to let the sound start.
     const onState = () => {
       if (playhead.playing) {
@@ -158,7 +169,6 @@ export function useVideoPlayback({
       show(playhead.time);
     };
     audio.whenInterrupted(playhead.pause);
-    show(playhead.time);
     const stopTime = playhead.subscribe(show);
     const stopState = playhead.subscribeState(onState);
     return () => {
@@ -167,5 +177,18 @@ export function useVideoPlayback({
       audio.stop();
       playhead.clock = null;
     };
-  }, [playhead, audio, opened, videos, timed]);
+  }, [playhead, audio, show, clips, opened]);
+
+  // After an edit the picture follows the time at once.
+  useEffect(() => {
+    show(playhead.time);
+  }, [playhead, show, videos, timed, opened]);
+
+  // An edit that changes the sound (timing, file, volume) while playing starts it again from the clock.
+  const sound = audioSignature(videos);
+  useEffect(() => {
+    if (!playhead.playing) return;
+    audio.start(clips(), playhead.time);
+    playhead.clock = () => audio.time();
+  }, [sound, opened, playhead, audio, clips]);
 }
