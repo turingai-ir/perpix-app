@@ -6,3 +6,21 @@ export function deviceTier(): EngineTier {
     .deviceMemory;
   return pickTier({ cores: navigator.hardwareConcurrency, memoryGb: memory });
 }
+
+/**
+ * Whether a video's frames are decoded in a Worker. Only Chromium for now: decoding off the main thread has not
+ * been measured on Safari (docs/studio-playback/refactor.md, R6), so it stays on the main thread there.
+ */
+export function decodesInWorker(): boolean {
+  const brands =
+    (
+      navigator as Navigator & {
+        userAgentData?: { brands: { brand: string }[] };
+      }
+    ).userAgentData?.brands ?? [];
+  return (
+    brands.some(({ brand }) => brand === "Chromium") &&
+    typeof OffscreenCanvas !== "undefined" &&
+    typeof VideoDecoder !== "undefined"
+  );
+}

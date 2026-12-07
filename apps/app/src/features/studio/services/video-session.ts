@@ -5,6 +5,7 @@ import { FrameGovernor } from "../model/frame-governor";
 import { FrameCursor } from "./frame-cursor";
 import { deviceTier } from "./engine-capability";
 import { openVideo } from "./media-input";
+import type { PreviewSession } from "./preview-session";
 
 /**
  * The longest side a video is decoded at in the editor. The canvas is never shown bigger than the screen, and a
@@ -22,7 +23,7 @@ const MAX_CATCH_UP = 1;
  * for the current moment onto `target`, which the canvas shows. The same decoder serves the editor on every
  * browser, iOS included, without a `<video>` element and its autoplay and inline-playback rules.
  */
-export class VideoSession {
+export class VideoSession implements PreviewSession {
   private sink: CanvasSink | null = null;
   private cursor: FrameCursor<WrappedCanvas> | null = null;
   private pulling = false;
@@ -37,7 +38,7 @@ export class VideoSession {
 
   constructor(
     file: Blob,
-    private readonly target: HTMLCanvasElement,
+    private readonly target: HTMLCanvasElement | OffscreenCanvas,
     private readonly onFrame: () => void,
     /** The browser could not decode the video after all (an HEVC file on a device without HEVC, say). */
     private readonly onError: () => void = () => {},

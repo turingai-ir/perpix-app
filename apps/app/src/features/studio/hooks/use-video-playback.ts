@@ -26,11 +26,14 @@ import {
   resolveMedia,
   subscribeMedia,
 } from "../services/video-media";
+import { decodesInWorker } from "../services/engine-capability";
+import type { PreviewSession } from "../services/preview-session";
 import { VideoSession } from "../services/video-session";
+import { WorkerVideoSession } from "../services/worker-video-session";
 import type { Playhead } from "./use-playhead";
 
 interface Entry {
-  session: VideoSession;
+  session: PreviewSession;
   mediaId: string;
   file: Blob;
 }
@@ -94,7 +97,8 @@ export function useVideoPlayback({
         .then((file) => {
           if (cancelled || !file || sessions.current.has(video.id)) return;
           const canvas = displayCanvas(video.id);
-          const session = new VideoSession(file, canvas, redraw, () =>
+          const Session = decodesInWorker() ? WorkerVideoSession : VideoSession;
+          const session = new Session(file, canvas, redraw, () =>
             markUnsupported(designId, video.mediaId),
           );
           sessions.current.set(video.id, {

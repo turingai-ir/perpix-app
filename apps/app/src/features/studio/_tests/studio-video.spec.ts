@@ -326,3 +326,33 @@ test("without AudioDecoder (Safari before 26) a video's sound is still read whol
   expect(total).toBeGreaterThan(5.8);
   expect(total).toBeLessThan(6.3);
 });
+
+test("in Chromium the frames of a video are decoded in a Worker, and the canvas still shows them", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium");
+  const workers: string[] = [];
+  page.on("worker", (worker) => workers.push(worker.url()));
+  await openEditor(page);
+  await addVideo(page);
+  await expect
+    .poll(() => workers.some((url) => url.includes("video-preview")))
+    .toBe(true);
+  // A frame came back from the Worker: the canvas that shows the video is not empty.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("canvas")].some((canvas) => {
+          if (canvas.width < 64) return false;
+          const data = canvas
+            .getContext("2d")
+            ?.getImageData(0, 0, canvas.width, canvas.height).data;
+          return (
+            !!data && data.some((value, index) => index % 4 === 3 && value > 0)
+          );
+        }),
+      ),
+    )
+    .toBe(true);
+});
