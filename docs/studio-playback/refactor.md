@@ -28,7 +28,7 @@
 | R8 | نیازمند تأیید نصب `pixi.js` |
 | R9 | مانده |
 
-تأییدنشده: فرضیه‌ی `batchDraw` در هر فریم (`redrawTimed`، `use-playhead-nodes`) هنوز پروفایل نشده.
+پروفایل `batchDraw` (Chromium headless روی دسکتاپ، CPU کند‌شده ۴×، dev build، ویدیوی ۸ ثانیه‌ای، ۴ ثانیه play، CDP Profiler): **فرضیه رد شد.** کل رسم Konva (`drawScene`/`_drawChildren`/`batchDraw`) حدود ۱٫۱٪ زمان نمونه‌ها بود (`redrawTimed` و `place` هر کدام ~۰٫۱٪). ۷۲٪ زمان `(program)` است، یعنی کار native (decode، raster، compositor) که پروفایل JS نشان نمی‌دهد. در سمت JS بزرگ‌ترین مورد رندر مجدد React هنگام play است (~۱۵٪ شامل dev overhead؛ `TimelineHeader` با `TimeReadout`/`Slider`/دکمه‌ها ~۲٫۵٪). رسیدن به ۱۷fps در این شرایط یعنی گلوگاه در کار native است؛ برای تأیید روی گوشی به trace واقعی Safari/Chrome Android نیاز است. نتیجه: حذف `batchDraw` ارزش اولویت ندارد؛ اولویت بعدی رندر مجدد `TimelineHeader` در play و سپس trace native.
 
 ## فازها
 
