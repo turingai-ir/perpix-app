@@ -24,6 +24,7 @@ import {
   type Playhead,
 } from "../hooks/use-playhead";
 import { canSplitAt } from "../model/clip-edits";
+import type { DesignObject } from "../objects/registry";
 import {
   MIN_ZOOM,
   TIMELINE_HEADER,
@@ -79,6 +80,33 @@ const Tool = ({
 );
 
 /**
+ * Whether a cut is possible depends on the time, which moves ten times a second while playing. It is a component
+ * of its own so that those renders are this one button, and not the whole bar.
+ */
+function SplitTool({
+  playhead,
+  selected,
+  label,
+  onClick,
+}: {
+  playhead: Playhead;
+  selected: DesignObject;
+  label: string;
+  onClick: () => void;
+}) {
+  const time = usePlayheadTenths(playhead) / 10;
+  return (
+    <Tool
+      label={label}
+      disabled={!canSplitAt(selected, time)}
+      onClick={onClick}
+    >
+      <ScissorsIcon aria-hidden />
+    </Tool>
+  );
+}
+
+/**
  * The timeline's bar: play and the time on one side; the tools for the selected clip (cut at the playhead, copy,
  * layer up and down, delete) in the middle; the zoom (a slider between its buttons, and fit) and close on the
  * other. On a narrow screen the middle scrolls sideways rather than squeezing the buttons.
@@ -96,7 +124,6 @@ export function TimelineHeader({
 }: TimelineHeaderProps) {
   const { t } = useAppTranslate();
   const playing = usePlaying(playhead);
-  const time = usePlayheadTenths(playhead) / 10;
   const { selected } = actions;
   const key = (name: string) => t(`features.studio.timeline.${name}`);
 
@@ -122,13 +149,12 @@ export function TimelineHeader({
       <div className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto sm:flex">
         {selected ? (
           <>
-            <Tool
+            <SplitTool
+              playhead={playhead}
+              selected={selected}
               label={key("split")}
-              disabled={!canSplitAt(selected, time)}
               onClick={actions.split}
-            >
-              <ScissorsIcon aria-hidden />
-            </Tool>
+            />
             <Tool label={key("duplicate")} onClick={actions.duplicate}>
               <CopyIcon aria-hidden />
             </Tool>
