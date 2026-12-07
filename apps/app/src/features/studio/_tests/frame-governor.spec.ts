@@ -25,3 +25,9 @@ test("after a verdict the next window starts empty", () => {
   feed(governor, 0.2, 60);
   expect(feed(governor, 0.2, 59)).toBe("hold");
 });
+
+test("the share of late frames of the last window can be read", () => {
+  const governor = new FrameGovernor();
+  for (let i = 0; i < 60; i++) governor.record(i < 15 ? 0.2 : 0.01);
+  expect(governor.lastShare).toBe(0.25);
+});

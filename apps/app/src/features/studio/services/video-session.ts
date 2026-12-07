@@ -2,6 +2,7 @@ import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
 import { DecodeRecovery } from "../model/decode-recovery";
 import { FrameGovernor } from "../model/frame-governor";
+import type { PlaybackEvent } from "../model/playback-event";
 import { FrameCursor } from "./frame-cursor";
 import { deviceTier } from "./engine-capability";
 import { openVideo } from "./media-input";
@@ -42,6 +43,7 @@ export class VideoSession implements PreviewSession {
     private readonly onFrame: () => void,
     /** The browser could not decode the video after all (an HEVC file on a device without HEVC, say). */
     private readonly onError: () => void = () => {},
+    private readonly onEvent: (event: PlaybackEvent) => void = () => {},
   ) {
     this.input = openVideo(file);
   }
@@ -50,6 +52,7 @@ export class VideoSession implements PreviewSession {
   private fail() {
     if (this.failed || this.disposed) return;
     this.failed = true;
+    this.onEvent({ type: "failed" });
     this.stopFrames();
     this.onError();
   }
@@ -109,6 +112,7 @@ export class VideoSession implements PreviewSession {
         return;
       }
     }
+    this.onEvent({ type: "retry" });
     this.stopFrames();
     this.sink = null;
     this.lastTime = -1;
@@ -168,9 +172,19 @@ export class VideoSession implements PreviewSession {
 
   /** Playing late over a stretch of frames: the next decoder is built at three quarters of the size. */
   private adapt(lateness: number) {
-    if (this.governor.record(lateness) !== "downscale") return;
+    const windows = this.governor.windows;
+    const verdict = this.governor.record(lateness);
+    if (this.governor.windows !== windows) {
+      this.onEvent({
+        type: "window",
+        lateShare: this.governor.lastShare,
+        side: this.maxSide,
+      });
+    }
+    if (verdict !== "downscale") return;
     if (this.maxSide <= MIN_SIDE) return;
     this.maxSide = Math.max(MIN_SIDE, Math.round(this.maxSide * 0.75));
+    this.onEvent({ type: "downscale", side: this.maxSide });
     this.stopFrames();
     this.sink = null;
   }

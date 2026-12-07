@@ -26,6 +26,7 @@ import {
   resolveMedia,
   subscribeMedia,
 } from "../services/video-media";
+import { reportPlayback, reportTier } from "../services/playback-telemetry";
 import { decodesInWorker } from "../services/engine-capability";
 import type { PreviewSession } from "../services/preview-session";
 import { VideoSession } from "../services/video-session";
@@ -98,8 +99,13 @@ export function useVideoPlayback({
           if (cancelled || !file || sessions.current.has(video.id)) return;
           const canvas = displayCanvas(video.id);
           const Session = decodesInWorker() ? WorkerVideoSession : VideoSession;
-          const session = new Session(file, canvas, redraw, () =>
-            markUnsupported(designId, video.mediaId),
+          reportTier();
+          const session = new Session(
+            file,
+            canvas,
+            redraw,
+            () => markUnsupported(designId, video.mediaId),
+            reportPlayback,
           );
           sessions.current.set(video.id, {
             session,

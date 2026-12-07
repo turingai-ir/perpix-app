@@ -44,4 +44,18 @@ function captureError(error: unknown, componentStack?: string) {
   });
 }
 
-export { captureError };
+type MetricKind = "count" | "distribution";
+
+/** Records a number for Sentry's metrics. Attributes must carry no user data. Does nothing in development. */
+function recordMetric(
+  kind: MetricKind,
+  name: string,
+  value: number,
+  attributes: Record<string, string | number | boolean>,
+) {
+  void getSentry().then((Sentry) => {
+    Sentry?.metrics[kind](name, value, { attributes });
+  });
+}
+
+export { captureError, recordMetric };

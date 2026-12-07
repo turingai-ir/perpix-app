@@ -1,5 +1,6 @@
 import { expose, transfer } from "comlink";
 
+import type { PlaybackEvent } from "../model/playback-event";
 import { VideoSession } from "../services/video-session";
 
 /** What the editor asks of a video's decoder in the Worker (see `WorkerVideoSession`). */
@@ -8,6 +9,7 @@ export interface PreviewApi {
     file: Blob,
     onFrame: (bitmap: ImageBitmap) => void,
     onError: () => void,
+    onEvent: (event: PlaybackEvent) => void,
   ) => void;
   seek: (time: number) => Promise<void>;
   play: (time: number) => Promise<void>;
@@ -19,7 +21,7 @@ const target = new OffscreenCanvas(1, 1);
 let session: VideoSession | null = null;
 
 const api: PreviewApi = {
-  open: (file, onFrame, onError) => {
+  open: (file, onFrame, onError, onEvent) => {
     session = new VideoSession(
       file,
       target,
@@ -28,6 +30,7 @@ const api: PreviewApi = {
         onFrame(transfer(bitmap, [bitmap]));
       },
       onError,
+      onEvent,
     );
   },
   seek: async (time) => session?.seek(time),

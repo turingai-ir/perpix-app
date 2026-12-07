@@ -1,4 +1,5 @@
 import { callback, createWorkerPort } from "@/shared/lib/worker";
+import type { PlaybackEvent } from "../model/playback-event";
 import type { PreviewApi } from "../workers/video-preview.worker";
 import type { PreviewSession } from "./preview-session";
 
@@ -19,12 +20,14 @@ export class WorkerVideoSession implements PreviewSession {
     private readonly target: HTMLCanvasElement,
     private readonly onFrame: () => void,
     private readonly onError: () => void = () => {},
+    onEvent: (event: PlaybackEvent) => void = () => {},
   ) {
     void this.port.api
       .open(
         file,
         callback((bitmap: ImageBitmap) => this.draw(bitmap)),
         callback(() => this.onError()),
+        callback(onEvent),
       )
       .catch(() => this.onError());
   }

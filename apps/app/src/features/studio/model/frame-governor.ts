@@ -9,6 +9,10 @@ const WINDOW = 60;
  * smaller size is the way to keep the sound and the picture together.
  */
 export class FrameGovernor {
+  /** The share of late frames in the window that was judged last. */
+  lastShare = 0;
+  /** How many windows have been judged. */
+  windows = 0;
   private seen = 0;
   private late = 0;
 
@@ -17,7 +21,9 @@ export class FrameGovernor {
     this.seen++;
     if (lateness > LATE_SECONDS) this.late++;
     if (this.seen < WINDOW) return "hold";
-    const verdict = this.late / this.seen > LATE_SHARE ? "downscale" : "hold";
+    this.windows++;
+    this.lastShare = this.late / this.seen;
+    const verdict = this.lastShare > LATE_SHARE ? "downscale" : "hold";
     this.seen = 0;
     this.late = 0;
     return verdict;
