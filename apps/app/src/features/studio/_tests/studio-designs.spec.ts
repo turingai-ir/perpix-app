@@ -426,8 +426,14 @@ const pixelsPerSecond = async (page: Page) =>
 /** 14 pixels of room come before the start of the timeline. */
 const TIMELINE_PAD = 14;
 
+const toggleTimeline = (page: Page) =>
+  page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
+
+/** The timeline is open from the start; this waits for it, and opens it if a test closed it. */
 const openTimeline = async (page: Page) => {
-  await page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
+  const timeline = page.getByTestId("timeline");
+  if ((await timeline.count()) === 0) await toggleTimeline(page);
+  await expect(timeline).toBeVisible();
 };
 
 /** The most solid any canvas is at the middle of the paper: the stage is transparent where nothing is drawn. */
@@ -519,7 +525,7 @@ test("an object is on the canvas only while the playhead is within its clip", as
   await expect.poll(() => iconShown(page)).toBe(false);
 
   // Closing the timeline goes back to showing everything, to edit the design as a whole.
-  await openTimeline(page);
+  await toggleTimeline(page);
   await expect.poll(() => iconShown(page)).toBe(true);
 });
 

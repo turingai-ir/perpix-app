@@ -360,3 +360,38 @@ test("in Chromium the frames of a video are decoded in a Worker, and the canvas 
     )
     .toBe(true);
 });
+
+test("a video stays where it is until its move button is turned on", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+  await addVideo(page);
+  await expect.poll(() => saved.length).toBeGreaterThan(0);
+  const position = () => {
+    const objects = saved.at(-1)?.document.objects as Array<{
+      x: number;
+      y: number;
+    }>;
+    return [objects[0]?.x, objects[0]?.y];
+  };
+  const start = position();
+  const box = await page.getByRole("figure").boundingBox();
+  if (!box) throw new Error("no canvas");
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const drag = async () => {
+    await page.mouse.move(centre.x, centre.y);
+    await page.mouse.down();
+    await page.mouse.move(centre.x + 60, centre.y + 60, { steps: 8 });
+    await page.mouse.up();
+  };
+
+  await drag();
+  await page.waitForTimeout(600);
+  expect(position()).toEqual(start);
+
+  const move = page.getByRole("button", { name: "جابه‌جایی روی بوم" });
+  await move.click();
+  await expect(move).toHaveAttribute("aria-pressed", "true");
+  await drag();
+  await expect.poll(position).not.toEqual(start);
+});

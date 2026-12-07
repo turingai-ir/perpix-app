@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   ArrowClockwiseIcon,
+  ArrowsOutCardinalIcon,
   ClosedCaptioningIcon,
   FileArrowUpIcon,
   SpeakerHighIcon,
@@ -28,6 +29,8 @@ export function VideoProperties({
   objects,
   onAdd,
   onSwap,
+  moving,
+  onToggleMove,
 }: PropertiesProps<VideoObject>) {
   const { t } = useAppTranslate();
   const status = useMediaStatus(designId, object.mediaId);
@@ -125,6 +128,13 @@ export function VideoProperties({
           />
         </>
       ) : null}
+      <ToolbarButton
+        aria-pressed={moving}
+        aria-label={t("features.studio.video.move")}
+        onClick={onToggleMove}
+      >
+        <ArrowsOutCardinalIcon aria-hidden />
+      </ToolbarButton>
       {object.hasAudio ? (
         <ToolbarButton
           aria-pressed={muted}

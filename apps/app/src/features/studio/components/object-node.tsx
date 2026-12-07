@@ -32,6 +32,8 @@ interface ObjectNodeProps {
   controller: ObjectController;
   /** Whether it is the selected one: a selected object is moved by hand, an unselected one is picked. */
   selected: boolean;
+  /** A video is dragged only after its move button is turned on, so a touch on it scrolls or selects instead. */
+  movable: boolean;
 }
 
 /**
@@ -43,6 +45,7 @@ export const ObjectNode = memo(function ObjectNode({
   cachePixelRatio,
   controller,
   selected,
+  movable,
 }: ObjectNodeProps) {
   const { Content, transform, live } = definitionOf(object);
   const group = useRef<Konva.Group>(null);
@@ -63,7 +66,7 @@ export const ObjectNode = memo(function ObjectNode({
       offsetY={object.height / 2}
       rotation={object.rotation}
       opacity={object.opacity}
-      draggable={!part}
+      draggable={!part && (object.kind !== "video" || movable)}
       listening={!part}
       onPointerDown={() => controller.select(object.id)}
       onDragStart={(event) => {

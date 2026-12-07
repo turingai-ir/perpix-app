@@ -6,6 +6,7 @@ import { backgroundCss, type Background } from "../model/background";
 import type { DesignDocument } from "../model/document";
 import { definitionOf, type DesignObject } from "../objects/registry";
 import type { Playhead } from "../hooks/use-playhead";
+import { usePlaying } from "../hooks/use-playhead";
 import { useCanvasPlayback } from "../hooks/use-canvas-playback";
 import { OVERSCAN, useCanvasFit } from "../hooks/use-canvas-fit";
 import { useCanvasSnapping } from "../hooks/use-canvas-snapping";
@@ -25,6 +26,8 @@ interface DesignCanvasProps {
   height: number;
   objects: DesignDocument["objects"];
   selected: DesignObject | undefined;
+  /** The video that may be dragged, if the user turned its move button on. */
+  movingId: string | null;
   onSelect: (id: string | null) => void;
   onObjectChange: (object: DesignObject) => void;
   label: string;
@@ -47,6 +50,7 @@ export function DesignCanvas({
   height,
   objects,
   selected,
+  movingId,
   onSelect,
   onObjectChange,
   label,
@@ -60,11 +64,13 @@ export function DesignCanvas({
   const transformerRef = useRef<Konva.Transformer>(null);
   const ghostRef = useRef<Konva.Group>(null);
   const objectsLayerRef = useRef<Konva.Layer>(null);
+  const playing = usePlaying(clock);
   const { scale, paper, offset, cachePixelRatio } = useCanvasFit({
     area,
     width,
     height,
     stageRef,
+    playing,
   });
 
   useThumbnailCapture({
@@ -170,6 +176,7 @@ export function DesignCanvas({
                     cachePixelRatio={cachePixelRatio}
                     controller={controller}
                     selected={object.id === selected?.id}
+                    movable={object.id === movingId}
                   />
                 ))}
               </Layer>

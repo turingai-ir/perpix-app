@@ -101,7 +101,7 @@ test("the selected clip is cut at the playhead with S, and copied from the timel
     { uuid: "a", title: "پوستر", width: 1080, height: 1350 },
   ]);
   await page.goto("/studio/a");
-  await page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
+  await expect(page.getByTestId("timeline")).toBeVisible();
   await addIcon(page, "heart");
 
   const clips = () =>

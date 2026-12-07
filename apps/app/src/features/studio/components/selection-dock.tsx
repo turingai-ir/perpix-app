@@ -13,6 +13,8 @@ interface SelectionDockOptions {
   onAdd: (object: DesignObject) => void;
   onSwap: (oldId: string, object: DesignObject) => void;
   selected: DesignObject | undefined;
+  moving: boolean;
+  onToggleMove: () => void;
   total: number;
   /** With the timeline open, the tools to cut and copy the clip, before its own tools. */
   clipTools?: ReactNode;
@@ -34,6 +36,8 @@ export function selectionDock({
   onAdd,
   onSwap,
   selected,
+  moving,
+  onToggleMove,
   total,
   timelineOpen,
   onChange,
@@ -61,6 +65,8 @@ export function selectionDock({
         objects={objects}
         onAdd={onAdd}
         onSwap={onSwap}
+        moving={moving}
+        onToggleMove={onToggleMove}
         object={selected}
         onChange={onChange}
         onPreview={onPreview}

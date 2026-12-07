@@ -10,6 +10,8 @@ interface SelectedObjectPropertiesProps {
   objects: readonly DesignObject[];
   onAdd: (object: DesignObject) => void;
   onSwap: (oldId: string, object: DesignObject) => void;
+  moving: boolean;
+  onToggleMove: () => void;
   object: DesignObject;
   onChange: (object: DesignObject) => void;
   /** Plays the object's clip so its animation can be seen. */
@@ -23,6 +25,8 @@ export function SelectedObjectProperties({
   objects,
   onAdd,
   onSwap,
+  moving,
+  onToggleMove,
   object,
   onChange,
   onPreview,
@@ -35,6 +39,8 @@ export function SelectedObjectProperties({
       objects={objects}
       onAdd={onAdd}
       onSwap={(next) => onSwap(object.id, next)}
+      moving={moving}
+      onToggleMove={onToggleMove}
       object={object}
       onChange={(patch) => onChange({ ...object, ...patch })}
     />

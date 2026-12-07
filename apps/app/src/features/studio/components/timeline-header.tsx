@@ -132,19 +132,6 @@ export function TimelineHeader({
       className="flex items-center gap-1 px-2"
       style={{ height: TIMELINE_HEADER }}
     >
-      <Button
-        size="icon-sm"
-        variant="tinted"
-        shape="pill"
-        aria-label={key(playing ? "pause" : "play")}
-        onClick={playhead.toggle}
-      >
-        {playing ? (
-          <PauseIcon weight="fill" aria-hidden />
-        ) : (
-          <PlayIcon weight="fill" aria-hidden />
-        )}
-      </Button>
       <TimeReadout playhead={playhead} duration={duration} />
       <div className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto sm:flex">
         {selected ? (
@@ -224,6 +211,20 @@ export function TimelineHeader({
       <Tool label={key("close")} onClick={onClose}>
         <XIcon aria-hidden />
       </Tool>
+      {/* Last in the bar, which is its left edge in a right-to-left language. */}
+      <Button
+        size="icon-sm"
+        variant="tinted"
+        shape="pill"
+        aria-label={key(playing ? "pause" : "play")}
+        onClick={playhead.toggle}
+      >
+        {playing ? (
+          <PauseIcon weight="fill" aria-hidden />
+        ) : (
+          <PlayIcon weight="fill" aria-hidden />
+        )}
+      </Button>
     </header>
   );
 }

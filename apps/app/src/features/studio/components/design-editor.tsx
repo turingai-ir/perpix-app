@@ -1,7 +1,7 @@
 import { isLinked } from "../model/caption-link";
 import { useState, type ReactNode } from "react";
 
-import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { useAppTranslate } from "@/shared/hooks";
 import { useDeleteKey } from "../hooks/use-delete-key";
 import { useHistoryKeys } from "../hooks/use-history-keys";
 import { useVideoExport } from "../hooks/use-video-export";
@@ -42,17 +42,16 @@ interface DesignEditorProps {
 const TIMELINE_KEY = "studio-v2:timeline";
 
 /**
- * Whether the timeline starts open. What the user last chose is kept on this device; before any choice it is open
- * where there is room (a tablet and up) and closed on a phone, where it would leave the canvas too small to use.
+ * Whether the timeline starts open. What the user last chose is kept on this device; before any choice it is open.
  */
-const timelineWanted = (roomy: boolean) => {
+const timelineWanted = () => {
   try {
     const chosen = localStorage.getItem(TIMELINE_KEY);
     if (chosen) return chosen === "open";
   } catch {
     // Storage is not available: the default applies.
   }
-  return roomy;
+  return true;
 };
 
 const rememberTimeline = (open: boolean) => {
@@ -84,12 +83,12 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     design.height,
   );
   const playhead = usePlayhead(document.duration);
-  const { md } = useViewportBreakpoint();
-  const [timelineOpen, setTimelineOpen] = useState(() => timelineWanted(md));
+  const [timelineOpen, setTimelineOpen] = useState(timelineWanted);
   const [addTiming, setAddTiming] = useState<Timing>(() =>
     timingAt(0, document.duration),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [movingId, setMovingId] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
 
   // A caption that follows a video is part of it and has no row of its own.
@@ -188,6 +187,11 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             onAdd: create,
             onSwap: swap,
             selected,
+            moving: selected?.id === movingId,
+            onToggleMove: () =>
+              setMovingId((id) =>
+                id === selected?.id ? null : (selected?.id ?? null),
+              ),
             total: document.duration,
             timelineOpen,
             onChange: replace,
@@ -229,6 +233,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         height={design.height}
         objects={document.objects}
         selected={selected}
+        movingId={movingId}
         onSelect={setSelectedId}
         onObjectChange={replace}
         label={t("features.studio.editor.canvas")}

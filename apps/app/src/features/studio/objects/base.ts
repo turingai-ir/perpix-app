@@ -105,6 +105,9 @@ export interface PropertiesProps<T extends KindedObject> {
   onAdd: (object: DesignObject) => void;
   /** Removes this object and puts `object` in its place, then selects it. */
   onSwap: (object: DesignObject) => void;
+  /** Whether the object can be dragged on the canvas; a video is held still until this is turned on. */
+  moving?: boolean;
+  onToggleMove?: () => void;
 }
 
 /**
