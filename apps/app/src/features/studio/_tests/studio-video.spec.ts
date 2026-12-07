@@ -339,6 +339,10 @@ test("in Chromium the frames of a video are decoded in a Worker, and the canvas 
   await expect
     .poll(() => workers.some((url) => url.includes("video-preview")))
     .toBe(true);
+  // The clip's strip of frames in the timeline is decoded in a Worker too.
+  await expect
+    .poll(() => workers.some((url) => url.includes("filmstrip")))
+    .toBe(true);
   // A frame came back from the Worker: the canvas that shows the video is not empty.
   await expect
     .poll(() =>

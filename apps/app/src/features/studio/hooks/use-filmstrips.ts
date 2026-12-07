@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
-import { CanvasSink } from "mediabunny";
 
-import { openVideo } from "../services/media-input";
+import { createWorkerPort } from "@/shared/lib/worker";
+import { decodesInWorker } from "../services/engine-capability";
+import {
+  decodeStripFrames,
+  type StripFrames,
+} from "../services/filmstrip-frames";
+import type { FilmstripApi } from "../workers/filmstrip.worker";
 import { resolveMedia } from "../services/video-media";
 import { BAR_HEIGHT } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
 import type { VideoObject } from "../objects/video/video-model";
-
-/** The most frames taken from one video, whatever its length: enough for a strip, little memory. */
-const MAX_FRAMES = 40;
-/** Frames are decoded twice the bar's height, for sharp screens. */
-const FRAME_HEIGHT = BAR_HEIGHT * 2;
 
 /** A video's frames at even steps through its file, and where they go along a clip. */
 export interface Filmstrip {
@@ -22,42 +22,39 @@ export interface Filmstrip {
   ) => { image: CanvasImageSource; x: number; width: number }[];
 }
 
+function toFilmstrip({ frames, step, width, height }: StripFrames): Filmstrip {
+  const tile = (BAR_HEIGHT * width) / height;
+  return {
+    place: (offset, duration, pixelsPerSecond) => {
+      const placed = [];
+      for (let x = 0; x < duration * pixelsPerSecond; x += tile) {
+        const time = offset + x / pixelsPerSecond;
+        const index = Math.min(frames.length - 1, Math.floor(time / step));
+        placed.push({ image: frames[index]!, x, width: tile });
+      }
+      return placed;
+    },
+  };
+}
+
+/** In Chromium the frames are decoded in a Worker, and come back as bitmaps; elsewhere on this thread. */
 async function decodeFilmstrip(file: Blob): Promise<Filmstrip | null> {
-  const input = openVideo(file);
+  if (!decodesInWorker()) {
+    const strip = await decodeStripFrames(file);
+    return strip && toFilmstrip(strip);
+  }
+  const port = createWorkerPort<FilmstripApi>(
+    new Worker(new URL("../workers/filmstrip.worker.ts", import.meta.url), {
+      type: "module",
+    }),
+  );
   try {
-    const track = await input.getPrimaryVideoTrack();
-    if (!track || !(await track.canDecode())) return null;
-    const length = await input.computeDuration();
-    const count = Math.max(1, Math.min(MAX_FRAMES, Math.ceil(length)));
-    const step = length / count;
-    const height = FRAME_HEIGHT;
-    const width = Math.round(
-      (height * track.displayWidth) / track.displayHeight,
-    );
-    const sink = new CanvasSink(track, { width, height, fit: "fill" });
-    const frames: CanvasImageSource[] = [];
-    const times = Array.from({ length: count }, (_, index) => index * step);
-    for await (const frame of sink.canvasesAtTimestamps(times)) {
-      if (frame) frames.push(frame.canvas);
-    }
-    if (!frames.length) return null;
-    const tile = (BAR_HEIGHT * width) / height;
-    return {
-      place: (offset, duration, pixelsPerSecond) => {
-        const placed = [];
-        for (let x = 0; x < duration * pixelsPerSecond; x += tile) {
-          const time = offset + x / pixelsPerSecond;
-          const index = Math.min(frames.length - 1, Math.floor(time / step));
-          placed.push({ image: frames[index]!, x, width: tile });
-        }
-        return placed;
-      },
-    };
+    const strip = await port.api.decode(file);
+    return strip && toFilmstrip(strip);
   } catch {
-    // Without its frames a clip is still shown, in its colour.
     return null;
   } finally {
-    input.dispose();
+    port.dispose();
   }
 }
 
