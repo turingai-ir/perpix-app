@@ -1,5 +1,6 @@
 import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
+import { FrameCursor } from "./frame-cursor";
 import { openVideo } from "./media-input";
 
 /**
@@ -11,8 +12,6 @@ const PREVIEW_MAX_SIDE = 1280;
 /** A jump further than this while playing starts the decoder again from there, instead of decoding up to it. */
 const MAX_CATCH_UP = 1;
 
-type Frames = AsyncGenerator<WrappedCanvas, void, unknown>;
-
 /**
  * One video on the editor's canvas: decodes its frames with WebCodecs (through mediabunny) and copies the one
  * for the current moment onto `target`, which the canvas shows. The same decoder serves the editor on every
@@ -20,8 +19,7 @@ type Frames = AsyncGenerator<WrappedCanvas, void, unknown>;
  */
 export class VideoSession {
   private sink: CanvasSink | null = null;
-  private frames: Frames | null = null;
-  private next: WrappedCanvas | null = null;
+  private cursor: FrameCursor<WrappedCanvas> | null = null;
   private pulling = false;
   private lastTime = -1;
   private seekId = 0;
@@ -114,44 +112,32 @@ export class VideoSession {
   private async follow(time: number) {
     const jumped = time < this.lastTime || time - this.lastTime > MAX_CATCH_UP;
     this.lastTime = time;
-    if (!this.frames || jumped) {
+    if (!this.cursor || jumped) {
       this.stopFrames();
       this.seekId++;
       const sink = await this.ensureSink();
       if (!sink || this.disposed) return;
-      this.frames = sink.canvases(time);
-      this.next = null;
+      this.cursor = new FrameCursor(sink.canvases(time));
     }
     await this.advance(time);
   }
 
   private async advance(time: number) {
-    if (this.pulling || !this.frames) return;
+    const cursor = this.cursor;
+    if (this.pulling || !cursor) return;
     this.pulling = true;
-    const frames = this.frames;
     try {
-      let shown: WrappedCanvas | null = null;
-      for (;;) {
-        if (!this.next) {
-          const result = await frames.next();
-          if (result.done || frames !== this.frames) break;
-          this.next = result.value;
-        }
-        // Frames run ahead of the clock: one that is not due yet waits for a later call.
-        if (this.next.timestamp > time) break;
-        shown = this.next;
-        this.next = null;
-      }
-      if (shown) this.draw(shown);
+      const shown = await cursor.advance(time);
+      // A seek or jump that came meanwhile replaced the cursor: its frame is not this one's to show.
+      if (shown && cursor === this.cursor) this.draw(shown);
     } finally {
       this.pulling = false;
     }
   }
 
   private stopFrames() {
-    void this.frames?.return();
-    this.frames = null;
-    this.next = null;
+    this.cursor?.close();
+    this.cursor = null;
   }
 
   dispose() {

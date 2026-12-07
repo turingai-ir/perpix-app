@@ -4,45 +4,13 @@ import type { DesignDocument } from "../model/document";
 import { isVisibleAt } from "../model/timeline";
 import { setVideoFrame } from "../objects/video/video-frames";
 import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
+import { FrameCursor } from "../services/frame-cursor";
 import { openVideo } from "../services/media-input";
-
-type Frames = AsyncGenerator<WrappedCanvas, void, unknown>;
-
-/** One video's frames in order, from the start of its clip: an export only ever moves forward. */
-class FrameCursor {
-  private current: WrappedCanvas | null = null;
-  private next: WrappedCanvas | null = null;
-  private done = false;
-
-  constructor(private readonly frames: Frames) {}
-
-  /** The frame shown at `time`, seconds into the video: the last one that started by then. */
-  async at(time: number): Promise<CanvasImageSource | null> {
-    while (!this.done) {
-      if (!this.next) {
-        const result = await this.frames.next();
-        if (result.done) {
-          this.done = true;
-          break;
-        }
-        this.next = result.value;
-      }
-      if (this.next.timestamp > time) break;
-      this.current = this.next;
-      this.next = null;
-    }
-    return (this.current ?? this.next)?.canvas ?? null;
-  }
-
-  close() {
-    void this.frames.return();
-  }
-}
 
 interface Track {
   video: VideoObject;
   sink: CanvasSink | null;
-  cursor: FrameCursor | null;
+  cursor: FrameCursor<WrappedCanvas> | null;
   dispose: () => void;
 }
 
