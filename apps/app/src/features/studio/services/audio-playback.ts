@@ -1,3 +1,4 @@
+import { AudioClock } from "../model/audio-clock";
 import { audioPieces } from "./audio-buffers";
 
 /** A stretch of a video's sound on the design's time. */
@@ -14,6 +15,8 @@ export interface AudioClip {
 /** How far ahead of the clock sound is decoded and queued. Little, so a phone keeps little in memory. */
 const AHEAD = 1.5;
 const WAIT = 100;
+/** How long the picture waits for the sound to start running before it goes on without it. */
+const START_GRACE_MS = 1500;
 
 interface AudioSession {
   type: string;
@@ -34,6 +37,7 @@ export class AudioPlayback {
   private nodes = new Set<AudioScheduledSourceNode>();
   private wasRunning = false;
   private active = false;
+  private clock: AudioClock | null = null;
 
   private onInterrupted: (() => void) | null = null;
 
@@ -65,6 +69,13 @@ export class AudioPlayback {
     const generation = ++this.generation;
     this.active = true;
     this.base = context.currentTime - time;
+    this.clock = new AudioClock({
+      startTime: time,
+      graceMs: START_GRACE_MS,
+      contextTime: () => context.currentTime,
+      isRunning: () => context.state === "running",
+      wallTime: () => performance.now(),
+    });
     for (const clip of clips) {
       if (clip.start + clip.duration <= time || clip.volume === 0) continue;
       void this.schedule(context, clip, time, generation).catch(() => {});
@@ -73,9 +84,11 @@ export class AudioPlayback {
 
   /** The design's time by the sound's clock while it plays, so picture and sound do not drift apart. */
   time(): number | null {
-    if (!this.context || this.context.state !== "running") return null;
-    if (!this.active) return null;
-    return this.context.currentTime - this.base;
+    if (!this.active || !this.clock) return null;
+    const time = this.clock.read();
+    // The sound never started: it must not begin later, out of step with the picture that went on without it.
+    if (this.clock.gaveUp) this.stop();
+    return time;
   }
 
   private async schedule(
@@ -122,6 +135,7 @@ export class AudioPlayback {
     // A scheduling loop that is still decoding sees the new generation and ends.
     this.generation++;
     this.active = false;
+    this.clock = null;
     for (const node of this.nodes) {
       try {
         node.stop();
