@@ -101,6 +101,10 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     // A caption is part of its video, which stays the one selected.
     setSelectedId((isLinked(object) && object.videoId) || object.id);
   };
+  const swap = (oldId: string, next: DesignObject) => {
+    editing.swap(oldId, next);
+    setSelectedId((isLinked(next) && next.videoId) || next.id);
+  };
   // Picking an object on the timeline brings the playhead into its clip if it is outside it, so it can be seen.
   const selectFromTimeline = (id: string) => {
     setSelectedId(id);
@@ -182,6 +186,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
               <ClipTools actions={clipActions} playhead={playhead} />
             ) : undefined,
             onAdd: create,
+            onSwap: swap,
             selected,
             total: document.duration,
             timelineOpen,

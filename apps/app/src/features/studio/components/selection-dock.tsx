@@ -11,6 +11,7 @@ interface SelectionDockOptions {
   canvas: CanvasSize;
   objects: readonly DesignObject[];
   onAdd: (object: DesignObject) => void;
+  onSwap: (oldId: string, object: DesignObject) => void;
   selected: DesignObject | undefined;
   total: number;
   /** With the timeline open, the tools to cut and copy the clip, before its own tools. */
@@ -31,6 +32,7 @@ export function selectionDock({
   objects,
   clipTools,
   onAdd,
+  onSwap,
   selected,
   total,
   timelineOpen,
@@ -58,6 +60,7 @@ export function selectionDock({
         canvas={canvas}
         objects={objects}
         onAdd={onAdd}
+        onSwap={onSwap}
         object={selected}
         onChange={onChange}
         onPreview={onPreview}

@@ -101,15 +101,34 @@ export const parseDocument = (
 
 // Edits are immer recipes: they change a draft, and the history keeps the patches they make.
 
+const fitIntoDocument = (
+  draft: DesignDocument,
+  object: DesignObject,
+): DesignObject => {
+  const end = Math.min(MAX_DURATION, endOf(object));
+  if (end > draft.duration) draft.duration = end;
+  return { ...object, ...fitClip(object, draft.duration) };
+};
+
 /**
  * Adds `object`. An object whose clip runs past the end (a video longer than the design) makes the design as
  * long as it needs, up to the longest a design can be, in the same step, so one undo takes both back.
  */
 export const addObject = (object: DesignObject) => (draft: DesignDocument) => {
-  const end = Math.min(MAX_DURATION, endOf(object));
-  if (end > draft.duration) draft.duration = end;
-  draft.objects.push({ ...object, ...fitClip(object, draft.duration) });
+  draft.objects.push(fitIntoDocument(draft, object));
 };
+
+/** Removes `oldId` and puts `object` in its place, sizing the design if the new clip runs past the end. */
+export const swapObject =
+  (oldId: string, object: DesignObject) => (draft: DesignDocument) => {
+    const fitted = fitIntoDocument(draft, object);
+    const index = draft.objects.findIndex(({ id }) => id === oldId);
+    if (index >= 0) {
+      draft.objects.splice(index, 1, fitted);
+    } else {
+      draft.objects.push(fitted);
+    }
+  };
 
 /** Puts `object` where the object of the same id was. */
 export const replaceObject =

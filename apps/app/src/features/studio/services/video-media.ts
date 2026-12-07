@@ -6,15 +6,11 @@ import { probeVideo } from "./video-probe";
 
 export { MediaStorageFull } from "./media-store";
 
-/** The file picked to stand in for a missing video is not the same video. */
-export class VideoMismatch extends Error {
-  constructor() {
-    super("The picked file is not the missing video");
-    this.name = "VideoMismatch";
-  }
-}
-
 export type MediaStatus = "loading" | "ready" | "missing" | "unsupported";
+
+export type RelinkResult =
+  | { kind: "relinked"; kept: boolean }
+  | { kind: "replaced"; facts: VideoFacts };
 
 /** How far apart two lengths may be for two files to be taken as one video. */
 const SAME_LENGTH = 0.25;
@@ -75,12 +71,11 @@ async function downloadGallery(fileId: string): Promise<Blob> {
   return response.blob();
 }
 
-/** Copies a video picked on the device into the design's folder and reads what it is. Nothing is uploaded. */
-export async function importLocalVideo(
+async function storeLocalVideo(
   designId: string,
   file: File,
+  probed: Awaited<ReturnType<typeof probeVideo>>,
 ): Promise<VideoFacts> {
-  const probed = await probeVideo(file);
   const mediaId = crypto.randomUUID();
   const kept = await saveMedia(designId, mediaId, file);
   setStatus(keyOf(designId, mediaId), "ready");
@@ -95,6 +90,14 @@ export async function importLocalVideo(
       lastModified: file.lastModified,
     },
   };
+}
+
+/** Copies a video picked on the device into the design's folder and reads what it is. Nothing is uploaded. */
+export async function importLocalVideo(
+  designId: string,
+  file: File,
+): Promise<VideoFacts> {
+  return storeLocalVideo(designId, file, await probeVideo(file));
 }
 
 /** Brings a video of the user's gallery onto the device, so the design plays and exports without the network. */
@@ -161,14 +164,15 @@ export function resolveMedia(
 }
 
 /**
- * Puts back a video from the device that is missing here, from `file` the user picked again. It must be the same
- * video: the same name and size, or failing that (a phone may hand over a fresh copy) the same length.
+ * Puts back a video from the device that is missing here, from `file` the user picked again. If it looks like
+ * the same video (same name and size, or failing that — a phone may hand over a fresh copy — the same length),
+ * it relinks the existing object; otherwise it imports `file` as a new video so the old one can be replaced.
  */
 export async function relinkLocalVideo(
   designId: string,
   object: VideoObject,
   file: File,
-): Promise<boolean> {
+): Promise<RelinkResult> {
   const { source } = object;
   const sameFile =
     source.kind === "local" &&
@@ -177,12 +181,15 @@ export async function relinkLocalVideo(
   if (!sameFile) {
     const probed = await probeVideo(file);
     if (Math.abs(probed.duration - object.mediaDuration) > SAME_LENGTH) {
-      throw new VideoMismatch();
+      return {
+        kind: "replaced",
+        facts: await storeLocalVideo(designId, file, probed),
+      };
     }
   }
   const key = keyOf(designId, object.mediaId);
   const kept = await saveMedia(designId, object.mediaId, file);
   loads.delete(key);
   await resolveMedia(designId, object);
-  return kept;
+  return { kind: "relinked", kept };
 }

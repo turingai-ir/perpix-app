@@ -9,6 +9,7 @@ interface SelectedObjectPropertiesProps {
   canvas: CanvasSize;
   objects: readonly DesignObject[];
   onAdd: (object: DesignObject) => void;
+  onSwap: (oldId: string, object: DesignObject) => void;
   object: DesignObject;
   onChange: (object: DesignObject) => void;
   /** Plays the object's clip so its animation can be seen. */
@@ -21,6 +22,7 @@ export function SelectedObjectProperties({
   canvas,
   objects,
   onAdd,
+  onSwap,
   object,
   onChange,
   onPreview,
@@ -32,6 +34,7 @@ export function SelectedObjectProperties({
       canvas={canvas}
       objects={objects}
       onAdd={onAdd}
+      onSwap={(next) => onSwap(object.id, next)}
       object={object}
       onChange={(patch) => onChange({ ...object, ...patch })}
     />
@@ -46,6 +49,7 @@ export function SelectedObjectProperties({
             canvas={canvas}
             objects={objects}
             onAdd={onAdd}
+            onSwap={(next) => onSwap(caption.id, next)}
             object={caption}
             onChange={(patch) => onChange({ ...caption, ...patch })}
           />

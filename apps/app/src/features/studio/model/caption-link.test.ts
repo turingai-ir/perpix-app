@@ -5,7 +5,7 @@ import { knownWords } from "../objects/caption/known-words";
 import type { VideoObject } from "../objects/video/video-model";
 import { followVideos } from "./caption-link";
 import { duplicateObject, splitObject } from "./clip-edits";
-import type { DesignDocument } from "./document";
+import { swapObject, type DesignDocument } from "./document";
 
 const video = (patch: Partial<VideoObject> = {}) =>
   ({
@@ -77,6 +77,16 @@ describe("captions that follow a video", () => {
     const draft = doc(video(), caption());
     duplicateObject("v1", "v2")(draft);
     expect(draft.objects.filter((o) => o.kind === "caption")).toHaveLength(2);
+  });
+
+  it("go when a missing video is replaced by a different video", () => {
+    const draft = doc(video(), caption());
+    const replacement = video({ id: "v2", duration: 75 });
+    swapObject("v1", replacement)(draft);
+    followVideos(draft);
+    expect(draft.duration).toBe(75);
+    expect(draft.objects).toHaveLength(1);
+    expect(draft.objects[0]?.id).toBe("v2");
   });
 });
 

@@ -8,7 +8,6 @@ const KEYS: Record<string, string> = {
   VideoUnsupported: "features.studio.video.unsupported",
   VideoBrowserUnsupported: "features.studio.video.browserUnsupported",
   MediaStorageFull: "features.studio.video.storageFull",
-  VideoMismatch: "features.studio.video.mismatch",
 };
 
 /** The message key that tells the user why a video could not be added or put back. */

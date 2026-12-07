@@ -146,6 +146,70 @@ test("a video whose file this device no longer has is picked again, and plays fr
   await expect(page.getByRole("button", { name: "بی‌صدا" })).toBeVisible();
 });
 
+test("picking a different video when re-selecting a missing file deletes the old video and adds the new one", async ({
+  page,
+  browserName,
+}) => {
+  const { saved } = await openEditor(page, {
+    duration: 2,
+    objects: [
+      {
+        id: "v1",
+        kind: "video",
+        source: {
+          kind: "local",
+          name: "old.mp4",
+          size: 123,
+          lastModified: 0,
+        },
+        mediaId: "m1",
+        mediaDuration: 2,
+        offset: 0,
+        hasAudio: false,
+        volume: 1,
+        x: 540,
+        y: 675,
+        width: 1080,
+        height: 607.5,
+        rotation: 0,
+        start: 0,
+        duration: 2,
+      },
+    ],
+  });
+
+  await page.getByRole("figure").click();
+  const relink = page.getByRole("button", { name: "انتخاب دوباره فایل" });
+  await expect(relink).toBeVisible();
+
+  await page.getByTestId("video-relink-input").setInputFiles(CLIP);
+
+  await expect(relink).toBeHidden();
+  await expect(page.getByText("این همان ویدیوی قبلی نیست.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "بی‌صدا" })).toBeVisible();
+
+  await expect.poll(() => saved.length).toBeGreaterThan(0);
+  const document = saved.at(-1)?.document as {
+    duration: number;
+    objects: Array<Record<string, unknown>>;
+  };
+  expect(document.duration).toBe(8);
+  expect(document.objects).toHaveLength(1);
+  expect(document.objects[0]).toMatchObject({
+    kind: "video",
+    source: { kind: "local", name: "clip-8s.mp4", size: CLIP_SIZE },
+    start: 0,
+    duration: 8,
+    offset: 0,
+    hasAudio: true,
+    width: 1080,
+    height: 607.5,
+  });
+  expect(document.objects[0]?.id).not.toBe("v1");
+  expect(document.objects[0]?.mediaId).not.toBe("m1");
+  await expectKept(page, browserName, String(document.objects[0]?.mediaId));
+});
+
 test("an export of a design with a video has the video's sound", async ({
   page,
 }) => {

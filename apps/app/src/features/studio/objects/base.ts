@@ -103,6 +103,8 @@ export interface PropertiesProps<T extends KindedObject> {
   objects: readonly DesignObject[];
   /** Puts a new object on the canvas and selects it. */
   onAdd: (object: DesignObject) => void;
+  /** Removes this object and puts `object` in its place, then selects it. */
+  onSwap: (object: DesignObject) => void;
 }
 
 /**

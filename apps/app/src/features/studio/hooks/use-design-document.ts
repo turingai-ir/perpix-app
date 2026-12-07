@@ -16,6 +16,7 @@ import {
   setBackground,
   replaceObject,
   setDuration,
+  swapObject,
   type DesignDocument,
 } from "../model/document";
 import type { DesignObject } from "../objects/registry";
@@ -95,6 +96,8 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
     /** With a `key`, a run of replaces (a held nudge) is undone as one step. */
     replace: (object: DesignObject, key?: string) =>
       apply(replaceObject(object), key),
+    swap: (oldId: string, object: DesignObject) =>
+      apply(swapObject(oldId, object)),
     remove: (id: string) => apply(removeObject(id)),
     resize: (object: DesignObject, ripple: boolean) =>
       apply(placeRippled(object, ripple)),

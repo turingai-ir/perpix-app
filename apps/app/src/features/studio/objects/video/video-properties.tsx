@@ -16,7 +16,7 @@ import { AutoCaptionPanel } from "../caption/auto-caption-button";
 import { relinkLocalVideo, resolveMedia } from "../../services/video-media";
 import type { PropertiesProps } from "../base";
 import { VIDEO_ACCEPT, videoErrorKey } from "./video-errors";
-import type { VideoObject } from "./video-model";
+import { createVideoObject, type VideoObject } from "./video-model";
 import { useMediaStatus } from "./use-media-status";
 
 /** A video's own controls: its sound, and getting its file back when this device no longer has it. */
@@ -27,6 +27,7 @@ export function VideoProperties({
   canvas,
   objects,
   onAdd,
+  onSwap,
 }: PropertiesProps<VideoObject>) {
   const { t } = useAppTranslate();
   const status = useMediaStatus(designId, object.mediaId);
@@ -40,8 +41,18 @@ export function VideoProperties({
     if (!file) return;
     setBusy(true);
     try {
-      const kept = await relinkLocalVideo(designId, object, file);
-      if (!kept) toast.warning(t("features.studio.video.notKept"));
+      const result = await relinkLocalVideo(designId, object, file);
+      if (result.kind === "relinked") {
+        if (!result.kept) toast.warning(t("features.studio.video.notKept"));
+        return;
+      }
+      onSwap(
+        createVideoObject(result.facts, canvas, {
+          start: object.start,
+          duration: object.duration,
+        }),
+      );
+      if (!result.facts.kept) toast.warning(t("features.studio.video.notKept"));
     } catch (error) {
       toast.error(t(videoErrorKey(error)));
     } finally {
