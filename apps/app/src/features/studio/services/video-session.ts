@@ -1,5 +1,6 @@
 import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
+import { DecodeRecovery } from "../model/decode-recovery";
 import { FrameCursor } from "./frame-cursor";
 import { openVideo } from "./media-input";
 
@@ -25,6 +26,7 @@ export class VideoSession {
   private seekId = 0;
   private disposed = false;
   private failed = false;
+  private readonly recovery = new DecodeRecovery();
   private readonly input;
 
   constructor(
@@ -81,10 +83,34 @@ export class VideoSession {
 
   /** Shows the frame at `time` (seconds into the video) while the design stands still. The latest call wins. */
   async seek(time: number) {
-    if (this.failed) return;
+    await this.run(() => this.seekTo(time));
+  }
+
+  /**
+   * Runs one step of decoding. If it throws, the decoder is built again and the step tried once more: a phone
+   * takes decoders away from a page in the background, and that is not the file's fault.
+   */
+  private async run(step: () => Promise<void>) {
+    if (this.failed || this.disposed) return;
     try {
-      await this.seekTo(time);
+      await step();
+      this.recovery.succeeded();
+      return;
     } catch {
+      if (this.disposed || this.recovery.failed() === "give-up") {
+        this.fail();
+        return;
+      }
+    }
+    this.stopFrames();
+    this.sink = null;
+    this.lastTime = -1;
+    this.seekId++;
+    try {
+      await step();
+      this.recovery.succeeded();
+    } catch {
+      this.recovery.failed();
       this.fail();
     }
   }
@@ -101,12 +127,7 @@ export class VideoSession {
 
   /** Follows `time` while the design plays: frames are decoded in order, ahead of when they are shown. */
   async play(time: number) {
-    if (this.failed) return;
-    try {
-      await this.follow(time);
-    } catch {
-      this.fail();
-    }
+    await this.run(() => this.follow(time));
   }
 
   private async follow(time: number) {

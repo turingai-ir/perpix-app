@@ -179,6 +179,17 @@ export function useVideoPlayback({
     };
   }, [playhead, audio, show, clips, opened]);
 
+  // A page in the background loses its decoders and, on iOS, its sound: playing stops there, and coming back
+  // shows the frame again, which builds the decoders again if they were taken.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) playhead.pause();
+      else show(playhead.time);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [playhead, show]);
+
   // After an edit the picture follows the time at once.
   useEffect(() => {
     show(playhead.time);
