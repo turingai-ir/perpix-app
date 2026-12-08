@@ -12,7 +12,9 @@ export interface EngineTier {
 }
 
 // The numbers are guesses until the benchmark has run on real phones (docs/studio-playback/refactor.md, R0).
-const LOW: EngineTier = { maxSide: 854, maxDecoders: 2 };
+/** The longest decode side of the weakest tier, which is also how a device is told to be in it. */
+export const LOW_TIER_SIDE = 854;
+const LOW: EngineTier = { maxSide: LOW_TIER_SIDE, maxDecoders: 2 };
 const MID: EngineTier = { maxSide: 1280, maxDecoders: 3 };
 const HIGH: EngineTier = { maxSide: 1600, maxDecoders: 4 };
 

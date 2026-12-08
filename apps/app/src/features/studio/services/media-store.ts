@@ -42,17 +42,27 @@ export async function saveMedia(
   file: Blob,
 ): Promise<boolean> {
   memory.set(mediaKey(designId, name), file);
+  return saveFile(designId, "media", name, file);
+}
+
+/** Writes `file` to the design's folder of `kind`; see `saveMedia` for what the answer means. */
+export async function saveFile(
+  designId: string,
+  kind: "media" | "proxy",
+  name: string,
+  file: Blob,
+): Promise<boolean> {
   if (!(await hasRoomFor(file.size))) throw new MediaStorageFull();
   // Safari wipes what a site keeps after a week without a visit unless it may keep it; ask, it costs nothing.
   void navigator.storage?.persist?.().catch(() => false);
   try {
-    await saveInWorker(designId, name, file);
+    await saveInWorker(designId, name, file, kind);
     return true;
   } catch (error) {
     if (isQuotaError(error)) throw new MediaStorageFull();
   }
   try {
-    await writeFileFromPage(designId, "media", name, file);
+    await writeFileFromPage(designId, kind, name, file);
     return true;
   } catch (error) {
     if (isQuotaError(error)) throw new MediaStorageFull();
@@ -60,7 +70,12 @@ export async function saveMedia(
   }
 }
 
-async function saveInWorker(designId: string, name: string, file: Blob) {
+async function saveInWorker(
+  designId: string,
+  name: string,
+  file: Blob,
+  kind: "media" | "proxy",
+) {
   if (typeof Worker === "undefined") throw new Error("No workers");
   const port = createWorkerPort<MediaStoreApi>(
     new Worker(new URL("../workers/media-store.worker.ts", import.meta.url), {
@@ -69,7 +84,7 @@ async function saveInWorker(designId: string, name: string, file: Blob) {
   );
   const release = ledger.open("worker");
   try {
-    await port.api.save(designId, name, file);
+    await port.api.save(designId, name, file, kind);
   } finally {
     port.dispose();
     release();

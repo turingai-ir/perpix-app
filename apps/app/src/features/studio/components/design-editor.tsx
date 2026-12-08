@@ -45,6 +45,7 @@ import { EditorActions } from "./editor-actions";
 import { ExportPanel } from "./export-panel";
 import { ExportResultPanel } from "./export-result-panel";
 import { MoreToolsPanel } from "./more-tools-panel";
+import { PerfOverlay, perfOverlayWanted } from "./perf-overlay";
 import { StudioScreen } from "./studio-screen";
 import { TimelinePanel } from "./timeline-panel";
 import { TimingPanel } from "./timing-panel";
@@ -590,6 +591,7 @@ export function DesignEditor({
           />
         </>
       ) : null}
+      {perfOverlayWanted() ? <PerfOverlay /> : null}
     </StudioScreen>
   );
 }

@@ -1,12 +1,14 @@
 import { recordMetric } from "@/shared/lib/observability";
 import type { PlaybackEvent } from "../model/playback-event";
 import { deviceTier } from "./engine-capability";
+import { recordStatsEvent } from "./playback-stats";
 
 /** One window in this many is reported: a window comes every second or two of playing, for every video. */
 const WINDOW_SAMPLE = 5;
 
 /** Sends what the decoder tells to Sentry's metrics, to tune the thresholds from real devices. */
 export function reportPlayback(event: PlaybackEvent) {
+  recordStatsEvent(event);
   if (event.type === "window") {
     if (Math.random() >= 1 / WINDOW_SAMPLE) return;
     recordMetric(

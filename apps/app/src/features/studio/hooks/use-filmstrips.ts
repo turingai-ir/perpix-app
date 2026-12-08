@@ -8,6 +8,7 @@ import {
 } from "../services/filmstrip-frames";
 import { ledger } from "../services/resource-ledger";
 import type { FilmstripApi } from "../workers/filmstrip.worker";
+import { loadProxy } from "../services/proxy-media";
 import { resolveMedia } from "../services/video-media";
 import { BAR_HEIGHT } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
@@ -139,7 +140,14 @@ export function useFilmstrips(
           entry: null,
           promise: resolveMedia(designId, video)
             .then((file) =>
-              file ? inQueue(() => decodeFilmstrip(file)) : null,
+              file
+                ? inQueue(async () =>
+                    // Thumbnails are small: the 360p copy gives the same strip for a fraction of the decoding.
+                    decodeFilmstrip(
+                      (await loadProxy(designId, video.mediaId)) ?? file,
+                    ),
+                  )
+                : null,
             )
             .then((entry) => {
               if (!strips.has(key) || created.refs <= 0) {

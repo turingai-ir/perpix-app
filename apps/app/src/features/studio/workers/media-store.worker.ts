@@ -19,11 +19,11 @@ type SyncFileHandle = FileSystemFileHandle & {
  * `createWritable`), and because a video is too big to hold in memory at once on a phone.
  */
 const api: MediaStoreApi = {
-  save: async (designId, name, file) => {
+  save: async (designId, name, file, kind = "media") => {
     const root = await navigator.storage.getDirectory();
     const designs = await root.getDirectoryHandle("designs", { create: true });
     const design = await designs.getDirectoryHandle(designId, { create: true });
-    const media = await design.getDirectoryHandle("media", { create: true });
+    const media = await design.getDirectoryHandle(kind, { create: true });
     const handle = (await media.getFileHandle(name, {
       create: true,
     })) as SyncFileHandle;

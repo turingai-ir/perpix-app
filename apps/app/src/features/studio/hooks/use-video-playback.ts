@@ -26,6 +26,8 @@ import {
   resolveMedia,
   subscribeMedia,
 } from "../services/video-media";
+import { ensureProxy, hasProxy, loadProxy } from "../services/proxy-media";
+import { recordFrame, recordProxyUse } from "../services/playback-stats";
 import { reportPlayback, reportTier } from "../services/playback-telemetry";
 import { decodesInWorker, deviceTier } from "../services/engine-capability";
 import type { PreviewSession } from "../services/preview-session";
@@ -36,7 +38,10 @@ import type { Playhead } from "./use-playhead";
 interface Entry {
   session: PreviewSession;
   mediaId: string;
+  /** The original, which the sound is played from. */
   file: Blob;
+  /** The session decodes the small preview copy, not the original. */
+  proxy: boolean;
   decoding: boolean;
   lastShown: number;
 }
@@ -72,6 +77,7 @@ export function useVideoPlayback({
   const [opened, setOpened] = useState(0);
   const [audio] = useState(() => new AudioPlayback());
   const media = useSyncExternalStore(subscribeMedia, mediaVersion);
+  const [proxyReady, setProxyReady] = useState(0);
   const latest = useRef({ videos, timed, duration });
   useLayoutEffect(() => {
     latest.current = { videos, timed, duration };
@@ -88,22 +94,39 @@ export function useVideoPlayback({
     let cancelled = false;
     const wanted = new Map(videos.map((video) => [video.id, video]));
     for (const [id, entry] of sessions.current) {
-      if (wanted.get(id)?.mediaId === entry.mediaId) continue;
+      const stale = !entry.proxy && hasProxy(designId, entry.mediaId);
+      if (wanted.get(id)?.mediaId === entry.mediaId && !stale) continue;
       entry.session.dispose();
       sessions.current.delete(id);
       releaseDisplayCanvas(id);
     }
-    const redraw = () => layerRef.current?.batchDraw();
+    const redraw = () => {
+      recordFrame();
+      layerRef.current?.batchDraw();
+    };
     for (const video of videos) {
       if (sessions.current.has(video.id)) continue;
       void resolveMedia(designId, video)
-        .then((file) => {
-          if (cancelled || !file || sessions.current.has(video.id)) return;
+        .then(async (file) => {
+          if (!file) return;
+          const proxy = await loadProxy(designId, video.mediaId);
+          if (!proxy) {
+            // Previewing the original until the small copy is ready; the session is then made again from it.
+            void ensureProxy(designId, video.mediaId, file).then(
+              (made) => made && setProxyReady((count) => count + 1),
+            );
+          }
+          return { file, proxy };
+        })
+        .then((found) => {
+          if (!found || cancelled || sessions.current.has(video.id)) return;
+          const { file, proxy } = found;
           const canvas = displayCanvas(video.id);
           const Session = decodesInWorker() ? WorkerVideoSession : VideoSession;
           reportTier();
+          recordProxyUse(Boolean(proxy));
           const session = new Session(
-            file,
+            proxy ?? file,
             canvas,
             redraw,
             () => markUnsupported(designId, video.mediaId),
@@ -113,6 +136,7 @@ export function useVideoPlayback({
             session,
             mediaId: video.mediaId,
             file,
+            proxy: Boolean(proxy),
             decoding: false,
             lastShown: 0,
           });
@@ -123,7 +147,7 @@ export function useVideoPlayback({
     return () => {
       cancelled = true;
     };
-  }, [designId, videos, media, layerRef]);
+  }, [designId, videos, media, proxyReady, layerRef]);
 
   useEffect(() => {
     const entries = sessions.current;

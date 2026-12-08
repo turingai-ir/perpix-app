@@ -1,11 +1,16 @@
 import { useEffect, type RefObject } from "react";
 import type Konva from "konva";
 
+import { deviceTier } from "../services/engine-capability";
+import { LOW_TIER_SIDE } from "../model/engine-tier";
+
 /**
  * Phones draw at three device pixels to a CSS pixel; the canvas looks the same at two and costs less than half
  * as much to paint.
  */
 const MAX_PIXEL_RATIO = 2;
+/** A weak phone draws the canvas at one and a half, which is a little over half the pixels of two. */
+const LOW_TIER_PIXEL_RATIO = 1.5;
 /** Breathing room kept around the canvas inside its area, in screen pixels. */
 const MARGIN = 16;
 /**
@@ -30,9 +35,11 @@ export function useCanvasFit({
   stageRef,
   playing = false,
 }: Input) {
-  const pixelRatio = playing
-    ? 1
-    : Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+  const maxRatio =
+    deviceTier().maxSide <= LOW_TIER_SIDE
+      ? LOW_TIER_PIXEL_RATIO
+      : MAX_PIXEL_RATIO;
+  const pixelRatio = playing ? 1 : Math.min(window.devicePixelRatio, maxRatio);
   const scale = Math.min(
     Math.max(area.width - MARGIN * 2, 0) / width,
     Math.max(area.height - MARGIN * 2, 0) / height,
@@ -59,7 +66,7 @@ export function useCanvasFit({
   // half steps, so a small change of the canvas's size (the timeline opening beside it) keeps the bitmaps and
   // does not make every object draw itself again.
   const cachePixelRatio = Math.min(
-    MAX_PIXEL_RATIO,
+    maxRatio,
     Math.max(0.5, Math.ceil(scale * pixelRatio * 2) / 2),
   );
 
