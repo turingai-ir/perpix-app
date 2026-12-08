@@ -1,15 +1,19 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import type { CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "../../components/responsive-panel";
+import type { Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
+import type { CaptionObject } from "./caption-model";
 import {
   nudgeWord,
   phraseRanges,
   removeWord,
   setWordText,
+  wordDesignTime,
 } from "./caption-words";
 import { WordEditor } from "./word-editor";
 
@@ -22,7 +26,7 @@ interface WordChipProps {
   onPick: (index: number) => void;
 }
 
-/** One word of a phrase; it is drawn again only when it or its selection changes, not on every key typed elsewhere. */
+/** One word of a phrase; re-renders only when it or its selection changes. */
 const WordChip = memo(function WordChip({
   index,
   text,
@@ -45,24 +49,27 @@ interface CaptionEditPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   words: readonly CaptionWord[];
+  caption?: Pick<CaptionObject, "start" | "duration" | "offset">;
+  playhead?: Playhead;
   onChange: (words: CaptionWord[]) => void;
 }
 
 /**
- * The caption read as phrases, as on a phone's own text editor: touch a word to select it, and its text and
- * timing are corrected in the bar below, which stays in reach while the phrases scroll.
+ * Phrase-grouped word editor: tapping a word seeks silently to its frame and shows its text
+ * editor + optional audio preview in the reachable footer bar.
  */
 export function CaptionEditPanel({
   open,
   onOpenChange,
   words,
+  caption,
+  playhead,
   onChange,
 }: CaptionEditPanelProps) {
   const { t } = useAppTranslate();
   const [picked, setPicked] = useState(0);
   const selected = Math.min(picked, Math.max(0, words.length - 1));
   const phrases = useMemo(() => phraseRanges(words, WORDS_PER_PHRASE), [words]);
-  // A held nudge steps from the latest words, which are one render behind.
   const latest = useRef(words);
   useLayoutEffect(() => {
     latest.current = words;
@@ -73,10 +80,32 @@ export function CaptionEditPanel({
   };
   const word = words[selected];
 
+  const seekWord = (index: number, startPlaying = false) => {
+    const target = words[index];
+    if (!playhead || !caption || !target) return;
+    if (!startPlaying && playhead.playing) playhead.pause();
+    playhead.seek(wordDesignTime(target, caption));
+    if (startPlaying) playhead.play();
+  };
+
+  const selectWord = (index: number) => {
+    setPicked(index);
+    seekWord(index, false);
+  };
+
+  useEffect(() => {
+    if (!open && playhead?.playing) playhead.pause();
+  }, [open, playhead]);
+
+  useEffect(() => () => playhead?.pause(), [playhead]);
+
   return (
     <ResponsivePanel
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        if (!next && playhead?.playing) playhead.pause();
+        onOpenChange(next);
+      }}
       size="lg"
       title={t("features.studio.caption.editTitle")}
       description={t("features.studio.caption.editHint")}
@@ -88,6 +117,10 @@ export function CaptionEditPanel({
               word={word}
               index={selected}
               count={words.length}
+              playhead={playhead}
+              onPlayFromWord={
+                caption ? () => seekWord(selected, true) : undefined
+              }
               onText={(text, index) =>
                 push(setWordText(latest.current, index, text))
               }
@@ -95,10 +128,10 @@ export function CaptionEditPanel({
                 push(nudgeWord(latest.current, selected, edge, delta))
               }
               onRemove={() => push(removeWord(latest.current, selected))}
-              onMove={setPicked}
+              onMove={selectWord}
             />
           ) : null}
-          <Button onClick={() => onOpenChange(false)}>
+          <Button variant="tinted" onClick={() => onOpenChange(false)}>
             {t("features.studio.caption.done")}
           </Button>
         </div>
@@ -107,9 +140,9 @@ export function CaptionEditPanel({
       <ol className="flex flex-col gap-group" data-testid="caption-words">
         {phrases.map(({ from, to }) => (
           <li key={from} className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <Typography render={<span />} variant="caption" tone="muted" numeric>
               {formatTime((words[from]?.startMs ?? 0) / 1000)}
-            </span>
+            </Typography>
             <div className="flex flex-wrap gap-1.5">
               {words.slice(from, to).map((item, offset) => (
                 <WordChip
@@ -117,7 +150,7 @@ export function CaptionEditPanel({
                   index={from + offset}
                   text={item.text}
                   selected={from + offset === selected}
-                  onPick={setPicked}
+                  onPick={selectWord}
                 />
               ))}
             </div>

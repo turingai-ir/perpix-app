@@ -64,3 +64,15 @@ export const phraseRanges = (
     return range;
   });
 };
+
+/** Maps a word's timestamp (ms in source video time) into clamped design timeline seconds. */
+export const wordDesignTime = (
+  word: Pick<CaptionWord, "startMs">,
+  caption: { start: number; duration: number; offset: number },
+): number => {
+  const inClip = word.startMs / 1000 - caption.offset;
+  return Math.min(
+    caption.start + caption.duration,
+    Math.max(caption.start, caption.start + inClip),
+  );
+};

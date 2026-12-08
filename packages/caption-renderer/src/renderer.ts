@@ -112,6 +112,13 @@ interface PlacedLine {
   bounds: Bounds;
 }
 
+export interface CaptionWordHit {
+  index: number;
+  word: CaptionWord;
+  fontSize: number;
+  box: { x: number; y: number; width: number; height: number };
+}
+
 interface Built {
   key: string;
   block: Group;
@@ -182,6 +189,45 @@ export class CaptionRenderer {
     this.update(this.built, hit.page, timeMs);
     this.group.visible(true);
     this.layer.batchDraw();
+  }
+
+  /** Returns the laid-out word under `(x, y)` in canvas pixels at `timeMs`, or `null` if none hits. */
+  wordAt(
+    timeMs: number,
+    width: number,
+    height: number,
+    x: number,
+    y: number,
+  ): CaptionWordHit | null {
+    const hit = pageAt(this.pages, timeMs);
+    if (!hit) return null;
+    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
+    if (!this.built || this.built.key !== key) {
+      this.render(timeMs, width, height);
+    }
+    const built = this.built;
+    if (!built) return null;
+    const pad = Math.max(8, built.fontSize * 0.18);
+    for (const placed of built.words) {
+      const lineGroup = placed.wrap.getParent();
+      const cx = built.block.x() + (lineGroup?.x() ?? 0) + placed.wrap.x();
+      const cy = built.block.y() + (lineGroup?.y() ?? 0) + placed.wrap.y();
+      const w = Math.max(placed.width, 1);
+      const h = Math.max(placed.height, 1);
+      const box = { x: cx - w / 2, y: cy - h / 2, width: w, height: h };
+      if (
+        x >= box.x - pad &&
+        x <= box.x + box.width + pad &&
+        y >= box.y - pad &&
+        y <= box.y + box.height + pad
+      ) {
+        const index = this.words.indexOf(placed.word);
+        if (index >= 0) {
+          return { index, word: placed.word, fontSize: built.fontSize, box };
+        }
+      }
+    }
+    return null;
   }
 
   /** Forgets the laid-out words, for when something they depend on (a font) changed. */
@@ -704,7 +750,7 @@ export class CaptionRenderer {
         ? edge + halfBox
         : layout.anchor === "bottom"
           ? height - edge - halfBox
-          : height / 2 + edge;
+          : height / 2;
     if (layout.safeZone === "reels") {
       const low = height * REELS_SAFE.top + halfBox;
       const high = height * (1 - REELS_SAFE.bottom) - halfBox;

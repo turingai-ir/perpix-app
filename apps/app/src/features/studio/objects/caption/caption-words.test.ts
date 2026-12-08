@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { nudgeWord, removeWord, setWordText } from "./caption-words";
+import {
+  nudgeWord,
+  removeWord,
+  setWordText,
+  wordDesignTime,
+} from "./caption-words";
 
 const words = [
   { text: "سلام", startMs: 100, endMs: 400 },
@@ -27,5 +32,20 @@ describe("caption words", () => {
 
   it("removes a word", () => {
     expect(removeWord(words, 0)).toEqual([words[1]]);
+  });
+
+  it("maps a word start time into design timeline time, respecting offset and clip bounds", () => {
+    expect(
+      wordDesignTime({ startMs: 1500 }, { start: 0, duration: 8, offset: 0 }),
+    ).toBe(1.5);
+    expect(
+      wordDesignTime({ startMs: 4500 }, { start: 5, duration: 4, offset: 3 }),
+    ).toBe(6.5);
+    expect(
+      wordDesignTime({ startMs: 1000 }, { start: 5, duration: 4, offset: 3 }),
+    ).toBe(5);
+    expect(
+      wordDesignTime({ startMs: 12000 }, { start: 5, duration: 4, offset: 3 }),
+    ).toBe(9);
   });
 });

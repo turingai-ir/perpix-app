@@ -3,15 +3,25 @@ import {
   CaretLeftIcon,
   CaretRightIcon,
   MinusIcon,
+  PauseIcon,
+  PlayIcon,
   PlusIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
 
 import type { CaptionWord } from "@perpix/caption-renderer";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@perpix/ui/components/accordion";
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { NudgeButton } from "../../components/nudge-button";
+import { usePlaying, type Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
 import { WORD_STEP_MS } from "./caption-words";
 
@@ -24,8 +34,8 @@ interface TimeStepperProps {
 function TimeStepper({ label, ms, onStep }: TimeStepperProps) {
   const { t } = useAppTranslate();
   return (
-    <div role="group" aria-label={label} className="flex flex-col gap-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
+    <fieldset className="flex flex-col gap-1 border-0 p-0">
+      <legend className="text-caption text-muted-foreground">{label}</legend>
       <div className="gap-tight flex items-center justify-between">
         <NudgeButton
           label={t("features.studio.caption.earlier", { what: label })}
@@ -33,9 +43,9 @@ function TimeStepper({ label, ms, onStep }: TimeStepperProps) {
         >
           <MinusIcon aria-hidden />
         </NudgeButton>
-        <output className="text-sm font-medium tabular-nums">
+        <Typography render={<output />} variant="subhead" weight="medium" numeric>
           {formatTime(ms / 1000)}
-        </output>
+        </Typography>
         <NudgeButton
           label={t("features.studio.caption.later", { what: label })}
           onStep={() => onStep(WORD_STEP_MS)}
@@ -43,17 +53,12 @@ function TimeStepper({ label, ms, onStep }: TimeStepperProps) {
           <PlusIcon aria-hidden />
         </NudgeButton>
       </div>
-    </div>
+    </fieldset>
   );
 }
 
-/** How long typing pauses before the text is applied to the caption: each application redraws it on the canvas. */
 const TYPING_PAUSE_MS = 250;
 
-/**
- * The text of a word while it is typed: shown at once, and handed on once typing pauses, when the field is left,
- * or when another word is picked, so a key press never waits for the caption to be laid out and drawn again.
- */
 function useTypedText(
   index: number,
   value: string,
@@ -73,9 +78,7 @@ function useTypedText(
     pending.current = null;
     if (waiting) hand.current(waiting.text, waiting.index);
   };
-  // What is typed is handed on when another word is picked or the panel goes.
   useEffect(() => flush, [index]);
-  // What changed from outside (another word, an undo) shows, unless the user is in the middle of typing.
   useEffect(() => {
     if (!pending.current) setText(value);
   }, [index, value]);
@@ -96,17 +99,50 @@ interface WordEditorProps {
   word: CaptionWord;
   index: number;
   count: number;
+  playhead?: Playhead;
+  onPlayFromWord?: () => void;
   onText: (text: string, index: number) => void;
   onNudge: (edge: "start" | "end", deltaMs: number) => void;
   onRemove: () => void;
   onMove: (to: number) => void;
 }
 
-/** The one selected word: its text first, then when it starts and ends, and a way to the words around it. */
+function PlayWordButton({
+  playhead,
+  onPlayFromWord,
+}: {
+  playhead: Playhead;
+  onPlayFromWord: () => void;
+}) {
+  const { t } = useAppTranslate();
+  const playing = usePlaying(playhead);
+  return (
+    <Button
+      variant={playing ? "tinted" : "outline"}
+      size="icon"
+      aria-label={t(
+        playing
+          ? "features.studio.caption.pauseWord"
+          : "features.studio.caption.playFromWord",
+      )}
+      onClick={() => (playing ? playhead.pause() : onPlayFromWord())}
+    >
+      {playing ? (
+        <PauseIcon weight="fill" aria-hidden />
+      ) : (
+        <PlayIcon weight="fill" aria-hidden />
+      )}
+    </Button>
+  );
+}
+
+/** Focused word editor: prev/next navigation, text correction, audio play toggle, and collapsible timing nudges. */
 export function WordEditor({
   word,
   index,
   count,
+  playhead,
+  onPlayFromWord,
   onText,
   onNudge,
   onRemove,
@@ -144,27 +180,40 @@ export function WordEditor({
         >
           <CaretLeftIcon className="ltr:rotate-180" aria-hidden />
         </Button>
+        {playhead && onPlayFromWord ? (
+          <PlayWordButton playhead={playhead} onPlayFromWord={onPlayFromWord} />
+        ) : null}
+        <Button
+          variant="plain"
+          size="icon"
+          className="text-destructive"
+          aria-label={t("features.studio.caption.removeWord")}
+          onClick={onRemove}
+        >
+          <TrashIcon aria-hidden />
+        </Button>
       </div>
-      <div className="grid grid-cols-2 gap-group">
-        <TimeStepper
-          label={t("features.studio.caption.starts")}
-          ms={word.startMs}
-          onStep={(delta) => onNudge("start", delta)}
-        />
-        <TimeStepper
-          label={t("features.studio.caption.ends")}
-          ms={word.endMs}
-          onStep={(delta) => onNudge("end", delta)}
-        />
-      </div>
-      <Button
-        variant="plain"
-        className="self-start text-destructive"
-        onClick={onRemove}
-      >
-        <TrashIcon aria-hidden />
-        {t("features.studio.caption.removeWord")}
-      </Button>
+      <Accordion variant="plain">
+        <AccordionItem value="timing">
+          <AccordionTrigger className="px-1 py-2 text-footnote text-muted-foreground">
+            {t("features.studio.caption.exactTiming")}
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="grid grid-cols-2 gap-group pt-1 pb-2">
+              <TimeStepper
+                label={t("features.studio.caption.starts")}
+                ms={word.startMs}
+                onStep={(delta) => onNudge("start", delta)}
+              />
+              <TimeStepper
+                label={t("features.studio.caption.ends")}
+                ms={word.endMs}
+                onStep={(delta) => onNudge("end", delta)}
+              />
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </div>
   );
 }

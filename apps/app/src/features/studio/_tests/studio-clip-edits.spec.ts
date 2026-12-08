@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addIcon } from "./support/editor";
+import { addIcon, openMoreTools, openTimeline } from "./support/editor";
 import { mockStudio } from "./support/mock-studio";
 
 type Clip = { id: string; start: number; duration: number; offset?: number };
@@ -101,8 +101,9 @@ test("the selected clip is cut at the playhead with S, and copied from the timel
     { uuid: "a", title: "پوستر", width: 1080, height: 1350 },
   ]);
   await page.goto("/studio/a");
-  await expect(page.getByTestId("timeline")).toBeVisible();
   await addIcon(page, "heart");
+  await openTimeline(page);
+  await expect(page.getByTestId("timeline")).toBeVisible();
 
   const clips = () =>
     page.getByTestId("timeline").locator("ul.sr-only li").allTextContents();
@@ -121,6 +122,7 @@ test("the selected clip is cut at the playhead with S, and copied from the timel
   await page.keyboard.press("s");
   await expect.poll(clips).toHaveLength(2);
 
+  await openMoreTools(page);
   await page.getByRole("button", { name: /^کپی/ }).click();
   await expect.poll(clips).toHaveLength(3);
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();

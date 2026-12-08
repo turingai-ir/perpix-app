@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { openBackgroundMenu } from "./support/editor";
 import { mockStudio } from "./support/mock-studio";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -15,7 +16,7 @@ test("the background is picked from the dock, shows on the paper at once, and is
   const paper = page.locator("figure");
   await expect(paper).toHaveCSS("background-color", "rgb(255, 255, 255)");
 
-  await page.getByRole("button", { name: "پس‌زمینه" }).click();
+  await openBackgroundMenu(page);
   await page.getByRole("button", { name: "#3b82f6" }).click();
   await expect(paper).toHaveCSS("background-color", "rgb(59, 130, 246)");
   await expect(page.getByRole("button", { name: "#3b82f6" })).toHaveAttribute(

@@ -5,7 +5,11 @@ import type { VideoFacts, VideoObject } from "../objects/video/video-model";
 import { listFiles, readFile, removeFile } from "../storage/opfs";
 import { openVideo } from "./media-input";
 import { mediaKey, memory, saveMedia } from "./media-store";
-import { probeVideo, type ProbedVideo } from "./video-probe";
+import {
+  probeVideo,
+  VideoUnsupported,
+  type ProbedVideo,
+} from "./video-probe";
 
 export { MediaStorageFull } from "./media-store";
 
@@ -96,12 +100,31 @@ export async function storeLocalVideo(
   };
 }
 
+/** Probes a local video file and falls back to lazy ffmpeg.wasm conversion when the browser cannot decode it natively. */
+export async function preparePlayableVideo(
+  file: File,
+): Promise<{ file: File; probed: ProbedVideo; converted: boolean }> {
+  try {
+    return { file, probed: await probeVideo(file), converted: false };
+  } catch (error) {
+    if (!(error instanceof VideoUnsupported)) throw error;
+    const { transcodeVideoWithFfmpeg } = await import("./ffmpeg-fallback");
+    try {
+      const converted = await transcodeVideoWithFfmpeg(file, probeVideo);
+      return { ...converted, converted: true };
+    } catch {
+      throw error;
+    }
+  }
+}
+
 /** Copies a video picked on the device into the design's folder and reads what it is. Nothing is uploaded. */
 export async function importLocalVideo(
   designId: string,
   file: File,
 ): Promise<VideoFacts> {
-  return storeLocalVideo(designId, file, await probeVideo(file));
+  const prepared = await preparePlayableVideo(file);
+  return storeLocalVideo(designId, prepared.file, prepared.probed);
 }
 
 /** Downloads and probes a gallery video before a design is created from it. */
@@ -231,17 +254,23 @@ export async function relinkLocalVideo(
     source.kind === "local" &&
     source.name === file.name &&
     source.size === file.size;
+  let playableFile = file;
   if (!sameFile) {
-    const probed = await probeVideo(file);
-    if (Math.abs(probed.duration - object.mediaDuration) > SAME_LENGTH) {
+    const prepared = await preparePlayableVideo(file);
+    playableFile = prepared.file;
+    if (Math.abs(prepared.probed.duration - object.mediaDuration) > SAME_LENGTH) {
       return {
         kind: "replaced",
-        facts: await storeLocalVideo(designId, file, probed),
+        facts: await storeLocalVideo(
+          designId,
+          prepared.file,
+          prepared.probed,
+        ),
       };
     }
   }
   const key = keyOf(designId, object.mediaId);
-  const kept = await saveMedia(designId, object.mediaId, file);
+  const kept = await saveMedia(designId, object.mediaId, playableFile);
   loads.delete(key);
   await resolveMedia(designId, object);
   return { kind: "relinked", kept };

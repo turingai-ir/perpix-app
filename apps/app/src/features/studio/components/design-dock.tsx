@@ -1,107 +1,299 @@
-import type { ComponentType, ReactNode } from "react";
-import { PlusIcon, TrashIcon, type IconProps } from "@phosphor-icons/react";
-
 import {
-  Toolbar,
-  ToolbarButton,
-  ToolbarSeparator,
-} from "@perpix/ui/components/toolbar";
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import {
+  ArrowRightIcon,
+  ClosedCaptioningIcon,
+  DotsThreeIcon,
+  PaletteIcon,
+  PencilSimpleLineIcon,
+  PlusCircleIcon,
+  SpeakerHighIcon,
+  SpeakerSlashIcon,
+  TrashIcon,
+  VideoCameraIcon,
+} from "@phosphor-icons/react";
+
+import { Toolbar, ToolbarSeparator } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
-import type { ToolCategory } from "../model/tool-categories";
-
-interface DockTool {
-  kind: string;
-  /** The message key of its label. */
-  labelKey: string;
-  Icon: ComponentType<IconProps>;
-  onSelect: () => void;
-}
-
-export interface DockCategory extends ToolCategory {
-  tools: readonly DockTool[];
-  /** A category that is one action (the background) runs it at once instead of listing tools. */
-  onSelect?: () => void;
-}
+import { type Playhead } from "../hooks/use-playhead";
+import { resolveDockContext, type DockContext } from "../model/dock-context";
+import type { CanvasSize } from "../objects/base";
+import type { CaptionObject } from "../objects/caption/caption-model";
+import { definitionOf, type DesignObject } from "../objects/registry";
+import type { VideoObject } from "../objects/video/video-model";
+import { useMediaStatus } from "../objects/video/use-media-status";
+import { VideoRecoveryAction } from "../objects/video/video-recovery-action";
+import { DockAction } from "./dock-action";
 
 interface DesignDockProps {
-  categories: readonly DockCategory[];
-  /** The selected object: its own controls (if its kind has any) and how to remove it. Null when none is. */
-  selection: {
-    properties?: ReactNode;
-    /** Tools of the clip (cut, copy) while the timeline is open, before the object's own. */
-    clipTools?: ReactNode;
-    /** More controls after the properties, e.g. the timing nudges while the timeline is open. */
-    extra?: ReactNode;
-    onDelete: () => void;
-    /** Lets go of the object, so the tools to add are shown again. */
-    onDeselect: () => void;
-  } | null;
+  designId: string;
+  canvas: CanvasSize;
+  objects: readonly DesignObject[];
+  selectedId: string | null;
+  playhead: Playhead;
+  moving: boolean;
+  onToggleMove: () => void;
+  onAdd: (object: DesignObject) => void;
+  onSwap: (oldId: string, object: DesignObject) => void;
+  onChange: (object: DesignObject) => void;
+  onAddVideo: () => void;
+  onAutoCaption: (video: VideoObject) => void;
+  onStyleCaption: (caption: CaptionObject) => void;
+  onEditCaption: (caption: CaptionObject) => void;
+  onEditText?: (id: string) => void;
+  onToggleMute: (video: VideoObject) => void;
+  onOpenMore: () => void;
+  onDelete: () => void;
+  onDeselect: () => void;
+}
+
+const NOOP_UNSUBSCRIBE = () => {};
+
+/**
+ * Resolves dock context while avoiding 10Hz playback re-renders: only subscribes to the
+ * playhead when multiple videos exist (so active clip can change over time), and returns
+ * the previous snapshot reference whenever the resolved mode/targets are unchanged.
+ */
+function useDockContext(
+  objects: readonly DesignObject[],
+  selectedId: string | null,
+  playhead: Playhead,
+): DockContext {
+  const cachedRef = useRef<DockContext | null>(null);
+  const videoCount = objects.reduce(
+    (count, object) => (object.kind === "video" ? count + 1 : count),
+    0,
+  );
+  const subscribe = useCallback(
+    (listener: () => void) =>
+      videoCount > 1 ? playhead.subscribe(listener) : NOOP_UNSUBSCRIBE,
+    [playhead, videoCount],
+  );
+  return useSyncExternalStore(subscribe, () => {
+    const next = resolveDockContext(objects, selectedId, playhead.time);
+    const prev = cachedRef.current;
+    if (
+      prev &&
+      prev.mode === next.mode &&
+      prev.activeVideo === next.activeVideo &&
+      prev.activeCaption === next.activeCaption &&
+      prev.selected === next.selected &&
+      prev.targetObject === next.targetObject
+    ) {
+      return prev;
+    }
+    cachedRef.current = next;
+    return next;
+  });
 }
 
 /**
- * The one bar at the bottom of the editor. It is always a single row of the same height, so the canvas above it
- * never changes size: it shows the tool categories, then the tools of one, and while an object is selected it
- * shows that object's options instead.
+ * Context-aware 4-5 button thumb dock. Only re-renders when dock mode or target objects change,
+ * avoiding 10Hz playhead re-renders during playback.
  */
-export function DesignDock({ categories, selection }: DesignDockProps) {
+export function DesignDock({
+  designId,
+  canvas,
+  objects,
+  selectedId,
+  playhead,
+  moving,
+  onToggleMove,
+  onAdd,
+  onSwap,
+  onChange,
+  onAddVideo,
+  onAutoCaption,
+  onStyleCaption,
+  onEditCaption,
+  onEditText,
+  onToggleMute,
+  onOpenMore,
+  onDelete,
+  onDeselect,
+}: DesignDockProps) {
   const { t } = useAppTranslate();
+  const context = useDockContext(objects, selectedId, playhead);
 
-  if (selection) {
+  const moreButton = (
+    <DockAction
+      icon={<DotsThreeIcon weight="bold" aria-hidden />}
+      label={t("features.studio.dock.more")}
+      aria-label={t("features.studio.more.title")}
+      onClick={onOpenMore}
+    />
+  );
+
+  if (context.mode === "object" && context.selected) {
+    const selected = context.selected;
+    const { Properties } = definitionOf(selected);
     return (
       <Toolbar aria-label={t("features.studio.editor.selection")}>
-        <ToolbarButton
-          onClick={selection.onDeselect}
-          aria-label={t("features.studio.dock.add")}
-        >
-          <PlusIcon aria-hidden />
-        </ToolbarButton>
-        {/* What the object can do (a video's caption first) comes first: on a phone the bar scrolls, and what is last is out of sight. */}
-        {selection.properties ? (
+        <DockAction
+          icon={<ArrowRightIcon className="ltr:rotate-180" aria-hidden />}
+          label={t("features.studio.dock.backShort")}
+          aria-label={t("features.studio.dock.back")}
+          onClick={onDeselect}
+        />
+        {Properties ? (
           <>
             <ToolbarSeparator />
-            {selection.properties}
-          </>
-        ) : null}
-        {selection.clipTools}
-        {selection.extra ? (
-          <>
-            <ToolbarSeparator />
-            {selection.extra}
+            <Properties
+              designId={designId}
+              canvas={canvas}
+              objects={objects}
+              onAdd={onAdd}
+              onSwap={(next) => onSwap(selected.id, next)}
+              moving={moving}
+              onToggleMove={onToggleMove}
+              onEdit={() => onEditText?.(selected.id)}
+              object={selected}
+              onChange={(patch) => onChange({ ...selected, ...patch })}
+            />
           </>
         ) : null}
         <ToolbarSeparator />
-        <ToolbarButton
+        <DockAction
           variant="destructive"
-          onClick={selection.onDelete}
+          icon={<TrashIcon aria-hidden />}
+          label={t("features.studio.editor.delete")}
           aria-label={t("features.studio.editor.delete")}
-        >
-          <TrashIcon aria-hidden />
-        </ToolbarButton>
+          onClick={onDelete}
+        />
+        {moreButton}
+      </Toolbar>
+    );
+  }
+
+  if (context.mode === "video-uncaptioned" && context.activeVideo) {
+    return (
+      <UncaptionedVideoDock
+        designId={designId}
+        video={context.activeVideo}
+        canvas={canvas}
+        onSwap={onSwap}
+        onAutoCaption={onAutoCaption}
+        onAddVideo={onAddVideo}
+        onToggleMute={onToggleMute}
+        moreButton={moreButton}
+      />
+    );
+  }
+
+  if (context.mode === "captioned" && context.activeVideo && context.activeCaption) {
+    const caption = context.activeCaption;
+    return (
+      <Toolbar aria-label={t("features.studio.editor.tools")}>
+        <VideoRecoveryAction
+          designId={designId}
+          video={context.activeVideo}
+          canvas={canvas}
+          onSwap={onSwap}
+        />
+        <DockAction
+          variant="tinted"
+          icon={<PaletteIcon aria-hidden />}
+          label={t("features.studio.caption.style")}
+          onClick={() => onStyleCaption(caption)}
+        />
+        <DockAction
+          icon={<PencilSimpleLineIcon aria-hidden />}
+          label={t("features.studio.caption.editShort")}
+          aria-label={t("features.studio.caption.edit")}
+          onClick={() => onEditCaption(caption)}
+        />
+        <DockAction
+          icon={<PlusCircleIcon aria-hidden />}
+          label={t("features.studio.video.addNext")}
+          onClick={onAddVideo}
+        />
+        {moreButton}
       </Toolbar>
     );
   }
 
   return (
     <Toolbar aria-label={t("features.studio.editor.tools")}>
-      {/* The tools to add are in the bar itself: nothing is opened first. */}
-      {categories
-        .flatMap(({ id, labelKey, Icon, onSelect, tools }) =>
-          onSelect
-            ? [{ key: id, labelKey, Icon, onSelect }]
-            : tools.map(({ kind, ...tool }) => ({ key: kind, ...tool })),
-        )
-        .map(({ key, labelKey, Icon, onSelect }) => (
-          <ToolbarButton
-            key={key}
-            size="default"
-            // Icon over its label, as in a tab bar: four tools fit across a phone.
-            className="h-auto flex-col gap-0.5 px-1.5 py-1.5 text-caption"
-            onClick={onSelect}
-          >
-            <Icon aria-hidden />
-            <span>{t(labelKey)}</span>
-          </ToolbarButton>
-        ))}
+      <DockAction
+        variant="tinted"
+        icon={<VideoCameraIcon aria-hidden />}
+        label={t("features.studio.editor.addVideo")}
+        onClick={onAddVideo}
+      />
+      {moreButton}
+    </Toolbar>
+  );
+}
+
+function UncaptionedVideoDock({
+  designId,
+  video,
+  canvas,
+  onSwap,
+  onAutoCaption,
+  onAddVideo,
+  onToggleMute,
+  moreButton,
+}: {
+  designId: string;
+  video: VideoObject;
+  canvas: CanvasSize;
+  onSwap: (oldId: string, object: DesignObject) => void;
+  onAutoCaption: (video: VideoObject) => void;
+  onAddVideo: () => void;
+  onToggleMute: (video: VideoObject) => void;
+  moreButton: React.ReactNode;
+}) {
+  const { t } = useAppTranslate();
+  const status = useMediaStatus(designId, video.mediaId);
+  const unavailable = status === "missing" || status === "unsupported";
+  const muted = video.volume === 0;
+
+  return (
+    <Toolbar aria-label={t("features.studio.editor.tools")}>
+      <VideoRecoveryAction
+        designId={designId}
+        video={video}
+        canvas={canvas}
+        onSwap={onSwap}
+      />
+      {!unavailable && video.hasAudio ? (
+        <DockAction
+          variant="tinted"
+          icon={<ClosedCaptioningIcon aria-hidden />}
+          label={t("features.studio.caption.auto")}
+          onClick={() => onAutoCaption(video)}
+        />
+      ) : null}
+      <DockAction
+        icon={<PlusCircleIcon aria-hidden />}
+        label={t("features.studio.video.addNext")}
+        onClick={onAddVideo}
+      />
+      {!unavailable && video.hasAudio ? (
+        <DockAction
+          icon={
+            muted ? (
+              <SpeakerSlashIcon aria-hidden />
+            ) : (
+              <SpeakerHighIcon aria-hidden />
+            )
+          }
+          label={t(
+            muted
+              ? "features.studio.video.soundOn"
+              : "features.studio.video.mute",
+          )}
+          variant={muted ? "tinted" : "plain"}
+          aria-pressed={muted}
+          aria-label={t("features.studio.video.mute")}
+          onClick={() => onToggleMute(video)}
+        />
+      ) : null}
+      {moreButton}
     </Toolbar>
   );
 }

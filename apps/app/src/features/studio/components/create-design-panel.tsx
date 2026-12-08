@@ -1,13 +1,8 @@
 import { useState } from "react";
+import { PencilSimpleIcon, SquaresFourIcon } from "@phosphor-icons/react";
 
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@perpix/ui/components/tabs";
 import { useAppTranslate } from "@/shared/hooks";
 import type { PickedCreateVideo } from "../hooks/use-create-video-design";
 import { DESIGN_TITLE_MAX_LENGTH, type NewDesign } from "../model/design";
@@ -34,7 +29,7 @@ interface CreateDesignPanelProps {
 
 const FIRST_SIZE = DESIGN_SIZE_PRESETS[0];
 
-/** Starts a new design either from a video (canvas sized to match) or from an empty canvas preset. */
+/** Starts a new project directly from a video (auto-named, auto-sized), with empty canvas as a secondary path. */
 export function CreateDesignPanel({
   open,
   onOpenChange,
@@ -45,6 +40,7 @@ export function CreateDesignPanel({
   const { t } = useAppTranslate();
   const defaultTitle = t("features.studio.create.defaultTitle");
   const [mode, setMode] = useState<CreateMode>("video");
+  const [showRename, setShowRename] = useState(false);
   const [title, setTitle] = useState(defaultTitle);
   const [titleEdited, setTitleEdited] = useState(false);
   const [pickedVideo, setPickedVideo] = useState<PickedCreateVideo | null>(
@@ -54,12 +50,12 @@ export function CreateDesignPanel({
   const [customWidth, setCustomWidth] = useState(String(FIRST_SIZE.width));
   const [customHeight, setCustomHeight] = useState(String(FIRST_SIZE.height));
 
-  // Reset cleanly while rendering when opening so the sheet/dialog preserves its enter animation.
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
       setMode("video");
+      setShowRename(false);
       setTitle(defaultTitle);
       setTitleEdited(false);
       setPickedVideo(null);
@@ -113,45 +109,14 @@ export function CreateDesignPanel({
       }
     >
       <form
-        className="flex flex-col gap-section"
+        className="flex flex-col gap-block"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
-        <Input
-          size="sm"
-          label={t("features.studio.create.titleLabel")}
-          value={title}
-          onChange={(event) => {
-            setTitle(event.target.value);
-            setTitleEdited(true);
-          }}
-          maxLength={DESIGN_TITLE_MAX_LENGTH}
-          enterKeyHint="done"
-          autoComplete="off"
-          clearable
-          onClear={() => {
-            setTitle("");
-            setTitleEdited(true);
-          }}
-          clearLabel={t("features.studio.create.clearTitle")}
-        />
-
-        <Tabs
-          value={mode}
-          onValueChange={(next) => setMode(next as CreateMode)}
-        >
-          <TabsList variant="segmented">
-            <TabsTrigger value="video">
-              {t("features.studio.create.fromVideoTab")}
-            </TabsTrigger>
-            <TabsTrigger value="empty">
-              {t("features.studio.create.emptyTab")}
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="video">
+        {mode === "video" ? (
+          <>
             <VideoStartPicker
               open={open && mode === "video"}
               disabled={pending}
@@ -170,9 +135,70 @@ export function CreateDesignPanel({
               }}
               onClear={() => setPickedVideo(null)}
             />
-          </TabsContent>
-
-          <TabsContent value="empty">
+            {pickedVideo && !showRename ? (
+              <Button
+                type="button"
+                variant="plain"
+                size="sm"
+                className="self-start text-muted-foreground"
+                onClick={() => setShowRename(true)}
+              >
+                <PencilSimpleIcon aria-hidden />
+                {t("features.studio.create.renameToggle")}
+              </Button>
+            ) : null}
+            {showRename ? (
+              <Input
+                size="sm"
+                label={t("features.studio.create.titleLabel")}
+                value={title}
+                onChange={(event) => {
+                  setTitle(event.target.value);
+                  setTitleEdited(true);
+                }}
+                maxLength={DESIGN_TITLE_MAX_LENGTH}
+                enterKeyHint="done"
+                autoComplete="off"
+                clearable
+                onClear={() => {
+                  setTitle("");
+                  setTitleEdited(true);
+                }}
+                clearLabel={t("features.studio.create.clearTitle")}
+              />
+            ) : null}
+            <Button
+              type="button"
+              variant="plain"
+              size="sm"
+              disabled={pending}
+              className="self-start text-muted-foreground"
+              onClick={() => setMode("empty")}
+            >
+              <SquaresFourIcon aria-hidden />
+              {t("features.studio.create.startEmptyCanvas")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Input
+              size="sm"
+              label={t("features.studio.create.titleLabel")}
+              value={title}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                setTitleEdited(true);
+              }}
+              maxLength={DESIGN_TITLE_MAX_LENGTH}
+              enterKeyHint="done"
+              autoComplete="off"
+              clearable
+              onClear={() => {
+                setTitle("");
+                setTitleEdited(true);
+              }}
+              clearLabel={t("features.studio.create.clearTitle")}
+            />
             <SizePicker
               value={sizeId}
               onValueChange={setSizeId}
@@ -182,8 +208,18 @@ export function CreateDesignPanel({
               onCustomHeightChange={setCustomHeight}
               customError={sizeId === CUSTOM_SIZE_ID && !sizeValid}
             />
-          </TabsContent>
-        </Tabs>
+            <Button
+              type="button"
+              variant="plain"
+              size="sm"
+              disabled={pending}
+              className="self-start text-muted-foreground"
+              onClick={() => setMode("video")}
+            >
+              {t("features.studio.create.backToVideoPick")}
+            </Button>
+          </>
+        )}
       </form>
     </ResponsivePanel>
   );

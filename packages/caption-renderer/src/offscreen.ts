@@ -1,5 +1,6 @@
 import { Konva, Layer } from "./konva";
-import { CaptionRenderer } from "./renderer";
+import { CaptionRenderer, type CaptionWordHit } from "./renderer";
+export type { CaptionWordHit };
 import type { CaptionTemplate } from "./template";
 import type { CaptionWord } from "./words";
 
@@ -34,6 +35,9 @@ export function offscreenCaptions(
       renderer.render(timeMs, width, height);
       layer.drawScene();
       return layer.getNativeCanvasElement();
+    },
+    wordAt(timeMs: number, x: number, y: number): CaptionWordHit | null {
+      return renderer.wordAt(timeMs, width, height, x, y);
     },
     destroy() {
       renderer.destroy();

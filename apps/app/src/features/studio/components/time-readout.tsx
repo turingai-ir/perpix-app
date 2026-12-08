@@ -1,4 +1,5 @@
 import { Typography } from "@perpix/ui/components/typography";
+import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { usePlayheadTenths, type Playhead } from "../hooks/use-playhead";
 import { formatTime } from "../model/timeline";
@@ -10,9 +11,11 @@ import { formatTime } from "../model/timeline";
 export function TimeReadout({
   playhead,
   duration,
+  className,
 }: {
   playhead: Playhead;
   duration: number;
+  className?: string;
 }) {
   const { t } = useAppTranslate();
   const tenths = usePlayheadTenths(playhead);
@@ -23,7 +26,7 @@ export function TimeReadout({
       variant="footnote"
       numeric
       aria-label={t("features.studio.timeline.time")}
-      className="min-w-0 flex-1 truncate ps-1"
+      className={cn("min-w-0 flex-1 truncate ps-1", className)}
       dir="ltr"
     >
       {formatTime(tenths / 10)} / {formatTime(duration)}

@@ -59,8 +59,8 @@ test("an export cut short by closing the page goes on from its last finished pie
 }) => {
   test.setTimeout(120_000);
   await openEditor(page);
-  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
-  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
+  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
+  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
 
   // A piece is finished and kept...
   await expect
@@ -73,8 +73,8 @@ test("an export cut short by closing the page goes on from its last finished pie
   expect(await keptPieces(page)).toContain("v-0");
 
   const ready = page.getByTestId("export-preview");
-  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
-  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
+  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
+  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
   // It does not begin again from nothing: the first progress it shows is how far it already was.
   const percentNow = async () => {
     const text =

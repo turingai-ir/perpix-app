@@ -112,10 +112,18 @@ test("a video from the device sends only its sound and gets a caption clip", asy
     page.getByRole("button", { name: "در حال ساخت…" }),
   ).toBeVisible();
 
-  // The video keeps its caption: the caption's button (a menu of its words and its style) takes its place.
+  // Generating captions automatically opens the style picker so the user picks a look right away.
   await expect(
-    page.getByRole("button", { name: "زیرنویس", exact: true }),
+    page.getByRole("heading", { name: "استایل زیرنویس" }),
   ).toBeVisible({ timeout: 20_000 });
+  await expect(
+    page.getByText("زیرنویس ساخته شد؛ حالا استایل دلخواهت رو انتخاب کن."),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "تمام" }).click();
+  await expect(page.getByRole("button", { name: "ویرایش کلمه‌ها" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "استایل", exact: true }),
+  ).toBeVisible();
   expect(sent.upload).toBe("audio/mpeg");
   expect(sent.transcript).toMatchObject({
     file_uuid: AUDIO_FILE,
@@ -128,23 +136,11 @@ test("the words of a caption can be corrected and the style picked", async ({
 }) => {
   await openWithVideo(page);
   await makeCaptions(page);
-  await page.getByRole("button", { name: "زیرنویس", exact: true }).click({
-    timeout: 20_000,
-  });
-  await page.getByRole("menuitem", { name: "ویرایش کلمه‌ها" }).click();
 
-  const words = page.getByTestId("caption-words").getByRole("button");
-  await expect(words).toHaveCount(3);
-  // A word is picked, and its text and timing are corrected in the bar below.
-  await words.nth(2).click();
-  await page.getByRole("textbox").fill("پرپیکس!");
-  await expect(words.nth(2)).toHaveText("پرپیکس!");
-  await page.getByRole("button", { name: "حذف کلمه" }).click();
-  await expect(words).toHaveCount(2);
-  await page.getByRole("button", { name: "تمام" }).click();
-
-  await page.getByRole("button", { name: "زیرنویس", exact: true }).click();
-  await page.getByRole("menuitem", { name: "استایل" }).click();
+  // Style picker opens right after generation: pick style & position, then jump straight to words.
+  await expect(
+    page.getByRole("heading", { name: "استایل زیرنویس" }),
+  ).toBeVisible({ timeout: 20_000 });
   const card = page.getByRole("button", { name: "طلایی براق" });
   await card.click();
   await expect(card).toHaveAttribute("aria-pressed", "true");
@@ -153,4 +149,64 @@ test("the words of a caption can be corrected and the style picked", async ({
     "aria-pressed",
     "true",
   );
+
+  await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
+
+  const words = page.getByTestId("caption-words").getByRole("button");
+  await expect(words).toHaveCount(3);
+  // A word is picked, and its text is corrected in the bar below.
+  await words.nth(2).click();
+  await page.getByRole("textbox").fill("پرپیکس!");
+  await expect(words.nth(2)).toHaveText("پرپیکس!");
+  await page.getByRole("button", { name: "حذف کلمه" }).click();
+  await expect(words).toHaveCount(2);
+  await page.getByRole("button", { name: "تمام" }).click();
+});
+
+test("on a phone, style sheet fits the video above it, dock stays compact, and tapping a word seeks the playhead", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openWithVideo(page);
+  await makeCaptions(page);
+
+  // Half-height style sheet opens automatically and reserves bottom space so the video canvas remains visible above it.
+  await expect(
+    page.getByRole("heading", { name: "استایل زیرنویس" }),
+  ).toBeVisible({ timeout: 20_000 });
+  const figureBox = await page.locator("figure").boundingBox();
+  expect(figureBox).not.toBeNull();
+  expect((figureBox?.y ?? 0) + (figureBox?.height ?? 0)).toBeLessThanOrEqual(
+    420,
+  );
+
+  // Closing style sheet leaves a compact dock (<= 5 actions) with Style, Words, Next Video, and More even when deselected.
+  await page.getByRole("button", { name: "تمام" }).click();
+  await page.getByRole("figure").click({ position: { x: 4, y: 4 } });
+  const dockButtons = page
+    .getByRole("toolbar", { name: "ابزارهای طرح" })
+    .getByRole("button");
+  expect(await dockButtons.count()).toBeLessThanOrEqual(5);
+  await expect(
+    page.getByRole("button", { name: "استایل", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "ویرایش کلمه‌ها" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "ویدیو بعدی" }),
+  ).toBeVisible();
+
+  // Tapping a word seeks the playhead silently to that word's timestamp, and exact timing stays collapsed in an accordion.
+  await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
+  const words = page.getByTestId("caption-words").getByRole("button");
+  await words.nth(2).click();
+  await expect(page.locator("output[aria-label='زمان']")).toContainText(
+    "0:01.3",
+  );
+  await expect(page.getByRole("button", { name: "شروع زودتر" })).toBeHidden();
+  await page.getByRole("button", { name: "تنظیم دقیق زمان" }).click();
+  await expect(
+    page.getByRole("button", { name: "شروع زودتر" }),
+  ).toBeVisible();
 });

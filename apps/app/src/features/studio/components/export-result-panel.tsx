@@ -46,6 +46,7 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
         <div className="flex w-full flex-col gap-2 sm:flex-row-reverse">
           {file ? (
             <Button
+              variant="tinted"
               className="flex-1 gap-2"
               onClick={() => void shareFile(file)}
             >

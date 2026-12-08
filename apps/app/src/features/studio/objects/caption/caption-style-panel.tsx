@@ -1,11 +1,14 @@
 import { useId, useMemo } from "react";
+import { PencilSimpleLineIcon } from "@phosphor-icons/react";
 
 import { CaptionPreview } from "@perpix/caption-renderer/react";
 import { type Anchor, type CaptionTemplate } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
 import { ButtonGroup } from "@perpix/ui/components/button-group";
+import { Card } from "@perpix/ui/components/card";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Switch } from "@perpix/ui/components/switch";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { usePresets } from "./presets/use-presets";
 import type { CaptionPreset } from "./presets/preset";
@@ -18,16 +21,15 @@ import {
   withSafeZone,
 } from "./caption-style";
 
-const CARD_HEIGHT = 176;
-const MIN_CARD_WIDTH = 112;
-const MAX_CARD_WIDTH = 240;
+const CARD_HEIGHT = 128;
+const MIN_CARD_WIDTH = 96;
+const MAX_CARD_WIDTH = 192;
 const ANCHORS: Anchor[] = ["top", "middle", "bottom"];
 
 interface StyleCardProps {
   preset: CaptionPreset;
   template: CaptionTemplate;
   sample: ReturnType<typeof sampleOf>;
-  /** The card has the shape of the design, so a style is seen as it will look on it. */
   width: number;
   selected: boolean;
   onSelect: () => void;
@@ -42,14 +44,23 @@ function StyleCard({
   onSelect,
 }: StyleCardProps) {
   return (
-    <li>
-      <button
-        type="button"
-        aria-pressed={selected}
+    <li className="shrink-0 snap-start sm:shrink">
+      <Card
+        variant="subtle"
+        padding="sm"
+        interactive
+        selected={selected}
+        render={
+          <button
+            type="button"
+            aria-label={preset.name}
+            aria-pressed={selected}
+          />
+        }
         onClick={onSelect}
-        className="group gap-tight flex w-full cursor-pointer flex-col items-center rounded-card p-2 transition-colors hover:bg-muted/60 focus-visible:outline-ring aria-pressed:bg-primary/10"
+        className="w-32 items-center gap-2 sm:w-full"
       >
-        <span className="flex w-full items-center justify-center rounded-control bg-linear-to-br from-muted to-background py-3 ring-1 ring-border group-aria-pressed:ring-2 group-aria-pressed:ring-primary">
+        <span className="flex w-full items-center justify-center rounded-control bg-muted/60 py-2">
           <span className="block overflow-hidden rounded-control">
             <CaptionPreview
               template={template}
@@ -60,10 +71,16 @@ function StyleCard({
             />
           </span>
         </span>
-        <bdi className="max-w-full truncate text-sm group-aria-pressed:font-semibold">
+        <Typography
+          render={<bdi />}
+          variant="footnote"
+          weight={selected ? "semibold" : "medium"}
+          truncate
+          className="max-w-full"
+        >
           {preset.name}
-        </bdi>
-      </button>
+        </Typography>
+      </Card>
     </li>
   );
 }
@@ -72,14 +89,21 @@ interface CaptionStylePanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   object: CaptionObject;
+  subtitle?: string;
+  onEditWords?: () => void;
   onChange: (patch: Partial<CaptionObject>) => void;
 }
 
-/** The look of a caption: a style from the gallery, where on the screen it sits, and the area social apps cover. */
+/**
+ * Live caption style picker: opens as a half-sheet on phones so the video canvas remains
+ * visible above while tapping presets, positions, and social safe-zone toggles.
+ */
 export function CaptionStylePanel({
   open,
   onOpenChange,
   object,
+  subtitle,
+  onEditWords,
   onChange,
 }: CaptionStylePanelProps) {
   const { t } = useAppTranslate();
@@ -91,45 +115,62 @@ export function CaptionStylePanel({
       Math.max(MIN_CARD_WIDTH, (CARD_HEIGHT * object.width) / object.height),
     ),
   );
-  const sample = useMemo(() => sampleOf(object.words), [object.words]);
-  const groups = [
-    {
-      title: t("features.studio.caption.systemStyles"),
-      items: presets.data?.system ?? [],
-    },
-    {
-      title: t("features.studio.caption.myStyles"),
-      items: presets.data?.mine ?? [],
-    },
-  ].filter((group) => group.items.length > 0);
+  const sample = useMemo(
+    () => (open ? sampleOf(object.words) : { words: [], timeMs: 0 }),
+    [open, object.words],
+  );
+  const groups = open
+    ? [
+        {
+          title: t("features.studio.caption.systemStyles"),
+          items: presets.data?.system ?? [],
+        },
+        {
+          title: t("features.studio.caption.myStyles"),
+          items: presets.data?.mine ?? [],
+        },
+      ].filter((group) => group.items.length > 0)
+    : [];
 
   return (
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
+      detent="half"
       size="lg"
       title={t("features.studio.caption.styleTitle")}
+      description={subtitle}
       closeLabel={t("features.studio.close")}
       footer={
-        <Button onClick={() => onOpenChange(false)}>
-          {t("features.studio.caption.done")}
-        </Button>
+        <div className="flex w-full items-center justify-end gap-2">
+          {onEditWords ? (
+            <Button variant="outline" onClick={onEditWords}>
+              <PencilSimpleLineIcon aria-hidden />
+              {t("features.studio.caption.editWordsAction")}
+            </Button>
+          ) : null}
+          <Button variant="tinted" onClick={() => onOpenChange(false)}>
+            {t("features.studio.caption.done")}
+          </Button>
+        </div>
       }
     >
       <div className="flex flex-col gap-block">
         {presets.isPending ? (
           <Skeleton
-            className="h-24"
+            className="h-28"
             aria-label={t("features.studio.styles.loading")}
           />
         ) : null}
         {presets.isError ? (
-          <div role="status" className="flex items-center gap-group">
-            <p>{t("features.studio.styles.loadError")}</p>
+          <output className="flex items-center gap-group">
+            <Typography variant="subhead">
+              {t("features.studio.styles.loadError")}
+            </Typography>
             <Button variant="outline" onClick={() => void presets.refetch()}>
               {t("features.studio.styles.retry")}
             </Button>
-          </div>
+          </output>
         ) : null}
         {groups.map(({ title, items }) => (
           <section
@@ -137,13 +178,12 @@ export function CaptionStylePanel({
             aria-label={title}
             className="flex flex-col gap-group"
           >
-            <h3 className="text-sm font-semibold">{title}</h3>
-            <ul className="grid grid-cols-2 gap-group sm:grid-cols-3">
+            <h3 className="text-subhead font-semibold">{title}</h3>
+            <ul className="-mx-inset flex snap-x snap-mandatory gap-group overflow-x-auto px-inset pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
               {items.map((preset) => (
                 <StyleCard
                   key={preset.uuid}
                   preset={preset}
-                  // What a pick would make of this caption, with its position and safe area kept.
                   template={withPreset(object.template, preset.config)}
                   sample={sample}
                   width={cardWidth}
@@ -163,7 +203,7 @@ export function CaptionStylePanel({
           aria-label={t("features.studio.caption.position")}
           className="flex flex-col gap-group"
         >
-          <h3 className="text-sm font-semibold">
+          <h3 className="text-subhead font-semibold">
             {t("features.studio.caption.position")}
           </h3>
           <ButtonGroup
@@ -177,6 +217,7 @@ export function CaptionStylePanel({
                   object.template.layout.anchor === anchor ? "tinted" : "plain"
                 }
                 aria-pressed={object.template.layout.anchor === anchor}
+                className="flex-1"
                 onClick={() =>
                   onChange({ template: withAnchor(object.template, anchor) })
                 }
@@ -191,12 +232,12 @@ export function CaptionStylePanel({
           className="flex items-center justify-between gap-group"
         >
           <span>
-            <span className="block text-sm font-semibold">
+            <Typography render={<span />} variant="subhead" weight="semibold" className="block">
               {t("features.studio.caption.safeZone")}
-            </span>
-            <span className="block text-xs text-muted-foreground">
+            </Typography>
+            <Typography render={<span />} variant="footnote" tone="muted" className="block">
               {t("features.studio.caption.safeZoneHint")}
-            </span>
+            </Typography>
           </span>
           <Switch
             id={safeZoneId}

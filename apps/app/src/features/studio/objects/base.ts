@@ -108,6 +108,8 @@ export interface PropertiesProps<T extends KindedObject> {
   /** Whether the object can be dragged on the canvas; a video is held still until this is turned on. */
   moving?: boolean;
   onToggleMove?: () => void;
+  /** Opens inline canvas editing for the selected object when supported (e.g. text). */
+  onEdit?: () => void;
 }
 
 /**

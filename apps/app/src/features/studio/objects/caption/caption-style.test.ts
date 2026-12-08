@@ -9,13 +9,16 @@ import {
 } from "./caption-style";
 
 describe("caption style", () => {
-  it("takes a preset's look but keeps the safe zone the user chose", () => {
-    const current = withSafeZone(normalizeTemplate(undefined), true);
+  it("takes a preset's look but keeps the anchor and safe zone the user chose", () => {
+    const current = withAnchor(
+      withSafeZone(normalizeTemplate(undefined), true),
+      "bottom",
+    );
     const next = withPreset(current, {
       version: 2,
       layout: { anchor: "top", safeZone: "none" },
     });
-    expect(next.layout.anchor).toBe("top");
+    expect(next.layout.anchor).toBe("bottom");
     expect(next.layout.safeZone).toBe("reels");
   });
 

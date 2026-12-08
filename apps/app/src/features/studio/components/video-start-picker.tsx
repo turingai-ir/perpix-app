@@ -16,8 +16,10 @@ import { fitCanvasSize, formatSize } from "../model/design-sizes";
 import { formatTime } from "../model/timeline";
 import { VIDEO_ACCEPT, videoErrorKey } from "../objects/video/video-errors";
 import { VideoGalleryList } from "../objects/video/video-gallery-list";
-import { captureVideoPoster } from "../services/video-media";
-import { probeVideo } from "../services/video-probe";
+import {
+  captureVideoPoster,
+  preparePlayableVideo,
+} from "../services/video-media";
 
 interface VideoStartPickerProps {
   open: boolean;
@@ -51,11 +53,15 @@ export function VideoStartPicker({
     if (!file || disabled || probing) return;
     setProbing(true);
     try {
-      const [probed, poster] = await Promise.all([
-        probeVideo(file),
-        captureVideoPoster(file),
-      ]);
-      onSelect({ kind: "local", file, probed, poster }, file.name);
+      const prepared = await preparePlayableVideo(file);
+      const poster = await captureVideoPoster(prepared.file);
+      if (prepared.converted) {
+        toast.info(t("features.studio.video.converted"));
+      }
+      onSelect(
+        { kind: "local", file: prepared.file, probed: prepared.probed, poster },
+        file.name,
+      );
     } catch (error) {
       toast.error(t(videoErrorKey(error)));
     } finally {

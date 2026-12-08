@@ -5,6 +5,8 @@ import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { PALETTE, PALETTE_NAMES } from "../model/palette";
+import { cn } from "@perpix/ui/lib/utils";
+import { DOCK_ACTION_CLASS } from "./dock-action";
 import { ResponsivePanel } from "./responsive-panel";
 
 interface ColorSwatchesProps {
@@ -46,11 +48,12 @@ export function ColorSwatches({ value, onChange }: ColorSwatchesProps) {
         {swatches}
       </ToolbarGroup>
       <ToolbarButton
-        className="sm:hidden"
+        className={cn(DOCK_ACTION_CLASS, "sm:hidden")}
         aria-label={label}
         onClick={() => setOpen(true)}
       >
         <Dot color={value} />
+        <span>{label}</span>
       </ToolbarButton>
       <ResponsivePanel
         open={open}

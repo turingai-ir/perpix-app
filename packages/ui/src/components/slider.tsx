@@ -38,6 +38,7 @@ type SliderProps = SliderPrimitive.Root.Props &
   };
 
 function SliderInner({
+  dir,
   className,
   variant = "default",
   showValueBubble = false,
@@ -51,7 +52,7 @@ function SliderInner({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   ...props
-}: Omit<SliderProps, "dir">) {
+}: SliderProps) {
   const [internalValue, setInternalValue] = useState<
     number | readonly number[]
   >(() => value ?? defaultValue ?? props.min ?? 0);
@@ -73,6 +74,7 @@ function SliderInner({
 
   return (
     <SliderPrimitive.Root
+      dir={dir}
       data-slot="slider"
       data-variant={resolvedVariant}
       data-error={error ? "" : undefined}
@@ -165,12 +167,12 @@ function Slider({ dir, ...props }: SliderProps) {
   if (effectiveDir && effectiveDir !== contextDir) {
     return (
       <DirectionProvider direction={effectiveDir}>
-        <SliderInner {...props} />
+        <SliderInner dir={effectiveDir} {...props} />
       </DirectionProvider>
     );
   }
 
-  return <SliderInner {...props} />;
+  return <SliderInner dir={effectiveDir} {...props} />;
 }
 
 export { Slider, sliderTrackVariants, type SliderProps };

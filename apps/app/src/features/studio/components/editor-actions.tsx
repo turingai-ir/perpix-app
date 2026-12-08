@@ -1,12 +1,7 @@
-import {
-  ArrowArcLeftIcon,
-  ArrowArcRightIcon,
-  FilmStripIcon,
-} from "@phosphor-icons/react";
-import type { ComponentProps, ReactNode } from "react";
+import { ArrowArcLeftIcon, ArrowArcRightIcon } from "@phosphor-icons/react";
+import type { ComponentProps } from "react";
 
 import { Button } from "@perpix/ui/components/button";
-
 import { useAppTranslate } from "@/shared/hooks";
 import { ExportButton } from "./export-button";
 import { SaveStatus } from "./save-status";
@@ -21,13 +16,9 @@ interface EditorActionsProps {
   exportPercent: number | null;
   onExport: () => void;
   onCancelExport: () => void;
-  timelineOpen: boolean;
-  onToggleTimeline: () => void;
-  /** The link back to the list. */
-  back: ReactNode;
 }
 
-/** The editor's header: save status, history, export and the timeline switch. */
+/** The editor's trailing header actions: save status, undo/redo, and export/share. */
 export function EditorActions({
   status,
   onRetry,
@@ -38,15 +29,11 @@ export function EditorActions({
   exportPercent,
   onExport,
   onCancelExport,
-  timelineOpen,
-  onToggleTimeline,
-  back,
 }: EditorActionsProps) {
   const { t } = useAppTranslate();
   return (
     <>
       <SaveStatus status={status} onRetry={onRetry} />
-      {/* Arrows point the way of time, which in RTL runs the other way: they are mirrored there. */}
       <Button
         size="icon-sm"
         variant="ghost"
@@ -72,17 +59,6 @@ export function EditorActions({
         onOpen={onExport}
         onCancel={onCancelExport}
       />
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        shape="pill"
-        aria-pressed={timelineOpen}
-        aria-label={t("features.studio.timeline.toggle")}
-        onClick={onToggleTimeline}
-      >
-        <FilmStripIcon aria-hidden />
-      </Button>
-      {back}
     </>
   );
 }

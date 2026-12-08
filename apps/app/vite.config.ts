@@ -28,12 +28,16 @@ export default defineConfig(({ mode }) => {
     cacheDir: frontendQa
       ? path.resolve(process.cwd(), ".qa-cache/vite")
       : undefined,
+    optimizeDeps: {
+      exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/core"],
+    },
+    assetsInclude: ["**/*.wasm"],
     define: {
       __APP_RELEASE__: JSON.stringify(appRelease),
     },
     plugins: [perpixI18n(), ...(frontendQa ? [frontendQaGuard()] : [])],
     server: {
-      host: "localhost",
+      host: true,
       port: 5173,
       strictPort: true,
       proxy: frontendQa

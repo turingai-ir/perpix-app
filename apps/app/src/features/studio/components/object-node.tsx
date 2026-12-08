@@ -34,6 +34,9 @@ interface ObjectNodeProps {
   selected: boolean;
   /** A video is dragged only after its move button is turned on, so a touch on it scrolls or selects instead. */
   movable: boolean;
+  /** Whether the object is being edited inline in DOM, so Konva hides its painted copy. */
+  editing?: boolean;
+  onEdit?: (id: string) => void;
 }
 
 /**
@@ -46,6 +49,8 @@ export const ObjectNode = memo(function ObjectNode({
   controller,
   selected,
   movable,
+  editing = false,
+  onEdit,
 }: ObjectNodeProps) {
   const { Content, transform, live } = definitionOf(object);
   const group = useRef<Konva.Group>(null);
@@ -66,9 +71,16 @@ export const ObjectNode = memo(function ObjectNode({
       offsetY={object.height / 2}
       rotation={object.rotation}
       opacity={object.opacity}
-      draggable={!part && (object.kind !== "video" || movable)}
-      listening={!part}
+      visible={!editing}
+      draggable={!part && !editing && (object.kind !== "video" || movable)}
+      listening={!part && !editing}
       onPointerDown={() => controller.select(object.id)}
+      onDblClick={
+        object.kind === "text" && onEdit ? () => onEdit(object.id) : undefined
+      }
+      onDblTap={
+        object.kind === "text" && onEdit ? () => onEdit(object.id) : undefined
+      }
       onDragStart={(event) => {
         setStageCursor(event.target, "grabbing");
         controller.moveStart(object.id);

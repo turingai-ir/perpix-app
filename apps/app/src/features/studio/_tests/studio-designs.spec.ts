@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addIcon, openIconMenu } from "./support/editor";
+import { addIcon, openIconMenu, openMoreTools, openTextMenu } from "./support/editor";
 import { mockStudio, type Failures } from "./support/mock-studio";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -12,9 +12,12 @@ test("an empty studio invites the user to start a design", async ({ page }) => {
   await mockStudio(page);
   await page.goto("/studio");
 
-  await expect(page.getByRole("heading", { name: "طرح‌های من" })).toBeVisible();
-  await expect(page.getByText("هنوز طرحی نساختی")).toBeVisible();
-  await expect(page.getByRole("button", { name: "طرح جدید" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ویدیوهای من" })).toBeVisible();
+  await expect(page.getByText("هنوز ویدیویی نساختی")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "شروع با اولین ویدیو" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "ویدیو جدید" })).toBeVisible();
 });
 
 test("lists designs with their canvas size", async ({ page }) => {
@@ -38,11 +41,13 @@ test("a design made from a social size opens on its own page", async ({
   await page.route("**/api/v1/file-manager/**", (route) =>
     route.fulfill({ json: { files: [], has_next: false } }),
   );
-  await page.getByRole("button", { name: "طرح جدید" }).click();
-  await page.getByRole("tab", { name: "قالب خالی" }).click();
+  await page.getByRole("button", { name: "ویدیو جدید" }).click();
+  await page
+    .getByRole("button", { name: "شروع با بوم خالی (بدون ویدیو)" })
+    .click();
   await page.getByRole("radio", { name: /استوری و ریلز اینستاگرام/ }).click();
-  await page.getByRole("textbox", { name: "اسم طرح" }).fill("استوری تخفیف");
-  await page.getByRole("button", { name: "ساخت طرح" }).click();
+  await page.getByRole("textbox", { name: "نام پروژه" }).fill("استوری تخفیف");
+  await page.getByRole("button", { name: "شروع زیرنویس‌گذاری" }).click();
 
   await expect(page).toHaveURL(/\/studio\/d-1$/);
   await expect(
@@ -62,17 +67,21 @@ test("a custom size is checked before it is saved", async ({ page }) => {
   await page.route("**/api/v1/file-manager/**", (route) =>
     route.fulfill({ json: { files: [], has_next: false } }),
   );
-  await page.getByRole("button", { name: "طرح جدید" }).click();
-  await page.getByRole("tab", { name: "قالب خالی" }).click();
+  await page.getByRole("button", { name: "ویدیو جدید" }).click();
+  await page
+    .getByRole("button", { name: "شروع با بوم خالی (بدون ویدیو)" })
+    .click();
   await page.getByRole("radio", { name: /اندازهٔ دلخواه/ }).click();
   const width = page.getByRole("textbox", { name: "عرض" });
   const height = page.getByRole("textbox", { name: "ارتفاع" });
   await width.fill("10");
   await height.fill("500");
-  await expect(page.getByRole("button", { name: "ساخت طرح" })).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "شروع زیرنویس‌گذاری" }),
+  ).toBeDisabled();
 
   await width.fill("2000");
-  await page.getByRole("button", { name: "ساخت طرح" }).click();
+  await page.getByRole("button", { name: "شروع زیرنویس‌گذاری" }).click();
 
   await expect(page).toHaveURL(/\/studio\/d-1$/);
   expect(posted(requests)).toMatchObject({ width: 2000, height: 500 });
@@ -135,7 +144,7 @@ test("a missing design says so", async ({ page }) => {
 
   await expect(page.getByText("این طرح دیگه وجود نداره.")).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "برگشت به طرح‌ها" }),
+    page.getByRole("link", { name: "برگشت به ویدیوها" }),
   ).toBeVisible();
 });
 
@@ -260,18 +269,21 @@ test("selecting an object swaps the dock for its options without resizing the ca
   page,
 }) => {
   await openEditor(page);
+  await addIcon(page, "heart");
   const canvas = page.getByRole("figure");
   const before = await canvas.boundingBox();
-
-  await addIcon(page, "heart");
   await expect(
     page.getByRole("button", { name: "رنگ", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "افزودن متن" })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "افزودن ویدیو" }),
+  ).toHaveCount(0);
   expect(await canvas.boundingBox()).toEqual(before);
 
   await deselect(page);
-  await expect(page.getByRole("button", { name: "افزودن متن" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "افزودن ویدیو" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "رنگ", exact: true }),
   ).toHaveCount(0);
@@ -413,7 +425,9 @@ test("a selected object shows beyond the paper, an unselected one does not", asy
 
   // Tapping empty canvas deselects; the part beyond the paper goes with the selection.
   await page.getByRole("figure").click({ position: { x: 4, y: 4 } });
-  await expect(page.getByRole("button", { name: "افزودن متن" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "افزودن ویدیو" }),
+  ).toBeVisible();
   await expect.poll(paintedBeyond).toBe(false);
 });
 
@@ -434,10 +448,25 @@ const pixelsPerSecond = async (page: Page) =>
 /** 14 pixels of room come before the start of the timeline. */
 const TIMELINE_PAD = 14;
 
-const toggleTimeline = (page: Page) =>
-  page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
+const toggleTimeline = async (page: Page) => {
+  if ((await page.getByTestId("timeline").count()) > 0) {
+    await page.getByRole("button", { name: "بستن تایم‌لاین" }).click();
+    return;
+  }
+  const quickToggle = page.getByRole("button", {
+    name: "تایم‌لاین",
+    exact: true,
+  });
+  if ((await quickToggle.count()) > 0) {
+    await quickToggle.click();
+    return;
+  }
+  await openMoreTools(page);
+  await page.getByRole("button", { name: "تایم‌لاین کامل" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+};
 
-/** The timeline is open from the start; this waits for it, and opens it if a test closed it. */
+/** Opens the full timeline drawer if it is currently collapsed. */
 const openTimeline = async (page: Page) => {
   const timeline = page.getByTestId("timeline");
   if ((await timeline.count()) === 0) await toggleTimeline(page);
@@ -846,6 +875,8 @@ test("the selected clip is nudged by a tenth of a second and its exact span is s
   page,
 }) => {
   const { clip } = await openWithClip(page);
+  await openMoreTools(page);
+  await page.getByRole("button", { name: "زمان‌بندی دقیق" }).click();
   const span = page.getByRole("status", { name: "بازه نمایش" });
   await expect(span).toHaveText("0:00.0 ← 0:03.0");
 
@@ -864,13 +895,11 @@ test("the selected clip is nudged by a tenth of a second and its exact span is s
 
 test("a held nudge button keeps stepping", async ({ page }) => {
   const { clip } = await openWithClip(page);
+  await openMoreTools(page);
+  await page.getByRole("button", { name: "زمان‌بندی دقیق" }).click();
   const later = page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" });
-  // The object's own tools come first in the dock, so the nudges follow them and the dock scrolls to reach them.
-  await later.scrollIntoViewIfNeeded();
-  await expect(later).toBeInViewport();
-  const box = await later.boundingBox();
-  if (!box) throw new Error("no button");
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(later).toBeVisible();
+  await later.hover();
   await page.mouse.down();
   await page.waitForTimeout(900);
   await page.mouse.up();
@@ -885,7 +914,7 @@ test("the cursor tells what can be done: a hand over a button, a move over a sel
   const cursor = (locator: ReturnType<Page["locator"]>) =>
     locator.evaluate((node) => getComputedStyle(node).cursor);
   expect(
-    await cursor(page.getByRole("button", { name: "۰٫۱ ثانیه دیرتر" })),
+    await cursor(page.getByRole("button", { name: "ابزارهای بیشتر" })),
   ).toBe("pointer");
   expect(await cursor(page.getByRole("button", { name: "بستن تایم‌لاین" }))).toBe(
     "pointer",
@@ -911,17 +940,33 @@ test("a text typed in the panel lands on the canvas, can be changed, and is save
 }) => {
   const { saved } = await openEditor(page);
 
-  await page.getByRole("button", { name: "افزودن متن" }).click();
-  const confirm = page.getByRole("button", { name: "افزودن متن" }).last();
+  await openTextMenu(page);
+  await expect(page.getByTestId("canvas-text-editor")).toBeVisible();
+  const confirm = page.getByRole("button", { name: "ذخیره متن" });
   await expect(confirm).toBeDisabled();
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
   await confirm.click();
+  await expect(page.getByTestId("canvas-text-editor")).toBeHidden();
 
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
   expect(saved.at(-1)?.document).toMatchObject({
     objects: [{ kind: "text", text: "سلام دنیا", x: 540, y: 675 }],
   });
 
+  await page.getByRole("button", { name: "ویرایش متن" }).click();
+  await expect(page.getByTestId("canvas-text-editor")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا!");
+  await page.getByRole("button", { name: "ذخیره متن" }).click();
+  await expect
+    .poll(
+      () =>
+        (saved.at(-1)?.document as { objects?: { text: string }[] })
+          ?.objects?.[0]?.text,
+    )
+    .toBe("سلام دنیا!");
+
+  await page.getByRole("button", { name: "ظاهر متن" }).click();
   await page.getByRole("button", { name: "بزرگ‌تر کردن متن" }).click();
   await expect
     .poll(
@@ -936,14 +981,14 @@ test("a text's weight, alignment and highlight are picked in its style panel and
   page,
 }) => {
   const { saved } = await openEditor(page);
-  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await openTextMenu(page);
   await page.getByRole("textbox", { name: "متن" }).fill("سلام");
-  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+  await page.getByRole("button", { name: "ذخیره متن" }).click();
 
   const first = () =>
     (saved.at(-1)?.document as { objects?: Record<string, unknown>[] })
       ?.objects?.[0];
-  await page.getByRole("button", { name: "سبک متن" }).click();
+  await page.getByRole("button", { name: "ظاهر متن" }).click();
   await page.getByRole("button", { name: "ضخیم" }).click();
   await page.getByRole("button", { name: "وسط‌چین" }).click();
   await page.getByRole("button", { name: "پس‌زمینهٔ متن زرد" }).click();
@@ -977,15 +1022,16 @@ test("the quality chosen for an export sets the size of the video", async ({
   page,
 }) => {
   await openEditor(page);
-  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await openTextMenu(page);
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
-  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+  await page.getByRole("button", { name: "ذخیره متن" }).click();
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
   const ready = page.getByTestId("export-preview");
-  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
+  await page.getByRole("button", { name: "تنظیمات کیفیت و جزئیات" }).click();
   await page.getByRole("radio", { name: /کم‌حجم/ }).click();
-  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
+  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
   await expect(ready).toBeVisible({ timeout: 90_000 });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -1007,7 +1053,8 @@ test("the quality chosen for an export sets the size of the video", async ({
 
   // The choice is kept for the next export.
   await page.reload();
-  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
+  await page.getByRole("button", { name: "تنظیمات کیفیت و جزئیات" }).click();
   await expect(page.getByRole("radio", { name: /کم‌حجم/ })).toBeChecked();
 });
 
@@ -1034,21 +1081,23 @@ test("a design is exported as a video without a long task on the page", async ({
     }).observe(document.body, { childList: true, subtree: true });
     Object.assign(window, { __longTasks: tasks, __shown: shown });
   });
-  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await openTextMenu(page);
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
-  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+  await page.getByRole("button", { name: "ذخیره متن" }).click();
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
   // Only what the export itself costs the page counts, not loading the editor or adding the text.
 
   const ready = page.getByTestId("export-preview");
-  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
   // Opening the panel is not the export either: its tasks are left out.
-  await expect(page.getByRole("button", { name: "ساخت ویدیو" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "آماده‌سازی ویدیو" }),
+  ).toBeVisible();
   await page.evaluate(() =>
     (window as unknown as { __longTasks: unknown[] }).__longTasks.splice(0),
   );
-  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
+  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
   await expect(ready).toBeVisible({ timeout: 90_000 });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -1097,6 +1146,7 @@ const setAnimation = async (
   end: "ورود" | "خروج",
   preset: string,
 ) => {
+  await openMoreTools(page);
   await page.getByRole("button", { name: "انیمیشن", exact: true }).click();
   // Entrance and exit are one choice at a time.
   const panel = page.getByRole("dialog");
@@ -1152,4 +1202,63 @@ test("playing an entrance fades the object in, and a stopped design shows it who
   // Paused, every object is back at rest, whatever the playhead says.
   await page.getByRole("button", { name: "توقف" }).click();
   await expect.poll(() => centerAlpha(page)).toBe(255);
+});
+
+test("mobile phone dock stays compact, More tools holds clip actions, and collapsed transport reopens timeline", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openEditor(page);
+  await addIcon(page, "heart");
+
+  // Secondary tools (duplicate, timing, layer) live cleanly inside More Tools on mobile.
+  await openMoreTools(page);
+  await page.getByRole("button", { name: /^کپی/ }).click();
+  await openMoreTools(page);
+  await expect(
+    page.getByRole("button", { name: "زمان‌بندی دقیق" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "یک لایه پایین‌تر" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "بستن" }).first().click();
+
+  await page.getByRole("button", { name: "بازگشت به ابزارها" }).click();
+  await expect(
+    page.getByRole("toolbar", { name: "ابزارهای طرح" }),
+  ).toBeVisible();
+
+  // The timeline starts collapsed with a compact transport bar (play/pause + scrubber + timeline toggle).
+  const transport = page.getByTestId("collapsed-transport");
+  await expect(transport).toBeVisible();
+  await transport.getByRole("button", { name: "پخش" }).click();
+  await expect(transport.getByRole("button", { name: "توقف" })).toBeVisible();
+  await transport.getByRole("button", { name: "توقف" }).click();
+
+  // Transport bar is LTR (Play on the left, scrubber left-to-right without touching Play).
+  const playBox = await transport.getByRole("button", { name: "پخش" }).boundingBox();
+  const thumb = transport.locator("[data-slot='slider-thumb']");
+  const track = transport.locator("[data-slot='slider-track']");
+  const trackBox = await track.boundingBox();
+  const thumbStart = await thumb.boundingBox();
+  if (!playBox || !trackBox || !thumbStart) throw new Error("no scrubber");
+  expect(thumbStart.x).toBeGreaterThanOrEqual(playBox.x + playBox.width);
+  await page.mouse.move(
+    thumbStart.x + thumbStart.width / 2,
+    thumbStart.y + thumbStart.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(trackBox.x + trackBox.width * 0.8, thumbStart.y + thumbStart.height / 2, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  const thumbAfterRight = await thumb.boundingBox();
+  expect(thumbAfterRight?.x ?? 0).toBeGreaterThan(thumbStart.x);
+  expect(Number(await transport.getByRole("slider").getAttribute("aria-valuenow"))).toBeGreaterThan(2.5);
+
+  // Tapping timeline on the transport bar opens the full timeline drawer, and closing returns to transport.
+  await transport.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
+  await expect(page.getByTestId("timeline")).toBeVisible();
+  await page.getByRole("button", { name: "بستن تایم‌لاین" }).click();
+  await expect(transport).toBeVisible();
 });

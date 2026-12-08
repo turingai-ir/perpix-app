@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router";
-import { HouseIcon, PlusIcon, SquaresFourIcon } from "@phosphor-icons/react";
+import {
+  HouseIcon,
+  PlusIcon,
+  VideoCameraIcon,
+} from "@phosphor-icons/react";
 
 import { Button } from "@perpix/ui/components/button";
 import { Link } from "@perpix/ui/components/link";
@@ -109,18 +113,21 @@ export function StudioHome() {
       ) : null}
       {designs.isSuccess && designs.data.length === 0 ? (
         <div className="flex min-h-64 flex-col items-center justify-center gap-block text-center">
-          <SquaresFourIcon
-            className="size-12 text-muted-foreground"
-            aria-hidden
-          />
+          <div className="flex size-16 items-center justify-center rounded-full glass text-primary">
+            <VideoCameraIcon className="size-8" aria-hidden />
+          </div>
           <Typography
             variant="subhead"
             tone="muted"
             align="center"
-            className="max-w-64 text-balance"
+            className="max-w-72 text-balance"
           >
             {t("features.studio.list.empty")}
           </Typography>
+          <Button variant="tinted" shape="pill" onClick={startCreate}>
+            <PlusIcon aria-hidden />
+            {t("features.studio.list.emptyCta")}
+          </Button>
         </div>
       ) : null}
       {designs.isSuccess && designs.data.length > 0 ? (

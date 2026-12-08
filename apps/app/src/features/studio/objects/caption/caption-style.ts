@@ -13,7 +13,11 @@ export const withPreset = (
   const next = normalizeTemplate(config);
   return {
     ...next,
-    layout: { ...next.layout, safeZone: current.layout.safeZone },
+    layout: {
+      ...next.layout,
+      anchor: current.layout.anchor,
+      safeZone: current.layout.safeZone,
+    },
   };
 };
 

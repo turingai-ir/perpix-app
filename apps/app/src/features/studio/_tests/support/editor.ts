@@ -1,7 +1,26 @@
 import type { Page } from "@playwright/test";
 
+export const openMoreTools = async (page: Page) => {
+  await page.getByRole("button", { name: "ابزارهای بیشتر" }).click();
+};
+
 export const openIconMenu = async (page: Page) => {
+  await openMoreTools(page);
   await page.getByRole("button", { name: "افزودن آیکون" }).click();
+};
+
+export const openTextMenu = async (page: Page) => {
+  await openMoreTools(page);
+  await page.getByRole("button", { name: "افزودن متن" }).click();
+};
+
+export const openBackgroundMenu = async (page: Page) => {
+  await openMoreTools(page);
+  await page.getByRole("button", { name: "پس‌زمینه" }).click();
+};
+
+export const openTimeline = async (page: Page) => {
+  await page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
 };
 
 export const addIcon = async (page: Page, name: string) => {

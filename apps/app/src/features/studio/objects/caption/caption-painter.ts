@@ -1,4 +1,7 @@
-import { offscreenCaptions } from "@perpix/caption-renderer/offscreen";
+import {
+  offscreenCaptions,
+  type CaptionWordHit,
+} from "@perpix/caption-renderer/offscreen";
 
 import type { ObjectPainter } from "../base";
 import { loadTextFont } from "../text/text-font";
@@ -47,6 +50,45 @@ const imageAt = (drawing: Drawing, timeMs: number): CanvasImageSource => {
     drawing.last = { timeMs, image: drawing.captions.render(timeMs) };
   }
   return drawing.last.image;
+};
+
+export const captionWordAt = (
+  object: CaptionObject,
+  time: number,
+  canvasX: number,
+  canvasY: number,
+  renderIfNeeded = true,
+): CaptionWordHit | null => {
+  const localX = canvasX - (object.x - object.width / 2);
+  const localY = canvasY - (object.y - object.height / 2);
+  if (
+    localX < 0 ||
+    localY < 0 ||
+    localX > object.width ||
+    localY > object.height
+  ) {
+    return null;
+  }
+  const drawing = drawingOf(object);
+  const timeMs = (object.offset + Math.max(0, time - object.start)) * 1000;
+  if (renderIfNeeded) {
+    imageAt(drawing, timeMs);
+  } else if (!drawing.last) {
+    return null;
+  }
+  const hit = drawing.captions.wordAt(timeMs, localX, localY);
+  if (!hit) return null;
+  const offsetX = object.x - object.width / 2;
+  const offsetY = object.y - object.height / 2;
+  return {
+    ...hit,
+    box: {
+      x: hit.box.x + offsetX,
+      y: hit.box.y + offsetY,
+      width: hit.box.width,
+      height: hit.box.height,
+    },
+  };
 };
 
 export const captionPainter: ObjectPainter<CaptionObject> = {

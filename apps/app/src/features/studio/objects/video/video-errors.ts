@@ -2,7 +2,8 @@
  * What the file pickers accept. iOS shows the photo library for `video/*`; the extensions let a desktop pick a
  * file whose type the system does not know.
  */
-export const VIDEO_ACCEPT = "video/*,.mp4,.mov,.webm,.m4v";
+export const VIDEO_ACCEPT =
+  "video/*,.mp4,.mov,.webm,.m4v,.mkv,.avi,.flv,.wmv,.ts,.3gp";
 
 const KEYS: Record<string, string> = {
   VideoUnsupported: "features.studio.video.unsupported",

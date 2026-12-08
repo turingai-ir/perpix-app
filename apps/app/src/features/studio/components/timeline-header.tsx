@@ -1,30 +1,17 @@
 import {
-  ArrowCounterClockwiseIcon,
   ArrowsInLineHorizontalIcon,
-  CopyIcon,
+  CaretDownIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
   PauseIcon,
   PlayIcon,
-  ScissorsIcon,
-  StackMinusIcon,
-  StackPlusIcon,
-  TrashIcon,
-  XIcon,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 import { Button } from "@perpix/ui/components/button";
 import { Slider } from "@perpix/ui/components/slider";
 import { useAppTranslate } from "@/shared/hooks";
-import type { ClipActions } from "../hooks/use-clip-actions";
-import {
-  usePlayheadTenths,
-  usePlaying,
-  type Playhead,
-} from "../hooks/use-playhead";
-import { canSplitAt } from "../model/clip-edits";
-import type { DesignObject } from "../objects/registry";
+import { usePlaying, type Playhead } from "../hooks/use-playhead";
 import {
   MIN_ZOOM,
   TIMELINE_HEADER,
@@ -42,16 +29,8 @@ interface TimelineHeaderProps {
   onFit: () => void;
   /** The closest the timeline can zoom in, which a long design brings down. */
   maxZoom: number;
-  actions: ClipActions;
-  onDelete: () => void;
   onClose: () => void;
 }
-
-/**
- * On a phone the bar keeps play, the time, the zoom, cut and copy. The rest is elsewhere there: a clip changes
- * layer by dragging it to another row, the dock deletes it, and a pinch zooms out to the whole design.
- */
-const WIDE_ONLY = "hidden sm:inline-flex";
 
 const Tool = ({
   label,
@@ -80,36 +59,8 @@ const Tool = ({
 );
 
 /**
- * Whether a cut is possible depends on the time, which moves ten times a second while playing. It is a component
- * of its own so that those renders are this one button, and not the whole bar.
- */
-function SplitTool({
-  playhead,
-  selected,
-  label,
-  onClick,
-}: {
-  playhead: Playhead;
-  selected: DesignObject;
-  label: string;
-  onClick: () => void;
-}) {
-  const time = usePlayheadTenths(playhead) / 10;
-  return (
-    <Tool
-      label={label}
-      disabled={!canSplitAt(selected, time)}
-      onClick={onClick}
-    >
-      <ScissorsIcon aria-hidden />
-    </Tool>
-  );
-}
-
-/**
- * The timeline's bar: play and the time on one side; the tools for the selected clip (cut at the playhead, copy,
- * layer up and down, delete) in the middle; the zoom (a slider between its buttons, and fit) and close on the
- * other. On a narrow screen the middle scrolls sideways rather than squeezing the buttons.
+ * The timeline's bar: play/pause and time readout on the start, and zoom, fit, and collapse on the
+ * end. Clip edits live in the bottom dock so neither bar duplicates or hides actions on a phone.
  */
 export function TimelineHeader({
   playhead,
@@ -118,13 +69,10 @@ export function TimelineHeader({
   onZoomChange,
   onFit,
   maxZoom,
-  actions,
-  onDelete,
   onClose,
 }: TimelineHeaderProps) {
   const { t } = useAppTranslate();
   const playing = usePlaying(playhead);
-  const { selected } = actions;
   const key = (name: string) => t(`features.studio.timeline.${name}`);
 
   return (
@@ -132,50 +80,20 @@ export function TimelineHeader({
       className="flex items-center gap-1 px-2"
       style={{ height: TIMELINE_HEADER }}
     >
+      <Button
+        size="icon-sm"
+        variant="tinted"
+        shape="pill"
+        aria-label={key(playing ? "pause" : "play")}
+        onClick={playhead.toggle}
+      >
+        {playing ? (
+          <PauseIcon weight="fill" aria-hidden />
+        ) : (
+          <PlayIcon weight="fill" aria-hidden />
+        )}
+      </Button>
       <TimeReadout playhead={playhead} duration={duration} />
-      <div className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto sm:flex">
-        {selected ? (
-          <>
-            <SplitTool
-              playhead={playhead}
-              selected={selected}
-              label={key("split")}
-              onClick={actions.split}
-            />
-            <Tool label={key("duplicate")} onClick={actions.duplicate}>
-              <CopyIcon aria-hidden />
-            </Tool>
-            {actions.restore ? (
-              <Tool label={key("restore")} onClick={actions.restore}>
-                <ArrowCounterClockwiseIcon aria-hidden />
-              </Tool>
-            ) : null}
-            <Tool
-              className={WIDE_ONLY}
-              label={key("raise")}
-              disabled={!actions.canRaise}
-              onClick={actions.raise}
-            >
-              <StackPlusIcon aria-hidden />
-            </Tool>
-            <Tool
-              className={WIDE_ONLY}
-              label={key("lower")}
-              disabled={!actions.canLower}
-              onClick={actions.lower}
-            >
-              <StackMinusIcon aria-hidden />
-            </Tool>
-            <Tool
-              className={WIDE_ONLY}
-              label={key("delete")}
-              onClick={onDelete}
-            >
-              <TrashIcon aria-hidden />
-            </Tool>
-          </>
-        ) : null}
-      </div>
       <Tool
         label={key("zoomOut")}
         disabled={zoom <= MIN_ZOOM}
@@ -209,22 +127,8 @@ export function TimelineHeader({
         <ArrowsInLineHorizontalIcon aria-hidden />
       </Tool>
       <Tool label={key("close")} onClick={onClose}>
-        <XIcon aria-hidden />
+        <CaretDownIcon aria-hidden />
       </Tool>
-      {/* Last in the bar, which is its left edge in a right-to-left language. */}
-      <Button
-        size="icon-sm"
-        variant="tinted"
-        shape="pill"
-        aria-label={key(playing ? "pause" : "play")}
-        onClick={playhead.toggle}
-      >
-        {playing ? (
-          <PauseIcon weight="fill" aria-hidden />
-        ) : (
-          <PlayIcon weight="fill" aria-hidden />
-        )}
-      </Button>
     </header>
   );
 }

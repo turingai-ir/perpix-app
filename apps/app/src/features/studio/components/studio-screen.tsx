@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Backdrop } from "@perpix/ui/components/backdrop";
 import { Typography } from "@perpix/ui/components/typography";
 import { cn } from "@perpix/ui/lib/utils";
+import { useViewportBreakpoint } from "@/shared/hooks";
 
 interface StudioScreenProps {
   title: ReactNode;
@@ -17,14 +18,18 @@ interface StudioScreenProps {
    * stays at every width.
    */
   fill?: boolean;
-  /** With `fill`: a panel above the footer (the timeline), and how tall it is, so the content leaves room. */
+  /** With `fill`: a panel above the footer (the timeline or scrubber), and how tall it is, so the content leaves room. */
   panel?: ReactNode;
   panelHeight?: number;
+  /** Drops Liquid Glass blur to solid flat while playing, scrubbing, or dragging for 60fps mobile smoothness. */
+  canvasBusy?: boolean;
+  /** Reserves space for a mobile half-height sheet (`60dvh`) so the canvas stays visible above it. */
+  halfSheetOpen?: boolean;
   children: ReactNode;
 }
 
 /**
- * A studio v2 page: floating glass bars over a colourful backdrop, and solid content that scrolls
+ * A studio page: floating glass bars over a colourful backdrop, and solid content that scrolls
  * under them edge to edge.
  */
 export function StudioScreen({
@@ -35,10 +40,23 @@ export function StudioScreen({
   fill = false,
   panel,
   panelHeight = 0,
+  canvasBusy = false,
+  halfSheetOpen = false,
   children,
 }: StudioScreenProps) {
+  const { md } = useViewportBreakpoint();
+  const reserveHalfSheet = fill && halfSheetOpen && !md;
+  const paddingBottom = reserveHalfSheet
+    ? "calc(60dvh + 0.5rem)"
+    : fill && panel
+      ? `calc(env(safe-area-inset-bottom) + 5.25rem + ${panelHeight + 8}px)`
+      : undefined;
+
   return (
-    <div className="relative isolate flex h-dvh flex-col">
+    <div
+      data-canvas-busy={canvasBusy ? "" : undefined}
+      className="relative isolate flex h-dvh flex-col"
+    >
       <Backdrop />
       <header className="absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg">
         <div className="mx-auto flex max-w-6xl items-center gap-1 rounded-full glass py-2 ps-inset pe-2 sm:gap-block">
@@ -57,13 +75,7 @@ export function StudioScreen({
         </div>
       </header>
       <main
-        style={
-          fill && panel
-            ? {
-                paddingBottom: `calc(env(safe-area-inset-bottom) + 5.25rem + ${panelHeight + 8}px)`,
-              }
-            : undefined
-        }
+        style={paddingBottom ? { paddingBottom } : undefined}
         className={cn(
           "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+5.5rem)] md:px-inset-lg",
           fill

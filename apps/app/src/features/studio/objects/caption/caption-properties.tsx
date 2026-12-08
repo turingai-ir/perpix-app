@@ -1,24 +1,18 @@
 import { useState } from "react";
-import {
-  ClosedCaptioningIcon,
-  PaletteIcon,
-  PencilSimpleLineIcon,
-} from "@phosphor-icons/react";
+import { PaletteIcon, PencilSimpleLineIcon } from "@phosphor-icons/react";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@perpix/ui/components/dropdown-menu";
-import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
+import { ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
+import { DockAction } from "../../components/dock-action";
 import type { PropertiesProps } from "../base";
 import { CaptionStylePanel } from "./caption-style-panel";
 import { CaptionEditPanel } from "./caption-edit-panel";
 import type { CaptionObject } from "./caption-model";
 
-/** A caption's own controls: its words and when each is said, and its style. */
+/**
+ * Direct one-tap caption controls for editing words and picking style: since captions are the
+ * product's core workflow, both actions sit directly in the bottom dock instead of a submenu.
+ */
 export function CaptionProperties({
   object,
   onChange,
@@ -29,31 +23,20 @@ export function CaptionProperties({
 
   return (
     <ToolbarGroup aria-label={t("features.studio.caption.label")}>
-      {/* One button for the caption: its two jobs are in a menu, so the dock has room for the rest on a phone. */}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <ToolbarButton
-              size="default"
-              variant="tinted"
-              className="gap-1.5"
-            />
-          }
-        >
-          <ClosedCaptioningIcon aria-hidden />
-          {t("features.studio.caption.label")}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setEditing(true)}>
-            <PencilSimpleLineIcon aria-hidden />
-            {t("features.studio.caption.edit")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setStyling(true)}>
-            <PaletteIcon aria-hidden />
-            {t("features.studio.caption.style")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <DockAction
+        variant="tinted"
+        icon={<PencilSimpleLineIcon aria-hidden />}
+        label={t("features.studio.caption.editShort")}
+        aria-label={t("features.studio.caption.edit")}
+        onClick={() => setEditing(true)}
+      />
+      <DockAction
+        variant="tinted"
+        icon={<PaletteIcon aria-hidden />}
+        label={t("features.studio.caption.style")}
+        aria-label={t("features.studio.caption.style")}
+        onClick={() => setStyling(true)}
+      />
       <CaptionStylePanel
         open={styling}
         onOpenChange={setStyling}

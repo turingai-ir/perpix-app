@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { openMoreTools, openTimeline } from "./support/editor";
 import { mockStudio, type MockDesign } from "./support/mock-studio";
 
 const DESIGN_ID = "6f1c2a8e-4b7d-4e2a-9c3f-1a2b3c4d5e6f";
@@ -218,8 +219,8 @@ test("an export of a design with a video has the video's sound", async ({
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
   const ready = page.getByTestId("export-preview");
-  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
-  await page.getByRole("button", { name: "ساخت ویدیو" }).click();
+  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
+  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
   await expect(ready).toBeVisible({ timeout: 90_000 });
   const [saved] = await Promise.all([
     page.waitForEvent("download"),
@@ -339,7 +340,8 @@ test("in Chromium the frames of a video are decoded in a Worker, and the canvas 
   await expect
     .poll(() => workers.some((url) => url.includes("video-preview")))
     .toBe(true);
-  // The clip's strip of frames in the timeline is decoded in a Worker too.
+  // The clip's strip of frames in the timeline is decoded in a Worker when the timeline opens.
+  await openTimeline(page);
   await expect
     .poll(() => workers.some((url) => url.includes("filmstrip")))
     .toBe(true);
@@ -378,8 +380,8 @@ test("playing a video in Chromium runs its sound in the audio Worker and leaks n
     .toBe(true);
 
   await page.getByRole("button", { name: "توقف", exact: true }).click();
-  await page.getByRole("link", { name: "برگشت به طرح‌ها" }).click();
-  await expect(page.getByRole("heading", { name: "طرح‌های من" })).toBeVisible();
+  await page.getByRole("link", { name: "برگشت به ویدیوها" }).click();
+  await expect(page.getByRole("heading", { name: "ویدیوهای من" })).toBeVisible();
   await expect.poll(() => page.workers().length).toBe(0);
   const held = await page.evaluate(() =>
     (
@@ -397,24 +399,26 @@ test("creating a design from a video sizes the canvas to match the video and ope
   const { requests, saved } = await mockStudio(page);
   await page.goto("/studio");
 
-  await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByRole("button", { name: "ویدیو جدید" }).click();
   await page.getByTestId("create-video-file-input").setInputFiles(CLIP);
 
   const preview = page.getByTestId("create-video-preview");
   await expect(preview).toBeVisible();
   await expect(preview).toContainText("افقی");
-  await expect(page.getByRole("textbox", { name: "اسم طرح" })).toHaveValue(
+  await page.getByRole("button", { name: "تغییر نام پروژه" }).click();
+  await expect(page.getByRole("textbox", { name: "نام پروژه" })).toHaveValue(
     "clip-8s",
   );
 
-  await page.getByRole("button", { name: "ساخت طرح" }).click();
+  await page.getByRole("button", { name: "شروع زیرنویس‌گذاری" }).click();
 
   await expect(page).toHaveURL(/\/studio\/d-1$/);
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
-  // The video starts selected so captioning and mute are one tap away.
+  // Auto-caption, next video, and mute sit directly in the thumb dock.
   await expect(
     page.getByRole("button", { name: "زیرنویس خودکار" }),
   ).toBeVisible();
+  await expect(page.getByRole("button", { name: "ویدیو بعدی" })).toBeVisible();
   await expect(page.getByRole("button", { name: "بی‌صدا" })).toBeVisible();
 
   const created = requests.find((request) => request.method === "POST")
@@ -449,7 +453,7 @@ test("creating a design from a rotated portrait phone video uses its upright dim
   const { requests } = await mockStudio(page);
   await page.goto("/studio");
 
-  await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByRole("button", { name: "ویدیو جدید" }).click();
   await page.getByTestId("create-video-file-input").setInputFiles(portraitClip);
 
   const preview = page.getByTestId("create-video-preview");
@@ -457,7 +461,7 @@ test("creating a design from a rotated portrait phone video uses its upright dim
   await expect(preview).toContainText("۱۸۰ × ۳۲۰");
   await expect(preview).toContainText("عمودی");
 
-  await page.getByRole("button", { name: "ساخت طرح" }).click();
+  await page.getByRole("button", { name: "شروع زیرنویس‌گذاری" }).click();
   await expect(page).toHaveURL(/\/studio\/d-1$/);
 
   const created = requests.find((request) => request.method === "POST")
@@ -496,9 +500,49 @@ test("a video stays where it is until its move button is turned on", async ({
   await page.waitForTimeout(600);
   expect(position()).toEqual(start);
 
-  const move = page.getByRole("button", { name: "جابه‌جایی روی بوم" });
-  await move.click();
-  await expect(move).toHaveAttribute("aria-pressed", "true");
+  await openMoreTools(page);
+  await page.getByRole("button", { name: "جابه‌جایی روی بوم" }).click();
   await drag();
   await expect.poll(position).not.toEqual(start);
+});
+
+test("adding a second video appends after the first and lets the user switch which uncaptioned clip to transcribe", async ({
+  page,
+}) => {
+  const { saved } = await openEditor(page);
+
+  await page.getByRole("button", { name: "افزودن ویدیو" }).click();
+  await page.getByTestId("video-file-input").setInputFiles(CLIP);
+  await expect(
+    page.getByRole("button", { name: "زیرنویس خودکار" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "ویدیو بعدی" }).click();
+  await page.getByTestId("video-file-input").setInputFiles(CLIP);
+
+  await expect
+    .poll(
+      () =>
+        (
+          saved.at(-1)?.document as {
+            duration: number;
+            objects: Array<{ kind: string; start: number }>;
+          }
+        )?.objects.length,
+    )
+    .toBe(2);
+
+  const doc = saved.at(-1)?.document as {
+    duration: number;
+    objects: Array<{ kind: string; start: number }>;
+  };
+  expect(doc.objects[0]?.start).toBe(0);
+  expect(doc.objects[1]?.start).toBe(8);
+  expect(doc.duration).toBe(16);
+
+  // Auto-caption shows both uncaptioned clips to pick from right from the dock.
+  await page.getByRole("button", { name: "زیرنویس خودکار" }).click();
+  const picker = page.getByRole("group", { name: "ویدیوی انتخاب‌شده" });
+  await expect(picker).toBeVisible();
+  await expect(picker.getByRole("button")).toHaveCount(2);
 });

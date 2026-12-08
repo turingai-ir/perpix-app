@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openTextMenu } from "./support/editor";
 import { mockStudio } from "./support/mock-studio";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -31,14 +32,15 @@ const heap = async (page: Page) => {
 const round = async (page: Page) => {
   await page.getByText("پوستر", { exact: true }).click();
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
-  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await openTextMenu(page);
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
-  await page.getByRole("button", { name: "افزودن متن" }).last().click();
+  await page.getByRole("button", { name: "ذخیره متن" }).click();
   await expect(page.getByRole("textbox", { name: "متن" })).toBeHidden();
-  await page.getByRole("button", { name: "خروجی ویدیو" }).click();
+  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
+  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
   await page.getByRole("button", { name: "لغو ساخت ویدیو" }).click();
-  await page.getByRole("link", { name: "برگشت به طرح‌ها" }).click();
-  await expect(page.getByRole("heading", { name: "طرح‌های من" })).toBeVisible();
+  await page.getByRole("link", { name: "برگشت به ویدیوها" }).click();
+  await expect(page.getByRole("heading", { name: "ویدیوهای من" })).toBeVisible();
 };
 
 test("opening, exporting and leaving a design ten times leaves nothing held", async ({

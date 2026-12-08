@@ -19,13 +19,15 @@ export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
   if (percent === null) {
     return (
       <Button
-        size="icon-sm"
-        variant="ghost"
+        size="sm"
+        variant="tinted"
         shape="pill"
         aria-label={t("features.studio.export.start")}
+        className="shrink-0 gap-1"
         onClick={onOpen}
       >
         <DownloadSimpleIcon aria-hidden />
+        <span>{t("features.studio.export.short")}</span>
       </Button>
     );
   }

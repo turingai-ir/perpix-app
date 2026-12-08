@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { ToolbarButton } from "@perpix/ui/components/toolbar";
+import { Button } from "@perpix/ui/components/button";
 
 const REPEAT_DELAY = 350;
 const REPEAT_EVERY = 70;
@@ -39,7 +39,10 @@ export function NudgeButton({ label, onStep, children }: NudgeButtonProps) {
   };
 
   return (
-    <ToolbarButton
+    <Button
+      type="button"
+      size="icon-sm"
+      variant="outline"
       aria-label={label}
       onPointerDown={press}
       onPointerUp={stop}
@@ -54,6 +57,6 @@ export function NudgeButton({ label, onStep, children }: NudgeButtonProps) {
       onContextMenu={(event) => event.preventDefault()}
     >
       {children}
-    </ToolbarButton>
+    </Button>
   );
 }

@@ -26,7 +26,6 @@ interface TimelinePanelProps {
   onDurationChange: (duration: number) => void;
   onClose: () => void;
   actions: ClipActions;
-  onDelete: () => void;
 }
 
 /** The timeline with its controls: play and pause, the time, the length of the design, and close. */
@@ -41,7 +40,6 @@ export function TimelinePanel({
   onDurationChange,
   onClose,
   actions,
-  onDelete,
 }: TimelinePanelProps) {
   const { t } = useAppTranslate();
   // It opens with the whole design in view, and never closer than five seconds across.
@@ -74,8 +72,6 @@ export function TimelinePanel({
         onZoomChange={setZoom}
         onFit={fit}
         maxZoom={maxZoom}
-        actions={actions}
-        onDelete={onDelete}
         onClose={onClose}
       />
       {/* The length of the design is pulled out by its handle; this is the way to it for the keyboard. */}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SparkleIcon } from "@phosphor-icons/react";
 
 import { Button } from "@perpix/ui/components/button";
+import { DockAction } from "./dock-action";
 import { ButtonGroup } from "@perpix/ui/components/button-group";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
@@ -23,6 +24,9 @@ interface AnimationPanelProps {
   onChange: (object: DesignObject) => void;
   /** Plays the object's clip from its start. */
   onPreview: () => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }
 
 /** The dock button of an object's entrance and exit, and the panel it opens. */
@@ -30,9 +34,14 @@ export function AnimationPanel({
   object,
   onChange,
   onPreview,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
 }: AnimationPanelProps) {
   const { t } = useAppTranslate();
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
   const [end, setEnd] = useState<keyof Animation>("in");
 
   const choose = (end: keyof Animation, preset: string | null) => {
@@ -50,16 +59,14 @@ export function AnimationPanel({
 
   return (
     <>
-      <Button
-        size="sm"
-        variant={open ? "tinted" : "ghost"}
-        shape="pill"
-        className="shrink-0 gap-1"
-        onClick={() => setOpen(true)}
-      >
-        <SparkleIcon aria-hidden />
-        {t("features.studio.animation.title")}
-      </Button>
+      {hideTrigger ? null : (
+        <DockAction
+          icon={<SparkleIcon aria-hidden />}
+          label={t("features.studio.animation.title")}
+          active={open}
+          onClick={() => setOpen(true)}
+        />
+      )}
       <ResponsivePanel
         open={open}
         onOpenChange={setOpen}

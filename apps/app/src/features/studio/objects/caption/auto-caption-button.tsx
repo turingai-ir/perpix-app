@@ -16,6 +16,7 @@ import {
   FetchTimeoutError,
 } from "@/shared/utils/custom-fetch/fetch-errors";
 import { ResponsivePanel } from "../../components/responsive-panel";
+import { formatTime } from "../../model/timeline";
 import type { CanvasSize } from "../base";
 import type { DesignObject } from "../design-object";
 import type { VideoObject } from "../video/video-model";
@@ -29,22 +30,30 @@ const LANGUAGES: SpeechLanguage[] = ["auto", "fa", "en"];
 interface AutoCaptionPanelProps {
   designId: string;
   video: VideoObject;
+  /** Other uncaptioned videos in the design so the user can switch which clip to caption. */
+  candidates?: readonly VideoObject[];
+  onSelectVideo?: (video: VideoObject) => void;
   canvas: CanvasSize;
   objects: readonly DesignObject[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAdd: (object: DesignObject) => void;
+  /** Called immediately after a caption is generated so the editor can guide the user to style selection. */
+  onCreated?: (captionId: string) => void;
 }
 
 /** Asks the language, listens to the video's own sound on the server, and adds the words as a caption clip. */
 export function AutoCaptionPanel({
   designId,
   video,
+  candidates,
+  onSelectVideo,
   canvas,
   objects,
   open,
   onOpenChange,
   onAdd,
+  onCreated,
 }: AutoCaptionPanelProps) {
   const { t } = useAppTranslate();
   const [language, setLanguage] = useState<SpeechLanguage>("auto");
@@ -93,8 +102,11 @@ export function AutoCaptionPanel({
         return;
       }
       const first = presets.data?.system.find((preset) => preset.is_active);
-      onAdd(captionForVideo(video, words, canvas, first));
+      const caption = captionForVideo(video, words, canvas, first);
+      onAdd(caption);
+      toast.success(t("features.studio.caption.created"));
       onOpenChange(false);
+      onCreated?.(caption.id);
     } catch (error) {
       const key = controller.signal.aborted ? null : failureKey(error);
       if (key) toast.error(t(key));
@@ -140,19 +152,45 @@ export function AutoCaptionPanel({
         </>
       }
     >
-      <RadioGroup
-        value={language}
-        disabled={working}
-        onValueChange={(value) => setLanguage(value as SpeechLanguage)}
-        aria-label={t("features.studio.caption.language")}
-      >
-        {LANGUAGES.map((code) => (
-          <RadioGroupCard key={code}>
-            <RadioGroupItem value={code} />
-            {t(`features.studio.caption.languages.${code}`)}
-          </RadioGroupCard>
-        ))}
-      </RadioGroup>
+      <div className="flex flex-col gap-block">
+        {candidates && candidates.length > 1 && onSelectVideo ? (
+          <fieldset className="flex thin-scrollbar min-w-0 gap-1.5 overflow-x-auto border-0 p-0 pb-0.5">
+            <legend className="sr-only">
+              {t("features.studio.caption.targetVideo")}
+            </legend>
+            {candidates.map((candidate, index) => (
+              <Button
+                key={candidate.id}
+                size="sm"
+                shape="pill"
+                variant={candidate.id === video.id ? "tinted" : "outline"}
+                aria-pressed={candidate.id === video.id}
+                disabled={working}
+                className="shrink-0"
+                onClick={() => onSelectVideo(candidate)}
+              >
+                {t("features.studio.caption.clipOption", {
+                  number: index + 1,
+                  start: formatTime(candidate.start),
+                })}
+              </Button>
+            ))}
+          </fieldset>
+        ) : null}
+        <RadioGroup
+          value={language}
+          disabled={working}
+          onValueChange={(value) => setLanguage(value as SpeechLanguage)}
+          aria-label={t("features.studio.caption.language")}
+        >
+          {LANGUAGES.map((code) => (
+            <RadioGroupCard key={code}>
+              <RadioGroupItem value={code} />
+              {t(`features.studio.caption.languages.${code}`)}
+            </RadioGroupCard>
+          ))}
+        </RadioGroup>
+      </div>
     </ResponsivePanel>
   );
 }

@@ -9,9 +9,10 @@ import {
   WarningIcon,
 } from "@phosphor-icons/react";
 
-import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
+import { ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
+import { DockAction } from "../../components/dock-action";
 import { captionsOfVideo } from "../../model/caption-link";
 import { AutoCaptionPanel } from "../caption/auto-caption-button";
 import { relinkLocalVideo, resolveMedia } from "../../services/video-media";
@@ -67,15 +68,12 @@ export function VideoProperties({
     <ToolbarGroup aria-label={t("features.studio.video.label")}>
       {status === "missing" && object.source.kind === "local" ? (
         <>
-          <ToolbarButton
-            size="default"
-            className="gap-1.5"
+          <DockAction
+            icon={<FileArrowUpIcon aria-hidden />}
+            label={t("features.studio.video.relink")}
             disabled={busy}
             onClick={() => picker.current?.click()}
-          >
-            <FileArrowUpIcon aria-hidden />
-            {t("features.studio.video.relink")}
-          </ToolbarButton>
+          />
           <input
             ref={picker}
             type="file"
@@ -90,33 +88,30 @@ export function VideoProperties({
         </>
       ) : null}
       {status === "missing" && object.source.kind === "gallery" ? (
-        <ToolbarButton
+        <DockAction
+          icon={<ArrowClockwiseIcon aria-hidden />}
+          label={t("features.studio.video.retry")}
           aria-label={t("features.studio.video.retry")}
           onClick={() => void resolveMedia(designId, object).catch(() => {})}
-        >
-          <ArrowClockwiseIcon aria-hidden />
-        </ToolbarButton>
+        />
       ) : null}
       {status === "unsupported" ? (
-        <ToolbarButton
+        <DockAction
+          icon={<WarningIcon aria-hidden className="text-warning" />}
+          label={t("features.studio.video.cannotPlay")}
           aria-label={t("features.studio.video.cannotPlay")}
           onClick={() => toast.error(t("features.studio.video.cannotPlay"))}
-        >
-          <WarningIcon aria-hidden className="text-warning" />
-        </ToolbarButton>
+        />
       ) : null}
       {/* Once the video has its caption, the caption's own button takes this one's place. */}
       {object.hasAudio && !captioned ? (
         <>
-          <ToolbarButton
-            size="default"
+          <DockAction
             variant="tinted"
-            className="gap-1.5"
+            icon={<ClosedCaptioningIcon aria-hidden />}
+            label={t("features.studio.caption.auto")}
             onClick={() => setCaptioning(true)}
-          >
-            <ClosedCaptioningIcon aria-hidden />
-            {t("features.studio.caption.auto")}
-          </ToolbarButton>
+          />
           <AutoCaptionPanel
             video={object}
             designId={designId}
@@ -128,25 +123,33 @@ export function VideoProperties({
           />
         </>
       ) : null}
-      <ToolbarButton
+      <DockAction
+        icon={<ArrowsOutCardinalIcon aria-hidden />}
+        label={t("features.studio.video.moveShort")}
+        variant={moving ? "tinted" : "plain"}
         aria-pressed={moving}
         aria-label={t("features.studio.video.move")}
         onClick={onToggleMove}
-      >
-        <ArrowsOutCardinalIcon aria-hidden />
-      </ToolbarButton>
+      />
       {object.hasAudio ? (
-        <ToolbarButton
+        <DockAction
+          icon={
+            muted ? (
+              <SpeakerSlashIcon aria-hidden />
+            ) : (
+              <SpeakerHighIcon aria-hidden />
+            )
+          }
+          label={t(
+            muted
+              ? "features.studio.video.soundOn"
+              : "features.studio.video.mute",
+          )}
+          variant={muted ? "tinted" : "plain"}
           aria-pressed={muted}
           aria-label={t("features.studio.video.mute")}
           onClick={() => onChange({ volume: muted ? 1 : 0 })}
-        >
-          {muted ? (
-            <SpeakerSlashIcon aria-hidden />
-          ) : (
-            <SpeakerHighIcon aria-hidden />
-          )}
-        </ToolbarButton>
+        />
       ) : null}
     </ToolbarGroup>
   );

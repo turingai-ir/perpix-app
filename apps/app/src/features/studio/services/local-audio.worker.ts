@@ -1,11 +1,9 @@
 import {
+  ALL_FORMATS,
   BlobSource,
   BufferTarget,
   Conversion,
   Input,
-  QTFF,
-  WEBM,
-  MP4,
   Mp3OutputFormat,
   Output,
 } from "mediabunny";
@@ -18,7 +16,7 @@ const MAX_SECONDS = 30 * 60;
 async function prepare(file: File): Promise<LocalAudioResult> {
   const input = new Input({
     source: new BlobSource(file),
-    formats: [MP4, QTFF, WEBM],
+    formats: ALL_FORMATS,
   });
   try {
     const [track] = await input.getAudioTracks();
@@ -42,7 +40,7 @@ async function prepare(file: File): Promise<LocalAudioResult> {
               forceTranscode: true,
             }
           : { discard: true },
-      trim: { start },
+      ...(start > 0.01 ? { trim: { start } } : {}),
     });
     if (!conversion.isValid) return { ok: false, reason: "encoding" };
     await conversion.execute();

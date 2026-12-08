@@ -1,7 +1,14 @@
 import { useEffect } from "react";
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@perpix/ui/components/accordion";
 import { Button } from "@perpix/ui/components/button";
 import { ButtonGroup } from "@perpix/ui/components/button-group";
+import { Card } from "@perpix/ui/components/card";
 import { Progress } from "@perpix/ui/components/progress";
 import {
   RadioGroup,
@@ -11,14 +18,6 @@ import {
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatSize } from "../model/design-sizes";
-import { planExport } from "../model/export-plan";
-import {
-  EXPORT_QUALITIES,
-  estimatedExportBytes,
-  QUALITY_MAX_SIDE,
-  isExportQuality,
-  type ExportQuality,
-} from "../model/export-quality";
 import {
   EXPORT_FPS_CHOICES,
   isSlow,
@@ -26,6 +25,14 @@ import {
   type EncodingSpeeds,
   type ExportFps,
 } from "../model/export-capability";
+import { planExport } from "../model/export-plan";
+import {
+  EXPORT_QUALITIES,
+  QUALITY_MAX_SIDE,
+  estimatedExportBytes,
+  isExportQuality,
+  type ExportQuality,
+} from "../model/export-quality";
 import { ResponsivePanel } from "./responsive-panel";
 
 const MEGABYTE = 1024 * 1024;
@@ -59,7 +66,7 @@ interface ExportPanelProps {
   onCancel: () => void;
 }
 
-/** What the video will be, and the way to make it; while it is made, how far it has got and the way to stop it. */
+/** Simplified export sheet: smart defaults first, quality/FPS tucked inside a collapsible accordion. */
 export function ExportPanel({
   open,
   onOpenChange,
@@ -91,19 +98,28 @@ export function ExportPanel({
       capabilities.freeBytes,
     );
   };
-  // The quality chosen before the device was measured may be one it cannot make: the sharpest it can is picked.
   const chosenIssue = issueOf(quality);
   useEffect(() => {
     if (!chosenIssue) return;
     const usable = EXPORT_QUALITIES.find((option) => !issueOf(option));
     if (usable) onQualityChange(usable);
-    // Only when the measure arrives or the choice changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosenIssue, capabilities]);
   const slow = isSlow(capabilities?.speeds[quality], fps);
   const noQuality = capabilities
     ? EXPORT_QUALITIES.every((option) => issueOf(option))
     : false;
+  const activeSize = planExport(
+    { width, height, duration },
+    undefined,
+    QUALITY_MAX_SIDE[quality],
+  );
+  const activeBytes = estimatedExportBytes(
+    quality,
+    activeSize,
+    duration,
+    hasSound,
+  );
 
   return (
     <ResponsivePanel
@@ -119,7 +135,7 @@ export function ExportPanel({
             {t("features.studio.export.cancel")}
           </Button>
         ) : (
-          <Button onClick={onStart} disabled={noQuality}>
+          <Button variant="tinted" onClick={onStart} disabled={noQuality}>
             {t("features.studio.export.begin")}
           </Button>
         )
@@ -142,79 +158,123 @@ export function ExportPanel({
             </Typography>
           </>
         ) : (
-          <RadioGroup
-            value={quality}
-            onValueChange={(value) => {
-              if (isExportQuality(value)) onQualityChange(value);
-            }}
-            aria-label={t("features.studio.export.quality")}
-          >
-            {EXPORT_QUALITIES.map((option) => {
-              const size = planExport(
-                { width, height, duration },
-                undefined,
-                QUALITY_MAX_SIDE[option],
-              );
-              const issue = issueOf(option);
-              const detail = issue
-                ? t(`features.studio.export.issue.${issue}`)
-                : `${formatSize(size.width, size.height)} · ${t(
-                    "features.studio.export.about",
-                    {
-                      size: megabytes(
-                        estimatedExportBytes(option, size, duration, hasSound),
-                      ),
-                    },
-                  )}`;
-              return (
-                <RadioGroupCard
-                  key={option}
-                  data-disabled={issue ? "" : undefined}
-                >
-                  <RadioGroupItem value={option} disabled={!!issue} />
-                  <span className="flex flex-1 items-center justify-between gap-2 whitespace-nowrap">
-                    {t(`features.studio.export.qualities.${option}`)}
-                    <Typography
-                      render={<span />}
-                      variant="footnote"
-                      tone="muted"
-                      numeric
-                    >
-                      {detail}
-                    </Typography>
-                  </span>
-                </RadioGroupCard>
-              );
-            })}
-          </RadioGroup>
-        )}
-        {making ? null : (
-          <div className="flex flex-col gap-1.5">
-            <Typography variant="footnote" tone="muted">
-              {t("features.studio.export.fps")}
-            </Typography>
-            <ButtonGroup
-              variant="outline"
-              aria-label={t("features.studio.export.fps")}
+          <>
+            <Card
+              variant="subtle"
+              padding="sm"
+              className="flex-row items-center justify-between gap-2"
             >
-              {EXPORT_FPS_CHOICES.map((choice) => (
-                <Button
-                  key={choice}
-                  variant={fps === choice ? "tinted" : "plain"}
-                  aria-pressed={fps === choice}
-                  className="flex-1"
-                  onClick={() => onFpsChange(choice)}
-                >
-                  {choice.toLocaleString("fa-IR")}
-                </Button>
-              ))}
-            </ButtonGroup>
+              <Typography variant="subhead" weight="medium">
+                {t("features.studio.export.readySummary", {
+                  quality: t(`features.studio.export.qualities.${quality}`),
+                  fps: fps.toLocaleString("fa-IR"),
+                })}
+              </Typography>
+              <Typography
+                render={<span />}
+                variant="footnote"
+                tone="muted"
+                numeric
+              >
+                {formatSize(activeSize.width, activeSize.height)} ·{" "}
+                {t("features.studio.export.about", {
+                  size: megabytes(activeBytes),
+                })}
+              </Typography>
+            </Card>
+            {chosenIssue ? (
+              <Typography variant="footnote" tone="destructive">
+                {t(`features.studio.export.issue.${chosenIssue}`)}
+              </Typography>
+            ) : null}
             {slow ? (
               <Typography variant="footnote" tone="muted">
                 {t("features.studio.export.slow")}
               </Typography>
             ) : null}
-          </div>
+            <Accordion variant="plain">
+              <AccordionItem value="advanced">
+                <AccordionTrigger className="px-1 py-2 text-footnote text-muted-foreground">
+                  {t("features.studio.export.advancedSettings")}
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="flex flex-col gap-group pt-1 pb-2">
+                    <RadioGroup
+                      value={quality}
+                      onValueChange={(value) => {
+                        if (isExportQuality(value)) onQualityChange(value);
+                      }}
+                      aria-label={t("features.studio.export.quality")}
+                    >
+                      {EXPORT_QUALITIES.map((option) => {
+                        const size = planExport(
+                          { width, height, duration },
+                          undefined,
+                          QUALITY_MAX_SIDE[option],
+                        );
+                        const issue = issueOf(option);
+                        const detail = issue
+                          ? t(`features.studio.export.issue.${issue}`)
+                          : `${formatSize(size.width, size.height)} · ${t(
+                              "features.studio.export.about",
+                              {
+                                size: megabytes(
+                                  estimatedExportBytes(
+                                    option,
+                                    size,
+                                    duration,
+                                    hasSound,
+                                  ),
+                                ),
+                              },
+                            )}`;
+                        return (
+                          <RadioGroupCard
+                            key={option}
+                            data-disabled={issue ? "" : undefined}
+                          >
+                            <RadioGroupItem value={option} disabled={!!issue} />
+                            <span className="flex flex-1 items-center justify-between gap-2 whitespace-nowrap">
+                              {t(`features.studio.export.qualities.${option}`)}
+                              <Typography
+                                render={<span />}
+                                variant="footnote"
+                                tone="muted"
+                                numeric
+                              >
+                                {detail}
+                              </Typography>
+                            </span>
+                          </RadioGroupCard>
+                        );
+                      })}
+                    </RadioGroup>
+                    <div className="flex flex-col gap-2">
+                      <Typography variant="footnote" tone="muted">
+                        {t("features.studio.export.fps")}
+                      </Typography>
+                      <ButtonGroup
+                        variant="outline"
+                        aria-label={t("features.studio.export.fps")}
+                      >
+                        {EXPORT_FPS_CHOICES.map((choice) => (
+                          <Button
+                            key={choice}
+                            variant={fps === choice ? "tinted" : "plain"}
+                            aria-pressed={fps === choice}
+                            className="flex-1"
+                            onClick={() => onFpsChange(choice)}
+                          >
+                            {choice.toLocaleString("fa-IR")}
+                          </Button>
+                        ))}
+                      </ButtonGroup>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </>
         )}
       </div>
     </ResponsivePanel>
