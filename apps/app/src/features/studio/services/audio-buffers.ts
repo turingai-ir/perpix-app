@@ -21,7 +21,7 @@ export interface AudioPiece {
  * How long a piece is when the browser has no `AudioDecoder` (Safari before 26, iOS 16.4 to 18): a few seconds
  * decoded at a time keep a phone's memory low for a ten-minute video.
  */
-const SEGMENT = 8;
+export const AUDIO_SEGMENT_SECONDS = 8;
 /** Audio packets lean on the one before them; each piece is decoded from a little earlier and trimmed. */
 const PREROLL = 0.1;
 /** The sound codecs Safari's `decodeAudioData` opens inside an MP4. */
@@ -37,7 +37,7 @@ export async function canDecodeAudio(track: InputAudioTrack): Promise<boolean> {
 }
 
 /** The packets from `from` to `to`, put back in an MP4 of their own without decoding, for `decodeAudioData`. */
-async function remux(
+export async function remuxAudio(
   track: InputAudioTrack,
   sink: EncodedPacketSink,
   from: number,
@@ -76,9 +76,9 @@ async function* fallbackPieces(
   to: number,
 ): AsyncGenerator<AudioPiece, void, unknown> {
   const sink = new EncodedPacketSink(track);
-  for (let at = from; at < to; at += SEGMENT) {
-    const end = Math.min(to, at + SEGMENT);
-    const piece = await remux(track, sink, at, end);
+  for (let at = from; at < to; at += AUDIO_SEGMENT_SECONDS) {
+    const end = Math.min(to, at + AUDIO_SEGMENT_SECONDS);
+    const piece = await remuxAudio(track, sink, at, end);
     if (!piece) return;
     const buffer = await context.decodeAudioData(piece.bytes);
     yield { buffer, timestamp: at, offset: Math.max(0, at - piece.start) };

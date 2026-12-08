@@ -19,11 +19,20 @@ interface Input {
   width: number;
   height: number;
   stageRef: RefObject<Konva.Stage | null>;
+  playing?: boolean;
 }
 
 /** How the design is drawn smaller to fit its area, and at what resolution. */
-export function useCanvasFit({ area, width, height, stageRef }: Input) {
-  const pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+export function useCanvasFit({
+  area,
+  width,
+  height,
+  stageRef,
+  playing = false,
+}: Input) {
+  const pixelRatio = playing
+    ? 1
+    : Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
   const scale = Math.min(
     Math.max(area.width - MARGIN * 2, 0) / width,
     Math.max(area.height - MARGIN * 2, 0) / height,

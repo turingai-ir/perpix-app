@@ -1,0 +1,246 @@
+import { expose } from "comlink";
+import { EncodedPacketSink, type InputAudioTrack } from "mediabunny";
+
+import { AUDIO_SEGMENT_SECONDS, remuxAudio } from "../services/audio-buffers";
+import { openVideo } from "../services/media-input";
+import { ClipReader, nativeFeed, type AudioFeed } from "./audio-feed";
+
+export interface WorkerAudioClip {
+  file: Blob;
+  start: number;
+  duration: number;
+  offset: number;
+  volume: number;
+}
+
+export interface DecodedPcm {
+  left: Float32Array;
+  right: Float32Array;
+  sampleRate: number;
+}
+
+export type DecodeBytesFn = (bytes: ArrayBuffer) => Promise<DecodedPcm>;
+
+export interface AudioWorkerApi {
+  start: (
+    clips: readonly WorkerAudioClip[],
+    fromTime: number,
+    sampleRate: number,
+    generation: number,
+    workletPort: MessagePort,
+    decodeBytes: DecodeBytesFn,
+  ) => Promise<void>;
+  stop: (generation: number) => void;
+}
+
+/** How far ahead of the worklet's consumed cursor the worker keeps PCM buffered. */
+const AHEAD_SECONDS = 3.5;
+const CHUNK_SECONDS = 0.25;
+
+let activeGeneration = 0;
+let activePort: MessagePort | null = null;
+let wakeWaiter: (() => void) | null = null;
+
+const wake = () => {
+  const resolve = wakeWaiter;
+  wakeWaiter = null;
+  resolve?.();
+};
+
+const closeActivePort = () => {
+  if (!activePort) return;
+  activePort.onmessage = null;
+  activePort.close();
+  activePort = null;
+};
+
+function fallbackFeed(
+  track: InputAudioTrack,
+  from: number,
+  to: number,
+  decodeBytes: DecodeBytesFn,
+): AudioFeed {
+  const sink = new EncodedPacketSink(track);
+  let at = from;
+  let closed = false;
+  return {
+    next: async () => {
+      if (closed || at >= to) return null;
+      const end = Math.min(to, at + AUDIO_SEGMENT_SECONDS);
+      const piece = await remuxAudio(track, sink, at, end);
+      if (!piece || closed) return null;
+      const decoded = await decodeBytes(piece.bytes);
+      const trim = Math.max(
+        0,
+        Math.round((at - piece.start) * decoded.sampleRate),
+      );
+      const left = trim > 0 ? decoded.left.subarray(trim) : decoded.left;
+      const right = trim > 0 ? decoded.right.subarray(trim) : decoded.right;
+      const timestamp = at;
+      at = end;
+      return { left, right, sampleRate: decoded.sampleRate, timestamp };
+    },
+    close: () => {
+      closed = true;
+    },
+  };
+}
+
+async function openFeedFor(
+  track: InputAudioTrack,
+  decodeBytes: DecodeBytesFn,
+): Promise<((from: number, to: number) => AudioFeed) | null> {
+  if (typeof AudioDecoder !== "undefined" && (await track.canDecode())) {
+    return (from, to) => nativeFeed(track, from, to);
+  }
+  const codec = track.codec ?? "";
+  if (codec !== "aac" && codec !== "mp3") return null;
+  return (from, to) => fallbackFeed(track, from, to, decodeBytes);
+}
+
+interface OpenedClip {
+  clip: WorkerAudioClip;
+  openFeed: (from: number, to: number) => AudioFeed;
+  reader: ClipReader | null;
+  dispose: () => void;
+}
+
+const api: AudioWorkerApi = {
+  start: async (
+    clips,
+    fromTime,
+    sampleRate,
+    generation,
+    workletPort,
+    decodeBytes,
+  ) => {
+    activeGeneration = generation;
+    closeActivePort();
+    wake();
+    activePort = workletPort;
+
+    let sentFrames = 0;
+    let consumedFrames = 0;
+    workletPort.onmessage = (event: MessageEvent) => {
+      const msg = event.data as {
+        type?: string;
+        generation?: number;
+        frames?: number;
+      } | null;
+      if (!msg || msg.generation !== generation) return;
+      if (msg.type === "consumed" && typeof msg.frames === "number") {
+        consumedFrames += msg.frames;
+        wake();
+      }
+    };
+
+    const opened: OpenedClip[] = [];
+    try {
+      for (const clip of clips) {
+        if (activeGeneration !== generation) return;
+        if (clip.start + clip.duration <= fromTime || clip.volume === 0)
+          continue;
+        const input = openVideo(clip.file);
+        const track = await input.getPrimaryAudioTrack();
+        const openFeed = track ? await openFeedFor(track, decodeBytes) : null;
+        if (!openFeed) {
+          input.dispose();
+          continue;
+        }
+        opened.push({
+          clip,
+          openFeed,
+          reader: null,
+          dispose: () => input.dispose(),
+        });
+      }
+      if (opened.length === 0 || activeGeneration !== generation) return;
+
+      const chunkFrames = Math.max(256, Math.round(sampleRate * CHUNK_SECONDS));
+      const maxEndSample = opened.reduce(
+        (max, item) =>
+          Math.max(
+            max,
+            Math.round((item.clip.start + item.clip.duration) * sampleRate),
+          ),
+        0,
+      );
+      let mixed = Math.round(fromTime * sampleRate);
+
+      while (mixed < maxEndSample && activeGeneration === generation) {
+        while (
+          activeGeneration === generation &&
+          (sentFrames - consumedFrames) / sampleRate >= AHEAD_SECONDS
+        ) {
+          await new Promise<void>((resolve) => {
+            wakeWaiter = resolve;
+          });
+        }
+        if (activeGeneration !== generation) break;
+
+        const count = Math.min(chunkFrames, maxEndSample - mixed);
+        const mix: [Float32Array, Float32Array] = [
+          new Float32Array(count),
+          new Float32Array(count),
+        ];
+        let activeCount = 0;
+        for (const item of opened) {
+          const { clip } = item;
+          const first = Math.max(mixed, Math.round(clip.start * sampleRate));
+          const last = Math.min(
+            mixed + count,
+            Math.round((clip.start + clip.duration) * sampleRate),
+          );
+          if (last <= first) continue;
+          activeCount += 1;
+          item.reader ??= new ClipReader(
+            item.openFeed,
+            clip.offset + (first / sampleRate - clip.start),
+            clip.offset + clip.duration,
+            clip.volume,
+            sampleRate,
+          );
+          await item.reader.addInto(mix, first - mixed, last - first);
+          if (activeGeneration !== generation) break;
+        }
+        if (activeGeneration !== generation) break;
+
+        if (activeCount > 1) {
+          for (let index = 0; index < count; index++) {
+            mix[0][index] = Math.max(-1, Math.min(1, mix[0][index]!));
+            mix[1][index] = Math.max(-1, Math.min(1, mix[1][index]!));
+          }
+        }
+
+        workletPort.postMessage(
+          {
+            type: "chunk",
+            generation,
+            left: mix[0],
+            right: mix[1],
+          },
+          [mix[0].buffer, mix[1].buffer],
+        );
+        sentFrames += count;
+        mixed += count;
+      }
+    } finally {
+      for (const item of opened) {
+        item.reader?.close();
+        item.dispose();
+      }
+      if (activeGeneration === generation) {
+        wakeWaiter = null;
+      }
+    }
+  },
+  stop: (generation) => {
+    if (generation >= activeGeneration) {
+      activeGeneration = generation;
+      closeActivePort();
+      wake();
+    }
+  },
+};
+
+expose(api);

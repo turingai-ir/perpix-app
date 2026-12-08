@@ -27,7 +27,7 @@ import {
   subscribeMedia,
 } from "../services/video-media";
 import { reportPlayback, reportTier } from "../services/playback-telemetry";
-import { decodesInWorker } from "../services/engine-capability";
+import { decodesInWorker, deviceTier } from "../services/engine-capability";
 import type { PreviewSession } from "../services/preview-session";
 import { VideoSession } from "../services/video-session";
 import { WorkerVideoSession } from "../services/worker-video-session";
@@ -37,6 +37,8 @@ interface Entry {
   session: PreviewSession;
   mediaId: string;
   file: Blob;
+  decoding: boolean;
+  lastShown: number;
 }
 
 interface Input {
@@ -111,6 +113,8 @@ export function useVideoPlayback({
             session,
             mediaId: video.mediaId,
             file,
+            decoding: false,
+            lastShown: 0,
           });
           setOpened((count) => count + 1);
         })
@@ -133,6 +137,8 @@ export function useVideoPlayback({
     };
   }, [audio]);
 
+  const showTick = useRef(0);
+
   // Both read what they need from `latest`, so they stay the same functions across edits: an edit while the
   // design plays must not tear the audio down.
   const show = useCallback(
@@ -142,18 +148,50 @@ export function useVideoPlayback({
         timed: following,
         duration: total,
       } = latest.current;
+      const limit = deviceTier().maxDecoders;
+      const active: Array<{ entry: Entry; visible: boolean }> = [];
       for (const video of current) {
         const entry = sessions.current.get(video.id);
         if (!entry) continue;
+        const visible = !following || isVisibleAt(video, time, total);
+        if (!visible) {
+          // Not on screen now: its decoder is not needed, and a phone allows only a few at once.
+          if (entry.decoding) {
+            entry.session.release();
+            entry.decoding = false;
+          }
+          continue;
+        }
+        active.push({ entry, visible });
+      }
+      // Enforce the hardware decoder budget: oldest visible clips give up their decoders if above cap.
+      let decodingCount = [...sessions.current.values()].filter(
+        (item) => item.decoding,
+      ).length;
+      if (active.length > limit) {
+        active.sort((a, b) => b.entry.lastShown - a.entry.lastShown);
+      }
+      const allowed = active.slice(0, limit);
+      const allowedSet = new Set(allowed.map((item) => item.entry));
+      for (const entry of sessions.current.values()) {
+        if (entry.decoding && !allowedSet.has(entry)) {
+          entry.session.release();
+          entry.decoding = false;
+          decodingCount -= 1;
+        }
+      }
+      for (const video of current) {
+        const entry = sessions.current.get(video.id);
+        if (!entry || !allowedSet.has(entry)) continue;
+        entry.lastShown = ++showTick.current;
+        if (!entry.decoding && decodingCount >= limit) continue;
+        entry.decoding = true;
         if (!following) {
           void entry.session.seek(video.offset);
-        } else if (isVisibleAt(video, time, total)) {
+        } else {
           const at = mediaTimeAt(video, time);
           if (playhead.playing) void entry.session.play(at);
           else void entry.session.seek(at);
-        } else {
-          // Not on screen now: its decoder is not needed, and a phone allows only a few at once.
-          entry.session.release();
         }
       }
     },

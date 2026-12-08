@@ -17,7 +17,7 @@ const PREVIEW_MAX_SIDE = 1280;
 /** A device that cannot keep up is asked for smaller frames, down to this side. */
 const MIN_SIDE = 480;
 /** A jump further than this while playing starts the decoder again from there, instead of decoding up to it. */
-const MAX_CATCH_UP = 1;
+const MAX_CATCH_UP = 0.5;
 
 /**
  * One video on the editor's canvas: decodes its frames with WebCodecs (through mediabunny) and copies the one

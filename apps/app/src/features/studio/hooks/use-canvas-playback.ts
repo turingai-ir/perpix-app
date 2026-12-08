@@ -104,13 +104,22 @@ export function useCanvasPlayback({
       if (moved) layer.batchDraw();
     };
 
-    // What is drawn from the time (a caption) is drawn again when the time moves, while it is on.
-    const timed = objects.filter((object) => definitionOf(object).live);
+    // Non-video live objects (captions) depend on time directly; videos call batchDraw when a new frame arrives.
+    const timed = objects.filter(
+      (object) => object.kind !== "video" && definitionOf(object).live,
+    );
+    let lastCaptionTick = -1;
     const redrawTimed = (time: number) => {
       setLayerTime(layer, time);
-      if (timed.some((object) => isVisibleAt(object, time, duration))) {
-        layer.batchDraw();
+      if (!timed.some((object) => isVisibleAt(object, time, duration))) return;
+      if (playhead?.playing) {
+        const tick = Math.floor(time * 30);
+        if (tick === lastCaptionTick) return;
+        lastCaptionTick = tick;
+      } else {
+        lastCaptionTick = -1;
       }
+      layer.batchDraw();
     };
 
     const frame = (time: number) => {

@@ -2,6 +2,7 @@ import { callback, createWorkerPort } from "@/shared/lib/worker";
 import type { PlaybackEvent } from "../model/playback-event";
 import type { PreviewApi } from "../workers/video-preview.worker";
 import type { PreviewSession } from "./preview-session";
+import { ledger } from "./resource-ledger";
 
 /**
  * A `VideoSession` that decodes in a Worker, so the main thread only copies the finished frame onto `target`.
@@ -13,6 +14,7 @@ export class WorkerVideoSession implements PreviewSession {
       type: "module",
     }),
   );
+  private readonly releaseWorker = ledger.open("worker");
   private disposed = false;
 
   constructor(
@@ -60,5 +62,6 @@ export class WorkerVideoSession implements PreviewSession {
     if (this.disposed) return;
     this.disposed = true;
     this.port.dispose();
+    this.releaseWorker();
   }
 }

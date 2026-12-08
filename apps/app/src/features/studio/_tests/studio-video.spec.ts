@@ -361,6 +361,36 @@ test("in Chromium the frames of a video are decoded in a Worker, and the canvas 
     .toBe(true);
 });
 
+test("playing a video in Chromium runs its sound in the audio Worker and leaks nothing on exit", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium");
+  const workers: string[] = [];
+  page.on("worker", (worker) => workers.push(worker.url()));
+  await openEditor(page);
+  await addVideo(page);
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+
+  await page.getByRole("button", { name: "پخش", exact: true }).click();
+  await expect
+    .poll(() => workers.some((url) => url.includes("audio")))
+    .toBe(true);
+
+  await page.getByRole("button", { name: "توقف", exact: true }).click();
+  await page.getByRole("link", { name: "برگشت به طرح‌ها" }).click();
+  await expect(page.getByRole("heading", { name: "طرح‌های من" })).toBeVisible();
+  await expect.poll(() => page.workers().length).toBe(0);
+  const held = await page.evaluate(() =>
+    (
+      window as unknown as {
+        __studioLedger: { counts: () => Record<string, number> };
+      }
+    ).__studioLedger.counts(),
+  );
+  expect(Object.values(held).every((count) => count === 0)).toBe(true);
+});
+
 test("a video stays where it is until its move button is turned on", async ({
   page,
 }) => {

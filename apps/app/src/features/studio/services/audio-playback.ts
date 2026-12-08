@@ -1,5 +1,14 @@
+import { transfer } from "comlink";
+
+import {
+  callback,
+  createWorkerPort,
+  type WorkerPort,
+} from "@/shared/lib/worker";
 import { AudioClock } from "../model/audio-clock";
+import type { AudioWorkerApi, DecodedPcm } from "../workers/audio.worker";
 import { audioPieces } from "./audio-buffers";
+import { ledger } from "./resource-ledger";
 
 /** A stretch of a video's sound on the design's time. */
 export interface AudioClip {
@@ -12,11 +21,12 @@ export interface AudioClip {
   volume: number;
 }
 
-/** How far ahead of the clock sound is decoded and queued. Little, so a phone keeps little in memory. */
+/** How far ahead of the clock the fallback path schedules nodes. */
 const AHEAD = 1.5;
 const WAIT = 100;
 /** How long the picture waits for the sound to start running before it goes on without it. */
 const START_GRACE_MS = 1500;
+const WORKLET_NAME = "studio-audio-output";
 
 interface AudioSession {
   type: string;
@@ -24,14 +34,23 @@ interface AudioSession {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const canUseWorklet = (context: AudioContext): boolean =>
+  typeof AudioWorkletNode !== "undefined" &&
+  typeof context.audioWorklet?.addModule === "function";
+
 /**
- * The sound of the videos while the design plays, through one `AudioContext`. All the clips are mixed by Web
- * Audio, because iOS lets only one `<video>` or `<audio>` element play sound at a time. On iOS the context must
- * be started in the tap that plays the design, and the ring/silent switch mutes Web Audio unless the page says
- * it is playing media; both are done in `start`.
+ * The sound of the videos while the design plays, through one `AudioContext`. All the clips are mixed in an
+ * audio Worker and streamed directly to an `AudioWorklet` ring buffer so UI/canvas spikes never cut the sound
+ * (with an `AudioBufferSourceNode` fallback if `AudioWorklet` is unavailable).
  */
 export class AudioPlayback {
   private context: AudioContext | null = null;
+  private releaseContext: (() => void) | null = null;
+  private workletNode: AudioWorkletNode | null = null;
+  private workletReady: Promise<boolean> | null = null;
+  private workletStarted = false;
+  private worker: WorkerPort<AudioWorkerApi> | null = null;
+  private releaseWorker: (() => void) | null = null;
   private base = 0;
   private generation = 0;
   private nodes = new Set<AudioScheduledSourceNode>();
@@ -52,6 +71,7 @@ export class AudioPlayback {
       .audioSession;
     if (session) session.type = "playback";
     const context = new AudioContext({ latencyHint: "playback" });
+    this.releaseContext = ledger.open("audio-context");
     context.addEventListener("statechange", () => {
       if (context.state === "running") this.wasRunning = true;
       else if (this.wasRunning && this.active) this.onInterrupted?.();
@@ -60,25 +80,136 @@ export class AudioPlayback {
     return context;
   }
 
+  private ensureWorklet(context: AudioContext): Promise<boolean> {
+    if (!canUseWorklet(context)) return Promise.resolve(false);
+    if (this.workletReady) return this.workletReady;
+    const url = new URL("../workers/audio-output.worklet.js", import.meta.url)
+      .href;
+    this.workletReady = context.audioWorklet
+      .addModule(url)
+      .then(() => {
+        if (this.context !== context) return false;
+        const node = new AudioWorkletNode(context, WORKLET_NAME, {
+          numberOfInputs: 0,
+          numberOfOutputs: 1,
+          outputChannelCount: [2],
+        });
+        node.port.onmessage = (event: MessageEvent) => {
+          const msg = event.data as {
+            type?: string;
+            generation?: number;
+          } | null;
+          if (
+            msg?.type === "started" &&
+            msg.generation === this.generation &&
+            this.active
+          ) {
+            this.workletStarted = true;
+          }
+        };
+        node.connect(context.destination);
+        this.workletNode = node;
+        return true;
+      })
+      .catch(() => false);
+    return this.workletReady;
+  }
+
+  private ensureWorker(): WorkerPort<AudioWorkerApi> {
+    if (this.worker) return this.worker;
+    const port = createWorkerPort<AudioWorkerApi>(
+      new Worker(new URL("../workers/audio.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    );
+    this.releaseWorker = ledger.open("worker");
+    this.worker = port;
+    return port;
+  }
+
   /** Must be called in the same task as the user's tap on play, or iOS keeps the sound off. */
   start(clips: readonly AudioClip[], time: number) {
     this.stop();
-    if (clips.length === 0) return;
+    const audible = clips.filter(
+      (clip) => clip.start + clip.duration > time && clip.volume > 0,
+    );
+    if (audible.length === 0) return;
     const context = this.ensureContext();
     void context.resume().catch(() => {});
     const generation = ++this.generation;
     this.active = true;
     this.base = context.currentTime - time;
+    const useWorklet = canUseWorklet(context);
     this.clock = new AudioClock({
       startTime: time,
       graceMs: START_GRACE_MS,
       contextTime: () => context.currentTime,
-      isRunning: () => context.state === "running",
+      isRunning: () =>
+        context.state === "running" && (!useWorklet || this.workletStarted),
       wallTime: () => performance.now(),
     });
+    if (useWorklet) {
+      void this.startWorklet(context, audible, time, generation).catch(
+        () => {},
+      );
+      return;
+    }
+    this.startFallback(context, audible, time, generation);
+  }
+
+  private async startWorklet(
+    context: AudioContext,
+    clips: readonly AudioClip[],
+    time: number,
+    generation: number,
+  ) {
+    const ready = await this.ensureWorklet(context);
+    if (generation !== this.generation || !this.active) return;
+    if (!ready || !this.workletNode) {
+      this.workletStarted = true;
+      this.startFallback(context, clips, time, generation);
+      return;
+    }
+    const channel = new MessageChannel();
+    this.workletNode.port.postMessage(
+      { type: "connect", port: channel.port2 },
+      [channel.port2],
+    );
+    this.workletNode.port.postMessage({ type: "reset", generation });
+
+    const worker = this.ensureWorker();
+    const decodeBytes = async (bytes: ArrayBuffer): Promise<DecodedPcm> => {
+      const buffer = await context.decodeAudioData(bytes);
+      const left = buffer.getChannelData(0).slice();
+      const right =
+        buffer.numberOfChannels > 1
+          ? buffer.getChannelData(1).slice()
+          : left.slice();
+      return transfer({ left, right, sampleRate: buffer.sampleRate }, [
+        left.buffer,
+        right.buffer,
+      ]);
+    };
+    await worker.api.start(
+      clips,
+      time,
+      context.sampleRate,
+      generation,
+      transfer(channel.port1, [channel.port1]),
+      callback(decodeBytes),
+    );
+  }
+
+  private startFallback(
+    context: AudioContext,
+    clips: readonly AudioClip[],
+    time: number,
+    generation: number,
+  ) {
     for (const clip of clips) {
-      if (clip.start + clip.duration <= time || clip.volume === 0) continue;
-      void this.schedule(context, clip, time, generation).catch(() => {});
+      void this.scheduleFallback(context, clip, time, generation).catch(
+        () => {},
+      );
     }
   }
 
@@ -91,7 +222,7 @@ export class AudioPlayback {
     return time;
   }
 
-  private async schedule(
+  private async scheduleFallback(
     context: AudioContext,
     clip: AudioClip,
     time: number,
@@ -135,7 +266,13 @@ export class AudioPlayback {
     // A scheduling loop that is still decoding sees the new generation and ends.
     this.generation++;
     this.active = false;
+    this.workletStarted = false;
     this.clock = null;
+    this.workletNode?.port.postMessage({
+      type: "reset",
+      generation: this.generation,
+    });
+    if (this.worker) void this.worker.api.stop(this.generation);
     for (const node of this.nodes) {
       try {
         node.stop();
@@ -149,7 +286,16 @@ export class AudioPlayback {
   dispose() {
     this.stop();
     this.onInterrupted = null;
+    this.workletNode?.disconnect();
+    this.workletNode = null;
+    this.workletReady = null;
+    this.worker?.dispose();
+    this.worker = null;
+    this.releaseWorker?.();
+    this.releaseWorker = null;
     void this.context?.close().catch(() => {});
     this.context = null;
+    this.releaseContext?.();
+    this.releaseContext = null;
   }
 }

@@ -6,6 +6,7 @@ import {
   decodeStripFrames,
   type StripFrames,
 } from "../services/filmstrip-frames";
+import { ledger } from "../services/resource-ledger";
 import type { FilmstripApi } from "../workers/filmstrip.worker";
 import { resolveMedia } from "../services/video-media";
 import { BAR_HEIGHT } from "../model/timeline-style";
@@ -22,23 +23,43 @@ export interface Filmstrip {
   ) => { image: CanvasImageSource; x: number; width: number }[];
 }
 
-function toFilmstrip({ frames, step, width, height }: StripFrames): Filmstrip {
+interface StripEntry {
+  strip: Filmstrip;
+  dispose: () => void;
+}
+
+function toFilmstrip({ frames, step, width, height }: StripFrames): StripEntry {
+  const releases = frames.map((frame) =>
+    "close" in frame && typeof frame.close === "function"
+      ? ledger.open("bitmap")
+      : null,
+  );
   const tile = (BAR_HEIGHT * width) / height;
   return {
-    place: (offset, duration, pixelsPerSecond) => {
-      const placed = [];
-      for (let x = 0; x < duration * pixelsPerSecond; x += tile) {
-        const time = offset + x / pixelsPerSecond;
-        const index = Math.min(frames.length - 1, Math.floor(time / step));
-        placed.push({ image: frames[index]!, x, width: tile });
-      }
-      return placed;
+    strip: {
+      place: (offset, duration, pixelsPerSecond) => {
+        const placed = [];
+        for (let x = 0; x < duration * pixelsPerSecond; x += tile) {
+          const time = offset + x / pixelsPerSecond;
+          const index = Math.min(frames.length - 1, Math.floor(time / step));
+          placed.push({ image: frames[index]!, x, width: tile });
+        }
+        return placed;
+      },
+    },
+    dispose: () => {
+      frames.forEach((frame, index) => {
+        if ("close" in frame && typeof frame.close === "function") {
+          frame.close();
+          releases[index]?.();
+        }
+      });
     },
   };
 }
 
 /** In Chromium the frames are decoded in a Worker, and come back as bitmaps; elsewhere on this thread. */
-async function decodeFilmstrip(file: Blob): Promise<Filmstrip | null> {
+async function decodeFilmstrip(file: Blob): Promise<StripEntry | null> {
   if (!decodesInWorker()) {
     const strip = await decodeStripFrames(file);
     return strip && toFilmstrip(strip);
@@ -48,6 +69,7 @@ async function decodeFilmstrip(file: Blob): Promise<Filmstrip | null> {
       type: "module",
     }),
   );
+  const releaseWorker = ledger.open("worker");
   try {
     const strip = await port.api.decode(file);
     return strip && toFilmstrip(strip);
@@ -55,10 +77,17 @@ async function decodeFilmstrip(file: Blob): Promise<Filmstrip | null> {
     return null;
   } finally {
     port.dispose();
+    releaseWorker();
   }
 }
 
-const strips = new Map<string, Promise<Filmstrip | null>>();
+interface CachedStrip {
+  promise: Promise<StripEntry | null>;
+  refs: number;
+  entry: StripEntry | null;
+}
+
+const strips = new Map<string, CachedStrip>();
 /**
  * One filmstrip is decoded at a time. A phone allows only a few hardware decoders at once (iOS above all), and
  * the ones that play the design must not lose theirs to a strip.
@@ -70,9 +99,19 @@ const inQueue = <T>(job: () => Promise<T>): Promise<T> => {
   return next;
 };
 
+const releaseStrip = (key: string) => {
+  const cached = strips.get(key);
+  if (!cached) return;
+  cached.refs -= 1;
+  if (cached.refs > 0) return;
+  strips.delete(key);
+  cached.entry?.dispose();
+  cached.entry = null;
+};
+
 /**
- * The filmstrip of every video in the design, by `mediaId`, decoded once per video and kept for the visit. A
- * video whose file is not on this device has none, and its clip is drawn in its colour.
+ * The filmstrip of every video in the design, by `mediaId`, decoded once per video and freed when no view
+ * holds it anymore. A video whose file is not on this device has none, and its clip is drawn in its colour.
  */
 export function useFilmstrips(
   designId: string,
@@ -88,30 +127,50 @@ export function useFilmstrips(
 
   useEffect(() => {
     let live = true;
+    const heldKeys: string[] = [];
     for (const video of videos) {
       const key = `${designId}/${video.mediaId}`;
-      if (!strips.has(key)) {
-        strips.set(
-          key,
-          resolveMedia(designId, video)
+      if (heldKeys.includes(key)) continue;
+      heldKeys.push(key);
+      let cached = strips.get(key);
+      if (!cached) {
+        const created: CachedStrip = {
+          refs: 0,
+          entry: null,
+          promise: resolveMedia(designId, video)
             .then((file) =>
               file ? inQueue(() => decodeFilmstrip(file)) : null,
             )
+            .then((entry) => {
+              if (!strips.has(key) || created.refs <= 0) {
+                entry?.dispose();
+                return null;
+              }
+              created.entry = entry;
+              return entry;
+            })
             .catch(() => null),
-        );
+        };
+        cached = created;
+        strips.set(key, cached);
       }
-      void strips.get(key)!.then((strip) => {
+      cached.refs += 1;
+      void cached.promise.then((entry) => {
         // A video not here yet (picked again later) is tried again next time.
-        if (!strip) strips.delete(key);
-        if (!live || !strip) return;
+        if (!entry) {
+          if (strips.get(key) === cached) strips.delete(key);
+          return;
+        }
+        if (!live) return;
         setReady((current) => {
-          if (current.get(video.mediaId) === strip) return current;
-          return new Map(current).set(video.mediaId, strip);
+          if (current.get(video.mediaId) === entry.strip) return current;
+          return new Map(current).set(video.mediaId, entry.strip);
         });
       });
     }
     return () => {
       live = false;
+      for (const key of heldKeys) releaseStrip(key);
     };
     // The videos are named by `wanted`; a change of anything else in them does not change their frames.
     // eslint-disable-next-line react-hooks/exhaustive-deps

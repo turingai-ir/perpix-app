@@ -9,6 +9,7 @@ import { endOf } from "../model/timeline";
 import type { VideoObject } from "../objects/video/video-model";
 import { openVideo } from "../services/media-input";
 import {
+  ClipReader,
   nativeFeed,
   remoteFeed,
   type AudioFeed,
@@ -19,84 +20,6 @@ export const MIX_RATE = 48_000;
 export const MIX_CHANNELS = 2;
 /** The mix is made a second at a time, so a long design never holds all its sound in memory. */
 const CHUNK = MIX_RATE;
-
-/**
- * Reads one clip's sound as stereo at the mix's rate, in order. There is no `AudioContext` in a worker, so the
- * sound is resampled here, by straight-line steps between samples, which is plenty for a video's sound.
- */
-class ClipReader {
-  private feed: AudioFeed | null = null;
-  private left: Float32Array = new Float32Array(0);
-  private right: Float32Array = new Float32Array(0);
-  /** Where reading is, in the clip's own samples from the start of what is held. */
-  private position = 0;
-  private step = 1;
-  private ended = false;
-  private started = false;
-
-  constructor(
-    private readonly openFeed: (from: number, to: number) => AudioFeed,
-    private readonly from: number,
-    private readonly to: number,
-    private readonly volume: number,
-  ) {}
-
-  private async fill(): Promise<boolean> {
-    this.feed ??= this.openFeed(this.from, this.to);
-    const piece = await this.feed.next();
-    if (!piece) {
-      this.ended = true;
-      return false;
-    }
-    if (!this.started) {
-      this.started = true;
-      this.step = piece.sampleRate / MIX_RATE;
-      // The first piece may begin before the clip does.
-      this.position = Math.max(
-        0,
-        (this.from - piece.timestamp) * piece.sampleRate,
-      );
-    }
-    this.left = join(this.left, piece.left);
-    this.right = join(this.right, piece.right);
-    return true;
-  }
-
-  /** Adds the next `count` frames of the clip into `mix` from `at`. */
-  async addInto(mix: [Float32Array, Float32Array], at: number, count: number) {
-    for (let index = 0; index < count; index++) {
-      const whole = Math.floor(this.position);
-      while (whole + 1 >= this.left.length && !this.ended) await this.fill();
-      if (whole >= this.left.length) return;
-      const next = Math.min(whole + 1, this.left.length - 1);
-      const part = this.position - whole;
-      mix[0][at + index]! +=
-        (this.left[whole]! * (1 - part) + this.left[next]! * part) *
-        this.volume;
-      mix[1][at + index]! +=
-        (this.right[whole]! * (1 - part) + this.right[next]! * part) *
-        this.volume;
-      this.position += this.step;
-    }
-    // What has been read is let go.
-    const used = Math.min(Math.floor(this.position), this.left.length);
-    this.left = this.left.subarray(used);
-    this.right = this.right.subarray(used);
-    this.position -= used;
-  }
-
-  close() {
-    this.feed?.close();
-  }
-}
-
-const join = (a: Float32Array, b: Float32Array) => {
-  if (a.length === 0) return b;
-  const joined = new Float32Array(a.length + b.length);
-  joined.set(a);
-  joined.set(b, a.length);
-  return joined;
-};
 
 interface Clip {
   video: VideoObject;
