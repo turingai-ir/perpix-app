@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CheckIcon } from "@phosphor-icons/react";
 
 import { Button } from "@perpix/ui/components/button";
-import { useAppTranslate } from "@/shared/hooks";
+import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 
 interface CanvasCaptionWordEditorProps {
   initialText: string;
@@ -30,6 +31,7 @@ export function CanvasCaptionWordEditor({
   onCancel,
 }: CanvasCaptionWordEditorProps) {
   const { t } = useAppTranslate();
+  const { md } = useViewportBreakpoint();
   const [draft, setDraft] = useState(initialText);
   const inputRef = useRef<HTMLInputElement>(null);
   const finishedRef = useRef(false);
@@ -61,15 +63,15 @@ export function CanvasCaptionWordEditor({
   );
   const displayFontSize = Math.min(Math.max(fontSize * scale * 0.72, 16), 24);
 
-  return (
+  const editor = (
     <div
       data-testid="canvas-caption-word-editor"
-      className="pointer-events-auto absolute z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-panel border border-primary bg-background/95 px-2.5 py-1.5 shadow-popover backdrop-blur-md"
-      style={{
-        left: clampedLeft,
-        top: clampedTop,
-        minWidth,
-      }}
+      className={
+        md
+          ? "pointer-events-auto absolute z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-panel border border-primary bg-background/95 px-2.5 py-1.5 shadow-popover backdrop-blur-md"
+          : "pointer-events-auto fixed inset-x-0 bottom-[var(--kb-inset,0px)] z-50 flex items-center gap-2 border-t border-primary/40 bg-background px-inset py-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-popover"
+      }
+      style={md ? { left: clampedLeft, top: clampedTop, minWidth } : undefined}
       onPointerDown={(event) => event.stopPropagation()}
     >
       <input
@@ -89,8 +91,8 @@ export function CanvasCaptionWordEditor({
             finish(true);
           }
         }}
-        className="min-w-0 flex-1 bg-transparent text-center font-medium text-foreground outline-none"
-        style={{ fontSize: displayFontSize }}
+        className="min-w-0 flex-1 bg-transparent text-center font-medium text-foreground outline-none max-md:rounded-control max-md:bg-muted max-md:px-3 max-md:py-2 max-md:text-base"
+        style={{ fontSize: md ? displayFontSize : undefined }}
       />
       <Button
         type="button"
@@ -106,4 +108,6 @@ export function CanvasCaptionWordEditor({
       </Button>
     </div>
   );
+
+  return md ? editor : createPortal(editor, document.body);
 }

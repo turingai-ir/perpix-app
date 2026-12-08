@@ -295,7 +295,11 @@ export function DesignEditor({
 
   const hasVideo = document.objects.some((object) => object.kind === "video");
   const halfSheetOpen = Boolean(
-    stylingCaption || animationOpen || timingOpen || exportOpen,
+    stylingCaption ||
+      editingCaption ||
+      animationOpen ||
+      timingOpen ||
+      exportOpen,
   );
 
   return (
@@ -360,30 +364,33 @@ export function DesignEditor({
       }
       fill
       panel={
-        timelineOpen ? (
-          <TimelinePanel
-            designId={design.uuid}
-            objects={clips}
-            duration={document.duration}
-            selectedId={selectedId}
-            playhead={playhead}
-            onSelect={selectFromTimeline}
-            onChange={replace}
-            onDurationChange={editing.changeDuration}
-            onClose={toggleTimeline}
-            actions={clipActions}
-          />
-        ) : document.objects.length > 0 ? (
-          <CollapsedTransport
-            playhead={playhead}
-            duration={document.duration}
-            onOpenTimeline={toggleTimeline}
-          />
+        timelineOpen || document.objects.length > 0 ? (
+          <>
+            {timelineOpen ? (
+              <TimelinePanel
+                designId={design.uuid}
+                objects={clips}
+                duration={document.duration}
+                selectedId={selectedId}
+                playhead={playhead}
+                onSelect={selectFromTimeline}
+                onChange={replace}
+                onDurationChange={editing.changeDuration}
+                actions={clipActions}
+              />
+            ) : null}
+            <CollapsedTransport
+              playhead={playhead}
+              duration={document.duration}
+              timelineOpen={timelineOpen}
+              onToggleTimeline={toggleTimeline}
+            />
+          </>
         ) : undefined
       }
       panelHeight={
         timelineOpen
-          ? timelinePanelHeight(clips.length)
+          ? timelinePanelHeight(clips.length) + 48 + 8
           : document.objects.length > 0
             ? 48
             : 0

@@ -18,6 +18,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@perpix/ui/components/sheet";
+import { cn } from "@perpix/ui/lib/utils";
 import { useViewportBreakpoint } from "@/shared/hooks";
 
 interface ResponsivePanelProps {
@@ -80,7 +81,11 @@ export function ResponsivePanel({
       <SheetContent
         closeLabel={label}
         scrim={detent !== "half"}
-        className={detent === "half" ? "max-h-[60dvh]" : undefined}
+        className={cn(
+          "bottom-[var(--kb-inset,0px)]",
+          detent === "half" &&
+            "max-h-[min(60dvh,calc(var(--vv-h,100dvh)*0.62))]",
+        )}
       >
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>

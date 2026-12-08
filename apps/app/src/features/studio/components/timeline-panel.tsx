@@ -24,11 +24,10 @@ interface TimelinePanelProps {
   onSelect: (id: string) => void;
   onChange: (object: DesignObject) => void;
   onDurationChange: (duration: number) => void;
-  onClose: () => void;
   actions: ClipActions;
 }
 
-/** The timeline with its controls: play and pause, the time, the length of the design, and close. */
+/** The timeline with its controls: zoom, fit, and the length of the design. */
 export function TimelinePanel({
   designId,
   objects,
@@ -38,7 +37,6 @@ export function TimelinePanel({
   onSelect,
   onChange,
   onDurationChange,
-  onClose,
   actions,
 }: TimelinePanelProps) {
   const { t } = useAppTranslate();
@@ -66,13 +64,10 @@ export function TimelinePanel({
       className="overflow-hidden rounded-card glass"
     >
       <TimelineHeader
-        playhead={playhead}
-        duration={duration}
         zoom={shownZoom}
         onZoomChange={setZoom}
         onFit={fit}
         maxZoom={maxZoom}
-        onClose={onClose}
       />
       {/* The length of the design is pulled out by its handle; this is the way to it for the keyboard. */}
       <div className="sr-only">

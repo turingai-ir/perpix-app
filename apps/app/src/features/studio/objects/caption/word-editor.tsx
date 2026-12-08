@@ -193,7 +193,7 @@ export function WordEditor({
           <TrashIcon aria-hidden />
         </Button>
       </div>
-      <Accordion variant="plain">
+      <Accordion variant="plain" className="[html[data-keyboard]_&]:hidden">
         <AccordionItem value="timing">
           <AccordionTrigger className="px-1 py-2 text-footnote text-muted-foreground">
             {t("features.studio.caption.exactTiming")}

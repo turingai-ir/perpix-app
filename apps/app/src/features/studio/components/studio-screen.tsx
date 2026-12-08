@@ -4,6 +4,7 @@ import { Backdrop } from "@perpix/ui/components/backdrop";
 import { Typography } from "@perpix/ui/components/typography";
 import { cn } from "@perpix/ui/lib/utils";
 import { useViewportBreakpoint } from "@/shared/hooks";
+import { useKeyboardViewport } from "../hooks/use-keyboard-viewport";
 
 interface StudioScreenProps {
   title: ReactNode;
@@ -45,20 +46,32 @@ export function StudioScreen({
   children,
 }: StudioScreenProps) {
   const { md } = useViewportBreakpoint();
+  const keyboard = useKeyboardViewport();
+  /** A phone with the keyboard up: only the canvas and the field being typed in fit, so the bars step aside. */
+  const typing = fill && keyboard.open && !md;
   const reserveHalfSheet = fill && halfSheetOpen && !md;
-  const paddingBottom = reserveHalfSheet
-    ? "calc(60dvh + 0.5rem)"
-    : fill && panel
-      ? `calc(env(safe-area-inset-bottom) + 5.25rem + ${panelHeight + 8}px)`
-      : undefined;
+  let paddingBottom: string | undefined;
+  if (typing) {
+    paddingBottom = halfSheetOpen
+      ? "calc(var(--vv-h) * 0.62 + 0.5rem)"
+      : "4.5rem";
+  } else if (reserveHalfSheet) {
+    paddingBottom = "calc(60dvh + 0.5rem)";
+  } else if (fill && panel) {
+    paddingBottom = `calc(env(safe-area-inset-bottom) + 5.25rem + ${panelHeight + 8}px)`;
+  }
 
   return (
     <div
       data-canvas-busy={canvasBusy ? "" : undefined}
+      style={typing ? { height: keyboard.height } : undefined}
       className="relative isolate flex h-dvh flex-col"
     >
       <Backdrop />
-      <header className="absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg">
+      <header
+        hidden={typing}
+        className="absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg"
+      >
         <div className="mx-auto flex max-w-6xl items-center gap-1 rounded-full glass py-2 ps-inset pe-2 sm:gap-block">
           {leading}
           <h1 className="min-w-16 flex-1">
@@ -75,7 +88,10 @@ export function StudioScreen({
         </div>
       </header>
       <main
-        style={paddingBottom ? { paddingBottom } : undefined}
+        style={{
+          ...(paddingBottom ? { paddingBottom } : null),
+          ...(typing ? { paddingTop: "0.5rem" } : null),
+        }}
         className={cn(
           "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+5.5rem)] md:px-inset-lg",
           fill
@@ -89,6 +105,7 @@ export function StudioScreen({
       </main>
       {footer ? (
         <footer
+          hidden={typing}
           className={cn(
             "absolute inset-x-0 bottom-0 z-10 px-inset pb-[calc(env(safe-area-inset-bottom)+0.75rem)]",
             !fill && "md:hidden",

@@ -5,6 +5,7 @@ import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "../../components/responsive-panel";
+import { useKeyboardViewport } from "../../hooks/use-keyboard-viewport";
 import type { Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
 import type { CaptionObject } from "./caption-model";
@@ -67,6 +68,7 @@ export function CaptionEditPanel({
   onChange,
 }: CaptionEditPanelProps) {
   const { t } = useAppTranslate();
+  const keyboard = useKeyboardViewport();
   const [picked, setPicked] = useState(0);
   const selected = Math.min(picked, Math.max(0, words.length - 1));
   const phrases = useMemo(() => phraseRanges(words, WORDS_PER_PHRASE), [words]);
@@ -107,8 +109,11 @@ export function CaptionEditPanel({
         onOpenChange(next);
       }}
       size="lg"
+      detent="half"
       title={t("features.studio.caption.editTitle")}
-      description={t("features.studio.caption.editHint")}
+      description={
+        keyboard.open ? undefined : t("features.studio.caption.editHint")
+      }
       closeLabel={t("features.studio.close")}
       footer={
         <div className="flex w-full flex-col gap-block">

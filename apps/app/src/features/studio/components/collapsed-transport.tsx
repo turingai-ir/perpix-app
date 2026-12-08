@@ -13,17 +13,20 @@ import { TimeReadout } from "./time-readout";
 interface CollapsedTransportProps {
   playhead: Playhead;
   duration: number;
-  onOpenTimeline: () => void;
+  /** Whether the full timeline is open above; the transport itself looks and sits the same either way. */
+  timelineOpen?: boolean;
+  onToggleTimeline: () => void;
 }
 
 /**
- * Compact native playback scrubber shown above the dock whenever the full timeline drawer is
- * closed so Play/Pause, scrubbing, and time remain one tap away.
+ * Playback scrubber above the dock: Play/Pause, scrubbing and time. It stays exactly as it is while
+ * the full timeline is open (that only adds its tracks above), so nothing the user knows moves.
  */
 export function CollapsedTransport({
   playhead,
   duration,
-  onOpenTimeline,
+  timelineOpen = false,
+  onToggleTimeline,
 }: CollapsedTransportProps) {
   const { t } = useAppTranslate();
   const playing = usePlaying(playhead);
@@ -77,11 +80,12 @@ export function CollapsedTransport({
       />
       <Button
         size="icon-sm"
-        variant="ghost"
+        variant={timelineOpen ? "tinted" : "ghost"}
         shape="pill"
         className="shrink-0"
         aria-label={t("features.studio.timeline.toggle")}
-        onClick={onOpenTimeline}
+        aria-pressed={timelineOpen}
+        onClick={onToggleTimeline}
       >
         <FilmStripIcon aria-hidden />
       </Button>
