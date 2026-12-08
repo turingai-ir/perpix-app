@@ -1,3 +1,5 @@
+import { setVideoFrame } from "./video-frames";
+
 /**
  * The canvas each video object is shown through in the editor, by object id. Konva draws it like an image, and
  * the editor's playback copies the decoded frame for the current moment onto it.
@@ -11,6 +13,8 @@ export function displayCanvas(id: string): HTMLCanvasElement {
   canvas.width = 1;
   canvas.height = 1;
   canvases.set(id, canvas);
+  // The play surface paints videos with the painter an export uses, which reads the frame from here.
+  setVideoFrame(id, canvas);
   return canvas;
 }
 
@@ -21,4 +25,15 @@ export function releaseDisplayCanvas(id: string) {
   canvas.width = 0;
   canvas.height = 0;
   canvases.delete(id);
+  setVideoFrame(id, null);
 }
+
+let frames = 0;
+
+/** A decoder put a new frame on a display canvas. */
+export const markVideoFrame = () => {
+  frames++;
+};
+
+/** How many frames have arrived: the play surface paints again only when this moved. */
+export const videoFrameCount = () => frames;

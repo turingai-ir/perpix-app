@@ -1,4 +1,4 @@
-import { pickTier, type EngineTier } from "../model/engine-tier";
+import { LOW_TIER_SIDE, pickTier, type EngineTier } from "../model/engine-tier";
 
 /** The tier of the device this page runs on. */
 export function deviceTier(): EngineTier {
@@ -24,3 +24,10 @@ export function decodesInWorker(): boolean {
     typeof VideoDecoder !== "undefined"
   );
 }
+
+const CAPTION_FPS = 30;
+const LOW_TIER_CAPTION_FPS = 20;
+
+/** How many times a second the editor draws a caption while playing: a weak phone is spared a third of them. */
+export const previewCaptionFps = (): number =>
+  deviceTier().maxSide <= LOW_TIER_SIDE ? LOW_TIER_CAPTION_FPS : CAPTION_FPS;

@@ -1,9 +1,4 @@
-import {
-  BufferTarget,
-  Conversion,
-  Mp4OutputFormat,
-  Output,
-} from "mediabunny";
+import { BufferTarget, Conversion, Mp4OutputFormat, Output } from "mediabunny";
 
 import { readFile, removeFile } from "../storage/opfs";
 import { openVideo } from "./media-input";
@@ -122,9 +117,7 @@ export function ensureProxy(
   if (known) return known;
   const job = queue
     .then(() => loadProxy(designId, mediaId))
-    .then((existing) =>
-      existing ? true : build(designId, mediaId, original),
-    )
+    .then((existing) => (existing ? true : build(designId, mediaId, original)))
     .then((made) => {
       if (!made) skipped.add(key);
       return made;

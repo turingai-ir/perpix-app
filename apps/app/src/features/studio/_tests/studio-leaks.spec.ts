@@ -40,7 +40,9 @@ const round = async (page: Page) => {
   await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
   await page.getByRole("button", { name: "لغو ساخت ویدیو" }).click();
   await page.getByRole("link", { name: "برگشت به ویدیوها" }).click();
-  await expect(page.getByRole("heading", { name: "ویدیوهای من" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "ویدیوهای من" }),
+  ).toBeVisible();
 };
 
 test("opening, exporting and leaving a design ten times leaves nothing held", async ({

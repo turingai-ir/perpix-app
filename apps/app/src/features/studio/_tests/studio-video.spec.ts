@@ -381,7 +381,9 @@ test("playing a video in Chromium runs its sound in the audio Worker and leaks n
 
   await page.getByRole("button", { name: "توقف", exact: true }).click();
   await page.getByRole("link", { name: "برگشت به ویدیوها" }).click();
-  await expect(page.getByRole("heading", { name: "ویدیوهای من" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "ویدیوهای من" }),
+  ).toBeVisible();
   await expect.poll(() => page.workers().length).toBe(0);
   const held = await page.evaluate(() =>
     (

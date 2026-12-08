@@ -1,4 +1,11 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import type { CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
@@ -145,7 +152,12 @@ export function CaptionEditPanel({
       <ol className="flex flex-col gap-group" data-testid="caption-words">
         {phrases.map(({ from, to }) => (
           <li key={from} className="flex flex-col gap-1">
-            <Typography render={<span />} variant="caption" tone="muted" numeric>
+            <Typography
+              render={<span />}
+              variant="caption"
+              tone="muted"
+              numeric
+            >
               {formatTime((words[from]?.startMs ?? 0) / 1000)}
             </Typography>
             <div className="flex flex-wrap gap-1.5">

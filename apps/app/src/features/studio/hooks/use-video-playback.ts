@@ -15,6 +15,7 @@ import { isVisibleAt } from "../model/timeline";
 import type { DesignObject } from "../objects/registry";
 import {
   displayCanvas,
+  markVideoFrame,
   releaseDisplayCanvas,
 } from "../objects/video/video-display";
 import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
@@ -55,6 +56,8 @@ interface Input {
   timed: boolean;
   duration: number;
   layerRef: RefObject<Konva.Layer | null>;
+  /** The play surface shows the design, so a new frame must not redraw the sleeping stage. */
+  surface?: boolean;
 }
 
 const isVideo = (object: DesignObject): object is VideoObject =>
@@ -71,9 +74,14 @@ export function useVideoPlayback({
   timed,
   duration,
   layerRef,
+  surface = false,
 }: Input) {
   const videos = useMemo(() => objects.filter(isVideo), [objects]);
   const sessions = useRef(new Map<string, Entry>());
+  const surfaceRef = useRef(surface);
+  useLayoutEffect(() => {
+    surfaceRef.current = surface;
+  }, [surface]);
   const [opened, setOpened] = useState(0);
   const [audio] = useState(() => new AudioPlayback());
   const media = useSyncExternalStore(subscribeMedia, mediaVersion);
@@ -102,7 +110,9 @@ export function useVideoPlayback({
     }
     const redraw = () => {
       recordFrame();
-      layerRef.current?.batchDraw();
+      markVideoFrame();
+      // The play surface paints the frame; the stage sleeps while it is shown.
+      if (!surfaceRef.current) layerRef.current?.batchDraw();
     };
     for (const video of videos) {
       if (sessions.current.has(video.id)) continue;

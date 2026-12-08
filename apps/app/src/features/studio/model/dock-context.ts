@@ -33,7 +33,10 @@ export function resolveDockContext(
     };
   }
 
-  const total = objects.reduce((max, object) => Math.max(max, endOf(object)), 0);
+  const total = objects.reduce(
+    (max, object) => Math.max(max, endOf(object)),
+    0,
+  );
   const selected = objects.find((object) => object.id === selectedId);
   const videos = objects.filter(
     (object): object is VideoObject => object.kind === "video",

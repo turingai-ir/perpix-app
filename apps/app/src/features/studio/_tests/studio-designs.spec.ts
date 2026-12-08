@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addIcon, openIconMenu, openMoreTools, openTextMenu } from "./support/editor";
+import {
+  addIcon,
+  openIconMenu,
+  openMoreTools,
+  openTextMenu,
+} from "./support/editor";
 import { mockStudio, type Failures } from "./support/mock-studio";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -12,7 +17,9 @@ test("an empty studio invites the user to start a design", async ({ page }) => {
   await mockStudio(page);
   await page.goto("/studio");
 
-  await expect(page.getByRole("heading", { name: "ویدیوهای من" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "ویدیوهای من" }),
+  ).toBeVisible();
   await expect(page.getByText("هنوز ویدیویی نساختی")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "شروع با اولین ویدیو" }),
@@ -275,9 +282,9 @@ test("selecting an object swaps the dock for its options without resizing the ca
   await expect(
     page.getByRole("button", { name: "رنگ", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "افزودن ویدیو" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "افزودن ویدیو" })).toHaveCount(
+    0,
+  );
   expect(await canvas.boundingBox()).toEqual(before);
 
   await deselect(page);
@@ -1236,7 +1243,9 @@ test("mobile phone dock stays compact, More tools holds clip actions, and collap
   await transport.getByRole("button", { name: "توقف" }).click();
 
   // Transport bar is LTR (Play on the left, scrubber left-to-right without touching Play).
-  const playBox = await transport.getByRole("button", { name: "پخش" }).boundingBox();
+  const playBox = await transport
+    .getByRole("button", { name: "پخش" })
+    .boundingBox();
   const thumb = transport.locator("[data-slot='slider-thumb']");
   const track = transport.locator("[data-slot='slider-track']");
   const trackBox = await track.boundingBox();
@@ -1248,13 +1257,19 @@ test("mobile phone dock stays compact, More tools holds clip actions, and collap
     thumbStart.y + thumbStart.height / 2,
   );
   await page.mouse.down();
-  await page.mouse.move(trackBox.x + trackBox.width * 0.8, thumbStart.y + thumbStart.height / 2, {
-    steps: 8,
-  });
+  await page.mouse.move(
+    trackBox.x + trackBox.width * 0.8,
+    thumbStart.y + thumbStart.height / 2,
+    {
+      steps: 8,
+    },
+  );
   await page.mouse.up();
   const thumbAfterRight = await thumb.boundingBox();
   expect(thumbAfterRight?.x ?? 0).toBeGreaterThan(thumbStart.x);
-  expect(Number(await transport.getByRole("slider").getAttribute("aria-valuenow"))).toBeGreaterThan(2.5);
+  expect(
+    Number(await transport.getByRole("slider").getAttribute("aria-valuenow")),
+  ).toBeGreaterThan(2.5);
 
   // Tapping timeline on the transport bar opens the full timeline drawer, and closing returns to transport.
   await transport.getByRole("button", { name: "تایم‌لاین", exact: true }).click();

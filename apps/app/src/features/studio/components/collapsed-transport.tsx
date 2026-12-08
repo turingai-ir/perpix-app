@@ -37,7 +37,7 @@ export function CollapsedTransport({
     <div
       dir="ltr"
       data-testid="collapsed-transport"
-      className="flex w-full items-center gap-3 rounded-panel border border-border-hairline glass px-2.5 py-1.5"
+      className="border-border-hairline flex w-full items-center gap-3 rounded-panel border glass px-2.5 py-1.5"
     >
       <Button
         size="icon-sm"

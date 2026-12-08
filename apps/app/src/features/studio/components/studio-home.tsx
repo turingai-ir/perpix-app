@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router";
-import {
-  HouseIcon,
-  PlusIcon,
-  VideoCameraIcon,
-} from "@phosphor-icons/react";
+import { HouseIcon, PlusIcon, VideoCameraIcon } from "@phosphor-icons/react";
 
 import { Button } from "@perpix/ui/components/button";
 import { Link } from "@perpix/ui/components/link";

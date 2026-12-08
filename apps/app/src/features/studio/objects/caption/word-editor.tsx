@@ -43,7 +43,12 @@ function TimeStepper({ label, ms, onStep }: TimeStepperProps) {
         >
           <MinusIcon aria-hidden />
         </NudgeButton>
-        <Typography render={<output />} variant="subhead" weight="medium" numeric>
+        <Typography
+          render={<output />}
+          variant="subhead"
+          weight="medium"
+          numeric
+        >
           {formatTime(ms / 1000)}
         </Typography>
         <NudgeButton

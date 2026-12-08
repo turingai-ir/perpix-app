@@ -5,12 +5,18 @@ import {
 
 import type { ObjectPainter } from "../base";
 import { loadTextFont } from "../text/text-font";
+import {
+  PERF_WANTED,
+  recordCaptionRender,
+} from "../../services/playback-stats";
 import type { CaptionObject } from "./caption-model";
+import { captionPreview } from "./caption-preview";
 
 interface Drawing {
   template: CaptionObject["template"];
   width: number;
   height: number;
+  pixelRatio: number;
   captions: ReturnType<typeof offscreenCaptions>;
   /** The picture of the last moment asked for: scene and hit draws, and a redraw for another object, ask again. */
   last: { timeMs: number; image: CanvasImageSource } | null;
@@ -38,16 +44,33 @@ const drawingOf = (object: CaptionObject): Drawing => {
     template,
     width,
     height,
-    captions: offscreenCaptions(template, words, width, height),
+    pixelRatio: captionPreview.pixelRatio,
+    captions: offscreenCaptions(
+      template,
+      words,
+      width,
+      height,
+      captionPreview.pixelRatio,
+    ),
     last: null,
   };
   drawings.set(words, drawing);
   return drawing;
 };
 
-const imageAt = (drawing: Drawing, timeMs: number): CanvasImageSource => {
+const imageAt = (drawing: Drawing, asked: number): CanvasImageSource => {
+  const { pixelRatio, stepMs } = captionPreview;
+  if (drawing.pixelRatio !== pixelRatio) {
+    drawing.captions.setPixelRatio(pixelRatio);
+    drawing.pixelRatio = pixelRatio;
+    drawing.last = null;
+  }
+  // Every redraw of the layer (a new video frame, a caption tick) asks again with a slightly later time.
+  const timeMs = stepMs > 0 ? Math.floor(asked / stepMs) * stepMs : asked;
   if (drawing.last?.timeMs !== timeMs) {
+    const started = PERF_WANTED ? performance.now() : 0;
     drawing.last = { timeMs, image: drawing.captions.render(timeMs) };
+    if (PERF_WANTED) recordCaptionRender(performance.now() - started);
   }
   return drawing.last.image;
 };

@@ -32,7 +32,12 @@ const video = (
   duration,
 });
 
-const caption = (id: string, videoId: string, start = 0, duration = 5): CaptionObject => ({
+const caption = (
+  id: string,
+  videoId: string,
+  start = 0,
+  duration = 5,
+): CaptionObject => ({
   id,
   kind: "caption",
   videoId,

@@ -8,6 +8,7 @@ import { REST_POSE, hasAnimation, poseAt } from "../model/animation/pose";
 import { setLayerTime } from "../model/design-clock";
 import { bandAt, boundariesOf, isVisibleAt } from "../model/timeline";
 import { definitionOf } from "../objects/registry";
+import { previewCaptionFps } from "../services/engine-capability";
 
 interface Input {
   objects: DesignDocument["objects"];
@@ -19,6 +20,8 @@ interface Input {
   layerRef: RefObject<Konva.Layer | null>;
   ghostRef: RefObject<Konva.Group | null>;
   transformerRef: RefObject<Konva.Transformer | null>;
+  /** The stage is asleep (the play surface is shown): nothing is applied or drawn until it wakes. */
+  suspended?: boolean;
 }
 
 /**
@@ -34,8 +37,10 @@ export function useCanvasPlayback({
   layerRef,
   ghostRef,
   transformerRef,
+  suspended = false,
 }: Input) {
   useLayoutEffect(() => {
+    if (suspended) return;
     const layer = layerRef.current;
     const transformer = transformerRef.current;
     if (!layer) return;
@@ -108,12 +113,13 @@ export function useCanvasPlayback({
     const timed = objects.filter(
       (object) => object.kind !== "video" && definitionOf(object).live,
     );
+    const captionFps = previewCaptionFps();
     let lastCaptionTick = -1;
     const redrawTimed = (time: number) => {
       setLayerTime(layer, time);
       if (!timed.some((object) => isVisibleAt(object, time, duration))) return;
       if (playhead?.playing) {
-        const tick = Math.floor(time * 30);
+        const tick = Math.floor(time * captionFps);
         if (tick === lastCaptionTick) return;
         lastCaptionTick = tick;
       } else {
@@ -128,6 +134,8 @@ export function useCanvasPlayback({
       redrawTimed(time);
     };
     frame(playhead?.time ?? restTime);
+    // Waking from the play surface: the stage shows the latest video frame again.
+    layer.batchDraw();
     if (!playhead) return;
     const stopTime = playhead.subscribe(frame);
     const stopState = playhead.subscribeState(() => applyPoses(playhead.time));
@@ -144,5 +152,6 @@ export function useCanvasPlayback({
     layerRef,
     ghostRef,
     transformerRef,
+    suspended,
   ]);
 }

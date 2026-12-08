@@ -232,10 +232,20 @@ export function CaptionStylePanel({
           className="flex items-center justify-between gap-group"
         >
           <span>
-            <Typography render={<span />} variant="subhead" weight="semibold" className="block">
+            <Typography
+              render={<span />}
+              variant="subhead"
+              weight="semibold"
+              className="block"
+            >
               {t("features.studio.caption.safeZone")}
             </Typography>
-            <Typography render={<span />} variant="footnote" tone="muted" className="block">
+            <Typography
+              render={<span />}
+              variant="footnote"
+              tone="muted"
+              className="block"
+            >
               {t("features.studio.caption.safeZoneHint")}
             </Typography>
           </span>

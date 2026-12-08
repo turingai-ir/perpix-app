@@ -4,7 +4,6 @@ import { z } from "zod";
 
 import { animationSchema } from "../model/animation/animation";
 import { DEFAULT_CLIP, type Timing } from "../model/timeline";
-import type { ToolCategoryId } from "../model/tool-categories";
 import type { DesignObject } from "./design-object";
 
 /** What every object on the canvas has, whatever it is: where it is, how big, how turned. */
@@ -137,7 +136,7 @@ export interface ObjectDefinition<T extends KindedObject> {
   /** How a new one is made; a kind that is only made from another (captions, from a video) has none. */
   add?: {
     /** Where its tool is found in the dock. */
-    category: ToolCategoryId;
+    category: "elements" | "background";
     /** The message key of the button's label. */
     labelKey: string;
     Icon: ComponentType<IconProps>;

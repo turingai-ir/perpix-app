@@ -67,7 +67,9 @@ describe("ffmpeg-fallback", () => {
       audioStartMs: 0,
     });
     if (result.ok) {
-      expect(new Uint8Array(result.audio)).toEqual(new Uint8Array([1, 2, 3, 4]));
+      expect(new Uint8Array(result.audio)).toEqual(
+        new Uint8Array([1, 2, 3, 4]),
+      );
     }
     expect(loadMock).toHaveBeenCalledWith({
       coreURL: "/mock/ffmpeg-core.js",

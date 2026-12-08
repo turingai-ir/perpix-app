@@ -6,9 +6,6 @@ import { poseAt } from "./animation/pose";
 import { isVisibleAt } from "./timeline";
 import { DEFAULT_BACKGROUND, paintBackground } from "./background";
 
-/** The paper is artwork, not UI, so it is white in every theme. */
-export const PAPER_COLOR = "#ffffff";
-
 const paintByKind = (
   painter: Painter,
   object: DesignObject,

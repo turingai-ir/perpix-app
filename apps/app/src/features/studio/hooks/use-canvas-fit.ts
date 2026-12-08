@@ -70,5 +70,11 @@ export function useCanvasFit({
     Math.max(0.5, Math.ceil(scale * pixelRatio * 2) / 2),
   );
 
-  return { scale, paper, offset, cachePixelRatio };
+  // Captions are drawn at about their shown size, in quarter steps so a small resize does not redraw them.
+  const previewPixelRatio = Math.min(
+    1,
+    Math.max(0.25, Math.ceil(scale * pixelRatio * 4) / 4),
+  );
+
+  return { scale, paper, offset, cachePixelRatio, previewPixelRatio };
 }

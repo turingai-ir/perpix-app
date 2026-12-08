@@ -120,7 +120,9 @@ test("a video from the device sends only its sound and gets a caption clip", asy
     page.getByText("زیرنویس ساخته شد؛ حالا استایل دلخواهت رو انتخاب کن."),
   ).toBeVisible();
   await page.getByRole("button", { name: "تمام" }).click();
-  await expect(page.getByRole("button", { name: "ویرایش کلمه‌ها" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "ویرایش کلمه‌ها" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "استایل", exact: true }),
   ).toBeVisible();
@@ -193,9 +195,7 @@ test("on a phone, style sheet fits the video above it, dock stays compact, and t
   await expect(
     page.getByRole("button", { name: "ویرایش کلمه‌ها" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "ویدیو بعدی" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "ویدیو بعدی" })).toBeVisible();
 
   // Tapping a word seeks the playhead silently to that word's timestamp, and exact timing stays collapsed in an accordion.
   await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
@@ -206,7 +206,5 @@ test("on a phone, style sheet fits the video above it, dock stays compact, and t
   );
   await expect(page.getByRole("button", { name: "شروع زودتر" })).toBeHidden();
   await page.getByRole("button", { name: "تنظیم دقیق زمان" }).click();
-  await expect(
-    page.getByRole("button", { name: "شروع زودتر" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "شروع زودتر" })).toBeVisible();
 });

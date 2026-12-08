@@ -6,11 +6,7 @@ import { listFiles, readFile, removeFile } from "../storage/opfs";
 import { openVideo } from "./media-input";
 import { dropProxy } from "./proxy-media";
 import { mediaKey, memory, saveMedia } from "./media-store";
-import {
-  probeVideo,
-  VideoUnsupported,
-  type ProbedVideo,
-} from "./video-probe";
+import { probeVideo, VideoUnsupported, type ProbedVideo } from "./video-probe";
 
 export { MediaStorageFull } from "./media-store";
 
@@ -261,14 +257,12 @@ export async function relinkLocalVideo(
   if (!sameFile) {
     const prepared = await preparePlayableVideo(file);
     playableFile = prepared.file;
-    if (Math.abs(prepared.probed.duration - object.mediaDuration) > SAME_LENGTH) {
+    if (
+      Math.abs(prepared.probed.duration - object.mediaDuration) > SAME_LENGTH
+    ) {
       return {
         kind: "replaced",
-        facts: await storeLocalVideo(
-          designId,
-          prepared.file,
-          prepared.probed,
-        ),
+        facts: await storeLocalVideo(designId, prepared.file, prepared.probed),
       };
     }
   }

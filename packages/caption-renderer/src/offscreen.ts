@@ -13,6 +13,8 @@ export function offscreenCaptions(
   words: readonly CaptionWord[],
   width: number,
   height: number,
+  /** Canvas pixels per design pixel: below 1 for a preview shown smaller than the design. */
+  pixelRatio = 1,
 ) {
   const inWorker = typeof document === "undefined";
   if (inWorker) {
@@ -25,8 +27,8 @@ export function offscreenCaptions(
   }
   const layer = new Layer({ listening: false });
   layer.batchDraw = () => layer;
-  // One canvas pixel per design pixel, whatever the screen's density.
-  layer.getCanvas().setPixelRatio(1);
+  // Whatever the screen's density, the canvas is as sharp as asked, not as dense as the screen.
+  layer.getCanvas().setPixelRatio(pixelRatio);
   layer.getCanvas().setSize(width, height);
   const renderer = new CaptionRenderer(layer, template);
   renderer.setWords(words);
@@ -35,6 +37,10 @@ export function offscreenCaptions(
       renderer.render(timeMs, width, height);
       layer.drawScene();
       return layer.getNativeCanvasElement();
+    },
+    /** Draws at another resolution from the next `render`; the layout is in design pixels and stays. */
+    setPixelRatio(next: number) {
+      layer.getCanvas().setPixelRatio(next);
     },
     wordAt(timeMs: number, x: number, y: number): CaptionWordHit | null {
       return renderer.wordAt(timeMs, width, height, x, y);

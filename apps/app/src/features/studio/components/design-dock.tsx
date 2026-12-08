@@ -1,8 +1,4 @@
-import {
-  useCallback,
-  useRef,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 import {
   ArrowRightIcon,
   ClosedCaptioningIcon,
@@ -183,7 +179,11 @@ export function DesignDock({
     );
   }
 
-  if (context.mode === "captioned" && context.activeVideo && context.activeCaption) {
+  if (
+    context.mode === "captioned" &&
+    context.activeVideo &&
+    context.activeCaption
+  ) {
     const caption = context.activeCaption;
     return (
       <Toolbar aria-label={t("features.studio.editor.tools")}>

@@ -69,7 +69,9 @@ const extensionOf = (name: string): string => {
   return /^\.[a-z0-9]{1,8}$/.test(ext) ? ext : "";
 };
 
-const toArrayBufferBytes = (data: Uint8Array | string): Uint8Array<ArrayBuffer> | null => {
+const toArrayBufferBytes = (
+  data: Uint8Array | string,
+): Uint8Array<ArrayBuffer> | null => {
   if (!(data instanceof Uint8Array) || data.byteLength === 0) return null;
   const copy = new Uint8Array(new ArrayBuffer(data.byteLength));
   copy.set(data);
@@ -130,7 +132,10 @@ export async function extractAudioWithFfmpeg(
       };
       ffmpeg.on("log", onLog);
       try {
-        await ffmpeg.writeFile(inputName, new Uint8Array(await file.arrayBuffer()));
+        await ffmpeg.writeFile(
+          inputName,
+          new Uint8Array(await file.arrayBuffer()),
+        );
 
         const mp3Exit = await ffmpeg.exec([
           "-i",
@@ -195,9 +200,7 @@ export async function extractAudioWithFfmpeg(
         }
 
         const logText = logs.join("\n");
-        if (
-          /does not contain any stream|matches no streams/i.test(logText)
-        ) {
+        if (/does not contain any stream|matches no streams/i.test(logText)) {
           return { ok: false, reason: "noAudio" };
         }
         return { ok: false, reason: "encoding" };
@@ -227,7 +230,10 @@ export async function transcodeVideoWithFfmpeg(
     const remuxName = `video-remux-${id}.mp4`;
     const transcodeName = `video-out-${id}.mp4`;
     try {
-      await ffmpeg.writeFile(inputName, new Uint8Array(await file.arrayBuffer()));
+      await ffmpeg.writeFile(
+        inputName,
+        new Uint8Array(await file.arrayBuffer()),
+      );
 
       const remuxExit = await ffmpeg.exec([
         "-i",
