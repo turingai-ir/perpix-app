@@ -2,48 +2,67 @@ import { useState } from "react";
 
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@perpix/ui/components/tabs";
 import { useAppTranslate } from "@/shared/hooks";
+import type { PickedCreateVideo } from "../hooks/use-create-video-design";
 import { DESIGN_TITLE_MAX_LENGTH, type NewDesign } from "../model/design";
 import {
   CUSTOM_SIZE_ID,
   DESIGN_SIZE_PRESETS,
   isValidSide,
   parseSide,
+  videoTitleFromName,
 } from "../model/design-sizes";
 import { ResponsivePanel } from "./responsive-panel";
 import { SizePicker } from "./size-picker";
+import { VideoStartPicker } from "./video-start-picker";
+
+type CreateMode = "video" | "empty";
 
 interface CreateDesignPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   pending: boolean;
-  onSubmit: (design: NewDesign) => void;
+  onSubmitEmpty: (design: NewDesign) => void;
+  onSubmitVideo: (title: string, video: PickedCreateVideo) => void;
 }
 
 const FIRST_SIZE = DESIGN_SIZE_PRESETS[0];
 
-/** Picks a canvas size and a name for a new design. */
+/** Starts a new design either from a video (canvas sized to match) or from an empty canvas preset. */
 export function CreateDesignPanel({
   open,
   onOpenChange,
   pending,
-  onSubmit,
+  onSubmitEmpty,
+  onSubmitVideo,
 }: CreateDesignPanelProps) {
   const { t } = useAppTranslate();
-  const [title, setTitle] = useState(() =>
-    t("features.studio.create.defaultTitle"),
+  const defaultTitle = t("features.studio.create.defaultTitle");
+  const [mode, setMode] = useState<CreateMode>("video");
+  const [title, setTitle] = useState(defaultTitle);
+  const [titleEdited, setTitleEdited] = useState(false);
+  const [pickedVideo, setPickedVideo] = useState<PickedCreateVideo | null>(
+    null,
   );
   const [sizeId, setSizeId] = useState(FIRST_SIZE.id);
   const [customWidth, setCustomWidth] = useState(String(FIRST_SIZE.width));
   const [customHeight, setCustomHeight] = useState(String(FIRST_SIZE.height));
 
-  // The form starts fresh each time the panel opens. It resets while rendering (not in an effect, and not by
-  // remounting with a key), so the panel stays mounted and its sheet/dialog still plays its opening motion.
+  // Reset cleanly while rendering when opening so the sheet/dialog preserves its enter animation.
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setTitle(t("features.studio.create.defaultTitle"));
+      setMode("video");
+      setTitle(defaultTitle);
+      setTitleEdited(false);
+      setPickedVideo(null);
       setSizeId(FIRST_SIZE.id);
       setCustomWidth(String(FIRST_SIZE.width));
       setCustomHeight(String(FIRST_SIZE.height));
@@ -54,19 +73,34 @@ export function CreateDesignPanel({
   const width = preset ? preset.width : parseSide(customWidth);
   const height = preset ? preset.height : parseSide(customHeight);
   const sizeValid = isValidSide(width) && isValidSide(height);
-  const canSubmit = title.trim().length > 0 && sizeValid && !pending;
+  const trimmedTitle = title.trim();
+  const canSubmit =
+    trimmedTitle.length > 0 &&
+    !pending &&
+    (mode === "video" ? pickedVideo !== null : sizeValid);
 
   const submit = () => {
-    if (canSubmit) onSubmit({ title: title.trim(), width, height });
+    if (!canSubmit) return;
+    if (mode === "video" && pickedVideo) {
+      onSubmitVideo(trimmedTitle, pickedVideo);
+      return;
+    }
+    onSubmitEmpty({ title: trimmedTitle, width, height });
   };
 
   return (
     <ResponsivePanel
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => !pending && onOpenChange(next)}
       size="lg"
       title={t("features.studio.create.heading")}
+      description={
+        pending && mode === "video"
+          ? t("features.studio.create.preparing")
+          : undefined
+      }
       closeLabel={t("features.studio.close")}
+      dismissible={!pending}
       footer={
         <Button
           variant="tinted"
@@ -89,23 +123,67 @@ export function CreateDesignPanel({
           size="sm"
           label={t("features.studio.create.titleLabel")}
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) => {
+            setTitle(event.target.value);
+            setTitleEdited(true);
+          }}
           maxLength={DESIGN_TITLE_MAX_LENGTH}
           enterKeyHint="done"
           autoComplete="off"
           clearable
-          onClear={() => setTitle("")}
+          onClear={() => {
+            setTitle("");
+            setTitleEdited(true);
+          }}
           clearLabel={t("features.studio.create.clearTitle")}
         />
-        <SizePicker
-          value={sizeId}
-          onValueChange={setSizeId}
-          customWidth={customWidth}
-          customHeight={customHeight}
-          onCustomWidthChange={setCustomWidth}
-          onCustomHeightChange={setCustomHeight}
-          customError={sizeId === CUSTOM_SIZE_ID && !sizeValid}
-        />
+
+        <Tabs
+          value={mode}
+          onValueChange={(next) => setMode(next as CreateMode)}
+        >
+          <TabsList variant="segmented">
+            <TabsTrigger value="video">
+              {t("features.studio.create.fromVideoTab")}
+            </TabsTrigger>
+            <TabsTrigger value="empty">
+              {t("features.studio.create.emptyTab")}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="video">
+            <VideoStartPicker
+              open={open && mode === "video"}
+              disabled={pending}
+              selected={pickedVideo}
+              onSelect={(video, suggestedName) => {
+                setPickedVideo(video);
+                if (!titleEdited) {
+                  setTitle(
+                    videoTitleFromName(
+                      suggestedName,
+                      defaultTitle,
+                      DESIGN_TITLE_MAX_LENGTH,
+                    ),
+                  );
+                }
+              }}
+              onClear={() => setPickedVideo(null)}
+            />
+          </TabsContent>
+
+          <TabsContent value="empty">
+            <SizePicker
+              value={sizeId}
+              onValueChange={setSizeId}
+              customWidth={customWidth}
+              customHeight={customHeight}
+              onCustomWidthChange={setCustomWidth}
+              onCustomHeightChange={setCustomHeight}
+              customError={sizeId === CUSTOM_SIZE_ID && !sizeValid}
+            />
+          </TabsContent>
+        </Tabs>
       </form>
     </ResponsivePanel>
   );

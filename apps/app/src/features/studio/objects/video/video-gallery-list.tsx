@@ -3,15 +3,22 @@ import { FilmStripIcon } from "@phosphor-icons/react";
 import { Button } from "@perpix/ui/components/button";
 import { useInfiniteUserFiles } from "@/features/file-manager";
 import { useAppTranslate } from "@/shared/hooks";
+import { formatSize } from "../../model/design-sizes";
 import { formatTime } from "../../model/timeline";
 
 /** The kinds of video in the gallery that a browser can open. */
 const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"] as const;
 
+export interface GalleryVideoMeta {
+  width?: number | null;
+  height?: number | null;
+  duration?: number | null;
+}
+
 interface VideoGalleryListProps {
   enabled: boolean;
   disabled: boolean;
-  onPick: (fileId: string, name: string) => void;
+  onPick: (fileId: string, name: string, meta?: GalleryVideoMeta) => void;
 }
 
 /** The user's own videos in the gallery, newest first, a page at a time. */
@@ -67,12 +74,29 @@ export function VideoGalleryList({
                 variant="subtle"
                 className="w-full justify-start"
                 disabled={disabled}
-                onClick={() => file.uuid && onPick(file.uuid, file.file_name)}
+                onClick={() =>
+                  file.uuid &&
+                  onPick(file.uuid, file.file_name, {
+                    width: file.media_metadata?.width,
+                    height: file.media_metadata?.height,
+                    duration: file.media_metadata?.duration_seconds,
+                  })
+                }
               >
                 <FilmStripIcon aria-hidden />
                 <span className="truncate">{file.file_name}</span>
-                {file.media_metadata?.duration_seconds ? (
-                  <span className="ms-auto text-muted-foreground tabular-nums">
+                {file.media_metadata?.width && file.media_metadata?.height ? (
+                  <span className="ms-auto shrink-0 text-footnote text-muted-foreground tabular-nums">
+                    {formatSize(
+                      file.media_metadata.width,
+                      file.media_metadata.height,
+                    )}
+                    {file.media_metadata.duration_seconds
+                      ? ` · ${formatTime(file.media_metadata.duration_seconds)}`
+                      : ""}
+                  </span>
+                ) : file.media_metadata?.duration_seconds ? (
+                  <span className="ms-auto shrink-0 text-muted-foreground tabular-nums">
                     {formatTime(file.media_metadata.duration_seconds)}
                   </span>
                 ) : null}

@@ -391,6 +391,83 @@ test("playing a video in Chromium runs its sound in the audio Worker and leaks n
   expect(Object.values(held).every((count) => count === 0)).toBe(true);
 });
 
+test("creating a design from a video sizes the canvas to match the video and opens ready to caption", async ({
+  page,
+}) => {
+  const { requests, saved } = await mockStudio(page);
+  await page.goto("/studio");
+
+  await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByTestId("create-video-file-input").setInputFiles(CLIP);
+
+  const preview = page.getByTestId("create-video-preview");
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText("افقی");
+  await expect(page.getByRole("textbox", { name: "اسم طرح" })).toHaveValue(
+    "clip-8s",
+  );
+
+  await page.getByRole("button", { name: "ساخت طرح" }).click();
+
+  await expect(page).toHaveURL(/\/studio\/d-1$/);
+  await expect(page.getByTestId("design-canvas-area")).toBeVisible();
+  // The video starts selected so captioning and mute are one tap away.
+  await expect(
+    page.getByRole("button", { name: "زیرنویس خودکار" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "بی‌صدا" })).toBeVisible();
+
+  const created = requests.find((request) => request.method === "POST")
+    ?.body as {
+    title: string;
+    width: number;
+    height: number;
+  };
+  expect(created.title).toBe("clip-8s");
+  expect(created.width).toBeGreaterThan(created.height);
+  expect(saved).toHaveLength(1);
+  const doc = saved[0]?.document as {
+    duration: number;
+    objects: Array<Record<string, unknown>>;
+  };
+  expect(doc.duration).toBe(8);
+  expect(doc.objects[0]).toMatchObject({
+    kind: "video",
+    width: created.width,
+    height: created.height,
+    x: created.width / 2,
+    y: created.height / 2,
+  });
+});
+
+test("creating a design from a rotated portrait phone video uses its upright dimensions", async ({
+  page,
+}) => {
+  const portraitClip = fileURLToPath(
+    new URL("./fixtures/portrait-rot90.mp4", import.meta.url),
+  );
+  const { requests } = await mockStudio(page);
+  await page.goto("/studio");
+
+  await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByTestId("create-video-file-input").setInputFiles(portraitClip);
+
+  const preview = page.getByTestId("create-video-preview");
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText("۱۸۰ × ۳۲۰");
+  await expect(preview).toContainText("عمودی");
+
+  await page.getByRole("button", { name: "ساخت طرح" }).click();
+  await expect(page).toHaveURL(/\/studio\/d-1$/);
+
+  const created = requests.find((request) => request.method === "POST")
+    ?.body as {
+    width: number;
+    height: number;
+  };
+  expect(created).toMatchObject({ width: 180, height: 320 });
+});
+
 test("a video stays where it is until its move button is turned on", async ({
   page,
 }) => {

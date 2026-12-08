@@ -25,6 +25,7 @@ export function useDesign(uuid: string) {
   return useQuery({
     queryKey: designKey(uuid),
     queryFn: ({ signal }) => getDesign(uuid, signal),
+    staleTime: 30_000,
     retry: false,
   });
 }

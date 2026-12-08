@@ -1,8 +1,11 @@
+import { CanvasSink } from "mediabunny";
+
 import { loadPreview } from "@/features/file-manager";
 import type { VideoFacts, VideoObject } from "../objects/video/video-model";
 import { listFiles, readFile, removeFile } from "../storage/opfs";
+import { openVideo } from "./media-input";
 import { mediaKey, memory, saveMedia } from "./media-store";
-import { probeVideo } from "./video-probe";
+import { probeVideo, type ProbedVideo } from "./video-probe";
 
 export { MediaStorageFull } from "./media-store";
 
@@ -71,10 +74,11 @@ async function downloadGallery(fileId: string): Promise<Blob> {
   return response.blob();
 }
 
-async function storeLocalVideo(
+/** Copies a video already probed on the device into the design's folder without probing twice. */
+export async function storeLocalVideo(
   designId: string,
   file: File,
-  probed: Awaited<ReturnType<typeof probeVideo>>,
+  probed: ProbedVideo,
 ): Promise<VideoFacts> {
   const mediaId = crypto.randomUUID();
   const kept = await saveMedia(designId, mediaId, file);
@@ -100,14 +104,23 @@ export async function importLocalVideo(
   return storeLocalVideo(designId, file, await probeVideo(file));
 }
 
-/** Brings a video of the user's gallery onto the device, so the design plays and exports without the network. */
-export async function importGalleryVideo(
+/** Downloads and probes a gallery video before a design is created from it. */
+export async function fetchGalleryVideo(
+  fileId: string,
+): Promise<{ blob: Blob; probed: ProbedVideo }> {
+  const blob = await downloadGallery(fileId);
+  const probed = await probeVideo(blob);
+  return { blob, probed };
+}
+
+/** Saves an already-downloaded gallery video under `designId` and marks it ready. */
+export async function storeGalleryVideo(
   designId: string,
   fileId: string,
   name: string,
+  blob: Blob,
+  probed: ProbedVideo,
 ): Promise<VideoFacts> {
-  const blob = await downloadGallery(fileId);
-  const probed = await probeVideo(blob);
   const mediaId = crypto.randomUUID();
   // A gallery video that could not be kept is fetched again next time: nothing to tell the user.
   await saveMedia(designId, mediaId, blob);
@@ -118,6 +131,46 @@ export async function importGalleryVideo(
     mediaId,
     source: { kind: "gallery", fileId, name },
   };
+}
+
+/** Brings a video of the user's gallery onto the device, so the design plays and exports without the network. */
+export async function importGalleryVideo(
+  designId: string,
+  fileId: string,
+  name: string,
+): Promise<VideoFacts> {
+  const { blob, probed } = await fetchGalleryVideo(fileId);
+  return storeGalleryVideo(designId, fileId, name, blob, probed);
+}
+
+/** Extracts a small upright data-URL thumbnail of the first frame for pre-creation previews. */
+export async function captureVideoPoster(
+  file: Blob,
+  maxSide = 192,
+): Promise<string | null> {
+  const input = openVideo(file);
+  try {
+    const track = await input.getPrimaryVideoTrack();
+    if (!track || !(await track.canDecode())) return null;
+    const scale = Math.min(
+      1,
+      maxSide / Math.max(track.displayWidth, track.displayHeight),
+    );
+    const width = Math.max(1, Math.round(track.displayWidth * scale));
+    const height = Math.max(1, Math.round(track.displayHeight * scale));
+    const sink = new CanvasSink(track, { width, height, fit: "fill" });
+    const frame = await sink.getCanvas(0);
+    if (!frame) return null;
+    const canvas = frame.canvas;
+    if (canvas instanceof HTMLCanvasElement) {
+      return canvas.toDataURL("image/webp", 0.75);
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    input.dispose();
+  }
 }
 
 async function load(

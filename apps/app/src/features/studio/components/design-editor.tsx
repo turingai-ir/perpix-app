@@ -37,6 +37,8 @@ interface DesignEditorProps {
   back: ReactNode;
   /** An unsaved document from an earlier visit, to continue from instead of the saved one. */
   restored?: DesignDocument;
+  /** Object to pre-select on first open (e.g. a video a new design started with). */
+  initialSelectedId?: string;
 }
 
 const TIMELINE_KEY = "studio-v2:timeline";
@@ -66,7 +68,12 @@ const rememberTimeline = (open: boolean) => {
  * The editor of one design: the canvas, the toolbar and the save status, put together. It knows objects only
  * through their definitions, so it does not change when a new kind of object is added.
  */
-export function DesignEditor({ design, back, restored }: DesignEditorProps) {
+export function DesignEditor({
+  design,
+  back,
+  restored,
+  initialSelectedId,
+}: DesignEditorProps) {
   const { t } = useAppTranslate();
   const editing = useDesignDocument(design, restored);
   const { document, replace, undo, redo } = editing;
@@ -87,7 +94,9 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const [addTiming, setAddTiming] = useState<Timing>(() =>
     timingAt(0, document.duration),
   );
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    () => initialSelectedId ?? null,
+  );
   const [movingId, setMovingId] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
 

@@ -35,7 +35,11 @@ test("a design made from a social size opens on its own page", async ({
   const { requests } = await mockStudio(page);
   await page.goto("/studio");
 
+  await page.route("**/api/v1/file-manager/**", (route) =>
+    route.fulfill({ json: { files: [], has_next: false } }),
+  );
   await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByRole("tab", { name: "قالب خالی" }).click();
   await page.getByRole("radio", { name: /استوری و ریلز اینستاگرام/ }).click();
   await page.getByRole("textbox", { name: "اسم طرح" }).fill("استوری تخفیف");
   await page.getByRole("button", { name: "ساخت طرح" }).click();
@@ -55,7 +59,11 @@ test("a custom size is checked before it is saved", async ({ page }) => {
   const { requests } = await mockStudio(page);
   await page.goto("/studio");
 
+  await page.route("**/api/v1/file-manager/**", (route) =>
+    route.fulfill({ json: { files: [], has_next: false } }),
+  );
   await page.getByRole("button", { name: "طرح جدید" }).click();
+  await page.getByRole("tab", { name: "قالب خالی" }).click();
   await page.getByRole("radio", { name: /اندازهٔ دلخواه/ }).click();
   const width = page.getByRole("textbox", { name: "عرض" });
   const height = page.getByRole("textbox", { name: "ارتفاع" });

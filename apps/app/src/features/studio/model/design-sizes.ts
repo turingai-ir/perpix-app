@@ -42,3 +42,34 @@ export const formatSize = (width: number, height: number): string => {
     side.toLocaleString("fa-IR", { useGrouping: false });
   return `${format(width)} × ${format(height)}`;
 };
+
+/**
+ * Fits a video's display dimensions into the backend's allowed canvas bounds while keeping its aspect ratio.
+ * Only oversized videos (> 8000px) are scaled down; standard HD/4K videos keep exact pixel dimensions.
+ */
+export const fitCanvasSize = (
+  width: number,
+  height: number,
+): { width: number; height: number } => {
+  const safeW = Number.isFinite(width) && width > 0 ? width : MIN_DESIGN_SIDE;
+  const safeH =
+    Number.isFinite(height) && height > 0 ? height : MIN_DESIGN_SIDE;
+  const scale = Math.min(1, MAX_DESIGN_SIDE / Math.max(safeW, safeH));
+  const clamp = (value: number) =>
+    Math.min(MAX_DESIGN_SIDE, Math.max(MIN_DESIGN_SIDE, Math.round(value)));
+  return {
+    width: clamp(safeW * scale),
+    height: clamp(safeH * scale),
+  };
+};
+
+/** Strips the file extension and limits length for an initial design title from a picked video filename. */
+export const videoTitleFromName = (
+  fileName: string,
+  fallback: string,
+  maxLength: number,
+): string => {
+  const clean = fileName.replace(/\.[^/.]+$/, "").trim();
+  if (!clean) return fallback;
+  return clean.slice(0, maxLength);
+};

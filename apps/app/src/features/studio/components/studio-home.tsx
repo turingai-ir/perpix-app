@@ -7,6 +7,10 @@ import { Link } from "@perpix/ui/components/link";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY, studioDesignPath } from "@/app/router/routes";
 import { useAppTranslate, useInfiniteScroll } from "@/shared/hooks";
+import {
+  useCreateVideoDesign,
+  type PickedCreateVideo,
+} from "../hooks/use-create-video-design";
 import { useDesignActions } from "../hooks/use-design-actions";
 import { useStorageSweep } from "../hooks/use-storage-sweep";
 import { useDesigns } from "../hooks/use-designs";
@@ -23,6 +27,7 @@ export function StudioHome() {
   const navigate = useNavigate();
   const designs = useDesigns();
   const { create, remove } = useDesignActions();
+  const { createFromVideo, isPending: creatingVideo } = useCreateVideoDesign();
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<DesignSummary | null>(null);
 
@@ -42,13 +47,21 @@ export function StudioHome() {
 
   const open = (design: { uuid: string }) =>
     navigate(studioDesignPath(design.uuid));
-  const submit = (design: NewDesign) =>
+  const submitEmpty = (design: NewDesign) =>
     create.mutate(design, {
       onSuccess: (made) => {
         setCreating(false);
         open(made);
       },
     });
+  const submitVideo = async (title: string, video: PickedCreateVideo) => {
+    const made = await createFromVideo(title, video);
+    if (!made) return;
+    setCreating(false);
+    navigate(studioDesignPath(made.design.uuid), {
+      state: { selectObjectId: made.videoId },
+    });
+  };
   const startCreate = () => setCreating(true);
   const label = t("features.studio.list.create");
 
@@ -123,8 +136,9 @@ export function StudioHome() {
       <CreateDesignPanel
         open={creating}
         onOpenChange={setCreating}
-        pending={create.isPending}
-        onSubmit={submit}
+        pending={create.isPending || creatingVideo}
+        onSubmitEmpty={submitEmpty}
+        onSubmitVideo={(title, video) => void submitVideo(title, video)}
       />
       <DeleteDesignPanel
         design={deleting}

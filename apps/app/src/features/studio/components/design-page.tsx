@@ -1,4 +1,4 @@
-import { Link as RouterLink, useParams } from "react-router";
+import { Link as RouterLink, useLocation, useParams } from "react-router";
 import { HouseIcon } from "@phosphor-icons/react";
 
 import { Link } from "@perpix/ui/components/link";
@@ -18,6 +18,10 @@ import { StudioScreen } from "./studio-screen";
 export function DesignPage() {
   const { t } = useAppTranslate();
   const { designUuid = "" } = useParams();
+  const location = useLocation();
+  const initialSelectedId = (
+    location.state as { selectObjectId?: string } | null
+  )?.selectObjectId;
   const design = useDesign(designUuid);
   const resources = useObjectResources();
   const draft = useDesignDraft(design.data);
@@ -55,6 +59,7 @@ export function DesignPage() {
         design={design.data}
         back={back}
         restored={draft.data ?? undefined}
+        initialSelectedId={initialSelectedId}
       />
     );
   }
