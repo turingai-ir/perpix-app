@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link as RouterLink } from "react-router";
 import {
   ArrowUpLeftIcon,
@@ -8,6 +9,8 @@ import {
 import { Badge } from "@perpix/ui/components/badge";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
+import { progressOrbScene } from "@/shared/fx/scenes/progress-orb";
+import { useFxScene } from "@/shared/fx/use-fx-scene";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import type { SchemaAiTaskResponse } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
@@ -19,6 +22,15 @@ interface DashboardResumeProps {
 
 export function DashboardResume({ task }: DashboardResumeProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const orb = useMemo(
+    () =>
+      progressOrbScene(() =>
+        document.querySelector<HTMLElement>("[data-resume-orb]"),
+      ),
+    [],
+  );
+  const lastStatus = task?.messages[task.messages.length - 1]?.task_status;
+  useFxScene(orb, lastStatus === "PENDING" || lastStatus === "IN_PROGRESS");
   if (!task) return null;
   const isVideo = task.task_type === "VIDEO";
   const MediaIcon = isVideo ? VideoIcon : ImageIcon;
@@ -39,7 +51,10 @@ export function DashboardResume({ task }: DashboardResumeProps) {
       render={<RouterLink to={path} viewTransition />}
       className="flex-row items-center gap-3 sm:p-inset"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-card bg-primary/12 text-primary">
+      <span
+        data-resume-orb
+        className="flex size-11 shrink-0 items-center justify-center rounded-card bg-primary/12 text-primary"
+      >
         <MediaIcon className="size-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">

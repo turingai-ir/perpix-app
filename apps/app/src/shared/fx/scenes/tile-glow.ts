@@ -41,8 +41,12 @@ export const tileGlowScene =
         strength += (wanted - strength) * Math.min(0.2 * dt, 1);
         if (hit) {
           const r = hit.getBoundingClientRect();
-          const radius = parseFloat(getComputedStyle(hit).borderTopLeftRadius) || 20;
-          mask.clear().roundRect(r.left, r.top, r.width, r.height, radius).fill(0xffffff);
+          const radius =
+            parseFloat(getComputedStyle(hit).borderTopLeftRadius) || 20;
+          mask
+            .clear()
+            .roundRect(r.left, r.top, r.width, r.height, radius)
+            .fill(0xffffff);
           gx += (pointer.x - gx) * Math.min(0.35 * dt, 1);
           gy += (pointer.y - gy) * Math.min(0.35 * dt, 1);
         }

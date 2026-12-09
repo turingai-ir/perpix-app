@@ -43,20 +43,30 @@ test("phone shell keeps the tab bar and runs the shared Pixi layer once", async 
     "running",
   );
   await expect(page.locator("[data-fx-layer] canvas")).toHaveCount(1);
-  await page.screenshot({ path: process.env.SHOT_DIR + "/home.png" });
+  const fx = await page.evaluate(() => {
+    const api = (
+      window as unknown as {
+        __fx: { scenes: number; paintedPixels: () => number };
+      }
+    ).__fx;
+    return { scenes: api.scenes, painted: api.paintedPixels() };
+  });
+  expect(fx.scenes).toBeGreaterThanOrEqual(5);
+  expect(fx.painted).toBeGreaterThan(0);
 
   await nav.getByRole("link", { name: "گالری" }).click();
   await expect(page).toHaveURL(/\/gallery/);
   await expect(nav).toBeVisible();
   await expect(page.locator("[data-app-top-bar]")).toBeVisible();
   await expect(page.locator("[data-fx-layer]")).toHaveCount(1);
-  await page.screenshot({ path: process.env.SHOT_DIR + "/gallery.png" });
 });
 
 test("lite tier and reduced motion never create a canvas", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openShell(page);
-  await expect(page.getByRole("navigation", { name: "ناوبری اصلی" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "ناوبری اصلی" }),
+  ).toBeVisible();
   await expect(page.locator("[data-fx-layer]")).toHaveCount(0);
 });
 
@@ -76,7 +86,9 @@ test("going offline shows the banner without touching the shell", async ({
   await expect(page.locator("[data-offline-banner]")).toHaveCount(0);
   await setOnline(page, false);
   await expect(page.locator("[data-offline-banner]")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "ناوبری اصلی" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "ناوبری اصلی" }),
+  ).toBeVisible();
   await setOnline(page, true);
   await expect(page.locator("[data-offline-banner]")).toHaveCount(0);
 });

@@ -1,8 +1,6 @@
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
-import {
-  CoinsIcon,
-} from "@animateicons/react/lucide";
+import { CoinsIcon } from "@animateicons/react/lucide";
 
 import { Avatar } from "@perpix/ui/components/avatar";
 import { Badge } from "@perpix/ui/components/badge";
@@ -26,17 +24,16 @@ import { DashboardResume } from "./dashboard-resume";
 import { DashboardTransactions } from "./dashboard-transactions";
 
 export const DashboardPage: FC = () => {
-  const {
-    t,
-    pageRef,
-    account,
-    content,
-  } = useDashboard();
+  const { t, pageRef, account, content } = useDashboard();
 
   const displayName =
     account.user?.name ||
     account.user?.phone_number ||
     t("pages.root.dashboard.welcome.defaultName");
+  const lastStatus =
+    content.tasks[0]?.messages[content.tasks[0].messages.length - 1]
+      ?.task_status;
+  const isWorking = lastStatus === "PENDING" || lastStatus === "IN_PROGRESS";
   const balance = formatTokenAmount(account.wallet?.balance_usdmicro ?? 0);
   const planName =
     account.subscription?.plan.name ||
@@ -93,7 +90,7 @@ export const DashboardPage: FC = () => {
 
         {/* Native 3-tile App Launchpad + PixiJS Live Stage */}
         <div data-dashboard-hero>
-          <DashboardCreativeCommand />
+          <DashboardCreativeCommand mood={isWorking ? "working" : "idle"} />
         </div>
 
         {/* Active / Latest Task Resume Pill */}

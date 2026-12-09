@@ -7,7 +7,11 @@ import {
 
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 
-export function DashboardCreativeCommand() {
+export function DashboardCreativeCommand({
+  mood,
+}: {
+  mood?: "idle" | "working";
+}) {
   const navigate = useNavigate();
 
   function startCreating(selectedMode: CreativeMode) {
@@ -20,5 +24,5 @@ export function DashboardCreativeCommand() {
     void navigate(path, { viewTransition: true });
   }
 
-  return <DashboardCreationStations onEnter={startCreating} />;
+  return <DashboardCreationStations onEnter={startCreating} mood={mood} />;
 }

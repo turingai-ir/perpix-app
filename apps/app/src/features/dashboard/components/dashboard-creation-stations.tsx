@@ -8,6 +8,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useFxScene } from "@/shared/fx/use-fx-scene";
 import { tileGlowScene } from "@/shared/fx/scenes/tile-glow";
+import { companionScene } from "@/shared/fx/scenes/companion";
 
 export type CreativeMode = "image" | "video" | "studio";
 
@@ -37,6 +38,8 @@ const STATIONS = [
 
 interface DashboardCreationStationsProps {
   onEnter: (mode: CreativeMode) => void;
+  /** `working` while a generation runs; the companion hums faster. */
+  mood?: "idle" | "working";
 }
 
 /**
@@ -45,6 +48,7 @@ interface DashboardCreationStationsProps {
  */
 export function DashboardCreationStations({
   onEnter,
+  mood = "idle",
 }: DashboardCreationStationsProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const sectionRef = useRef<HTMLElement>(null);
@@ -60,13 +64,30 @@ export function DashboardCreationStations({
     [],
   );
   useFxScene(glow);
+  const companion = useMemo(
+    () =>
+      companionScene(
+        () =>
+          sectionRef.current?.querySelector<HTMLElement>(
+            "[data-companion-anchor]",
+          ) ?? null,
+      ),
+    [],
+  );
+  useFxScene(companion);
 
   return (
     <section
       ref={sectionRef}
-      className="relative isolate overflow-hidden rounded-panel p-1 sm:p-2"
+      className="relative isolate mt-6 rounded-panel p-1 sm:p-2"
       aria-label={t("pages.root.dashboard.choice.title")}
     >
+      <span
+        aria-hidden="true"
+        data-companion-anchor
+        data-mood={mood}
+        className="pointer-events-none absolute end-5 -top-7 size-12"
+      />
       <div className="relative z-1 grid grid-cols-3 gap-2.5 sm:gap-block">
         {STATIONS.map(({ mode, Icon, isBrand, titleKey, hintKey }) => (
           <Card

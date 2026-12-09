@@ -29,6 +29,7 @@ import { PaymentRedirectPortal } from "@/features/payment";
 import { AiTaskEventsProvider } from "@/features/ai-task-events";
 
 import { ShellFx } from "./shell-fx";
+import { ShellPullRefresh } from "./shell-pull-refresh";
 import AppLayoutSidebar from "./sidebar";
 import HeaderSlogan from "./header-slogan";
 import AccountWidget from "./account-widget/account-widget";
@@ -94,6 +95,7 @@ export const AppLayout: FC = () => {
     <TooltipProvider>
       <Backdrop />
       <ShellFx />
+      <ShellPullRefresh />
       <RouteProgress />
       <PaymentRedirectPortal />
       <AiTaskEventsProvider />

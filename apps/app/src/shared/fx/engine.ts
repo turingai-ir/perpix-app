@@ -78,7 +78,10 @@ const boot = async (): Promise<Engine | null> => {
   let lastT = 0;
   const onMove = (event: PointerEvent) => {
     const now = performance.now();
-    const dist = Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y);
+    const dist = Math.hypot(
+      event.clientX - pointer.x,
+      event.clientY - pointer.y,
+    );
     const instant = dist / Math.max(now - lastT, 1);
     pointer.speed = pointer.speed * 0.7 + Math.min(instant, 4) * 0.3;
     lastT = now;
@@ -127,6 +130,32 @@ const boot = async (): Promise<Engine | null> => {
 
   const onContextLost = (event: Event) => event.preventDefault();
   app.canvas.addEventListener("webglcontextlost", onContextLost);
+
+  if (import.meta.env.DEV) {
+    // Tests read scene state instead of pixels (WebGL pixel checks are brittle).
+    Object.defineProperty(window, "__fx", {
+      configurable: true,
+      get: () => ({
+        scenes: scenes.size,
+        stageChildren: app.stage.children.length,
+        renderer: app.renderer.name,
+        /** Draws a frame and reports how many canvas pixels are not transparent. */
+        paintedPixels: () => {
+          app.render();
+          const probe = document.createElement("canvas");
+          probe.width = app.canvas.width;
+          probe.height = app.canvas.height;
+          const ctx = probe.getContext("2d");
+          if (!ctx) return -1;
+          ctx.drawImage(app.canvas, 0, 0);
+          const data = ctx.getImageData(0, 0, probe.width, probe.height).data;
+          let count = 0;
+          for (let i = 3; i < data.length; i += 4) if (data[i]! > 0) count += 1;
+          return count;
+        },
+      }),
+    });
+  }
 
   setState("running");
   return {
