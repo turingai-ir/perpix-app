@@ -171,6 +171,7 @@ export function CanvasOverlay({
 
       {active && rules ? (
         <div
+          data-testid="selection-frame"
           className="pointer-events-none absolute"
           style={{
             left: (active.x - active.width / 2) * scale,

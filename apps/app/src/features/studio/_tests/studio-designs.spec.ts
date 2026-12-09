@@ -392,9 +392,9 @@ test("turning an object settles on the right angles", async ({ page }) => {
   expect(turned.rotation).toBeCloseTo(90, 0);
 });
 
-// The play surface is as big as the paper, so an object hanging over its edge is cut there, selected or not: what the
-// Konva stage once drew beyond the paper is no longer drawn. Kept as a reminder until that is decided.
-test.fixme("a selected object shows beyond the paper, an unselected one does not", async ({
+// The play surface is as big as the paper, so what hangs over its edge is not drawn; the selection's frame is, so
+// the user still sees where a selected object is, and it goes with the selection.
+test("a selected object's frame shows beyond the paper, an unselected one has none", async ({
   page,
 }) => {
   await openEditor(page);
@@ -417,32 +417,18 @@ test.fixme("a selected object shows beyond the paper, an unselected one does not
   await page.mouse.up();
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
-  /** Whether anything is painted on the stage just outside the paper's right edge. */
-  const paintedBeyond = () =>
-    page.locator("canvas").evaluateAll(
-      (canvases, edge) =>
-        canvases.some((canvas) => {
-          const rect = canvas.getBoundingClientRect();
-          const context = (canvas as HTMLCanvasElement).getContext("2d");
-          if (!context) return false;
-          const ratio = canvas.width / rect.width;
-          const x = Math.round((edge.x + 12 - rect.left) * ratio);
-          const y = Math.round((edge.y - rect.top) * ratio);
-          if (x < 0 || x >= canvas.width) return false;
-          return context.getImageData(x, y, 1, 1).data[3] > 0;
-        }),
-      { x: paper.x + paper.width, y: centre.y },
-    );
+  const frame = page.getByTestId("selection-frame");
+  await expect(frame).toBeVisible();
+  const box = await frame.boundingBox();
+  if (!box) throw new Error("no frame");
+  expect(box.x + box.width).toBeGreaterThan(paper.x + paper.width + 10);
 
-  // The canvas is repainted on the next frame, so it is polled for rather than read once.
-  await expect.poll(paintedBeyond).toBe(true);
-
-  // Tapping empty canvas deselects; the part beyond the paper goes with the selection.
+  // Tapping empty canvas deselects; the frame goes with the selection.
   await page.getByRole("figure").click({ position: { x: 4, y: 4 } });
   await expect(
     page.getByRole("button", { name: "افزودن ویدیو" }),
   ).toBeVisible();
-  await expect.poll(paintedBeyond).toBe(false);
+  await expect(frame).toHaveCount(0);
 });
 
 /**
@@ -487,35 +473,51 @@ const openTimeline = async (page: Page) => {
   await expect(timeline).toBeVisible();
 };
 
-/** The most solid any canvas is at the middle of the paper: the stage is transparent where nothing is drawn. */
-const centerAlpha = (page: Page) =>
-  page.locator("canvas").evaluateAll((canvases) => {
+/**
+ * How dark the play surface is at the middle of the paper, 0 (as white as the paper) to 255. The surface paints the
+ * paper itself, so what is drawn on it shows as ink over white, not as opacity over nothing.
+ */
+const centerInk = (page: Page) =>
+  page.getByTestId("play-surface").evaluate((canvas) => {
     const paper = document.querySelector("figure")?.getBoundingClientRect();
     if (!paper) return 0;
-    return Math.max(
+    const rect = canvas.getBoundingClientRect();
+    const ratio = (canvas as HTMLCanvasElement).width / rect.width;
+    const x = Math.round((paper.left + paper.width / 2 - rect.left) * ratio);
+    const y = Math.round((paper.top + paper.height / 2 - rect.top) * ratio);
+    // The play surface is a WebGL canvas, which has no 2D context: its middle is copied onto a 2D canvas to be read. An
+    // icon may be hollow at its very centre, so the darkest pixel of a small square around it is taken.
+    const side = 21;
+    const probe = document.createElement("canvas");
+    probe.width = side;
+    probe.height = side;
+    const context = probe.getContext("2d");
+    if (!context) return 0;
+    const half = Math.floor(side / 2);
+    context.drawImage(
+      canvas as HTMLCanvasElement,
+      x - half,
+      y - half,
+      side,
+      side,
       0,
-      ...canvases.map((canvas) => {
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width < paper.width) return 0;
-        const ratio = canvas.width / rect.width;
-        const x = Math.round(
-          (paper.left + paper.width / 2 - rect.left) * ratio,
-        );
-        const y = Math.round((paper.top + paper.height / 2 - rect.top) * ratio);
-        // The play surface is a WebGL canvas, which has no 2D context: one pixel is copied onto a 2D canvas to be read.
-        const probe = document.createElement("canvas");
-        probe.width = 1;
-        probe.height = 1;
-        const context = probe.getContext("2d");
-        if (!context) return 0;
-        context.drawImage(canvas as HTMLCanvasElement, x, y, 1, 1, 0, 0, 1, 1);
-        return context.getImageData(0, 0, 1, 1).data[3];
-      }),
+      0,
+      side,
+      side,
     );
+    const pixels = context.getImageData(0, 0, side, side).data;
+    let darkest = 0;
+    for (let at = 0; at < pixels.length; at += 4) {
+      darkest = Math.max(darkest, 255 - pixels[at]!);
+    }
+    return darkest;
   });
 
-/** Whether the icon is painted at the middle of the paper. */
-const iconShown = async (page: Page) => (await centerAlpha(page)) > 0;
+/** The darkest an icon gets: its default colour is #18181b, so 255 - 24. */
+const FULL_INK = 231;
+
+/** Whether the icon is painted at the middle of the paper (more than half of its ink). */
+const iconShown = async (page: Page) => (await centerInk(page)) > FULL_INK / 2;
 
 test("an object starts at the playhead for three seconds and is saved with its time", async ({
   page,
@@ -1220,13 +1222,15 @@ test("playing an entrance fades the object in, and a stopped design shows it who
 
   // Just after play it is still clear; a moment later it is whole.
   await expect
-    .poll(() => centerAlpha(page), { intervals: [50] })
-    .toBeLessThan(255);
-  await expect.poll(() => centerAlpha(page), { intervals: [100] }).toBe(255);
+    .poll(() => centerInk(page), { intervals: [50] })
+    .toBeLessThan(FULL_INK - 8);
+  await expect
+    .poll(() => centerInk(page), { intervals: [100] })
+    .toBeGreaterThanOrEqual(FULL_INK - 4);
 
   // Paused, every object is back at rest, whatever the playhead says.
   await page.getByRole("button", { name: "توقف" }).click();
-  await expect.poll(() => centerAlpha(page)).toBe(255);
+  await expect.poll(() => centerInk(page)).toBeGreaterThanOrEqual(FULL_INK - 4);
 });
 
 test("mobile phone dock stays compact, More tools holds clip actions, and collapsed transport reopens timeline", async ({
