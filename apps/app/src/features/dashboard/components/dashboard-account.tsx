@@ -1,23 +1,21 @@
-import { Link } from "react-router";
+import { Link as RouterLink } from "react-router";
+import { ArrowUpLeftIcon } from "@animateicons/react/lucide";
 
-import { DashboardAccountMetrics } from "./dashboard-account-metrics";
-import {
-  GLASS_PANEL_CLASS,
-  SECTION_LINK_CLASS,
-} from "../model/dashboard-styles";
-import { DashboardSectionHeader } from "./dashboard-parts";
-
-import { Skeleton } from "@/shared/ui/skeleton";
-import { useAppTranslate } from "@/shared/hooks";
-import { dayjs } from "@/shared/lib/dayjs";
+import { Button } from "@perpix/ui/components/button";
+import { Card } from "@perpix/ui/components/card";
+import { Skeleton } from "@perpix/ui/components/skeleton";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import type {
   SchemaGetWalletResponse,
   SchemaUserGetInfoResponse,
   SchemaUserSubscriptionResponse,
 } from "@/shared/api";
+import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { dayjs } from "@/shared/lib/dayjs";
 import { formatTokenAmount } from "@/shared/utils";
+import { DashboardAccountMetrics } from "./dashboard-account-metrics";
+import { DashboardSectionHeader } from "./dashboard-parts";
 
 interface DashboardAccountProps {
   isLoading: boolean;
@@ -33,7 +31,7 @@ export function DashboardAccount({
   wallet,
 }: DashboardAccountProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  if (isLoading) return <Skeleton className="h-44 w-full rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-44 w-full rounded-card" />;
   const balance = formatTokenAmount(wallet?.balance_usdmicro ?? 0);
   const expiry = subscription?.expires_at
     ? dayjs(subscription.expires_at)
@@ -43,22 +41,32 @@ export function DashboardAccount({
     : t("pages.root.dashboard.account.noExpiry");
 
   return (
-    <section
-      aria-labelledby="account-heading"
-      className={GLASS_PANEL_CLASS}
+    <Card
+      variant="glass"
+      padding="default"
+      render={<section aria-labelledby="account-heading" />}
       data-dashboard-panel
+      className="gap-3"
     >
       <DashboardSectionHeader
         eyebrow={t("pages.root.dashboard.account.eyebrow")}
         title={t("pages.root.dashboard.account.title")}
         titleId="account-heading"
         action={
-          <Link
-            to={APP_ROUTES_KEY.profile.settings.path}
-            className={SECTION_LINK_CLASS}
+          <Button
+            size="xs"
+            shape="pill"
+            variant="ghost"
+            render={
+              <RouterLink
+                to={APP_ROUTES_KEY.profile.settings.path}
+                viewTransition
+              />
+            }
           >
             {t("pages.root.dashboard.actions.manage")}
-          </Link>
+            <ArrowUpLeftIcon aria-hidden />
+          </Button>
         }
       />
       <DashboardAccountMetrics
@@ -67,6 +75,6 @@ export function DashboardAccount({
         subscription={subscription}
         user={user}
       />
-    </section>
+    </Card>
   );
 }

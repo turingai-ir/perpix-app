@@ -186,9 +186,12 @@
 @custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
 
 /*
- * Liquid Glass. Use ONLY on floating layers (menu, popover, dialog, sheet, toolbar over content);
- * cards and lists stay solid. glass = blurred backdrop; glass-flat = same look without backdrop
- * filter (over playing video or a canvas being dragged). Both fall back to a solid surface for
+ * Liquid Glass is the language of the whole app. Floating chrome (top bar, tab bar, menu, popover,
+ * dialog, sheet, toast) uses `glass`; content (cards, rows, tiles, chips) uses `glass-flat`, the
+ * same look without backdrop filter, sitting directly on the Backdrop. Never nest glass in glass,
+ * and keep at most ~3 blurred layers on screen. Dense data (tables, form fields) stays solid.
+ * glass = blurred backdrop; glass-flat = same look without backdrop filter (also used over
+ * playing video or a canvas being dragged). Both fall back to a solid surface for
  * reduced transparency, increased contrast and forced colours. A `data-canvas-busy` ancestor turns
  * every glass layer flat while the studio plays, scrubs or drags.
  */

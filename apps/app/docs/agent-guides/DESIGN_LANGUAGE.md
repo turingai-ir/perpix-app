@@ -19,7 +19,7 @@ Tokens live in `packages/ui/src/styles/tokens.css` (values) and `theme.css` (Tai
 ## 1. Principles
 
 - **Clarity**: one primary action per surface; hierarchy comes from role, not from colour alone.
-- **Deference**: UI chrome yields to the user's media (images, video). Content layer is opaque; chrome may be glass.
+- **Deference**: UI chrome yields to the user's media (images, video). The whole app speaks Liquid Glass: chrome is `glass` (blur), content is `glass-flat` (same look, no blur), dense data stays solid.
 - **Depth**: layers are communicated by material and elevation level (section 5), not by ad-hoc shadows.
 - **Consistency over novelty**: a new screen must look like an existing one built from the same roles.
 - **Accessible by default**: RTL, dark, reduced motion, reduced transparency, coarse pointer all work without extra code.
@@ -111,13 +111,13 @@ Apple conveys depth with material, not heavy shadow. Five levels:
 | Level | Layer | Surface | Shadow |
 |---|---|---|---|
 | 0 | Page | `bg-background` | none |
-| 1 | Content card | `bg-card` + `border` | none / hairline |
+| 1 | Content card, tile, row | `glass-flat` (`Card variant="flat"`); dense data/tables: `bg-card` | none / hairline |
 | 2 | Floating chrome (nav, toolbar, composer) | glass (`glass-surface`, blur) | soft |
 | 3 | Popover, menu, tooltip | `bg-popover` (+ blur) | medium |
 | 4 | Dialog, sheet, toast | `bg-popover`/`card` solid-enough | large |
 
 Liquid Glass rules:
-- Glass is for the **control/navigation layer floating over content**. Never for content cards. No glass on glass.
+- Chrome floating over content uses `glass`; content surfaces use `glass-flat` directly on the Backdrop. No glass on glass, at most ~3 blurred layers on screen, never animate blur. Tables and form fields stay solid.
 - Every glass surface must have a `reduced-transparency:` fallback (variant exists in `theme.css`, see `utilities.css`).
 - Shadows are **layered (ambient + direct)** tokens: `shadow-raised` (level 2), `shadow-overlay` (level 3), `shadow-modal` (level 4).
   Values: `--elevation-*` in `tokens.css`, tinted by `--shadow-ink` (adapts to dark). No `shadow-[...]` in components.

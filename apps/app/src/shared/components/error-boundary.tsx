@@ -3,9 +3,12 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useAppTranslate } from "@/shared/hooks";
 import { captureError } from "@/shared/lib/observability";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { ErrorState } from "./error-state";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
+  /** Render a retryable in-place error instead of the full-screen fallback (keeps the app shell). */
+  inline?: boolean;
 }
 
 interface ErrorBoundaryState {
@@ -27,6 +30,11 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
   render() {
     if (this.state.hasError) {
+      if (this.props.inline) {
+        return (
+          <ErrorState onRetry={() => this.setState({ hasError: false })} />
+        );
+      }
       return <ErrorFallbackPage />;
     }
 

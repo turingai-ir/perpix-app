@@ -1,16 +1,21 @@
 import type { FC } from "react";
-import { TriangleAlertIcon } from "@animateicons/react/lucide";
-
-import { cn } from "@/shared/lib/utils";
+import { Link as RouterLink } from "react-router";
 import {
-  CONTENT_WELL_CLASS,
-  DASHBOARD_AURORA_CLASS,
-  DASHBOARD_GRID_CLASS,
-  DASHBOARD_GRID_LAYOUT_CLASS,
-  DASHBOARD_HERO_CLASS,
-  DASHBOARD_PAGE_CLASS,
-  DASHBOARD_SHELL_CLASS,
-} from "../model/dashboard-styles";
+  CoinsIcon,
+} from "@animateicons/react/lucide";
+
+import { Avatar } from "@perpix/ui/components/avatar";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@perpix/ui/components/tabs";
+import { Typography } from "@perpix/ui/components/typography";
+import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { formatTokenAmount } from "@/shared/utils";
 import { useDashboard } from "../hooks/use-dashboard";
 import { DashboardAccount } from "./dashboard-account";
 import { DashboardActivity } from "./dashboard-activity";
@@ -18,73 +23,140 @@ import { DashboardCreativeCommand } from "./dashboard-creative-command";
 import { DashboardFiles } from "./dashboard-files";
 import { DashboardModels } from "./dashboard-models";
 import { DashboardResume } from "./dashboard-resume";
-import { DashboardScrollCompanion } from "./dashboard-scroll-companion";
 import { DashboardTransactions } from "./dashboard-transactions";
 
 export const DashboardPage: FC = () => {
-  const { t, pageRef, account, content, hasPartialError } = useDashboard();
+  const {
+    t,
+    pageRef,
+    account,
+    content,
+  } = useDashboard();
+
+  const displayName =
+    account.user?.name ||
+    account.user?.phone_number ||
+    t("pages.root.dashboard.welcome.defaultName");
+  const balance = formatTokenAmount(account.wallet?.balance_usdmicro ?? 0);
+  const planName =
+    account.subscription?.plan.name ||
+    t("pages.root.dashboard.account.freePlan");
 
   return (
-    <div ref={pageRef} className={DASHBOARD_PAGE_CLASS} data-dashboard-page>
-      <DashboardScrollCompanion />
-      <div className={DASHBOARD_GRID_CLASS} />
-      <div
-        className={cn(
-          DASHBOARD_AURORA_CLASS,
-          "end-[8%] -top-40 bg-(--magenta-brand)",
-        )}
-      />
-      <div
-        className={cn(
-          DASHBOARD_AURORA_CLASS,
-          "-start-48 top-152 bg-(--cyan-brand) [animation-delay:-8s]",
-        )}
-      />
-      <div className={DASHBOARD_SHELL_CLASS}>
-        <section className={DASHBOARD_HERO_CLASS} data-dashboard-hero>
-          <DashboardCreativeCommand />
-        </section>
-        {hasPartialError ? (
-          <div
-            role="status"
-            className="flex items-start gap-2 rounded-xl border border-warning/15 bg-warning/5 px-4 py-3 text-xs leading-6 text-warning"
+    <div
+      ref={pageRef}
+      className="relative isolate min-h-full w-full overflow-x-clip text-foreground"
+      data-dashboard-page
+    >
+      <div className="relative mx-auto flex w-full max-w-5xl flex-col gap-block px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-6 sm:gap-section sm:px-5 sm:py-6">
+        {/* Native App Top Bar */}
+        <header className="flex items-center justify-between gap-3 pt-1">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Avatar name={displayName} size="sm" />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <Typography variant="headline" weight="semibold" truncate>
+                  {displayName}
+                </Typography>
+                <Badge variant="subtle" size="xs">
+                  {planName}
+                </Badge>
+              </div>
+              <Typography variant="caption" tone="muted" truncate>
+                {t("pages.root.dashboard.welcome.eyebrow")}
+              </Typography>
+            </div>
+          </div>
+          <Button
+            variant="glass"
+            size="sm"
+            shape="pill"
+            render={
+              <RouterLink
+                to={APP_ROUTES_KEY.profile.walletTransactions.path}
+                viewTransition
+              />
+            }
+            className="shrink-0 gap-1.5"
           >
-            <TriangleAlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-            {t("pages.root.dashboard.partialError")}
-          </div>
-        ) : null}
+            <CoinsIcon className="size-4 text-primary" aria-hidden />
+            <Typography
+              render={<span />}
+              variant="footnote"
+              weight="semibold"
+              numeric
+            >
+              {t("pages.root.dashboard.tokenPill", { balance })}
+            </Typography>
+          </Button>
+        </header>
+
+        {/* Native 3-tile App Launchpad + PixiJS Live Stage */}
+        <div data-dashboard-hero>
+          <DashboardCreativeCommand />
+        </div>
+
+        {/* Active / Latest Task Resume Pill */}
         <DashboardResume task={content.tasks[0]} />
-        <DashboardAccount
-          isLoading={
-            account.walletState.isPending || account.subscriptionState.isPending
-          }
-          subscription={account.subscription}
-          user={account.user}
-          wallet={account.wallet}
+
+        {/* Recent Creations Snap Carousel */}
+        <DashboardFiles
+          files={content.files}
+          isLoading={content.filesState.isPending}
+          isError={content.filesState.isError}
+          onRetry={() => void content.filesState.refetch()}
+          previews={content.previewsState.data ?? {}}
         />
-        <div className={DASHBOARD_GRID_LAYOUT_CLASS}>
-          <div className={CONTENT_WELL_CLASS} data-dashboard-panel>
-            <DashboardFiles
-              files={content.files}
-              isLoading={content.filesState.isPending}
-              previews={content.previewsState.data ?? {}}
-            />
-            <DashboardModels
-              isLoading={content.modelsState.isPending}
-              models={content.featuredModels}
-            />
-          </div>
-          <aside className="min-w-0 *:not-first:mt-5">
+
+        {/* Featured Tools & Models Snap Carousel */}
+        <DashboardModels
+          isLoading={content.modelsState.isPending}
+          isError={content.modelsState.isError}
+          onRetry={() => void content.modelsState.refetch()}
+          models={content.featuredModels}
+        />
+
+        {/* Native Segmented Tabs for Activity, Transactions & Account */}
+        <Tabs defaultValue="activity" className="min-w-0">
+          <TabsList variant="glass" className="w-full">
+            <TabsTrigger value="activity" className="flex-1">
+              {t("pages.root.dashboard.activity.title")}
+            </TabsTrigger>
+            <TabsTrigger value="transactions" className="flex-1">
+              {t("pages.root.dashboard.transactions.title")}
+            </TabsTrigger>
+            <TabsTrigger value="account" className="flex-1">
+              {t("pages.root.dashboard.account.title")}
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="activity" className="mt-3">
             <DashboardActivity
               isLoading={content.tasksState.isPending}
+              isError={content.tasksState.isError}
+              onRetry={() => void content.tasksState.refetch()}
               tasks={content.tasks}
             />
+          </TabsContent>
+          <TabsContent value="transactions" className="mt-3">
             <DashboardTransactions
               isLoading={account.transactionsState.isPending}
+              isError={account.transactionsState.isError}
+              onRetry={() => void account.transactionsState.refetch()}
               transactions={account.transactions ?? []}
             />
-          </aside>
-        </div>
+          </TabsContent>
+          <TabsContent value="account" className="mt-3">
+            <DashboardAccount
+              isLoading={
+                account.walletState.isPending ||
+                account.subscriptionState.isPending
+              }
+              subscription={account.subscription}
+              user={account.user}
+              wallet={account.wallet}
+            />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

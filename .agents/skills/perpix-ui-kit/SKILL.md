@@ -18,7 +18,7 @@ description: The PerPix UI standard. Use before building, changing or reviewing 
 
 ### 1.1 Where glass goes
 - **Glass:** chrome that floats over content: top bars, tab bars, toolbars, menus, popovers, tooltips, dialogs, sheets, floating status cards and buttons.
-- **Solid:** content: lists, cards in a grid, forms on a page, tables, media. Content runs edge to edge under the floating chrome. Pad scroll areas so the chrome does not cover the first or last item.
+- **Glass-flat:** content surfaces (cards, rows, tiles, chips) use `glass-flat`/`Card variant="flat"`: the glass look without blur, directly on the Backdrop. **Solid:** dense data only: tables, form fields, media. Content runs edge to edge under the floating chrome. Pad scroll areas so the chrome does not cover the first or last item.
 - Never stack glass on glass more than one level. A button on a glass sheet is fine; a glass card inside a glass panel is not. Similarly, form tracks (`Switch`, `Slider`, `Checkbox`) that sit inside cards or panels must use neutral ink-alpha tracks (`bg-foreground/20–25 border-foreground/25–30`), never `glass` / `glass-flat`, so white thumbs stay legible in light mode.
 
 ### 1.2 Utilities (defined in `src/styles/theme.css`)

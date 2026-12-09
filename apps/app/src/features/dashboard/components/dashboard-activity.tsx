@@ -1,3 +1,4 @@
+import { Link as RouterLink } from "react-router";
 import {
   CircleCheckIcon,
   CircleDashedIcon,
@@ -5,25 +6,24 @@ import {
   ImageIcon,
   VideoIcon,
 } from "@animateicons/react/lucide";
-import { Link } from "react-router";
-import {
-  DATA_ICON_CLASS,
-  DATA_ROW_CLASS,
-  EMPTY_STATE_CLASS,
-  GLASS_PANEL_CLASS,
-} from "../model/dashboard-styles";
-import { DashboardSectionHeader } from "./dashboard-parts";
 
-import { cn } from "@/shared/lib/utils";
-import { Skeleton } from "@/shared/ui/skeleton";
-import { useAppTranslate } from "@/shared/hooks";
-import { dayjs } from "@/shared/lib/dayjs";
+import { Badge } from "@perpix/ui/components/badge";
+import { Card } from "@perpix/ui/components/card";
+import { Skeleton, SkeletonText } from "@perpix/ui/components/skeleton";
+import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import type { SchemaAiTaskResponse } from "@/shared/api";
+import { ErrorState } from "@/shared/components/error-state";
+import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { dayjs } from "@/shared/lib/dayjs";
+import { cn } from "@/shared/lib/utils";
+import { DashboardSectionHeader } from "./dashboard-parts";
 
 interface DashboardActivityProps {
   isLoading: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
   tasks: SchemaAiTaskResponse[];
 }
 
@@ -31,10 +31,10 @@ const statusStyles = {
   FAILED: { Icon: CircleXIcon, className: "text-destructive" },
   IN_PROGRESS: {
     Icon: CircleDashedIcon,
-    className: "animate-spin text-(--video-accent)",
+    className: "animate-spin text-primary",
   },
   PENDING: { Icon: CircleDashedIcon, className: "text-warning" },
-  SUCCESS: { Icon: CircleCheckIcon, className: "text-accent-emerald" },
+  SUCCESS: { Icon: CircleCheckIcon, className: "text-success" },
 };
 
 const getStatusTranslationKey = (status: keyof typeof statusStyles) => {
@@ -45,16 +45,28 @@ const getStatusTranslationKey = (status: keyof typeof statusStyles) => {
 
 export function DashboardActivity({
   isLoading,
+  isError = false,
+  onRetry,
   tasks,
 }: DashboardActivityProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  if (isLoading) return <Skeleton className="h-80 w-full rounded-2xl" />;
+
+  if (isLoading) {
+    return (
+      <Card variant="glass" padding="default" className="gap-3">
+        <Skeleton className="h-6 w-32 rounded-control" />
+        <SkeletonText lines={3} />
+      </Card>
+    );
+  }
 
   return (
-    <section
-      aria-labelledby="activity-heading"
-      className={GLASS_PANEL_CLASS}
+    <Card
+      variant="glass"
+      padding="default"
+      render={<section aria-labelledby="activity-heading" />}
       data-dashboard-panel
+      className="gap-3"
     >
       <DashboardSectionHeader
         eyebrow={t("pages.root.dashboard.activity.eyebrow")}
@@ -62,9 +74,15 @@ export function DashboardActivity({
         titleId="activity-heading"
         tone="blue"
       />
-      <div className="grid gap-1">
-        {tasks.length ? (
-          tasks.map((task) => {
+      {isError && tasks.length === 0 ? (
+        <ErrorState
+          layout="inline"
+          description={t("pages.root.dashboard.partialError")}
+          onRetry={onRetry}
+        />
+      ) : tasks.length ? (
+        <div className="grid gap-1.5">
+          {tasks.map((task) => {
             const lastMessage = task.messages[task.messages.length - 1];
             const status: keyof typeof statusStyles =
               lastMessage?.task_status ?? "PENDING";
@@ -73,36 +91,63 @@ export function DashboardActivity({
             const MediaIcon = isVideo ? VideoIcon : ImageIcon;
             const path = `${isVideo ? APP_ROUTES_KEY.generation.video.path : APP_ROUTES_KEY.generation.image.path}/${task.uuid}`;
             return (
-              <Link key={task.uuid} to={path} className={DATA_ROW_CLASS}>
-                <span className={cn(DATA_ICON_CLASS, "size-10 rounded-xl")}>
-                  <MediaIcon className="size-4 text-foreground/80" />
+              <Card
+                key={task.uuid}
+                variant="outline"
+                padding="sm"
+                interactive
+                render={<RouterLink to={path} viewTransition />}
+                className="flex-row items-center gap-3 bg-foreground/5"
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-muted">
+                  <MediaIcon
+                    className="size-4 text-foreground/80"
+                    aria-hidden
+                  />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-foreground">
+                  <Typography variant="subhead" weight="medium" truncate>
                     {isVideo
                       ? t("pages.root.dashboard.activity.video")
                       : t("pages.root.dashboard.activity.image")}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                  </Typography>
+                  <Typography variant="caption" tone="muted" truncate>
                     {dayjs(task.created_at)
                       .calendar("jalali")
                       .locale("fa")
                       .format("YYYY/MM/DD · HH:mm")}
+                  </Typography>
+                </span>
+                <Badge
+                  variant={
+                    status === "FAILED"
+                      ? "destructive"
+                      : status === "SUCCESS"
+                        ? "success"
+                        : "subtle"
+                  }
+                  size="sm"
+                  className="shrink-0 gap-1"
+                >
+                  <Icon className={cn("size-3.5", className)} aria-hidden />
+                  <span>
+                    {t(`common.taskStatus.${getStatusTranslationKey(status)}`)}
                   </span>
-                </span>
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Icon className={`h-4 w-4 ${className}`} />
-                  {t(`common.taskStatus.${getStatusTranslationKey(status)}`)}
-                </span>
-              </Link>
+                </Badge>
+              </Card>
             );
-          })
-        ) : (
-          <p className={EMPTY_STATE_CLASS}>
-            {t("pages.root.dashboard.activity.empty")}
-          </p>
-        )}
-      </div>
-    </section>
+          })}
+        </div>
+      ) : (
+        <Typography
+          variant="subhead"
+          tone="muted"
+          align="center"
+          className="py-4"
+        >
+          {t("pages.root.dashboard.activity.empty")}
+        </Typography>
+      )}
+    </Card>
   );
 }

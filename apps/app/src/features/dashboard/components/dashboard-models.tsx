@@ -1,3 +1,4 @@
+import { Link as RouterLink } from "react-router";
 import {
   ArrowUpLeftIcon,
   AudioLinesIcon,
@@ -5,22 +6,22 @@ import {
   TypeIcon,
   VideoIcon,
 } from "@animateicons/react/lucide";
-import { Link } from "react-router";
-import {
-  DASHBOARD_MODEL_CARD_CLASS,
-  EMPTY_STATE_CLASS,
-} from "../model/dashboard-styles";
-import { DashboardSectionHeader } from "./dashboard-parts";
 
-import { Skeleton } from "@/shared/ui/skeleton";
-import { useAppTranslate } from "@/shared/hooks";
+import { Card } from "@perpix/ui/components/card";
+import { Skeleton } from "@perpix/ui/components/skeleton";
+import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import type { SchemaAiRegistryModelSummary } from "@/shared/api";
+import { ErrorState } from "@/shared/components/error-state";
+import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
+import { DashboardSectionHeader } from "./dashboard-parts";
 
 interface DashboardModelsProps {
   isLoading: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
   models: SchemaAiRegistryModelSummary[];
 }
 
@@ -31,9 +32,27 @@ const outputIcon = {
   VIDEO: VideoIcon,
 };
 
-export function DashboardModels({ isLoading, models }: DashboardModelsProps) {
+export function DashboardModels({
+  isLoading,
+  isError = false,
+  onRetry,
+  models,
+}: DashboardModelsProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  if (isLoading) return <Skeleton className="h-56 w-full rounded-2xl" />;
+
+  if (isLoading) {
+    return (
+      <section aria-label={t("pages.root.dashboard.models.title")}>
+        <Skeleton className="mb-3 h-7 w-44 rounded-control" />
+        <div className="-mx-3 no-scrollbar flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0">
+          <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
+          <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
+          <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
+          <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby="models-heading" className="min-w-0">
@@ -42,8 +61,14 @@ export function DashboardModels({ isLoading, models }: DashboardModelsProps) {
         title={t("pages.root.dashboard.models.title")}
         titleId="models-heading"
       />
-      {models.length ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+      {isError && models.length === 0 ? (
+        <ErrorState
+          layout="inline"
+          description={t("pages.root.dashboard.partialError")}
+          onRetry={onRetry}
+        />
+      ) : models.length ? (
+        <div className="-mx-3 no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
           {models.map((model) => {
             const output = model.supported_outputs[0] ?? "IMAGE";
             const OutputIcon = outputIcon[output];
@@ -53,43 +78,58 @@ export function DashboardModels({ isLoading, models }: DashboardModelsProps) {
                 : APP_ROUTES_KEY.generation.image.path;
             const minimumCost = formatTokenAmount(model.min_cost ?? 0);
             return (
-              <Link
+              <Card
                 key={model.uuid}
-                to={path}
-                className={DASHBOARD_MODEL_CARD_CLASS}
+                variant="glass"
+                padding="sm"
+                interactive
+                render={<RouterLink to={path} viewTransition />}
+                className="w-56 shrink-0 snap-start flex-row items-center gap-3 sm:w-auto"
               >
-                <span className="flex size-11 flex-none items-center justify-center overflow-hidden rounded-lg border border-foreground/9 bg-night/22 shadow-overlay inset-shadow-highlight-sm">
+                <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-control bg-muted">
                   {model.icon_url ? (
                     <img
                       src={model.icon_url}
                       alt=""
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover"
+                      className="size-full object-cover"
                     />
                   ) : (
-                    <OutputIcon className="h-5 w-5 text-accent-pink" />
+                    <OutputIcon
+                      className="size-5 text-primary"
+                      aria-hidden="true"
+                    />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-foreground">
+                  <Typography variant="subhead" weight="semibold" truncate>
                     {model.display_name || model.name}
-                  </span>
-                  <span className="mt-1 block truncate text-xs text-muted-foreground">
+                  </Typography>
+                  <Typography variant="footnote" tone="muted" truncate numeric>
                     {t("pages.root.dashboard.models.fromPrice", {
                       price: minimumCost,
                     })}
-                  </span>
+                  </Typography>
                 </span>
-                <ArrowUpLeftIcon className="h-4 w-4 text-muted-foreground transition group-hover:text-foreground" />
-              </Link>
+                <ArrowUpLeftIcon
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </Card>
             );
           })}
         </div>
       ) : (
-        <div className={EMPTY_STATE_CLASS}>
-          {t("pages.root.dashboard.models.empty")}
-        </div>
+        <Card
+          variant="subtle"
+          padding="default"
+          className="items-center text-center"
+        >
+          <Typography variant="subhead" tone="muted">
+            {t("pages.root.dashboard.models.empty")}
+          </Typography>
+        </Card>
       )}
     </section>
   );

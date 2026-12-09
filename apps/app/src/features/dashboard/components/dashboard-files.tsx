@@ -1,34 +1,93 @@
-import { ArrowUpLeftIcon, ImageIcon } from "@animateicons/react/lucide";
-import { Link } from "react-router";
-
-import { DashboardFileVisual } from "./dashboard-file-visual";
+import { useState } from "react";
+import { Link as RouterLink } from "react-router";
 import {
-  DASHBOARD_FILE_CARD_CLASS,
-  EMPTY_STATE_CLASS,
-  SECTION_LINK_CLASS,
-} from "../model/dashboard-styles";
+  ArrowUpLeftIcon,
+  AudioLinesIcon,
+  ImageIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
+
+import { Button } from "@perpix/ui/components/button";
+import { Card } from "@perpix/ui/components/card";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@perpix/ui/components/dialog";
+import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@perpix/ui/components/sheet";
+import { Skeleton } from "@perpix/ui/components/skeleton";
+import { Typography } from "@perpix/ui/components/typography";
+import { APP_ROUTES_KEY } from "@/app/router/routes";
+import type { FilePreviewUrls, UserFileItem } from "@/features/file-manager";
+import { ErrorState } from "@/shared/components/error-state";
+import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { APP_I18_KEYS } from "@/shared/i18n";
+import { DashboardFileVisual } from "./dashboard-file-visual";
 import { DashboardSectionHeader } from "./dashboard-parts";
 
-import { Skeleton } from "@/shared/ui/skeleton";
-import type { FilePreviewUrls, UserFileItem } from "@/features/file-manager";
-import { useAppTranslate } from "@/shared/hooks";
-import { cn } from "@/shared/lib/utils";
-import { APP_ROUTES_KEY } from "@/app/router/routes";
-import { APP_I18_KEYS } from "@/shared/i18n";
+const UUID_FILE_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.[a-z0-9]+)?$/i;
+
+function humanFileName(
+  name: string | null | undefined,
+  t: (key: string) => string,
+): string {
+  if (!name) return "";
+  if (!UUID_FILE_RE.test(name)) return name;
+  if (/\.(mp3|wav|ogg|m4a|aac)$/i.test(name)) {
+    return t("pages.root.dashboard.files.types.audio");
+  }
+  if (/\.(mp4|webm|mov|mkv)$/i.test(name)) {
+    return t("pages.root.dashboard.files.types.video");
+  }
+  return t("pages.root.dashboard.files.types.image");
+}
 
 interface DashboardFilesProps {
   files: readonly UserFileItem[];
   isLoading: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
   previews: Record<string, FilePreviewUrls>;
 }
 
 export function DashboardFiles({
   files,
   isLoading,
+  isError = false,
+  onRetry,
   previews,
 }: DashboardFilesProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  if (isLoading) return <Skeleton className="h-64 w-full rounded-2xl" />;
+  const { md } = useViewportBreakpoint();
+  const [selected, setSelected] = useState<UserFileItem | null>(null);
+
+  if (isLoading) {
+    return (
+      <section aria-label={t("pages.root.dashboard.files.title")}>
+        <Skeleton className="mb-3 h-7 w-40 rounded-control" />
+        <div className="-mx-3 no-scrollbar flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
+          <Skeleton className="aspect-4/3 w-44 shrink-0 rounded-card sm:col-span-2 sm:aspect-2/1 sm:w-full" />
+          <Skeleton className="aspect-4/3 w-44 shrink-0 rounded-card sm:w-full" />
+          <Skeleton className="aspect-4/3 w-44 shrink-0 rounded-card sm:w-full" />
+        </div>
+      </section>
+    );
+  }
+
+  const selectedName =
+    humanFileName(selected?.file_name, t) || t("common.emptyTitle");
+  const selectedPreview = selected?.uuid ? previews[selected.uuid] : undefined;
 
   return (
     <section aria-labelledby="files-heading" className="min-w-0">
@@ -37,48 +96,158 @@ export function DashboardFiles({
         title={t("pages.root.dashboard.files.title")}
         titleId="files-heading"
         action={
-          <Link to={APP_ROUTES_KEY.gallery.path} className={SECTION_LINK_CLASS}>
+          <Button
+            size="xs"
+            shape="pill"
+            variant="ghost"
+            render={
+              <RouterLink to={APP_ROUTES_KEY.gallery.path} viewTransition />
+            }
+          >
             {t("pages.root.dashboard.actions.viewAll")}
-            <ArrowUpLeftIcon className="size-3.5" />
-          </Link>
+            <ArrowUpLeftIcon aria-hidden />
+          </Button>
         }
       />
-      {files.length ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {files.slice(0, 6).map((file, index) => (
-            <Link
-              key={file.uuid}
-              to={APP_ROUTES_KEY.gallery.path}
-              className={cn(
-                DASHBOARD_FILE_CARD_CLASS,
-                index === 0 && "sm:col-span-2",
-              )}
-            >
-              <div
-                className={cn(
-                  "aspect-[4/3] overflow-hidden bg-night",
-                  index === 0 && "sm:aspect-[2/1]",
-                )}
+
+      {isError && files.length === 0 ? (
+        <ErrorState
+          layout="inline"
+          description={t("pages.root.dashboard.partialError")}
+          onRetry={onRetry}
+        />
+      ) : files.length ? (
+        <div className="-mx-3 no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+          {files.slice(0, 6).map((file) => {
+            const name = file.file_name ?? "";
+            const isAudio = /\.(mp3|wav|ogg|m4a|aac)$/i.test(name);
+            const isVideo = /\.(mp4|webm|mov|mkv)$/i.test(name);
+            const FileIcon = isAudio
+              ? AudioLinesIcon
+              : isVideo
+                ? VideoIcon
+                : ImageIcon;
+            const label = humanFileName(name, t) || t("common.emptyTitle");
+            return (
+              <Card
+                key={file.uuid}
+                variant="glass"
+                padding="none"
+                interactive
+                render={<button type="button" />}
+                onClick={() => setSelected(file)}
+                className="group relative w-44 shrink-0 snap-start overflow-hidden text-start sm:w-auto"
               >
-                <DashboardFileVisual
-                  file={file}
-                  preview={file.uuid ? previews[file.uuid] : undefined}
-                />
-              </div>
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] bg-linear-to-t from-night/94 via-night/40 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-2 p-3 sm:p-4">
-                <ImageIcon className="size-4 shrink-0 text-accent-pink" />
-                <span className="truncate text-xs font-medium text-night-foreground sm:text-sm">
-                  {file.file_name || t("common.emptyTitle")}
-                </span>
-              </div>
-            </Link>
-          ))}
+                <div className="aspect-4/3 w-full overflow-hidden bg-night">
+                  <DashboardFileVisual
+                    file={file}
+                    preview={file.uuid ? previews[file.uuid] : undefined}
+                  />
+                </div>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-night/90 via-night/40 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-2 p-3">
+                  <FileIcon
+                    className="size-4 shrink-0 text-primary"
+                    aria-hidden
+                  />
+                  <Typography
+                    variant="footnote"
+                    weight="medium"
+                    truncate
+                    className="text-night-foreground"
+                  >
+                    {label}
+                  </Typography>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       ) : (
-        <div className={EMPTY_STATE_CLASS}>
-          {t("pages.root.dashboard.files.empty")}
-        </div>
+        <Card
+          variant="subtle"
+          padding="default"
+          className="items-center text-center"
+        >
+          <Typography variant="subhead" tone="muted">
+            {t("pages.root.dashboard.files.empty")}
+          </Typography>
+        </Card>
+      )}
+
+      {md ? (
+        <Dialog
+          open={Boolean(selected)}
+          onOpenChange={(open) => !open && setSelected(null)}
+        >
+          <DialogContent closeLabel={t("common.close")} size="lg">
+            <DialogHeader>
+              <DialogTitle>{selectedName}</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              {selected ? (
+                <div className="aspect-video w-full overflow-hidden rounded-card bg-night">
+                  <DashboardFileVisual
+                    file={selected}
+                    preview={selectedPreview}
+                  />
+                </div>
+              ) : null}
+            </DialogBody>
+            <DialogFooter>
+              <Button
+                variant="brand"
+                render={
+                  <RouterLink
+                    to={APP_ROUTES_KEY.gallery.path}
+                    viewTransition
+                    onClick={() => setSelected(null)}
+                  />
+                }
+              >
+                {t("pages.root.dashboard.actions.viewAll")}
+                <ArrowUpLeftIcon aria-hidden />
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <Sheet
+          open={Boolean(selected)}
+          onOpenChange={(open) => !open && setSelected(null)}
+        >
+          <SheetContent closeLabel={t("common.close")}>
+            <SheetHeader>
+              <SheetTitle>{selectedName}</SheetTitle>
+            </SheetHeader>
+            <SheetBody>
+              {selected ? (
+                <div className="aspect-video w-full overflow-hidden rounded-card bg-night">
+                  <DashboardFileVisual
+                    file={selected}
+                    preview={selectedPreview}
+                  />
+                </div>
+              ) : null}
+            </SheetBody>
+            <SheetFooter>
+              <Button
+                variant="brand"
+                className="w-full"
+                render={
+                  <RouterLink
+                    to={APP_ROUTES_KEY.gallery.path}
+                    viewTransition
+                    onClick={() => setSelected(null)}
+                  />
+                }
+              >
+                {t("pages.root.dashboard.actions.viewAll")}
+                <ArrowUpLeftIcon aria-hidden />
+              </Button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
       )}
     </section>
   );

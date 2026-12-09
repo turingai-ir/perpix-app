@@ -14,8 +14,10 @@ export function DashboardCreativeCommand() {
     const path =
       selectedMode === "video"
         ? APP_ROUTES_KEY.generation.video.path
-        : APP_ROUTES_KEY.generation.image.path;
-    navigate(path);
+        : selectedMode === "studio"
+          ? APP_ROUTES_KEY.studio.path
+          : APP_ROUTES_KEY.generation.image.path;
+    void navigate(path, { viewTransition: true });
   }
 
   return <DashboardCreationStations onEnter={startCreating} />;

@@ -1,15 +1,16 @@
+import { Link as RouterLink } from "react-router";
 import {
   ArrowUpLeftIcon,
-  CircleDashedIcon,
   ImageIcon,
   VideoIcon,
 } from "@animateicons/react/lucide";
-import { Link } from "react-router";
-import { RESUME_CARD_CLASS } from "../model/dashboard-styles";
 
-import { useAppTranslate } from "@/shared/hooks";
+import { Badge } from "@perpix/ui/components/badge";
+import { Card } from "@perpix/ui/components/card";
+import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import type { SchemaAiTaskResponse } from "@/shared/api";
+import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
 interface DashboardResumeProps {
@@ -31,32 +32,38 @@ export function DashboardResume({ task }: DashboardResumeProps) {
   const isActive = status === "PENDING" || status === "IN_PROGRESS";
 
   return (
-    <Link to={path} className={RESUME_CARD_CLASS}>
-      <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-night-foreground/10 bg-linear-to-br from-(--image-accent-soft) to-transparent text-(--image-accent)">
-        <MediaIcon className="h-5 w-5" aria-hidden="true" />
-        {isActive ? (
-          <CircleDashedIcon
-            className="absolute -end-1 -top-1 h-4 w-4 animate-spin text-(--video-accent)"
-            aria-hidden="true"
-          />
-        ) : null}
+    <Card
+      variant="glass"
+      padding="sm"
+      interactive
+      render={<RouterLink to={path} viewTransition />}
+      className="flex-row items-center gap-3 sm:p-inset"
+    >
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-card bg-primary/12 text-primary">
+        <MediaIcon className="size-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs text-(--image-accent)">
+        <Typography variant="caption" className="text-primary">
           {t("pages.root.dashboard.resume.eyebrow")}
-        </span>
-        <span className="mt-1 block truncate text-sm font-semibold text-foreground sm:text-base">
+        </Typography>
+        <Typography variant="subhead" weight="semibold" truncate>
           {t(`pages.root.dashboard.resume.${isVideo ? "video" : "image"}`)}
-        </span>
+        </Typography>
       </span>
-      <span className="hidden text-xs text-muted-foreground sm:block">
+      <Badge
+        variant={
+          status === "FAILED" ? "destructive" : isActive ? "brand" : "subtle"
+        }
+        size="sm"
+        dot={isActive}
+      >
         {t(`common.taskStatus.${resolveStatusKey(status)}`)}
-      </span>
+      </Badge>
       <ArrowUpLeftIcon
-        className="h-5 w-5 text-muted-foreground transition group-hover:-translate-x-1 group-hover:translate-y-1 group-hover:text-foreground"
+        className="size-4 shrink-0 text-muted-foreground"
         aria-hidden="true"
       />
-    </Link>
+    </Card>
   );
 }
 
