@@ -18,9 +18,9 @@ describe("user fonts", () => {
   });
 
   it("is a family a template accepts (letters, digits, space, underscore, hyphen)", () => {
-    expect(/^[\p{L}\p{N} _-]{1,64}$/u.test(userFontFamily("0123456789abcdef"))).toBe(
-      true,
-    );
+    expect(
+      /^[\p{L}\p{N} _-]{1,64}$/u.test(userFontFamily("0123456789abcdef")),
+    ).toBe(true);
   });
 
   it("shows a file's name without its extension, short", () => {
@@ -34,6 +34,8 @@ describe("user fonts", () => {
     expect(fontProblem({ name: "a.woff2", size: 1000 })).toBeNull();
     expect(fontProblem({ name: "a.pdf", size: 1000 })).toBe("type");
     expect(fontProblem({ name: "a.ttf", size: 0 })).toBe("type");
-    expect(fontProblem({ name: "a.ttf", size: MAX_FONT_BYTES + 1 })).toBe("size");
+    expect(fontProblem({ name: "a.ttf", size: MAX_FONT_BYTES + 1 })).toBe(
+      "size",
+    );
   });
 });

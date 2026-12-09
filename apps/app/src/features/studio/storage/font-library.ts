@@ -37,7 +37,9 @@ export async function listFonts(): Promise<UserFont[]> {
 }
 
 /** A font file's bytes, or null when this device does not have it. */
-export async function loadFontData(family: string): Promise<ArrayBuffer | null> {
+export async function loadFontData(
+  family: string,
+): Promise<ArrayBuffer | null> {
   if (!isUserFont(family)) return null;
   try {
     const data = await localStore.getGlobal<ArrayBuffer>(dataName(family));

@@ -27,7 +27,10 @@ interface CaptionFontPickerProps {
  * The caption's font, one row at the top of its style sheet: the font PerPix ships, the user's own fonts, and a
  * chip to bring another. A font stays on this device; nothing of it is sent anywhere.
  */
-export function CaptionFontPicker({ family, onSelect }: CaptionFontPickerProps) {
+export function CaptionFontPicker({
+  family,
+  onSelect,
+}: CaptionFontPickerProps) {
   const { t } = useAppTranslate();
   const { fonts, add, remove } = useUserFonts();
   const picker = useRef<HTMLInputElement>(null);

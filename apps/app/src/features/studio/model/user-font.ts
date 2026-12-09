@@ -33,7 +33,10 @@ export const isUserFont = (family: string): boolean =>
 
 /** A file's name without its extension, trimmed and kept short enough to sit on a chip. */
 export const fontNameOf = (fileName: string, max = 32): string => {
-  const bare = fileName.replace(/\.[^./\\]*$/, "").replace(/[_]+/g, " ").trim();
+  const bare = fileName
+    .replace(/\.[^./\\]*$/, "")
+    .replace(/[_]+/g, " ")
+    .trim();
   const name = bare.length > 0 ? bare : "Font";
   return name.length > max ? `${name.slice(0, max - 1)}…` : name;
 };
@@ -46,7 +49,8 @@ export const fontProblem = (file: {
   size: number;
 }): FontProblem | null => {
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-  if (!(FONT_EXTENSIONS as readonly string[]).includes(extension)) return "type";
+  if (!(FONT_EXTENSIONS as readonly string[]).includes(extension))
+    return "type";
   if (file.size <= 0) return "type";
   return file.size > MAX_FONT_BYTES ? "size" : null;
 };

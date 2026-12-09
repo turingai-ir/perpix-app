@@ -20,13 +20,19 @@ export const subscribeFonts = (listener: () => void) => {
 export const isFontRegistered = (family: string): boolean =>
   registered.has(family);
 
+/** The set fonts are added to: the page's, or a worker's own. */
+const fontSet = (): FontFaceSet | undefined =>
+  typeof document === "undefined"
+    ? (globalThis as { fonts?: FontFaceSet }).fonts
+    : document.fonts;
+
 /** Makes `family` drawable from the font file's bytes; false when the file is not a font this browser opens. */
 export async function registerFont(
   family: string,
   data: ArrayBuffer,
 ): Promise<boolean> {
   if (registered.has(family)) return true;
-  const fonts = (globalThis as { fonts?: FontFaceSet }).fonts;
+  const fonts = fontSet();
   if (!fonts || typeof FontFace === "undefined") return false;
   try {
     // A file may be a variable font with a weight axis, or a static one: one range serves both.
