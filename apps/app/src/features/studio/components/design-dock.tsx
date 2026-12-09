@@ -1,9 +1,9 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
 import {
   ArrowRightIcon,
+  CaptionsIcon,
   CirclePlusIcon,
   EllipsisIcon,
-  PaletteIcon,
   SparklesIcon,
   TrashIcon,
   VideoIcon,
@@ -203,7 +203,7 @@ export function DesignDock({
         />
         <DockAction
           variant="tinted"
-          icon={<PaletteIcon aria-hidden />}
+          icon={<CaptionsIcon aria-hidden />}
           label={t("features.studio.caption.style")}
           onClick={() => onStyleCaption(caption)}
         />

@@ -125,7 +125,7 @@ test("a video from the device sends only its sound and gets a caption clip", asy
     0,
   );
   await expect(
-    page.getByRole("button", { name: "استایل", exact: true }),
+    page.getByRole("button", { name: "زیرنویس", exact: true }),
   ).toBeVisible();
   expect(sent.upload).toBe("audio/mpeg");
   expect(sent.transcript).toMatchObject({
@@ -191,7 +191,7 @@ test("on a phone, style sheet fits the video above it, dock stays compact, and t
     .getByRole("button");
   expect(await dockButtons.count()).toBeLessThanOrEqual(5);
   await expect(
-    page.getByRole("button", { name: "استایل", exact: true }),
+    page.getByRole("button", { name: "زیرنویس", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "ویرایش کلمه‌ها" })).toHaveCount(
     0,
@@ -201,7 +201,7 @@ test("on a phone, style sheet fits the video above it, dock stays compact, and t
   // Tapping a word seeks the playhead silently to that word's timestamp, and exact timing stays collapsed in an accordion.
   await page
     .getByRole("toolbar", { name: "ابزارهای طرح" })
-    .getByRole("button", { name: "استایل", exact: true })
+    .getByRole("button", { name: "زیرنویس", exact: true })
     .click();
   await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
   const words = page.getByTestId("caption-words").getByRole("button");

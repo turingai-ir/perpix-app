@@ -60,7 +60,7 @@ const openStyle = async (
   await page.locator("[data-clip-id='c1']").click();
   await page
     .getByRole("group", { name: "زیرنویس" })
-    .getByRole("button", { name: "استایل" })
+    .getByRole("button", { name: "زیرنویس" })
     .click();
   await expect(page.getByTestId("caption-font-picker")).toBeVisible();
   return studio;
@@ -107,7 +107,7 @@ test("a font the user brings is added in the style sheet, applied to the caption
   await page.locator("[data-clip-id='c1']").click();
   await page
     .getByRole("group", { name: "زیرنویس" })
-    .getByRole("button", { name: "استایل" })
+    .getByRole("button", { name: "زیرنویس" })
     .click();
   await expect(
     page
