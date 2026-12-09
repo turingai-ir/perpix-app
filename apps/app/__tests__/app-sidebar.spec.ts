@@ -86,7 +86,6 @@ test.describe("App sidebar", () => {
 
   test("excludes the collapsed desktop sidebar from keyboard and accessibility navigation and reopens it", async ({
     page,
-    browserName,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
@@ -147,24 +146,6 @@ test.describe("App sidebar", () => {
     await expect(galleryLink).toBeVisible();
     await galleryLink.focus();
     await expect(galleryLink).toBeFocused();
-    const editorLink = page.getByRole("link", {
-      name: /ویرایشگر تصویر\s+آزمایشی/,
-    });
-    if (browserName === "webkit") {
-      // Safari's link traversal depends on the OS keyboard-access preference.
-      // Verify native focusability and declared DOM order without an OS shortcut.
-      expect(
-        await editorLink.evaluate((link) => link.tabIndex),
-      ).toBeGreaterThanOrEqual(0);
-      const order = await sidebar
-        .locator("a")
-        .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-      expect(order.indexOf("/editor")).toBe(order.indexOf("/gallery") + 1);
-      await editorLink.focus();
-    } else {
-      await page.keyboard.press("Tab");
-    }
-    await expect(editorLink).toBeFocused();
   });
 
   test("returns focus to the desktop toggle when collapsing with focus inside", async ({
@@ -243,27 +224,6 @@ test.describe("App sidebar", () => {
       page.getByRole("dialog", { name: "بسته‌ها", exact: true }),
     ).toBeVisible();
     expect(pricingRequests).toHaveLength(1);
-  });
-
-  test("shows the experimental editor link under gallery", async ({ page }) => {
-    await page.goto("/");
-
-    const galleryLink = page.getByRole("link", { name: "گالری" });
-    const editorLink = page.getByRole("link", {
-      name: /ویرایشگر تصویر\s+آزمایشی/,
-    });
-
-    await expect(galleryLink).toBeVisible();
-    await expect(editorLink).toBeVisible();
-    await expect(editorLink).toHaveAttribute("href", "/editor");
-    await expect(editorLink.getByText("آزمایشی")).toBeVisible();
-
-    const galleryBox = await galleryLink.boundingBox();
-    const editorBox = await editorLink.boundingBox();
-
-    expect(galleryBox).not.toBeNull();
-    expect(editorBox).not.toBeNull();
-    expect(editorBox!.y).toBeGreaterThan(galleryBox!.y);
   });
 
   test("provides the configured Telegram support option", async ({ page }) => {

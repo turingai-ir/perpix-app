@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { openAuthenticatedEditor } from "../../editor/_tests/image-editor-test-setup";
+import { openAuthenticatedApp } from "../../../../__tests__/support/authenticated-app";
 
 test.beforeEach(async ({ page }) => {
-  await openAuthenticatedEditor(page);
+  await openAuthenticatedApp(page);
   await page.route("**/file-manager/user-files*", (route) =>
     route.fulfill({
       json: {
@@ -346,7 +346,7 @@ test("unfinished complete is not replayed on reconnection or reload", async ({
   await page.clock.fastForward(3_000);
   expect(completed).toBe(3);
   await page.reload();
-  await expect(page.getByRole("button", { name: "بازگشت" })).toBeVisible();
+  await expect(page.locator("h1")).toBeVisible();
   await page.evaluate(async () => {
     const path = "/src/features/file-manager/_tests/harness.tsx";
     (await import(/* @vite-ignore */ path)).mount();

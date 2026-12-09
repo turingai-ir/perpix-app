@@ -157,23 +157,6 @@ export const router = createBrowserRouter([
         },
       },
       {
-        path: APP_ROUTES_KEY.editor.path,
-        children: [
-          {
-            index: true,
-            lazy: lazyPage(() => import("@/pages/editor/page")),
-          },
-          {
-            path: ":fileUuid",
-            lazy: lazyPage(() => import("@/pages/editor/page")),
-          },
-        ],
-        loader: requireSession,
-        handle: {
-          title: APP_ROUTES_KEY.editor.meta.title,
-        },
-      },
-      {
         path: APP_ROUTES_KEY.studio.path,
         lazy: lazyPage(() => import("@/pages/studio/page")),
         loader: requireSession,

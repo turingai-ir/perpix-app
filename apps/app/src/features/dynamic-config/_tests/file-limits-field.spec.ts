@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { openAuthenticatedEditor } from "../../editor/_tests/image-editor-test-setup";
+import { openAuthenticatedApp } from "../../../../__tests__/support/authenticated-app";
 
 const video = (uuid: string, durationSeconds: number) => ({
   uuid,
@@ -17,7 +17,7 @@ const video = (uuid: string, durationSeconds: number) => ({
 });
 
 async function mountWithGallery(page: Page) {
-  await openAuthenticatedEditor(page);
+  await openAuthenticatedApp(page);
   await page.route("**/file-manager/user-files*", (route) =>
     route.fulfill({
       json: {

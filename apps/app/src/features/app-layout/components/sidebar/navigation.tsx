@@ -1,7 +1,6 @@
 import { type ComponentType, type FC } from "react";
 import { NavLink } from "react-router";
 import {
-  EditorIcon,
   GalleryIcon,
   HomeIcon,
   ImageIcon,
@@ -79,14 +78,6 @@ const AppLayoutSidebarNavigation: FC = () => {
       href: APP_ROUTES_KEY.gallery.path,
       Icon: GalleryIcon,
       tone: "neutral",
-    },
-    {
-      key: "editor",
-      label: t("pages.app.layout.sidebar.menu.editor.label"),
-      href: APP_ROUTES_KEY.editor.path,
-      Icon: EditorIcon,
-      tone: "neutral",
-      badge: t("pages.app.layout.sidebar.menu.editor.badge"),
     },
   ];
 

@@ -67,19 +67,6 @@ export function GalleryIcon(props: MenuIconProps) {
   );
 }
 
-export function EditorIcon(props: MenuIconProps) {
-  return (
-    <svg {...base} {...props}>
-      <path d="m4 20 9.5-9.5 3 3L7 23H4z" />
-      <path d="m12.5 5.5 1-2.5 1 2.5L17 6.5l-2.5 1-1 2.5-1-2.5-2.5-1z" />
-      <path
-        className="icon-accent"
-        d="m19 13 .6 1.4L21 15l-1.4.6L19 17l-.6-1.4L17 15l1.4-.6z"
-      />
-    </svg>
-  );
-}
-
 export function CreditIcon(props: MenuIconProps) {
   return (
     <svg {...base} {...props}>

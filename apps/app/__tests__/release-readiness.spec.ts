@@ -116,7 +116,6 @@ for (const viewport of [
         path: "/profile/wallet-transactions",
         ready: "[data-finance-page=wallet] h1",
       },
-      { path: "/editor", ready: "input[type=file]" },
       { path: `/payment/verify/${paymentId}`, ready: "h1" },
       { path: "/design-preview", ready: "h1" },
     ];

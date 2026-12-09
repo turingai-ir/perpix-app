@@ -2,12 +2,10 @@ import {
   ArrowLeft,
   ArrowRight,
   Download,
-  Image,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { Link } from "react-router";
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -90,19 +88,6 @@ export function GalleryViewerFooter(props: Props) {
         >
           <Download />
         </Button>
-        {isImage && (
-          <Link
-            to={`/editor/${props.fileId}`}
-            className={cn(
-              buttonVariants(),
-              viewerControlClass,
-              "h-11 active:scale-[0.97]",
-            )}
-          >
-            <Image />
-            {t("pages.editor.edit")}
-          </Link>
-        )}
       </div>
     </GalleryViewerBar>
   );

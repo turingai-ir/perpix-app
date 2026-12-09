@@ -1,8 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 
-import { mockAuthenticatedSession } from "../../../../__tests__/support/auth-session";
+import { mockAuthenticatedSession } from "./auth-session";
 
-export async function openAuthenticatedEditor(page: Page): Promise<void> {
+export async function openAuthenticatedApp(page: Page): Promise<void> {
   await mockAuthenticatedSession(page);
   await page.route("**/api/v1/user/me", (route) =>
     route.fulfill({
@@ -27,6 +27,6 @@ export async function openAuthenticatedEditor(page: Page): Promise<void> {
       route.fulfill({ contentType: "text/event-stream", body: "" }),
     );
   }
-  await page.goto("/editor");
-  await expect(page.getByRole("button", { name: "بازگشت" })).toBeVisible();
+  await page.goto("/design-preview");
+  await expect(page.locator("h1")).toBeVisible();
 }

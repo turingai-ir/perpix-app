@@ -1,16 +1,16 @@
 import { expect, test } from "@playwright/test";
-import { openAuthenticatedEditor } from "../../editor/_tests/image-editor-test-setup";
+import { openAuthenticatedApp } from "../../../../__tests__/support/authenticated-app";
 
 test("startup removes obsolete API caches and preserves editor drafts", async ({
   page,
 }) => {
-  await openAuthenticatedEditor(page);
+  await openAuthenticatedApp(page);
   await page.evaluate(async () => {
     const path = "/src/features/app-runtime/_tests/browser-store.ts";
     await (await import(/* @vite-ignore */ path)).seedOldCache();
   });
   await page.reload();
-  await expect(page.getByRole("button", { name: "بازگشت" })).toBeVisible();
+  await expect(page.locator("h1")).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(async () => {
@@ -23,7 +23,7 @@ test("startup removes obsolete API caches and preserves editor drafts", async ({
 test("requests fail instead of waiting in a disconnected queue", async ({
   page,
 }) => {
-  await openAuthenticatedEditor(page);
+  await openAuthenticatedApp(page);
   const result = await page.evaluate(async () => {
     const path = "/src/features/app-runtime/_tests/browser-store.ts";
     return (

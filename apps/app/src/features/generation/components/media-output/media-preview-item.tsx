@@ -1,8 +1,7 @@
 import type { FC } from "react";
 import { Download, Image as ImageIcon, Video } from "lucide-react";
-import { useNavigate } from "react-router";
 
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -47,7 +46,6 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
   missingActionLabel,
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const navigate = useNavigate();
   const {
     downloadUrl,
     handleDownload,
@@ -181,18 +179,6 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
 
         {!isError && (
           <div className="flex w-full shrink-0 items-center justify-center gap-3 pb-2">
-            {type === "image" && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="lg"
-                className="h-11 gap-2 px-5 text-base"
-                onClick={() => navigate(`/editor/${fileId}`)}
-              >
-                <ImageIcon className="h-4 w-4 text-success" />
-                <span>{t("pages.editor.edit")}</span>
-              </Button>
-            )}
             <a
               href={downloadUrl ?? "#"}
               download
