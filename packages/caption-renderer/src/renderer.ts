@@ -119,6 +119,14 @@ export interface CaptionWordHit {
   box: { x: number; y: number; width: number; height: number };
 }
 
+export interface CaptionPageHit {
+  startIndex: number;
+  count: number;
+  text: string;
+  fontSize: number;
+  box: { x: number; y: number; width: number; height: number };
+}
+
 interface Built {
   key: string;
   block: Group;
@@ -212,6 +220,70 @@ export class CaptionRenderer {
       y: built.centerY - built.boxHeight / 2,
       width: built.boxWidth,
       height: built.boxHeight,
+    };
+  }
+
+  /** Returns the currently active word (or first word of the active page) at `timeMs`, or `null` if none. */
+  activeWord(
+    timeMs: number,
+    width: number,
+    height: number,
+  ): CaptionWordHit | null {
+    const hit = pageAt(this.pages, timeMs);
+    if (!hit) return null;
+    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
+    if (!this.built || this.built.key !== key) {
+      this.render(timeMs, width, height);
+    }
+    const built = this.built;
+    if (!built || built.words.length === 0) return null;
+    const placed =
+      built.words.find(
+        (w) => timeMs >= w.word.startMs && timeMs <= w.word.endMs,
+      ) ?? built.words[0]!;
+    const lineGroup = placed.wrap.getParent();
+    const cx = built.block.x() + (lineGroup?.x() ?? 0) + placed.wrap.x();
+    const cy = built.block.y() + (lineGroup?.y() ?? 0) + placed.wrap.y();
+    const w = Math.max(placed.width, 1);
+    const h = Math.max(placed.height, 1);
+    const index = this.words.indexOf(placed.word);
+    if (index < 0) return null;
+    return {
+      index,
+      word: placed.word,
+      fontSize: built.fontSize,
+      box: { x: cx - w / 2, y: cy - h / 2, width: w, height: h },
+    };
+  }
+
+  /** Returns the currently active caption page at `timeMs`, or `null` if none. */
+  activePage(
+    timeMs: number,
+    width: number,
+    height: number,
+  ): CaptionPageHit | null {
+    const hit = pageAt(this.pages, timeMs);
+    if (!hit || hit.page.words.length === 0) return null;
+    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
+    if (!this.built || this.built.key !== key) {
+      this.render(timeMs, width, height);
+    }
+    const built = this.built;
+    if (!built) return null;
+    const firstWord = hit.page.words[0]!;
+    const startIndex = this.words.indexOf(firstWord);
+    if (startIndex < 0) return null;
+    return {
+      startIndex,
+      count: hit.page.words.length,
+      text: hit.page.words.map((w) => w.text).join(" "),
+      fontSize: built.fontSize,
+      box: {
+        x: built.centerX - built.boxWidth / 2,
+        y: built.centerY - built.boxHeight / 2,
+        width: Math.max(built.boxWidth, 1),
+        height: Math.max(built.boxHeight, 1),
+      },
     };
   }
 

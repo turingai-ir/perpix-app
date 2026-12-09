@@ -1,0 +1,124 @@
+import {
+  PaletteIcon,
+  PencilSimpleLineIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
+
+import { Button } from "@perpix/ui/components/button";
+import { useAppTranslate } from "@/shared/hooks";
+import type { CaptionObject } from "../objects/caption/caption-model";
+import { captionActivePage } from "../objects/caption/caption-painter";
+import type { DesignObject } from "../objects/registry";
+import type { CaptionPageTarget } from "./design-canvas";
+
+interface SelectionFloatingBarProps {
+  selected: DesignObject;
+  box: { x: number; y: number; width: number; height: number };
+  scale: number;
+  paper: { width: number; height: number };
+  clockTime: number;
+  onEditText?: ((id: string) => void) | undefined;
+  onEditCaption?: ((caption: CaptionObject) => void) | undefined;
+  onEditCaptionPage?: ((hit: CaptionPageTarget) => void) | undefined;
+  onStyleCaption?: ((caption: CaptionObject) => void) | undefined;
+  onDeleteObject?: ((object: DesignObject) => void) | undefined;
+}
+
+/**
+ * Compact Canva-style floating action bar anchored above (or below) the selected object.
+ */
+export function SelectionFloatingBar({
+  selected,
+  box,
+  scale,
+  paper,
+  clockTime,
+  onEditText,
+  onEditCaption,
+  onEditCaptionPage,
+  onStyleCaption,
+  onDeleteObject,
+}: SelectionFloatingBarProps) {
+  const { t } = useAppTranslate();
+
+  return (
+    <div
+      className="pointer-events-auto absolute z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-pill border border-border-hairline bg-background/90 px-1.5 py-1 shadow-popover backdrop-blur-md"
+      style={{
+        left: Math.min(Math.max(box.x * scale, 72), Math.max(72, paper.width - 72)),
+        top:
+          (box.y - box.height / 2) * scale > 48
+            ? (box.y - box.height / 2) * scale - 42
+            : Math.min(paper.height - 40, (box.y + box.height / 2) * scale + 10),
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      {selected.kind === "caption" ? (
+        <>
+          {onEditCaptionPage ? (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              shape="pill"
+              aria-label={t("features.studio.caption.editWord")}
+              onClick={() => {
+                const hit = captionActivePage(selected, clockTime);
+                if (hit) {
+                  onEditCaptionPage({
+                    captionId: selected.id,
+                    startIndex: hit.startIndex,
+                    count: hit.count,
+                    text: hit.text,
+                    box: hit.box,
+                    fontSize: hit.fontSize,
+                  });
+                } else {
+                  onEditCaption?.(selected);
+                }
+              }}
+            >
+              <PencilSimpleLineIcon aria-hidden />
+            </Button>
+          ) : null}
+          {onStyleCaption ? (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              shape="pill"
+              aria-label={t("features.studio.caption.style")}
+              onClick={() => onStyleCaption(selected)}
+            >
+              <PaletteIcon aria-hidden />
+            </Button>
+          ) : null}
+        </>
+      ) : null}
+      {selected.kind === "text" && onEditText ? (
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          shape="pill"
+          aria-label={t("features.studio.dock.editText")}
+          onClick={() => onEditText(selected.id)}
+        >
+          <PencilSimpleLineIcon aria-hidden />
+        </Button>
+      ) : null}
+      {onDeleteObject ? (
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          shape="pill"
+          aria-label={t("features.studio.dock.delete")}
+          onClick={() => onDeleteObject(selected)}
+        >
+          <TrashIcon aria-hidden />
+        </Button>
+      ) : null}
+    </div>
+  );
+}

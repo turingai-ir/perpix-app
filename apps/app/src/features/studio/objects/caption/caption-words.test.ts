@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   nudgeWord,
   removeWord,
+  replacePageWords,
   setWordText,
   wordDesignTime,
 } from "./caption-words";
@@ -47,5 +48,38 @@ describe("caption words", () => {
     expect(
       wordDesignTime({ startMs: 12000 }, { start: 5, duration: 4, offset: 3 }),
     ).toBe(9);
+  });
+
+  it("replaces a page preserving timing when word count matches", () => {
+    const styled = [
+      { text: "hello", startMs: 100, endMs: 400, role: "accent" as const },
+      { text: "world", startMs: 400, endMs: 900, emphasis: true },
+      { text: "next", startMs: 1000, endMs: 1500 },
+    ];
+    const next = replacePageWords(styled, 0, 2, "سلام دنیا");
+    expect(next).toEqual([
+      { text: "سلام", startMs: 100, endMs: 400, role: "accent" },
+      { text: "دنیا", startMs: 400, endMs: 900, emphasis: true },
+      { text: "next", startMs: 1000, endMs: 1500 },
+    ]);
+  });
+
+  it("replaces a page redistributing time span when word count changes", () => {
+    const styled = [
+      { text: "a", startMs: 100, endMs: 400 },
+      { text: "b", startMs: 400, endMs: 900 },
+      { text: "next", startMs: 1000, endMs: 1500 },
+    ];
+    const next = replacePageWords(styled, 0, 2, "one two three four");
+    expect(next).toHaveLength(5);
+    expect(next.slice(0, 4).map((w) => w.text)).toEqual([
+      "one",
+      "two",
+      "three",
+      "four",
+    ]);
+    expect(next[0]?.startMs).toBe(100);
+    expect(next[3]?.endMs).toBe(900);
+    expect(next[4]).toEqual({ text: "next", startMs: 1000, endMs: 1500 });
   });
 });

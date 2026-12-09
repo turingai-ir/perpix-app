@@ -76,3 +76,42 @@ export const wordDesignTime = (
     Math.max(caption.start, caption.start + inClip),
   );
 };
+
+/**
+ * Replaces the words of one caption page (`[startIndex, startIndex + count)`) with
+ * whitespace-separated tokens from `nextText`. Preserves per-word timing and styling
+ * when the word count is unchanged; otherwise distributes the page's time span evenly.
+ */
+export const replacePageWords = (
+  words: readonly CaptionWord[],
+  startIndex: number,
+  count: number,
+  nextText: string,
+): CaptionWord[] => {
+  if (count <= 0 || startIndex < 0 || startIndex + count > words.length) {
+    return [...words];
+  }
+  const tokens = nextText.trim().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return [...words];
+
+  const slice = words.slice(startIndex, startIndex + count);
+  const replacement: CaptionWord[] =
+    tokens.length === count
+      ? slice.map((word, i) => ({ ...word, text: tokens[i]! }))
+      : (() => {
+          const spanStart = slice[0]!.startMs;
+          const spanEnd = Math.max(spanStart + tokens.length, slice[count - 1]!.endMs);
+          const step = (spanEnd - spanStart) / tokens.length;
+          return tokens.map((text, i) => {
+            const startMs = Math.round(spanStart + i * step);
+            const endMs = Math.max(startMs + 1, Math.round(spanStart + (i + 1) * step));
+            return { text, startMs, endMs };
+          });
+        })();
+
+  return [
+    ...words.slice(0, startIndex),
+    ...replacement,
+    ...words.slice(startIndex + count),
+  ];
+};

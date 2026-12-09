@@ -13,7 +13,6 @@ import type { DesignDocument } from "../model/document";
 import { isVisibleAt } from "../model/timeline";
 import { CanvasCaptionWordEditor } from "../objects/caption/canvas-caption-word-editor";
 import type { CaptionObject } from "../objects/caption/caption-model";
-import { captionWordAt } from "../objects/caption/caption-painter";
 import type { DesignObject } from "../objects/registry";
 import { CanvasTextEditor } from "../objects/text/canvas-text-editor";
 import type { TextObject } from "../objects/text/text-model";
@@ -34,9 +33,11 @@ import {
   type PlaySurfaceHandle,
 } from "./play-surface";
 
-export interface CaptionWordTarget {
+export interface CaptionPageTarget {
   captionId: string;
-  wordIndex: number;
+  startIndex: number;
+  count: number;
+  text: string;
   box: { x: number; y: number; width: number; height: number };
   fontSize: number;
 }
@@ -54,20 +55,15 @@ interface DesignCanvasProps {
   onEditText?: (id: string) => void;
   onCommitText?: (id: string, text: string) => void;
   onCancelEditText?: () => void;
-  editingCaptionWord?: CaptionWordTarget | null;
-  onEditCaptionWord?: (hit: CaptionWordTarget) => void;
-  onStepCaptionWord?: (
+  editingCaptionPage?: CaptionPageTarget | null;
+  onEditCaptionPage?: (hit: CaptionPageTarget) => void;
+  onCommitCaptionPage?: (
     captionId: string,
-    wordIndex: number,
-    delta: -1 | 1,
-    draft: string,
-  ) => void;
-  onCommitCaptionWord?: (
-    captionId: string,
-    wordIndex: number,
+    startIndex: number,
+    count: number,
     text: string,
   ) => void;
-  onCancelEditCaptionWord?: () => void;
+  onCancelEditCaptionPage?: () => void;
   onEditCaption?: (caption: CaptionObject) => void;
   onStyleCaption?: (caption: CaptionObject) => void;
   onDeleteObject?: (object: DesignObject) => void;
@@ -104,11 +100,10 @@ export function DesignCanvas({
   onEditText,
   onCommitText,
   onCancelEditText,
-  editingCaptionWord,
-  onEditCaptionWord,
-  onStepCaptionWord,
-  onCommitCaptionWord,
-  onCancelEditCaptionWord,
+  editingCaptionPage,
+  onEditCaptionPage,
+  onCommitCaptionPage,
+  onCancelEditCaptionPage,
   onEditCaption,
   onStyleCaption,
   onDeleteObject,
@@ -179,54 +174,12 @@ export function DesignCanvas({
       )
     : undefined;
 
-  const editingCaption = editingCaptionWord
-    ? objects.find(
-        (object): object is CaptionObject =>
-          object.kind === "caption" &&
-          object.id === editingCaptionWord.captionId,
-      )
-    : undefined;
-  const editingWord =
-    editingCaption && editingCaptionWord
-      ? editingCaption.words[editingCaptionWord.wordIndex]
-      : undefined;
-
-  const hasCaptions = objects.some((object) => object.kind === "caption");
   const activeVideo = objects.find(
     (object): object is VideoObject =>
       object.kind === "video" &&
       (!playhead || isVisibleAt(object, clock.time, duration)),
   );
   const videoStatus = useMediaStatus(designId, activeVideo?.mediaId ?? "");
-
-  const hitCaptionWord = (
-    canvasX: number,
-    canvasY: number,
-    renderIfNeeded: boolean,
-  ): CaptionWordTarget | null => {
-    if (!scale || !hasCaptions) return null;
-    for (let i = objects.length - 1; i >= 0; i -= 1) {
-      const object = objects[i];
-      if (!object || object.kind !== "caption") continue;
-      if (playhead && !isVisibleAt(object, clock.time, duration)) continue;
-      const hit = captionWordAt(
-        object,
-        clock.time,
-        canvasX,
-        canvasY,
-        renderIfNeeded,
-      );
-      if (hit) {
-        return {
-          captionId: object.id,
-          wordIndex: hit.index,
-          box: hit.box,
-          fontSize: hit.fontSize,
-        };
-      }
-    }
-    return null;
-  };
 
   return (
     <div
@@ -266,7 +219,9 @@ export function DesignCanvas({
             objects={objects}
             selected={selected}
             movingId={movingId}
-            editingTextId={editingText?.id ?? (editingCaptionWord ? editingCaptionWord.captionId : null)}
+            editingTextId={
+              editingText?.id ?? editingCaptionPage?.captionId ?? null
+            }
             timed={playhead !== null}
             clock={clock}
             duration={duration}
@@ -278,8 +233,7 @@ export function DesignCanvas({
             onEditCaption={onEditCaption}
             onStyleCaption={onStyleCaption}
             onDeleteObject={onDeleteObject}
-            hitCaptionWord={hitCaptionWord}
-            onEditCaptionWord={onEditCaptionWord}
+            onEditCaptionPage={onEditCaptionPage}
           />
           {activeVideo && videoStatus === "missing" ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
@@ -299,7 +253,7 @@ export function DesignCanvas({
           !playing &&
           !selected &&
           !editingText &&
-          !editingCaptionWord ? (
+          !editingCaptionPage ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-background/60 text-foreground shadow-popover backdrop-blur-sm">
                 <PlayIcon weight="fill" className="size-5" aria-hidden />
@@ -316,42 +270,26 @@ export function DesignCanvas({
               onCancel={onCancelEditText}
             />
           ) : null}
-          {editingCaptionWord &&
-          editingWord &&
-          onCommitCaptionWord &&
-          onCancelEditCaptionWord ? (
+          {editingCaptionPage &&
+          onCommitCaptionPage &&
+          onCancelEditCaptionPage ? (
             <CanvasCaptionWordEditor
-              key={`${editingCaptionWord.captionId}-${editingCaptionWord.wordIndex}`}
-              initialText={editingWord.text}
-              box={editingCaptionWord.box}
-              fontSize={editingCaptionWord.fontSize}
+              key={`${editingCaptionPage.captionId}-page-${editingCaptionPage.startIndex}`}
+              initialText={editingCaptionPage.text}
+              box={editingCaptionPage.box}
+              fontSize={editingCaptionPage.fontSize}
               scale={scale}
               paperWidth={paper.width}
               paperHeight={paper.height}
-              canPrev={editingCaptionWord.wordIndex > 0}
-              canNext={
-                editingCaption !== undefined &&
-                editingCaptionWord.wordIndex < editingCaption.words.length - 1
-              }
-              onStep={
-                onStepCaptionWord
-                  ? (delta, draft) =>
-                      onStepCaptionWord(
-                        editingCaptionWord.captionId,
-                        editingCaptionWord.wordIndex,
-                        delta,
-                        draft,
-                      )
-                  : undefined
-              }
               onCommit={(text) =>
-                onCommitCaptionWord(
-                  editingCaptionWord.captionId,
-                  editingCaptionWord.wordIndex,
+                onCommitCaptionPage(
+                  editingCaptionPage.captionId,
+                  editingCaptionPage.startIndex,
+                  editingCaptionPage.count,
                   text,
                 )
               }
-              onCancel={onCancelEditCaptionWord}
+              onCancel={onCancelEditCaptionPage}
             />
           ) : null}
         </figure>

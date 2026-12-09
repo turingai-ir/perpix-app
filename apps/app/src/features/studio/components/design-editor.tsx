@@ -1,37 +1,22 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
-import { useClipActions } from "../hooks/use-clip-actions";
-import { useDeleteKey } from "../hooks/use-delete-key";
 import { useDesignDocument } from "../hooks/use-design-document";
+import { useEditorActions } from "../hooks/use-editor-actions";
 import { useExportCapabilities } from "../hooks/use-export-capabilities";
 import { useHistoryKeys } from "../hooks/use-history-keys";
 import { usePlayhead, usePlaying } from "../hooks/use-playhead";
 import { useVideoExport } from "../hooks/use-video-export";
-import { captionsOfVideo, isLinked } from "../model/caption-link";
 import type { Design } from "../model/design";
-import { resolveDockContext } from "../model/dock-context";
 import type { DesignDocument } from "../model/document";
 import { isExportFps, type ExportFps } from "../model/export-capability";
-import {
-  DEFAULT_CLIP,
-  MAX_DURATION,
-  endOf,
-  isVisibleAt,
-  roundTime,
-  timingAt,
-  type Timing,
-} from "../model/timeline";
+import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
 import { timelinePanelHeight } from "../model/timeline-layout";
 import { AutoCaptionPanel } from "../objects/caption/auto-caption-button";
 import { CaptionEditPanel } from "../objects/caption/caption-edit-panel";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { CaptionStylePanel } from "../objects/caption/caption-style-panel";
-import { setWordText, wordDesignTime } from "../objects/caption/caption-words";
-import type { CaptionWordTarget } from "./design-canvas";
-import { withTiming, type DesignObject } from "../objects/registry";
-import { createTextObject, heightFor } from "../objects/text/text-model";
-import type { VideoObject } from "../objects/video/video-model";
+import type { CaptionPageTarget } from "./design-canvas";
 import {
   rememberExportQuality,
   storedExportQuality,
@@ -113,8 +98,8 @@ export function DesignEditor({
   const [stylingCaptionId, setStylingCaptionId] = useState<string | null>(null);
   const [styleAfterCreated, setStyleAfterCreated] = useState(false);
   const [editingCaptionId, setEditingCaptionId] = useState<string | null>(null);
-  const [editingCaptionWord, setEditingCaptionWord] =
-    useState<CaptionWordTarget | null>(null);
+  const [editingCaptionPage, setEditingCaptionPage] =
+    useState<CaptionPageTarget | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [timingOpen, setTimingOpen] = useState(false);
@@ -129,27 +114,40 @@ export function DesignEditor({
   const [movingId, setMovingId] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
 
-  const uncaptionedVideos = document.objects.filter(
-    (object): object is VideoObject =>
-      object.kind === "video" &&
-      object.hasAudio &&
-      captionsOfVideo(document.objects, object.id).length === 0,
-  );
-  const uncaptionedVideo =
-    uncaptionedVideos.find((video) => video.id === selectedId) ??
-    uncaptionedVideos.find((video) =>
-      isVisibleAt(video, playhead.time, document.duration),
-    ) ??
-    uncaptionedVideos[0];
-
-  const clips = document.objects.filter((object) => !isLinked(object));
-  const selected = document.objects.find((object) => object.id === selectedId);
-  const activeContext = resolveDockContext(
-    document.objects,
+  const {
+    uncaptionedVideos,
+    uncaptionedVideo,
+    clips,
+    selected,
+    targetObject,
+    create,
+    swap,
+    selectFromTimeline,
+    toggleTimeline,
+    nudgeTarget,
+    removeTarget,
+    clipActions,
+    openAddPanel,
+    commitText,
+    cancelEditText,
+    commitCaptionPage,
+    handleEditText,
+  } = useEditorActions({
+    design,
+    editing,
+    playhead,
     selectedId,
-    playhead.time,
-  );
-  const targetObject = activeContext.targetObject;
+    setSelectedId,
+    editingTextId,
+    setEditingTextId,
+    setEditingCaptionPage,
+    setAddTiming,
+    setAdding,
+    timelineOpen,
+    setTimelineOpen,
+    rememberTimeline,
+  });
+
   const stylingCaption = document.objects.find(
     (object): object is CaptionObject =>
       object.kind === "caption" && object.id === stylingCaptionId,
@@ -157,180 +155,6 @@ export function DesignEditor({
   const editingCaption = document.objects.find(
     (object): object is CaptionObject =>
       object.kind === "caption" && object.id === editingCaptionId,
-  );
-
-  const create = (object: DesignObject) => {
-    editing.add(object);
-    setSelectedId((isLinked(object) && object.videoId) || object.id);
-    if (object.kind === "video") playhead.seek(object.start);
-  };
-  const swap = (oldId: string, next: DesignObject) => {
-    editing.swap(oldId, next);
-    setSelectedId((isLinked(next) && next.videoId) || next.id);
-  };
-  const selectFromTimeline = (id: string) => {
-    setSelectedId(id);
-    const object = document.objects.find((candidate) => candidate.id === id);
-    if (object && !isVisibleAt(object, playhead.time, document.duration)) {
-      playhead.seek(object.start);
-    }
-  };
-  const toggleTimeline = () => {
-    playhead.pause();
-    rememberTimeline(!timelineOpen);
-    setTimelineOpen(!timelineOpen);
-  };
-  const nudgeTarget = (timing: Timing) => {
-    if (!targetObject) return;
-    const next = withTiming(targetObject, timing);
-    replace(next, `nudge:${targetObject.id}`);
-    if (!isVisibleAt(next, playhead.time, document.duration)) {
-      playhead.seek(timing.start);
-    }
-  };
-  const removeTarget = (target: DesignObject | undefined = selected) => {
-    if (!target) return;
-    editing.remove(target.id);
-    if (selectedId === target.id) setSelectedId(null);
-  };
-  useDeleteKey(() => removeTarget(selected));
-  const clipActions = useClipActions({
-    selected: targetObject ?? undefined,
-    count: document.objects.length,
-    layerOf: (id) => document.objects.findIndex((object) => object.id === id),
-    playhead,
-    split: editing.split,
-    duplicate: editing.duplicate,
-    moveToLayer: editing.moveToLayer,
-    resize: editing.resize,
-    select: setSelectedId,
-    enabled: timelineOpen,
-  });
-
-  const openAddPanel = (kind: string) => {
-    if (kind === "text") {
-      playhead.pause();
-      const created = createTextObject(
-        "",
-        design,
-        timingAt(playhead.time, document.duration),
-      );
-      create(created);
-      setEditingTextId(created.id);
-      return;
-    }
-    if (kind === "video") {
-      const videos = document.objects.filter(
-        (object): object is VideoObject => object.kind === "video",
-      );
-      if (videos.length > 0) {
-        const lastEnd = roundTime(Math.max(...videos.map(endOf)));
-        setAddTiming(
-          lastEnd < MAX_DURATION - 0.5
-            ? { start: lastEnd, duration: DEFAULT_CLIP }
-            : timingAt(playhead.time, document.duration),
-        );
-        setAdding(kind);
-        return;
-      }
-    }
-    setAddTiming(timingAt(playhead.time, document.duration));
-    setAdding(kind);
-  };
-
-  const commitText = (id: string, text: string) => {
-    setEditingTextId(null);
-    const current = document.objects.find(
-      (object) => object.id === id && object.kind === "text",
-    );
-    if (!current || current.kind !== "text") return;
-    if (text.trim().length === 0) {
-      if (current.text.trim().length === 0) removeTarget(current);
-      return;
-    }
-    replace({
-      ...current,
-      text,
-      height: heightFor(text, current.fontSize, current.width, current.weight),
-    });
-  };
-
-  const cancelEditText = () => {
-    if (!editingTextId) return;
-    const current = document.objects.find(
-      (object) => object.id === editingTextId && object.kind === "text",
-    );
-    setEditingTextId(null);
-    if (current?.kind === "text" && current.text.trim().length === 0) {
-      removeTarget(current);
-    }
-  };
-
-  const commitCaptionWord = (
-    captionId: string,
-    wordIndex: number,
-    text: string,
-  ) => {
-    setEditingCaptionWord(null);
-    const trimmed = text.trim();
-    if (!trimmed) return;
-    const caption = document.objects.find(
-      (object): object is CaptionObject =>
-        object.kind === "caption" && object.id === captionId,
-    );
-    if (!caption) return;
-    replace({
-      ...caption,
-      words: setWordText(caption.words, wordIndex, trimmed),
-    });
-  };
-
-  const stepCaptionWord = (
-    captionId: string,
-    wordIndex: number,
-    delta: -1 | 1,
-    draft: string,
-  ) => {
-    const caption = document.objects.find(
-      (object): object is CaptionObject =>
-        object.kind === "caption" && object.id === captionId,
-    );
-    if (!caption) return;
-    const trimmed = draft.trim();
-    const updatedWords = trimmed
-      ? setWordText(caption.words, wordIndex, trimmed)
-      : caption.words;
-    if (trimmed) {
-      replace({ ...caption, words: updatedWords });
-    }
-    const nextIndex = wordIndex + delta;
-    const target = updatedWords[nextIndex];
-    if (!target) {
-      setEditingCaptionWord(null);
-      return;
-    }
-    playhead.pause();
-    playhead.seek(wordDesignTime(target, caption));
-    setEditingCaptionWord((prev) =>
-      prev
-        ? { ...prev, wordIndex: nextIndex }
-        : {
-            captionId,
-            wordIndex: nextIndex,
-            box: { x: caption.x - 40, y: caption.y - 20, width: 80, height: 40 },
-            fontSize: 32,
-          },
-    );
-  };
-
-  const handleEditText = useCallback(
-    (id: string) => {
-      playhead.pause();
-      setEditingCaptionWord(null);
-      setSelectedId(id);
-      setEditingTextId(id);
-    },
-    [playhead],
   );
 
   const hasVideo = document.objects.some((object) => object.kind === "video");
@@ -447,32 +271,31 @@ export function DesignEditor({
         onEditText={handleEditText}
         onCommitText={commitText}
         onCancelEditText={cancelEditText}
-        editingCaptionWord={editingCaptionWord}
-        onEditCaptionWord={(hit) => {
+        editingCaptionPage={editingCaptionPage}
+        onEditCaptionPage={(hit) => {
           playhead.pause();
           setEditingTextId(null);
-          setEditingCaptionWord(hit);
+          setEditingCaptionPage(hit);
         }}
-        onStepCaptionWord={stepCaptionWord}
-        onCommitCaptionWord={commitCaptionWord}
-        onCancelEditCaptionWord={() => setEditingCaptionWord(null)}
+        onCommitCaptionPage={commitCaptionPage}
+        onCancelEditCaptionPage={() => setEditingCaptionPage(null)}
         onEditCaption={(caption) => {
           playhead.pause();
-          setEditingCaptionWord(null);
+          setEditingCaptionPage(null);
           setEditingCaptionId(caption.id);
         }}
         onStyleCaption={(caption) => {
-          setEditingCaptionWord(null);
+          setEditingCaptionPage(null);
           setStyleAfterCreated(false);
           setStylingCaptionId(caption.id);
         }}
         onDeleteObject={(object) => {
-          setEditingCaptionWord(null);
+          setEditingCaptionPage(null);
           removeTarget(object);
         }}
         onSelect={(id) => {
           if (id !== editingTextId) setEditingTextId(null);
-          setEditingCaptionWord(null);
+          setEditingCaptionPage(null);
           setSelectedId(id);
         }}
         onObjectChange={replace}

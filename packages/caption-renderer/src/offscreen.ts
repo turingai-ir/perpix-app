@@ -1,6 +1,10 @@
 import { Konva, Layer } from "./konva";
-import { CaptionRenderer, type CaptionWordHit } from "./renderer";
-export type { CaptionWordHit };
+import {
+  CaptionRenderer,
+  type CaptionPageHit,
+  type CaptionWordHit,
+} from "./renderer";
+export type { CaptionPageHit, CaptionWordHit };
 import type { CaptionTemplate } from "./template";
 import type { CaptionWord } from "./words";
 
@@ -44,6 +48,12 @@ export function offscreenCaptions(
     },
     wordAt(timeMs: number, x: number, y: number): CaptionWordHit | null {
       return renderer.wordAt(timeMs, width, height, x, y);
+    },
+    activeWord(timeMs: number): CaptionWordHit | null {
+      return renderer.activeWord(timeMs, width, height);
+    },
+    activePage(timeMs: number): CaptionPageHit | null {
+      return renderer.activePage(timeMs, width, height);
     },
     blockBox(timeMs: number) {
       return renderer.blockBox(timeMs, width, height);
