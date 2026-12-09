@@ -129,6 +129,7 @@ function ToolbarButton({
 }: ToolbarButtonProps) {
   const handleClick: ToolbarPrimitive.Button.Props["onClick"] = (event) => {
     if (disabled) return;
+    pulseChildIcons(event.currentTarget);
     triggerHaptic("selection");
     onClick?.(event);
   };

@@ -11,6 +11,14 @@ import { captionActivePage } from "../objects/caption/caption-painter";
 import type { DesignObject } from "../objects/registry";
 import type { CaptionPageTarget } from "./design-canvas";
 
+/**
+ * The bar sits above the selection with room for the turn handle between them (the handle floats 26 pixels over
+ * the frame): a bar closer than that covers the handle and takes the press meant for it.
+ */
+const ABOVE_OFFSET = 76;
+/** Under this much room above the selection the bar goes below it. */
+const ABOVE_ROOM = 84;
+
 interface SelectionFloatingBarProps {
   selected: DesignObject;
   box: { x: number; y: number; width: number; height: number };
@@ -50,8 +58,8 @@ export function SelectionFloatingBar({
           Math.max(72, paper.width - 72),
         ),
         top:
-          (box.y - box.height / 2) * scale > 48
-            ? (box.y - box.height / 2) * scale - 42
+          (box.y - box.height / 2) * scale > ABOVE_ROOM
+            ? (box.y - box.height / 2) * scale - ABOVE_OFFSET
             : Math.min(
                 paper.height - 40,
                 (box.y + box.height / 2) * scale + 10,

@@ -104,6 +104,7 @@ function Button({
 
   const handleClick: ButtonPrimitive.Props["onClick"] = (event) => {
     if (isDisabled) return;
+    pulseChildIcons(event.currentTarget);
     if (haptic !== false) {
       if (typeof haptic === "string") {
         triggerHaptic(haptic);

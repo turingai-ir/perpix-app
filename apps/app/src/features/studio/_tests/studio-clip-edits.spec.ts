@@ -113,8 +113,12 @@ test("the selected clip is cut at the playhead with S, and copied from the timel
   const pps = Number(
     await page.getByTestId("timeline").getAttribute("data-pixels-per-second"),
   );
-  // The ruler paints in three layers; a press lands on the top one.
-  const ruler = page.getByTestId("timeline").locator("canvas").nth(2);
+  // The ruler's marks are a canvas that takes no press; the ruler itself is the element around it.
+  const ruler = page
+    .getByTestId("timeline")
+    .locator("canvas")
+    .first()
+    .locator("xpath=..");
   await ruler.click({ position: { x: 14 + pps, y: 14 } });
   await expect(page.getByRole("status", { name: "زمان" })).toContainText(
     "0:01.0",

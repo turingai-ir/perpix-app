@@ -35,7 +35,7 @@ export function StudioAiHero({ onCreate }: StudioAiHeroProps) {
   const { t } = useAppTranslate();
 
   return (
-    <div className="mx-auto flex min-h-80 max-w-3xl flex-col items-center justify-center py-4">
+    <div className="mx-auto flex min-h-0 max-w-3xl flex-col items-center justify-center py-2 sm:min-h-80 sm:py-4">
       <Card
         variant="glass"
         padding="default"
@@ -74,7 +74,7 @@ export function StudioAiHero({ onCreate }: StudioAiHeroProps) {
           {CAPABILITIES.map(({ key, Icon }) => (
             <li
               key={key}
-              className="flex flex-col gap-group rounded-card border border-border/50 bg-background/50 p-inset"
+              className="flex flex-col gap-1 rounded-card border border-border/50 bg-background/50 p-3 sm:gap-group sm:p-inset"
             >
               <div className="flex size-8 items-center justify-center rounded-control bg-primary/10 text-primary">
                 <Icon className="size-4" aria-hidden />

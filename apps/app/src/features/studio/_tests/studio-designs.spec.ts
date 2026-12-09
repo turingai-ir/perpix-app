@@ -439,13 +439,13 @@ test("a selected object shows beyond the paper, an unselected one does not", asy
 });
 
 /**
- * The timeline paints in layers, one canvas each, and a press lands on the top one of a stage: the ruler's
- * playhead layer (the third canvas), and the tracks' playhead layer (the sixth).
+ * The ruler's marks and the tracks' grid are canvases that take no press: a press lands on the element around
+ * them, the ruler (the marks' parent) and the tracks stage (the grid's wrapper's parent).
  */
 const rulerCanvas = (page: Page) =>
-  page.getByTestId("timeline").locator("canvas").nth(2);
+  page.getByTestId("timeline").locator("canvas").first().locator("xpath=..");
 const tracksCanvas = (page: Page) =>
-  page.getByTestId("timeline").locator("canvas").nth(5);
+  page.getByTestId("timeline").locator("canvas").nth(1).locator("xpath=../..");
 
 const pixelsPerSecond = async (page: Page) =>
   Number(

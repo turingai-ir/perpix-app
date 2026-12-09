@@ -10,7 +10,7 @@ import { cn } from "@perpix/ui/lib/utils";
 type SheetSide = "bottom" | "top" | "inline-start" | "inline-end";
 
 const sheetVariants = cva(
-  "has-([data-slot=sheet-body]):overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-block overflow-y-auto overscroll-contain p-inset-lg outline-none",
+  "has-([data-slot=sheet-body]):overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-3 overflow-y-auto overscroll-contain p-inset outline-none sm:gap-block sm:p-inset-lg",
   {
     variants: {
       variant: {
@@ -85,7 +85,7 @@ function SheetGrabber({
   return (
     <div
       aria-hidden="true"
-      className="group -mx-inset-lg -mt-inset-lg flex shrink-0 cursor-grab touch-none items-center justify-center pt-3 pb-2 active:cursor-grabbing pointer-coarse:min-h-touch"
+      className="group -mx-inset -mt-inset flex shrink-0 cursor-grab touch-none items-center justify-center pt-2 pb-1 active:cursor-grabbing sm:-mx-inset-lg sm:-mt-inset-lg sm:pt-3 sm:pb-2 pointer-coarse:min-h-touch"
       {...handlers}
     >
       <span className="h-1 w-11 rounded-full bg-foreground/25 transition-colors group-active:bg-foreground/45 forced-colors:bg-[ButtonText]" />

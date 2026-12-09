@@ -94,7 +94,7 @@ export function StudioScreen({
           ...(typing ? { paddingTop: "0.5rem" } : null),
         }}
         className={cn(
-          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+5.5rem)] md:px-inset-lg",
+          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+4.5rem)] md:px-inset-lg md:pt-[calc(env(safe-area-inset-top)+5.5rem)]",
           fill
             ? "overflow-clip pb-[calc(env(safe-area-inset-bottom)+5.25rem)]"
             : "overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",

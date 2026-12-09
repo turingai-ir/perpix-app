@@ -5,14 +5,17 @@ import {
   type CaptionWord,
 } from "@perpix/caption-renderer";
 import { isUserFont } from "../../model/user-font";
+import { isStudioFont } from "./studio-fonts";
 
-/** A preset's look in place of the caption's, keeping where the user put it and the font the user brought. */
+/** A preset's look in place of the caption's, keeping where the user put it and the font the user picked. */
 export const withPreset = (
   current: CaptionTemplate,
   config: unknown,
 ): CaptionTemplate => {
   const next = normalizeTemplate(config);
-  const keepsFont = isUserFont(current.base.font.family);
+  const keepsFont =
+    isUserFont(current.base.font.family) ||
+    isStudioFont(current.base.font.family);
   return {
     ...next,
     base: keepsFont

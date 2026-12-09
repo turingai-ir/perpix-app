@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   PlusIcon,
   Trash2Icon,
@@ -12,6 +12,11 @@ import { useAppTranslate } from "@/shared/hooks";
 import { useUserFonts } from "../../hooks/use-user-fonts";
 import { FONT_ACCEPT, isUserFont } from "../../model/user-font";
 import { FontRejected } from "../../storage/font-library";
+import {
+  ensureStudioFontsLoaded,
+  isStudioFont,
+  STUDIO_SAMPLE_FONTS,
+} from "./studio-fonts";
 
 /** The font every caption starts with: the one PerPix ships. */
 const BUILT_IN = "Dastkhat";
@@ -38,13 +43,20 @@ export function CaptionFontPicker({
   const key = (name: string, values?: Record<string, string | number>) =>
     t(`features.studio.font.${name}`, values);
 
+  useEffect(() => {
+    void ensureStudioFontsLoaded();
+  }, []);
+
   const own = fonts ?? [];
   const known =
-    family === BUILT_IN || own.some((font) => font.family === family);
+    family === BUILT_IN ||
+    isStudioFont(family) ||
+    own.some((font) => font.family === family);
   // A font of the library this device no longer has (the design was made elsewhere): said, with the way back.
   const missing = isUserFont(family) && fonts !== null && !known;
   // A preset's font that is not here (a system font): shown as it is, so the row says what is in use.
-  const system = !isUserFont(family) && family !== BUILT_IN;
+  const system =
+    !isUserFont(family) && family !== BUILT_IN && !isStudioFont(family);
 
   const bring = async (file: File | undefined) => {
     if (!file) return;
@@ -99,9 +111,10 @@ export function CaptionFontPicker({
       data-testid="caption-font-picker"
     >
       <h3 className="text-subhead font-semibold">{key("title")}</h3>
-      <div className="-mx-inset flex thin-scrollbar items-center gap-1.5 overflow-x-auto px-inset pb-1 sm:mx-0 sm:px-0">
+      <div className="-mx-inset no-scrollbar flex items-center gap-1.5 overflow-x-auto px-inset py-1 sm:mx-0 sm:px-1">
         {system ? chip(family, family) : null}
         {chip(key("default"), BUILT_IN)}
+        {STUDIO_SAMPLE_FONTS.map((font) => chip(font.label, font.family))}
         {own.map((font) => chip(font.name, font.family, true))}
         <Button
           size="sm"
@@ -138,11 +151,7 @@ export function CaptionFontPicker({
             {key("missing")}
           </Typography>
         </div>
-      ) : (
-        <Typography variant="footnote" tone="muted">
-          {key("hint")}
-        </Typography>
-      )}
+      ) : null}
     </section>
   );
 }

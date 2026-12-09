@@ -4,7 +4,8 @@ import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
 import type { DesignDocument } from "../model/document";
 import { guardExport } from "../services/export-guard";
-import { userFontsOf } from "../objects/caption/caption-fonts";
+import { studioFontsOf, userFontsOf } from "../objects/caption/caption-fonts";
+import { loadStudioFontData } from "../objects/caption/studio-fonts";
 import { ensureDenoised, loadDenoised } from "../services/denoise-media";
 import { loadFontData } from "../storage/font-library";
 import { resolveMedia } from "../services/video-media";
@@ -55,10 +56,14 @@ async function collectMedia(
       ).catch(() => null));
     if (clean) sound[object.mediaId] = clean;
   }
-  // The fonts the user brought that the captions use; one this device does not have draws with a fallback.
+  // The fonts the user brought and Studio's built-in sample fonts that the captions use.
   const fonts: Record<string, ArrayBuffer> = {};
   for (const family of userFontsOf(document.objects)) {
     const data = await loadFontData(family);
+    if (data) fonts[family] = data;
+  }
+  for (const family of studioFontsOf(document.objects)) {
+    const data = await loadStudioFontData(family);
     if (data) fonts[family] = data;
   }
   return { media, sound, fonts };
