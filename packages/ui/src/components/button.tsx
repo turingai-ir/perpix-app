@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
-import { CircleNotchIcon } from "@phosphor-icons/react";
+import { LoaderCircleIcon } from "@animateicons/react/lucide";
 import { cn } from "@perpix/ui/lib/utils";
 import { triggerHaptic, type HapticFeedbackType } from "@perpix/ui/lib/haptic";
+import {
+  pulseChildIcons,
+  triggerChildIcons,
+} from "@perpix/ui/lib/icon-animation";
 
 /*
  * Glass buttons (control radius: works for both B2C and dense B2B screens).
@@ -90,6 +94,10 @@ function Button({
   children,
   haptic,
   onClick,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   ...props
 }: ButtonProps) {
   const isDisabled = Boolean(disabled || loading);
@@ -122,11 +130,31 @@ function Button({
       disabled={isDisabled}
       focusableWhenDisabled={focusableWhenDisabled ?? loading}
       onClick={handleClick}
+      onMouseEnter={(event) => {
+        if (!isDisabled) triggerChildIcons(event.currentTarget, true);
+        onMouseEnter?.(event);
+      }}
+      onMouseLeave={(event) => {
+        triggerChildIcons(event.currentTarget, false);
+        onMouseLeave?.(event);
+      }}
+      onPointerDown={(event) => {
+        if (!isDisabled && event.pointerType !== "mouse") {
+          pulseChildIcons(event.currentTarget);
+        }
+        onPointerDown?.(event);
+      }}
+      onPointerCancel={(event) => {
+        if (event.pointerType !== "mouse") {
+          triggerChildIcons(event.currentTarget, false);
+        }
+        onPointerCancel?.(event);
+      }}
       className={cn(buttonVariants({ variant, shape, size }), className)}
       {...props}
     >
       {loading ? (
-        <CircleNotchIcon
+        <LoaderCircleIcon
           aria-hidden="true"
           className="shrink-0 animate-spin text-current motion-reduce:animate-pulse"
         />

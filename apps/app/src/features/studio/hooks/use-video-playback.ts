@@ -25,6 +25,7 @@ import {
   resolveMedia,
   subscribeMedia,
 } from "../services/video-media";
+import { ensureDenoised, loadDenoised } from "../services/denoise-media";
 import { ensureProxy, hasProxy, loadProxy } from "../services/proxy-media";
 import { recordFrame, recordProxyUse } from "../services/playback-stats";
 import { reportPlayback, reportTier } from "../services/playback-telemetry";
@@ -82,6 +83,9 @@ export function useVideoPlayback({
   const [audio] = useState(() => new AudioPlayback());
   const media = useSyncExternalStore(subscribeMedia, mediaVersion);
   const [proxyReady, setProxyReady] = useState(0);
+  // The sound of each video that plays without its noise, by object id; the others play from their own file.
+  const sounds = useRef(new Map<string, Blob>());
+  const [soundVersion, setSoundVersion] = useState(0);
   const latest = useRef({ videos, timed, duration });
   useLayoutEffect(() => {
     latest.current = { videos, timed, duration };
@@ -92,6 +96,46 @@ export function useVideoPlayback({
     const inUse = new Set(latest.current.videos.map((video) => video.mediaId));
     void pruneMedia(designId, inUse).catch(() => {});
   }, [designId]);
+
+  // The clean sound of the videos that ask for it. One that is not on the device yet is made in the background and
+  // the original plays until it is there; a video that no longer asks for it goes back to its own sound.
+  const wantedSounds = videos
+    .map((video) => `${video.id}:${video.mediaId}:${video.denoise ? 1 : 0}`)
+    .join("|");
+  useEffect(() => {
+    let cancelled = false;
+    const present = new Set(videos.map((video) => video.id));
+    let changed = false;
+    for (const id of sounds.current.keys()) {
+      const video = videos.find((candidate) => candidate.id === id);
+      if (!present.has(id) || !video?.denoise) {
+        sounds.current.delete(id);
+        changed = true;
+      }
+    }
+    const found = (id: string, blob: Blob | null) => {
+      if (cancelled || !blob) return;
+      sounds.current.set(id, blob);
+      setSoundVersion((count) => count + 1);
+    };
+    for (const video of videos) {
+      if (!video.denoise || sounds.current.has(video.id)) continue;
+      void loadDenoised(designId, video.mediaId)
+        .then(async (clean) => {
+          if (clean) return clean;
+          const file = await resolveMedia(designId, video);
+          return file ? ensureDenoised(designId, video.mediaId, file) : null;
+        })
+        .then((clean) => found(video.id, clean))
+        .catch(() => {});
+    }
+    if (changed) setSoundVersion((count) => count + 1);
+    return () => {
+      cancelled = true;
+    };
+    // The videos are named by `wantedSounds`; anything else about them does not change their sound.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designId, wantedSounds]);
 
   // A session for each video whose file is here; a video that went away, or whose file changed, lets its go.
   useEffect(() => {
@@ -231,7 +275,7 @@ export function useVideoPlayback({
       latest.current.videos.flatMap((video) => {
         const entry = sessions.current.get(video.id);
         if (!entry || !video.hasAudio) return [];
-        return [{ ...video, file: entry.file }];
+        return [{ ...video, file: sounds.current.get(video.id) ?? entry.file }];
       }),
     [],
   );
@@ -281,5 +325,5 @@ export function useVideoPlayback({
     if (!playhead.playing) return;
     audio.start(clips(), playhead.time);
     playhead.clock = () => audio.time();
-  }, [sound, opened, playhead, audio, clips]);
+  }, [sound, opened, soundVersion, playhead, audio, clips]);
 }

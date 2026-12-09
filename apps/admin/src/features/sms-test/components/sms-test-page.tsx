@@ -3,11 +3,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
-  CheckCircle2,
-  LoaderCircle,
-  MessageSquareText,
-  Send,
-} from "lucide-react";
+  CircleCheckIcon,
+  LoaderCircleIcon,
+  MessageSquareTextIcon,
+  SendIcon,
+} from "@animateicons/react/lucide";
 import { useSmsTest } from "../hooks/use-sms-test";
 import { SmsTestError } from "../services/send-test-sms";
 import { Button } from "@/components/ui/button";
@@ -56,7 +56,7 @@ export function SmsTestPage() {
         className="max-w-xl rounded-2xl border border-border bg-card p-6 sm:p-8"
       >
         <div className="mb-5 flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <MessageSquareText aria-hidden="true" />
+          <MessageSquareTextIcon aria-hidden="true" />
         </div>
         <h2 id="sms-form-title" className="text-lg font-semibold">
           {t("smsTest.formTitle")}
@@ -117,7 +117,7 @@ export function SmsTestPage() {
               role="status"
               className="rounded-xl bg-emerald-500/10 p-4 text-sm leading-7 text-emerald-700 dark:text-emerald-400"
             >
-              <CheckCircle2 aria-hidden="true" className="mb-2 size-5" />
+              <CircleCheckIcon aria-hidden="true" className="mb-2 size-5" />
               {t("smsTest.success", { phone: sms.variables?.phone_number })}
             </div>
           )}
@@ -127,9 +127,9 @@ export function SmsTestPage() {
             className="h-12 w-full rounded-xl"
           >
             {sms.isPending ? (
-              <LoaderCircle aria-hidden="true" className="animate-spin" />
+              <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
             ) : (
-              <Send aria-hidden="true" />
+              <SendIcon aria-hidden="true" />
             )}
             {t(sms.isPending ? "smsTest.pending" : "smsTest.submit")}
           </Button>

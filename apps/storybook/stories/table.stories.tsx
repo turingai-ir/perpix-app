@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { TrayIcon } from "@phosphor-icons/react";
+import { InboxIcon } from "@animateicons/react/lucide";
 import { Avatar } from "@perpix/ui/components/avatar";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
@@ -423,7 +423,7 @@ export const LoadingAndEmptyStates: Story = {
         <TableBody>
           <TableEmpty
             colSpan={3}
-            icon={<TrayIcon className="size-5" />}
+            icon={<InboxIcon className="size-5" />}
             title={m["table.emptyTitle"]()}
             description={m["table.emptyDescription"]()}
             action={

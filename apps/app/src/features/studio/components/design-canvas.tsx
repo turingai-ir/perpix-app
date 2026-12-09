@@ -1,9 +1,15 @@
-import { useCallback, useLayoutEffect, useRef } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import {
   PlayIcon,
-  VideoCameraIcon,
-  WarningIcon,
-} from "@phosphor-icons/react";
+  VideoIcon,
+  TriangleAlertIcon,
+} from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
@@ -25,6 +31,10 @@ import { useElementSize } from "../hooks/use-element-size";
 import { useThumbnailCapture } from "../hooks/use-thumbnail-capture";
 import { useVideoPlayback } from "../hooks/use-video-playback";
 import { setCaptionPreview } from "../objects/caption/caption-preview";
+import {
+  fontEpoch,
+  subscribeFonts,
+} from "../objects/caption/font-registry";
 import { previewCaptionFps } from "../services/engine-capability";
 import { CanvasOverlay } from "./canvas-overlay";
 import {
@@ -132,13 +142,16 @@ export function DesignCanvas({
     surfaceRef.current?.repaint();
   }, []);
 
-  const onLiveTransform = useCallback(
-    (override: LiveObjectOverride | null) => {
-      liveOverrideRef.current = override;
-      surfaceRef.current?.repaint();
-    },
-    [],
-  );
+  const onLiveTransform = useCallback((override: LiveObjectOverride | null) => {
+    liveOverrideRef.current = override;
+    surfaceRef.current?.repaint();
+  }, []);
+
+  // A font that became drawable (one the user brought) shows on the captions at once.
+  const fonts = useSyncExternalStore(subscribeFonts, fontEpoch);
+  useEffect(() => {
+    surfaceRef.current?.repaint();
+  }, [fonts]);
 
   // Captions are drawn at the size they are shown at, and no more often than the playback draws them.
   useLayoutEffect(() => {
@@ -238,11 +251,11 @@ export function DesignCanvas({
           {activeVideo && videoStatus === "missing" ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
               <div className="flex max-w-xs flex-col items-center gap-2 rounded-card glass px-4 py-3 text-center shadow-popover">
-                <WarningIcon
+                <TriangleAlertIcon
                   className="size-6 text-warning"
                   aria-hidden
                 />
-                <Typography variant="footnote" weight="medium">
+                <Typography variant="footnote">
                   {t("features.studio.video.missingTitle")}
                 </Typography>
               </div>
@@ -256,7 +269,7 @@ export function DesignCanvas({
           !editingCaptionPage ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-background/60 text-foreground shadow-popover backdrop-blur-sm">
-                <PlayIcon weight="fill" className="size-5" aria-hidden />
+                <PlayIcon className="size-5" aria-hidden />
               </span>
             </div>
           ) : null}
@@ -306,7 +319,7 @@ export function DesignCanvas({
               shape="pill"
               onClick={emptyAction.onStart}
             >
-              <VideoCameraIcon aria-hidden />
+              <VideoIcon aria-hidden />
               {emptyAction.actionLabel}
             </Button>
           </div>

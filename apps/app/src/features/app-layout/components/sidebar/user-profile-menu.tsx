@@ -1,5 +1,10 @@
 import type { FC, RefObject } from "react";
-import { ChevronsUpDown, Crown, Download, LogOut } from "lucide-react";
+import {
+  ChevronsUpDownIcon,
+  CrownIcon,
+  DownloadIcon,
+  LogOutIcon,
+} from "@animateicons/react/lucide";
 
 import { AccountIcon } from "./menu-icons";
 import AppLayoutSidebarUserAvatar from "./user-avatar";
@@ -86,7 +91,7 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
           title={t("pages.app.layout.sidebar.user.account")}
           subtitle={planName}
         />
-        <ChevronsUpDown
+        <ChevronsUpDownIcon
           className="size-4 flex-none text-muted-foreground transition-transform duration-200 group-data-popup-open/profile:rotate-180 motion-reduce:transition-none"
           aria-hidden="true"
         />
@@ -126,7 +131,7 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
             onClick={handleOpenPricing}
           >
             <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
-              <Crown aria-hidden="true" />
+              <CrownIcon aria-hidden="true" />
             </IconTile>
             <span>{t("pages.app.layout.sidebar.user.plan.manage")}</span>
           </DropdownMenuItem>
@@ -140,7 +145,7 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
               onClick={() => void requestInstall()}
             >
               <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
-                <Download aria-hidden="true" />
+                <DownloadIcon aria-hidden="true" />
               </IconTile>
               <span>{t("features.pwaInstall.action")}</span>
             </DropdownMenuItem>
@@ -154,7 +159,7 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
             onClick={handleSignOut}
           >
             <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
-              <LogOut aria-hidden="true" />
+              <LogOutIcon aria-hidden="true" />
             </IconTile>
             <span>{t("pages.app.layout.sidebar.user.logout")}</span>
           </DropdownMenuItem>

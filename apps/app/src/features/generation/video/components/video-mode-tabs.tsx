@@ -1,12 +1,11 @@
 import {
-  Clapperboard,
-  Film,
-  Image,
-  Images,
-  MoveUpRight,
-  Scissors,
-  Type,
-} from "lucide-react";
+  ClapperboardIcon,
+  FilmIcon,
+  ImageIcon,
+  MoveUpRightIcon,
+  ScissorsIcon,
+  TypeIcon,
+} from "@animateicons/react/lucide";
 import type { FC, KeyboardEvent } from "react";
 import { useWatch } from "react-hook-form";
 
@@ -30,14 +29,14 @@ function groupForMode(mode: string): ModeGroup {
 }
 
 const GROUP_ICONS = {
-  create: Clapperboard,
-  edit: Scissors,
-  motion: MoveUpRight,
+  create: ClapperboardIcon,
+  edit: ScissorsIcon,
+  motion: MoveUpRightIcon,
 };
-const INPUT_ICONS: Record<string, typeof Film> = {
-  text_to_video: Type,
-  image_to_video: Image,
-  reference_to_video: Images,
+const INPUT_ICONS: Record<string, typeof FilmIcon> = {
+  text_to_video: TypeIcon,
+  image_to_video: ImageIcon,
+  reference_to_video: ImageIcon,
 };
 
 export const VideoModeTabs: FC<Props> = ({ disabled, dynamicForm }) => {
@@ -125,7 +124,7 @@ export const VideoModeTabs: FC<Props> = ({ disabled, dynamicForm }) => {
                 onClick={() => selectGroup(group)}
                 type="button"
               >
-                <Icon aria-hidden="true" size={17} strokeWidth={1.8} />
+                <Icon aria-hidden="true" size={17} />
                 {t(`pages.generation.video.studio.modeGroups.${group}`)}
               </button>
             );
@@ -146,7 +145,7 @@ export const VideoModeTabs: FC<Props> = ({ disabled, dynamicForm }) => {
             aria-label={t("pages.generation.video.studio.inputMethod")}
           >
             {groupOptions.map((option, index) => {
-              const Icon = INPUT_ICONS[option] ?? Film;
+              const Icon = INPUT_ICONS[option] ?? FilmIcon;
               return (
                 <button
                   aria-checked={selectedMode === option}
@@ -164,7 +163,7 @@ export const VideoModeTabs: FC<Props> = ({ disabled, dynamicForm }) => {
                   }
                   type="button"
                 >
-                  <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                  <Icon size={18} aria-hidden="true" />
                   {t(`common.dynamicConfig.optionLabels.mode.${option}`, {
                     defaultValue: modeMeta?.optionLabels?.[option] ?? option,
                   })}

@@ -1,21 +1,21 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  FileText,
-  Image as ImageIcon,
-  Music,
-  Video,
-  File,
-  Trash2,
-  Edit,
-  Eye,
-  RotateCcw,
-  BarChart3,
-  ListFilter,
-  Clock,
-  Globe,
-  Lock,
-} from "lucide-react";
+  FileTextIcon,
+  ImageIcon as ImageIcon,
+  MusicIcon,
+  VideoIcon,
+  FileIcon,
+  Trash2Icon,
+  SquarePenIcon,
+  EyeIcon,
+  RotateCcwIcon,
+  ChartNoAxesColumnIcon,
+  ListFilterIcon,
+  ClockIcon,
+  GlobeIcon,
+  LockIcon,
+} from "@animateicons/react/lucide";
 import { useFilesList, type FilesRowItem } from "../hooks/use-files-list";
 import { useFileActions } from "../hooks/use-file-actions";
 import { useFileReports } from "../hooks/use-file-reports";
@@ -170,15 +170,15 @@ export function FilesListPage() {
       return <ImageIcon className="size-4 text-purple-500" />;
     }
     if (contentType?.startsWith("video/")) {
-      return <Video className="size-4 text-rose-500" />;
+      return <VideoIcon className="size-4 text-rose-500" />;
     }
     if (contentType?.startsWith("audio/")) {
-      return <Music className="size-4 text-emerald-500" />;
+      return <MusicIcon className="size-4 text-emerald-500" />;
     }
     if (contentType?.includes("pdf") || contentType?.startsWith("text/")) {
-      return <FileText className="size-4 text-blue-500" />;
+      return <FileTextIcon className="size-4 text-blue-500" />;
     }
-    return <File className="size-4 text-muted-foreground" />;
+    return <FileIcon className="size-4 text-muted-foreground" />;
   };
 
   const columns: DataTableColumn<FilesRowItem>[] = useMemo(
@@ -249,7 +249,7 @@ export function FilesListPage() {
               variant="outline"
               className="gap-1 border-blue-500/30 text-[10px] text-blue-600 dark:text-blue-400"
             >
-              <Globe className="size-2.5" />
+              <GlobeIcon className="size-2.5" />
               عمومی
             </Badge>
           ) : (
@@ -257,7 +257,7 @@ export function FilesListPage() {
               variant="secondary"
               className="gap-1 text-[10px] text-muted-foreground"
             >
-              <Lock className="size-2.5" />
+              <LockIcon className="size-2.5" />
               خصوصی
             </Badge>
           ),
@@ -273,7 +273,7 @@ export function FilesListPage() {
               className="flex items-center gap-1 text-[11px] text-muted-foreground"
               dir="ltr"
             >
-              <Clock className="size-3" />
+              <ClockIcon className="size-3" />
               {new Date(item.expire_at).toLocaleDateString("fa-IR")}
             </span>
           ) : (
@@ -316,7 +316,7 @@ export function FilesListPage() {
               className="h-8 gap-1 text-xs"
               onClick={() => handlePreviewClick(item)}
             >
-              <Eye className="size-3.5 text-blue-500" />
+              <EyeIcon className="size-3.5 text-blue-500" />
               پیش‌نمایش
             </Button>
             <Button
@@ -325,7 +325,7 @@ export function FilesListPage() {
               className="h-8 gap-1 text-xs"
               onClick={() => handleEditClick(item)}
             >
-              <Edit className="size-3.5" />
+              <SquarePenIcon className="size-3.5" />
               ویرایش
             </Button>
             <Button
@@ -334,7 +334,7 @@ export function FilesListPage() {
               className="h-8 gap-1 text-xs text-destructive hover:bg-destructive/10"
               onClick={() => handleDeleteClick(item)}
             >
-              <Trash2 className="size-3.5" />
+              <Trash2Icon className="size-3.5" />
             </Button>
           </div>
         ),
@@ -361,7 +361,7 @@ export function FilesListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <File className="size-4" />
+          <FileIcon className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -372,7 +372,7 @@ export function FilesListPage() {
           <div>
             <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               {t("features.files.pageTitle", {
-                defaultValue: "مدیریت فایل‌ها (File Manager)",
+                defaultValue: "مدیریت فایل‌ها (FileIcon Manager)",
               })}
             </h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
@@ -393,7 +393,7 @@ export function FilesListPage() {
           onClick={() => setActiveTab("list")}
           className="cursor-pointer gap-2"
         >
-          <ListFilter className="size-4" />
+          <ListFilterIcon className="size-4" />
           {t("features.files.tabs.list", { defaultValue: "لیست فایل‌ها" })}
         </Button>
         <Button
@@ -402,7 +402,7 @@ export function FilesListPage() {
           onClick={() => setActiveTab("reports")}
           className="cursor-pointer gap-2"
         >
-          <BarChart3 className="size-4" />
+          <ChartNoAxesColumnIcon className="size-4" />
           {t("features.files.tabs.reports", {
             defaultValue: "گزارش‌های فایل",
           })}
@@ -423,7 +423,7 @@ export function FilesListPage() {
                 className="gap-1.5 text-xs"
                 onClick={() => setIsBulkDeleteOpen(true)}
               >
-                <Trash2 className="size-3.5" />
+                <Trash2Icon className="size-3.5" />
                 حذف گروهی ({selectedFileUuids.length})
               </Button>
             </div>
@@ -489,7 +489,7 @@ export function FilesListPage() {
                 onClick={resetFilters}
                 className="gap-1.5 self-start sm:self-auto"
               >
-                <RotateCcw className="size-3.5" />
+                <RotateCcwIcon className="size-3.5" />
                 {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
               </Button>
             )}
@@ -621,7 +621,7 @@ export function FilesListPage() {
         contentType={previewFile?.content_type}
       />
 
-      {/* Edit Dialog */}
+      {/* SquarePenIcon Dialog */}
       <FileEditDialog
         open={isEditOpen}
         onOpenChange={setIsEditOpen}

@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowUpFromLine, RotateCcw } from "lucide-react";
+import { ArrowDownToLineIcon, ArrowUpFromLineIcon, RotateCcwIcon } from "@animateicons/react/lucide";
 
 import { FinanceSummary } from "@/shared/components/finance/finance-summary";
 import {
@@ -28,7 +28,7 @@ export function WalletSummary({
           label: t("pages.profile.finance.depositTotal"),
           value: formatTokenAmount(total(WalletTransactionTypeEnumMap.DEPOSIT)),
           unit,
-          icon: ArrowDownToLine,
+          icon: ArrowDownToLineIcon,
           tone: "positive",
         },
         {
@@ -37,14 +37,14 @@ export function WalletSummary({
             total(WalletTransactionTypeEnumMap.WITHDRAW),
           ),
           unit,
-          icon: ArrowUpFromLine,
+          icon: ArrowUpFromLineIcon,
           tone: "negative",
         },
         {
           label: t("pages.profile.finance.refundTotal"),
           value: formatTokenAmount(total(WalletTransactionTypeEnumMap.REFUND)),
           unit,
-          icon: RotateCcw,
+          icon: RotateCcwIcon,
           tone: "neutral",
         },
       ]}

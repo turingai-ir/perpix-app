@@ -1,6 +1,6 @@
 import { Activity, type FC } from "react";
 import { useParams } from "react-router";
-import { Sparkles } from "lucide-react";
+import { SparklesIcon } from "@animateicons/react/lucide";
 import StudioLogo from "./studio-logo";
 import { NeuralNetworkBackground } from "./neural-network-background";
 import { cn } from "@/shared/lib/utils";
@@ -100,7 +100,7 @@ const GenerationImageSession: FC = () => {
                   data-slot="eyebrow"
                   className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary"
                 >
-                  <Sparkles className="size-3.5" aria-hidden="true" />
+                  <SparklesIcon className="size-3.5" aria-hidden="true" />
                   {t("pages.generation.image.studio.eyebrow")}
                 </span>
                 <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-5xl">

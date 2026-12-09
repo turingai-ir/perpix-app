@@ -1,14 +1,15 @@
 import { useRef, useState } from "react";
 import {
-  ArrowsClockwiseIcon,
-  DeviceMobileIcon,
-  FilmStripIcon,
-} from "@phosphor-icons/react";
+  RefreshCwIcon,
+  SmartphoneIcon,
+  FilmIcon,
+} from "@animateicons/react/lucide";
 
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import type { PickedCreateVideo } from "../hooks/use-create-video-design";
@@ -93,14 +94,11 @@ export function VideoStartPicker({
           {poster ? (
             <img src={poster} alt="" className="size-full object-contain" />
           ) : (
-            <FilmStripIcon
-              className="size-6 text-muted-foreground"
-              aria-hidden
-            />
+            <FilmIcon className="size-6 text-muted-foreground" aria-hidden />
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Typography variant="subhead" weight="medium" truncate>
+          <Typography variant="subhead" truncate>
             {name}
           </Typography>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -133,7 +131,7 @@ export function VideoStartPicker({
           disabled={disabled}
           onClick={onClear}
         >
-          <ArrowsClockwiseIcon aria-hidden />
+          <RefreshCwIcon aria-hidden />
           {t("features.studio.create.changeVideo")}
         </Button>
       </div>
@@ -156,12 +154,15 @@ export function VideoStartPicker({
           setDragging(false);
           void pickFile(event.dataTransfer.files?.[0]);
         }}
+        {...iconAnimationProps(disabled || probing)}
         className={cn(
-          "flex min-h-28 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card border border-dashed border-border bg-muted/40 px-4 py-4 text-center focus-ring transition-colors duration-(--duration-press) hover:bg-muted/70 disabled:pointer-events-none disabled:opacity-50",
+          "flex min-h-32 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-dashed border-border bg-muted/40 px-4 py-5 text-center focus-ring transition-colors duration-(--duration-press) hover:border-primary/40 hover:bg-muted/70 disabled:pointer-events-none disabled:opacity-50",
           dragging && "border-primary bg-primary/10",
         )}
       >
-        <DeviceMobileIcon className="size-6 text-primary" aria-hidden />
+        <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <SmartphoneIcon className="size-5" aria-hidden />
+        </span>
         <Typography render={<span />} variant="subhead" weight="medium">
           {probing
             ? t("features.studio.create.readingVideo")
@@ -184,7 +185,7 @@ export function VideoStartPicker({
         }}
       />
       <div className="gap-tight flex flex-col">
-        <Typography variant="subhead" weight="medium">
+        <Typography variant="subhead">
           {t("features.studio.video.fromGallery")}
         </Typography>
         <VideoGalleryList

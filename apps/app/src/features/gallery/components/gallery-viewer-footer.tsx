@@ -1,10 +1,10 @@
 import {
-  ArrowLeft,
-  ArrowRight,
-  Download,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  DownloadIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from "@animateicons/react/lucide";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
@@ -41,7 +41,7 @@ export function GalleryViewerFooter(props: Props) {
           aria-label={t("pages.gallery.studio.previous")}
           onClick={() => props.onMove(-1)}
         >
-          <ArrowRight className="ltr:rotate-180" />
+          <ArrowRightIcon className="ltr:rotate-180" />
         </Button>
         <span
           aria-live="polite"
@@ -59,7 +59,7 @@ export function GalleryViewerFooter(props: Props) {
           aria-label={t("pages.gallery.studio.next")}
           onClick={() => props.onMove(1)}
         >
-          <ArrowLeft className="ltr:rotate-180" />
+          <ArrowLeftIcon className="ltr:rotate-180" />
         </Button>
       </div>
       <div className="flex items-center gap-[0.4rem] max-md:justify-center max-md:[&>:last-child]:w-full max-md:[&>:last-child]:flex-1">
@@ -76,7 +76,7 @@ export function GalleryViewerFooter(props: Props) {
             )}
             onClick={props.onToggleZoom}
           >
-            {props.zoomed ? <ZoomOut /> : <ZoomIn />}
+            {props.zoomed ? <ZoomOutIcon /> : <ZoomInIcon />}
           </Button>
         )}
         <Button
@@ -86,7 +86,7 @@ export function GalleryViewerFooter(props: Props) {
           disabled={!props.downloadUrl}
           onClick={() => props.downloadUrl && downloadFile(props.downloadUrl)}
         >
-          <Download />
+          <DownloadIcon />
         </Button>
       </div>
     </GalleryViewerBar>

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { Check, Clock3, X } from "lucide-react";
+import { CheckIcon, ClockIcon, XIcon } from "@animateicons/react/lucide";
 import type { ReactNode } from "react";
 
 type PaymentReceiptProps = {
@@ -14,16 +14,16 @@ type PaymentReceiptProps = {
 
 const styles = {
   success: {
-    icon: Check,
+    icon: CheckIcon,
     color: "text-success",
     surface: "bg-success/12",
   },
   pending: {
-    icon: Clock3,
+    icon: ClockIcon,
     color: "text-warning",
     surface: "bg-warning/12",
   },
-  failed: { icon: X, color: "text-destructive", surface: "bg-destructive/12" },
+  failed: { icon: XIcon, color: "text-destructive", surface: "bg-destructive/12" },
 };
 
 export function PaymentReceipt(props: PaymentReceiptProps) {

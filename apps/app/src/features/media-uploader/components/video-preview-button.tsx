@@ -1,4 +1,4 @@
-import { Pause, Play } from "lucide-react";
+import { PauseIcon, PlayIcon } from "@animateicons/react/lucide";
 import type { FC } from "react";
 
 import { useMediaPreview } from "../hooks/use-media-preview";
@@ -9,7 +9,7 @@ const VideoPreviewButton: FC<{ file?: File; src?: string }> = ({
 }) => {
   const { isPlaying, mediaSrc, mediaProps, togglePlayback } =
     useMediaPreview<HTMLVideoElement>(file, src);
-  const Icon = isPlaying ? Pause : Play;
+  const Icon = isPlaying ? PauseIcon : PlayIcon;
 
   return (
     <div className="relative h-full w-full">

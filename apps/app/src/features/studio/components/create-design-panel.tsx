@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { PencilSimpleIcon, SquaresFourIcon } from "@phosphor-icons/react";
+import {
+  LayoutGridIcon,
+  PencilIcon,
+  SparklesIcon,
+} from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
@@ -93,17 +97,20 @@ export function CreateDesignPanel({
       description={
         pending && mode === "video"
           ? t("features.studio.create.preparing")
-          : undefined
+          : mode === "video"
+            ? t("features.studio.create.subtitle")
+            : undefined
       }
       closeLabel={t("features.studio.close")}
       dismissible={!pending}
       footer={
         <Button
-          variant="tinted"
+          variant="brand"
           disabled={!canSubmit}
           loading={pending}
           onClick={submit}
         >
+          <SparklesIcon aria-hidden />
           {t("features.studio.create.submit")}
         </Button>
       }
@@ -143,7 +150,7 @@ export function CreateDesignPanel({
                 className="self-start text-muted-foreground"
                 onClick={() => setShowRename(true)}
               >
-                <PencilSimpleIcon aria-hidden />
+                <PencilIcon aria-hidden />
                 {t("features.studio.create.renameToggle")}
               </Button>
             ) : null}
@@ -175,7 +182,7 @@ export function CreateDesignPanel({
               className="self-start text-muted-foreground"
               onClick={() => setMode("empty")}
             >
-              <SquaresFourIcon aria-hidden />
+              <LayoutGridIcon aria-hidden />
               {t("features.studio.create.startEmptyCanvas")}
             </Button>
           </>

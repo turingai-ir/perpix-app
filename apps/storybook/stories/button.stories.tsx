@@ -5,9 +5,9 @@ import {
   PlayIcon,
   PlusIcon,
   SlidersHorizontalIcon,
-  SparkleIcon,
+  SparklesIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { m } from "../i18n";
 
@@ -71,11 +71,11 @@ export const AllVariants: Story = {
     <div className="flex flex-col items-center gap-section">
       <div className="flex flex-wrap items-center justify-center gap-group">
         <Button variant="brand">
-          <SparkleIcon aria-hidden="true" />
+          <SparklesIcon aria-hidden="true" />
           {m["button.startProjectBrand"]()}
         </Button>
         <Button variant="tinted">
-          <SparkleIcon aria-hidden="true" />
+          <SparklesIcon aria-hidden="true" />
           {m["button.continueTinted"]()}
         </Button>
         <Button variant="glass">{m["button.saveChangesGlass"]()}</Button>
@@ -121,7 +121,7 @@ export const ShapesAndPills: Story = {
         </span>
         <div className="flex flex-wrap items-center gap-group">
           <Button variant="brand" shape="pill">
-            <SparkleIcon aria-hidden="true" />
+            <SparklesIcon aria-hidden="true" />
             {m["button.smartGenerate"]()}
           </Button>
           <Button variant="tinted" shape="pill">
@@ -170,7 +170,7 @@ export const SizesScale: Story = {
           {m["button.sizeLg"]()}
         </Button>
         <Button size="xl" variant="brand">
-          <SparkleIcon aria-hidden="true" />
+          <SparklesIcon aria-hidden="true" />
           {m["button.sizeXl"]()}
         </Button>
       </div>

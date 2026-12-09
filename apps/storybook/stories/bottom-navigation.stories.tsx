@@ -4,9 +4,9 @@ import {
   CompassIcon,
   FolderIcon,
   HouseIcon,
-  SparkleIcon,
+  SparklesIcon,
   UserIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 import {
   BottomNavigation,
   BottomNavigationItem,
@@ -78,27 +78,27 @@ export const Playground: Story = {
             value="home"
             label={m["common.home"]()}
             icon={<HouseIcon aria-hidden="true" />}
-            activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
+            activeIcon={<HouseIcon aria-hidden="true" />}
           />
           <BottomNavigationItem
             value="studio"
             label={m["common.studio"]()}
             dot
-            icon={<SparkleIcon aria-hidden="true" />}
-            activeIcon={<SparkleIcon weight="fill" aria-hidden="true" />}
+            icon={<SparklesIcon aria-hidden="true" />}
+            activeIcon={<SparklesIcon aria-hidden="true" />}
           />
           <BottomNavigationItem
             value="projects"
             label={m["common.projects"]()}
             badge={m["bottomNavigation.badgeCount"]()}
             icon={<FolderIcon aria-hidden="true" />}
-            activeIcon={<FolderIcon weight="fill" aria-hidden="true" />}
+            activeIcon={<FolderIcon aria-hidden="true" />}
           />
           <BottomNavigationItem
             value="account"
             label={m["common.account"]()}
             icon={<UserIcon aria-hidden="true" />}
-            activeIcon={<UserIcon weight="fill" aria-hidden="true" />}
+            activeIcon={<UserIcon aria-hidden="true" />}
           />
         </BottomNavigationList>
       </BottomNavigation>
@@ -122,25 +122,25 @@ export const AllVariants: Story = {
                 value="home"
                 label={m["common.home"]()}
                 icon={<HouseIcon aria-hidden="true" />}
-                activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
+                activeIcon={<HouseIcon aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="explore"
                 label={m["bottomNavigation.explore"]()}
                 icon={<CompassIcon aria-hidden="true" />}
-                activeIcon={<CompassIcon weight="fill" aria-hidden="true" />}
+                activeIcon={<CompassIcon aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="projects"
                 label={m["common.projects"]()}
                 icon={<FolderIcon aria-hidden="true" />}
-                activeIcon={<FolderIcon weight="fill" aria-hidden="true" />}
+                activeIcon={<FolderIcon aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="account"
                 label={m["common.account"]()}
                 icon={<UserIcon aria-hidden="true" />}
-                activeIcon={<UserIcon weight="fill" aria-hidden="true" />}
+                activeIcon={<UserIcon aria-hidden="true" />}
               />
             </BottomNavigationList>
           </BottomNavigation>
@@ -168,25 +168,25 @@ export const AllSizes: Story = {
                 value="home"
                 label={m["common.home"]()}
                 icon={<HouseIcon aria-hidden="true" />}
-                activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
+                activeIcon={<HouseIcon aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="studio"
                 label={m["common.studio"]()}
-                icon={<SparkleIcon aria-hidden="true" />}
-                activeIcon={<SparkleIcon weight="fill" aria-hidden="true" />}
+                icon={<SparklesIcon aria-hidden="true" />}
+                activeIcon={<SparklesIcon aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="projects"
                 label={m["common.projects"]()}
                 icon={<FolderIcon aria-hidden="true" />}
-                activeIcon={<FolderIcon weight="fill" aria-hidden="true" />}
+                activeIcon={<FolderIcon aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="account"
                 label={m["common.account"]()}
                 icon={<UserIcon aria-hidden="true" />}
-                activeIcon={<UserIcon weight="fill" aria-hidden="true" />}
+                activeIcon={<UserIcon aria-hidden="true" />}
               />
             </BottomNavigationList>
           </BottomNavigation>
@@ -215,21 +215,21 @@ export const LabelModes: Story = {
                 label={m["common.home"]()}
                 aria-label={m["common.home"]()}
                 icon={<HouseIcon aria-hidden="true" />}
-                activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
+                activeIcon={<HouseIcon aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="studio"
                 label={m["common.studio"]()}
                 aria-label={m["common.studio"]()}
-                icon={<SparkleIcon aria-hidden="true" />}
-                activeIcon={<SparkleIcon weight="fill" aria-hidden="true" />}
+                icon={<SparklesIcon aria-hidden="true" />}
+                activeIcon={<SparklesIcon aria-hidden="true" />}
               />
               <BottomNavigationItem
                 value="projects"
                 label={m["common.projects"]()}
                 aria-label={m["common.projects"]()}
                 icon={<FolderIcon aria-hidden="true" />}
-                activeIcon={<FolderIcon weight="fill" aria-hidden="true" />}
+                activeIcon={<FolderIcon aria-hidden="true" />}
               />
             </BottomNavigationList>
           </BottomNavigation>
@@ -248,12 +248,12 @@ export const RouterCompositionAndDisabled: Story = {
           active
           label={m["common.home"]()}
           icon={<HouseIcon aria-hidden="true" />}
-          activeIcon={<HouseIcon weight="fill" aria-hidden="true" />}
+          activeIcon={<HouseIcon aria-hidden="true" />}
         />
         <BottomNavigationItem
           render={<MockRouterLink to="/studio" />}
           label={m["common.studio"]()}
-          icon={<SparkleIcon aria-hidden="true" />}
+          icon={<SparklesIcon aria-hidden="true" />}
         />
         <BottomNavigationItem
           disabled

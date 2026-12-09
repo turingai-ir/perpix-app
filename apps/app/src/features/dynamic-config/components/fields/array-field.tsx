@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { PlusIcon, Trash2Icon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -142,7 +142,7 @@ const ObjectArrayField: FC<{
           disabled={disabled || hasReachedMax}
           onClick={handleAdd}
         >
-          <Plus className="h-4 w-4" />
+          <PlusIcon className="h-4 w-4" />
           {label}
         </Button>
       </div>
@@ -163,7 +163,7 @@ const ObjectArrayField: FC<{
               disabled={disabled}
               onClick={() => handleRemove(index)}
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2Icon className="h-4 w-4" />
             </Button>
           </div>
           {renderObjectFields({

@@ -1,4 +1,4 @@
-import { UserRound } from "lucide-react";
+import { UserRoundIcon } from "@animateicons/react/lucide";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 
@@ -7,7 +7,7 @@ function AppLayoutSidebarUserAvatar() {
     <Avatar className="h-8 w-8 rounded-lg">
       <AvatarImage />
       <AvatarFallback className="rounded-lg">
-        <UserRound />
+        <UserRoundIcon />
       </AvatarFallback>
     </Avatar>
   );

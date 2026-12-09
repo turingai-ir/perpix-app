@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { Outlet } from "react-router";
-import { Menu } from "lucide-react";
+import { MenuIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
@@ -89,7 +89,7 @@ export const AppLayout: FC = () => {
               onClick={toggleSidebar}
             >
               <span className="relative flex h-4 w-4 items-center justify-center">
-                <Menu className="h-4 w-4 transition-transform duration-200 ease-out group-hover:scale-110" />
+                <MenuIcon className="h-4 w-4 transition-transform duration-200 ease-out group-hover:scale-110" />
               </span>
             </Button>
             <HeaderSlogan />

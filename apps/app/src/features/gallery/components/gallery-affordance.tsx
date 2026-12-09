@@ -1,4 +1,4 @@
-import { Expand, Play } from "lucide-react";
+import { ExpandIcon, PlayIcon } from "@animateicons/react/lucide";
 import { cn } from "@/shared/lib/utils";
 
 /** Round badge on a preview: an expand hint on hover, or a permanent play mark for video. */
@@ -13,7 +13,7 @@ export function GalleryAffordance({ video }: { video: boolean }) {
           : "hover-capable:group-focus-within:translate-y-0 hover-capable:group-focus-within:scale-100 hover-capable:group-focus-within:opacity-100 translate-y-1 scale-[0.96] opacity-0 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 max-md:hidden",
       )}
     >
-      {video ? <Play /> : <Expand />}
+      {video ? <PlayIcon /> : <ExpandIcon />}
     </span>
   );
 }

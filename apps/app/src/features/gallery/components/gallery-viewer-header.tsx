@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { XIcon } from "@animateicons/react/lucide";
 import { Button } from "@/shared/ui/button";
 import { DialogDescription, DialogTitle } from "@/shared/ui/dialog";
 import { useAppTranslate } from "@/shared/hooks";
@@ -38,7 +38,7 @@ export function GalleryViewerHeader({
         aria-label={t("pages.gallery.studio.close")}
         onClick={onClose}
       >
-        <X />
+        <XIcon />
       </Button>
     </GalleryViewerBar>
   );

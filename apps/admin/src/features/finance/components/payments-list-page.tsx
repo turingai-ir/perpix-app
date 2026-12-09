@@ -1,16 +1,16 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  CreditCard,
-  Copy,
-  Check,
-  Eye,
-  RotateCcw,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  AlertTriangle,
-} from "lucide-react";
+  CreditCardIcon,
+  CopyIcon,
+  CheckIcon,
+  EyeIcon,
+  RotateCcwIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  ClockIcon,
+  TriangleAlertIcon,
+} from "@animateicons/react/lucide";
 import {
   usePaymentsList,
   type PaymentsRowItem,
@@ -110,7 +110,7 @@ export function PaymentsListPage() {
         case "SUCCEEDED":
           return (
             <Badge variant="success" className="gap-1">
-              <CheckCircle2 className="size-3" />
+              <CircleCheckIcon className="size-3" />
               {t("features.finance.payments.statusLabels.SUCCEEDED", {
                 defaultValue: "موفق",
               })}
@@ -119,7 +119,7 @@ export function PaymentsListPage() {
         case "FAILED":
           return (
             <Badge variant="destructive" className="gap-1">
-              <XCircle className="size-3" />
+              <CircleXIcon className="size-3" />
               {t("features.finance.payments.statusLabels.FAILED", {
                 defaultValue: "ناموفق",
               })}
@@ -129,7 +129,7 @@ export function PaymentsListPage() {
         case "PROCESSING":
           return (
             <Badge variant="warning" className="gap-1">
-              <Clock className="size-3" />
+              <ClockIcon className="size-3" />
               {t(`features.finance.payments.statusLabels.${status}`, {
                 defaultValue:
                   status === "PENDING" ? "در انتظار" : "در حال پردازش",
@@ -139,7 +139,7 @@ export function PaymentsListPage() {
         case "REQUIRES_REVIEW":
           return (
             <Badge variant="default" className="gap-1 bg-purple-600 text-white">
-              <AlertTriangle className="size-3" />
+              <TriangleAlertIcon className="size-3" />
               {t("features.finance.payments.statusLabels.REQUIRES_REVIEW", {
                 defaultValue: "نیازمند بررسی",
               })}
@@ -148,7 +148,7 @@ export function PaymentsListPage() {
         case "CLOSED":
           return (
             <Badge variant="muted" className="gap-1">
-              <XCircle className="size-3" />
+              <CircleXIcon className="size-3" />
               {t("features.finance.payments.statusLabels.CLOSED", {
                 defaultValue: "بسته شده",
               })}
@@ -188,9 +188,9 @@ export function PaymentsListPage() {
                 className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <Check className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="size-3.5 text-emerald-600" />
                 ) : (
-                  <Copy className="size-3.5" />
+                  <CopyIcon className="size-3.5" />
                 )}
               </button>
             </div>
@@ -300,7 +300,7 @@ export function PaymentsListPage() {
               "gap-1.5 text-xs",
             )}
           >
-            <Eye className="size-3.5" />
+            <EyeIcon className="size-3.5" />
             {t("common.details", { defaultValue: "جزئیات" })}
           </Link>
         ),
@@ -314,7 +314,7 @@ export function PaymentsListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <CreditCard aria-hidden="true" className="size-4" />
+          <CreditCardIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -447,7 +447,7 @@ export function PaymentsListPage() {
               onClick={resetFilters}
               className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground"
             >
-              <RotateCcw className="size-3" />
+              <RotateCcwIcon className="size-3" />
               {t("common.resetFilters", {
                 defaultValue: "پاک کردن همه فیلترها",
               })}

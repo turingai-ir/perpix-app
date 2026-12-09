@@ -17,6 +17,13 @@ export interface ExportRequest {
   quality?: ExportQuality;
   /** The videos' files, by their `mediaId`. A `File` is sent to the worker without being read. */
   media: Record<string, Blob>;
+  /**
+   * The sound of the videos that are played without their noise, by `mediaId`: the picture is read from `media`
+   * and the sound from here. A video that asks for it and has none here sounds as recorded.
+   */
+  sound?: Record<string, Blob>;
+  /** The fonts the user brought that the captions draw with, by family, as the font files' bytes. */
+  fonts?: Record<string, ArrayBuffer>;
 }
 
 export interface ExportResult {

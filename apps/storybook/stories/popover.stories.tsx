@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { SlidersHorizontalIcon } from "@phosphor-icons/react";
+import { SlidersHorizontalIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import {
   Popover,

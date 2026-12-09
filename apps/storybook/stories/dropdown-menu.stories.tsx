@@ -3,10 +3,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   CopyIcon,
   EyeIcon,
-  PencilSimpleIcon,
-  SparkleIcon,
+  PencilIcon,
+  SparklesIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import {
   DropdownMenu,
@@ -79,7 +79,7 @@ function MenuDemo(args: DropdownMenuContentProps) {
             {m["dropdownMenu.studioActions"]()}
           </DropdownMenuLabel>
           <DropdownMenuItem>
-            <PencilSimpleIcon size={16} aria-hidden="true" />
+            <PencilIcon size={16} aria-hidden="true" />
             {m["dropdownMenu.editProject"]()}
           </DropdownMenuItem>
           <DropdownMenuItem>
@@ -88,7 +88,7 @@ function MenuDemo(args: DropdownMenuContentProps) {
             <DropdownMenuShortcut>Ctrl+D</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem disabled>
-            <SparkleIcon size={16} aria-hidden="true" />
+            <SparklesIcon size={16} aria-hidden="true" />
             {m["dropdownMenu.export4kPremium"]()}
           </DropdownMenuItem>
           <DropdownMenuCheckboxItem
@@ -134,7 +134,7 @@ export const OpenVariants: Story = {
         </DropdownMenuTrigger>
         <DropdownMenuContent variant="glass" side="bottom">
           <DropdownMenuItem>
-            <PencilSimpleIcon size={16} aria-hidden="true" />
+            <PencilIcon size={16} aria-hidden="true" />
             {m["dropdownMenu.editTitle"]()}
           </DropdownMenuItem>
           <DropdownMenuItem>
@@ -156,7 +156,7 @@ export const OpenVariants: Story = {
         </DropdownMenuTrigger>
         <DropdownMenuContent variant="flat" side="bottom">
           <DropdownMenuItem>
-            <PencilSimpleIcon size={16} aria-hidden="true" />
+            <PencilIcon size={16} aria-hidden="true" />
             {m["dropdownMenu.editTitle"]()}
           </DropdownMenuItem>
           <DropdownMenuCheckboxItem defaultChecked>

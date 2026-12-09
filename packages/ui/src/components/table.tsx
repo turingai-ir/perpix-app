@@ -9,12 +9,12 @@ import {
   type ReactNode,
 } from "react";
 import {
-  CaretDownIcon,
-  CaretLeftIcon,
-  CaretRightIcon,
-  CaretUpDownIcon,
-  CaretUpIcon,
-} from "@phosphor-icons/react";
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronsUpDownIcon,
+  ChevronUpIcon,
+} from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "@perpix/ui/components/button";
 import { Checkbox } from "@perpix/ui/components/checkbox";
@@ -273,10 +273,10 @@ function TableHead({
 
   const SortIcon =
     sortDirection === "asc"
-      ? CaretUpIcon
+      ? ChevronUpIcon
       : sortDirection === "desc"
-        ? CaretDownIcon
-        : CaretUpDownIcon;
+        ? ChevronDownIcon
+        : ChevronsUpDownIcon;
 
   return (
     <th
@@ -309,7 +309,6 @@ function TableHead({
           <span>{children}</span>
           <SortIcon
             aria-hidden="true"
-            weight={sortDirection ? "fill" : "regular"}
             className={cn(
               "size-4 shrink-0",
               sortDirection ? "text-primary" : "text-muted-foreground",
@@ -544,7 +543,7 @@ function TablePagination({
             aria-label={previousLabel}
             onClick={() => onPageChange(page - 1)}
           >
-            <CaretLeftIcon
+            <ChevronLeftIcon
               aria-hidden="true"
               className="size-4 rtl:rotate-180"
             />
@@ -557,7 +556,7 @@ function TablePagination({
             aria-label={nextLabel}
             onClick={() => onPageChange(page + 1)}
           >
-            <CaretRightIcon
+            <ChevronRightIcon
               aria-hidden="true"
               className="size-4 rtl:rotate-180"
             />

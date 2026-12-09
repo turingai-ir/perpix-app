@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  PlusIcon,
+  Trash2Icon,
+} from "@animateicons/react/lucide";
 import {
   Dialog,
   DialogContent,
@@ -366,7 +371,7 @@ function AiProviderFormContent({
                         aria-label="انتقال به بالا"
                         onClick={() => moveKey(index, -1)}
                       >
-                        <ArrowUp className="size-3.5" />
+                        <ArrowUpIcon className="size-3.5" />
                       </Button>
                       <Button
                         type="button"
@@ -377,7 +382,7 @@ function AiProviderFormContent({
                         aria-label="انتقال به پایین"
                         onClick={() => moveKey(index, 1)}
                       >
-                        <ArrowDown className="size-3.5" />
+                        <ArrowDownIcon className="size-3.5" />
                       </Button>
                       <Button
                         type="button"
@@ -387,7 +392,7 @@ function AiProviderFormContent({
                         aria-label="حذف کلید"
                         onClick={() => removeKey(key.rowId)}
                       >
-                        <Trash2 className="size-3.5" />
+                        <Trash2Icon className="size-3.5" />
                       </Button>
                     </>
                   )}
@@ -428,7 +433,7 @@ function AiProviderFormContent({
             className="h-8 gap-1 text-xs"
             onClick={addKey}
           >
-            <Plus className="size-3.5" />
+            <PlusIcon className="size-3.5" />
             افزودن کلید
           </Button>
         )}

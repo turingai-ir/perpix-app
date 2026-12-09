@@ -1,4 +1,4 @@
-import { AlertCircle, LoaderCircle } from "lucide-react";
+import { CircleAlertIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 import { useCallback, useRef, type FC } from "react";
 
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -240,7 +240,7 @@ export const LocalMediaPreviewItem: FC<LocalMediaPreviewItemProps> = ({
 
       {isUploading && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 bg-night/45 text-night-foreground backdrop-blur-[1px]">
-          <LoaderCircle className="h-5 w-5 animate-spin" />
+          <LoaderCircleIcon className="h-5 w-5 animate-spin" />
           <span className="text-caption font-medium whitespace-nowrap">
             {t("common.uploading")}
           </span>
@@ -249,7 +249,7 @@ export const LocalMediaPreviewItem: FC<LocalMediaPreviewItemProps> = ({
 
       {isError && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 bg-background/85 p-2 text-center backdrop-blur-[1px]">
-          <AlertCircle className="h-5 w-5 text-destructive" />
+          <CircleAlertIcon className="h-5 w-5 text-destructive" />
           <span
             className="text-caption whitespace-normal text-destructive"
             title={t(item.errorKey ?? "common.error")}

@@ -1,10 +1,10 @@
 import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  RefreshCw,
-  XCircle,
-} from "lucide-react";
+  TriangleAlertIcon,
+  CircleCheckIcon,
+  ClockIcon,
+  RefreshCwIcon,
+  CircleXIcon,
+} from "@animateicons/react/lucide";
 import { Badge } from "@/components/ui/badge";
 import type { GenerationStatusEnum } from "../../model/types";
 
@@ -31,7 +31,7 @@ export function GenerationStatusBadge({
           variant="default"
           className="gap-1 bg-emerald-600 text-white hover:bg-emerald-700"
         >
-          <CheckCircle2 className="size-3" />
+          <CircleCheckIcon className="size-3" />
           {label}
         </Badge>
       );
@@ -43,7 +43,7 @@ export function GenerationStatusBadge({
           variant="secondary"
           className="gap-1 bg-blue-500 text-white hover:bg-blue-600"
         >
-          <RefreshCw className="size-3 animate-spin" />
+          <RefreshCwIcon className="size-3 animate-spin" />
           {label}
         </Badge>
       );
@@ -53,7 +53,7 @@ export function GenerationStatusBadge({
           variant="secondary"
           className="gap-1 bg-amber-500 text-white hover:bg-amber-600"
         >
-          <Clock className="size-3" />
+          <ClockIcon className="size-3" />
           {label}
         </Badge>
       );
@@ -63,14 +63,14 @@ export function GenerationStatusBadge({
           variant="outline"
           className="gap-1 border-amber-500 text-amber-600"
         >
-          <AlertTriangle className="size-3" />
+          <TriangleAlertIcon className="size-3" />
           {label}
         </Badge>
       );
     case "FAILED":
       return (
         <Badge variant="destructive" className="gap-1">
-          <XCircle className="size-3" />
+          <CircleXIcon className="size-3" />
           {label}
         </Badge>
       );

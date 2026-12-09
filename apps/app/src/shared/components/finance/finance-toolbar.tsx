@@ -1,4 +1,4 @@
-import { Search, X } from "lucide-react";
+import { SearchIcon, XIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -41,7 +41,7 @@ export function FinanceToolbar({
         <label className="sr-only" htmlFor="finance-history-search">
           {searchLabel}
         </label>
-        <Search
+        <SearchIcon
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 right-3.5 z-1 size-4 -translate-y-1/2 text-muted-foreground"
         />
@@ -86,7 +86,7 @@ export function FinanceToolbar({
             className="min-h-10 text-(--finance-accent)"
             onClick={onClear}
           >
-            <X aria-hidden="true" />
+            <XIcon aria-hidden="true" />
             {clearLabel}
           </Button>
         ) : null}

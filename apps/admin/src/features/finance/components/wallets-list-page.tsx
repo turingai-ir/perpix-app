@@ -1,17 +1,17 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  Wallet,
-  Copy,
-  Check,
-  Eye,
-  PlusCircle,
-  Lock,
-  Unlock,
-  CheckCircle2,
-  XCircle,
-  Loader2,
-} from "lucide-react";
+  WalletIcon,
+  CopyIcon,
+  CheckIcon,
+  EyeIcon,
+  CirclePlusIcon,
+  LockIcon,
+  LockOpenIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  LoaderCircleIcon,
+} from "@animateicons/react/lucide";
 import { useWalletsList, type WalletsRowItem } from "../hooks/use-wallets-list";
 import { useFinanceActions } from "../hooks/use-finance-actions";
 import { useTableQuery } from "@/hooks/use-table-query";
@@ -148,9 +148,9 @@ export function WalletsListPage() {
                 className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <Check className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="size-3.5 text-emerald-600" />
                 ) : (
-                  <Copy className="size-3.5" />
+                  <CopyIcon className="size-3.5" />
                 )}
               </button>
             </div>
@@ -204,12 +204,12 @@ export function WalletsListPage() {
         cell: (item) =>
           item.is_active ? (
             <Badge variant="success" className="gap-1">
-              <CheckCircle2 className="size-3" />
+              <CircleCheckIcon className="size-3" />
               {t("common.active", { defaultValue: "فعال" })}
             </Badge>
           ) : (
             <Badge variant="destructive" className="gap-1">
-              <XCircle className="size-3" />
+              <CircleXIcon className="size-3" />
               {t("common.inactive", { defaultValue: "غیرفعال" })}
             </Badge>
           ),
@@ -222,7 +222,7 @@ export function WalletsListPage() {
         cell: (item) =>
           item.is_locked ? (
             <Badge variant="warning" className="gap-1 text-xs">
-              <Lock className="size-3" />
+              <LockIcon className="size-3" />
               {t("features.finance.wallets.locked", {
                 defaultValue: "قفل شده",
               })}
@@ -232,7 +232,7 @@ export function WalletsListPage() {
               variant="outline"
               className="gap-1 text-xs text-muted-foreground"
             >
-              <Unlock className="size-3" />
+              <LockOpenIcon className="size-3" />
               {t("features.finance.wallets.unlocked", { defaultValue: "آزاد" })}
             </Badge>
           ),
@@ -263,7 +263,7 @@ export function WalletsListPage() {
               className="gap-1 border-emerald-500/30 text-xs text-emerald-600 hover:bg-emerald-500/10"
               onClick={() => handleOpenCharge(item)}
             >
-              <PlusCircle className="size-3.5" />
+              <CirclePlusIcon className="size-3.5" />
               {t("features.finance.wallets.chargeBtn", {
                 defaultValue: "شارژ",
               })}
@@ -275,7 +275,7 @@ export function WalletsListPage() {
                 "gap-1 text-xs",
               )}
             >
-              <Eye className="size-3.5" />
+              <EyeIcon className="size-3.5" />
               {t("common.details", { defaultValue: "جزئیات" })}
             </Link>
           </div>
@@ -290,7 +290,7 @@ export function WalletsListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Wallet aria-hidden="true" className="size-4" />
+          <WalletIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -373,7 +373,7 @@ export function WalletsListPage() {
         }}
       />
 
-      {/* Charge Wallet Dialog */}
+      {/* Charge WalletIcon Dialog */}
       <Dialog
         open={Boolean(selectedWallet)}
         onOpenChange={(open) => !open && setSelectedWallet(null)}
@@ -382,7 +382,7 @@ export function WalletsListPage() {
           <DialogHeader>
             <div className="flex items-center gap-2">
               <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600">
-                <PlusCircle className="size-5" />
+                <CirclePlusIcon className="size-5" />
               </span>
               <DialogTitle>
                 {t("features.finance.wallets.chargeModalTitle", {
@@ -495,7 +495,7 @@ export function WalletsListPage() {
               onClick={handleChargeSubmit}
               className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
             >
-              {isCharging && <Loader2 className="size-4 animate-spin" />}
+              {isCharging && <LoaderCircleIcon className="size-4 animate-spin" />}
               {t("features.finance.wallets.confirmChargeBtn", {
                 defaultValue: "تأیید و افزایش اعتبار",
               })}

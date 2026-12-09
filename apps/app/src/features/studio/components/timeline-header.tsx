@@ -1,8 +1,8 @@
 import {
-  ArrowsInLineHorizontalIcon,
-  MagnifyingGlassMinusIcon,
-  MagnifyingGlassPlusIcon,
-} from "@phosphor-icons/react";
+  ChevronsRightLeftIcon,
+  ZoomOutIcon,
+  ZoomInIcon,
+} from "@animateicons/react/lucide";
 import type { ReactNode } from "react";
 
 import { Button } from "@perpix/ui/components/button";
@@ -73,7 +73,7 @@ export function TimelineHeader({
         disabled={zoom <= MIN_ZOOM}
         onClick={() => onZoomChange(clampZoom(zoom / ZOOM_STEP))}
       >
-        <MagnifyingGlassMinusIcon aria-hidden />
+        <ZoomOutIcon aria-hidden />
       </Tool>
       {/* The slider runs on the zoom's logarithm, so each stretch of it zooms by the same factor. */}
       <Slider
@@ -95,10 +95,10 @@ export function TimelineHeader({
         disabled={zoom >= maxZoom}
         onClick={() => onZoomChange(clampZoom(zoom * ZOOM_STEP, maxZoom))}
       >
-        <MagnifyingGlassPlusIcon aria-hidden />
+        <ZoomInIcon aria-hidden />
       </Tool>
       <Tool label={key("fit")} onClick={onFit}>
-        <ArrowsInLineHorizontalIcon aria-hidden />
+        <ChevronsRightLeftIcon aria-hidden />
       </Tool>
     </header>
   );

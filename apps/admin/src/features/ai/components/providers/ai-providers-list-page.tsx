@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
 import {
-  Server,
-  PlusCircle,
-  Edit,
-  RotateCcw,
-  XCircle,
-  Key,
-  Power,
-} from "lucide-react";
+  ServerIcon,
+  CirclePlusIcon,
+  SquarePenIcon,
+  RotateCcwIcon,
+  CircleXIcon,
+  KeyIcon,
+  PowerIcon,
+} from "@animateicons/react/lucide";
 import {
   useAiProvidersList,
   type AiProvidersRowItem,
@@ -111,12 +111,12 @@ export function AiProvidersListPage() {
               variant="default"
               className="gap-1 bg-emerald-600 text-white"
             >
-              <Key className="size-3" />
+              <KeyIcon className="size-3" />
               تنظیم شده
             </Badge>
           ) : (
             <Badge variant="secondary" className="gap-1 text-muted-foreground">
-              <XCircle className="size-3" />
+              <CircleXIcon className="size-3" />
               تنظیم نشده
             </Badge>
           ),
@@ -163,7 +163,7 @@ export function AiProvidersListPage() {
                 })}
                 onClick={() => void handleReenableClick(item)}
               >
-                <Power className="size-3.5" />
+                <PowerIcon className="size-3.5" />
                 {t("features.ai.providers.reenable", {
                   defaultValue: "فعال‌سازی دستی",
                 })}
@@ -175,7 +175,7 @@ export function AiProvidersListPage() {
               className="h-8 gap-1 text-xs"
               onClick={() => handleEditClick(item)}
             >
-              <Edit className="size-3.5" />
+              <SquarePenIcon className="size-3.5" />
               {t("common.edit", { defaultValue: "ویرایش" })}
             </Button>
           </div>
@@ -192,7 +192,7 @@ export function AiProvidersListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Server aria-hidden="true" className="size-4" />
+          <ServerIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -217,7 +217,7 @@ export function AiProvidersListPage() {
             onClick={handleCreateClick}
             className="gap-2 self-start sm:self-auto"
           >
-            <PlusCircle className="size-4" />
+            <CirclePlusIcon className="size-4" />
             {t("features.ai.providers.newProvider", {
               defaultValue: "افزودن ارائه‌دهنده",
             })}
@@ -258,7 +258,7 @@ export function AiProvidersListPage() {
             onClick={resetFilters}
             className="gap-1.5 self-start sm:self-auto"
           >
-            <RotateCcw className="size-3.5" />
+            <RotateCcwIcon className="size-3.5" />
             {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
           </Button>
         )}

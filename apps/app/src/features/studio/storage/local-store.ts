@@ -7,6 +7,7 @@ import {
   metaKey,
   parseKey,
   type DesignKind,
+  type GlobalName,
 } from "./keys";
 import { removeAllFiles, removeDesignFolder } from "./opfs";
 import { DB_NAME, closeStudioDb, studioStore } from "./store";
@@ -133,8 +134,10 @@ export const localStore = {
     await removeAllFiles().catch(() => undefined);
   },
 
-  putGlobal: (name: "benchmark", value: unknown) =>
+  putGlobal: (name: GlobalName, value: unknown) =>
     set(globalKey(name), value, studioStore),
 
-  getGlobal: <T>(name: "benchmark") => get<T>(globalKey(name), studioStore),
+  getGlobal: <T>(name: GlobalName) => get<T>(globalKey(name), studioStore),
+
+  removeGlobal: (name: GlobalName) => del(globalKey(name), studioStore),
 };

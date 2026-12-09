@@ -1,4 +1,4 @@
-import { Paperclip } from "lucide-react";
+import { PaperclipIcon } from "@animateicons/react/lucide";
 
 import { useVideoReferenceUploads } from "../hooks/use-video-reference-uploads";
 
@@ -66,7 +66,7 @@ export function VideoReferenceBoard({
             data-media-type={previewType}
           >
             <h3 className="col-start-1 flex items-center gap-1.5 text-xs font-semibold [&_svg]:flex-none [&_svg]:text-muted-foreground">
-              <Paperclip size={16} aria-hidden="true" />
+              <PaperclipIcon size={16} aria-hidden="true" />
               {label}
             </h3>
             <div className="col-start-2 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs text-muted-foreground tabular-nums group-data-[required=true]/ref:[&>span:first-child]:text-primary">

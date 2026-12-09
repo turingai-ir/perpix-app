@@ -1,14 +1,14 @@
 import {
-  Activity,
-  ArrowUpLeft,
-  CreditCard,
-  Layers,
-  LayoutDashboard,
-  RefreshCw,
-  Users,
-  Files,
-  Shield,
-} from "lucide-react";
+  ActivityIcon,
+  ArrowUpLeftIcon,
+  CreditCardIcon,
+  LayersIcon,
+  LayoutDashboardIcon,
+  RefreshCwIcon,
+  UsersIcon,
+  FilesIcon,
+  ShieldIcon,
+} from "@animateicons/react/lucide";
 import { Link } from "react-router";
 import { useOverview } from "../hooks/use-overview";
 import { ReportPanel } from "./report-panel";
@@ -32,42 +32,42 @@ export function OverviewPage() {
   const cards = [
     {
       key: "users",
-      icon: Users,
+      icon: UsersIcon,
       query: data.users,
       color: "text-blue-600 bg-blue-500/10",
       href: "/users",
     },
     {
       key: "payments",
-      icon: CreditCard,
+      icon: CreditCardIcon,
       query: data.payments,
       color: "text-emerald-600 bg-emerald-500/10",
       href: "/finance/payments",
     },
     {
       key: "tasks",
-      icon: Activity,
+      icon: ActivityIcon,
       query: data.tasks,
       color: "text-violet-600 bg-violet-500/10",
       href: "/ai/tasks",
     },
     {
       key: "subscriptions",
-      icon: Layers,
+      icon: LayersIcon,
       query: data.subscriptions,
       color: "text-amber-600 bg-amber-500/10",
       href: "/subscriptions",
     },
     {
       key: "files",
-      icon: Files,
+      icon: FilesIcon,
       query: data.files,
       color: "text-cyan-600 bg-cyan-500/10",
       href: "/files",
     },
     {
       key: "sessions",
-      icon: Shield,
+      icon: ShieldIcon,
       query: data.sessions,
       color: "text-rose-600 bg-rose-500/10",
       href: "/auth/sessions",
@@ -83,7 +83,7 @@ export function OverviewPage() {
     <div>
       <main className="mx-auto max-w-7xl space-y-7 px-5 py-8 sm:px-8 sm:py-10">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <LayoutDashboard aria-hidden="true" className="size-4" />
+          <LayoutDashboardIcon aria-hidden="true" className="size-4" />
           {t("overview.admin")}
           <span>/</span>
           <span className="text-foreground">{t("overview.title")}</span>
@@ -119,7 +119,7 @@ export function OverviewPage() {
               disabled={data.fetching}
               onClick={data.refresh}
             >
-              <RefreshCw
+              <RefreshCwIcon
                 aria-hidden="true"
                 className={data.fetching ? "animate-spin" : ""}
               />
@@ -137,7 +137,7 @@ export function OverviewPage() {
                   >
                     <Icon aria-hidden="true" className="size-5" />
                   </span>
-                  <ArrowUpLeft
+                  <ArrowUpLeftIcon
                     aria-hidden="true"
                     className="size-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5"
                   />

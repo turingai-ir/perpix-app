@@ -1,5 +1,5 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
-import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
+import { CheckIcon, MinusIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";

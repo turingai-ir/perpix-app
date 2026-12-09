@@ -5,6 +5,7 @@ import { useDesignDocument } from "../hooks/use-design-document";
 import { useEditorActions } from "../hooks/use-editor-actions";
 import { useHistoryKeys } from "../hooks/use-history-keys";
 import { usePlayhead, usePlaying } from "../hooks/use-playhead";
+import { useDocumentFonts } from "../hooks/use-document-fonts";
 import { useExportFlow } from "../hooks/use-export-flow";
 import type { Design } from "../model/design";
 import type { DesignDocument } from "../model/document";
@@ -76,6 +77,7 @@ export function DesignEditor({
   const { document, replace, undo, redo } = editing;
   useHistoryKeys({ undo, redo });
   const exporting = useExportFlow(design, document);
+  useDocumentFonts(document.objects);
   const { videoExport } = exporting;
   const playhead = usePlayhead(document.duration);
   const playing = usePlaying(playhead);
@@ -199,7 +201,6 @@ export function DesignEditor({
             setStyleAfterCreated(false);
             setStylingCaptionId(caption.id);
           }}
-          onEditCaption={(caption) => setEditingCaptionId(caption.id)}
           onEditText={handleEditText}
           onToggleMute={(video) =>
             replace({ ...video, volume: video.volume === 0 ? 1 : 0 })

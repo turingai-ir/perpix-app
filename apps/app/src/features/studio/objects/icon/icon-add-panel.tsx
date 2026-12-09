@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { SearchIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
@@ -73,7 +73,7 @@ export function IconAddPanel({
           label={t("features.studio.editor.searchIcons")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          startIcon={<MagnifyingGlassIcon aria-hidden />}
+          startIcon={<SearchIcon aria-hidden />}
           autoComplete="off"
           enterKeyHint="search"
           clearable

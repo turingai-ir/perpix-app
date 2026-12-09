@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CreditCard, ShieldCheck, WalletCards } from "lucide-react";
+import { CreditCardIcon, ShieldCheckIcon, WalletCardsIcon } from "@animateicons/react/lucide";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -33,7 +33,7 @@ export function FinanceHero({
   artLabel,
   children,
 }: FinanceHeroProps) {
-  const HeroIcon = kind === "wallet" ? WalletCards : CreditCard;
+  const HeroIcon = kind === "wallet" ? WalletCardsIcon : CreditCardIcon;
 
   return (
     <section
@@ -95,7 +95,7 @@ export function FinanceHero({
           <span className="mt-2.5 block h-1.5 w-[68%] rounded-full bg-night-foreground/18" />
           <span className="mt-2.5 block h-1.5 w-[42%] rounded-full bg-night-foreground/18" />
           <span className="absolute bottom-4.5 left-4.5 grid size-9.5 place-items-center rounded-full border border-night-foreground/18 text-accent-emerald [&_svg]:size-4.5">
-            <ShieldCheck />
+            <ShieldCheckIcon />
           </span>
         </span>
       </div>

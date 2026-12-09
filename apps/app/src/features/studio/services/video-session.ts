@@ -37,6 +37,7 @@ export class VideoSession implements PreviewSession {
   private seekId = 0;
   private disposed = false;
   private failed = false;
+  private hasDrawn = false;
   private readonly recovery = new DecodeRecovery();
   private readonly governor = new FrameGovernor();
   private maxSide = Math.min(PREVIEW_MAX_SIDE, deviceTier().maxSide);
@@ -53,9 +54,17 @@ export class VideoSession implements PreviewSession {
     this.input = openVideo(file);
   }
 
-  /** A decoder can say it supports a file and still fail on it; that is reported once and the session stops. */
+  /**
+   * A decoder can say it supports a file and still fail before drawing any frame; that is reported
+   * once and the session stops. If frames were already drawn, the codec is supported and a later
+   * decoder hiccup (such as Android reclaiming a hardware decoder) resets the sink instead.
+   */
   private fail() {
     if (this.failed || this.disposed) return;
+    if (this.hasDrawn) {
+      this.release();
+      return;
+    }
     this.failed = true;
     this.onEvent({ type: "failed" });
     this.stopFrames();
@@ -92,6 +101,7 @@ export class VideoSession implements PreviewSession {
     if (this.disposed) return;
     const context = this.target.getContext("2d");
     if (!context) return;
+    this.hasDrawn = true;
     context.drawImage(
       frame.canvas,
       0,

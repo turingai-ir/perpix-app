@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  ArrowCounterClockwiseIcon,
-  FloppyDiskIcon,
+  RotateCcwIcon,
+  SaveIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import {
   Tooltip,
@@ -159,7 +159,7 @@ export const IconButtonsWithShortcuts: Story = {
             />
           }
         >
-          <ArrowCounterClockwiseIcon aria-hidden="true" />
+          <RotateCcwIcon aria-hidden="true" />
         </TooltipTrigger>
         <TooltipContent>
           <span className="inline-flex items-center gap-1.5">
@@ -184,7 +184,7 @@ export const IconButtonsWithShortcuts: Story = {
             />
           }
         >
-          <FloppyDiskIcon aria-hidden="true" />
+          <SaveIcon aria-hidden="true" />
         </TooltipTrigger>
         <TooltipContent>
           <span className="inline-flex items-center gap-1.5">

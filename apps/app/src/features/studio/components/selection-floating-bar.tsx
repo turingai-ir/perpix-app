@@ -1,8 +1,8 @@
 import {
   PaletteIcon,
-  PencilSimpleLineIcon,
+  NotebookPenIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
@@ -43,13 +43,19 @@ export function SelectionFloatingBar({
 
   return (
     <div
-      className="pointer-events-auto absolute z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-pill border border-border-hairline bg-background/90 px-1.5 py-1 shadow-popover backdrop-blur-md"
+      className="rounded-pill border-border-hairline pointer-events-auto absolute z-20 flex -translate-x-1/2 items-center gap-0.5 border bg-background/90 px-1.5 py-1 shadow-popover backdrop-blur-md"
       style={{
-        left: Math.min(Math.max(box.x * scale, 72), Math.max(72, paper.width - 72)),
+        left: Math.min(
+          Math.max(box.x * scale, 72),
+          Math.max(72, paper.width - 72),
+        ),
         top:
           (box.y - box.height / 2) * scale > 48
             ? (box.y - box.height / 2) * scale - 42
-            : Math.min(paper.height - 40, (box.y + box.height / 2) * scale + 10),
+            : Math.min(
+                paper.height - 40,
+                (box.y + box.height / 2) * scale + 10,
+              ),
       }}
       onPointerDown={(e) => e.stopPropagation()}
     >
@@ -78,7 +84,7 @@ export function SelectionFloatingBar({
                 }
               }}
             >
-              <PencilSimpleLineIcon aria-hidden />
+              <NotebookPenIcon aria-hidden />
             </Button>
           ) : null}
           {onStyleCaption ? (
@@ -104,7 +110,7 @@ export function SelectionFloatingBar({
           aria-label={t("features.studio.dock.editText")}
           onClick={() => onEditText(selected.id)}
         >
-          <PencilSimpleLineIcon aria-hidden />
+          <NotebookPenIcon aria-hidden />
         </Button>
       ) : null}
       {onDeleteObject ? (

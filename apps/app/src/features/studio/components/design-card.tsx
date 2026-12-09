@@ -1,4 +1,4 @@
-import { DotsThreeVerticalIcon, TrashIcon } from "@phosphor-icons/react";
+import { EllipsisVerticalIcon, TrashIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Card, CardMedia } from "@perpix/ui/components/card";
@@ -100,7 +100,7 @@ export function DesignCard({
             />
           }
         >
-          <DotsThreeVerticalIcon weight="bold" className="size-5" aria-hidden />
+          <EllipsisVerticalIcon className="size-5" aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem

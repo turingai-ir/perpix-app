@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDownIcon, ChevronUpIcon } from "@animateicons/react/lucide";
 import { MediaPreviewItem } from "@/features/generation/components/media-output/media-preview-item";
 import { Button } from "@/shared/ui/button";
 import { useAppTranslate } from "@/shared/hooks";
@@ -59,9 +59,9 @@ export function VideoRequestSummary({
                 : "pages.generation.video.studio.expandPrompt",
             )}
             {expanded ? (
-              <ChevronUp aria-hidden="true" />
+              <ChevronUpIcon aria-hidden="true" />
             ) : (
-              <ChevronDown aria-hidden="true" />
+              <ChevronDownIcon aria-hidden="true" />
             )}
           </Button>
         ) : null}

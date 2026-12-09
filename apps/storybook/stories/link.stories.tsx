@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ArrowLeftIcon, SparkleIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, SparklesIcon } from "@animateicons/react/lucide";
 import { Link } from "@perpix/ui/components/link";
 import { m } from "../i18n";
 
@@ -87,7 +87,7 @@ export const AllVariants: Story = {
         {m["link.plainLink"]()}
       </Link>
       <Link href="#glass" variant="glass" underline="none">
-        <SparkleIcon aria-hidden="true" />
+        <SparklesIcon aria-hidden="true" />
         {m["link.glassLink"]()}
       </Link>
     </div>

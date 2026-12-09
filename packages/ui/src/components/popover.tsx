@@ -1,5 +1,5 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { XIcon } from "@phosphor-icons/react";
+import { XIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "@perpix/ui/components/button";
 import { cn } from "@perpix/ui/lib/utils";

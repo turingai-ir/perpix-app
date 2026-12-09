@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ImageOff } from "lucide-react";
+import { ImageOffIcon } from "@animateicons/react/lucide";
 import { Button } from "@/shared/ui/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -19,7 +19,7 @@ export function GalleryViewerMedia({ url, name, mediaType, zoomed }: Props) {
   if (!url || failed)
     return (
       <div className="flex flex-col items-center gap-4 text-muted-foreground">
-        <ImageOff className="size-10" />
+        <ImageOffIcon className="size-10" />
         <p>{t("pages.gallery.studio.previewError")}</p>
         {url && (
           <Button

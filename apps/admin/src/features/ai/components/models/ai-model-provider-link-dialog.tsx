@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link2, Settings2 } from "lucide-react";
+import { LinkIcon, SlidersHorizontalIcon } from "@animateicons/react/lucide";
 import {
   Dialog,
   DialogContent,
@@ -119,7 +119,7 @@ export function AiModelProviderLinkDialog({
     }
   };
 
-  const Icon = isEditing ? Settings2 : Link2;
+  const Icon = isEditing ? SlidersHorizontalIcon : LinkIcon;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

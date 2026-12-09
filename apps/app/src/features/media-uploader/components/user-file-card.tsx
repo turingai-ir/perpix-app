@@ -1,4 +1,9 @@
-import { Check, FileAudio, FileVideo, Image as ImageIcon } from "lucide-react";
+import {
+  CheckIcon,
+  FileMusicIcon,
+  FilmIcon,
+  ImageIcon as ImageIcon,
+} from "@animateicons/react/lucide";
 import type { FC } from "react";
 
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -80,7 +85,7 @@ export const UserFileCard: FC<UserFileCardProps> = ({
 
         {!isPreviewError && previewUrl && previewType === "audio" ? (
           <div className="flex h-full w-full items-center justify-center">
-            <FileAudio className="h-8 w-8 text-muted-foreground" />
+            <FileMusicIcon className="h-8 w-8 text-muted-foreground" />
           </div>
         ) : null}
 
@@ -99,7 +104,7 @@ export const UserFileCard: FC<UserFileCardProps> = ({
             isSelected ? "opacity-100" : "opacity-0",
           )}
         >
-          <Check className="h-4 w-4" />
+          <CheckIcon className="h-4 w-4" />
         </span>
       </div>
       <div className="flex min-w-0 flex-col gap-0.5 p-2">
@@ -118,9 +123,9 @@ const UserFileFallback: FC<{ previewType: MediaPreviewType }> = ({
 }) => {
   const Icon =
     previewType === "video"
-      ? FileVideo
+      ? FilmIcon
       : previewType === "audio"
-        ? FileAudio
+        ? FileMusicIcon
         : ImageIcon;
 
   return (

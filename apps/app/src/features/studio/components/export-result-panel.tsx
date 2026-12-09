@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { DownloadSimpleIcon, ShareNetworkIcon } from "@phosphor-icons/react";
+import { DownloadIcon, ShareIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
@@ -50,7 +50,7 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
               className="flex-1 gap-2"
               onClick={() => void shareFile(file)}
             >
-              <ShareNetworkIcon aria-hidden />
+              <ShareIcon aria-hidden />
               {t("features.studio.export.share")}
             </Button>
           ) : null}
@@ -59,7 +59,7 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
             className="flex-1 gap-2"
             onClick={() => video && downloadBlob(video.blob, video.name)}
           >
-            <DownloadSimpleIcon aria-hidden />
+            <DownloadIcon aria-hidden />
             {t("features.studio.export.save")}
           </Button>
         </div>

@@ -1,4 +1,4 @@
-import { Coins, WifiOff } from "lucide-react";
+import { CoinsIcon, WifiOffIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { useAppTranslate } from "@/shared/hooks";
@@ -53,7 +53,7 @@ export function VideoStudioFooter({
           role="status"
           className="col-span-full m-0 flex flex-wrap items-center gap-2 text-xs leading-relaxed text-primary"
         >
-          {offline && <WifiOff aria-hidden="true" size={16} />}
+          {offline && <WifiOffIcon aria-hidden="true" size={16} />}
           {status}
           {failed && !offline && (
             <Button
@@ -73,7 +73,7 @@ export function VideoStudioFooter({
       )}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-1.5 gap-y-1 text-xs">
         <span className="flex items-center gap-1.5 text-muted-foreground">
-          <Coins aria-hidden="true" size={16} />
+          <CoinsIcon aria-hidden="true" size={16} />
           {t("pages.generation.video.studio.cost")}
         </span>
         <strong className="text-xs leading-relaxed font-semibold tabular-nums">

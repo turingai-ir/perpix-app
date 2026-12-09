@@ -1,4 +1,4 @@
-import { Clock3 } from "lucide-react";
+import { ClockIcon } from "@animateicons/react/lucide";
 import { useEffect, useMemo, type CSSProperties } from "react";
 import { useWatch } from "react-hook-form";
 
@@ -80,7 +80,7 @@ export function VideoDurationControl({
                 className="inline-flex items-center gap-1.5 text-sm font-bold whitespace-nowrap text-primary tabular-nums"
                 aria-hidden="true"
               >
-                <Clock3 size={16} />
+                <ClockIcon size={16} />
                 {format(selected)}
               </span>
             </div>

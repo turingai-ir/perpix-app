@@ -1,4 +1,4 @@
-import { ArrowUpLeft, Images } from "lucide-react";
+import { ArrowUpLeftIcon, ImageIcon } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 
 import { DashboardFileVisual } from "./dashboard-file-visual";
@@ -39,7 +39,7 @@ export function DashboardFiles({
         action={
           <Link to={APP_ROUTES_KEY.gallery.path} className={SECTION_LINK_CLASS}>
             {t("pages.root.dashboard.actions.viewAll")}
-            <ArrowUpLeft className="size-3.5" />
+            <ArrowUpLeftIcon className="size-3.5" />
           </Link>
         }
       />
@@ -67,7 +67,7 @@ export function DashboardFiles({
               </div>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] bg-linear-to-t from-night/94 via-night/40 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-2 p-3 sm:p-4">
-                <Images className="size-4 shrink-0 text-accent-pink" />
+                <ImageIcon className="size-4 shrink-0 text-accent-pink" />
                 <span className="truncate text-xs font-medium text-night-foreground sm:text-sm">
                   {file.file_name || t("common.emptyTitle")}
                 </span>

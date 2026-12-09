@@ -1,6 +1,11 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
-import { ShieldAlert, RotateCcw, User, Activity } from "lucide-react";
+import {
+  ShieldAlertIcon,
+  RotateCcwIcon,
+  UserIcon,
+  ActivityIcon,
+} from "@animateicons/react/lucide";
 import {
   useAuditEventsList,
   type AuditRowItem,
@@ -94,7 +99,7 @@ export function AuditEventsListPage() {
         }),
         cell: (item) => (
           <div className="flex items-center gap-2">
-            <Activity className="size-4 text-primary" />
+            <ActivityIcon className="size-4 text-primary" />
             {renderActionBadge(item.action)}
           </div>
         ),
@@ -109,7 +114,7 @@ export function AuditEventsListPage() {
             to={`/users/${item.actor_uuid}`}
             className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
           >
-            <User className="size-3.5 text-muted-foreground" />
+            <UserIcon className="size-3.5 text-muted-foreground" />
             {item.actor_uuid.slice(0, 8)}...
           </Link>
         ),
@@ -124,7 +129,7 @@ export function AuditEventsListPage() {
             to={`/users/${item.user_uuid}`}
             className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
           >
-            <User className="size-3.5 text-muted-foreground" />
+            <UserIcon className="size-3.5 text-muted-foreground" />
             {item.user_uuid.slice(0, 8)}...
           </Link>
         ),
@@ -182,7 +187,7 @@ export function AuditEventsListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <ShieldAlert aria-hidden="true" className="size-4" />
+          <ShieldAlertIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -245,7 +250,7 @@ export function AuditEventsListPage() {
             onClick={resetFilters}
             className="gap-1.5 self-start sm:self-auto"
           >
-            <RotateCcw className="size-3.5" />
+            <RotateCcwIcon className="size-3.5" />
             {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
           </Button>
         )}

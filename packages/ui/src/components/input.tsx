@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
-import { EyeIcon, EyeSlashIcon, XCircleIcon } from "@phosphor-icons/react";
+import { EyeIcon, EyeOffIcon, CircleXIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
@@ -186,7 +186,7 @@ function Input({
             }}
             className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
           >
-            <XCircleIcon weight="fill" aria-hidden="true" className="size-5" />
+            <CircleXIcon aria-hidden="true" className="size-5" />
           </button>
         ) : hasPasswordToggle ? (
           <button
@@ -200,7 +200,7 @@ function Input({
             className="absolute end-3 flex pressable items-center justify-center rounded-full text-muted-foreground focus-ring transition-colors outline-none hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
           >
             {showPassword ? (
-              <EyeSlashIcon aria-hidden="true" className="size-4" />
+              <EyeOffIcon aria-hidden="true" className="size-4" />
             ) : (
               <EyeIcon aria-hidden="true" className="size-4" />
             )}

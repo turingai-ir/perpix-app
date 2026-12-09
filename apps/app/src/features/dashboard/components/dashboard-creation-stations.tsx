@@ -1,4 +1,9 @@
-import { ArrowUpLeft, Image, ShieldCheck, Video } from "lucide-react";
+import {
+  ArrowUpLeftIcon,
+  ImageIcon,
+  ShieldCheckIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
 
 import { DashboardBrandEntrance } from "./dashboard-brand-entrance";
 
@@ -54,7 +59,7 @@ export function DashboardCreationStations({
       </div>
       <div className="grid grid-cols-1 gap-4 min-[541px]:grid-cols-2">
         {(["image", "video"] as const).map((mode) => {
-          const Icon = mode === "image" ? Image : Video;
+          const Icon = mode === "image" ? ImageIcon : VideoIcon;
           const examples = EXAMPLE_INDEXES.map((index) =>
             t(`pages.root.dashboard.choice.${mode}.examples.${index}`),
           );
@@ -96,13 +101,13 @@ export function DashboardCreationStations({
               </span>
               <span className="z-1 col-span-full mt-auto flex min-h-13 items-center justify-between gap-3 rounded-xl bg-linear-135 from-[color-mix(in_srgb,var(--choice-accent)_28%,transparent)] to-[color-mix(in_srgb,var(--choice-accent)_15%,transparent)] px-4 text-body font-bold text-foreground shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_13%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--choice-accent)_18%,transparent)]">
                 {t(`pages.root.dashboard.choice.${mode}.action`)}
-                <ArrowUpLeft
+                <ArrowUpLeftIcon
                   aria-hidden="true"
                   className="hover-capable:group-hover:-translate-x-0.75 hover-capable:group-hover:translate-y-0.75 size-4.5 transition-transform duration-200 motion-reduce:transition-none"
                 />
               </span>
               <span className="z-1 col-span-full flex items-center gap-1.5 text-xs leading-relaxed text-muted-foreground">
-                <ShieldCheck
+                <ShieldCheckIcon
                   aria-hidden="true"
                   className="size-3.5 flex-none text-accent-emerald"
                 />

@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Copy, Pause, Play, Plus, Trash2 } from "lucide-react";
+import {
+  CopyIcon,
+  PauseIcon,
+  PlayIcon,
+  PlusIcon,
+  Trash2Icon,
+} from "@animateicons/react/lucide";
 import {
   AFTER,
   ALIGNS,
@@ -479,7 +485,7 @@ function PreviewPane({ template }: { template: CaptionTemplate }) {
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? "pause" : "play"}
         >
-          {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+          {playing ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
         </Button>
         <input
           type="range"
@@ -704,7 +710,7 @@ export function CaptionTemplateEditor({
                       edit((d) => void d.base.fill.palette.splice(i, 1))
                     }
                   >
-                    <Trash2 className="size-3" />
+                    <Trash2Icon className="size-3" />
                   </IconButton>
                 </span>
               ))}
@@ -715,7 +721,7 @@ export function CaptionTemplateEditor({
                     edit((d) => void d.base.fill.palette.push("#ff4d6d"))
                   }
                 >
-                  <Plus className="size-3.5" />
+                  <PlusIcon className="size-3.5" />
                 </IconButton>
               )}
             </span>
@@ -949,7 +955,7 @@ export function CaptionTemplateEditor({
                       })
                     }
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </IconButton>
                 }
               >
@@ -1024,7 +1030,7 @@ export function CaptionTemplateEditor({
                   );
               }}
             >
-              <Plus className="size-3.5" />
+              <PlusIcon className="size-3.5" />
               {label("addRole", "نقش جدید")}
             </Button>
           )}
@@ -1047,7 +1053,7 @@ export function CaptionTemplateEditor({
                         edit((d) => void d.roleRules.splice(index, 1))
                       }
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash2Icon className="size-3.5" />
                     </IconButton>
                   }
                 >
@@ -1094,7 +1100,7 @@ export function CaptionTemplateEditor({
                   )
                 }
               >
-                <Plus className="size-3.5" />
+                <PlusIcon className="size-3.5" />
                 {label("addRule", "قاعدهٔ جدید")}
               </Button>
             </>
@@ -1135,7 +1141,7 @@ export function CaptionTemplateEditor({
                       })
                     }
                   >
-                    <Copy className="size-3.5" />
+                    <CopyIcon className="size-3.5" />
                   </IconButton>
                   <IconButton
                     label={label("remove", "حذف")}
@@ -1143,7 +1149,7 @@ export function CaptionTemplateEditor({
                       edit((d) => void d.animators.splice(index, 1))
                     }
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash2Icon className="size-3.5" />
                   </IconButton>
                 </>
               }
@@ -1407,7 +1413,7 @@ export function CaptionTemplateEditor({
                 )
               }
             >
-              <Plus className="size-3.5" />
+              <PlusIcon className="size-3.5" />
               {label("addAnimator", "انیماتور جدید")}
             </Button>
           )}
@@ -1430,7 +1436,7 @@ export function CaptionTemplateEditor({
                     edit((d) => void d.decorations.splice(index, 1))
                   }
                 >
-                  <Trash2 className="size-3.5" />
+                  <Trash2Icon className="size-3.5" />
                 </IconButton>
               }
             >
@@ -1538,7 +1544,7 @@ export function CaptionTemplateEditor({
                 )
               }
             >
-              <Plus className="size-3.5" />
+              <PlusIcon className="size-3.5" />
               {label("addDecoration", "دکوراسیون جدید")}
             </Button>
           )}

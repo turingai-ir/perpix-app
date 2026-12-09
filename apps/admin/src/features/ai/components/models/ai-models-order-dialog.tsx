@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ListOrdered } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, ListOrderedIcon } from "@animateicons/react/lucide";
 import {
   Dialog,
   DialogContent,
@@ -55,7 +55,7 @@ export function AiModelsOrderDialog({
       <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ListOrdered className="size-5 text-primary" />
+            <ListOrderedIcon className="size-5 text-primary" />
             ترتیب نمایش مدل‌ها
           </DialogTitle>
           <DialogDescription>
@@ -183,7 +183,7 @@ function OrderList({
                 disabled={index === 0 || isReorderingModels}
                 onClick={() => move(index, -1)}
               >
-                <ArrowUp className="size-4" />
+                <ArrowUpIcon className="size-4" />
               </Button>
               <Button
                 variant="ghost"
@@ -192,7 +192,7 @@ function OrderList({
                 disabled={index === rows.length - 1 || isReorderingModels}
                 onClick={() => move(index, 1)}
               >
-                <ArrowDown className="size-4" />
+                <ArrowDownIcon className="size-4" />
               </Button>
             </li>
           ))}

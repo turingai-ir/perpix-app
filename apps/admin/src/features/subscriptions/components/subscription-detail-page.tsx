@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
 import {
-  Sparkles,
-  User,
-  Calendar,
-  Clock,
-  Check,
-  Copy,
-  Ban,
-  RotateCcw,
-  CheckCircle2,
-  Package,
-} from "lucide-react";
+  SparklesIcon,
+  UserIcon,
+  CalendarIcon,
+  ClockIcon,
+  CheckIcon,
+  CopyIcon,
+  BanIcon,
+  RotateCcwIcon,
+  CircleCheckIcon,
+  PackageIcon,
+} from "@animateicons/react/lucide";
 import { useSubscriptionDetail } from "../hooks/use-subscription-detail";
 import { useSubscriptionActions } from "../hooks/use-subscription-actions";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
@@ -74,7 +74,7 @@ export function SubscriptionDetailPage() {
       case "active":
         return (
           <Badge variant="success" className="gap-1">
-            <CheckCircle2 className="size-3" />
+            <CircleCheckIcon className="size-3" />
             {t("features.subscriptions.statusLabels.active", {
               defaultValue: "فعال",
             })}
@@ -83,7 +83,7 @@ export function SubscriptionDetailPage() {
       case "expired":
         return (
           <Badge variant="muted" className="gap-1">
-            <Clock className="size-3" />
+            <ClockIcon className="size-3" />
             {t("features.subscriptions.statusLabels.expired", {
               defaultValue: "منقضی شده",
             })}
@@ -92,7 +92,7 @@ export function SubscriptionDetailPage() {
       case "scheduled":
         return (
           <Badge variant="warning" className="gap-1">
-            <Calendar className="size-3" />
+            <CalendarIcon className="size-3" />
             {t("features.subscriptions.statusLabels.scheduled", {
               defaultValue: "زمان‌بندی‌شده",
             })}
@@ -101,7 +101,7 @@ export function SubscriptionDetailPage() {
       case "replaced":
         return (
           <Badge variant="outline" className="gap-1">
-            <RotateCcw className="size-3" />
+            <RotateCcwIcon className="size-3" />
             {t("features.subscriptions.statusLabels.replaced", {
               defaultValue: "جایگزین‌شده",
             })}
@@ -158,7 +158,7 @@ export function SubscriptionDetailPage() {
               onClick={() => setIsDeactivateOpen(true)}
               className="cursor-pointer gap-2 shadow-xs"
             >
-              <Ban className="size-4" />
+              <BanIcon className="size-4" />
               {t("features.subscriptions.actions.deactivate", {
                 defaultValue: "غیرفعال‌سازی اشتراک",
               })}
@@ -173,7 +173,7 @@ export function SubscriptionDetailPage() {
               <CardHeader className="border-b border-border pb-3">
                 <CardTitle className="flex items-center justify-between text-base font-semibold">
                   <span className="flex items-center gap-2">
-                    <Clock className="size-4 text-primary" />
+                    <ClockIcon className="size-4 text-primary" />
                     {t("features.subscriptions.cards.timingTitle", {
                       defaultValue: "وضعیت و زمان‌بندی",
                     })}
@@ -199,9 +199,9 @@ export function SubscriptionDetailPage() {
                       className="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "uuid" ? (
-                        <Check className="size-3.5 text-emerald-600" />
+                        <CheckIcon className="size-3.5 text-emerald-600" />
                       ) : (
-                        <Copy className="size-3.5" />
+                        <CopyIcon className="size-3.5" />
                       )}
                     </button>
                   </div>
@@ -210,7 +210,7 @@ export function SubscriptionDetailPage() {
                 <div className="grid grid-cols-2 gap-4 border-t border-border pt-2">
                   <div className="space-y-1">
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Calendar className="size-3" />
+                      <CalendarIcon className="size-3" />
                       {t("features.subscriptions.fields.startedAt", {
                         defaultValue: "تاریخ شروع",
                       })}
@@ -222,7 +222,7 @@ export function SubscriptionDetailPage() {
 
                   <div className="space-y-1">
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock className="size-3" />
+                      <ClockIcon className="size-3" />
                       {t("features.subscriptions.fields.expiresAt", {
                         defaultValue: "تاریخ انقضا",
                       })}
@@ -251,11 +251,11 @@ export function SubscriptionDetailPage() {
               </CardContent>
             </Card>
 
-            {/* User & Plan Info Card */}
+            {/* UserIcon & Plan Info Card */}
             <Card className="border-border shadow-xs">
               <CardHeader className="border-b border-border pb-3">
                 <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                  <Package className="size-4 text-primary" />
+                  <PackageIcon className="size-4 text-primary" />
                   {t("features.subscriptions.cards.userPlanTitle", {
                     defaultValue: "مشخصات کاربر و پلن",
                   })}
@@ -264,7 +264,7 @@ export function SubscriptionDetailPage() {
               <CardContent className="space-y-4 pt-4">
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <User className="size-3" />
+                    <UserIcon className="size-3" />
                     {t("features.subscriptions.fields.user", {
                       defaultValue: "کاربر مشترک",
                     })}
@@ -285,9 +285,9 @@ export function SubscriptionDetailPage() {
                       className="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (
-                        <Check className="size-3.5 text-emerald-600" />
+                        <CheckIcon className="size-3.5 text-emerald-600" />
                       ) : (
-                        <Copy className="size-3.5" />
+                        <CopyIcon className="size-3.5" />
                       )}
                     </button>
                   </div>
@@ -295,7 +295,7 @@ export function SubscriptionDetailPage() {
 
                 <div className="space-y-1 border-t border-border pt-2">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Sparkles className="size-3" />
+                    <SparklesIcon className="size-3" />
                     {t("features.subscriptions.fields.plan", {
                       defaultValue: "پلن اشتراکی",
                     })}

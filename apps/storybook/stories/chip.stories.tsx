@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CaretDownIcon, SparkleIcon } from "@phosphor-icons/react";
+import { ChevronDownIcon, SparklesIcon } from "@animateicons/react/lucide";
 import { Avatar } from "@perpix/ui/components/avatar";
 import { Button } from "@perpix/ui/components/button";
 import { Chip, ChipGroup } from "@perpix/ui/components/chip";
@@ -89,7 +89,7 @@ export const AllVariantsAndSizes: Story = {
             key={size}
             size={size}
             variant="solid"
-            icon={<SparkleIcon aria-hidden="true" />}
+            icon={<SparklesIcon aria-hidden="true" />}
           >
             {m["common.size"]()} {size}
           </Chip>
@@ -158,7 +158,7 @@ export const FilterCountsLoadingAndScrollable: Story = {
               value="more"
               variant="outline"
               showCheckIcon={false}
-              endIcon={<CaretDownIcon aria-hidden="true" />}
+              endIcon={<ChevronDownIcon aria-hidden="true" />}
             >
               {m["chip.moreFormats"]()}
             </Chip>

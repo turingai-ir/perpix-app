@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SparkleIcon } from "@phosphor-icons/react";
+import { SparklesIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { DockAction } from "./dock-action";
@@ -61,7 +61,7 @@ export function AnimationPanel({
     <>
       {hideTrigger ? null : (
         <DockAction
-          icon={<SparkleIcon aria-hidden />}
+          icon={<SparklesIcon aria-hidden />}
           label={t("features.studio.animation.title")}
           active={open}
           onClick={() => setOpen(true)}

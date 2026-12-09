@@ -1,12 +1,12 @@
 import type { FC } from "react";
-import { FileAudio, FileVideo, Image as ImageIcon } from "lucide-react";
+import { FileMusicIcon, FilmIcon, ImageIcon as ImageIcon } from "@animateicons/react/lucide";
 
 import type { GalleryMediaType } from "../model/types";
 
 export const GalleryFallback: FC<{ mediaType: GalleryMediaType }> = ({
   mediaType,
 }) => {
-  const Icon = { video: FileVideo, audio: FileAudio, image: ImageIcon }[
+  const Icon = { video: FilmIcon, audio: FileMusicIcon, image: ImageIcon }[
     mediaType
   ];
 

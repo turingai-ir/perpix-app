@@ -1,4 +1,9 @@
-import { ChevronLeft, Clock3, Image, Video } from "lucide-react";
+import {
+  ChevronLeftIcon,
+  ClockIcon,
+  ImageIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
 import { NavLink } from "react-router";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
@@ -22,7 +27,7 @@ type HistoryItemProps = {
 export default function HistoryItem({ item, message }: HistoryItemProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const isVideo = item.task_type === AiRegistryModelSupportedTypesEnumMap.VIDEO;
-  const ItemIcon = isVideo ? Video : Image;
+  const ItemIcon = isVideo ? VideoIcon : ImageIcon;
   const historyPath = isVideo
     ? APP_ROUTES_KEY.generation.video.history.path
     : APP_ROUTES_KEY.generation.image.history.path;
@@ -47,13 +52,13 @@ export default function HistoryItem({ item, message }: HistoryItemProps) {
             {title}
           </span>
           <span className="mt-px flex items-center gap-1 text-xs text-sidebar-foreground/60 tabular-nums">
-            <Clock3 aria-hidden="true" className="size-3 flex-none" />
+            <ClockIcon aria-hidden="true" className="size-3 flex-none" />
             <time dateTime={item.updated_at}>
               {historyDate.format(new Date(item.updated_at))}
             </time>
           </span>
         </span>
-        <ChevronLeft
+        <ChevronLeftIcon
           className="size-3.5 flex-none text-sidebar-foreground/30 transition-transform duration-150 ease-out-quint group-hover/item:-translate-x-0.5 group-hover/item:text-primary motion-reduce:transition-none"
           aria-hidden="true"
         />

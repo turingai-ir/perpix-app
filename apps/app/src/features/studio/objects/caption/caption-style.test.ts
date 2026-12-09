@@ -4,6 +4,7 @@ import { normalizeTemplate } from "@perpix/caption-renderer";
 import {
   sampleOf,
   withAnchor,
+  withFont,
   withPreset,
   withSafeZone,
 } from "./caption-style";
@@ -20,6 +21,24 @@ describe("caption style", () => {
     });
     expect(next.layout.anchor).toBe("bottom");
     expect(next.layout.safeZone).toBe("reels");
+  });
+
+  it("changes only the font family", () => {
+    const base = normalizeTemplate(undefined);
+    const changed = withFont(base, "uf-0123456789ab");
+    expect(changed.base.font.family).toBe("uf-0123456789ab");
+    expect(changed.base.font.size).toBe(base.base.font.size);
+    expect(changed.layout).toEqual(base.layout);
+  });
+
+  it("keeps a font the user brought through a preset, and takes the preset's own otherwise", () => {
+    const own = withFont(normalizeTemplate(undefined), "uf-0123456789ab");
+    const config = { version: 2, base: { font: { family: "Georgia", size: 90 } } };
+    const kept = withPreset(own, config);
+    expect(kept.base.font.family).toBe("uf-0123456789ab");
+    expect(kept.base.font.size).toBe(90);
+    const plain = withPreset(normalizeTemplate(undefined), config);
+    expect(plain.base.font.family).toBe("Georgia");
   });
 
   it("moves only the anchor", () => {

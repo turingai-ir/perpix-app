@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { ArrowLeft, LoaderCircle } from "lucide-react";
+import { ArrowLeftIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 
@@ -31,7 +31,7 @@ export const SubmitButton: FC<SubmitButtonProps> = ({
       {lockedSeconds > 0 ? ` (${lockedSeconds})` : null}
     </span>
     <span aria-hidden="true" data-auth-submit-icon="">
-      {isPending ? <LoaderCircle className="animate-spin" /> : <ArrowLeft />}
+      {isPending ? <LoaderCircleIcon className="animate-spin" /> : <ArrowLeftIcon />}
     </span>
   </Button>
 );

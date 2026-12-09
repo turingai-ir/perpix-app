@@ -7,13 +7,15 @@ export const DESIGN_KINDS = [
   "thumbnail",
   "waveform",
   "proxy",
+  /** The sound of a video with its noise taken out: made on the device, kept next to the video it came from. */
+  "denoised",
   /** Videos the user brought from their own device: they stay on it and are never uploaded. */
   "media",
 ] as const;
 export type DesignKind = (typeof DESIGN_KINDS)[number];
 
 const UUID = /^[0-9a-f-]{36}$/;
-const GLOBAL = /^meta\/[a-z-]+$/;
+const GLOBAL = /^meta\/[a-z0-9-]+$/;
 
 function checked(designId: string): string {
   if (!UUID.test(designId)) throw new Error(`Not a design id: ${designId}`);
@@ -26,8 +28,11 @@ export const designKey = (designId: string, kind: DesignKind, id: string) =>
   `${designPrefix(designId)}${kind}/${id}`;
 export const metaKey = (designId: string) => `${designPrefix(designId)}meta`;
 export const assetKey = (sha256: string) => `asset/${sha256}`;
-/** Data that belongs to the device, not to a design (the benchmark). The only keys outside `design/`. */
-export const globalKey = (name: "benchmark") => `meta/${name}`;
+/** The names of data that belongs to the device, not to a design: the benchmark, the list of the user's fonts, and each font's bytes. */
+export type GlobalName = "benchmark" | "fonts" | `font-${string}`;
+
+/** Data that belongs to the device, not to a design. The only keys outside `design/`. */
+export const globalKey = (name: GlobalName) => `meta/${name}`;
 export const opfsPath = (designId: string, kind: DesignKind, file: string) =>
   `designs/${checked(designId)}/${kind}/${file}`;
 

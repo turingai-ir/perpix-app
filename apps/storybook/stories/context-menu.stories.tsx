@@ -2,12 +2,11 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   CopyIcon,
-  CopySimpleIcon,
   EyeIcon,
   LockIcon,
-  StackIcon,
+  LayersIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -60,7 +59,7 @@ export const CanvasLayerContextMenu: Story = {
               <ContextMenuShortcut>⌘C</ContextMenuShortcut>
             </ContextMenuItem>
             <ContextMenuItem>
-              <CopySimpleIcon aria-hidden="true" />
+              <CopyIcon aria-hidden="true" />
               تکثیر لایه
               <ContextMenuShortcut>⌘D</ContextMenuShortcut>
             </ContextMenuItem>
@@ -82,7 +81,7 @@ export const CanvasLayerContextMenu: Story = {
 
           <ContextMenuSub>
             <ContextMenuSubTrigger>
-              <StackIcon aria-hidden="true" />
+              <LayersIcon aria-hidden="true" />
               حالت ترکیب (Blend)
             </ContextMenuSubTrigger>
             <ContextMenuSubContent className="w-44">

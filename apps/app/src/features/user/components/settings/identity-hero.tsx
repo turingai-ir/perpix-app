@@ -1,4 +1,4 @@
-import { BadgeCheck, Sparkles } from "lucide-react";
+import { BadgeCheckIcon, SparklesIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -38,7 +38,7 @@ export function IdentityHero({ user }: IdentityHeroProps) {
       <div className="relative z-10 grid min-h-80 items-center gap-8 px-6 py-9 sm:px-10 lg:grid-cols-[1fr_360px] lg:px-14 lg:py-10 xl:grid-cols-[1fr_440px]">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-night-foreground/20 bg-night-foreground/10 px-3.5 py-2 text-xs font-bold text-night-foreground backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-night-foreground/20">
-            <Sparkles aria-hidden="true" className="size-4" />{" "}
+            <SparklesIcon aria-hidden="true" className="size-4" />{" "}
             {t("pages.profile.settings.heroKicker")}
           </span>
           <h1
@@ -57,7 +57,7 @@ export function IdentityHero({ user }: IdentityHeroProps) {
             <span className="min-w-0 truncate font-medium">{displayName}</span>
             {user.is_verified && (
               <span className="inline-flex items-center gap-1 rounded-full border border-accent-emerald/32 px-2.5 py-1 text-xs text-accent-emerald">
-                <BadgeCheck aria-hidden="true" className="size-4" />
+                <BadgeCheckIcon aria-hidden="true" className="size-4" />
                 {t("pages.profile.settings.verified")}
               </span>
             )}

@@ -135,7 +135,7 @@ export function ExportPanel({
             {t("features.studio.export.cancel")}
           </Button>
         ) : (
-          <Button variant="tinted" onClick={onStart} disabled={noQuality}>
+          <Button variant="brand" onClick={onStart} disabled={noQuality}>
             {t("features.studio.export.begin")}
           </Button>
         )

@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Check, ChevronDown, LockKeyhole, Search, X } from "lucide-react";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  LockKeyholeIcon,
+  SearchIcon,
+  XIcon,
+} from "@animateicons/react/lucide";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 
 import { ModelIcon } from "./model-icon";
@@ -86,7 +92,7 @@ export function VideoModelPicker({
             {name}
           </strong>
         </span>
-        <ChevronDown size={18} aria-hidden="true" />
+        <ChevronDownIcon size={18} aria-hidden="true" />
       </DialogTrigger>
       <DialogPortal>
         <DialogOverlay />
@@ -105,11 +111,11 @@ export function VideoModelPicker({
               className="grid size-11 min-w-11 cursor-pointer place-items-center rounded-full border border-border bg-muted"
               aria-label={t("common.close")}
             >
-              <X size={20} />
+              <XIcon size={20} />
             </DialogClose>
           </div>
           <label className="flex min-h-13 items-center gap-2.5 rounded-2xl border border-border bg-background/40 px-4 text-muted-foreground inset-shadow-highlight-sm backdrop-blur-lg [&_input]:h-11.5 [&_input]:w-full [&_input]:min-w-0 [&_input]:bg-transparent [&_input]:text-base [&_input]:text-foreground">
-            <Search size={18} aria-hidden="true" />
+            <SearchIcon size={18} aria-hidden="true" />
             <input
               type="search"
               value={query}
@@ -155,14 +161,14 @@ export function VideoModelPicker({
                     </span>
                     {!isModelAllowed(item, model.allowedModelNames) && (
                       <small className="flex max-w-full items-center gap-1 truncate text-xs text-accent-gold">
-                        <LockKeyhole size={12} />
+                        <LockKeyholeIcon size={12} />
                         {t("common.upgradeRequired")}
                       </small>
                     )}
                   </span>
                   {item.uuid === model.currentModel && (
                     <span className="absolute end-2.5 top-2.5 grid size-6.5 place-items-center rounded-full border border-primary/30 bg-primary/20 text-primary">
-                      <Check size={15} strokeWidth={2.4} aria-hidden="true" />
+                      <CheckIcon size={15} aria-hidden="true" />
                     </span>
                   )}
                 </button>

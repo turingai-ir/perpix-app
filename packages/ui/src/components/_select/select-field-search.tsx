@@ -1,5 +1,5 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
-import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { SearchIcon, XIcon } from "@animateicons/react/lucide";
 
 interface SelectFieldSearchProps {
   value: string;
@@ -19,7 +19,7 @@ export function SelectFieldSearch({
       data-slot="select-field-search"
       className="flex items-center gap-2 border-b border-foreground/10 px-3 py-2"
     >
-      <MagnifyingGlassIcon
+      <SearchIcon
         className="size-4 shrink-0 text-muted-foreground"
         aria-hidden="true"
       />

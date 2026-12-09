@@ -1,7 +1,7 @@
 import type { ComponentProps, MouseEvent } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { CaretRightIcon, DotsThreeIcon } from "@phosphor-icons/react";
+import { ChevronRightIcon, EllipsisIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
@@ -176,7 +176,7 @@ function BreadcrumbSeparator({
       {...props}
     >
       {children ?? (
-        <CaretRightIcon className="rtl:rotate-180" aria-hidden="true" />
+        <ChevronRightIcon className="rtl:rotate-180" aria-hidden="true" />
       )}
     </li>
   );
@@ -202,7 +202,7 @@ function BreadcrumbEllipsis({
       )}
       {...props}
     >
-      <DotsThreeIcon weight="bold" className="size-5" aria-hidden="true" />
+      <EllipsisIcon className="size-5" aria-hidden="true" />
       {label ? <span className="sr-only">{label}</span> : null}
     </span>
   );

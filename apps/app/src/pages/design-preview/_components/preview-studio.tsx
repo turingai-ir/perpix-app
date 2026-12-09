@@ -1,14 +1,14 @@
 import type { FC } from "react";
-import { Image, SlidersHorizontal, Video } from "lucide-react";
+import { ImageIcon, SlidersHorizontalIcon, VideoIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
 const studioItems = [
-  { icon: Image, title: "imageTitle", description: "imageDescription" },
-  { icon: Video, title: "videoTitle", description: "videoDescription" },
+  { icon: ImageIcon, title: "imageTitle", description: "imageDescription" },
+  { icon: VideoIcon, title: "videoTitle", description: "videoDescription" },
   {
-    icon: SlidersHorizontal,
+    icon: SlidersHorizontalIcon,
     title: "editTitle",
     description: "editDescription",
   },

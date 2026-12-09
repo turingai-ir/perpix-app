@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheckIcon } from "@animateicons/react/lucide";
 
 import { TrackingCode } from "./tracking-code";
 
@@ -21,7 +21,7 @@ export const GenerationReview: FC<{ trackingCode: string }> = ({
     >
       <div className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background/75">
-          <ShieldCheck aria-hidden="true" className="size-5 text-primary" />
+          <ShieldCheckIcon aria-hidden="true" className="size-5 text-primary" />
         </span>
         <div className="flex flex-col gap-1">
           <p className="text-sm leading-6 font-semibold">

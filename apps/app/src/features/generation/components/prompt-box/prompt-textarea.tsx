@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Sparkles } from "lucide-react";
+import { SparklesIcon } from "@animateicons/react/lucide";
 
 import {
   FormControl,
@@ -51,7 +51,7 @@ export const PromptTextarea: FC<{
           <>
             <div className="space-y-1">
               <FormLabel className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <Sparkles aria-hidden="true" className="size-4 text-primary" />
+                <SparklesIcon aria-hidden="true" className="size-4 text-primary" />
                 {label}
               </FormLabel>
               {hint && (

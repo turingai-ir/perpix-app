@@ -1,32 +1,33 @@
+import type { ComponentType } from "react";
+type LucideIcon = ComponentType<{ size?: number; className?: string; color?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router";
 import {
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  MessageSquareText,
-  ShieldCheck,
-  Users,
-  CreditCard,
-  Wallet,
-  ArrowLeftRight,
-  TrendingUp,
-  Sparkles,
-  Package,
-  Percent,
-  History,
-  Bot,
-  Cpu,
-  Boxes,
-  Server,
-  Files,
-  Captions,
-  Shield,
-  KeyRound,
-  ShieldAlert,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+  LayoutDashboardIcon,
+  LogOutIcon,
+  MenuIcon,
+  MessageSquareTextIcon,
+  ShieldCheckIcon,
+  UsersIcon,
+  CreditCardIcon,
+  WalletIcon,
+  ArrowLeftRightIcon,
+  TrendingUpIcon,
+  SparklesIcon,
+  PackageIcon,
+  PercentIcon,
+  HistoryIcon,
+  BotIcon,
+  CpuIcon,
+  BoxesIcon,
+  ServerIcon,
+  FilesIcon,
+  CaptionsIcon,
+  ShieldIcon,
+  KeyRoundIcon,
+  ShieldAlertIcon,
+  XIcon,
+} from "@animateicons/react/lucide";
 import { useMutation } from "@tanstack/react-query";
 import { signOut } from "@/features/auth/session";
 import { Button } from "@/components/ui/button";
@@ -48,12 +49,12 @@ const navGroups: readonly NavGroup[] = [
       {
         path: APP_ROUTES_KEY.overview.path,
         label: "overview.title",
-        icon: LayoutDashboard,
+        icon: LayoutDashboardIcon,
       },
       {
         path: APP_ROUTES_KEY.users.list.path,
         label: "features.users.menuTitle",
-        icon: Users,
+        icon: UsersIcon,
       },
     ],
   },
@@ -63,27 +64,27 @@ const navGroups: readonly NavGroup[] = [
       {
         path: APP_ROUTES_KEY.finance.payments.list.path,
         label: "features.finance.payments.menuTitle",
-        icon: CreditCard,
+        icon: CreditCardIcon,
       },
       {
         path: APP_ROUTES_KEY.finance.wallets.list.path,
         label: "features.finance.wallets.menuTitle",
-        icon: Wallet,
+        icon: WalletIcon,
       },
       {
         path: APP_ROUTES_KEY.finance.transactions.path,
         label: "features.finance.transactions.menuTitle",
-        icon: ArrowLeftRight,
+        icon: ArrowLeftRightIcon,
       },
       {
         path: APP_ROUTES_KEY.finance.topupPolicy.path,
         label: "features.finance.topupPolicy.menuTitle",
-        icon: Percent,
+        icon: PercentIcon,
       },
       {
         path: APP_ROUTES_KEY.finance.exchangeRate.path,
         label: "features.finance.exchangeRate.menuTitle",
-        icon: TrendingUp,
+        icon: TrendingUpIcon,
       },
     ],
   },
@@ -93,17 +94,17 @@ const navGroups: readonly NavGroup[] = [
       {
         path: APP_ROUTES_KEY.subscriptions.list.path,
         label: "features.subscriptions.menuTitle",
-        icon: Sparkles,
+        icon: SparklesIcon,
       },
       {
         path: APP_ROUTES_KEY.subscriptions.plans.path,
         label: "features.subscriptions.plans.menuTitle",
-        icon: Package,
+        icon: PackageIcon,
       },
       {
         path: APP_ROUTES_KEY.subscriptions.operations.path,
         label: "features.subscriptions.operations.menuTitle",
-        icon: History,
+        icon: HistoryIcon,
       },
     ],
   },
@@ -113,22 +114,22 @@ const navGroups: readonly NavGroup[] = [
       {
         path: APP_ROUTES_KEY.ai.tasks.list.path,
         label: "features.ai.tasks.menuTitle",
-        icon: Bot,
+        icon: BotIcon,
       },
       {
         path: APP_ROUTES_KEY.ai.gateway.list.path,
         label: "features.ai.gateway.menuTitle",
-        icon: Cpu,
+        icon: CpuIcon,
       },
       {
         path: APP_ROUTES_KEY.ai.models.path,
         label: "features.ai.models.menuTitle",
-        icon: Boxes,
+        icon: BoxesIcon,
       },
       {
         path: APP_ROUTES_KEY.ai.providers.path,
         label: "features.ai.providers.menuTitle",
-        icon: Server,
+        icon: ServerIcon,
       },
     ],
   },
@@ -138,7 +139,7 @@ const navGroups: readonly NavGroup[] = [
       {
         path: APP_ROUTES_KEY.studio.captionPresets.path,
         label: "features.studio.captionPresets.menuTitle",
-        icon: Captions,
+        icon: CaptionsIcon,
       },
     ],
   },
@@ -148,7 +149,7 @@ const navGroups: readonly NavGroup[] = [
       {
         path: APP_ROUTES_KEY.files.list.path,
         label: "features.files.menuTitle",
-        icon: Files,
+        icon: FilesIcon,
       },
     ],
   },
@@ -158,17 +159,17 @@ const navGroups: readonly NavGroup[] = [
       {
         path: APP_ROUTES_KEY.security.sessions.path,
         label: "features.security.sessions.menuTitle",
-        icon: Shield,
+        icon: ShieldIcon,
       },
       {
         path: APP_ROUTES_KEY.security.tokens.path,
         label: "features.security.tokens.menuTitle",
-        icon: KeyRound,
+        icon: KeyRoundIcon,
       },
       {
         path: APP_ROUTES_KEY.security.audit.path,
         label: "features.security.audit.menuTitle",
-        icon: ShieldAlert,
+        icon: ShieldAlertIcon,
       },
     ],
   },
@@ -178,7 +179,7 @@ const navGroups: readonly NavGroup[] = [
       {
         path: APP_ROUTES_KEY.smsTest.path,
         label: "smsTest.title",
-        icon: MessageSquareText,
+        icon: MessageSquareTextIcon,
       },
     ],
   },
@@ -201,7 +202,7 @@ export function AdminLayout() {
           aria-controls="admin-sidebar"
           onClick={() => setOpen(!open)}
         >
-          {open ? <X /> : <Menu />}
+          {open ? <XIcon /> : <MenuIcon />}
         </Button>
       </header>
       <aside
@@ -210,7 +211,7 @@ export function AdminLayout() {
       >
         <div className="mb-6 flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-            <ShieldCheck aria-hidden="true" className="size-5" />
+            <ShieldCheckIcon aria-hidden="true" className="size-5" />
           </span>
           <div>
             <p className="font-bold">{t("overview.brand")}</p>
@@ -254,7 +255,7 @@ export function AdminLayout() {
             disabled={logout.isPending}
             onClick={() => logout.mutate()}
           >
-            <LogOut aria-hidden="true" className="size-4" />
+            <LogOutIcon aria-hidden="true" className="size-4" />
             {t("overview.logout")}
           </Button>
         </div>

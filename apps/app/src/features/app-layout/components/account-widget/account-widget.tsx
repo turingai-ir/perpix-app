@@ -1,5 +1,10 @@
 import { useState, type FC } from "react";
-import { ChevronDown, Coins, Crown, Sparkles } from "lucide-react";
+import {
+  ChevronDownIcon,
+  CoinsIcon,
+  CrownIcon,
+  SparklesIcon,
+} from "@animateicons/react/lucide";
 
 import DaysRing from "./days-ring";
 import AccountWidgetPanel from "./account-widget-panel";
@@ -78,9 +83,9 @@ const AccountWidgetContent: FC = () => {
             size={36}
           >
             {isFree ? (
-              <Sparkles className="size-4" />
+              <SparklesIcon className="size-4" />
             ) : (
-              <Crown className="size-4" />
+              <CrownIcon className="size-4" />
             )}
           </DaysRing>
           <span className="flex items-center gap-4">
@@ -91,7 +96,7 @@ const AccountWidgetContent: FC = () => {
             <span className={SEGMENT_CLASS} data-segment="balance">
               <AccountLabel>{t(`${PREFIX}.balance`)}</AccountLabel>
               <strong className="group-data-[empty]/trigger:text-accent-rose group-data-[low]/trigger:text-accent-gold">
-                <Coins
+                <CoinsIcon
                   aria-hidden="true"
                   className="size-4 text-accent-gold group-data-[empty]/trigger:text-accent-rose group-data-[low]/trigger:text-accent-gold"
                 />
@@ -113,7 +118,7 @@ const AccountWidgetContent: FC = () => {
               </span>
             ) : null}
           </span>
-          <ChevronDown
+          <ChevronDownIcon
             className="size-4 flex-none text-night-foreground/65 transition-[rotate] duration-200 ease-out-quint group-data-popup-open/trigger:rotate-180 motion-reduce:transition-none"
             aria-hidden="true"
           />

@@ -14,11 +14,9 @@
   "devDependencies": {
     "@perpix/tooling": "workspace:*",
     "@perpix/ui": "workspace:*",
-    "@phosphor-icons/react": "^2.1.10",
     "@storybook/react-vite": "11.0.0-rc.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "storybook": "11.0.0-rc.1",
@@ -28,6 +26,7 @@
     "vite-plus": "catalog:"
   },
   "dependencies": {
+    "@animateicons/react": "^0.13.1",
     "@perpix/i18n": "workspace:*"
   }
 }

@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from "react";
-import { Sparkles } from "lucide-react";
+import { SparklesIcon } from "@animateicons/react/lucide";
 
 import styles from "./image-generation-placeholder.module.css";
 import { useAppTranslate } from "@/shared/hooks";
@@ -54,7 +54,7 @@ export function ImageGenerationPlaceholder({
       style={visualStyle}
     >
       <div className={styles.statusLine}>
-        <Sparkles aria-hidden="true" />
+        <SparklesIcon aria-hidden="true" />
         <div className={styles.statusText}>
           <span>{label}</span>
           <span>{t("pages.generation.image.generationLoading.phaseOne")}</span>

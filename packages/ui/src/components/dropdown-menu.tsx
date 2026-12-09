@@ -1,8 +1,12 @@
 import type { ComponentProps } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import {
+  pulseChildIcons,
+  triggerChildIcons,
+} from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 type DropdownMenuProps = MenuPrimitive.Root.Props;
@@ -103,6 +107,10 @@ function DropdownMenuItem({
   variant = "default",
   haptic = true,
   onClick,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   ...props
 }: DropdownMenuItemProps) {
   const resolvedVariant = variant ?? "default";
@@ -114,6 +122,26 @@ function DropdownMenuItem({
       onClick={(event) => {
         if (haptic) triggerHaptic("selection");
         onClick?.(event);
+      }}
+      onMouseEnter={(event) => {
+        if (!props.disabled) triggerChildIcons(event.currentTarget, true);
+        onMouseEnter?.(event);
+      }}
+      onMouseLeave={(event) => {
+        triggerChildIcons(event.currentTarget, false);
+        onMouseLeave?.(event);
+      }}
+      onPointerDown={(event) => {
+        if (!props.disabled && event.pointerType !== "mouse") {
+          pulseChildIcons(event.currentTarget);
+        }
+        onPointerDown?.(event);
+      }}
+      onPointerCancel={(event) => {
+        if (event.pointerType !== "mouse") {
+          triggerChildIcons(event.currentTarget, false);
+        }
+        onPointerCancel?.(event);
       }}
       className={cn(
         dropdownMenuItemVariants({ variant: resolvedVariant }),

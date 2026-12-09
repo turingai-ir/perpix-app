@@ -1,4 +1,4 @@
-import { AlertCircle, Check, LoaderCircle } from "lucide-react";
+import { CircleAlertIcon, CheckIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 import type { FC } from "react";
 
 import { FileManagerUploadStatus } from "@/features/file-manager";
@@ -24,17 +24,17 @@ export const LocalUploadStatusItem: FC<{
       )}
     >
       {isUploading ? (
-        <LoaderCircle
+        <LoaderCircleIcon
           aria-hidden="true"
           className="h-4 w-4 shrink-0 text-muted-foreground motion-safe:animate-spin"
         />
       ) : isError ? (
-        <AlertCircle
+        <CircleAlertIcon
           aria-hidden="true"
           className="h-4 w-4 shrink-0 text-destructive"
         />
       ) : (
-        <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+        <CheckIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
       )}
       <span
         className="min-w-0 flex-1 truncate text-xs"

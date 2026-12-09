@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { InputGroup, InputGroupAddon } from "@/shared/ui/input-group";
-import { SearchIcon, CheckIcon } from "lucide-react";
+import { SearchIcon, CheckIcon } from "@animateicons/react/lucide";
 
 function Command({
   className,

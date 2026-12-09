@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
-  CheckCircleIcon,
+  CircleCheckIcon,
   InfoIcon,
-  WarningCircleIcon,
-  XCircleIcon,
+  CircleAlertIcon,
+  CircleXIcon,
   XIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
@@ -42,11 +42,11 @@ type ToastItemData = {
 };
 
 const statusIconMap: Partial<
-  Record<ToastVariant, { Icon: typeof CheckCircleIcon; className: string }>
+  Record<ToastVariant, { Icon: typeof CircleCheckIcon; className: string }>
 > = {
-  success: { Icon: CheckCircleIcon, className: "text-success" },
-  destructive: { Icon: XCircleIcon, className: "text-destructive" },
-  warning: { Icon: WarningCircleIcon, className: "text-warning" },
+  success: { Icon: CircleCheckIcon, className: "text-success" },
+  destructive: { Icon: CircleXIcon, className: "text-destructive" },
+  warning: { Icon: CircleAlertIcon, className: "text-warning" },
   info: { Icon: InfoIcon, className: "text-info" },
 };
 
@@ -371,7 +371,6 @@ function ToastStatusIcon({ variant }: { variant: ToastVariant }) {
   return (
     <Icon
       size={20}
-      weight="fill"
       aria-hidden="true"
       className={cn("mt-1 shrink-0", className)}
     />

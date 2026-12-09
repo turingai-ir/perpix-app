@@ -1,4 +1,9 @@
-import { ArrowUpLeft, CircleDashed, Image, Video } from "lucide-react";
+import {
+  ArrowUpLeftIcon,
+  CircleDashedIcon,
+  ImageIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
 import { Link } from "react-router";
 import { RESUME_CARD_CLASS } from "../model/dashboard-styles";
 
@@ -15,7 +20,7 @@ export function DashboardResume({ task }: DashboardResumeProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   if (!task) return null;
   const isVideo = task.task_type === "VIDEO";
-  const MediaIcon = isVideo ? Video : Image;
+  const MediaIcon = isVideo ? VideoIcon : ImageIcon;
   const path = `${
     isVideo
       ? APP_ROUTES_KEY.generation.video.path
@@ -30,7 +35,7 @@ export function DashboardResume({ task }: DashboardResumeProps) {
       <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-night-foreground/10 bg-linear-to-br from-(--image-accent-soft) to-transparent text-(--image-accent)">
         <MediaIcon className="h-5 w-5" aria-hidden="true" />
         {isActive ? (
-          <CircleDashed
+          <CircleDashedIcon
             className="absolute -end-1 -top-1 h-4 w-4 animate-spin text-(--video-accent)"
             aria-hidden="true"
           />
@@ -47,7 +52,7 @@ export function DashboardResume({ task }: DashboardResumeProps) {
       <span className="hidden text-xs text-muted-foreground sm:block">
         {t(`common.taskStatus.${resolveStatusKey(status)}`)}
       </span>
-      <ArrowUpLeft
+      <ArrowUpLeftIcon
         className="h-5 w-5 text-muted-foreground transition group-hover:-translate-x-1 group-hover:translate-y-1 group-hover:text-foreground"
         aria-hidden="true"
       />

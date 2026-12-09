@@ -1,4 +1,4 @@
-import { WalletCards } from "lucide-react";
+import { WalletCardsIcon } from "@animateicons/react/lucide";
 import { useNavigate } from "react-router";
 
 import { APP_ROUTES_KEY } from "@/app/router/routes";
@@ -33,7 +33,7 @@ export function WalletNextStep({
 
   return (
     <Alert className="mb-2 text-start" data-wallet-next-step>
-      <WalletCards aria-hidden="true" />
+      <WalletCardsIcon aria-hidden="true" />
       <AlertTitle>{t(`${KEY}.title`)}</AlertTitle>
       <AlertDescription>
         <p>{t(`${KEY}.description`)}</p>

@@ -1,4 +1,4 @@
-import { FileQuestion, RefreshCw, TriangleAlert } from "lucide-react";
+import { FileIcon, RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 
 import { Button, buttonVariants } from "@/shared/ui/button";
@@ -67,7 +67,7 @@ export function MediaUnavailableState({
           disabled={isRefreshing}
           onClick={onRetry}
         >
-          <RefreshCw aria-hidden="true" className="size-5" />
+          <RefreshCwIcon aria-hidden="true" className="size-5" />
         </Button>
       ) : (
         <span
@@ -77,9 +77,9 @@ export function MediaUnavailableState({
           )}
         >
           {missing ? (
-            <FileQuestion aria-hidden="true" className="size-5" />
+            <FileIcon aria-hidden="true" className="size-5" />
           ) : (
-            <TriangleAlert
+            <TriangleAlertIcon
               aria-hidden="true"
               className="size-5 text-destructive"
             />
@@ -128,7 +128,7 @@ export function MediaUnavailableState({
           disabled={isRefreshing}
           onClick={onRetry}
         >
-          <RefreshCw
+          <RefreshCwIcon
             aria-hidden="true"
             className={cn("size-4", isRefreshing && "motion-safe:animate-spin")}
           />

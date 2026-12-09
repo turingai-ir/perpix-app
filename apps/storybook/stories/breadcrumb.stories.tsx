@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { HouseIcon } from "@phosphor-icons/react";
+import { HouseIcon } from "@animateicons/react/lucide";
 import {
   Breadcrumb,
   BreadcrumbEllipsis,

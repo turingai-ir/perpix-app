@@ -37,6 +37,8 @@ export const videoObjectSchema = baseObjectSchema.extend({
   hasAudio: z.boolean().default(false),
   /** 0 is silent, 1 is as recorded. */
   volume: z.number().min(0).max(1).default(1),
+  /** Whether the sound is played and exported with its noise taken out. Older videos have none: as recorded. */
+  denoise: z.boolean().optional(),
 });
 export type VideoObject = z.infer<typeof videoObjectSchema>;
 

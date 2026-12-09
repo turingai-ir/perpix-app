@@ -1,14 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
 import {
-  Package,
-  PlusCircle,
-  Edit,
-  RotateCcw,
-  CheckCircle2,
-  XCircle,
-  Star,
-  Check,
-} from "lucide-react";
+  PackageIcon,
+  CirclePlusIcon,
+  SquarePenIcon,
+  RotateCcwIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  StarIcon,
+  CheckIcon,
+} from "@animateicons/react/lucide";
 import { usePlansList, type PlansRowItem } from "../hooks/use-plans-list";
 import { useSubscriptionActions } from "../hooks/use-subscription-actions";
 import { PlanFormDialog } from "./plan-form-dialog";
@@ -128,7 +128,7 @@ export function PlansListPage() {
                   variant="default"
                   className="gap-1 bg-amber-500 px-1.5 py-0 text-[10px] text-white"
                 >
-                  <Star className="size-2.5 fill-white" />
+                  <StarIcon className="size-2.5 fill-white" />
                   {t("features.subscriptions.plans.recommended", {
                     defaultValue: "پیشنهادی",
                   })}
@@ -228,14 +228,14 @@ export function PlansListPage() {
         cell: (item) =>
           item.is_active ? (
             <Badge variant="success" className="gap-1">
-              <CheckCircle2 className="size-3" />
+              <CircleCheckIcon className="size-3" />
               {t("features.subscriptions.plans.active", {
                 defaultValue: "فعال",
               })}
             </Badge>
           ) : (
             <Badge variant="muted" className="gap-1">
-              <XCircle className="size-3" />
+              <CircleXIcon className="size-3" />
               {t("features.subscriptions.plans.inactive", {
                 defaultValue: "غیرفعال",
               })}
@@ -255,7 +255,7 @@ export function PlansListPage() {
               aria-label="ویرایش پلن"
               className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs"
             >
-              <Edit className="size-3.5" />
+              <SquarePenIcon className="size-3.5" />
               {t("common.edit", { defaultValue: "ویرایش" })}
             </Button>
 
@@ -269,12 +269,12 @@ export function PlansListPage() {
             >
               {item.is_active ? (
                 <>
-                  <XCircle className="size-3.5 text-destructive" />
+                  <CircleXIcon className="size-3.5 text-destructive" />
                   غیرفعال‌سازی
                 </>
               ) : (
                 <>
-                  <Check className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="size-3.5 text-emerald-600" />
                   فعال‌سازی
                 </>
               )}
@@ -291,7 +291,7 @@ export function PlansListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Package aria-hidden="true" className="size-4" />
+          <PackageIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -325,7 +325,7 @@ export function PlansListPage() {
             onClick={handleCreateClick}
             className="cursor-pointer gap-2 shadow-xs"
           >
-            <PlusCircle className="size-4" />
+            <CirclePlusIcon className="size-4" />
             {t("features.subscriptions.plans.createNew", {
               defaultValue: "افزودن پلن جدید",
             })}
@@ -413,7 +413,7 @@ export function PlansListPage() {
               onClick={resetFilters}
               className="h-8 cursor-pointer gap-1.5 text-xs text-muted-foreground hover:text-foreground"
             >
-              <RotateCcw className="size-3.5" />
+              <RotateCcwIcon className="size-3.5" />
               {t("features.subscriptions.filters.reset", {
                 defaultValue: "پاک کردن همه فیلترها",
               })}
@@ -442,7 +442,7 @@ export function PlansListPage() {
         }}
       />
 
-      {/* Plan Form Modal (Create / Edit) */}
+      {/* Plan Form Modal (Create / SquarePenIcon) */}
       <PlanFormDialog
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}

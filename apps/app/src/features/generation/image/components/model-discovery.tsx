@@ -1,5 +1,10 @@
 import type { FC } from "react";
-import { Check, ChevronDown, Loader2, LockKeyhole } from "lucide-react";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  LoaderCircleIcon,
+  LockKeyholeIcon,
+} from "@animateicons/react/lucide";
 import { ImageModelLogo } from "./model-logo";
 import { Button } from "@/shared/ui/button";
 import {
@@ -58,7 +63,7 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
         }
       >
         {loading ? (
-          <Loader2 className="size-5 animate-spin" />
+          <LoaderCircleIcon className="size-5 animate-spin" />
         ) : (
           <ImageModelLogo
             name={selected?.name ?? ""}
@@ -69,7 +74,7 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
         <span dir="ltr" className="min-w-0 flex-1 truncate text-start">
           {selected?.display_name ?? selected?.name ?? t("common.chooseModel")}
         </span>
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+        <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent
         ref={popoverRef}
@@ -129,13 +134,13 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
                     </span>
                     {!allowed && (
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <LockKeyhole className="size-3" />
+                        <LockKeyholeIcon className="size-3" />
                         {t("common.upgradeRequired")}
                       </span>
                     )}
                   </span>
                   {active && (
-                    <Check
+                    <CheckIcon
                       className="size-4 shrink-0 text-primary"
                       aria-label={t("pages.generation.image.studio.selected")}
                     />

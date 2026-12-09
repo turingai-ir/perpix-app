@@ -6,11 +6,11 @@ import {
   CreditCardIcon,
   ShieldCheckIcon,
   UserIcon,
-  DownloadSimpleIcon,
-  FilmSlateIcon,
-  FolderSimpleIcon,
-  SparkleIcon,
-} from "@phosphor-icons/react";
+  DownloadIcon,
+  ClapperboardIcon,
+  FolderIcon,
+  SparklesIcon,
+} from "@animateicons/react/lucide";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
@@ -147,7 +147,7 @@ function StudioTabsDemo() {
       <div className="flex items-center justify-between border-b border-border/50 pb-3">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-full glass text-primary shadow-raised">
-            <FilmSlateIcon aria-hidden="true" className="size-4.5" />
+            <ClapperboardIcon aria-hidden="true" className="size-4.5" />
           </div>
           <div>
             <h3 className="text-headline font-semibold text-foreground">
@@ -159,10 +159,9 @@ function StudioTabsDemo() {
           </div>
         </div>
         <Badge variant="brand" shape="pill" size="sm">
-          <SparkleIcon
+          <SparklesIcon
             aria-hidden="true"
             className="me-1 size-3"
-            weight="fill"
           />
           {m["tabs.versionTwo"]()}
         </Badge>
@@ -302,7 +301,7 @@ function StudioTabsDemo() {
               </span>
             </div>
             <Button variant="tinted" className="mt-2 w-full">
-              <DownloadSimpleIcon aria-hidden="true" className="size-4" />
+              <DownloadIcon aria-hidden="true" className="size-4" />
               {m["tabs.startRender"]()}
             </Button>
           </div>
@@ -326,7 +325,7 @@ export const WithSlidingIndicator: Story = {
       <div className="flex items-center justify-between border-b border-border/50 pb-3">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-full glass text-primary shadow-raised">
-            <FolderSimpleIcon aria-hidden="true" className="size-4.5" />
+            <FolderIcon aria-hidden="true" className="size-4.5" />
           </div>
           <div>
             <h3 className="text-headline font-semibold text-foreground">
@@ -404,7 +403,7 @@ export const WithSlidingIndicator: Story = {
               </span>
             </div>
             <Button variant="subtle" size="sm">
-              <DownloadSimpleIcon aria-hidden="true" className="size-3.5" />
+              <DownloadIcon aria-hidden="true" className="size-3.5" />
               {m["tabs.download"]()}
             </Button>
           </div>
@@ -643,15 +642,15 @@ export const IconsAndBadges: Story = {
         <Tabs key={variant} defaultValue="captions">
           <TabsList variant={variant}>
             <TabsTrigger value="captions">
-              <SparkleIcon aria-hidden="true" />
+              <SparklesIcon aria-hidden="true" />
               {m["tabs.captions"]()}
             </TabsTrigger>
             <TabsTrigger value="projects" badge="۱۲">
-              <FolderSimpleIcon aria-hidden="true" />
+              <FolderIcon aria-hidden="true" />
               {m["tabs.allProjects"]()}
             </TabsTrigger>
             <TabsTrigger value="export">
-              <DownloadSimpleIcon aria-hidden="true" />
+              <DownloadIcon aria-hidden="true" />
               {m["tabs.export"]()}
             </TabsTrigger>
           </TabsList>

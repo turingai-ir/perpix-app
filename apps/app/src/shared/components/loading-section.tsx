@@ -1,8 +1,8 @@
 import type { FC } from "react";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircleIcon } from "@animateicons/react/lucide";
 
 const LoadingSection: FC = () => (
-  <LoaderCircle className="h-7 w-7 animate-spin" />
+  <LoaderCircleIcon className="h-7 w-7 animate-spin" />
 );
 
 export default LoadingSection;

@@ -1,25 +1,25 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import {
-  User,
-  Phone,
-  Mail,
-  Wallet,
-  Calendar,
-  Clock,
-  Shield,
-  ShieldAlert,
-  ShieldCheck,
-  UserCheck,
-  UserX,
-  Copy,
-  Check,
-  LogOut,
-  Ban,
-  Trash2,
-  KeyRound,
-  Laptop,
-} from "lucide-react";
+  UserIcon,
+  PhoneIcon,
+  MailIcon,
+  WalletIcon,
+  CalendarIcon,
+  ClockIcon,
+  ShieldIcon,
+  ShieldAlertIcon,
+  ShieldCheckIcon,
+  UserCheckIcon,
+  UserXIcon,
+  CopyIcon,
+  CheckIcon,
+  LogOutIcon,
+  BanIcon,
+  Trash2Icon,
+  KeyRoundIcon,
+  LaptopIcon,
+} from "@animateicons/react/lucide";
 import { useUserDetail } from "../hooks/use-user-detail";
 import { useUserSessions } from "../hooks/use-user-sessions";
 import { useUserActions } from "../hooks/use-user-actions";
@@ -163,9 +163,9 @@ export function UserDetailPage() {
               className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {isCopied ? (
-                <Check className="size-3 text-emerald-600" />
+                <CheckIcon className="size-3 text-emerald-600" />
               ) : (
-                <Copy className="size-3" />
+                <CopyIcon className="size-3" />
               )}
             </button>
           </div>
@@ -261,7 +261,7 @@ export function UserDetailPage() {
             className="gap-1 border-destructive/30 text-xs text-destructive hover:bg-destructive/10"
             onClick={() => setSessionToRevoke(session.uuid)}
           >
-            <LogOut className="size-3.5" />
+            <LogOutIcon className="size-3.5" />
             {t("features.users.sessions.revokeOne", {
               defaultValue: "لغو نشست",
             })}
@@ -309,14 +309,14 @@ export function UserDetailPage() {
           <>
             {user.is_active ? (
               <Badge variant="success" className="gap-1">
-                <UserCheck className="size-3" />
+                <UserCheckIcon className="size-3" />
                 {t("features.users.statuses.active", {
                   defaultValue: "حساب فعال",
                 })}
               </Badge>
             ) : (
               <Badge variant="destructive" className="gap-1">
-                <UserX className="size-3" />
+                <UserXIcon className="size-3" />
                 {t("features.users.statuses.banned", {
                   defaultValue: "حساب مسدود",
                 })}
@@ -348,14 +348,14 @@ export function UserDetailPage() {
                 variant="default"
                 className="gap-1 bg-amber-600 text-white"
               >
-                <ShieldAlert className="size-3" />
+                <ShieldAlertIcon className="size-3" />
                 {t("features.users.roles.superadmin", {
                   defaultValue: "مدیر ارشد",
                 })}
               </Badge>
             ) : isAdmin ? (
               <Badge variant="default" className="gap-1">
-                <ShieldCheck className="size-3" />
+                <ShieldCheckIcon className="size-3" />
                 {t("features.users.roles.admin", { defaultValue: "مدیر" })}
               </Badge>
             ) : (
@@ -376,7 +376,7 @@ export function UserDetailPage() {
                 className="gap-1.5 border-amber-500/30 text-amber-600 hover:bg-amber-500/10"
                 onClick={() => setBanDialogOpen(true)}
               >
-                <Ban className="size-3.5" />
+                <BanIcon className="size-3.5" />
                 {t("features.users.actions.ban", {
                   defaultValue: "مسدودسازی کاربر",
                 })}
@@ -388,7 +388,7 @@ export function UserDetailPage() {
                 className="gap-1.5 border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
                 onClick={() => setUnbanDialogOpen(true)}
               >
-                <UserCheck className="size-3.5" />
+                <UserCheckIcon className="size-3.5" />
                 {t("features.users.actions.unban", {
                   defaultValue: "رفع مسدودیت",
                 })}
@@ -401,7 +401,7 @@ export function UserDetailPage() {
               className="gap-1.5 text-foreground hover:bg-muted"
               onClick={() => setRevokeAllDialogOpen(true)}
             >
-              <LogOut className="size-3.5" />
+              <LogOutIcon className="size-3.5" />
               {t("features.users.actions.revokeAllSessions", {
                 defaultValue: "قطع تمام نشست‌ها",
               })}
@@ -413,7 +413,7 @@ export function UserDetailPage() {
               className="gap-1.5"
               onClick={() => setDeleteDialogOpen(true)}
             >
-              <Trash2 className="size-3.5" />
+              <Trash2Icon className="size-3.5" />
               {t("features.users.actions.hardDelete", {
                 defaultValue: "حذف دائمی",
               })}
@@ -424,11 +424,11 @@ export function UserDetailPage() {
     >
       {user && (
         <div className="space-y-6">
-          {/* User Profile Card */}
+          {/* UserIcon Profile Card */}
           <Card>
             <CardHeader className="border-b border-border/60 pb-4">
               <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <User className="size-4 text-primary" />
+                <UserIcon className="size-4 text-primary" />
                 {t("features.users.profile.title", {
                   defaultValue: "مشخصات حساب کاربری",
                 })}
@@ -448,10 +448,10 @@ export function UserDetailPage() {
                   </p>
                 </div>
 
-                {/* Phone */}
+                {/* PhoneIcon */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Phone className="size-3" />
+                    <PhoneIcon className="size-3" />
                     {t("features.users.profile.phone", {
                       defaultValue: "شماره همراه",
                     })}
@@ -467,9 +467,9 @@ export function UserDetailPage() {
                       className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "phone" ? (
-                        <Check className="size-3 text-emerald-600" />
+                        <CheckIcon className="size-3 text-emerald-600" />
                       ) : (
-                        <Copy className="size-3" />
+                        <CopyIcon className="size-3" />
                       )}
                     </button>
                   </div>
@@ -478,7 +478,7 @@ export function UserDetailPage() {
                 {/* Email */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Mail className="size-3" />
+                    <MailIcon className="size-3" />
                     {t("features.users.profile.email", {
                       defaultValue: "آدرس ایمیل",
                     })}
@@ -491,10 +491,10 @@ export function UserDetailPage() {
                   </p>
                 </div>
 
-                {/* User UUID */}
+                {/* UserIcon UUID */}
                 <div className="space-y-1 sm:col-span-2 lg:col-span-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <KeyRound className="size-3" />
+                    <KeyRoundIcon className="size-3" />
                     {t("features.users.profile.uuid", {
                       defaultValue: "شناسه کاربری (UUID)",
                     })}
@@ -513,18 +513,18 @@ export function UserDetailPage() {
                       className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (
-                        <Check className="size-3 text-emerald-600" />
+                        <CheckIcon className="size-3 text-emerald-600" />
                       ) : (
-                        <Copy className="size-3" />
+                        <CopyIcon className="size-3" />
                       )}
                     </button>
                   </div>
                 </div>
 
-                {/* Default Wallet UUID */}
+                {/* Default WalletIcon UUID */}
                 <div className="space-y-1 sm:col-span-2 lg:col-span-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Wallet className="size-3" />
+                    <WalletIcon className="size-3" />
                     {t("features.users.profile.walletUuid", {
                       defaultValue: "شناسه کیف پول پیش‌فرض",
                     })}
@@ -546,9 +546,9 @@ export function UserDetailPage() {
                         className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                       >
                         {copiedField === "wallet" ? (
-                          <Check className="size-3 text-emerald-600" />
+                          <CheckIcon className="size-3 text-emerald-600" />
                         ) : (
-                          <Copy className="size-3" />
+                          <CopyIcon className="size-3" />
                         )}
                       </button>
                     </div>
@@ -560,7 +560,7 @@ export function UserDetailPage() {
                 {/* Scopes */}
                 <div className="space-y-1 sm:col-span-2 lg:col-span-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Shield className="size-3" />
+                    <ShieldIcon className="size-3" />
                     {t("features.users.profile.scopes", {
                       defaultValue: "دسترسی‌ها و مجوزها",
                     })}
@@ -585,7 +585,7 @@ export function UserDetailPage() {
                 {/* Created At */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Calendar className="size-3" />
+                    <CalendarIcon className="size-3" />
                     {t("features.users.profile.createdAt", {
                       defaultValue: "تاریخ عضویت",
                     })}
@@ -598,7 +598,7 @@ export function UserDetailPage() {
                 {/* Updated At */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="size-3" />
+                    <ClockIcon className="size-3" />
                     {t("features.users.profile.updatedAt", {
                       defaultValue: "آخرین ویرایش",
                     })}
@@ -611,12 +611,12 @@ export function UserDetailPage() {
             </CardContent>
           </Card>
 
-          {/* User Sessions Card */}
+          {/* UserIcon Sessions Card */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="flex items-center gap-2 text-lg font-semibold">
-                  <Laptop className="size-4 text-primary" />
+                  <LaptopIcon className="size-4 text-primary" />
                   {t("features.users.sessions.title", {
                     defaultValue: "نشست‌های فعال و پیشین کاربر",
                   })}
@@ -636,7 +636,7 @@ export function UserDetailPage() {
                   className="gap-1.5 border-destructive/30 text-xs text-destructive hover:bg-destructive/10"
                   onClick={() => setRevokeAllDialogOpen(true)}
                 >
-                  <LogOut className="size-3.5" />
+                  <LogOutIcon className="size-3.5" />
                   {t("features.users.sessions.revokeAll", {
                     defaultValue: "قطع همه نشست‌ها",
                   })}
@@ -668,7 +668,7 @@ export function UserDetailPage() {
       )}
 
       {/* Confirmation Dialogs */}
-      {/* 1. Ban Dialog */}
+      {/* 1. BanIcon Dialog */}
       <ConfirmDialog
         open={banDialogOpen}
         onOpenChange={setBanDialogOpen}
@@ -759,7 +759,7 @@ export function UserDetailPage() {
         onConfirm={handleRevokeSession}
       />
 
-      {/* 5. Hard Delete User Dialog */}
+      {/* 5. Hard Delete UserIcon Dialog */}
       {user && (
         <ConfirmDialog
           open={deleteDialogOpen}

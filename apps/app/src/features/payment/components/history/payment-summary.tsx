@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheckBig, Hourglass } from "lucide-react";
+import { CircleAlertIcon, CircleCheckBigIcon, HourglassIcon } from "@animateicons/react/lucide";
 
 import { getPaymentViewStatus } from "@/features/payment";
 import { FinanceSummary } from "@/shared/components/finance/finance-summary";
@@ -33,19 +33,19 @@ export function PaymentSummary({
           label: t("pages.profile.finance.paidTotal"),
           value: formatTomanAmount(paidTotal),
           unit: t("common.tomans"),
-          icon: CircleCheckBig,
+          icon: CircleCheckBigIcon,
           tone: "positive",
         },
         {
           label: t("pages.profile.finance.pendingCount"),
           value: formatLocalizedNumber({ value: pendingCount }),
-          icon: Hourglass,
+          icon: HourglassIcon,
           tone: "neutral",
         },
         {
           label: t("pages.profile.finance.failedCount"),
           value: formatLocalizedNumber({ value: failedCount }),
-          icon: CircleAlert,
+          icon: CircleAlertIcon,
           tone: "negative",
         },
       ]}

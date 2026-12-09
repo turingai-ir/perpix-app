@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CircleHelp, Lightbulb } from "lucide-react";
+import { CircleQuestionMarkIcon, LightbulbIcon } from "@animateicons/react/lucide";
 
 import { Popover, PopoverContent } from "@/shared/ui/popover";
 import { useAppTranslate } from "@/shared/hooks";
@@ -59,7 +59,7 @@ export function SettingHelpPopover({
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
       >
-        <CircleHelp aria-hidden="true" className="size-4" />
+        <CircleQuestionMarkIcon aria-hidden="true" className="size-4" />
         {t("pages.generation.image.studio.settings.guide")}
       </button>
       <PopoverContent
@@ -71,7 +71,7 @@ export function SettingHelpPopover({
         initialFocus={false}
       >
         <div className="flex items-center gap-2 text-sm font-semibold">
-          <Lightbulb aria-hidden="true" className="size-4 text-primary" />
+          <LightbulbIcon aria-hidden="true" className="size-4 text-primary" />
           {label}
         </div>
         <div>

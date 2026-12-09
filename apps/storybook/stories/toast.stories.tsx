@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  CheckCircleIcon,
+  CircleCheckIcon,
   InfoIcon,
-  WarningCircleIcon,
-  XCircleIcon,
-} from "@phosphor-icons/react";
+  CircleAlertIcon,
+  CircleXIcon,
+} from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import {
   Toast,
@@ -59,7 +59,6 @@ export const Playground: Story = {
         <div className="flex min-w-0 flex-1 items-start gap-2.5">
           <InfoIcon
             size={20}
-            weight="fill"
             aria-hidden="true"
             className="mt-0.5 shrink-0 text-info"
           />
@@ -116,7 +115,7 @@ function StackedToastDemo() {
             )
           }
         >
-          <CheckCircleIcon size={16} aria-hidden="true" />
+          <CircleCheckIcon size={16} aria-hidden="true" />
           {m["toast.success"]()}
         </Button>
 
@@ -131,7 +130,7 @@ function StackedToastDemo() {
             )
           }
         >
-          <XCircleIcon size={16} aria-hidden="true" />
+          <CircleXIcon size={16} aria-hidden="true" />
           {m["toast.error"]()}
         </Button>
 
@@ -146,7 +145,7 @@ function StackedToastDemo() {
             )
           }
         >
-          <WarningCircleIcon size={16} aria-hidden="true" />
+          <CircleAlertIcon size={16} aria-hidden="true" />
           {m["toast.warning"]()}
         </Button>
 
@@ -219,9 +218,8 @@ export const StandaloneVariants: Story = {
 
         <Toast variant="success">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <CheckCircleIcon
+            <CircleCheckIcon
               size={18}
-              weight="fill"
               aria-hidden="true"
               className="shrink-0 text-success"
             />
@@ -233,9 +231,8 @@ export const StandaloneVariants: Story = {
 
         <Toast variant="destructive">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <XCircleIcon
+            <CircleXIcon
               size={18}
-              weight="fill"
               aria-hidden="true"
               className="shrink-0 text-destructive"
             />
@@ -247,9 +244,8 @@ export const StandaloneVariants: Story = {
 
         <Toast variant="warning">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <WarningCircleIcon
+            <CircleAlertIcon
               size={18}
-              weight="fill"
               aria-hidden="true"
               className="shrink-0 text-warning"
             />
@@ -263,7 +259,6 @@ export const StandaloneVariants: Story = {
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <InfoIcon
               size={18}
-              weight="fill"
               aria-hidden="true"
               className="shrink-0 text-info"
             />
@@ -304,7 +299,7 @@ function ImperativeToasterDemo() {
             });
           }}
         >
-          <CheckCircleIcon size={16} aria-hidden="true" />
+          <CircleCheckIcon size={16} aria-hidden="true" />
           toast.success
         </Button>
 
@@ -317,7 +312,7 @@ function ImperativeToasterDemo() {
             });
           }}
         >
-          <XCircleIcon size={16} aria-hidden="true" />
+          <CircleXIcon size={16} aria-hidden="true" />
           toast.error
         </Button>
 

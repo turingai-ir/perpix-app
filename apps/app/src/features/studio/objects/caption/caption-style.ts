@@ -4,15 +4,23 @@ import {
   type CaptionTemplate,
   type CaptionWord,
 } from "@perpix/caption-renderer";
+import { isUserFont } from "../../model/user-font";
 
-/** A preset's look in place of the caption's, keeping where the user put it. */
+/** A preset's look in place of the caption's, keeping where the user put it and the font the user brought. */
 export const withPreset = (
   current: CaptionTemplate,
   config: unknown,
 ): CaptionTemplate => {
   const next = normalizeTemplate(config);
+  const keepsFont = isUserFont(current.base.font.family);
   return {
     ...next,
+    base: keepsFont
+      ? {
+          ...next.base,
+          font: { ...next.base.font, family: current.base.font.family },
+        }
+      : next.base,
     layout: {
       ...next.layout,
       anchor: current.layout.anchor,
@@ -20,6 +28,15 @@ export const withPreset = (
     },
   };
 };
+
+/** The caption drawn in `family`; every other part of its look stays. */
+export const withFont = (
+  template: CaptionTemplate,
+  family: string,
+): CaptionTemplate => ({
+  ...template,
+  base: { ...template.base, font: { ...template.base.font, family } },
+});
 
 export const withAnchor = (
   template: CaptionTemplate,

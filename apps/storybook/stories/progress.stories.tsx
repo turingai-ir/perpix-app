@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  ArrowClockwiseIcon,
-  CheckCircleIcon,
+  RotateCwIcon,
+  CircleCheckIcon,
   PlayIcon,
-  SparkleIcon,
-} from "@phosphor-icons/react";
+  SparklesIcon,
+} from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import {
@@ -127,7 +127,7 @@ export const WithLabels: Story = {
       <Progress value={72} variant="tinted">
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5">
-            <SparkleIcon
+            <SparklesIcon
               aria-hidden="true"
               className="size-4 animate-pulse text-primary motion-reduce:animate-none"
             />
@@ -153,7 +153,7 @@ export const WithLabels: Story = {
       <Progress value={100} variant="success">
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5 text-success">
-            <CheckCircleIcon aria-hidden="true" className="size-4" />
+            <CircleCheckIcon aria-hidden="true" className="size-4" />
             {m["progress.cloudSaving"]()}
           </ProgressLabel>
           <ProgressValue />
@@ -173,7 +173,7 @@ export const Indeterminate: Story = {
       <Progress value={null} variant="brand">
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5">
-            <SparkleIcon
+            <SparklesIcon
               aria-hidden="true"
               className="size-4 animate-pulse text-accent-violet motion-reduce:animate-none"
             />
@@ -358,12 +358,12 @@ function SimulationDemo() {
         <div className="flex items-center justify-between">
           <ProgressLabel className="flex items-center gap-1.5">
             {isDone ? (
-              <CheckCircleIcon
+              <CircleCheckIcon
                 aria-hidden="true"
                 className="size-4 text-success"
               />
             ) : (
-              <SparkleIcon
+              <SparklesIcon
                 aria-hidden="true"
                 className="size-4 animate-pulse text-primary motion-reduce:animate-none"
               />
@@ -390,7 +390,7 @@ function SimulationDemo() {
           {m["common.startProcessing"]()}
         </Button>
         <Button variant="outline" size="sm" onClick={handleReset}>
-          <ArrowClockwiseIcon aria-hidden="true" className="size-4" />
+          <RotateCwIcon aria-hidden="true" className="size-4" />
           {m["progress.reset"]()}
         </Button>
       </div>

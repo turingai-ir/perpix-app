@@ -1,9 +1,9 @@
 import {
-  CalendarClock,
-  CheckCircle2,
-  CircleUserRound,
-  WalletCards,
-} from "lucide-react";
+  CalendarClockIcon,
+  CircleCheckIcon,
+  CircleUserRoundIcon,
+  WalletCardsIcon,
+} from "@animateicons/react/lucide";
 
 import { DashboardMetricCard } from "./dashboard-metric-card";
 
@@ -31,7 +31,7 @@ export function DashboardAccountMetrics({
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <DashboardMetricCard
-        icon={<WalletCards className="h-5 w-5 text-(--image-accent)" />}
+        icon={<WalletCardsIcon className="h-5 w-5 text-(--image-accent)" />}
         label={t("pages.root.dashboard.account.balance")}
       >
         <p className="mt-1 text-2xl font-semibold tabular-nums">
@@ -42,7 +42,7 @@ export function DashboardAccountMetrics({
         </p>
       </DashboardMetricCard>
       <DashboardMetricCard
-        icon={<CalendarClock className="h-5 w-5 text-(--video-accent)" />}
+        icon={<CalendarClockIcon className="h-5 w-5 text-(--video-accent)" />}
         label={t("pages.root.dashboard.account.plan")}
       >
         <p className="mt-1 truncate text-lg font-semibold text-foreground">
@@ -54,11 +54,11 @@ export function DashboardAccountMetrics({
         </p>
       </DashboardMetricCard>
       <DashboardMetricCard
-        icon={<CircleUserRound className="h-5 w-5 text-accent-sky" />}
+        icon={<CircleUserRoundIcon className="h-5 w-5 text-accent-sky" />}
         label={t("pages.root.dashboard.account.status")}
       >
         <p className="mt-1 flex items-center gap-2 text-sm font-medium text-foreground">
-          <CheckCircle2 className="h-4 w-4 text-accent-emerald" />
+          <CircleCheckIcon className="h-4 w-4 text-accent-emerald" />
           {user?.is_verified
             ? t("pages.root.dashboard.account.verified")
             : t("pages.root.dashboard.account.unverified")}

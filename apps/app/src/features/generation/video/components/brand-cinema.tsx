@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from "react";
-import { Clapperboard, Pause, Play } from "lucide-react";
+import { ClapperboardIcon, PauseIcon, PlayIcon } from "@animateicons/react/lucide";
 import { useAnimationVisibility } from "@/shared/hooks/use-animation-visibility";
 
 import { useAppTranslate } from "@/shared/hooks";
@@ -37,7 +37,7 @@ export function VideoBrandCinema({
           <div className={styles.heroFrame} data-video-preview-frame>
             <div className={styles.guides} aria-hidden="true" />
             <span className={styles.scan} aria-hidden="true" />
-            <Clapperboard className={styles.mark} aria-hidden="true" />
+            <ClapperboardIcon className={styles.mark} aria-hidden="true" />
             <span className={styles.frameLabel}>
               {t("pages.generation.video.studio.framePlaceholder")}
             </span>
@@ -64,9 +64,9 @@ export function VideoBrandCinema({
           aria-pressed={paused}
         >
           {paused ? (
-            <Play size={16} aria-hidden="true" />
+            <PlayIcon size={16} aria-hidden="true" />
           ) : (
-            <Pause size={16} aria-hidden="true" />
+            <PauseIcon size={16} aria-hidden="true" />
           )}
         </button>
       )}

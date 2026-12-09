@@ -1,5 +1,5 @@
 import { type FC } from "react";
-import { ArrowUpLeft, Coins, Sparkles } from "lucide-react";
+import { ArrowUpLeftIcon, CoinsIcon, SparklesIcon } from "@animateicons/react/lucide";
 
 import ActivityBlock from "./activity-block";
 import DaysRing from "./days-ring";
@@ -70,7 +70,7 @@ const AccountWidgetPanel: FC<PanelProps> = ({ widget, onClose }) => {
       <AccountBlock className="flex items-center gap-4">
         <DaysRing ratio={tiers?.remainingRatio ?? null} tone={tone} size={76}>
           {isFree || daysLeft === null ? (
-            <Sparkles className="size-6" />
+            <SparklesIcon className="size-6" />
           ) : (
             <>
               <b>{daysLeft.toLocaleString("fa-IR")}</b>
@@ -102,7 +102,7 @@ const AccountWidgetPanel: FC<PanelProps> = ({ widget, onClose }) => {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <AccountLabel>{t(`${PREFIX}.balance`)}</AccountLabel>
           <p className="flex items-baseline gap-1.5 tabular-nums">
-            <Coins
+            <CoinsIcon
               aria-hidden="true"
               className="size-5 self-center text-accent-gold"
             />
@@ -141,7 +141,7 @@ const AccountWidgetPanel: FC<PanelProps> = ({ widget, onClose }) => {
           onClick={run(() => openPricingFeature())}
         >
           <span>{ctaLabel}</span>
-          <ArrowUpLeft aria-hidden="true" className="size-4" />
+          <ArrowUpLeftIcon aria-hidden="true" className="size-4" />
         </Button>
       ) : null}
     </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import {
@@ -76,7 +76,7 @@ export function AspectRatioPicker({
                   <bdi dir="ltr" className="font-semibold">
                     {value}
                   </bdi>
-                  <ChevronDown
+                  <ChevronDownIcon
                     aria-hidden="true"
                     className="ms-auto size-4 text-muted-foreground"
                   />
@@ -115,7 +115,7 @@ export function AspectRatioPicker({
                           {optionValue}
                         </bdi>
                         {selected && (
-                          <Check
+                          <CheckIcon
                             aria-hidden="true"
                             className="ms-auto size-4 text-primary"
                           />

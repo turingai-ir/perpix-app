@@ -10,7 +10,7 @@ import {
 import { Button } from "./button";
 import { Input } from "./input";
 import { useAppTranslate } from "@/hooks";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { TriangleAlertIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -79,7 +79,7 @@ export function ConfirmDialog({
           <div className="flex items-center gap-3">
             {variant === "destructive" && (
               <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/15 text-destructive">
-                <AlertTriangle className="size-5" />
+                <TriangleAlertIcon className="size-5" />
               </span>
             )}
             <DialogTitle>{title}</DialogTitle>
@@ -147,7 +147,7 @@ export function ConfirmDialog({
             disabled={!isRequirementSatisfied || isLoading}
             onClick={handleConfirm}
           >
-            {isLoading && <Loader2 className="size-4 animate-spin" />}
+            {isLoading && <LoaderCircleIcon className="size-4 animate-spin" />}
             {confirmText ||
               (variant === "destructive"
                 ? t("common.confirmDialog.delete", { defaultValue: "حذف" })

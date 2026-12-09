@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
-import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react";
+import { ChevronRightIcon, CheckIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
@@ -150,7 +150,7 @@ function ContextMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute start-2 flex size-4 items-center justify-center">
         <ContextMenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon weight="bold" aria-hidden="true" className="size-4" />
+          <CheckIcon aria-hidden="true" className="size-4" />
         </ContextMenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -196,7 +196,7 @@ function ContextMenuRadioItem({
     >
       <span className="pointer-events-none absolute start-2 flex size-4 items-center justify-center">
         <ContextMenuPrimitive.RadioItemIndicator>
-          <CheckIcon weight="bold" aria-hidden="true" className="size-4" />
+          <CheckIcon aria-hidden="true" className="size-4" />
         </ContextMenuPrimitive.RadioItemIndicator>
       </span>
       {children}
@@ -286,7 +286,7 @@ function ContextMenuSubTrigger({
       {...props}
     >
       {children}
-      <CaretRightIcon
+      <ChevronRightIcon
         aria-hidden="true"
         className="ms-auto size-4 text-muted-foreground rtl:rotate-180"
       />

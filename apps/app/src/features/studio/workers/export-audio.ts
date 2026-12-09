@@ -4,6 +4,7 @@ import {
   type InputAudioTrack,
 } from "mediabunny";
 
+import { cleanKey } from "../model/clean-sound";
 import type { DesignDocument } from "../model/document";
 import { endOf } from "../model/timeline";
 import type { VideoObject } from "../objects/video/video-model";
@@ -29,7 +30,7 @@ interface Clip {
 }
 
 /** How a clip's sound is read: decoded here if this worker can, else by the page, else not at all. */
-async function feedFor(
+export async function feedFor(
   track: InputAudioTrack | null,
   mediaId: string,
   host: AudioFeedHost | null,
@@ -48,16 +49,23 @@ export async function createAudioMixer(
   media: Readonly<Record<string, Blob>>,
   /** The page, for the sound this worker cannot decode. */
   host: AudioFeedHost | null,
+  /** The sound of videos whose noise is taken out, by `mediaId`. */
+  clean: Readonly<Record<string, Blob>> = {},
 ) {
   const clips: Clip[] = [];
   for (const object of document.objects) {
     if (object.kind !== "video" || !object.hasAudio || object.volume === 0)
       continue;
-    const file = media[object.mediaId];
+    const cleaned = object.denoise ? clean[object.mediaId] : undefined;
+    const file = cleaned ?? media[object.mediaId];
     if (!file) continue;
     const input = openVideo(file);
     const track = await input.getPrimaryAudioTrack();
-    const openFeed = await feedFor(track, object.mediaId, host);
+    const openFeed = await feedFor(
+      track,
+      cleaned ? cleanKey(object.mediaId) : object.mediaId,
+      host,
+    );
     if (!openFeed) {
       input.dispose();
       continue;

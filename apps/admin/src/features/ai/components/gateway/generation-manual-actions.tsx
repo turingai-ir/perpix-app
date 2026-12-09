@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { AlertTriangle, Ban, Coins, Link2 } from "lucide-react";
+import {
+  TriangleAlertIcon,
+  BanIcon,
+  CoinsIcon,
+  LinkIcon,
+} from "@animateicons/react/lucide";
 import {
   Dialog,
   DialogContent,
@@ -73,7 +78,7 @@ export function GenerationManualActions({
     <Card className="border-amber-500/40">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base font-bold">
-          <AlertTriangle className="size-4 text-amber-600" />
+          <TriangleAlertIcon className="size-4 text-amber-600" />
           نیاز به بررسی دستی
         </CardTitle>
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
@@ -85,7 +90,7 @@ export function GenerationManualActions({
           className="justify-start gap-2"
           onClick={() => setKind("cost")}
         >
-          <Coins className="size-3.5" />
+          <CoinsIcon className="size-3.5" />
           ثبت هزینهٔ واقعی
         </Button>
         <Button
@@ -94,7 +99,7 @@ export function GenerationManualActions({
           className="justify-start gap-2"
           onClick={() => setKind("external-task")}
         >
-          <Link2 className="size-3.5" />
+          <LinkIcon className="size-3.5" />
           ثبت شناسهٔ وظیفهٔ ارائه‌دهنده
         </Button>
         <Button
@@ -103,7 +108,7 @@ export function GenerationManualActions({
           className="justify-start gap-2"
           onClick={() => setKind("fail")}
         >
-          <Ban className="size-3.5" />
+          <BanIcon className="size-3.5" />
           ناموفق کردن درخواست
         </Button>
       </CardContent>

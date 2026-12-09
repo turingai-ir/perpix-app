@@ -1,13 +1,13 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  ArrowCounterClockwiseIcon,
+  RotateCcwIcon,
   CropIcon,
-  CursorIcon,
-  DownloadSimpleIcon,
+  MousePointerIcon,
+  DownloadIcon,
   ShapesIcon,
-  TextTIcon,
-} from "@phosphor-icons/react";
+  TypeIcon,
+} from "@animateicons/react/lucide";
 import {
   Toolbar,
   ToolbarButton,
@@ -57,8 +57,7 @@ export const StudioCanvasToolbar: Story = {
             onClick={() => setActiveTool("select")}
             aria-label="ابزار انتخاب"
           >
-            <CursorIcon
-              weight={activeTool === "select" ? "fill" : "regular"}
+            <MousePointerIcon
               aria-hidden="true"
             />
           </ToolbarButton>
@@ -67,8 +66,7 @@ export const StudioCanvasToolbar: Story = {
             onClick={() => setActiveTool("text")}
             aria-label="افزودن متن"
           >
-            <TextTIcon
-              weight={activeTool === "text" ? "fill" : "regular"}
+            <TypeIcon
               aria-hidden="true"
             />
           </ToolbarButton>
@@ -78,7 +76,6 @@ export const StudioCanvasToolbar: Story = {
             aria-label="افزودن شکل"
           >
             <ShapesIcon
-              weight={activeTool === "shapes" ? "fill" : "regular"}
               aria-hidden="true"
             />
           </ToolbarButton>
@@ -88,7 +85,6 @@ export const StudioCanvasToolbar: Story = {
             aria-label="برش تصویر"
           >
             <CropIcon
-              weight={activeTool === "crop" ? "fill" : "regular"}
               aria-hidden="true"
             />
           </ToolbarButton>
@@ -96,7 +92,7 @@ export const StudioCanvasToolbar: Story = {
         <ToolbarSeparator />
         <ToolbarGroup aria-label="عملیات">
           <ToolbarButton aria-label="بازگشت">
-            <ArrowCounterClockwiseIcon aria-hidden="true" />
+            <RotateCcwIcon aria-hidden="true" />
           </ToolbarButton>
           <ToolbarInput
             defaultValue="100%"
@@ -106,7 +102,7 @@ export const StudioCanvasToolbar: Story = {
         </ToolbarGroup>
         <ToolbarSeparator />
         <ToolbarButton variant="tinted" size="default">
-          <DownloadSimpleIcon aria-hidden="true" />
+          <DownloadIcon aria-hidden="true" />
           خروجی
         </ToolbarButton>
       </Toolbar>
@@ -125,14 +121,14 @@ export const VerticalToolbar: Story = {
           onClick={() => setActiveTool("select")}
           aria-label="انتخاب"
         >
-          <CursorIcon aria-hidden="true" />
+          <MousePointerIcon aria-hidden="true" />
         </ToolbarButton>
         <ToolbarButton
           active={activeTool === "text"}
           onClick={() => setActiveTool("text")}
           aria-label="متن"
         >
-          <TextTIcon aria-hidden="true" />
+          <TypeIcon aria-hidden="true" />
         </ToolbarButton>
         <ToolbarSeparator />
         <ToolbarButton

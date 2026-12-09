@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon } from "@animateicons/react/lucide";
 import { cn } from "@/lib/utils";
 
 interface CopyableUuidProps {
@@ -46,9 +46,9 @@ export function CopyableUuid({
         className="rounded p-0.5 transition-colors hover:bg-muted hover:text-foreground"
       >
         {copied ? (
-          <Check className="size-3.5 text-emerald-600" />
+          <CheckIcon className="size-3.5 text-emerald-600" />
         ) : (
-          <Copy className="size-3.5" />
+          <CopyIcon className="size-3.5" />
         )}
       </button>
     </span>

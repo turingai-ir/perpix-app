@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Wallet } from "lucide-react";
+import { PlusIcon, WalletIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { useActiveSubscription, usePricingFeature } from "@/features/pricing";
@@ -33,7 +33,7 @@ export function WalletHero() {
         artLabel={t("pages.profile.finance.walletArt")}
       >
         <span className={FINANCE_CHIP_CLASS}>
-          <Wallet aria-hidden="true" />
+          <WalletIcon aria-hidden="true" />
           <strong>{balanceLabel}</strong>
         </span>
         <Button
@@ -42,7 +42,7 @@ export function WalletHero() {
           disabled={!walletState.isSuccess}
           onClick={() => setChargeOpen(true)}
         >
-          <Plus aria-hidden="true" />
+          <PlusIcon aria-hidden="true" />
           {t("pages.app.layout.sidebar.balanceCard.actions.addFunds")}
         </Button>
       </FinanceHero>

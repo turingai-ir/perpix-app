@@ -1,4 +1,4 @@
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { CircleAlertIcon, RefreshCwIcon } from "@animateicons/react/lucide";
 import type { FC } from "react";
 
 import { Button } from "@/shared/ui/button";
@@ -64,7 +64,7 @@ export const UserFilesSection: FC<UserFilesSectionProps> = ({
           disabled={isFetching}
           onClick={onRefresh}
         >
-          <RefreshCw
+          <RefreshCwIcon
             aria-hidden="true"
             className={cn(isFetching && "motion-safe:animate-spin")}
           />
@@ -87,7 +87,7 @@ export const UserFilesSection: FC<UserFilesSectionProps> = ({
                 role="alert"
                 className="flex items-center gap-2 p-3 text-sm text-destructive"
               >
-                <AlertCircle aria-hidden="true" className="size-5 shrink-0" />
+                <CircleAlertIcon aria-hidden="true" className="size-5 shrink-0" />
                 <span>
                   {t(
                     userFiles.length

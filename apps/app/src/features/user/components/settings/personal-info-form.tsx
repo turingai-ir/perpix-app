@@ -1,13 +1,13 @@
 import type { FC } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import {
-  ArrowLeft,
-  LoaderCircle,
-  LockKeyhole,
-  Mail,
-  Phone,
-  UserRound,
-} from "lucide-react";
+  ArrowLeftIcon,
+  LoaderCircleIcon,
+  LockKeyholeIcon,
+  MailIcon,
+  PhoneIcon,
+  UserRoundIcon,
+} from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import {
@@ -52,7 +52,7 @@ export const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
     >
       <div className="mb-8 flex items-start gap-4">
         <SettingsIconBox>
-          <UserRound aria-hidden="true" className="size-5" />
+          <UserRoundIcon aria-hidden="true" className="size-5" />
         </SettingsIconBox>
         <div>
           <SettingsEyebrow>
@@ -81,7 +81,7 @@ export const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
                     {t("pages.profile.settings.userInfo.form.name.label")}
                   </FormLabel>
                   <div className="group/wrap relative">
-                    <UserRound
+                    <UserRoundIcon
                       aria-hidden="true"
                       className="pointer-events-none absolute top-1/2 right-3.5 z-1 size-4 -translate-y-1/2 text-muted-foreground group-has-[input[dir=ltr]]/wrap:right-auto group-has-[input[dir=ltr]]/wrap:left-3.5"
                     />
@@ -106,7 +106,7 @@ export const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
                     {t("pages.profile.settings.userInfo.form.email.label")}
                   </FormLabel>
                   <div className="group/wrap relative">
-                    <Mail
+                    <MailIcon
                       aria-hidden="true"
                       className="pointer-events-none absolute top-1/2 right-3.5 z-1 size-4 -translate-y-1/2 text-muted-foreground group-has-[input[dir=ltr]]/wrap:right-auto group-has-[input[dir=ltr]]/wrap:left-3.5"
                     />
@@ -135,7 +135,7 @@ export const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
                     {t("pages.profile.settings.userInfo.form.mobile.label")}
                   </FormLabel>
                   <div className="group/wrap relative">
-                    <Phone
+                    <PhoneIcon
                       aria-hidden="true"
                       className="pointer-events-none absolute top-1/2 right-3.5 z-1 size-4 -translate-y-1/2 text-muted-foreground group-has-[input[dir=ltr]]/wrap:right-auto group-has-[input[dir=ltr]]/wrap:left-3.5"
                     />
@@ -159,7 +159,7 @@ export const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
           </div>
           <div className="flex flex-col gap-4 border-t border-border/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <LockKeyhole aria-hidden="true" className="size-4" />
+              <LockKeyholeIcon aria-hidden="true" className="size-4" />
               {t("pages.profile.settings.secureNote")}
             </p>
             <Button
@@ -168,12 +168,12 @@ export const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
               className="h-11 min-w-44 gap-2 rounded-xl shadow-[0_8px_24px_-8px_var(--primary)]"
             >
               {isPending ? (
-                <LoaderCircle
+                <LoaderCircleIcon
                   aria-hidden="true"
                   className="size-4 animate-spin"
                 />
               ) : (
-                <ArrowLeft aria-hidden="true" className="size-4" />
+                <ArrowLeftIcon aria-hidden="true" className="size-4" />
               )}
               {t("pages.profile.settings.userInfo.form.submit")}
             </Button>

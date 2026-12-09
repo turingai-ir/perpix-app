@@ -1,4 +1,4 @@
-import { Download, X } from "lucide-react";
+import { DownloadIcon, XIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import {
@@ -61,7 +61,7 @@ export function VideoOutputDialog({
             />
           }
         >
-          <X aria-hidden="true" />
+          <XIcon aria-hidden="true" />
         </DialogClose>
       </VideoOutputHeader>
       <DialogDescription className="sr-only">
@@ -102,7 +102,7 @@ export function VideoOutputDialog({
             disabled={!downloadUrl}
             onClick={onDownload}
           >
-            <Download aria-hidden="true" />
+            <DownloadIcon aria-hidden="true" />
             {t("common.download")}
           </Button>
         </VideoOutputFooter>

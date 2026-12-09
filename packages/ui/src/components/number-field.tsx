@@ -1,10 +1,10 @@
 import { useId, type ReactNode } from "react";
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
 import {
-  ArrowsHorizontalIcon,
+  MoveHorizontalIcon,
   MinusIcon,
   PlusIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
@@ -147,7 +147,7 @@ function NumberFieldScrubArea({
     >
       {children}
       <NumberFieldPrimitive.ScrubAreaCursor className="drop-shadow-sm">
-        <ArrowsHorizontalIcon
+        <MoveHorizontalIcon
           className="size-4 text-primary"
           aria-hidden="true"
         />

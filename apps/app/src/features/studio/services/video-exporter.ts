@@ -1,4 +1,5 @@
 import { callback, createWorkerPort } from "@/shared/lib/worker";
+import { cleanKey } from "../model/clean-sound";
 import { EXPORT_FOLDER } from "../workers/export-target";
 import { createAudioFeedHost } from "./audio-feed-host";
 import { ledger } from "./resource-ledger";
@@ -39,7 +40,15 @@ export function exportDesignVideo(
     }),
   );
   const release = ledger.open("worker");
-  const audioHost = createAudioFeedHost(request.media);
+  const audioHost = createAudioFeedHost({
+    ...request.media,
+    ...Object.fromEntries(
+      Object.entries(request.sound ?? {}).map(([id, blob]) => [
+        cleanKey(id),
+        blob,
+      ]),
+    ),
+  });
   let finished = false;
   const result = port.api
     .exportVideo(request, callback(onProgress), callback(audioHost))

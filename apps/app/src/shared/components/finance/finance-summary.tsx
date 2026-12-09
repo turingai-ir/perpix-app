@@ -1,5 +1,6 @@
+import type { ComponentType } from "react";
+type LucideIcon = ComponentType<{ size?: number; className?: string; color?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 import type { CSSProperties } from "react";
-import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@perpix/ui/lib/utils";
 

@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { ChevronDown, LoaderCircle, RotateCcw, Sparkles } from "lucide-react";
+import {
+  ChevronDownIcon,
+  LoaderCircleIcon,
+  RotateCcwIcon,
+  SparklesIcon,
+} from "@animateicons/react/lucide";
 
 import { useSidebarHistory } from "../../hooks/use-sidebar-history";
 
@@ -29,13 +34,13 @@ export default function AppLayoutSidebarHistory() {
   const amount = formatLocalizedNumber({ value: AI_TASKS_PAGE_SIZE });
   const total = formatLocalizedNumber({ value: historyItems.length });
   let buttonLabel = t("pages.app.layout.sidebar.history.loadMore", { amount });
-  let ButtonIcon = ChevronDown;
+  let ButtonIcon = ChevronDownIcon;
   if (isFetchingNextPage) {
     buttonLabel = t("pages.app.layout.sidebar.history.loading");
-    ButtonIcon = LoaderCircle;
+    ButtonIcon = LoaderCircleIcon;
   } else if (isFetchNextPageError) {
     buttonLabel = t("pages.app.layout.sidebar.history.retry");
-    ButtonIcon = RotateCcw;
+    ButtonIcon = RotateCcwIcon;
   }
   if (!taskType) return null;
 
@@ -49,7 +54,7 @@ export default function AppLayoutSidebarHistory() {
           id="sidebar-history-heading"
           className="flex items-center gap-2 text-xs font-bold tracking-tight text-sidebar-foreground/90"
         >
-          <Sparkles
+          <SparklesIcon
             aria-hidden="true"
             className="size-3.5 text-primary drop-shadow-[0_0_0.4rem_var(--primary)]"
           />

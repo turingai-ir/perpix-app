@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router";
-import { HouseIcon, PlusIcon, VideoCameraIcon } from "@phosphor-icons/react";
+import { HouseIcon, SparklesIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Link } from "@perpix/ui/components/link";
-import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY, studioDesignPath } from "@/app/router/routes";
 import { useAppTranslate, useInfiniteScroll } from "@/shared/hooks";
 import {
@@ -19,6 +18,7 @@ import { CreateDesignPanel } from "./create-design-panel";
 import { DeleteDesignPanel } from "./delete-design-panel";
 import { DesignGrid, DesignGridSkeleton } from "./design-grid";
 import { DesignsError } from "./designs-error";
+import { StudioAiHero, StudioAiSpotlight } from "./studio-ai-hero";
 import { StudioScreen } from "./studio-screen";
 
 /** Studio v2's home: the user's designs, newest change first. */
@@ -65,6 +65,9 @@ export function StudioHome() {
   const startCreate = () => setCreating(true);
   const label = t("features.studio.list.create");
 
+  const isEmpty = designs.isSuccess && designs.data.length === 0;
+  const ctaVariant = isEmpty ? "tinted" : "brand";
+
   return (
     <StudioScreen
       title={t("features.studio.list.title")}
@@ -81,24 +84,24 @@ export function StudioHome() {
       }
       action={
         <Button
-          variant="tinted"
+          variant={ctaVariant}
           shape="pill"
           size="sm"
           className="max-md:hidden"
           onClick={startCreate}
         >
-          <PlusIcon aria-hidden />
+          <SparklesIcon aria-hidden />
           {label}
         </Button>
       }
       footer={
         <Button
-          variant="tinted"
+          variant={ctaVariant}
           shape="pill"
           className="w-full md:hidden"
           onClick={startCreate}
         >
-          <PlusIcon aria-hidden />
+          <SparklesIcon aria-hidden />
           {label}
         </Button>
       }
@@ -108,32 +111,19 @@ export function StudioHome() {
         <DesignsError onRetry={() => void designs.refetch()} />
       ) : null}
       {designs.isSuccess && designs.data.length === 0 ? (
-        <div className="flex min-h-64 flex-col items-center justify-center gap-block text-center">
-          <div className="flex size-16 items-center justify-center rounded-full glass text-primary">
-            <VideoCameraIcon className="size-8" aria-hidden />
-          </div>
-          <Typography
-            variant="subhead"
-            tone="muted"
-            align="center"
-            className="max-w-72 text-balance"
-          >
-            {t("features.studio.list.empty")}
-          </Typography>
-          <Button variant="tinted" shape="pill" onClick={startCreate}>
-            <PlusIcon aria-hidden />
-            {t("features.studio.list.emptyCta")}
-          </Button>
-        </div>
+        <StudioAiHero onCreate={startCreate} />
       ) : null}
       {designs.isSuccess && designs.data.length > 0 ? (
-        <DesignGrid
-          designs={designs.data}
-          loadingMore={isFetchingNextPage}
-          sentinel={sentinel}
-          onOpen={open}
-          onDelete={setDeleting}
-        />
+        <>
+          <StudioAiSpotlight />
+          <DesignGrid
+            designs={designs.data}
+            loadingMore={isFetchingNextPage}
+            sentinel={sentinel}
+            onOpen={open}
+            onDelete={setDeleting}
+          />
+        </>
       ) : null}
 
       <CreateDesignPanel

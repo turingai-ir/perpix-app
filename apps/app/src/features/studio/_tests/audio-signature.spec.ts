@@ -39,3 +39,9 @@ test("order does not matter, a second clip does", () => {
   expect(audioSignature([clip, b])).toBe(audioSignature([b, clip]));
   expect(audioSignature([clip, b])).not.toBe(audioSignature([clip]));
 });
+
+test("taking the noise out changes the signature, and an old video (no flag) is as recorded", () => {
+  const base = audioSignature([clip]);
+  expect(audioSignature([{ ...clip, denoise: true }])).not.toBe(base);
+  expect(audioSignature([{ ...clip, denoise: false }])).toBe(base);
+});

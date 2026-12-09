@@ -4,6 +4,9 @@ import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
 import type { DesignDocument } from "../model/document";
 import { guardExport } from "../services/export-guard";
+import { userFontsOf } from "../objects/caption/caption-fonts";
+import { ensureDenoised, loadDenoised } from "../services/denoise-media";
+import { loadFontData } from "../storage/font-library";
 import { resolveMedia } from "../services/video-media";
 import {
   exportDesignVideo,
@@ -24,7 +27,11 @@ class MediaMissing extends Error {
 async function collectMedia(
   designId: string,
   document: DesignDocument,
-): Promise<Record<string, Blob>> {
+): Promise<{
+  media: Record<string, Blob>;
+  sound: Record<string, Blob>;
+  fonts: Record<string, ArrayBuffer>;
+}> {
   const media: Record<string, Blob> = {};
   for (const object of document.objects) {
     if (object.kind !== "video" || media[object.mediaId]) continue;
@@ -32,7 +39,29 @@ async function collectMedia(
     if (!file) throw new MediaMissing();
     media[object.mediaId] = file;
   }
-  return media;
+  // The clean sound of the videos that ask for it, made now if the device does not have it; a sound that cannot be
+  // made leaves the video as recorded.
+  const sound: Record<string, Blob> = {};
+  for (const object of document.objects) {
+    if (object.kind !== "video" || !object.denoise || sound[object.mediaId]) {
+      continue;
+    }
+    const clean =
+      (await loadDenoised(designId, object.mediaId).catch(() => null)) ??
+      (await ensureDenoised(
+        designId,
+        object.mediaId,
+        media[object.mediaId]!,
+      ).catch(() => null));
+    if (clean) sound[object.mediaId] = clean;
+  }
+  // The fonts the user brought that the captions use; one this device does not have draws with a fallback.
+  const fonts: Record<string, ArrayBuffer> = {};
+  for (const family of userFontsOf(document.objects)) {
+    const data = await loadFontData(family);
+    if (data) fonts[family] = data;
+  }
+  return { media, sound, fonts };
 }
 
 interface Source {
@@ -71,9 +100,9 @@ export function useVideoExport() {
     format: ExportFormat = "mp4",
   ): Promise<void> => {
     if (running.current) return;
-    let media: Record<string, Blob>;
+    let collected: Awaited<ReturnType<typeof collectMedia>>;
     try {
-      media = await collectMedia(source.designId, source.document);
+      collected = await collectMedia(source.designId, source.document);
     } catch {
       toast.error(t("features.studio.video.missingForExport"));
       return;
@@ -86,7 +115,9 @@ export function useVideoExport() {
         format,
         quality: source.quality,
         fps: source.fps,
-        media,
+        media: collected.media,
+        sound: collected.sound,
+        fonts: collected.fonts,
       },
       // Progress comes often and is not urgent: the editor draws it in slices, never in one long task.
       (value) => startTransition(() => setPercent(value)),

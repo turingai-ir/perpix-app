@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import {
-  ArrowClockwiseIcon,
-  ArrowsOutCardinalIcon,
-  ClosedCaptioningIcon,
-  FileArrowUpIcon,
-  SpeakerHighIcon,
-  SpeakerSlashIcon,
-  WarningIcon,
-} from "@phosphor-icons/react";
+  RotateCwIcon,
+  MoveIcon,
+  CaptionsIcon,
+  UploadIcon,
+  Volume2Icon,
+  VolumeXIcon,
+  TriangleAlertIcon,
+} from "@animateicons/react/lucide";
 
 import { ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { toast } from "@perpix/ui/components/toast";
@@ -17,6 +17,7 @@ import { captionsOfVideo } from "../../model/caption-link";
 import { AutoCaptionPanel } from "../caption/auto-caption-button";
 import { relinkLocalVideo, resolveMedia } from "../../services/video-media";
 import type { PropertiesProps } from "../base";
+import { DenoiseAction } from "./denoise-action";
 import { VIDEO_ACCEPT, videoErrorKey } from "./video-errors";
 import { createVideoObject, type VideoObject } from "./video-model";
 import { useMediaStatus } from "./use-media-status";
@@ -69,7 +70,7 @@ export function VideoProperties({
       {status === "missing" && object.source.kind === "local" ? (
         <>
           <DockAction
-            icon={<FileArrowUpIcon aria-hidden />}
+            icon={<UploadIcon aria-hidden />}
             label={t("features.studio.video.relink")}
             disabled={busy}
             onClick={() => picker.current?.click()}
@@ -89,7 +90,7 @@ export function VideoProperties({
       ) : null}
       {status === "missing" && object.source.kind === "gallery" ? (
         <DockAction
-          icon={<ArrowClockwiseIcon aria-hidden />}
+          icon={<RotateCwIcon aria-hidden />}
           label={t("features.studio.video.retry")}
           aria-label={t("features.studio.video.retry")}
           onClick={() => void resolveMedia(designId, object).catch(() => {})}
@@ -97,7 +98,7 @@ export function VideoProperties({
       ) : null}
       {status === "unsupported" ? (
         <DockAction
-          icon={<WarningIcon aria-hidden className="text-warning" />}
+          icon={<TriangleAlertIcon aria-hidden className="text-warning" />}
           label={t("features.studio.video.cannotPlay")}
           aria-label={t("features.studio.video.cannotPlay")}
           onClick={() => toast.error(t("features.studio.video.cannotPlay"))}
@@ -108,7 +109,7 @@ export function VideoProperties({
         <>
           <DockAction
             variant="tinted"
-            icon={<ClosedCaptioningIcon aria-hidden />}
+            icon={<CaptionsIcon aria-hidden />}
             label={t("features.studio.caption.auto")}
             onClick={() => setCaptioning(true)}
           />
@@ -124,7 +125,7 @@ export function VideoProperties({
         </>
       ) : null}
       <DockAction
-        icon={<ArrowsOutCardinalIcon aria-hidden />}
+        icon={<MoveIcon aria-hidden />}
         label={t("features.studio.video.moveShort")}
         variant={moving ? "tinted" : "plain"}
         aria-pressed={moving}
@@ -134,11 +135,7 @@ export function VideoProperties({
       {object.hasAudio ? (
         <DockAction
           icon={
-            muted ? (
-              <SpeakerSlashIcon aria-hidden />
-            ) : (
-              <SpeakerHighIcon aria-hidden />
-            )
+            muted ? <VolumeXIcon aria-hidden /> : <Volume2Icon aria-hidden />
           }
           label={t(
             muted
@@ -151,6 +148,7 @@ export function VideoProperties({
           onClick={() => onChange({ volume: muted ? 1 : 0 })}
         />
       ) : null}
+      <DenoiseAction designId={designId} video={object} onChange={onChange} />
     </ToolbarGroup>
   );
 }

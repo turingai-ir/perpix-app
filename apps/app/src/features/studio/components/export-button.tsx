@@ -1,4 +1,4 @@
-import { DownloadSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { DownloadIcon, XIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
@@ -26,8 +26,10 @@ export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
         className="shrink-0 gap-1"
         onClick={onOpen}
       >
-        <DownloadSimpleIcon aria-hidden />
-        <span>{t("features.studio.export.short")}</span>
+        <DownloadIcon aria-hidden />
+        <span className="max-[380px]:sr-only">
+          {t("features.studio.export.short")}
+        </span>
       </Button>
     );
   }

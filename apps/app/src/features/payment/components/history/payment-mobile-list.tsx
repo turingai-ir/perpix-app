@@ -1,4 +1,4 @@
-import { CalendarDays, ReceiptText } from "lucide-react";
+import { CalendarDaysIcon, ReceiptTextIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { getPaymentViewStatus, PaymentAmount } from "@/features/payment";
@@ -48,7 +48,7 @@ export function PaymentMobileList({ payments, onOpenDetails }: Props) {
               })}
             </span>
             <span className="flex items-center gap-1">
-              <CalendarDays aria-hidden="true" className="size-3.5" />
+              <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
               {dayjs(created_at)
                 .calendar("jalali")
                 .locale("fa")
@@ -66,7 +66,7 @@ export function PaymentMobileList({ payments, onOpenDetails }: Props) {
               {payment.id}
             </bdi>
             <Button variant="outline" onClick={() => onOpenDetails(payment.id)}>
-              <ReceiptText aria-hidden="true" />
+              <ReceiptTextIcon aria-hidden="true" />
               {t("pages.profile.finance.receipt")}
             </Button>
           </div>

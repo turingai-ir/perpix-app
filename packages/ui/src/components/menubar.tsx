@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar";
-import { CaretRightIcon, CheckIcon, CircleIcon } from "@phosphor-icons/react";
+import { ChevronRightIcon, CheckIcon, CircleIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
@@ -271,7 +271,7 @@ function MenubarRadioItem({
     >
       {children}
       <MenuPrimitive.RadioItemIndicator className="absolute end-2 flex items-center justify-center text-primary">
-        <CircleIcon className="size-2" weight="fill" aria-hidden="true" />
+        <CircleIcon className="size-2" aria-hidden="true" />
       </MenuPrimitive.RadioItemIndicator>
     </MenuPrimitive.RadioItem>
   );
@@ -375,7 +375,7 @@ function MenubarSubTrigger({
       {...props}
     >
       {children}
-      <CaretRightIcon
+      <ChevronRightIcon
         className="ms-auto size-4 text-muted-foreground rtl:rotate-180"
         aria-hidden="true"
       />

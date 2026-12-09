@@ -1,4 +1,4 @@
-import { TextTIcon } from "@phosphor-icons/react";
+import { TypeIcon } from "@animateicons/react/lucide";
 
 import type { ObjectDefinition } from "../base";
 import { TextAddPanel } from "./text-add-panel";
@@ -16,7 +16,7 @@ export const textObjectDefinition: ObjectDefinition<TextObject> = {
   add: {
     category: "elements",
     labelKey: "features.studio.editor.addText",
-    Icon: TextTIcon,
+    Icon: TypeIcon,
     Panel: TextAddPanel,
   },
 };

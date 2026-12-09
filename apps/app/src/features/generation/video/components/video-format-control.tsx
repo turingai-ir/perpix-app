@@ -1,4 +1,4 @@
-import { Check, ChevronDown, MonitorPlay } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, MonitorPlayIcon } from "@animateicons/react/lucide";
 import { useState } from "react";
 
 import {
@@ -74,7 +74,7 @@ export function VideoFormatControl({
     fieldName === "aspect_ratio" ? (
       <RatioGlyph value={value} />
     ) : (
-      <MonitorPlay size={18} strokeWidth={1.7} aria-hidden="true" />
+      <MonitorPlayIcon size={18} aria-hidden="true" />
     );
 
   return (
@@ -108,7 +108,7 @@ export function VideoFormatControl({
                 >
                   {icon(value)}
                   <span dir="ltr">{optionLabel(value)}</span>
-                  <ChevronDown size={15} aria-hidden="true" />
+                  <ChevronDownIcon size={15} aria-hidden="true" />
                 </PopoverTrigger>
               </FormControl>
               <PopoverContent
@@ -135,7 +135,7 @@ export function VideoFormatControl({
                       {icon(option)}
                       <span dir="ltr">{optionLabel(option)}</span>
                       {option === value && (
-                        <Check size={14} aria-hidden="true" />
+                        <CheckIcon size={14} aria-hidden="true" />
                       )}
                     </button>
                   ))}

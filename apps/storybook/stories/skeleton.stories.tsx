@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  ArrowsClockwiseIcon,
-  CheckCircleIcon,
+  RefreshCwIcon,
+  CircleCheckIcon,
   PlayIcon,
-  SparkleIcon,
-} from "@phosphor-icons/react";
+  SparklesIcon,
+} from "@animateicons/react/lucide";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
@@ -182,7 +182,7 @@ function LoadingToggleDemo() {
           {m["skeleton.simulateServerFetch"]()}
         </span>
         <Button variant="tinted" size="sm" onClick={() => setLoading(!loading)}>
-          <ArrowsClockwiseIcon aria-hidden="true" className="size-4" />
+          <RefreshCwIcon aria-hidden="true" className="size-4" />
           {loading
             ? m["skeleton.showRealContent"]()
             : m["skeleton.showLoadingState"]()}
@@ -222,7 +222,7 @@ function LoadingToggleDemo() {
           <div className="space-y-4">
             <div className="flex items-center gap-3.5">
               <div className="flex size-14 items-center justify-center rounded-full bg-linear-to-tr from-accent-violet to-accent-pink text-night-foreground shadow-raised">
-                <SparkleIcon size={28} aria-hidden="true" />
+                <SparklesIcon size={28} aria-hidden="true" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -249,7 +249,7 @@ function LoadingToggleDemo() {
                 {m["skeleton.playPreview"]()}
               </Button>
               <Button variant="outline" size="sm">
-                <CheckCircleIcon aria-hidden="true" className="size-4" />
+                <CircleCheckIcon aria-hidden="true" className="size-4" />
                 {m["skeleton.downloadCaptions"]()}
               </Button>
             </div>

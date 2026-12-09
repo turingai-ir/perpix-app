@@ -1,11 +1,11 @@
 import { useState } from "react";
 import {
-  Check,
-  Columns2,
-  ImagePlus,
-  PencilLine,
-  RotateCcw,
-} from "lucide-react";
+  CheckIcon,
+  Columns2Icon,
+  ImagePlusIcon,
+  NotebookPenIcon,
+  RotateCcwIcon,
+} from "@animateicons/react/lucide";
 
 import { MediaPreviewItem } from "@/features/generation/components/media-output/media-preview-item";
 import { Button } from "@/shared/ui/button";
@@ -163,9 +163,9 @@ export function ImageResultCard({
                 onClick={() => onToggleComparison(getComparisonItem(fileId))}
               >
                 {comparedImageIds?.has(fileId) ? (
-                  <Check aria-hidden="true" />
+                  <CheckIcon aria-hidden="true" />
                 ) : (
-                  <Columns2 aria-hidden="true" />
+                  <Columns2Icon aria-hidden="true" />
                 )}
                 {t(
                   comparedImageIds?.has(fileId)
@@ -183,7 +183,7 @@ export function ImageResultCard({
                 className={cn(OVERLAY_ACTION_CLASS, "bottom-2.5")}
                 onClick={() => onUseAsReference(fileId)}
               >
-                <ImagePlus aria-hidden="true" />
+                <ImagePlusIcon aria-hidden="true" />
                 {t("pages.generation.image.chat.useAsReference")}
               </Button>
             ) : null}
@@ -199,7 +199,7 @@ export function ImageResultCard({
             className={PRIMARY_ACTION_CLASS}
             onClick={() => onUseAsReference(images[0])}
           >
-            <ImagePlus aria-hidden="true" />
+            <ImagePlusIcon aria-hidden="true" />
             {t("pages.generation.image.chat.useAsReference")}
           </Button>
         ) : null}
@@ -218,9 +218,9 @@ export function ImageResultCard({
             onClick={() => onToggleComparison(getComparisonItem(images[0]))}
           >
             {comparedImageIds?.has(images[0]) ? (
-              <Check aria-hidden="true" />
+              <CheckIcon aria-hidden="true" />
             ) : (
-              <Columns2 aria-hidden="true" />
+              <Columns2Icon aria-hidden="true" />
             )}
             {t(
               comparedImageIds?.has(images[0])
@@ -238,7 +238,7 @@ export function ImageResultCard({
               className={SECONDARY_ACTION_CLASS}
               onClick={() => onEditRequest(source)}
             >
-              <PencilLine aria-hidden="true" />
+              <NotebookPenIcon aria-hidden="true" />
               {t("pages.generation.image.chat.editRequest")}
             </Button>
           )}
@@ -250,7 +250,7 @@ export function ImageResultCard({
             className={SECONDARY_ACTION_CLASS}
             onClick={() => setConfirmOpen(true)}
           >
-            <RotateCcw aria-hidden="true" />
+            <RotateCcwIcon aria-hidden="true" />
             {t("pages.generation.image.chat.regenerate")}
           </Button>
         )}

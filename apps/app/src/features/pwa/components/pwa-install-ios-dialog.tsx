@@ -1,4 +1,4 @@
-import { ShareIcon, SquarePlusIcon } from "lucide-react";
+import { ShareIcon, SquarePlusIcon } from "@animateicons/react/lucide";
 
 import {
   Dialog,

@@ -1,16 +1,15 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
 import {
   ArrowRightIcon,
-  ClosedCaptioningIcon,
-  DotsThreeIcon,
+  CirclePlusIcon,
+  EllipsisIcon,
   PaletteIcon,
-  PencilSimpleLineIcon,
-  PlusCircleIcon,
-  SpeakerHighIcon,
-  SpeakerSlashIcon,
+  SparklesIcon,
   TrashIcon,
-  VideoCameraIcon,
-} from "@phosphor-icons/react";
+  VideoIcon,
+  Volume2Icon,
+  VolumeXIcon,
+} from "@animateicons/react/lucide";
 
 import { Toolbar, ToolbarSeparator } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
@@ -22,6 +21,7 @@ import { definitionOf, type DesignObject } from "../objects/registry";
 import type { VideoObject } from "../objects/video/video-model";
 import { useMediaStatus } from "../objects/video/use-media-status";
 import { VideoRecoveryAction } from "../objects/video/video-recovery-action";
+import { DenoiseAction } from "../objects/video/denoise-action";
 import { DockAction } from "./dock-action";
 
 interface DesignDockProps {
@@ -40,7 +40,6 @@ interface DesignDockProps {
   onAddVideo: () => void;
   onAutoCaption: (video: VideoObject) => void;
   onStyleCaption: (caption: CaptionObject) => void;
-  onEditCaption: (caption: CaptionObject) => void;
   onEditText?: (id: string) => void;
   onToggleMute: (video: VideoObject) => void;
   onOpenMore: () => void;
@@ -113,7 +112,6 @@ export function DesignDock({
   onAddVideo,
   onAutoCaption,
   onStyleCaption,
-  onEditCaption,
   onEditText,
   onToggleMute,
   onOpenMore,
@@ -125,7 +123,7 @@ export function DesignDock({
 
   const moreButton = (
     <DockAction
-      icon={<DotsThreeIcon weight="bold" aria-hidden />}
+      icon={<EllipsisIcon aria-hidden />}
       label={t("features.studio.dock.more")}
       aria-label={t("features.studio.more.title")}
       onClick={onOpenMore}
@@ -183,6 +181,7 @@ export function DesignDock({
         onAutoCaption={onAutoCaption}
         onAddVideo={onAddVideo}
         onToggleMute={onToggleMute}
+        onDenoise={(patch) => onChange({ ...context.activeVideo!, ...patch })}
         moreButton={moreButton}
       />
     );
@@ -208,14 +207,13 @@ export function DesignDock({
           label={t("features.studio.caption.style")}
           onClick={() => onStyleCaption(caption)}
         />
-        <DockAction
-          icon={<PencilSimpleLineIcon aria-hidden />}
-          label={t("features.studio.caption.editShort")}
-          aria-label={t("features.studio.caption.edit")}
-          onClick={() => onEditCaption(caption)}
+        <DenoiseAction
+          designId={designId}
+          video={context.activeVideo}
+          onChange={(patch) => onChange({ ...context.activeVideo!, ...patch })}
         />
         <DockAction
-          icon={<PlusCircleIcon aria-hidden />}
+          icon={<CirclePlusIcon aria-hidden />}
           label={t("features.studio.video.addNext")}
           onClick={onAddVideo}
         />
@@ -228,7 +226,7 @@ export function DesignDock({
     <Toolbar aria-label={t("features.studio.editor.tools")}>
       <DockAction
         variant="tinted"
-        icon={<VideoCameraIcon aria-hidden />}
+        icon={<VideoIcon aria-hidden />}
         label={t("features.studio.editor.addVideo")}
         onClick={onAddVideo}
       />
@@ -245,6 +243,7 @@ function UncaptionedVideoDock({
   onAutoCaption,
   onAddVideo,
   onToggleMute,
+  onDenoise,
   moreButton,
 }: {
   designId: string;
@@ -254,6 +253,7 @@ function UncaptionedVideoDock({
   onAutoCaption: (video: VideoObject) => void;
   onAddVideo: () => void;
   onToggleMute: (video: VideoObject) => void;
+  onDenoise: (patch: { denoise: boolean }) => void;
   moreButton: React.ReactNode;
 }) {
   const { t } = useAppTranslate();
@@ -272,24 +272,24 @@ function UncaptionedVideoDock({
       {!unavailable && video.hasAudio ? (
         <DockAction
           variant="tinted"
-          icon={<ClosedCaptioningIcon aria-hidden />}
+          className="glass-brand hover:brightness-110 active:brightness-95"
+          icon={<SparklesIcon aria-hidden />}
           label={t("features.studio.caption.auto")}
           onClick={() => onAutoCaption(video)}
         />
       ) : null}
+      {unavailable ? null : (
+        <DenoiseAction designId={designId} video={video} onChange={onDenoise} />
+      )}
       <DockAction
-        icon={<PlusCircleIcon aria-hidden />}
+        icon={<CirclePlusIcon aria-hidden />}
         label={t("features.studio.video.addNext")}
         onClick={onAddVideo}
       />
       {!unavailable && video.hasAudio ? (
         <DockAction
           icon={
-            muted ? (
-              <SpeakerSlashIcon aria-hidden />
-            ) : (
-              <SpeakerHighIcon aria-hidden />
-            )
+            muted ? <VolumeXIcon aria-hidden /> : <Volume2Icon aria-hidden />
           }
           label={t(
             muted

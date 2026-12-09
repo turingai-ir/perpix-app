@@ -1,4 +1,4 @@
-import { StarIcon } from "@phosphor-icons/react";
+import { StarIcon } from "@animateicons/react/lucide";
 
 import type { ObjectDefinition } from "../base";
 import { IconAddPanel } from "./icon-add-panel";

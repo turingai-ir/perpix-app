@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, Percent } from "lucide-react";
+import { LoaderCircleIcon, PercentIcon } from "@animateicons/react/lucide";
 
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
 import { Button } from "@/components/ui/button";
@@ -142,7 +142,7 @@ function PolicyForm({ initial }: { initial: TopupPolicyForm }) {
         </ul>
       ) : null}
       <Button type="submit" disabled={errors.length > 0 || save.isPending}>
-        {save.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
+        {save.isPending ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
         {t("features.finance.topupPolicy.save", {
           defaultValue: "ذخیرهٔ تنظیمات",
         })}
@@ -167,7 +167,7 @@ export function TopupPolicyPage() {
       ]}
       title={
         <div className="flex items-center gap-2">
-          <Percent className="size-6 text-primary" />
+          <PercentIcon className="size-6 text-primary" />
           <span>
             {t("features.finance.topupPolicy.menuTitle", {
               defaultValue: "تنظیمات شارژ کیف پول",

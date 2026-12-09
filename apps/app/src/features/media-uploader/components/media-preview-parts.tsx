@@ -1,10 +1,10 @@
 import {
-  AlertCircle,
-  AudioLines,
-  Image as ImageIcon,
-  Video,
-  X,
-} from "lucide-react";
+  CircleAlertIcon,
+  AudioLinesIcon,
+  ImageIcon as ImageIcon,
+  VideoIcon,
+  XIcon,
+} from "@animateicons/react/lucide";
 import type { FC } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
@@ -18,9 +18,9 @@ export const EmptyMediaPreview: FC<{ previewType?: MediaPreviewType }> = ({
 }) => (
   <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
     {previewType === "video" ? (
-      <Video className="h-6 w-6 opacity-40" />
+      <VideoIcon className="h-6 w-6 opacity-40" />
     ) : previewType === "audio" ? (
-      <AudioLines className="h-6 w-6 opacity-40" />
+      <AudioLinesIcon className="h-6 w-6 opacity-40" />
     ) : (
       <ImageIcon className="h-6 w-6 opacity-40" />
     )}
@@ -37,7 +37,7 @@ export const ErrorPreview: FC<{ label: string; className?: string }> = ({
       className,
     )}
   >
-    <AlertCircle className="h-5 w-5" />
+    <CircleAlertIcon className="h-5 w-5" />
     <span className="text-caption whitespace-normal">{label}</span>
   </div>
 );
@@ -58,7 +58,7 @@ export const DeleteButton: FC<{
       )}
       onClick={onClick}
     >
-      <X aria-hidden="true" className="size-4 text-background" />
+      <XIcon aria-hidden="true" className="size-4 text-background" />
     </button>
   );
 };

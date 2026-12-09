@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import {
   MinusIcon,
   PlusIcon,
-  ProhibitIcon,
-  TextAlignCenterIcon,
-  TextAlignLeftIcon,
-  TextAlignRightIcon,
-} from "@phosphor-icons/react";
+  BanIcon,
+  AlignCenterIcon,
+  AlignLeftIcon,
+  AlignRightIcon,
+} from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
@@ -23,9 +23,9 @@ import {
 const SIZE_STEP = 1.15;
 const WEIGHTS = { light: 300, regular: 400, bold: 800 } as const;
 const ALIGNS = [
-  { value: "start", Icon: TextAlignRightIcon },
-  { value: "center", Icon: TextAlignCenterIcon },
-  { value: "end", Icon: TextAlignLeftIcon },
+  { value: "start", Icon: AlignRightIcon },
+  { value: "center", Icon: AlignCenterIcon },
+  { value: "end", Icon: AlignLeftIcon },
 ] as const;
 
 interface TextAppearancePanelProps {
@@ -97,7 +97,6 @@ export function TextAppearancePanel({
             <Typography
               render={<output />}
               variant="subhead"
-              weight="medium"
               numeric
               className="min-w-10 text-center"
             >
@@ -189,7 +188,7 @@ export function TextAppearancePanel({
             aria-label={key("none")}
             onClick={() => onChange({ highlight: undefined })}
           >
-            <ProhibitIcon aria-hidden />
+            <BanIcon aria-hidden />
           </Button>
           {PALETTE_NAMES.map((name) => (
             <Button

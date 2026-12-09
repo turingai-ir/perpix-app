@@ -1,4 +1,4 @@
-import { ArrowArcLeftIcon, ArrowArcRightIcon } from "@phosphor-icons/react";
+import { UndoIcon, RedoIcon } from "@animateicons/react/lucide";
 import type { ComponentProps } from "react";
 
 import { Button } from "@perpix/ui/components/button";
@@ -42,7 +42,7 @@ export function EditorActions({
         disabled={!canUndo}
         onClick={onUndo}
       >
-        <ArrowArcLeftIcon aria-hidden className="rtl:-scale-x-100" />
+        <UndoIcon aria-hidden className="rtl:-scale-x-100" />
       </Button>
       <Button
         size="icon-sm"
@@ -52,7 +52,7 @@ export function EditorActions({
         disabled={!canRedo}
         onClick={onRedo}
       >
-        <ArrowArcRightIcon aria-hidden className="rtl:-scale-x-100" />
+        <RedoIcon aria-hidden className="rtl:-scale-x-100" />
       </Button>
       <ExportButton
         percent={exportPercent}

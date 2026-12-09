@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link as RouterLink, useLocation, useParams } from "react-router";
-import { ArrowRightIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@animateicons/react/lucide";
 
 import { Link } from "@perpix/ui/components/link";
 import { Skeleton } from "@perpix/ui/components/skeleton";

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFileActions } from "../hooks/use-file-actions";
 import { useAppTranslate } from "@/hooks";
-import { Edit } from "lucide-react";
+import { SquarePenIcon } from "@animateicons/react/lucide";
 
 export interface FileEditItem {
   uuid: string;
@@ -138,7 +138,7 @@ export function FileEditDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Edit className="size-5 text-primary" />
+            <SquarePenIcon className="size-5 text-primary" />
             {t("features.files.editTitle", {
               defaultValue: "ویرایش اطلاعات فایل",
             })}

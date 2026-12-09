@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from "lucide-react";
+import { PlusIcon, Trash2Icon } from "@animateicons/react/lucide";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,7 +80,7 @@ export function TopupTiersEditor({ tiers, profitPercent, onChange }: Props) {
             })}
             onClick={() => onChange(tiers.filter((_, i) => i !== index))}
           >
-            <Trash2 className="size-4" />
+            <Trash2Icon className="size-4" />
           </Button>
         </div>
       ))}
@@ -93,7 +93,7 @@ export function TopupTiersEditor({ tiers, profitPercent, onChange }: Props) {
           onChange([...tiers, { fromUsdmicro: "", discountPercent: "" }])
         }
       >
-        <Plus className="size-4" />
+        <PlusIcon className="size-4" />
         {t("features.finance.topupPolicy.addTier", {
           defaultValue: "افزودن لیگ",
         })}

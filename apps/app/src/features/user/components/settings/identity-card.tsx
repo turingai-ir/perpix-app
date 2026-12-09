@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { BadgeCheck, RotateCcw, Sparkles } from "lucide-react";
+import { BadgeCheckIcon, RotateCcwIcon, SparklesIcon } from "@animateicons/react/lucide";
 import { motion } from "motion/react";
 
 import styles from "./identity-card.module.css";
@@ -92,7 +92,7 @@ export const IdentityCard: FC<IdentityCardProps> = ({ user, displayName }) => {
                 </span>
               </span>
               <span className={styles.cardFlipHint} aria-hidden="true">
-                <RotateCcw size={12} />
+                <RotateCcwIcon size={12} />
                 {t("pages.profile.settings.cardFlipHint")}
               </span>
             </span>
@@ -111,7 +111,7 @@ export const IdentityCard: FC<IdentityCardProps> = ({ user, displayName }) => {
               </span>
               <span className={styles.cardBackCenter} data-card="back-center">
                 <span className={styles.cardBackIcon}>
-                  <Sparkles size={20} aria-hidden="true" />
+                  <SparklesIcon size={20} aria-hidden="true" />
                 </span>
                 <strong>{t("pages.profile.settings.cardBackTitle")}</strong>
                 <small>{t("pages.profile.settings.cardBackDescription")}</small>
@@ -130,7 +130,7 @@ export const IdentityCard: FC<IdentityCardProps> = ({ user, displayName }) => {
                   <strong dir="ltr">••• ••• {memberCode}</strong>
                 </span>
                 <span className={styles.cardBackStatus}>
-                  <BadgeCheck size={13} aria-hidden="true" />
+                  <BadgeCheckIcon size={13} aria-hidden="true" />
                   {t(
                     isVerified
                       ? "pages.profile.settings.verified"

@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { CircleCheck, LoaderCircle } from "lucide-react";
+import { CircleCheckIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { useAppTranslate } from "@/shared/hooks";
@@ -52,7 +52,7 @@ const PricingPlanAction: FC<PricingPlanActionProps> = ({
         role="status"
         className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-accent-sky/40 bg-accent-sky/15 px-4 text-sm font-bold text-accent-sky"
       >
-        <CircleCheck className="size-4" aria-hidden="true" />
+        <CircleCheckIcon className="size-4" aria-hidden="true" />
         {t("features.pricing.yourPlan")}
       </div>
     );
@@ -78,7 +78,7 @@ const PricingPlanAction: FC<PricingPlanActionProps> = ({
         onClick={handleClick}
       >
         {isPending ? (
-          <LoaderCircle className="animate-spin" />
+          <LoaderCircleIcon className="animate-spin" />
         ) : (
           t(showConfirm ? "features.pricing.confirmAction" : LABEL_KEYS[kind])
         )}

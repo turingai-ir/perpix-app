@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { SparkleIcon } from "@phosphor-icons/react";
+import { SparklesIcon } from "@animateicons/react/lucide";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import {
@@ -170,7 +170,7 @@ export const MediaCard: Story = {
   render: () => (
     <Card className="mx-auto max-w-sm">
       <CardMedia className="flex aspect-video items-center justify-center bg-linear-to-br from-magenta-brand/20 via-violet-brand/20 to-cyan-brand/20">
-        <SparkleIcon className="size-8 text-primary" aria-hidden="true" />
+        <SparklesIcon className="size-8 text-primary" aria-hidden="true" />
       </CardMedia>
       <CardHeader>
         <CardTitle>{m["card.imageEnhancement"]()}</CardTitle>

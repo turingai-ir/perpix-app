@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from "react";
-import { Aperture, Film } from "lucide-react";
+import { CameraIcon, FilmIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -83,11 +83,11 @@ export default function LoginShell({
             </p>
             <div className="mt-6 flex items-center gap-5.5 text-xs text-foreground/85 max-md:hidden [&_span]:inline-flex [&_span]:items-center [&_span]:gap-2 [&_svg]:text-primary">
               <span>
-                <Aperture size={16} aria-hidden="true" />
+                <CameraIcon size={16} aria-hidden="true" />
                 {t("pages.auth.login.visual.image")}
               </span>
               <span>
-                <Film size={16} aria-hidden="true" />
+                <FilmIcon size={16} aria-hidden="true" />
                 {t("pages.auth.login.visual.video")}
               </span>
             </div>

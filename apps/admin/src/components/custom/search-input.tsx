@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Search, X } from "lucide-react";
+import { SearchIcon, XIcon } from "@animateicons/react/lucide";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +50,7 @@ export function SearchInput({
 
   return (
     <div className={cn("relative flex items-center", className)}>
-      <Search
+      <SearchIcon
         aria-hidden="true"
         className="pointer-events-none absolute right-3 size-4 text-muted-foreground"
       />
@@ -68,7 +68,7 @@ export function SearchInput({
           aria-label="پاک کردن جستجو"
           className="absolute left-2.5 rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none"
         >
-          <X className="size-3.5" />
+          <XIcon className="size-3.5" />
         </button>
       )}
     </div>

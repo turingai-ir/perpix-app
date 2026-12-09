@@ -1,5 +1,5 @@
 import { type FC, type ReactNode } from "react";
-import { Gift, Sparkles } from "lucide-react";
+import { GiftIcon, SparklesIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { type SchemaSubscriptionPlanResponse } from "@/shared/api";
@@ -50,7 +50,7 @@ const PricingPlanCard: FC<PricingPlanCardProps> = ({
     gift
       ? {
           key: "gift",
-          Icon: Gift,
+          Icon: GiftIcon,
           text: t("features.pricing.giftBalance", {
             amount: formatTokenAmount(gift),
           }),
@@ -71,7 +71,7 @@ const PricingPlanCard: FC<PricingPlanCardProps> = ({
         </h3>
         {plan.is_recommended ? (
           <Badge className="h-auto border-0 bg-linear-120 from-accent-violet to-accent-pink px-2.5 py-1 font-bold text-night-foreground">
-            <Sparkles aria-hidden="true" />
+            <SparklesIcon aria-hidden="true" />
             {t("features.pricing.recommended")}
           </Badge>
         ) : null}

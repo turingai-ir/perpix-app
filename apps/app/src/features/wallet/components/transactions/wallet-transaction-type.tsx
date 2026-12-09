@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, RotateCcw } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon, RotateCcwIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import {
@@ -10,15 +10,15 @@ import { FinanceStatus } from "@/shared/components/finance/finance-status";
 
 const typeView = {
   [WalletTransactionTypeEnumMap.DEPOSIT]: {
-    icon: ArrowDownLeft,
+    icon: ArrowDownLeftIcon,
     tone: "positive",
   },
   [WalletTransactionTypeEnumMap.WITHDRAW]: {
-    icon: ArrowUpRight,
+    icon: ArrowUpRightIcon,
     tone: "negative",
   },
   [WalletTransactionTypeEnumMap.REFUND]: {
-    icon: RotateCcw,
+    icon: RotateCcwIcon,
     tone: "review",
   },
 } as const;

@@ -1,4 +1,4 @@
-import { Search, X } from "lucide-react";
+import { SearchIcon, XIcon } from "@animateicons/react/lucide";
 import { Button } from "@/shared/ui/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -13,7 +13,7 @@ export function GallerySearchField({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   return (
     <div className="relative flex min-w-0 flex-1 items-center rounded-2xl border border-foreground/10 bg-background/56 transition-[border-color,box-shadow,background-color] duration-160 focus-within:border-primary/55 focus-within:bg-background/74 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_12%,transparent)] max-md:col-span-full">
-      <Search
+      <SearchIcon
         className="pointer-events-none absolute start-3 size-4 text-muted-foreground"
         aria-hidden="true"
       />
@@ -33,7 +33,7 @@ export function GallerySearchField({
           aria-label={t("pages.gallery.studio.clear")}
           onClick={() => onChange("")}
         >
-          <X aria-hidden="true" />
+          <XIcon aria-hidden="true" />
         </Button>
       )}
     </div>

@@ -1,10 +1,10 @@
 import {
-  Check,
-  Clapperboard,
-  LoaderCircle,
-  LockKeyhole,
-  Sparkles,
-} from "lucide-react";
+  CheckIcon,
+  ClapperboardIcon,
+  LoaderCircleIcon,
+  LockKeyholeIcon,
+  SparklesIcon,
+} from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
@@ -43,14 +43,14 @@ export function GenerationFocusState({
         className="grid size-10 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--primary)_12%,var(--card))] text-primary [&_svg]:block [&_svg]:size-5"
         aria-hidden="true"
       >
-        {media === "video" ? <Clapperboard /> : <Sparkles />}
+        {media === "video" ? <ClapperboardIcon /> : <SparklesIcon />}
       </div>
       <div className="min-w-0">
         <strong className="block text-sm leading-relaxed text-foreground">
           {t(`${translationKey}.${phase}`)}
         </strong>
         <span className="mt-1 flex items-baseline gap-1.5 text-xs leading-[1.8] text-muted-foreground [&_svg]:mt-1 [&_svg]:size-3.5 [&_svg]:flex-none [&_svg]:self-start">
-          <LockKeyhole aria-hidden="true" />
+          <LockKeyholeIcon aria-hidden="true" />
           {t(`${translationKey}.lockedHint`)}
         </span>
       </div>
@@ -75,9 +75,9 @@ export function GenerationFocusState({
                 className="relative z-[1] grid size-8 place-items-center rounded-full border border-border bg-card tabular-nums [&_svg]:block [&_svg]:size-4"
                 aria-hidden="true"
               >
-                {isComplete ? <Check /> : null}
+                {isComplete ? <CheckIcon /> : null}
                 {isActive ? (
-                  <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+                  <LoaderCircleIcon className="animate-spin motion-reduce:animate-none" />
                 ) : null}
                 {!isComplete && !isActive ? index + 1 : null}
               </span>

@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  Bot,
-  ExternalLink,
-  RotateCcw,
-  BarChart3,
-  ListFilter,
-  FileText,
-  Image as ImageIcon,
-  Music,
-  Video,
-} from "lucide-react";
+  BotIcon,
+  ExternalLinkIcon,
+  RotateCcwIcon,
+  ChartNoAxesColumnIcon,
+  ListFilterIcon,
+  FileTextIcon,
+  ImageIcon as ImageIcon,
+  MusicIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
 import {
   useAiTasksList,
   type AiTasksRowItem,
@@ -76,7 +76,7 @@ export function AiTasksListPage() {
             variant="outline"
             className="gap-1 border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400"
           >
-            <FileText className="size-3" />
+            <FileTextIcon className="size-3" />
             متن (Text)
           </Badge>
         );
@@ -96,7 +96,7 @@ export function AiTasksListPage() {
             variant="outline"
             className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
           >
-            <Music className="size-3" />
+            <MusicIcon className="size-3" />
             صدا (Audio)
           </Badge>
         );
@@ -106,8 +106,8 @@ export function AiTasksListPage() {
             variant="outline"
             className="gap-1 border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
           >
-            <Video className="size-3" />
-            ویدیو (Video)
+            <VideoIcon className="size-3" />
+            ویدیو (VideoIcon)
           </Badge>
         );
       default:
@@ -188,7 +188,7 @@ export function AiTasksListPage() {
                 "h-8 gap-1 text-xs",
               )}
             >
-              <ExternalLink className="size-3.5" />
+              <ExternalLinkIcon className="size-3.5" />
               {t("common.details", { defaultValue: "جزئیات" })}
             </Link>
           </div>
@@ -210,7 +210,7 @@ export function AiTasksListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Bot aria-hidden="true" className="size-4" />
+          <BotIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -244,7 +244,7 @@ export function AiTasksListPage() {
           onClick={() => setActiveTab("list")}
           className="cursor-pointer gap-2"
         >
-          <ListFilter className="size-4" />
+          <ListFilterIcon className="size-4" />
           {t("features.ai.tasks.tabs.list", { defaultValue: "لیست وظایف" })}
         </Button>
         <Button
@@ -253,7 +253,7 @@ export function AiTasksListPage() {
           onClick={() => setActiveTab("reports")}
           className="cursor-pointer gap-2"
         >
-          <BarChart3 className="size-4" />
+          <ChartNoAxesColumnIcon className="size-4" />
           {t("features.ai.tasks.tabs.reports", {
             defaultValue: "گزارش‌های آماری",
           })}
@@ -312,7 +312,7 @@ export function AiTasksListPage() {
                 onClick={resetFilters}
                 className="gap-1.5 self-start sm:self-auto"
               >
-                <RotateCcw className="size-3.5" />
+                <RotateCcwIcon className="size-3.5" />
                 {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
               </Button>
             )}

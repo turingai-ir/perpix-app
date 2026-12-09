@@ -1,17 +1,17 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  Shield,
-  LogOut,
-  RotateCcw,
-  BarChart3,
-  ListFilter,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  User,
-  Calendar,
-} from "lucide-react";
+  ShieldIcon,
+  LogOutIcon,
+  RotateCcwIcon,
+  ChartNoAxesColumnIcon,
+  ListFilterIcon,
+  CircleCheckIcon,
+  ClockIcon,
+  TriangleAlertIcon,
+  UserIcon,
+  CalendarIcon,
+} from "@animateicons/react/lucide";
 import {
   useSessionsList,
   type SessionsRowItem,
@@ -95,21 +95,21 @@ export function SessionsListPage() {
       case "active":
         return (
           <Badge variant="default" className="gap-1 bg-emerald-600 text-white">
-            <CheckCircle2 className="size-3" />
+            <CircleCheckIcon className="size-3" />
             فعال
           </Badge>
         );
       case "revoked":
         return (
           <Badge variant="destructive" className="gap-1">
-            <AlertTriangle className="size-3" />
+            <TriangleAlertIcon className="size-3" />
             لغو شده
           </Badge>
         );
       case "expired":
         return (
           <Badge variant="secondary" className="gap-1">
-            <Clock className="size-3" />
+            <ClockIcon className="size-3" />
             منقضی شده
           </Badge>
         );
@@ -128,7 +128,7 @@ export function SessionsListPage() {
             to={`/users/${item.user_uuid}`}
             className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
           >
-            <User className="size-3.5 text-muted-foreground" />
+            <UserIcon className="size-3.5 text-muted-foreground" />
             {item.user_uuid.slice(0, 8)}...
           </Link>
         ),
@@ -198,7 +198,7 @@ export function SessionsListPage() {
               onClick={() => handleRevokeClick(item)}
               className="h-7 gap-1 text-xs"
             >
-              <LogOut className="size-3" />
+              <LogOutIcon className="size-3" />
               {t("features.security.sessions.revoke", {
                 defaultValue: "لغو نشست",
               })}
@@ -222,7 +222,7 @@ export function SessionsListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Shield aria-hidden="true" className="size-4" />
+          <ShieldIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -260,7 +260,7 @@ export function SessionsListPage() {
           onClick={() => setActiveTab("list")}
           className="cursor-pointer gap-2"
         >
-          <ListFilter className="size-4" />
+          <ListFilterIcon className="size-4" />
           {t("features.security.sessions.tabs.list", {
             defaultValue: "لیست نشست‌ها",
           })}
@@ -271,7 +271,7 @@ export function SessionsListPage() {
           onClick={() => setActiveTab("reports")}
           className="cursor-pointer gap-2"
         >
-          <BarChart3 className="size-4" />
+          <ChartNoAxesColumnIcon className="size-4" />
           {t("features.security.sessions.tabs.reports", {
             defaultValue: "گزارش نشست‌ها",
           })}
@@ -287,7 +287,7 @@ export function SessionsListPage() {
                 value={search || ""}
                 onChange={setSearch}
                 placeholder={t("features.security.sessions.searchPlaceholder", {
-                  defaultValue: "شناسه کاربر (User UUID)...",
+                  defaultValue: "شناسه کاربر (UserIcon UUID)...",
                 })}
               />
             </div>
@@ -329,7 +329,7 @@ export function SessionsListPage() {
                 onClick={resetFilters}
                 className="gap-1.5 self-start sm:self-auto"
               >
-                <RotateCcw className="size-3.5" />
+                <RotateCcwIcon className="size-3.5" />
                 {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
               </Button>
             )}
@@ -385,7 +385,7 @@ export function SessionsListPage() {
                       className="flex items-center justify-between rounded-lg border p-3 text-xs"
                     >
                       <div className="flex items-center gap-2">
-                        <Calendar className="size-4 text-muted-foreground" />
+                        <CalendarIcon className="size-4 text-muted-foreground" />
                         <span className="font-mono" dir="ltr">
                           {b.key}
                         </span>

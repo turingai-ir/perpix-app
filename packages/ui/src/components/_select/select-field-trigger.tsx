@@ -1,6 +1,6 @@
 import { useRef, type RefObject } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
-import { CaretDownIcon, CircleNotchIcon, XIcon } from "@phosphor-icons/react";
+import { ChevronDownIcon, LoaderCircleIcon, XIcon } from "@animateicons/react/lucide";
 import { Chip } from "@perpix/ui/components/chip";
 import type { SelectOption } from "@perpix/ui/hooks/use-select";
 import { cn } from "@perpix/ui/lib/utils";
@@ -90,7 +90,7 @@ export function SelectFieldTrigger<TValue extends string>({
 
           <div className="flex shrink-0 items-center gap-1">
             {loading ? (
-              <CircleNotchIcon
+              <LoaderCircleIcon
                 className="size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
                 aria-hidden="true"
               />
@@ -117,7 +117,7 @@ export function SelectFieldTrigger<TValue extends string>({
               aria-label={placeholder}
               className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground focus-ring outline-none hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
             >
-              <CaretDownIcon
+              <ChevronDownIcon
                 className={cn(
                   "size-4 shrink-0 transition-transform duration-(--duration-press) motion-reduce:transition-none",
                   isOpen && "rotate-180",
@@ -145,7 +145,7 @@ export function SelectFieldTrigger<TValue extends string>({
               </span>
             )}
             {!clearable || !hasSelection ? (
-              <CaretDownIcon
+              <ChevronDownIcon
                 className={cn(
                   "size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-press) motion-reduce:transition-none",
                   isOpen && "rotate-180",
@@ -156,7 +156,7 @@ export function SelectFieldTrigger<TValue extends string>({
           </ComboboxPrimitive.Trigger>
 
           {loading ? (
-            <CircleNotchIcon
+            <LoaderCircleIcon
               className="size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
               aria-hidden="true"
             />
@@ -183,7 +183,7 @@ export function SelectFieldTrigger<TValue extends string>({
                 onClick={() => triggerBtnRef.current?.click()}
                 className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground outline-none hover:text-foreground"
               >
-                <CaretDownIcon
+                <ChevronDownIcon
                   className={cn(
                     "size-4 shrink-0 transition-transform duration-(--duration-press) motion-reduce:transition-none",
                     isOpen && "rotate-180",

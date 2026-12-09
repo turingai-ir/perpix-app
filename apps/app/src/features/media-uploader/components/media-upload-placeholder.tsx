@@ -1,4 +1,9 @@
-import { AudioLines, Image as ImageIcon, Plus, Video } from "lucide-react";
+import {
+  AudioLinesIcon,
+  ImageIcon as ImageIcon,
+  PlusIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
 import type { FC } from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -27,9 +32,9 @@ export const MediaUploadPlaceholder: FC<MediaUploadPlaceholderProps> = ({
 }) => {
   const MediaIcon =
     previewType === "video"
-      ? Video
+      ? VideoIcon
       : previewType === "audio"
-        ? AudioLines
+        ? AudioLinesIcon
         : ImageIcon;
   const button = (
     <button
@@ -59,7 +64,7 @@ export const MediaUploadPlaceholder: FC<MediaUploadPlaceholderProps> = ({
         {presentation === "video-dock" ? (
           <MediaIcon className="h-5 w-5 text-primary" aria-hidden="true" />
         ) : (
-          <Plus
+          <PlusIcon
             className={cn(
               "h-5 w-5 text-muted-foreground",
               !disabled && "group-hover:text-primary",

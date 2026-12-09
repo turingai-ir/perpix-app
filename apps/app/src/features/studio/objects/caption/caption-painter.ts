@@ -10,6 +10,7 @@ import {
   recordCaptionRender,
 } from "../../services/playback-stats";
 import type { CaptionObject } from "./caption-model";
+import { fontEpoch } from "./font-registry";
 import { captionPreview } from "./caption-preview";
 
 interface Drawing {
@@ -17,6 +18,8 @@ interface Drawing {
   width: number;
   height: number;
   pixelRatio: number;
+  /** The fonts that were drawable when it was laid out: a font that came after makes the layout wrong. */
+  fonts: number;
   captions: ReturnType<typeof offscreenCaptions>;
   /** The picture of the last moment asked for: scene and hit draws, and a redraw for another object, ask again. */
   last: { timeMs: number; image: CanvasImageSource } | null;
@@ -35,7 +38,8 @@ const drawingOf = (object: CaptionObject): Drawing => {
     kept &&
     kept.template === template &&
     kept.width === width &&
-    kept.height === height
+    kept.height === height &&
+    kept.fonts === fontEpoch()
   ) {
     return kept;
   }
@@ -45,6 +49,7 @@ const drawingOf = (object: CaptionObject): Drawing => {
     width,
     height,
     pixelRatio: captionPreview.pixelRatio,
+    fonts: fontEpoch(),
     captions: offscreenCaptions(
       template,
       words,

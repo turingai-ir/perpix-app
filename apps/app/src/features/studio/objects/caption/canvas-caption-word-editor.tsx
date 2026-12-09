@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";

@@ -1,21 +1,21 @@
 import type { ReactNode } from "react";
 import {
-  ArrowCounterClockwiseIcon,
-  ArrowsOutCardinalIcon,
+  RotateCcwIcon,
+  MoveIcon,
   ClockIcon,
   CopyIcon,
-  FilmStripIcon,
+  FilmIcon,
   PaintBucketIcon,
   ScissorsIcon,
   ShapesIcon,
-  SparkleIcon,
-  SpeakerHighIcon,
-  SpeakerSlashIcon,
-  StackIcon,
-  TextTIcon,
+  SparklesIcon,
+  Volume2Icon,
+  VolumeXIcon,
+  LayersIcon,
+  TypeIcon,
   TrashIcon,
-  VideoCameraIcon,
-} from "@phosphor-icons/react";
+  VideoIcon,
+} from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
@@ -125,14 +125,14 @@ export function MoreToolsPanel({
               />
               {isVideo && clipActions.restore ? (
                 <ActionTile
-                  icon={<ArrowCounterClockwiseIcon aria-hidden />}
+                  icon={<RotateCcwIcon aria-hidden />}
                   label={t("features.studio.timeline.restoreShort")}
                   onClick={closeThen(clipActions.restore)}
                 />
               ) : null}
               {isVideo ? (
                 <ActionTile
-                  icon={<ArrowsOutCardinalIcon aria-hidden />}
+                  icon={<MoveIcon aria-hidden />}
                   label={t("features.studio.video.move")}
                   variant={moving ? "tinted" : "subtle"}
                   onClick={closeThen(onToggleMove)}
@@ -142,9 +142,9 @@ export function MoreToolsPanel({
                 <ActionTile
                   icon={
                     muted ? (
-                      <SpeakerSlashIcon aria-hidden />
+                      <VolumeXIcon aria-hidden />
                     ) : (
-                      <SpeakerHighIcon aria-hidden />
+                      <Volume2Icon aria-hidden />
                     )
                   }
                   label={t(
@@ -161,26 +161,26 @@ export function MoreToolsPanel({
                 onClick={closeThen(onOpenTiming)}
               />
               <ActionTile
-                icon={<SparkleIcon aria-hidden />}
+                icon={<SparklesIcon aria-hidden />}
                 label={t("features.studio.animation.title")}
                 onClick={closeThen(onOpenAnimation)}
               />
               {clipActions.canRaise ? (
                 <ActionTile
-                  icon={<StackIcon aria-hidden />}
+                  icon={<LayersIcon aria-hidden />}
                   label={t("features.studio.timeline.raise")}
                   onClick={closeThen(clipActions.raise)}
                 />
               ) : null}
               {clipActions.canLower ? (
                 <ActionTile
-                  icon={<StackIcon aria-hidden />}
+                  icon={<LayersIcon aria-hidden />}
                   label={t("features.studio.timeline.lower")}
                   onClick={closeThen(clipActions.lower)}
                 />
               ) : null}
               <ActionTile
-                icon={<FilmStripIcon aria-hidden />}
+                icon={<FilmIcon aria-hidden />}
                 label={t(
                   timelineOpen
                     ? "features.studio.timeline.close"
@@ -205,12 +205,12 @@ export function MoreToolsPanel({
           </h3>
           <div className="grid grid-cols-2 gap-2">
             <ActionTile
-              icon={<VideoCameraIcon aria-hidden />}
+              icon={<VideoIcon aria-hidden />}
               label={t("features.studio.editor.addVideo")}
               onClick={closeThen(() => onAddKind("video"))}
             />
             <ActionTile
-              icon={<TextTIcon aria-hidden />}
+              icon={<TypeIcon aria-hidden />}
               label={t("features.studio.editor.addText")}
               onClick={closeThen(() => onAddKind("text"))}
             />
@@ -226,7 +226,7 @@ export function MoreToolsPanel({
             />
             {!targetObject ? (
               <ActionTile
-                icon={<FilmStripIcon aria-hidden />}
+                icon={<FilmIcon aria-hidden />}
                 label={t(
                   timelineOpen
                     ? "features.studio.timeline.close"

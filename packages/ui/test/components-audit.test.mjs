@@ -1264,9 +1264,9 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           content.includes('data-slot="accordion-trigger"') &&
           content.includes('data-slot="accordion-content"') &&
           content.includes("accordionVariants") &&
-          content.includes("CaretDownIcon") &&
+          content.includes("ChevronDownIcon") &&
           content.includes('triggerHaptic("selection")'),
-        "accordion.tsx must wrap @base-ui/react/accordion with variants, CaretDownIcon, and haptic feedback",
+        "accordion.tsx must wrap @base-ui/react/accordion with variants, ChevronDownIcon, and haptic feedback",
       );
     });
 

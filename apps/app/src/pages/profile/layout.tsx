@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { CreditCard, History, Settings } from "lucide-react";
+import { CreditCardIcon, HistoryIcon, SettingsIcon } from "@animateicons/react/lucide";
 import { NavLink, Outlet } from "react-router";
 
 import { APP_ROUTES_KEY } from "@/app/router/routes";
@@ -11,17 +11,17 @@ const profileNavItems = [
   {
     to: APP_ROUTES_KEY.profile.settings.path,
     label: "pages.profile.settings.accountDetails",
-    icon: Settings,
+    icon: SettingsIcon,
   },
   {
     to: APP_ROUTES_KEY.profile.payments.path,
     label: "pages.profile.payments.title",
-    icon: CreditCard,
+    icon: CreditCardIcon,
   },
   {
     to: APP_ROUTES_KEY.profile.walletTransactions.path,
     label: "pages.profile.walletTransactions.navLabel",
-    icon: History,
+    icon: HistoryIcon,
   },
 ];
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router";
-import { Edit } from "lucide-react";
+import { SquarePenIcon } from "@animateicons/react/lucide";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
 import { CopyableUuid } from "@/components/custom/copyable-uuid";
 import { Badge } from "@/components/ui/badge";
@@ -68,7 +68,7 @@ export function AiModelDetailPage() {
             className="gap-1.5"
             onClick={() => setIsEditOpen(true)}
           >
-            <Edit className="size-3.5" />
+            <SquarePenIcon className="size-3.5" />
             ویرایش مدل
           </Button>
         )

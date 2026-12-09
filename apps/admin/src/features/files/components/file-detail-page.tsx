@@ -1,23 +1,23 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import {
-  FileText,
-  Image as ImageIcon,
-  Music,
-  Video,
-  File,
-  Download,
-  Trash2,
-  Edit,
-  ExternalLink,
-  User,
-  Calendar,
-  Globe,
-  Lock,
-  Clock,
-  HardDrive,
-  FileCode,
-} from "lucide-react";
+  FileTextIcon,
+  ImageIcon as ImageIcon,
+  MusicIcon,
+  VideoIcon,
+  FileIcon,
+  DownloadIcon,
+  Trash2Icon,
+  SquarePenIcon,
+  ExternalLinkIcon,
+  UserIcon,
+  CalendarIcon,
+  GlobeIcon,
+  LockIcon,
+  ClockIcon,
+  HardDriveIcon,
+  FileCodeIcon,
+} from "@animateicons/react/lucide";
 import { useFileDetail } from "../hooks/use-file-detail";
 import { useFileActions } from "../hooks/use-file-actions";
 import { FileEditDialog } from "./file-edit-dialog";
@@ -67,10 +67,10 @@ export function FileDetailPage() {
 
   const renderFileIcon = () => {
     if (isImage) return <ImageIcon className="size-5 text-purple-500" />;
-    if (isVideo) return <Video className="size-5 text-rose-500" />;
-    if (isAudio) return <Music className="size-5 text-emerald-500" />;
-    if (isPdf) return <FileText className="size-5 text-blue-500" />;
-    return <File className="size-5 text-muted-foreground" />;
+    if (isVideo) return <VideoIcon className="size-5 text-rose-500" />;
+    if (isAudio) return <MusicIcon className="size-5 text-emerald-500" />;
+    if (isPdf) return <FileTextIcon className="size-5 text-blue-500" />;
+    return <FileIcon className="size-5 text-muted-foreground" />;
   };
 
   return (
@@ -105,7 +105,7 @@ export function FileDetailPage() {
                   "gap-1.5",
                 )}
               >
-                <Download className="size-4" />
+                <DownloadIcon className="size-4" />
                 {t("features.files.download", {
                   defaultValue: "دانلود فایل",
                 })}
@@ -117,7 +117,7 @@ export function FileDetailPage() {
               className="gap-1.5"
               onClick={() => setIsEditOpen(true)}
             >
-              <Edit className="size-4" />
+              <SquarePenIcon className="size-4" />
               {t("common.edit", { defaultValue: "ویرایش" })}
             </Button>
             <Button
@@ -126,7 +126,7 @@ export function FileDetailPage() {
               className="gap-1.5"
               onClick={() => setIsDeleteOpen(true)}
             >
-              <Trash2 className="size-4" />
+              <Trash2Icon className="size-4" />
               {t("common.delete", { defaultValue: "حذف" })}
             </Button>
           </div>
@@ -147,7 +147,7 @@ export function FileDetailPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <HardDrive className="size-3.5" />
+                    <HardDriveIcon className="size-3.5" />
                     حجم فایل
                   </span>
                   <div className="font-mono text-xs font-bold">
@@ -159,7 +159,7 @@ export function FileDetailPage() {
 
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <File className="size-3.5" />
+                    <FileIcon className="size-3.5" />
                     نوع محتوا (MIME)
                   </span>
                   <div className="font-mono text-xs">
@@ -170,9 +170,9 @@ export function FileDetailPage() {
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     {file?.is_public ? (
-                      <Globe className="size-3.5 text-blue-500" />
+                      <GlobeIcon className="size-3.5 text-blue-500" />
                     ) : (
-                      <Lock className="size-3.5 text-muted-foreground" />
+                      <LockIcon className="size-3.5 text-muted-foreground" />
                     )}
                     سطح دسترسی
                   </span>
@@ -194,7 +194,7 @@ export function FileDetailPage() {
 
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Clock className="size-3.5" />
+                    <ClockIcon className="size-3.5" />
                     زمان انقضا
                   </span>
                   <div className="text-xs">
@@ -206,7 +206,7 @@ export function FileDetailPage() {
 
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <User className="size-3.5" />
+                    <UserIcon className="size-3.5" />
                     شناسه کاربر
                   </span>
                   <div className="font-mono text-xs">
@@ -216,7 +216,7 @@ export function FileDetailPage() {
 
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Calendar className="size-3.5" />
+                    <CalendarIcon className="size-3.5" />
                     تاریخ ثبت
                   </span>
                   <div className="text-xs" dir="ltr">
@@ -248,7 +248,7 @@ export function FileDetailPage() {
                       "h-7 gap-1 text-xs",
                     )}
                   >
-                    <ExternalLink className="size-3.5" />
+                    <ExternalLinkIcon className="size-3.5" />
                     باز کردن لینک مستقیم
                   </a>
                 )}
@@ -287,7 +287,7 @@ export function FileDetailPage() {
                     />
                   ) : (
                     <div className="space-y-3 py-10 text-center">
-                      <File className="mx-auto size-16 text-muted-foreground" />
+                      <FileIcon className="mx-auto size-16 text-muted-foreground" />
                       <p className="text-sm text-muted-foreground">
                         پیش‌نمایش درون‌برنامه‌ای برای این فرمت پشتیبانی نمی‌شود.
                       </p>
@@ -307,7 +307,7 @@ export function FileDetailPage() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-sm font-bold">
-                  <FileCode className="size-4" />
+                  <FileCodeIcon className="size-4" />
                   متادیتای ذخیره‌شده (Metadata)
                 </CardTitle>
               </CardHeader>
@@ -324,7 +324,7 @@ export function FileDetailPage() {
         </div>
       </DetailPageLayout>
 
-      {/* Edit Dialog */}
+      {/* SquarePenIcon Dialog */}
       <FileEditDialog
         open={isEditOpen}
         onOpenChange={setIsEditOpen}

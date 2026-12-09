@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { CircleHelp } from "lucide-react";
+import { CircleQuestionMarkIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import {
@@ -27,7 +27,7 @@ export const GenerationRulesDialog: FC = () => {
           />
         }
       >
-        <CircleHelp />
+        <CircleQuestionMarkIcon />
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

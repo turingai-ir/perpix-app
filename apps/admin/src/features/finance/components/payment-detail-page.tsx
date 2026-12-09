@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
 import {
-  CreditCard,
-  User,
-  Calendar,
-  Clock,
-  KeyRound,
-  Check,
-  Copy,
-  Receipt,
-  DollarSign,
-  Tag,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-} from "lucide-react";
+  CreditCardIcon,
+  UserIcon,
+  CalendarIcon,
+  ClockIcon,
+  KeyRoundIcon,
+  CheckIcon,
+  CopyIcon,
+  ReceiptIcon,
+  DollarSignIcon,
+  TagIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  TriangleAlertIcon,
+} from "@animateicons/react/lucide";
 import { usePaymentDetail } from "../hooks/use-payment-detail";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -61,7 +61,7 @@ export function PaymentDetailPage() {
       case "SUCCEEDED":
         return (
           <Badge variant="success" className="gap-1">
-            <CheckCircle2 className="size-3" />
+            <CircleCheckIcon className="size-3" />
             {t("features.finance.payments.statusLabels.SUCCEEDED", {
               defaultValue: "پرداخت موفق",
             })}
@@ -70,7 +70,7 @@ export function PaymentDetailPage() {
       case "FAILED":
         return (
           <Badge variant="destructive" className="gap-1">
-            <XCircle className="size-3" />
+            <CircleXIcon className="size-3" />
             {t("features.finance.payments.statusLabels.FAILED", {
               defaultValue: "پرداخت ناموفق",
             })}
@@ -80,7 +80,7 @@ export function PaymentDetailPage() {
       case "PROCESSING":
         return (
           <Badge variant="warning" className="gap-1">
-            <Clock className="size-3" />
+            <ClockIcon className="size-3" />
             {t(`features.finance.payments.statusLabels.${status}`, {
               defaultValue:
                 status === "PENDING" ? "در انتظار نتیجه" : "در حال پردازش",
@@ -90,7 +90,7 @@ export function PaymentDetailPage() {
       case "REQUIRES_REVIEW":
         return (
           <Badge variant="default" className="gap-1 bg-purple-600 text-white">
-            <AlertTriangle className="size-3" />
+            <TriangleAlertIcon className="size-3" />
             {t("features.finance.payments.statusLabels.REQUIRES_REVIEW", {
               defaultValue: "نیازمند بررسی",
             })}
@@ -129,7 +129,7 @@ export function PaymentDetailPage() {
       })}
       title={
         <div className="flex items-center gap-2">
-          <CreditCard className="size-6 text-primary" />
+          <CreditCardIcon className="size-6 text-primary" />
           <span>
             {t("features.finance.payments.detailTitle", {
               defaultValue: "جزئیات تراکنش پرداخت",
@@ -178,7 +178,7 @@ export function PaymentDetailPage() {
           <Card>
             <CardHeader className="border-b border-border/60 pb-4">
               <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <Receipt className="size-4 text-primary" />
+                <ReceiptIcon className="size-4 text-primary" />
                 {t("features.finance.payments.infoCardTitle", {
                   defaultValue: "اطلاعات مالی و بانکی",
                 })}
@@ -204,7 +204,7 @@ export function PaymentDetailPage() {
                 {/* Total USDmicro */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <DollarSign className="size-3" />
+                    <DollarSignIcon className="size-3" />
                     {t("features.finance.payments.totalUsdmicro", {
                       defaultValue: "معادل (میکرودلار)",
                     })}
@@ -217,10 +217,10 @@ export function PaymentDetailPage() {
                   </p>
                 </div>
 
-                {/* User Link */}
+                {/* UserIcon Link */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <User className="size-3" />
+                    <UserIcon className="size-3" />
                     {t("features.finance.payments.user", {
                       defaultValue: "کاربر پرداخت‌کننده",
                     })}
@@ -240,9 +240,9 @@ export function PaymentDetailPage() {
                       className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (
-                        <Check className="size-3 text-emerald-600" />
+                        <CheckIcon className="size-3 text-emerald-600" />
                       ) : (
-                        <Copy className="size-3" />
+                        <CopyIcon className="size-3" />
                       )}
                     </button>
                   </div>
@@ -251,7 +251,7 @@ export function PaymentDetailPage() {
                 {/* Target Type */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Tag className="size-3" />
+                    <TagIcon className="size-3" />
                     {t("features.finance.payments.targetType", {
                       defaultValue: "هدف پرداخت",
                     })}
@@ -284,7 +284,7 @@ export function PaymentDetailPage() {
                 {/* Payment UUID */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <KeyRound className="size-3" />
+                    <KeyRoundIcon className="size-3" />
                     {t("features.finance.payments.paymentUuid", {
                       defaultValue: "شناسه پرداخت (UUID)",
                     })}
@@ -303,9 +303,9 @@ export function PaymentDetailPage() {
                       className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "uuid" ? (
-                        <Check className="size-3 text-emerald-600" />
+                        <CheckIcon className="size-3 text-emerald-600" />
                       ) : (
-                        <Copy className="size-3" />
+                        <CopyIcon className="size-3" />
                       )}
                     </button>
                   </div>
@@ -314,7 +314,7 @@ export function PaymentDetailPage() {
                 {/* Created At */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Calendar className="size-3" />
+                    <CalendarIcon className="size-3" />
                     {t("features.finance.payments.createdAt", {
                       defaultValue: "تاریخ ایجاد تراکنش",
                     })}
@@ -327,7 +327,7 @@ export function PaymentDetailPage() {
                 {/* Expires At */}
                 <div className="space-y-1">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="size-3" />
+                    <ClockIcon className="size-3" />
                     {t("features.finance.payments.expiresAt", {
                       defaultValue: "مهلت انقضای تراکنش",
                     })}

@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { LockIcon } from "@animateicons/react/lucide";
 
 import { SelectItem } from "@/shared/ui/select";
 import { cn } from "@/shared/lib/utils";
@@ -28,7 +28,7 @@ export const ModelSelectItem = ({
         <span className="truncate">{model.display_name ?? model.name}</span>
         {!isAllowed && (
           <span className="ms-auto inline-flex shrink-0 items-center gap-1 rounded-sm bg-warning/10 px-1.5 py-0.5 text-caption text-warning">
-            <Lock className="size-3" />
+            <LockIcon className="size-3" />
             {upgradeLabel}
           </span>
         )}

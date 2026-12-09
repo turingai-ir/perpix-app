@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Columns2, Trash2, X } from "lucide-react";
+import { Columns2Icon, Trash2Icon, XIcon } from "@animateicons/react/lucide";
 
 import { MediaPreviewItem } from "@/features/generation/components/media-output/media-preview-item";
 import { Button } from "@/shared/ui/button";
@@ -45,7 +45,7 @@ export function ImageComparison({
         aria-live="polite"
       >
         <span className="grid size-11 flex-none place-items-center rounded-xl bg-primary/15 text-primary min-[641px]:size-9 min-[641px]:rounded-xl [&_svg]:size-4.5 min-[641px]:[&_svg]:size-4">
-          <Columns2 aria-hidden="true" />
+          <Columns2Icon aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1 py-1 min-[641px]:py-0 [&_span]:mt-0.5 [&_span]:block [&_span]:text-xs [&_span]:leading-relaxed [&_span]:text-muted-foreground [&_strong]:block [&_strong]:text-sm [&_strong]:leading-snug min-[641px]:[&_strong]:text-xs">
           <strong>
@@ -76,7 +76,7 @@ export function ImageComparison({
             aria-label={t("pages.generation.image.compare.clear")}
             onClick={onClear}
           >
-            <Trash2 aria-hidden="true" />
+            <Trash2Icon aria-hidden="true" />
           </Button>
         </div>
       </aside>
@@ -104,7 +104,7 @@ export function ImageComparison({
                   aria-label={t("pages.generation.image.compare.remove")}
                   onClick={() => onRemove(item.fileId)}
                 >
-                  <X aria-hidden="true" />
+                  <XIcon aria-hidden="true" />
                 </Button>
                 <MediaPreviewItem
                   fileId={item.fileId}

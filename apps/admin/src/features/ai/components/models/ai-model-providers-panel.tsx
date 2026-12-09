@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
-  Layers,
-  Pencil,
-  Plug,
-  PlusCircle,
-  Power,
-} from "lucide-react";
+  ArrowDownIcon,
+  ArrowUpIcon,
+  LayersIcon,
+  PencilIcon,
+  PlugIcon,
+  CirclePlusIcon,
+  PowerIcon,
+} from "@animateicons/react/lucide";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -112,7 +112,7 @@ export function AiModelProvidersPanel({
       <CardHeader className="flex flex-row items-center justify-between gap-3">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Layers className="size-4 text-primary" />
+            <LayersIcon className="size-4 text-primary" />
             {t("features.ai.models.providersTitle", {
               defaultValue: "ارائه‌دهندگان مدل",
             })}
@@ -130,7 +130,7 @@ export function AiModelProvidersPanel({
           className="gap-1.5"
           onClick={() => setDialog({ key: "add", link: null })}
         >
-          <PlusCircle className="size-3.5" />
+          <CirclePlusIcon className="size-3.5" />
           افزودن ارائه‌دهنده
         </Button>
       </CardHeader>
@@ -138,7 +138,7 @@ export function AiModelProvidersPanel({
       <CardContent>
         {orderedLinks.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-10 text-sm text-muted-foreground">
-            <Plug className="size-6" />
+            <PlugIcon className="size-6" />
             این مدل هنوز به هیچ ارائه‌دهنده‌ای متصل نیست.
           </div>
         ) : (
@@ -209,7 +209,7 @@ export function AiModelProvidersPanel({
                       disabled={index === 0 || isReorderingProviders}
                       onClick={() => void move(index, -1)}
                     >
-                      <ArrowUp className="size-4" />
+                      <ArrowUpIcon className="size-4" />
                     </Button>
                     <Button
                       variant="ghost"
@@ -221,7 +221,7 @@ export function AiModelProvidersPanel({
                       }
                       onClick={() => void move(index, 1)}
                     >
-                      <ArrowDown className="size-4" />
+                      <ArrowDownIcon className="size-4" />
                     </Button>
                     <Button
                       variant="outline"
@@ -231,7 +231,7 @@ export function AiModelProvidersPanel({
                         setDialog({ key: link.provider_uuid, link })
                       }
                     >
-                      <Pencil className="size-3.5" />
+                      <PencilIcon className="size-3.5" />
                       ویرایش
                     </Button>
                     <Button
@@ -241,7 +241,7 @@ export function AiModelProvidersPanel({
                       disabled={isToggling}
                       onClick={() => void toggleActive(link)}
                     >
-                      <Power className="size-3.5" />
+                      <PowerIcon className="size-3.5" />
                       {link.is_active ? "غیرفعال‌سازی" : "فعال‌سازی"}
                     </Button>
                   </div>

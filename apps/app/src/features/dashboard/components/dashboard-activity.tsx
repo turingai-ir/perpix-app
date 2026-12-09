@@ -1,4 +1,10 @@
-import { CircleCheck, CircleDashed, CircleX, Image, Video } from "lucide-react";
+import {
+  CircleCheckIcon,
+  CircleDashedIcon,
+  CircleXIcon,
+  ImageIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
 import { Link } from "react-router";
 import {
   DATA_ICON_CLASS,
@@ -22,13 +28,13 @@ interface DashboardActivityProps {
 }
 
 const statusStyles = {
-  FAILED: { Icon: CircleX, className: "text-destructive" },
+  FAILED: { Icon: CircleXIcon, className: "text-destructive" },
   IN_PROGRESS: {
-    Icon: CircleDashed,
+    Icon: CircleDashedIcon,
     className: "animate-spin text-(--video-accent)",
   },
-  PENDING: { Icon: CircleDashed, className: "text-warning" },
-  SUCCESS: { Icon: CircleCheck, className: "text-accent-emerald" },
+  PENDING: { Icon: CircleDashedIcon, className: "text-warning" },
+  SUCCESS: { Icon: CircleCheckIcon, className: "text-accent-emerald" },
 };
 
 const getStatusTranslationKey = (status: keyof typeof statusStyles) => {
@@ -64,7 +70,7 @@ export function DashboardActivity({
               lastMessage?.task_status ?? "PENDING";
             const { Icon, className } = statusStyles[status];
             const isVideo = task.task_type === "VIDEO";
-            const MediaIcon = isVideo ? Video : Image;
+            const MediaIcon = isVideo ? VideoIcon : ImageIcon;
             const path = `${isVideo ? APP_ROUTES_KEY.generation.video.path : APP_ROUTES_KEY.generation.image.path}/${task.uuid}`;
             return (
               <Link key={task.uuid} to={path} className={DATA_ROW_CLASS}>

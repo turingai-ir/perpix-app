@@ -2,6 +2,10 @@ import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useScrollEdgeFade } from "@perpix/ui/hooks/use-scroll-edge-fade";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import {
+  pulseChildIcons,
+  triggerChildIcons,
+} from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 const toolbarVariants = cva(
@@ -83,7 +87,7 @@ const toolbarButtonVariants = cva(
     variants: {
       variant: {
         plain:
-          "text-foreground/80 hover:bg-foreground/8 hover:text-foreground data-active:bg-primary/14 data-active:text-primary",
+          "text-foreground/80 hover:bg-foreground/8 hover:text-foreground active:bg-foreground/14 data-active:bg-primary/14 data-active:text-primary",
         glass: "glass hover:brightness-105 data-active:glass-tinted",
         tinted: "glass-tinted hover:brightness-110",
         destructive:
@@ -117,6 +121,10 @@ function ToolbarButton({
   active = false,
   disabled,
   onClick,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   ...props
 }: ToolbarButtonProps) {
   const handleClick: ToolbarPrimitive.Button.Props["onClick"] = (event) => {
@@ -132,6 +140,26 @@ function ToolbarButton({
       aria-pressed={active || undefined}
       disabled={disabled}
       onClick={handleClick}
+      onMouseEnter={(event) => {
+        if (!disabled) triggerChildIcons(event.currentTarget, true);
+        onMouseEnter?.(event);
+      }}
+      onMouseLeave={(event) => {
+        triggerChildIcons(event.currentTarget, false);
+        onMouseLeave?.(event);
+      }}
+      onPointerDown={(event) => {
+        if (!disabled && event.pointerType !== "mouse") {
+          pulseChildIcons(event.currentTarget);
+        }
+        onPointerDown?.(event);
+      }}
+      onPointerCancel={(event) => {
+        if (event.pointerType !== "mouse") {
+          triggerChildIcons(event.currentTarget, false);
+        }
+        onPointerCancel?.(event);
+      }}
       className={cn(
         toolbarButtonVariants({
           variant: variant ?? "plain",

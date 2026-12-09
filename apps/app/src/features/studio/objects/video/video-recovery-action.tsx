@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import {
-  ArrowClockwiseIcon,
-  FileArrowUpIcon,
-  WarningIcon,
-} from "@phosphor-icons/react";
+  RotateCwIcon,
+  UploadIcon,
+  TriangleAlertIcon,
+} from "@animateicons/react/lucide";
 
 import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
@@ -62,7 +62,7 @@ export function VideoRecoveryAction({
       <>
         <DockAction
           variant="tinted"
-          icon={<FileArrowUpIcon aria-hidden />}
+          icon={<UploadIcon aria-hidden />}
           label={t("features.studio.video.relink")}
           disabled={busy}
           onClick={() => picker.current?.click()}
@@ -86,7 +86,7 @@ export function VideoRecoveryAction({
     return (
       <DockAction
         variant="tinted"
-        icon={<ArrowClockwiseIcon aria-hidden />}
+        icon={<RotateCwIcon aria-hidden />}
         label={t("features.studio.video.retry")}
         aria-label={t("features.studio.video.retry")}
         onClick={() => void resolveMedia(designId, video).catch(() => {})}
@@ -97,8 +97,8 @@ export function VideoRecoveryAction({
   if (status === "unsupported") {
     return (
       <DockAction
-        icon={<WarningIcon aria-hidden className="text-warning" />}
-        label={t("features.studio.video.cannotPlay")}
+        icon={<TriangleAlertIcon aria-hidden className="text-warning" />}
+        label={t("features.studio.video.cannotPlayShort")}
         aria-label={t("features.studio.video.cannotPlay")}
         onClick={() => toast.error(t("features.studio.video.cannotPlay"))}
       />

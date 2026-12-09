@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@animateicons/react/lucide";
 import type { FC } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
@@ -75,7 +75,7 @@ export const ComposerReferenceTray: FC<Props> = ({
           disabled={disabled || isFull}
           onClick={onAdd}
         >
-          <Plus aria-hidden="true" className="size-4" />
+          <PlusIcon aria-hidden="true" className="size-4" />
           {isFull
             ? t("features.mediaUploader.composer.full")
             : isVideoDock && label

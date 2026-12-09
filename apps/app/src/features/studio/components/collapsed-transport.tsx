@@ -1,4 +1,4 @@
-import { FilmStripIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
+import { FilmIcon, PauseIcon, PlayIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Slider } from "@perpix/ui/components/slider";
@@ -37,7 +37,7 @@ export function CollapsedTransport({
     <div
       dir="ltr"
       data-testid="collapsed-transport"
-      className="border-border-hairline flex w-full items-center gap-3 rounded-panel border glass px-2.5 py-1.5"
+      className="border-border-hairline flex w-full items-center gap-1.5 rounded-panel border glass px-2 py-1.5 sm:gap-3 sm:px-2.5"
     >
       <Button
         size="icon-sm"
@@ -51,11 +51,7 @@ export function CollapsedTransport({
         )}
         onClick={playhead.toggle}
       >
-        {playing ? (
-          <PauseIcon weight="fill" aria-hidden />
-        ) : (
-          <PlayIcon weight="fill" aria-hidden />
-        )}
+        {playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
       </Button>
       <Slider
         dir="ltr"
@@ -65,7 +61,7 @@ export function CollapsedTransport({
         value={current}
         haptic={false}
         aria-label={t("features.studio.timeline.time")}
-        className="min-w-0 flex-1 px-2"
+        className="min-w-0 flex-1 px-1 sm:px-2"
         onValueChange={(value) => {
           const next = Array.isArray(value) ? value[0] : value;
           if (typeof next !== "number") return;
@@ -87,7 +83,7 @@ export function CollapsedTransport({
         aria-pressed={timelineOpen}
         onClick={onToggleTimeline}
       >
-        <FilmStripIcon aria-hidden />
+        <FilmIcon aria-hidden />
       </Button>
     </div>
   );

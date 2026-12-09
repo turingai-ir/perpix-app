@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
-import { CheckIcon, CircleNotchIcon } from "@phosphor-icons/react";
+import { CheckIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import type { SelectOption } from "@perpix/ui/hooks/use-select";
 import { cn } from "@perpix/ui/lib/utils";
@@ -62,7 +62,7 @@ export function SelectFieldOptions<TValue extends string>({
           data-slot="select-field-loading"
           className="flex items-center justify-center gap-2 px-3 py-6 text-footnote text-muted-foreground"
         >
-          <CircleNotchIcon
+          <LoaderCircleIcon
             className="size-4 animate-spin motion-reduce:animate-none"
             aria-hidden="true"
           />

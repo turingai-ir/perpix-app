@@ -1,6 +1,6 @@
 import { useRef, type ComponentProps, type Ref, type RefObject } from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "@phosphor-icons/react";
+import { XIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "@perpix/ui/components/button";
 import { useSheetDrag } from "@perpix/ui/hooks/use-sheet-drag";

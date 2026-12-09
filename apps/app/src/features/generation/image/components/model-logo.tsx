@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { SparklesIcon } from "@animateicons/react/lucide";
 import { getModelLogo } from "@/features/generation/model/model-logo";
 
 export function ImageModelLogo({
@@ -29,7 +29,7 @@ export function ImageModelLogo({
   }
 
   if (!source)
-    return <Sparkles className="size-5 shrink-0" aria-hidden="true" />;
+    return <SparklesIcon className="size-5 shrink-0" aria-hidden="true" />;
 
   return (
     <img

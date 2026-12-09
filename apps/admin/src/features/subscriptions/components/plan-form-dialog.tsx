@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles, Loader2 } from "lucide-react";
+import { SparklesIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 import { useSubscriptionActions } from "../hooks/use-subscription-actions";
 import {
   Dialog,
@@ -440,7 +440,7 @@ function PlanFormContent({
           disabled={isSubmitting || !name.trim()}
           className="cursor-pointer gap-2"
         >
-          {isSubmitting && <Loader2 className="size-4 animate-spin" />}
+          {isSubmitting && <LoaderCircleIcon className="size-4 animate-spin" />}
           {isEdit
             ? t("common.save", { defaultValue: "ذخیره تغییرات" })
             : t("features.subscriptions.plans.createSubmit", {
@@ -466,7 +466,7 @@ export function PlanFormDialog({
       <DialogPopup className="max-h-[90vh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <Sparkles className="size-5 text-primary" />
+            <SparklesIcon className="size-5 text-primary" />
             <DialogTitle>
               {isEdit
                 ? t("features.subscriptions.plans.editTitle", {

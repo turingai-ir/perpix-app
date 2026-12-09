@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { ArrowUp, Loader2, Sparkles } from "lucide-react";
+import { ArrowUpIcon, LoaderCircleIcon, SparklesIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import type { DynamicConfigForm } from "@/features/dynamic-config";
@@ -34,16 +34,16 @@ export const PromptSubmitButton: FC<{
     >
       {label ? <span>{label}</span> : null}
       {isLoading && (
-        <Loader2
+        <LoaderCircleIcon
           aria-hidden={label ? true : undefined}
           className="h-5! w-5! animate-spin"
         />
       )}
       {!isLoading && label && (
-        <Sparkles aria-hidden="true" className="size-4" />
+        <SparklesIcon aria-hidden="true" className="size-4" />
       )}
       {!isLoading && !label && (
-        <ArrowUp className="h-5! w-5! transition-transform duration-100 ease-out group-hover:rotate-90" />
+        <ArrowUpIcon className="h-5! w-5! transition-transform duration-100 ease-out group-hover:rotate-90" />
       )}
     </Button>
   );

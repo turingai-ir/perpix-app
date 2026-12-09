@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Captions, Loader2 } from "lucide-react";
+import { CaptionsIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 import {
   CAPTION_CONFIG_SCHEMA_VERSION,
   normalizeTemplate,
@@ -168,7 +168,7 @@ function CaptionPresetFormContent({
           disabled={isSaving || !canSave}
           className="cursor-pointer gap-2"
         >
-          {isSaving && <Loader2 className="size-4 animate-spin" />}
+          {isSaving && <LoaderCircleIcon className="size-4 animate-spin" />}
           {isEdit
             ? t("common.save", { defaultValue: "ذخیره تغییرات" })
             : t("features.studio.captionPresets.form.createSubmit", {
@@ -194,7 +194,7 @@ export function CaptionPresetFormDialog({
       <DialogPopup className="max-h-[90vh] max-w-5xl overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <Captions className="size-5 text-primary" />
+            <CaptionsIcon className="size-5 text-primary" />
             <DialogTitle>
               {isEdit
                 ? t("features.studio.captionPresets.form.editTitle", {

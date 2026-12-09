@@ -1,4 +1,4 @@
-import { ArrowUpLeft } from "lucide-react";
+import { ArrowUpLeftIcon } from "@animateicons/react/lucide";
 
 import { CreditIcon } from "./menu-icons";
 import { IconTile } from "./sidebar-parts";
@@ -45,7 +45,7 @@ function AppLayoutSidebarWallet({
         <span>
           {t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
         </span>
-        <ArrowUpLeft aria-hidden="true" size={16} />
+        <ArrowUpLeftIcon aria-hidden="true" size={16} />
       </Button>
     </section>
   );

@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, RotateCcw } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon, RotateCcwIcon } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 import {
   DATA_ICON_CLASS,
@@ -24,9 +24,9 @@ interface DashboardTransactionsProps {
 }
 
 const transactionIcons = {
-  DEPOSIT: ArrowDownLeft,
-  REFUND: RotateCcw,
-  WITHDRAW: ArrowUpRight,
+  DEPOSIT: ArrowDownLeftIcon,
+  REFUND: RotateCcwIcon,
+  WITHDRAW: ArrowUpRightIcon,
 };
 
 export function DashboardTransactions({

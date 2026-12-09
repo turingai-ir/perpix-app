@@ -1,4 +1,4 @@
-import { Grid2X2, LayoutGrid } from "lucide-react";
+import { Grid2x2Icon, LayoutGridIcon } from "@animateicons/react/lucide";
 import { Button } from "@/shared/ui/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -20,7 +20,7 @@ export function GalleryLayoutPicker({
         aria-label={t("pages.gallery.studio.exhibition")}
         onClick={() => onChange(false)}
       >
-        <Grid2X2 aria-hidden="true" />
+        <Grid2x2Icon aria-hidden="true" />
       </Button>
       <Button
         variant={compact ? "secondary" : "ghost"}
@@ -29,7 +29,7 @@ export function GalleryLayoutPicker({
         aria-label={t("pages.gallery.studio.compact")}
         onClick={() => onChange(true)}
       >
-        <LayoutGrid aria-hidden="true" />
+        <LayoutGridIcon aria-hidden="true" />
       </Button>
     </div>
   );

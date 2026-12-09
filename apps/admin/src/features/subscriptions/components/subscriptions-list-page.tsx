@@ -1,18 +1,18 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  Sparkles,
-  Copy,
-  Check,
-  Eye,
-  PlusCircle,
-  Ban,
-  CheckCircle2,
-  Clock,
-  RotateCcw,
-  Loader2,
-  Calendar,
-} from "lucide-react";
+  SparklesIcon,
+  CopyIcon,
+  CheckIcon,
+  EyeIcon,
+  CirclePlusIcon,
+  BanIcon,
+  CircleCheckIcon,
+  ClockIcon,
+  RotateCcwIcon,
+  LoaderCircleIcon,
+  CalendarIcon,
+} from "@animateicons/react/lucide";
 import {
   useSubscriptionsList,
   type SubscriptionsRowItem,
@@ -165,7 +165,7 @@ export function SubscriptionsListPage() {
         case "active":
           return (
             <Badge variant="success" className="gap-1">
-              <CheckCircle2 className="size-3" />
+              <CircleCheckIcon className="size-3" />
               {t("features.subscriptions.statusLabels.active", {
                 defaultValue: "فعال",
               })}
@@ -174,7 +174,7 @@ export function SubscriptionsListPage() {
         case "expired":
           return (
             <Badge variant="muted" className="gap-1">
-              <Clock className="size-3" />
+              <ClockIcon className="size-3" />
               {t("features.subscriptions.statusLabels.expired", {
                 defaultValue: "منقضی شده",
               })}
@@ -183,7 +183,7 @@ export function SubscriptionsListPage() {
         case "scheduled":
           return (
             <Badge variant="warning" className="gap-1">
-              <Calendar className="size-3" />
+              <CalendarIcon className="size-3" />
               {t("features.subscriptions.statusLabels.scheduled", {
                 defaultValue: "زمان‌بندی‌شده",
               })}
@@ -192,7 +192,7 @@ export function SubscriptionsListPage() {
         case "replaced":
           return (
             <Badge variant="outline" className="gap-1">
-              <RotateCcw className="size-3" />
+              <RotateCcwIcon className="size-3" />
               {t("features.subscriptions.statusLabels.replaced", {
                 defaultValue: "جایگزین‌شده",
               })}
@@ -232,9 +232,9 @@ export function SubscriptionsListPage() {
                 className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <Check className="size-3 text-emerald-600" />
+                  <CheckIcon className="size-3 text-emerald-600" />
                 ) : (
-                  <Copy className="size-3" />
+                  <CopyIcon className="size-3" />
                 )}
               </button>
             </div>
@@ -327,7 +327,7 @@ export function SubscriptionsListPage() {
                 "h-8 gap-1.5 px-2.5 text-xs",
               )}
             >
-              <Eye className="size-3.5" />
+              <EyeIcon className="size-3.5" />
               {t("common.details", { defaultValue: "جزئیات" })}
             </Link>
 
@@ -339,7 +339,7 @@ export function SubscriptionsListPage() {
                 aria-label="غیرفعال‌سازی اشتراک"
                 className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
-                <Ban className="size-3.5" />
+                <BanIcon className="size-3.5" />
                 {t("features.subscriptions.actions.deactivate", {
                   defaultValue: "غیرفعال‌سازی",
                 })}
@@ -357,7 +357,7 @@ export function SubscriptionsListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Sparkles aria-hidden="true" className="size-4" />
+          <SparklesIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -385,7 +385,7 @@ export function SubscriptionsListPage() {
             onClick={() => setIsActivateOpen(true)}
             className="cursor-pointer gap-2 shadow-xs"
           >
-            <PlusCircle className="size-4" />
+            <CirclePlusIcon className="size-4" />
             {t("features.subscriptions.actions.activateNew", {
               defaultValue: "فعال‌سازی اشتراک کاربر",
             })}
@@ -503,7 +503,7 @@ export function SubscriptionsListPage() {
               onClick={resetFilters}
               className="h-8 cursor-pointer gap-1.5 text-xs text-muted-foreground hover:text-foreground"
             >
-              <RotateCcw className="size-3.5" />
+              <RotateCcwIcon className="size-3.5" />
               {t("features.subscriptions.filters.reset", {
                 defaultValue: "پاک کردن همه فیلترها",
               })}
@@ -538,7 +538,7 @@ export function SubscriptionsListPage() {
           <form onSubmit={handleActivateSubmit}>
             <DialogHeader>
               <div className="flex items-center gap-2">
-                <Sparkles className="size-5 text-primary" />
+                <SparklesIcon className="size-5 text-primary" />
                 <DialogTitle>
                   {t("features.subscriptions.activateModal.title", {
                     defaultValue: "فعال‌سازی دستی اشتراک",
@@ -624,7 +624,7 @@ export function SubscriptionsListPage() {
                 }
                 className="cursor-pointer gap-2"
               >
-                {isActivating && <Loader2 className="size-4 animate-spin" />}
+                {isActivating && <LoaderCircleIcon className="size-4 animate-spin" />}
                 {t("features.subscriptions.activateModal.submit", {
                   defaultValue: "فعال‌سازی اشتراک",
                 })}

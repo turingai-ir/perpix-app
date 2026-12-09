@@ -6,7 +6,7 @@ import {
   type ChangeEvent,
   type ComponentProps,
 } from "react";
-import { XCircleIcon } from "@phosphor-icons/react";
+import { CircleXIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
@@ -288,7 +288,7 @@ function Textarea({
           onClick={handleClear}
           className="relative ms-1 me-3 mt-3 flex shrink-0 pressable items-center justify-center self-start rounded-full text-muted-foreground focus-ring transition-colors outline-none hover:text-foreground disabled:pointer-events-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
         >
-          <XCircleIcon weight="fill" aria-hidden="true" className="size-4" />
+          <CircleXIcon aria-hidden="true" className="size-4" />
         </button>
       ) : null}
     </div>

@@ -1,10 +1,10 @@
 import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  EnvelopeSimpleIcon,
-  MagnifyingGlassIcon,
-  SparkleIcon,
-} from "@phosphor-icons/react";
+  MailIcon,
+  SearchIcon,
+  SparklesIcon,
+} from "@animateicons/react/lucide";
 import { Input } from "@perpix/ui/components/input";
 import { m } from "../i18n";
 
@@ -83,7 +83,7 @@ function SearchInputDemo() {
       </label>
       <Input
         id={id}
-        startIcon={<MagnifyingGlassIcon size={18} aria-hidden="true" />}
+        startIcon={<SearchIcon size={18} aria-hidden="true" />}
         clearable
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -111,7 +111,7 @@ function IconsAndClearDemo() {
         </label>
         <Input
           id={emailId}
-          startIcon={<EnvelopeSimpleIcon size={18} aria-hidden="true" />}
+          startIcon={<MailIcon size={18} aria-hidden="true" />}
           type="email"
           placeholder={m["input.emailPlaceholder"]()}
         />
@@ -128,7 +128,7 @@ function IconsAndClearDemo() {
           id={promptId}
           variant="glass"
           startIcon={
-            <SparkleIcon
+            <SparklesIcon
               size={18}
               aria-hidden="true"
               className="text-primary"
@@ -191,7 +191,7 @@ function DisabledDemo() {
       <Input
         id={id}
         disabled
-        startIcon={<MagnifyingGlassIcon size={18} aria-hidden="true" />}
+        startIcon={<SearchIcon size={18} aria-hidden="true" />}
         defaultValue={m["input.processingInProgress"]()}
       />
     </div>

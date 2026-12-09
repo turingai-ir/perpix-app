@@ -120,9 +120,10 @@ test("a video from the device sends only its sound and gets a caption clip", asy
     page.getByText("زیرنویس ساخته شد؛ حالا استایل دلخواهت رو انتخاب کن."),
   ).toBeVisible();
   await page.getByRole("button", { name: "تمام" }).click();
+  // The words are edited from the style sheet and from the caption on the canvas, not from a dock button.
   await expect(
     page.getByRole("button", { name: "ویرایش کلمه‌ها" }),
-  ).toBeVisible();
+  ).toHaveCount(0)();
   await expect(
     page.getByRole("button", { name: "استایل", exact: true }),
   ).toBeVisible();
@@ -152,6 +153,7 @@ test("the words of a caption can be corrected and the style picked", async ({
     "true",
   );
 
+  await page.getByRole("button", { name: "استایل", exact: true }).click();
   await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
 
   const words = page.getByTestId("caption-words").getByRole("button");
@@ -194,10 +196,11 @@ test("on a phone, style sheet fits the video above it, dock stays compact, and t
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "ویرایش کلمه‌ها" }),
-  ).toBeVisible();
+  ).toHaveCount(0)();
   await expect(page.getByRole("button", { name: "ویدیو بعدی" })).toBeVisible();
 
   // Tapping a word seeks the playhead silently to that word's timestamp, and exact timing stays collapsed in an accordion.
+  await page.getByRole("button", { name: "استایل", exact: true }).click();
   await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
   const words = page.getByTestId("caption-words").getByRole("button");
   await words.nth(2).click();

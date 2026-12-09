@@ -1,17 +1,17 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  KeyRound,
-  RotateCcw,
-  BarChart3,
-  ListFilter,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  User,
-  Calendar,
-  Trash2,
-} from "lucide-react";
+  KeyRoundIcon,
+  RotateCcwIcon,
+  ChartNoAxesColumnIcon,
+  ListFilterIcon,
+  CircleCheckIcon,
+  ClockIcon,
+  TriangleAlertIcon,
+  UserIcon,
+  CalendarIcon,
+  Trash2Icon,
+} from "@animateicons/react/lucide";
 import { useTokensList, type TokensRowItem } from "../../hooks/use-tokens-list";
 import { useTokensReports } from "../../hooks/use-tokens-reports";
 import { useSecurityActions } from "../../hooks/use-security-actions";
@@ -94,21 +94,21 @@ export function ApiTokensListPage() {
       case "active":
         return (
           <Badge variant="default" className="gap-1 bg-emerald-600 text-white">
-            <CheckCircle2 className="size-3" />
+            <CircleCheckIcon className="size-3" />
             فعال
           </Badge>
         );
       case "revoked":
         return (
           <Badge variant="destructive" className="gap-1">
-            <AlertTriangle className="size-3" />
+            <TriangleAlertIcon className="size-3" />
             لغو شده
           </Badge>
         );
       case "expired":
         return (
           <Badge variant="secondary" className="gap-1">
-            <Clock className="size-3" />
+            <ClockIcon className="size-3" />
             منقضی شده
           </Badge>
         );
@@ -143,7 +143,7 @@ export function ApiTokensListPage() {
             to={`/users/${item.user_uuid}`}
             className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
           >
-            <User className="size-3.5 text-muted-foreground" />
+            <UserIcon className="size-3.5 text-muted-foreground" />
             {item.user_uuid.slice(0, 8)}...
           </Link>
         ),
@@ -212,7 +212,7 @@ export function ApiTokensListPage() {
               onClick={() => handleRevokeClick(item)}
               className="h-7 gap-1 text-xs"
             >
-              <Trash2 className="size-3" />
+              <Trash2Icon className="size-3" />
               {t("features.security.tokens.revoke", {
                 defaultValue: "ابطال توکن",
               })}
@@ -236,7 +236,7 @@ export function ApiTokensListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <KeyRound aria-hidden="true" className="size-4" />
+          <KeyRoundIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -274,7 +274,7 @@ export function ApiTokensListPage() {
           onClick={() => setActiveTab("list")}
           className="cursor-pointer gap-2"
         >
-          <ListFilter className="size-4" />
+          <ListFilterIcon className="size-4" />
           {t("features.security.tokens.tabs.list", {
             defaultValue: "لیست توکن‌ها",
           })}
@@ -285,7 +285,7 @@ export function ApiTokensListPage() {
           onClick={() => setActiveTab("reports")}
           className="cursor-pointer gap-2"
         >
-          <BarChart3 className="size-4" />
+          <ChartNoAxesColumnIcon className="size-4" />
           {t("features.security.tokens.tabs.reports", {
             defaultValue: "گزارش توکن‌ها",
           })}
@@ -343,7 +343,7 @@ export function ApiTokensListPage() {
                 onClick={resetFilters}
                 className="gap-1.5 self-start sm:self-auto"
               >
-                <RotateCcw className="size-3.5" />
+                <RotateCcwIcon className="size-3.5" />
                 {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
               </Button>
             )}
@@ -399,7 +399,7 @@ export function ApiTokensListPage() {
                       className="flex items-center justify-between rounded-lg border p-3 text-xs"
                     >
                       <div className="flex items-center gap-2">
-                        <Calendar className="size-4 text-muted-foreground" />
+                        <CalendarIcon className="size-4 text-muted-foreground" />
                         <span className="font-mono" dir="ltr">
                           {b.key}
                         </span>

@@ -1,4 +1,4 @@
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
@@ -42,7 +42,6 @@ function Swatch({
     >
       {selected ? (
         <CheckIcon
-          weight="bold"
           className="rounded-full bg-background/80 p-0.5 text-foreground"
           aria-hidden
         />

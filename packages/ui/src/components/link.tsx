@@ -1,9 +1,10 @@
 import type { MouseEvent, ReactNode } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 const linkVariants = cva(
@@ -117,6 +118,7 @@ function Link({
         rel: resolvedRel,
         tabIndex: disabled ? -1 : tabIndex,
         onClick: handleClick,
+        ...iconAnimationProps(disabled),
         className: cn(
           linkVariants({ variant: resolvedVariant, underline, size }),
           disabled && "pointer-events-none opacity-45",

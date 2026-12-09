@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import {
-  Captions,
-  Check,
-  Edit,
-  ListOrdered,
-  PlusCircle,
-  Trash2,
-  XCircle,
-} from "lucide-react";
+  CaptionsIcon,
+  CheckIcon,
+  SquarePenIcon,
+  ListOrderedIcon,
+  CirclePlusIcon,
+  Trash2Icon,
+  CircleXIcon,
+} from "@animateicons/react/lucide";
 import { useCaptionPresets } from "../hooks/use-caption-presets";
 import { useCaptionPresetActions } from "../hooks/use-caption-preset-actions";
 import { CaptionPresetsOrderDialog } from "./caption-presets-order-dialog";
@@ -135,7 +135,7 @@ export function CaptionPresetsPage() {
             }}
             className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs"
           >
-            <Edit className="size-3.5" />
+            <SquarePenIcon className="size-3.5" />
             {t("common.edit", { defaultValue: "ویرایش" })}
           </Button>
           <Button
@@ -147,12 +147,12 @@ export function CaptionPresetsPage() {
           >
             {item.is_active ? (
               <>
-                <XCircle className="size-3.5 text-destructive" />
+                <CircleXIcon className="size-3.5 text-destructive" />
                 مخفی کردن
               </>
             ) : (
               <>
-                <Check className="size-3.5 text-emerald-600" />
+                <CheckIcon className="size-3.5 text-emerald-600" />
                 نمایش
               </>
             )}
@@ -164,7 +164,7 @@ export function CaptionPresetsPage() {
             aria-label="حذف قالب"
             className="h-8 cursor-pointer px-2.5 text-destructive"
           >
-            <Trash2 className="size-3.5" />
+            <Trash2Icon className="size-3.5" />
           </Button>
         </div>
       ),
@@ -175,7 +175,7 @@ export function CaptionPresetsPage() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Captions aria-hidden="true" className="size-4" />
+          <CaptionsIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -209,7 +209,7 @@ export function CaptionPresetsPage() {
               onClick={() => setIsOrdering(true)}
               className="cursor-pointer gap-2 shadow-xs"
             >
-              <ListOrdered className="size-4" />
+              <ListOrderedIcon className="size-4" />
               ترتیب نمایش
             </Button>
             <Button
@@ -219,7 +219,7 @@ export function CaptionPresetsPage() {
               }}
               className="cursor-pointer gap-2 shadow-xs"
             >
-              <PlusCircle className="size-4" />
+              <CirclePlusIcon className="size-4" />
               {t("features.studio.captionPresets.createNew", {
                 defaultValue: "افزودن قالب جدید",
               })}

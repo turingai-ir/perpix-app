@@ -12,17 +12,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAiTaskMessageResult } from "../../hooks/use-ai-task-message-result";
 import { useAppTranslate } from "@/hooks";
 import {
-  Clock,
-  AlertTriangle,
-  Cpu,
-  Copy,
-  Check,
-  MessageSquare,
-  Bot,
-  User,
-  Settings,
-  CheckCircle2,
-} from "lucide-react";
+  ClockIcon,
+  TriangleAlertIcon,
+  CpuIcon,
+  CopyIcon,
+  CheckIcon,
+  MessageSquareIcon,
+  BotIcon,
+  UserIcon,
+  SettingsIcon,
+  CircleCheckIcon,
+} from "@animateicons/react/lucide";
 import { toast } from "sonner";
 
 interface AiTaskMessageResultDialogProps {
@@ -61,21 +61,21 @@ export function AiTaskMessageResultDialog({
       case "ASSISTANT":
         return (
           <Badge className="gap-1 bg-purple-600 text-white">
-            <Bot className="size-3" />
+            <BotIcon className="size-3" />
             دستیار (Assistant)
           </Badge>
         );
       case "USER":
         return (
           <Badge className="gap-1 bg-blue-600 text-white">
-            <User className="size-3" />
-            کاربر (User)
+            <UserIcon className="size-3" />
+            کاربر (UserIcon)
           </Badge>
         );
       case "SYSTEM":
         return (
           <Badge variant="secondary" className="gap-1">
-            <Settings className="size-3" />
+            <SettingsIcon className="size-3" />
             سیستم (System)
           </Badge>
         );
@@ -93,7 +93,7 @@ export function AiTaskMessageResultDialog({
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Cpu className="size-5 text-indigo-500" />
+            <CpuIcon className="size-5 text-indigo-500" />
             {t("features.ai.tasks.messageResultTitle", {
               defaultValue: "نتیجه اجرای پیام وظیفه",
             })}
@@ -141,17 +141,17 @@ export function AiTaskMessageResultDialog({
                       variant="secondary"
                       className="gap-1 bg-amber-500 text-white"
                     >
-                      <Clock className="size-3" />
+                      <ClockIcon className="size-3" />
                       در حال پردازش
                     </Badge>
                   ) : result.task_status === "FAILED" ? (
                     <Badge variant="destructive" className="gap-1">
-                      <AlertTriangle className="size-3" />
+                      <TriangleAlertIcon className="size-3" />
                       ناموفق
                     </Badge>
                   ) : result.task_status === "SUCCESS" ? (
                     <Badge className="gap-1 bg-emerald-600 text-white">
-                      <CheckCircle2 className="size-3" />
+                      <CircleCheckIcon className="size-3" />
                       موفق
                     </Badge>
                   ) : (
@@ -187,7 +187,7 @@ export function AiTaskMessageResultDialog({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                  <MessageSquare className="size-3.5 text-blue-500" />
+                  <MessageSquareIcon className="size-3.5 text-blue-500" />
                   محتوای پیام خروجی:
                 </span>
                 {result.message && (
@@ -198,9 +198,9 @@ export function AiTaskMessageResultDialog({
                     onClick={() => handleCopy(result.message || "")}
                   >
                     {copied ? (
-                      <Check className="size-3 text-emerald-500" />
+                      <CheckIcon className="size-3 text-emerald-500" />
                     ) : (
-                      <Copy className="size-3" />
+                      <CopyIcon className="size-3" />
                     )}
                     {copied ? "کپی شد" : "کپی متن"}
                   </Button>

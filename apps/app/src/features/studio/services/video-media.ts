@@ -4,6 +4,7 @@ import { loadPreview } from "@/features/file-manager";
 import type { VideoFacts, VideoObject } from "../objects/video/video-model";
 import { listFiles, readFile, removeFile } from "../storage/opfs";
 import { openVideo } from "./media-input";
+import { dropDenoised } from "./denoise-media";
 import { dropProxy } from "./proxy-media";
 import { mediaKey, memory, saveMedia } from "./media-store";
 import { probeVideo, VideoUnsupported, type ProbedVideo } from "./video-probe";
@@ -48,7 +49,7 @@ export async function pruneMedia(
   inUse: ReadonlySet<string>,
 ): Promise<void> {
   const now = Date.now();
-  for (const kind of ["media", "proxy"] as const) {
+  for (const kind of ["media", "proxy", "denoised"] as const) {
     for (const { name, file } of await listFiles(designId, kind)) {
       if (inUse.has(name) || now - file.lastModified < ORPHAN_AGE) continue;
       await removeFile(designId, kind, name);
@@ -268,6 +269,7 @@ export async function relinkLocalVideo(
   }
   const key = keyOf(designId, object.mediaId);
   await dropProxy(designId, object.mediaId);
+  await dropDenoised(designId, object.mediaId);
   const kept = await saveMedia(designId, object.mediaId, playableFile);
   loads.delete(key);
   await resolveMedia(designId, object);

@@ -1,6 +1,11 @@
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Info, LoaderCircle, WalletCards } from "lucide-react";
+import {
+  CircleAlertIcon,
+  InfoIcon,
+  LoaderCircleIcon,
+  WalletCardsIcon,
+} from "@animateicons/react/lucide";
 import { NumericFormat } from "react-number-format";
 import z from "zod";
 
@@ -73,7 +78,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
       >
         <header className="pe-12">
           <div className="mb-4 flex size-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-            <WalletCards aria-hidden="true" className="size-5" />
+            <WalletCardsIcon aria-hidden="true" className="size-5" />
           </div>
           <WalletChargeTitle className="text-xl font-semibold">
             {t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
@@ -86,7 +91,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
         </header>
         {props.notice ? (
           <Alert data-wallet-charge-notice>
-            <Info aria-hidden="true" />
+            <InfoIcon aria-hidden="true" />
             <AlertDescription>{props.notice}</AlertDescription>
           </Alert>
         ) : null}
@@ -168,7 +173,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             role="alert"
             className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-destructive"
           >
-            <AlertCircle
+            <CircleAlertIcon
               aria-hidden="true"
               className="mt-0.5 size-4 shrink-0"
             />
@@ -195,7 +200,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
         >
           {props.isPending ? (
             <>
-              <LoaderCircle aria-hidden="true" className="animate-spin" />
+              <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
               {t("pages.app.layout.sidebar.balanceCard.chargeWallet.loading")}
             </>
           ) : (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FC } from "react";
-import { Check, Copy } from "lucide-react";
+import { CheckIcon, CopyIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { useAppTranslate } from "@/shared/hooks";
@@ -36,7 +36,7 @@ export const TrackingCode: FC<{ code: string }> = ({ code }) => {
         type="button"
         variant="ghost"
       >
-        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
       </Button>
     </div>
   );

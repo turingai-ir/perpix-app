@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { LoaderCircle, ShieldCheck } from "lucide-react";
+import { LoaderCircleIcon, ShieldCheckIcon } from "@animateicons/react/lucide";
 import { useLogin } from "../hooks/use-login";
 import { failureOf } from "../model/auth-failure";
 import { Button } from "@/components/ui/button";
@@ -69,7 +69,7 @@ export function LoginPage() {
         className="w-full max-w-sm rounded-2xl border border-border bg-card p-7 shadow-sm sm:p-9"
       >
         <div className="mb-6 flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          <ShieldCheck aria-hidden="true" className="size-6" />
+          <ShieldCheckIcon aria-hidden="true" className="size-6" />
         </div>
         <h1 id="login-title" className="text-2xl font-bold">
           {t("adminLogin.title")}
@@ -156,7 +156,7 @@ export function LoginPage() {
             className="h-12 w-full rounded-xl"
           >
             {login.isPending && (
-              <LoaderCircle aria-hidden="true" className="animate-spin" />
+              <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
             )}
             {t(login.isPending ? "adminLogin.pending" : "adminLogin.submit")}
           </Button>

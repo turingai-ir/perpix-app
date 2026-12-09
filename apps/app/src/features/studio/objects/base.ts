@@ -1,5 +1,10 @@
 import type { ComponentType } from "react";
-import type { IconProps } from "@phosphor-icons/react";
+export type IconProps = {
+  size?: number;
+  className?: string;
+  color?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+};
 import { z } from "zod";
 
 import { animationSchema } from "../model/animation/animation";

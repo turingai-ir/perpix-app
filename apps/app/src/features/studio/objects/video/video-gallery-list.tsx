@@ -1,4 +1,4 @@
-import { FilmStripIcon } from "@phosphor-icons/react";
+import { FilmIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { useInfiniteUserFiles } from "@/features/file-manager";
@@ -104,7 +104,7 @@ export function VideoGalleryList({
                   })
                 }
               >
-                <FilmStripIcon aria-hidden />
+                <FilmIcon aria-hidden />
                 <span className="truncate">{file.file_name}</span>
                 {galleryDetail(file.media_metadata) ? (
                   <span className="ms-auto shrink-0 text-footnote text-muted-foreground tabular-nums">

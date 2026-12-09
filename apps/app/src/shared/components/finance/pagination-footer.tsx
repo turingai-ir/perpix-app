@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { useAppTranslate } from "@/shared/hooks";
@@ -47,7 +47,7 @@ export function PaginationFooter({
           disabled={offset === 0 || isFetching}
           onClick={onPrevious}
         >
-          <ChevronRight aria-hidden="true" className="size-4" />
+          <ChevronRightIcon aria-hidden="true" className="size-4" />
           {t("pages.profile.finance.previous")}
         </Button>
         <Button
@@ -57,7 +57,7 @@ export function PaginationFooter({
           onClick={onNext}
         >
           {t("pages.profile.finance.next")}
-          <ChevronLeft aria-hidden="true" className="size-4" />
+          <ChevronLeftIcon aria-hidden="true" className="size-4" />
         </Button>
       </div>
     </nav>

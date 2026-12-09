@@ -1,5 +1,5 @@
 import { useMemo, type FC } from "react";
-import { DollarSign } from "lucide-react";
+import { DollarSignIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
@@ -51,7 +51,7 @@ export const ModelTokenPriceTooltip: FC<{
           />
         }
       >
-        <DollarSign className="h-4 w-4" />
+        <DollarSignIcon className="h-4 w-4" />
       </PopoverTrigger>
       <PopoverContent
         side="top"

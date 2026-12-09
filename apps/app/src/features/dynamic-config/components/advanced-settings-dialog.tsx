@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontalIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import {
@@ -52,7 +52,7 @@ export const AdvancedPromptSettingsDialog: FC<{
           />
         }
       >
-        <SlidersHorizontal className="h-4 w-4" />
+        <SlidersHorizontalIcon className="h-4 w-4" />
         {label ?? t("common.advancedSettings")}
       </DialogTrigger>
       <DialogContent className="max-h-[min(640px,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-[480px] grid-rows-[auto_minmax(0,1fr)] overflow-hidden">

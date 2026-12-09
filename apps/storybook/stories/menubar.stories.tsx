@@ -2,12 +2,12 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   CopyIcon,
-  ExportIcon,
+  ShareIcon,
   FilePlusIcon,
   FolderOpenIcon,
   ScissorsIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -84,7 +84,7 @@ export const Playground: Story = {
             <MenubarSeparator />
             <MenubarSub>
               <MenubarSubTrigger>
-                <ExportIcon aria-hidden="true" />
+                <ShareIcon aria-hidden="true" />
                 {m["menubar.export"]()}
               </MenubarSubTrigger>
               <MenubarSubContent>

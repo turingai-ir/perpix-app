@@ -10,14 +10,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import {
-  ChevronLeft,
-  ChevronRight,
-  Inbox,
-  AlertCircle,
-  ShieldAlert,
-  Loader2,
-  RefreshCw,
-} from "lucide-react";
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  InboxIcon,
+  CircleAlertIcon,
+  ShieldAlertIcon,
+  LoaderCircleIcon,
+  RefreshCwIcon,
+} from "@animateicons/react/lucide";
 import { cn } from "@/lib/utils";
 import { useAppTranslate } from "@/hooks";
 
@@ -114,7 +114,7 @@ export function DataTable<T>({
             <TableRow>
               <TableCell colSpan={columns.length} className="h-56 text-center">
                 <div className="flex flex-col items-center justify-center gap-3">
-                  <Loader2 className="size-7 animate-spin text-primary" />
+                  <LoaderCircleIcon className="size-7 animate-spin text-primary" />
                   <p className="text-sm text-muted-foreground">
                     {t("common.table.loading", {
                       defaultValue: "در حال بارگذاری داده‌ها...",
@@ -128,7 +128,7 @@ export function DataTable<T>({
               <TableCell colSpan={columns.length} className="h-56 text-center">
                 <div className="flex flex-col items-center justify-center gap-3 p-4">
                   <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-                    <ShieldAlert className="size-6" />
+                    <ShieldAlertIcon className="size-6" />
                   </span>
                   <div>
                     <p className="font-semibold text-foreground">
@@ -151,7 +151,7 @@ export function DataTable<T>({
               <TableCell colSpan={columns.length} className="h-56 text-center">
                 <div className="flex flex-col items-center justify-center gap-3 p-4">
                   <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-                    <AlertCircle className="size-6" />
+                    <CircleAlertIcon className="size-6" />
                   </span>
                   <div>
                     <p className="font-medium text-foreground">
@@ -167,7 +167,7 @@ export function DataTable<T>({
                         className="mt-3 gap-1.5"
                         onClick={onRetry}
                       >
-                        <RefreshCw className="size-3.5" />
+                        <RefreshCwIcon className="size-3.5" />
                         {t("common.table.retry", {
                           defaultValue: "تلاش دوباره",
                         })}
@@ -182,7 +182,7 @@ export function DataTable<T>({
               <TableCell colSpan={columns.length} className="h-56 text-center">
                 <div className="flex flex-col items-center justify-center gap-3 p-4">
                   <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-                    <Inbox className="size-6" />
+                    <InboxIcon className="size-6" />
                   </span>
                   <p className="text-sm text-muted-foreground">
                     {emptyMessage ||
@@ -268,7 +268,7 @@ export function DataTable<T>({
                     defaultValue: "صفحه قبل",
                   })}
                 >
-                  <ChevronRight className="size-4" />
+                  <ChevronRightIcon className="size-4" />
                 </Button>
                 <Button
                   variant="outline"
@@ -279,7 +279,7 @@ export function DataTable<T>({
                     defaultValue: "صفحه بعد",
                   })}
                 >
-                  <ChevronLeft className="size-4" />
+                  <ChevronLeftIcon className="size-4" />
                 </Button>
               </div>
             </div>

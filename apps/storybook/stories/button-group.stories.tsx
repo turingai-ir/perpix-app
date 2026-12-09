@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  ArrowClockwiseIcon,
-  ArrowCounterClockwiseIcon,
-  CaretDownIcon,
-  DownloadSimpleIcon,
-  MagnifyingGlassMinusIcon,
-  MagnifyingGlassPlusIcon,
-} from "@phosphor-icons/react";
+  RotateCwIcon,
+  RotateCcwIcon,
+  ChevronDownIcon,
+  DownloadIcon,
+  ZoomOutIcon,
+  ZoomInIcon,
+} from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import {
   ButtonGroup,
@@ -62,11 +62,11 @@ export const ZoomControls: Story = {
   render: (args) => (
     <ButtonGroup {...args}>
       <Button variant="glass" size="icon" aria-label="کوچک‌نمایی">
-        <MagnifyingGlassMinusIcon aria-hidden="true" />
+        <ZoomOutIcon aria-hidden="true" />
       </Button>
       <ButtonGroupText>۱۰۰٪</ButtonGroupText>
       <Button variant="glass" size="icon" aria-label="بزرگ‌نمایی">
-        <MagnifyingGlassPlusIcon aria-hidden="true" />
+        <ZoomInIcon aria-hidden="true" />
       </Button>
     </ButtonGroup>
   ),
@@ -76,7 +76,7 @@ export const SplitExportButton: Story = {
   render: () => (
     <ButtonGroup variant="tinted">
       <Button variant="tinted">
-        <DownloadSimpleIcon aria-hidden="true" />
+        <DownloadIcon aria-hidden="true" />
         خروجی PNG
       </Button>
       <ButtonGroupSeparator />
@@ -86,7 +86,7 @@ export const SplitExportButton: Story = {
             <Button variant="tinted" size="icon" aria-label="سایر فرمت‌ها" />
           }
         >
-          <CaretDownIcon aria-hidden="true" />
+          <ChevronDownIcon aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem>خروجی WebP</DropdownMenuItem>
@@ -102,11 +102,11 @@ export const UndoRedoSpaced: Story = {
   render: () => (
     <ButtonGroup attached={false}>
       <Button variant="glass" size="sm">
-        <ArrowCounterClockwiseIcon aria-hidden="true" />
+        <RotateCcwIcon aria-hidden="true" />
         بازگشت
       </Button>
       <Button variant="glass" size="sm">
-        <ArrowClockwiseIcon aria-hidden="true" />
+        <RotateCwIcon aria-hidden="true" />
         انجام مجدد
       </Button>
     </ButtonGroup>
@@ -117,11 +117,11 @@ export const VerticalGroup: Story = {
   render: () => (
     <ButtonGroup orientation="vertical">
       <Button variant="glass" size="icon" aria-label="بزرگ‌نمایی">
-        <MagnifyingGlassPlusIcon aria-hidden="true" />
+        <ZoomInIcon aria-hidden="true" />
       </Button>
       <ButtonGroupSeparator orientation="horizontal" />
       <Button variant="glass" size="icon" aria-label="کوچک‌نمایی">
-        <MagnifyingGlassMinusIcon aria-hidden="true" />
+        <ZoomOutIcon aria-hidden="true" />
       </Button>
     </ButtonGroup>
   ),

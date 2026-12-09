@@ -1,17 +1,17 @@
 import { useMemo, useState } from "react";
 import {
-  DollarSign,
-  RefreshCw,
-  TrendingUp,
-  ArrowRightLeft,
-  CreditCard,
-  Wallet,
-  Clock,
-  CheckCircle2,
-  Loader2,
-  Calendar,
-  Layers,
-} from "lucide-react";
+  DollarSignIcon,
+  RefreshCwIcon,
+  TrendingUpIcon,
+  ArrowRightLeftIcon,
+  CreditCardIcon,
+  WalletIcon,
+  ClockIcon,
+  CircleCheckIcon,
+  LoaderCircleIcon,
+  CalendarIcon,
+  LayersIcon,
+} from "@animateicons/react/lucide";
 import { useExchangeRate } from "../hooks/use-exchange-rate";
 import { useFinanceActions } from "../hooks/use-finance-actions";
 import { useFinanceReports } from "../hooks/use-finance-reports";
@@ -163,7 +163,7 @@ export function ExchangeRatePage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <TrendingUp className="size-6 text-primary" />
+            <TrendingUpIcon className="size-6 text-primary" />
             {t("features.finance.exchangeRate.title", {
               defaultValue: "نرخ ارز و گزارش‌های مالی",
             })}
@@ -183,9 +183,9 @@ export function ExchangeRatePage() {
           className="cursor-pointer gap-2 shadow-xs"
         >
           {isRefreshingRate ? (
-            <Loader2 className="size-4 animate-spin text-primary" />
+            <LoaderCircleIcon className="size-4 animate-spin text-primary" />
           ) : (
-            <RefreshCw className="size-4 text-primary" />
+            <RefreshCwIcon className="size-4 text-primary" />
           )}
           {t("features.finance.exchangeRate.refreshButton", {
             defaultValue: "بروزرسانی نرخ ارز",
@@ -200,13 +200,13 @@ export function ExchangeRatePage() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                <DollarSign className="size-4 text-primary" />
+                <DollarSignIcon className="size-4 text-primary" />
                 {t("features.finance.exchangeRate.usdToIrr", {
                   defaultValue: "نرخ ۱ دلار آمریکا (USD)",
                 })}
               </span>
               <Badge variant="success" className="gap-1 text-xs">
-                <CheckCircle2 className="size-3" />
+                <CircleCheckIcon className="size-3" />
                 {t("features.finance.exchangeRate.active", {
                   defaultValue: "فعال",
                 })}
@@ -216,7 +216,7 @@ export function ExchangeRatePage() {
           <CardContent className="space-y-2">
             {isRateLoading ? (
               <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" />
+                <LoaderCircleIcon className="size-4 animate-spin" />
                 {t("common.table.loading", {
                   defaultValue: "در حال دریافت...",
                 })}
@@ -250,7 +250,7 @@ export function ExchangeRatePage() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                <ArrowRightLeft className="size-4 text-primary" />
+                <ArrowRightLeftIcon className="size-4 text-primary" />
                 {t("features.finance.exchangeRate.unitRatio", {
                   defaultValue: "واحد محاسباتی میکرودلار",
                 })}
@@ -284,7 +284,7 @@ export function ExchangeRatePage() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                <Clock className="size-4 text-primary" />
+                <ClockIcon className="size-4 text-primary" />
                 {t("features.finance.exchangeRate.lastUpdate", {
                   defaultValue: "آخرین استعلام و بروزرسانی",
                 })}
@@ -313,7 +313,7 @@ export function ExchangeRatePage() {
       <Card className="border-border shadow-xs">
         <CardHeader className="border-b border-border pb-3">
           <CardTitle className="flex items-center gap-2 text-base font-semibold">
-            <ArrowRightLeft className="size-4 text-primary" />
+            <ArrowRightLeftIcon className="size-4 text-primary" />
             {t("features.finance.exchangeRate.calculatorTitle", {
               defaultValue: "تبدیل و محاسبه‌گر سریع ارز",
             })}
@@ -372,7 +372,7 @@ export function ExchangeRatePage() {
         <div className="flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-center">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <Layers className="size-5 text-primary" />
+              <LayersIcon className="size-5 text-primary" />
               {t("features.finance.reports.title", {
                 defaultValue: "گزارش‌های آماری مالی",
               })}
@@ -386,7 +386,7 @@ export function ExchangeRatePage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Calendar className="size-4 text-muted-foreground" />
+            <CalendarIcon className="size-4 text-muted-foreground" />
             <Select
               value={daysRange}
               onChange={(e) => setDaysRange(e.target.value)}
@@ -409,7 +409,7 @@ export function ExchangeRatePage() {
             onClick={() => setReportTab("payments")}
             className="cursor-pointer gap-2"
           >
-            <CreditCard className="size-4" />
+            <CreditCardIcon className="size-4" />
             {t("features.finance.reports.tabs.payments", {
               defaultValue: "گزارش پرداخت‌ها",
             })}
@@ -420,7 +420,7 @@ export function ExchangeRatePage() {
             onClick={() => setReportTab("wallets")}
             className="cursor-pointer gap-2"
           >
-            <Wallet className="size-4" />
+            <WalletIcon className="size-4" />
             {t("features.finance.reports.tabs.wallets", {
               defaultValue: "تراکنش‌های کیف پول",
             })}
@@ -431,7 +431,7 @@ export function ExchangeRatePage() {
             onClick={() => setReportTab("balances")}
             className="cursor-pointer gap-2"
           >
-            <DollarSign className="size-4" />
+            <DollarSignIcon className="size-4" />
             {t("features.finance.reports.tabs.balances", {
               defaultValue: "موجودی‌ها",
             })}
@@ -494,7 +494,7 @@ export function ExchangeRatePage() {
               />
             </div>
 
-            {/* Daily Wallet Activity */}
+            {/* Daily WalletIcon Activity */}
             <ReportBucketTable
               title={t("features.finance.reports.walletDailyTitle", {
                 defaultValue: "روند روزانه فعالیت کیف پول‌ها",
@@ -556,7 +556,7 @@ function ReportBucketTable({
       <CardContent className="p-0">
         {isLoading ? (
           <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin text-primary" />
+            <LoaderCircleIcon className="size-4 animate-spin text-primary" />
             در حال دریافت آمار...
           </div>
         ) : items.length === 0 ? (

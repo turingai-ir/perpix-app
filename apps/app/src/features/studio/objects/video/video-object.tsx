@@ -1,4 +1,4 @@
-import { FilmStripIcon } from "@phosphor-icons/react";
+import { FilmIcon } from "@animateicons/react/lucide";
 
 import type { ObjectDefinition } from "../base";
 import { VideoAddPanel } from "./video-add-panel";
@@ -21,7 +21,7 @@ export const videoObjectDefinition: ObjectDefinition<VideoObject> = {
   add: {
     category: "elements",
     labelKey: "features.studio.editor.addVideo",
-    Icon: FilmStripIcon,
+    Icon: FilmIcon,
     Panel: VideoAddPanel,
   },
 };

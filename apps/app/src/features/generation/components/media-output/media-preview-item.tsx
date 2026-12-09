@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Download, Image as ImageIcon, Video } from "lucide-react";
+import { DownloadIcon, ImageIcon as ImageIcon, VideoIcon } from "@animateicons/react/lucide";
 
 import { buttonVariants } from "@/shared/ui/button";
 import {
@@ -113,7 +113,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
                   onError={() => markMediaFailed(mediaUrl)}
                 />
                 <span className="absolute inset-0 flex items-center justify-center bg-night/10 text-night-foreground">
-                  <Video className="h-8 w-8 drop-shadow" />
+                  <VideoIcon className="h-8 w-8 drop-shadow" />
                 </span>
               </>
             )}
@@ -193,7 +193,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
                 ),
               )}
             >
-              <Download />
+              <DownloadIcon />
               {t("common.download")}
             </a>
           </div>
@@ -204,7 +204,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
 };
 
 const EmptyMediaPreview: FC<{ type: MediaType }> = ({ type }) => {
-  const Icon = type === "image" ? ImageIcon : Video;
+  const Icon = type === "image" ? ImageIcon : VideoIcon;
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground">

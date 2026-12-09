@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Images } from "lucide-react";
+import { ImageIcon } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 
 import { useAppTranslate } from "@/shared/hooks";
@@ -39,7 +39,7 @@ const PreviewHeader: FC = () => {
         to={APP_ROUTES_KEY.gallery.path}
         className="hidden min-h-11 items-center gap-2 rounded-xl border border-border bg-foreground/5 px-4 text-sm transition-colors hover:bg-foreground/10 md:flex"
       >
-        <Images className="size-4" aria-hidden="true" />
+        <ImageIcon className="size-4" aria-hidden="true" />
         {t("pages.designPreview.nav.gallery")}
       </Link>
       <Link
@@ -47,7 +47,7 @@ const PreviewHeader: FC = () => {
         aria-label={t("pages.designPreview.nav.gallery")}
         className="flex size-12 items-center justify-center rounded-xl border border-border bg-foreground/5 md:hidden"
       >
-        <Images className="size-5" aria-hidden="true" />
+        <ImageIcon className="size-5" aria-hidden="true" />
       </Link>
     </header>
   );

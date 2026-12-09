@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontalIcon } from "@animateicons/react/lucide";
 import { useEffect, useRef } from "react";
 
 import { VideoDurationControl } from "./video-duration-control";
@@ -82,7 +82,7 @@ export function VideoStudioSettings({
       {advanced.length > 0 && (
         <details ref={advancedRef} className="group/adv border-t border-border">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs text-muted-foreground after:ms-auto after:text-xl after:content-['+'] group-open/adv:after:content-['−'] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <SlidersHorizontal size={16} aria-hidden="true" />
+            <SlidersHorizontalIcon size={16} aria-hidden="true" />
             {t("pages.generation.video.studio.advanced")}
           </summary>
           <div className="grid gap-2 py-2">{advanced.map(renderField)}</div>

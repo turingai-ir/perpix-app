@@ -5,6 +5,6 @@ export interface MediaStoreApi {
     designId: string,
     name: string,
     file: Blob,
-    kind?: "media" | "proxy",
+    kind?: "media" | "proxy" | "denoised",
   ) => Promise<void>;
 }

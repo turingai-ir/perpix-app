@@ -9,7 +9,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { useFileDetail } from "../hooks/use-file-detail";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { Download, ExternalLink, Eye, Clock, File } from "lucide-react";
+import {
+  DownloadIcon,
+  ExternalLinkIcon,
+  EyeIcon,
+  ClockIcon,
+  FileIcon,
+} from "@animateicons/react/lucide";
 
 interface FilePreviewDialogProps {
   open: boolean;
@@ -42,7 +48,7 @@ export function FilePreviewDialog({
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Eye className="size-5 text-primary" />
+            <EyeIcon className="size-5 text-primary" />
             {t("features.files.previewTitle", {
               defaultValue: "پیش‌نمایش فایل",
             })}
@@ -101,7 +107,7 @@ export function FilePreviewDialog({
                 />
               ) : (
                 <div className="space-y-3 py-6 text-center">
-                  <File className="mx-auto size-14 text-muted-foreground" />
+                  <FileIcon className="mx-auto size-14 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">
                     پیش‌نمایش مستقیم برای فرمت ({activeContentType || "عمومی"})
                     در مرورگر امکان‌پذیر نیست.
@@ -113,7 +119,7 @@ export function FilePreviewDialog({
             {/* Actions & Expiry Info */}
             <div className="flex flex-col gap-3 rounded-lg border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Clock className="size-3.5" />
+                <ClockIcon className="size-3.5" />
                 <span>
                   اعتبار لینک تا:{" "}
                   <strong className="font-mono text-foreground" dir="ltr">
@@ -134,7 +140,7 @@ export function FilePreviewDialog({
                     "gap-1.5 text-xs",
                   )}
                 >
-                  <ExternalLink className="size-3.5" />
+                  <ExternalLinkIcon className="size-3.5" />
                   باز کردن در تب جدید
                 </a>
 
@@ -146,7 +152,7 @@ export function FilePreviewDialog({
                     "gap-1.5 text-xs",
                   )}
                 >
-                  <Download className="size-3.5" />
+                  <DownloadIcon className="size-3.5" />
                   دانلود فایل
                 </a>
               </div>

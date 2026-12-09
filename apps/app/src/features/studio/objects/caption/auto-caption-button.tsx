@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { SparklesIcon } from "@animateicons/react/lucide";
 
+import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import {
   RadioGroup,
@@ -7,6 +9,7 @@ import {
   RadioGroupItem,
 } from "@perpix/ui/components/radio-group";
 import { toast } from "@perpix/ui/components/toast";
+import { Typography } from "@perpix/ui/components/typography";
 import { usePresets } from "./presets/use-presets";
 import { useAppTranslate } from "@/shared/hooks";
 import { HttpStatus } from "@/shared/utils";
@@ -137,7 +140,13 @@ export function AutoCaptionPanel({
       closeLabel={t("features.studio.close")}
       footer={
         <>
-          <Button disabled={working} onClick={() => void start()}>
+          <Button
+            variant="brand"
+            disabled={working}
+            loading={working}
+            onClick={() => void start()}
+          >
+            <SparklesIcon aria-hidden />
             {t(
               working
                 ? "features.studio.caption.workingShort"
@@ -153,6 +162,26 @@ export function AutoCaptionPanel({
       }
     >
       <div className="flex flex-col gap-block">
+        <div className="flex items-center gap-2.5 rounded-card border border-border/50 bg-muted/50 px-inset py-2.5">
+          <Badge variant="brand" size="sm" className="shrink-0 gap-1">
+            {working ? (
+              <span
+                className="size-1.5 animate-pulse rounded-full bg-current"
+                aria-hidden
+              />
+            ) : (
+              <SparklesIcon className="size-3" aria-hidden />
+            )}
+            {t("features.studio.caption.aiBadge")}
+          </Badge>
+          <Typography variant="footnote" tone="muted" className="min-w-0">
+            {t(
+              working
+                ? `features.studio.caption.stage.${stage === "idle" ? "transcribing" : stage}`
+                : "features.studio.caption.aiPrecisionHint",
+            )}
+          </Typography>
+        </div>
         {candidates && candidates.length > 1 && onSelectVideo ? (
           <fieldset className="flex thin-scrollbar min-w-0 gap-1.5 overflow-x-auto border-0 p-0 pb-0.5">
             <legend className="sr-only">

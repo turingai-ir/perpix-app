@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  Cpu,
-  ExternalLink,
-  RotateCcw,
-  BarChart3,
-  ListFilter,
-} from "lucide-react";
+  CpuIcon,
+  ExternalLinkIcon,
+  RotateCcwIcon,
+  ChartNoAxesColumnIcon,
+  ListFilterIcon,
+} from "@animateicons/react/lucide";
 import {
   useAiGatewayRequestsList,
   type AiGatewayRequestsRowItem,
@@ -175,7 +175,7 @@ export function AiGatewayRequestsListPage() {
                 "h-8 gap-1 text-xs",
               )}
             >
-              <ExternalLink className="size-3.5" />
+              <ExternalLinkIcon className="size-3.5" />
               {t("common.details", { defaultValue: "جزئیات" })}
             </Link>
           </div>
@@ -198,7 +198,7 @@ export function AiGatewayRequestsListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Cpu aria-hidden="true" className="size-4" />
+          <CpuIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -232,7 +232,7 @@ export function AiGatewayRequestsListPage() {
           onClick={() => setActiveTab("list")}
           className="cursor-pointer gap-2"
         >
-          <ListFilter className="size-4" />
+          <ListFilterIcon className="size-4" />
           {t("features.ai.gateway.tabs.list", {
             defaultValue: "لیست درخواست‌ها",
           })}
@@ -243,7 +243,7 @@ export function AiGatewayRequestsListPage() {
           onClick={() => setActiveTab("reports")}
           className="cursor-pointer gap-2"
         >
-          <BarChart3 className="size-4" />
+          <ChartNoAxesColumnIcon className="size-4" />
           {t("features.ai.gateway.tabs.reports", {
             defaultValue: "گزارش‌های Gateway",
           })}
@@ -315,7 +315,7 @@ export function AiGatewayRequestsListPage() {
                 onClick={resetFilters}
                 className="gap-1.5 self-start sm:self-auto"
               >
-                <RotateCcw className="size-3.5" />
+                <RotateCcwIcon className="size-3.5" />
                 {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
               </Button>
             )}

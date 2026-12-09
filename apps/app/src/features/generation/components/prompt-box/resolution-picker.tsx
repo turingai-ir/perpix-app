@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, ChevronDown, Gem } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, GemIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import {
@@ -65,14 +65,14 @@ export function ResolutionPicker({
                     />
                   }
                 >
-                  <Gem
+                  <GemIcon
                     aria-hidden="true"
                     className="size-4 text-muted-foreground"
                   />
                   <bdi dir="ltr" className="font-semibold">
                     {value}
                   </bdi>
-                  <ChevronDown
+                  <ChevronDownIcon
                     aria-hidden="true"
                     className="ms-auto size-4 text-muted-foreground"
                   />
@@ -110,7 +110,7 @@ export function ResolutionPicker({
                           </span>
                         </span>
                         {selected && (
-                          <Check
+                          <CheckIcon
                             aria-hidden="true"
                             className="size-4 shrink-0 text-primary"
                           />

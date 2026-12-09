@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Radio } from "lucide-react";
+import { RadioIcon } from "@animateicons/react/lucide";
 
 import { formatLocalizedNumber } from "@/shared/utils";
 import {
@@ -25,7 +25,7 @@ export const PaymentHistoryPage: FC = () => {
         artLabel={t("pages.profile.finance.paymentArt")}
       >
         <span className={FINANCE_CHIP_CLASS}>
-          <Radio aria-hidden="true" />
+          <RadioIcon aria-hidden="true" />
           <strong>
             {t("pages.profile.finance.resultCount", {
               value: formatLocalizedNumber({ value: payments.length }),

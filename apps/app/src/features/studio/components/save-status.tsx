@@ -1,4 +1,4 @@
-import { CloudArrowUpIcon, CloudCheckIcon } from "@phosphor-icons/react";
+import { CloudUploadIcon, CloudCheckIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
@@ -28,7 +28,7 @@ export function SaveStatus({ status, onRetry }: SaveStatusProps) {
       {/* On a phone a quiet state is an icon, leaving the bar's room to the title; a problem is always spelled out. */}
       {status === "saved" || status === "saving" ? (
         <span className="text-muted-foreground sm:hidden" aria-hidden>
-          {status === "saved" ? <CloudCheckIcon /> : <CloudArrowUpIcon />}
+          {status === "saved" ? <CloudCheckIcon /> : <CloudUploadIcon />}
         </span>
       ) : null}
       <Typography

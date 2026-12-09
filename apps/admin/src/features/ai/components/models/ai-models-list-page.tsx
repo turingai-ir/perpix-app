@@ -1,15 +1,15 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
 import {
-  Cpu,
-  PlusCircle,
-  Edit,
-  RotateCcw,
-  CheckCircle2,
-  XCircle,
-  Link2,
-  ListOrdered,
-} from "lucide-react";
+  CpuIcon,
+  CirclePlusIcon,
+  SquarePenIcon,
+  RotateCcwIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  LinkIcon,
+  ListOrderedIcon,
+} from "@animateicons/react/lucide";
 import {
   useAiModelsList,
   type AiModelsRowItem,
@@ -213,12 +213,12 @@ export function AiModelsListPage() {
               variant="default"
               className="gap-1 bg-emerald-600 text-white"
             >
-              <CheckCircle2 className="size-3" />
+              <CircleCheckIcon className="size-3" />
               فعال
             </Badge>
           ) : (
             <Badge variant="secondary" className="gap-1">
-              <XCircle className="size-3" />
+              <CircleXIcon className="size-3" />
               غیرفعال
             </Badge>
           );
@@ -239,7 +239,7 @@ export function AiModelsListPage() {
                 nativeButton={false}
                 render={<Link to={modelDetailPath(item.uuid)} />}
               >
-                <Link2 className="size-3.5" />
+                <LinkIcon className="size-3.5" />
                 ارائه‌دهندگان
               </Button>
               <Button
@@ -248,7 +248,7 @@ export function AiModelsListPage() {
                 className="h-8 gap-1 text-xs"
                 onClick={() => handleEditClick(item)}
               >
-                <Edit className="size-3.5" />
+                <SquarePenIcon className="size-3.5" />
                 ویرایش
               </Button>
               <Button
@@ -279,7 +279,7 @@ export function AiModelsListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Cpu aria-hidden="true" className="size-4" />
+          <CpuIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -306,11 +306,11 @@ export function AiModelsListPage() {
               onClick={() => setIsOrderDialogOpen(true)}
               className="gap-2"
             >
-              <ListOrdered className="size-4" />
+              <ListOrderedIcon className="size-4" />
               ترتیب نمایش
             </Button>
             <Button onClick={handleCreateClick} className="gap-2">
-              <PlusCircle className="size-4" />
+              <CirclePlusIcon className="size-4" />
               {t("features.ai.models.newModel", {
                 defaultValue: "مدل جدید",
               })}
@@ -381,7 +381,7 @@ export function AiModelsListPage() {
             onClick={resetFilters}
             className="gap-1.5 self-start sm:self-auto"
           >
-            <RotateCcw className="size-3.5" />
+            <RotateCcwIcon className="size-3.5" />
             {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
           </Button>
         )}

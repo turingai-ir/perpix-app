@@ -1,4 +1,4 @@
-import { AudioLines, Film } from "lucide-react";
+import { AudioLinesIcon, FilmIcon } from "@animateicons/react/lucide";
 
 import type { FilePreviewUrls, UserFileItem } from "@/features/file-manager";
 import { DASHBOARD_FILE_MEDIA_CLASS } from "../model/dashboard-styles";
@@ -33,7 +33,7 @@ export function DashboardFileVisual({
       />
     );
   }
-  const MediaIcon = file.content_type.startsWith("video/") ? Film : AudioLines;
+  const MediaIcon = file.content_type.startsWith("video/") ? FilmIcon : AudioLinesIcon;
   return (
     <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-(--image-accent-soft) to-(--video-accent-soft)">
       <MediaIcon className="h-8 w-8 text-muted-foreground" />

@@ -19,7 +19,7 @@ import {
   type Plugin,
 } from "chart.js";
 import { Chart as ReactChartjsChart } from "react-chartjs-2";
-import { ChartBarIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { ChartBarIcon, CircleAlertIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "@perpix/ui/components/button";
 import { Skeleton } from "@perpix/ui/components/skeleton";
@@ -502,7 +502,7 @@ function ChartCanvas<TType extends ChartType = ChartType>({
           role="alert"
           className="flex h-full w-full flex-col items-center justify-center gap-group rounded-card border border-destructive/25 bg-destructive/8 p-inset text-center"
         >
-          <WarningCircleIcon
+          <CircleAlertIcon
             className="size-6 text-destructive"
             aria-hidden="true"
           />

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  CaretLeftIcon,
-  CaretRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   MinusIcon,
   PauseIcon,
   PlayIcon,
   PlusIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 
 import type { CaptionWord } from "@perpix/caption-renderer";
 import {
@@ -43,12 +43,7 @@ function TimeStepper({ label, ms, onStep }: TimeStepperProps) {
         >
           <MinusIcon aria-hidden />
         </NudgeButton>
-        <Typography
-          render={<output />}
-          variant="subhead"
-          weight="medium"
-          numeric
-        >
+        <Typography render={<output />} variant="subhead" numeric>
           {formatTime(ms / 1000)}
         </Typography>
         <NudgeButton
@@ -132,11 +127,7 @@ function PlayWordButton({
       )}
       onClick={() => (playing ? playhead.pause() : onPlayFromWord())}
     >
-      {playing ? (
-        <PauseIcon weight="fill" aria-hidden />
-      ) : (
-        <PlayIcon weight="fill" aria-hidden />
-      )}
+      {playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
     </Button>
   );
 }
@@ -165,7 +156,7 @@ export function WordEditor({
           aria-label={t("features.studio.caption.previousWord")}
           onClick={() => onMove(index - 1)}
         >
-          <CaretRightIcon className="ltr:rotate-180" aria-hidden />
+          <ChevronRightIcon className="ltr:rotate-180" aria-hidden />
         </Button>
         <Input
           className="flex-1"
@@ -183,7 +174,7 @@ export function WordEditor({
           aria-label={t("features.studio.caption.nextWord")}
           onClick={() => onMove(index + 1)}
         >
-          <CaretLeftIcon className="ltr:rotate-180" aria-hidden />
+          <ChevronLeftIcon className="ltr:rotate-180" aria-hidden />
         </Button>
         {playhead && onPlayFromWord ? (
           <PlayWordButton playhead={playhead} onPlayFromWord={onPlayFromWord} />

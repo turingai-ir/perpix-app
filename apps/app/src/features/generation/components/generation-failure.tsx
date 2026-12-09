@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { CircleAlertIcon, RefreshCwIcon } from "@animateicons/react/lucide";
 
 import { TrackingCode } from "./tracking-code";
 
@@ -33,7 +33,7 @@ export const GenerationFailure: FC<GenerationFailureProps> = ({
   >
     <div className="flex items-start gap-3">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background/75">
-        <AlertCircle aria-hidden="true" className="size-5 text-destructive" />
+        <CircleAlertIcon aria-hidden="true" className="size-5 text-destructive" />
       </span>
       <div className="flex flex-col gap-1">
         <p className="text-sm leading-6 font-semibold">{title}</p>
@@ -55,7 +55,7 @@ export const GenerationFailure: FC<GenerationFailureProps> = ({
       >
         {/* `isRetrying` is page-wide busy state, not this card's retry: the
             new turn shows its own progress, so the icon must not spin. */}
-        <RefreshCw aria-hidden="true" />
+        <RefreshCwIcon aria-hidden="true" />
         {retryLabel}
       </Button>
     ) : null}

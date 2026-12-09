@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  Receipt,
-  Copy,
-  Check,
-  RotateCcw,
-  ArrowUpRight,
-  ArrowDownLeft,
-  RefreshCw,
-} from "lucide-react";
+  ReceiptIcon,
+  CopyIcon,
+  CheckIcon,
+  RotateCcwIcon,
+  ArrowUpRightIcon,
+  ArrowDownLeftIcon,
+  RefreshCwIcon,
+} from "@animateicons/react/lucide";
 import {
   useTransactionsList,
   type TransactionsRowItem,
@@ -123,9 +123,9 @@ export function TransactionsListPage() {
                 className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <Check className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="size-3.5 text-emerald-600" />
                 ) : (
-                  <Copy className="size-3.5" />
+                  <CopyIcon className="size-3.5" />
                 )}
               </button>
             </div>
@@ -171,7 +171,7 @@ export function TransactionsListPage() {
           if (tx.type === "DEPOSIT") {
             return (
               <Badge variant="success" className="gap-1">
-                <ArrowDownLeft className="size-3" />
+                <ArrowDownLeftIcon className="size-3" />
                 {t("features.finance.transactions.typeLabels.DEPOSIT", {
                   defaultValue: "واریز",
                 })}
@@ -181,7 +181,7 @@ export function TransactionsListPage() {
           if (tx.type === "WITHDRAW") {
             return (
               <Badge variant="destructive" className="gap-1">
-                <ArrowUpRight className="size-3" />
+                <ArrowUpRightIcon className="size-3" />
                 {t("features.finance.transactions.typeLabels.WITHDRAW", {
                   defaultValue: "برداشت",
                 })}
@@ -190,7 +190,7 @@ export function TransactionsListPage() {
           }
           return (
             <Badge variant="warning" className="gap-1">
-              <RefreshCw className="size-3" />
+              <RefreshCwIcon className="size-3" />
               {t("features.finance.transactions.typeLabels.REFUND", {
                 defaultValue: "استرداد",
               })}
@@ -267,7 +267,7 @@ export function TransactionsListPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Receipt aria-hidden="true" className="size-4" />
+          <ReceiptIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -373,7 +373,7 @@ export function TransactionsListPage() {
               onClick={resetFilters}
               className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground"
             >
-              <RotateCcw className="size-3" />
+              <RotateCcwIcon className="size-3" />
               {t("common.resetFilters", {
                 defaultValue: "پاک کردن همه فیلترها",
               })}

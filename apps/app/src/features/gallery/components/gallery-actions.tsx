@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { DownloadIcon, Trash2Icon } from "@animateicons/react/lucide";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import {
@@ -52,7 +52,7 @@ export function GalleryActions({
         disabled={!downloadUrl}
         onClick={() => downloadUrl && downloadFile(downloadUrl)}
       >
-        <Download />
+        <DownloadIcon />
       </Button>
       <Dialog
         open={open}
@@ -72,7 +72,7 @@ export function GalleryActions({
             />
           }
         >
-          <Trash2 />
+          <Trash2Icon />
         </DialogTrigger>
         <DialogContent
           className="glass-blur overflow-hidden rounded-3xl border border-glass-edge bg-glass-strong bg-[linear-gradient(145deg,color-mix(in_oklch,var(--night-foreground)_7%,transparent),transparent_45%)] p-5 shadow-modal inset-shadow-highlight [--glass-blur:28px] [--glass-saturate:150%]"

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PaletteIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { PaletteIcon, PencilIcon } from "@animateicons/react/lucide";
 
 import { ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
@@ -21,7 +21,7 @@ export function TextProperties({
     <>
       <ToolbarGroup aria-label={t("features.studio.editor.textLabel")}>
         <DockAction
-          icon={<PencilSimpleIcon aria-hidden />}
+          icon={<PencilIcon aria-hidden />}
           label={t("features.studio.editor.editShort")}
           aria-label={t("features.studio.editor.editText")}
           onClick={() => onEdit?.()}

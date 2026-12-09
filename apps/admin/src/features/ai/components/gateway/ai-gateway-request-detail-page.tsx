@@ -1,5 +1,12 @@
 import { useParams, Link } from "react-router";
-import { Cpu, User, Calendar, Coins, Wallet, RefreshCw } from "lucide-react";
+import {
+  CpuIcon,
+  UserIcon,
+  CalendarIcon,
+  CoinsIcon,
+  WalletIcon,
+  RefreshCwIcon,
+} from "@animateicons/react/lucide";
 import { useAiGatewayRequestDetail } from "../../hooks/use-ai-gateway-request-detail";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
 import { Badge } from "@/components/ui/badge";
@@ -68,7 +75,7 @@ export function AiGatewayRequestDetailPage() {
           onClick={() => void refetch()}
           className="gap-1.5"
         >
-          <RefreshCw className="size-4" />
+          <RefreshCwIcon className="size-4" />
           {t("common.refresh", { defaultValue: "بارگذاری مجدد" })}
         </Button>
       }
@@ -78,7 +85,7 @@ export function AiGatewayRequestDetailPage() {
           <Card className="md:col-span-2">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-bold">
-                <Cpu className="size-4 text-primary" />
+                <CpuIcon className="size-4 text-primary" />
                 {t("features.ai.gateway.overview", {
                   defaultValue: "اطلاعات کلی درخواست",
                 })}
@@ -96,7 +103,7 @@ export function AiGatewayRequestDetailPage() {
                       to={`/users/${generation.user_uuid}`}
                       className="inline-flex items-center gap-1.5 font-mono font-semibold text-primary hover:underline"
                     >
-                      <User className="size-3.5" />
+                      <UserIcon className="size-3.5" />
                       {generation.user_uuid}
                     </Link>
                   ) : (
@@ -167,7 +174,7 @@ export function AiGatewayRequestDetailPage() {
                   })}
                 >
                   <span className="inline-flex items-center gap-1.5" dir="ltr">
-                    <Calendar className="size-3.5" />
+                    <CalendarIcon className="size-3.5" />
                     {formatDate(generation?.created_at)}
                   </span>
                 </Field>
@@ -195,7 +202,7 @@ export function AiGatewayRequestDetailPage() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base font-bold">
-                  <Coins className="size-4 text-emerald-600" />
+                  <CoinsIcon className="size-4 text-emerald-600" />
                   {t("features.ai.gateway.costs", { defaultValue: "هزینه" })}
                 </CardTitle>
               </CardHeader>
@@ -224,7 +231,7 @@ export function AiGatewayRequestDetailPage() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base font-bold">
-                  <Wallet className="size-4" />
+                  <WalletIcon className="size-4" />
                   رزرو کیف پول
                 </CardTitle>
               </CardHeader>

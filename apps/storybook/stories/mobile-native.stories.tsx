@@ -2,16 +2,16 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   HouseIcon,
-  VideoCameraIcon,
-  FolderSimpleIcon,
+  VideoIcon,
+  FolderIcon,
   UserIcon,
-  SparkleIcon,
+  SparklesIcon,
   SlidersHorizontalIcon,
   TrashIcon,
   CheckIcon,
   PlayIcon,
-  DotsThreeVerticalIcon,
-} from "@phosphor-icons/react";
+  EllipsisVerticalIcon,
+} from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
@@ -119,7 +119,7 @@ function MobileAppExperienceView() {
                   >
                     <span>{style}</span>
                     {selectedStyle === style ? (
-                      <CheckIcon size={18} weight="bold" />
+                      <CheckIcon size={18} />
                     ) : null}
                   </Button>
                 ))}
@@ -145,11 +145,11 @@ function MobileAppExperienceView() {
                 />
               }
             >
-              <DotsThreeVerticalIcon size={20} />
+              <EllipsisVerticalIcon size={20} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem>
-                <SparkleIcon size={16} />
+                <SparklesIcon size={16} />
                 {m["mobileNative.autoAudioOptimization"]()}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -178,7 +178,7 @@ function MobileAppExperienceView() {
               aria-label={m["mobileNative.playPreview"]()}
               className="z-10 shadow-overlay"
             >
-              <PlayIcon size={26} weight="fill" />
+              <PlayIcon size={26} />
             </Button>
             <div className="absolute start-3 end-3 bottom-2.5 flex items-center justify-between text-caption text-white/90">
               <span className="font-medium">
@@ -204,7 +204,7 @@ function MobileAppExperienceView() {
 
           <div className="flex gap-2 pt-1">
             <Button variant="brand" className="flex-1 gap-1.5">
-              <SparkleIcon size={18} />
+              <SparklesIcon size={18} />
               {m["common.aiSubtitleGeneration"]()}
             </Button>
 
@@ -253,7 +253,7 @@ function MobileAppExperienceView() {
               className="h-16 min-w-[130px] shrink-0 scroll-snap-start flex-col items-center justify-center gap-1 rounded-control text-footnote"
               onClick={() => triggerHaptic("light")}
             >
-              <SparkleIcon size={20} className="text-primary" />
+              <SparklesIcon size={20} className="text-primary" />
               <span>{m["mobileNative.trimSilences"]()}</span>
             </Button>
             <Button
@@ -261,7 +261,7 @@ function MobileAppExperienceView() {
               className="h-16 min-w-[155px] shrink-0 scroll-snap-start flex-col items-center justify-center gap-1 rounded-control text-footnote"
               onClick={() => triggerHaptic("light")}
             >
-              <VideoCameraIcon size={20} className="text-cyan-500" />
+              <VideoIcon size={20} className="text-cyan-500" />
               <span>{m["mobileNative.verticalFrame"]()}</span>
             </Button>
             <Button
@@ -269,7 +269,7 @@ function MobileAppExperienceView() {
               className="h-16 min-w-[130px] shrink-0 scroll-snap-start flex-col items-center justify-center gap-1 rounded-control text-footnote"
               onClick={() => triggerHaptic("light")}
             >
-              <SparkleIcon size={20} className="text-accent-pink" />
+              <SparklesIcon size={20} className="text-accent-pink" />
               <span>{m["common.liveTranslation"]()}</span>
             </Button>
           </div>
@@ -325,7 +325,6 @@ function MobileAppExperienceView() {
           >
             <HouseIcon
               size={22}
-              weight={activeTab === "home" ? "fill" : "regular"}
             />
             <span>{m["common.home"]()}</span>
           </Button>
@@ -342,9 +341,8 @@ function MobileAppExperienceView() {
               setActiveTab("studio");
             }}
           >
-            <VideoCameraIcon
+            <VideoIcon
               size={22}
-              weight={activeTab === "studio" ? "fill" : "regular"}
             />
             <span>{m["common.studio"]()}</span>
           </Button>
@@ -361,9 +359,8 @@ function MobileAppExperienceView() {
               setActiveTab("projects");
             }}
           >
-            <FolderSimpleIcon
+            <FolderIcon
               size={22}
-              weight={activeTab === "projects" ? "fill" : "regular"}
             />
             <span>{m["common.projects"]()}</span>
           </Button>
@@ -382,7 +379,6 @@ function MobileAppExperienceView() {
           >
             <UserIcon
               size={22}
-              weight={activeTab === "profile" ? "fill" : "regular"}
             />
             <span>{m["common.account"]()}</span>
           </Button>

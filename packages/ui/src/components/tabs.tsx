@@ -7,7 +7,7 @@ import {
 } from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { useDirection } from "@base-ui/react/direction-provider";
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { ChevronLeftIcon, ChevronRightIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@perpix/ui/lib/utils";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
@@ -298,7 +298,7 @@ function TabsList({
             onClick={scrollStart}
             className="absolute start-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
           >
-            <CaretLeftIcon
+            <ChevronLeftIcon
               aria-hidden="true"
               className="size-4 rtl:rotate-180"
             />
@@ -357,7 +357,7 @@ function TabsList({
             onClick={scrollEnd}
             className="absolute end-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
           >
-            <CaretRightIcon
+            <ChevronRightIcon
               aria-hidden="true"
               className="size-4 rtl:rotate-180"
             />

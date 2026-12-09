@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  History,
-  Check,
-  Copy,
-  CheckCircle2,
-  XCircle,
-  Calendar,
-  Layers,
-  Loader2,
-} from "lucide-react";
+  HistoryIcon,
+  CheckIcon,
+  CopyIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  CalendarIcon,
+  LayersIcon,
+  LoaderCircleIcon,
+} from "@animateicons/react/lucide";
 import {
   useSubscriptionOperations,
   type SubscriptionOperationRowItem,
@@ -123,14 +123,14 @@ export function SubscriptionOperationsPage() {
         cell: (item) =>
           item.completed ? (
             <Badge variant="success" className="gap-1">
-              <CheckCircle2 className="size-3" />
+              <CircleCheckIcon className="size-3" />
               {t("features.subscriptions.operations.success", {
                 defaultValue: "موفق",
               })}
             </Badge>
           ) : (
             <Badge variant="destructive" className="gap-1">
-              <XCircle className="size-3" />
+              <CircleXIcon className="size-3" />
               {t("features.subscriptions.operations.failed", {
                 defaultValue: "ناموفق",
               })}
@@ -158,9 +158,9 @@ export function SubscriptionOperationsPage() {
               className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {copiedId === item.user_uuid ? (
-                <Check className="size-3 text-emerald-600" />
+                <CheckIcon className="size-3 text-emerald-600" />
               ) : (
-                <Copy className="size-3" />
+                <CopyIcon className="size-3" />
               )}
             </button>
           </div>
@@ -183,9 +183,9 @@ export function SubscriptionOperationsPage() {
               className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {copiedId === item.actor_uuid ? (
-                <Check className="size-3 text-emerald-600" />
+                <CheckIcon className="size-3 text-emerald-600" />
               ) : (
-                <Copy className="size-3" />
+                <CopyIcon className="size-3" />
               )}
             </button>
           </div>
@@ -211,7 +211,7 @@ export function SubscriptionOperationsPage() {
       {/* Header */}
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <History aria-hidden="true" className="size-4" />
+          <HistoryIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
           <span>
@@ -248,7 +248,7 @@ export function SubscriptionOperationsPage() {
               onClick={() => setActiveTab("logs")}
               className="cursor-pointer gap-2"
             >
-              <History className="size-4" />
+              <HistoryIcon className="size-4" />
               {t("features.subscriptions.operations.tabs.logs", {
                 defaultValue: "سوابق عملیات",
               })}
@@ -259,7 +259,7 @@ export function SubscriptionOperationsPage() {
               onClick={() => setActiveTab("reports")}
               className="cursor-pointer gap-2"
             >
-              <Layers className="size-4" />
+              <LayersIcon className="size-4" />
               {t("features.subscriptions.operations.tabs.reports", {
                 defaultValue: "گزارش‌های آماری",
               })}
@@ -295,14 +295,14 @@ export function SubscriptionOperationsPage() {
         <div className="space-y-6">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <h2 className="flex items-center gap-2 text-base font-bold">
-              <Layers className="size-4 text-primary" />
+              <LayersIcon className="size-4 text-primary" />
               {t("features.subscriptions.operations.reportsTitle", {
                 defaultValue: "گزارش‌های دوره‌ای اشتراک‌ها",
               })}
             </h2>
 
             <div className="flex items-center gap-2">
-              <Calendar className="size-4 text-muted-foreground" />
+              <CalendarIcon className="size-4 text-muted-foreground" />
               <Select
                 value={daysRange}
                 onChange={(e) => setDaysRange(e.target.value)}
@@ -373,7 +373,7 @@ function SubscriptionBucketTable({
       <CardContent className="p-0">
         {isLoading ? (
           <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin text-primary" />
+            <LoaderCircleIcon className="size-4 animate-spin text-primary" />
             در حال دریافت گزارش...
           </div>
         ) : items.length === 0 ? (

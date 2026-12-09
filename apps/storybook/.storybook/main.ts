@@ -27,7 +27,7 @@ const config: StorybookConfig = {
         "react/jsx-runtime",
         "react/jsx-dev-runtime",
         "react-dom/client",
-        "lucide-react",
+        "@animateicons/react/lucide",
         "@perpix/ui > clsx",
         "@perpix/ui > tailwind-merge",
       ],

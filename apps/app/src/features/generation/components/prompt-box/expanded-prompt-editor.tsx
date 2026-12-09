@@ -1,5 +1,5 @@
 import { type ComponentProps, useEffect, useRef, useState } from "react";
-import { Maximize2, X } from "lucide-react";
+import { Maximize2Icon, XIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@/shared/ui/button";
 import {
@@ -75,7 +75,7 @@ export function ExpandedPromptEditor({
             setOpen(true);
           }}
         >
-          <Maximize2 aria-hidden="true" />
+          <Maximize2Icon aria-hidden="true" />
         </Button>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -103,7 +103,7 @@ export function ExpandedPromptEditor({
                 />
               }
             >
-              <X aria-hidden="true" />
+              <XIcon aria-hidden="true" />
             </DialogClose>
           </DialogHeader>
           <textarea

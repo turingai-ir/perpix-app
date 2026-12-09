@@ -1,4 +1,4 @@
-import { ClipboardPaste, LoaderCircle, Upload } from "lucide-react";
+import { ClipboardPasteIcon, LoaderCircleIcon, UploadIcon } from "@animateicons/react/lucide";
 import type { ChangeEventHandler, FC } from "react";
 
 import { Button, buttonVariants } from "@/shared/ui/button";
@@ -58,7 +58,7 @@ export const NewFileUploadCard: FC<NewFileUploadCardProps> = ({
             disabled={disabled || isUploading}
             onClick={onPasteClick}
           >
-            <ClipboardPaste />
+            <ClipboardPasteIcon />
             {t("features.mediaUploader.newFile.paste")}
           </Button>
         )}
@@ -72,12 +72,12 @@ export const NewFileUploadCard: FC<NewFileUploadCardProps> = ({
           )}
         >
           {isUploading ? (
-            <LoaderCircle
+            <LoaderCircleIcon
               aria-hidden="true"
               className="motion-safe:animate-spin"
             />
           ) : (
-            <Upload />
+            <UploadIcon />
           )}
           {isUploading
             ? t("common.uploading")

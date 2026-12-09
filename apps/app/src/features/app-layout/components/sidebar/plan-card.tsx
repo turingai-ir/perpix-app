@@ -1,5 +1,5 @@
 import { type CSSProperties, type FC } from "react";
-import { ArrowUpLeft, Crown, Sparkles } from "lucide-react";
+import { ArrowUpLeftIcon, CrownIcon, SparklesIcon } from "@animateicons/react/lucide";
 
 import { Skeleton } from "@/shared/ui/skeleton";
 import { usePlanTiers, usePricingFeature } from "@/features/pricing";
@@ -54,7 +54,7 @@ const AppLayoutSidebarPlanCard: FC = () => {
           className="grid size-9 flex-none place-items-center rounded-xl bg-gradient-to-br from-[var(--plan-accent-2)] to-[var(--plan-accent)] text-night-foreground shadow-[0_6px_16px_color-mix(in_srgb,var(--plan-accent)_38%,transparent)] [&_svg]:size-[1.1rem]"
           aria-hidden="true"
         >
-          {isFree ? <Sparkles /> : <Crown />}
+          {isFree ? <SparklesIcon /> : <CrownIcon />}
         </span>
         <div className="flex min-w-0 flex-1 flex-col leading-snug">
           <small className="text-caption text-muted-foreground">
@@ -107,7 +107,7 @@ const AppLayoutSidebarPlanCard: FC = () => {
           className="hover-capable:hover:-translate-y-px hover-capable:hover:brightness-110 hover-capable:[&:hover_svg]:-translate-x-0.5 hover-capable:[&:hover_svg]:-translate-y-0.5 h-11 w-full justify-between rounded-xl border-0 bg-gradient-to-r from-[var(--plan-accent-2)] to-[var(--plan-accent)] px-4 text-subhead font-bold text-night-foreground shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_28%,transparent),0_8px_22px_color-mix(in_srgb,var(--plan-accent)_32%,transparent)] transition-[transform,filter] duration-200 ease-out-quint group-data-[tone=expiring]/plan:text-night group-data-[tone=top]/plan:text-night hover:bg-transparent active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:transition-transform"
         >
           <span>{ctaLabel}</span>
-          <ArrowUpLeft aria-hidden="true" />
+          <ArrowUpLeftIcon aria-hidden="true" />
         </Button>
       ) : null}
     </section>

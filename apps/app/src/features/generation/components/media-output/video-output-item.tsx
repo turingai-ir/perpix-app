@@ -1,5 +1,10 @@
 import { useRef } from "react";
-import { Check, Clapperboard, Download, Expand } from "lucide-react";
+import {
+  CheckIcon,
+  ClapperboardIcon,
+  DownloadIcon,
+  ExpandIcon,
+} from "@animateicons/react/lucide";
 
 import { useVideoOutput } from "../../hooks/use-video-output";
 import { VideoOutputDialog } from "./video-output-dialog";
@@ -55,12 +60,12 @@ export function VideoOutputItem({ fileId, index = 0 }: Props) {
       >
         <VideoOutputHeader>
           <VideoOutputTitle>
-            <Clapperboard aria-hidden="true" />
+            <ClapperboardIcon aria-hidden="true" />
             {label}
           </VideoOutputTitle>
           {previewUrl && !hasMediaError ? (
             <VideoOutputBadge>
-              <Check aria-hidden="true" />
+              <CheckIcon aria-hidden="true" />
               {t("pages.generation.video.output.ready")}
             </VideoOutputBadge>
           ) : null}
@@ -108,7 +113,7 @@ export function VideoOutputItem({ fileId, index = 0 }: Props) {
                 disabled={!downloadUrl}
                 onClick={download}
               >
-                <Download aria-hidden="true" />
+                <DownloadIcon aria-hidden="true" />
                 {t("common.download")}
               </Button>
               <DialogTrigger
@@ -121,7 +126,7 @@ export function VideoOutputItem({ fileId, index = 0 }: Props) {
                   />
                 }
               >
-                <Expand aria-hidden="true" />
+                <ExpandIcon aria-hidden="true" />
                 {t("pages.generation.video.output.preview")}
               </DialogTrigger>
             </VideoOutputActions>

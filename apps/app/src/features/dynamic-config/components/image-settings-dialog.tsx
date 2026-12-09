@@ -1,5 +1,10 @@
 import { useRef, useState } from "react";
-import { Check, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import {
+  CheckIcon,
+  RotateCcwIcon,
+  SlidersHorizontalIcon,
+  XIcon,
+} from "@animateicons/react/lucide";
 import { Button } from "@/shared/ui/button";
 import {
   Dialog,
@@ -82,7 +87,7 @@ export function ImageSettingsDialog({
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <SlidersHorizontal aria-hidden="true" className="size-4" />
+        <SlidersHorizontalIcon aria-hidden="true" className="size-4" />
         {title}
         {settings.changed.length > 0 && (
           <Badge
@@ -121,7 +126,7 @@ export function ImageSettingsDialog({
         >
           <div className="flex items-center gap-3">
             <span className="grid size-11 flex-none place-items-center rounded-lg border border-primary/28 bg-primary/12 text-primary shadow-[inset_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent),0_8px_24px_color-mix(in_srgb,var(--primary)_12%,transparent)] [&_svg]:size-5">
-              <SlidersHorizontal aria-hidden="true" />
+              <SlidersHorizontalIcon aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
               <Title className="text-lg leading-relaxed font-semibold">
@@ -140,7 +145,7 @@ export function ImageSettingsDialog({
               aria-label={t("pages.generation.image.studio.settings.close")}
               onClick={() => setOpen(false)}
             >
-              <X aria-hidden="true" />
+              <XIcon aria-hidden="true" />
             </Button>
           </div>
           <Description className="mt-4 text-subhead leading-loose text-muted-foreground">
@@ -167,7 +172,7 @@ export function ImageSettingsDialog({
               disabled={disabled || validating || !settings.changed.length}
               onClick={settings.reset}
             >
-              <RotateCcw aria-hidden="true" />
+              <RotateCcwIcon aria-hidden="true" />
               {t("pages.generation.image.studio.settings.reset")}
             </Button>
             <Button
@@ -176,7 +181,7 @@ export function ImageSettingsDialog({
               onPointerDown={(event) => event.preventDefault()}
               onClick={() => void confirm()}
             >
-              <Check aria-hidden="true" />
+              <CheckIcon aria-hidden="true" />
               {t("pages.generation.image.studio.settings.confirm")}
             </Button>
           </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BadgePercent } from "lucide-react";
+import { BadgePercentIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -53,7 +53,7 @@ export function TopupDiscountHint({
     >
       {saving > 0 ? (
         <p className="flex items-center gap-2">
-          <BadgePercent aria-hidden="true" className="size-4 shrink-0" />
+          <BadgePercentIcon aria-hidden="true" className="size-4 shrink-0" />
           {t(`${KEY}.discountNow`, { amount: formatTomanAmount(saving) })}
         </p>
       ) : null}

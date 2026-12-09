@@ -1,17 +1,17 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
-  Users,
-  Copy,
-  Check,
-  Eye,
-  ShieldCheck,
-  ShieldAlert,
-  UserCheck,
-  UserX,
-  RotateCcw,
-  BarChart3,
-} from "lucide-react";
+  UsersIcon,
+  CopyIcon,
+  CheckIcon,
+  EyeIcon,
+  ShieldCheckIcon,
+  ShieldAlertIcon,
+  UserCheckIcon,
+  UserXIcon,
+  RotateCcwIcon,
+  ChartNoAxesColumnIcon,
+} from "@animateicons/react/lucide";
 import { useUsersList, type UsersRowItem } from "../hooks/use-users-list";
 import { useUsersReports } from "../hooks/use-users-reports";
 import { ReportBucketList } from "@/components/custom/report-bucket-list";
@@ -145,9 +145,9 @@ export function UsersListPage() {
                 className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <Check className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="size-3.5 text-emerald-600" />
                 ) : (
-                  <Copy className="size-3.5" />
+                  <CopyIcon className="size-3.5" />
                 )}
               </button>
             </div>
@@ -173,14 +173,14 @@ export function UsersListPage() {
                   variant="default"
                   className="gap-1 bg-amber-600 text-white hover:bg-amber-600"
                 >
-                  <ShieldAlert className="size-3" />
+                  <ShieldAlertIcon className="size-3" />
                   {t("features.users.roles.superadmin", {
                     defaultValue: "مدیر ارشد",
                   })}
                 </Badge>
               ) : isAdmin ? (
                 <Badge variant="default" className="gap-1">
-                  <ShieldCheck className="size-3" />
+                  <ShieldCheckIcon className="size-3" />
                   {t("features.users.roles.admin", { defaultValue: "مدیر" })}
                 </Badge>
               ) : (
@@ -202,12 +202,12 @@ export function UsersListPage() {
         cell: (user) =>
           user.is_active ? (
             <Badge variant="success" className="gap-1">
-              <UserCheck className="size-3" />
+              <UserCheckIcon className="size-3" />
               {t("features.users.statuses.active", { defaultValue: "فعال" })}
             </Badge>
           ) : (
             <Badge variant="destructive" className="gap-1">
-              <UserX className="size-3" />
+              <UserXIcon className="size-3" />
               {t("features.users.statuses.banned", { defaultValue: "مسدود" })}
             </Badge>
           ),
@@ -258,7 +258,7 @@ export function UsersListPage() {
               "gap-1.5 text-xs",
             )}
           >
-            <Eye className="size-3.5" />
+            <EyeIcon className="size-3.5" />
             {t("features.users.actions.viewDetail", { defaultValue: "جزئیات" })}
           </Link>
         ),
@@ -273,7 +273,7 @@ export function UsersListPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-            <Users aria-hidden="true" className="size-4" />
+            <UsersIcon aria-hidden="true" className="size-4" />
             <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
             <span>/</span>
             <span className="font-medium text-foreground">
@@ -296,7 +296,7 @@ export function UsersListPage() {
           aria-expanded={showStats}
           onClick={() => setShowStats((v) => !v)}
         >
-          <BarChart3 className="size-4" />
+          <ChartNoAxesColumnIcon className="size-4" />
           {t("features.users.stats", { defaultValue: "آمار کاربران" })}
         </Button>
       </div>
@@ -433,7 +433,7 @@ export function UsersListPage() {
               onClick={resetFilters}
               className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground"
             >
-              <RotateCcw className="size-3" />
+              <RotateCcwIcon className="size-3" />
               {t("features.users.filters.reset", {
                 defaultValue: "پاک کردن همه فیلترها",
               })}
@@ -442,7 +442,7 @@ export function UsersListPage() {
         )}
       </div>
 
-      {/* Users Data Table */}
+      {/* UsersIcon Data Table */}
       <DataTable
         columns={columns}
         data={data?.items ? Array.from(data.items) : undefined}

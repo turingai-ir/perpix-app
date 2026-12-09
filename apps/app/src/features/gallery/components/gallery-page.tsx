@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { AlertCircle, Images, Search } from "lucide-react";
+import { CircleAlertIcon, ImageIcon, SearchIcon } from "@animateicons/react/lucide";
 import { Button } from "@/shared/ui/button";
 import { GalleryFileCard } from "./gallery-file-card";
 import { GalleryHeader } from "./gallery-header";
@@ -60,7 +60,7 @@ export const GalleryPage: FC = () => {
       {userFilesState.isError ? (
         <div role="alert" className="mb-6 space-y-3 rounded-2xl border p-5">
           <p className="flex items-center gap-2">
-            <AlertCircle className="size-5" />
+            <CircleAlertIcon className="size-5" />
             {t("pages.gallery.error.description")}
           </p>
           <Button
@@ -75,14 +75,14 @@ export const GalleryPage: FC = () => {
       ) : null}
       {isEmpty ? (
         <GalleryState
-          icon={<Images className="size-8" />}
+          icon={<ImageIcon className="size-8" />}
           title={t("pages.gallery.empty.title")}
           description={t("pages.gallery.empty.description")}
         />
       ) : null}
       {isSearchEmpty ? (
         <GalleryState
-          icon={<Search className="size-8" />}
+          icon={<SearchIcon className="size-8" />}
           title={t("pages.gallery.studio.noResults")}
           description={t("pages.gallery.studio.noResultsHint")}
         />

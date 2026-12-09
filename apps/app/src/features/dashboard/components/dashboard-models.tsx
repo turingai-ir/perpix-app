@@ -1,4 +1,10 @@
-import { ArrowUpLeft, AudioLines, Image, Type, Video } from "lucide-react";
+import {
+  ArrowUpLeftIcon,
+  AudioLinesIcon,
+  ImageIcon,
+  TypeIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
 import { Link } from "react-router";
 import {
   DASHBOARD_MODEL_CARD_CLASS,
@@ -19,10 +25,10 @@ interface DashboardModelsProps {
 }
 
 const outputIcon = {
-  AUDIO: AudioLines,
-  IMAGE: Image,
-  TEXT: Type,
-  VIDEO: Video,
+  AUDIO: AudioLinesIcon,
+  IMAGE: ImageIcon,
+  TEXT: TypeIcon,
+  VIDEO: VideoIcon,
 };
 
 export function DashboardModels({ isLoading, models }: DashboardModelsProps) {
@@ -75,7 +81,7 @@ export function DashboardModels({ isLoading, models }: DashboardModelsProps) {
                     })}
                   </span>
                 </span>
-                <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition group-hover:text-foreground" />
+                <ArrowUpLeftIcon className="h-4 w-4 text-muted-foreground transition group-hover:text-foreground" />
               </Link>
             );
           })}

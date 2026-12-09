@@ -1,7 +1,7 @@
 import { useRef, type ComponentProps, type ReactNode } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
-import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
+import { ChevronDownIcon, CheckIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { SelectFieldDropdown } from "@perpix/ui/components/_select/select-field-dropdown";
 import { SelectFieldOptions } from "@perpix/ui/components/_select/select-field-options";
@@ -87,7 +87,7 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon className="ms-auto flex items-center">
-        <CaretDownIcon
+        <ChevronDownIcon
           aria-hidden="true"
           className="text-muted-foreground transition-transform duration-(--duration-press) group-data-popup-open/select-trigger:rotate-180 motion-reduce:transition-none"
         />

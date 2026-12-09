@@ -1,13 +1,13 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  TextAlignCenterIcon,
-  TextAlignLeftIcon,
-  TextAlignRightIcon,
-  TextBIcon,
-  TextItalicIcon,
-  TextUnderlineIcon,
-} from "@phosphor-icons/react";
+  AlignCenterIcon,
+  AlignLeftIcon,
+  AlignRightIcon,
+  BoldIcon,
+  ItalicIcon,
+  UnderlineIcon,
+} from "@animateicons/react/lucide";
 import { Toggle } from "@perpix/ui/components/toggle";
 import {
   ToggleGroup,
@@ -56,7 +56,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   render: (args) => (
     <Toggle {...args} aria-label="ضخیم">
-      <TextBIcon aria-hidden="true" />
+      <BoldIcon aria-hidden="true" />
       <span>ضخیم</span>
     </Toggle>
   ),
@@ -76,13 +76,13 @@ export const StudioToolbarGroups: Story = {
           aria-label="تراز متن"
         >
           <ToggleGroupItem value="start" aria-label="تراز ابتدا">
-            <TextAlignRightIcon className="ltr:rotate-180" aria-hidden="true" />
+            <AlignRightIcon className="ltr:rotate-180" aria-hidden="true" />
           </ToggleGroupItem>
           <ToggleGroupItem value="center" aria-label="وسط‌چین">
-            <TextAlignCenterIcon aria-hidden="true" />
+            <AlignCenterIcon aria-hidden="true" />
           </ToggleGroupItem>
           <ToggleGroupItem value="end" aria-label="تراز انتها">
-            <TextAlignLeftIcon className="ltr:rotate-180" aria-hidden="true" />
+            <AlignLeftIcon className="ltr:rotate-180" aria-hidden="true" />
           </ToggleGroupItem>
         </ToggleGroup>
 
@@ -94,13 +94,13 @@ export const StudioToolbarGroups: Story = {
           aria-label="قالب‌بندی متن"
         >
           <ToggleGroupItem value="bold" aria-label="ضخیم">
-            <TextBIcon aria-hidden="true" />
+            <BoldIcon aria-hidden="true" />
           </ToggleGroupItem>
           <ToggleGroupItem value="italic" aria-label="کج">
-            <TextItalicIcon aria-hidden="true" />
+            <ItalicIcon aria-hidden="true" />
           </ToggleGroupItem>
           <ToggleGroupItem value="underline" aria-label="زیرخط">
-            <TextUnderlineIcon aria-hidden="true" />
+            <UnderlineIcon aria-hidden="true" />
           </ToggleGroupItem>
         </ToggleGroup>
       </div>

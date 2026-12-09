@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDaysIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { dayjs } from "@/shared/lib/dayjs";
@@ -45,7 +45,7 @@ export function WalletMobileList({
               {formatTokenAmount(transaction.balance_after)} {t("common.token")}
             </span>
             <span className="flex items-center gap-1">
-              <CalendarDays aria-hidden="true" className="size-3.5" />
+              <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
               {dayjs(transaction.created_at)
                 .calendar("jalali")
                 .locale("fa")

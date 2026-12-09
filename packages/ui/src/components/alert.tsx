@@ -1,11 +1,11 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
 import {
-  CheckCircleIcon,
+  CircleCheckIcon,
   InfoIcon,
-  WarningCircleIcon,
-  XCircleIcon,
+  CircleAlertIcon,
+  CircleXIcon,
   XIcon,
-} from "@phosphor-icons/react";
+} from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
@@ -68,9 +68,9 @@ const STATUS_ICONS: Record<
 > = {
   default: { Icon: InfoIcon, className: "text-muted-foreground" },
   info: { Icon: InfoIcon, className: "text-info" },
-  success: { Icon: CheckCircleIcon, className: "text-success" },
-  warning: { Icon: WarningCircleIcon, className: "text-warning" },
-  destructive: { Icon: XCircleIcon, className: "text-destructive" },
+  success: { Icon: CircleCheckIcon, className: "text-success" },
+  warning: { Icon: CircleAlertIcon, className: "text-warning" },
+  destructive: { Icon: CircleXIcon, className: "text-destructive" },
 };
 
 type AlertProps = ComponentProps<"div"> &

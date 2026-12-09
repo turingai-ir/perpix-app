@@ -11,7 +11,7 @@ import {
 } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { CheckIcon, CircleNotchIcon, XIcon } from "@phosphor-icons/react";
+import { CheckIcon, LoaderCircleIcon, XIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useDragScroll } from "@perpix/ui/hooks/use-drag-scroll";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
@@ -376,7 +376,7 @@ function Chip({
   };
 
   const leadingContent = loading ? (
-    <CircleNotchIcon
+    <LoaderCircleIcon
       className="animate-spin motion-reduce:animate-none"
       aria-hidden="true"
     />

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { DeviceMobileIcon } from "@phosphor-icons/react";
+import { SmartphoneIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
@@ -67,7 +67,7 @@ export function VideoAddPanel({
     >
       <div className="flex flex-col gap-block" aria-busy={busy}>
         <Button disabled={busy} onClick={() => picker.current?.click()}>
-          <DeviceMobileIcon aria-hidden />
+          <SmartphoneIcon aria-hidden />
           {t("features.studio.video.fromDevice")}
         </Button>
         <input

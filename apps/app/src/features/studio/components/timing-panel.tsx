@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ClockIcon, MinusIcon, PlusIcon } from "@phosphor-icons/react";
+import { ClockIcon, MinusIcon, PlusIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
@@ -80,7 +80,7 @@ export function TimingPanel({
             {formatTime(timing.start)} ← {formatTime(end)}
           </output>
           <div className="flex items-center justify-between gap-3">
-            <Typography variant="subhead" weight="medium">
+            <Typography variant="subhead">
               {t("features.studio.timeline.timingStart")}
             </Typography>
             <fieldset className="flex items-center gap-1 border-0 p-0">
@@ -118,7 +118,7 @@ export function TimingPanel({
             </fieldset>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <Typography variant="subhead" weight="medium">
+            <Typography variant="subhead">
               {t("features.studio.timeline.timingLength")}
             </Typography>
             <fieldset className="flex items-center gap-1 border-0 p-0">

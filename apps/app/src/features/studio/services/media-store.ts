@@ -48,7 +48,7 @@ export async function saveMedia(
 /** Writes `file` to the design's folder of `kind`; see `saveMedia` for what the answer means. */
 export async function saveFile(
   designId: string,
-  kind: "media" | "proxy",
+  kind: "media" | "proxy" | "denoised",
   name: string,
   file: Blob,
 ): Promise<boolean> {
@@ -74,7 +74,7 @@ async function saveInWorker(
   designId: string,
   name: string,
   file: Blob,
-  kind: "media" | "proxy",
+  kind: "media" | "proxy" | "denoised",
 ) {
   if (typeof Worker === "undefined") throw new Error("No workers");
   const port = createWorkerPort<MediaStoreApi>(

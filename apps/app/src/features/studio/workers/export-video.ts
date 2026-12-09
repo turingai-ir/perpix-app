@@ -24,6 +24,7 @@ import {
   DEFAULT_EXPORT_QUALITY,
   QUALITY_MAX_SIDE,
 } from "../model/export-quality";
+import { registerFonts } from "../objects/caption/font-registry";
 import { loadPainterResources } from "../objects/painters";
 import { createDocumentPainter } from "../renderer/document-painter";
 import type { ExportRequest, ExportResult } from "./export-api";
@@ -111,6 +112,7 @@ export async function exportVideo(
   });
   if (!codec) throw new ExportUnsupported();
 
+  await registerFonts(request.fonts);
   await loadPainterResources();
   const canvas = new OffscreenCanvas(plan.width, plan.height);
   const context = canvas.getContext("2d", { alpha: false });
@@ -120,6 +122,7 @@ export async function exportVideo(
     request.document,
     request.media,
     audioHost,
+    request.sound,
   );
   let audioCodec: AudioCodec | null = null;
   if (mixer.audible) {
@@ -137,6 +140,10 @@ export async function exportVideo(
     fps: plan.fps,
     format: request.format,
     media: Object.entries(request.media).map(([id, blob]) => [id, blob.size]),
+    sound: Object.entries(request.sound ?? {}).map(([id, blob]) => [
+      id,
+      blob.size,
+    ]),
   });
   const job = await openJob(key, codec, audioCodec);
   const { manifest } = job;

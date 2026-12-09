@@ -1,4 +1,4 @@
-import { ArrowUpLeft, Crown, Wallet } from "lucide-react";
+import { ArrowUpLeftIcon, CrownIcon, WalletIcon } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 
 import { useActiveSubscription } from "@/features/pricing";
@@ -62,7 +62,7 @@ export function AccountGlance() {
       <div className="mt-7 grid gap-3">
         <div className={STAT_CLASS}>
           <div className={cn(STAT_ICON_CLASS, "bg-success/15 text-success")}>
-            <Wallet aria-hidden="true" className="size-5" />
+            <WalletIcon aria-hidden="true" className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground">
@@ -78,7 +78,7 @@ export function AccountGlance() {
         </div>
         <div className={STAT_CLASS}>
           <div className={cn(STAT_ICON_CLASS, "bg-review/15 text-review")}>
-            <Crown aria-hidden="true" className="size-5" />
+            <CrownIcon aria-hidden="true" className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground">
@@ -94,14 +94,14 @@ export function AccountGlance() {
           to={APP_ROUTES_KEY.profile.walletTransactions.path}
         >
           {t("pages.profile.settings.walletHistory")}
-          <ArrowUpLeft aria-hidden="true" className="size-4" />
+          <ArrowUpLeftIcon aria-hidden="true" className="size-4" />
         </Link>
         <Link
           className={QUICK_LINK_CLASS}
           to={APP_ROUTES_KEY.profile.payments.path}
         >
           {t("pages.profile.settings.paymentHistory")}
-          <ArrowUpLeft aria-hidden="true" className="size-4" />
+          <ArrowUpLeftIcon aria-hidden="true" className="size-4" />
         </Link>
       </div>
     </SettingsAsidePanel>

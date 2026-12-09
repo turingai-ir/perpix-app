@@ -6,6 +6,7 @@ import type { LiveObjectOverride } from "../model/canvas-geometry";
 import { isVisibleAt } from "../model/timeline";
 import { paintOf } from "../objects/painters";
 import type { DesignObject } from "../objects/registry";
+import { fontEpoch } from "../objects/caption/font-registry";
 import { displayCanvas } from "../objects/video/video-display";
 
 interface ObjectEntry {
@@ -16,6 +17,8 @@ interface ObjectEntry {
   appearanceKey: string;
   /** What a caption's picture was made from: a new template or new words ask for a new picture. */
   captionLook: readonly [unknown, unknown] | null;
+  /** The fonts that were drawable when its picture was made. */
+  fonts: number;
   lastCaptionMs: number;
 }
 
@@ -215,6 +218,7 @@ export async function createPixiSurfaceRenderer(
           canvas: objCanvas,
           appearanceKey: key,
           captionLook: captionLookOf(object),
+          fonts: fontEpoch(),
           lastCaptionMs: -1,
         };
         entries.set(object.id, entry);
@@ -289,6 +293,11 @@ export async function createPixiSurfaceRenderer(
           if (videoChanged) syncSource(entry);
         } else if (object.kind === "caption") {
           const timeMs = Math.round(time * 1000);
+          // A font that became drawable since the picture was made: it is drawn again, at the same time.
+          if (entry.fonts !== fontEpoch()) {
+            entry.fonts = fontEpoch();
+            entry.lastCaptionMs = -1;
+          }
           if (entry.lastCaptionMs !== timeMs) {
             entry.lastCaptionMs = timeMs;
             paintOffscreenObject(

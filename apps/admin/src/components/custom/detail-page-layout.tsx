@@ -1,6 +1,11 @@
 import * as React from "react";
 import { Link } from "react-router";
-import { ArrowRight, RefreshCw, AlertCircle, Loader2 } from "lucide-react";
+import {
+  ArrowRightIcon,
+  RefreshCwIcon,
+  CircleAlertIcon,
+  LoaderCircleIcon,
+} from "@animateicons/react/lucide";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -83,7 +88,7 @@ export function DetailPageLayout({
               "gap-1 text-xs",
             )}
           >
-            <ArrowRight className="size-3.5" />
+            <ArrowRightIcon className="size-3.5" />
             {backLabel || t("common.back", { defaultValue: "بازگشت" })}
           </Link>
         )}
@@ -116,7 +121,7 @@ export function DetailPageLayout({
       {isLoading ? (
         <div className="flex h-80 items-center justify-center rounded-2xl border border-border bg-card p-6">
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="size-8 animate-spin text-primary" />
+            <LoaderCircleIcon className="size-8 animate-spin text-primary" />
             <p className="text-sm text-muted-foreground">
               {t("common.loading", {
                 defaultValue: "در حال دریافت اطلاعات...",
@@ -128,7 +133,7 @@ export function DetailPageLayout({
         <div className="flex h-80 items-center justify-center rounded-2xl border border-border bg-card p-6">
           <div className="flex flex-col items-center gap-3 text-center">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-              <AlertCircle className="size-6" />
+              <CircleAlertIcon className="size-6" />
             </span>
             <p className="font-medium text-foreground">
               {errorMessage ||
@@ -141,7 +146,7 @@ export function DetailPageLayout({
                 onClick={onRetry}
                 className="gap-1.5"
               >
-                <RefreshCw className="size-3.5" />
+                <RefreshCwIcon className="size-3.5" />
                 {t("common.retry", { defaultValue: "تلاش دوباره" })}
               </Button>
             )}

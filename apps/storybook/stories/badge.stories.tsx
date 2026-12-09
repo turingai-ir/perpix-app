@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   BellIcon,
-  CheckCircleIcon,
-  SparkleIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react";
+  CircleCheckIcon,
+  SparklesIcon,
+  CircleAlertIcon,
+} from "@animateicons/react/lucide";
 import { Avatar } from "@perpix/ui/components/avatar";
 import { Badge, BadgeAnchor } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
@@ -86,19 +86,19 @@ export const AllVariants: Story = {
     <div className="flex max-w-lg flex-wrap items-center justify-center gap-group">
       <Badge variant="default">{m["badge.default"]()}</Badge>
       <Badge variant="brand">
-        <SparkleIcon aria-hidden="true" />
+        <SparklesIcon aria-hidden="true" />
         {m["badge.featured"]()}
       </Badge>
       <Badge variant="tinted">{m["common.processing"]()}</Badge>
       <Badge variant="info">{m["common.notice"]()}</Badge>
       <Badge variant="glass">{m["badge.previewVersion"]()}</Badge>
       <Badge variant="success">
-        <CheckCircleIcon aria-hidden="true" />
+        <CircleCheckIcon aria-hidden="true" />
         {m["common.completed"]()}
       </Badge>
       <Badge variant="warning">{m["badge.pendingApproval"]()}</Badge>
       <Badge variant="destructive">
-        <WarningCircleIcon aria-hidden="true" />
+        <CircleAlertIcon aria-hidden="true" />
         {m["common.failed"]()}
       </Badge>
       <Badge variant="outline">{m["badge.draft"]()}</Badge>

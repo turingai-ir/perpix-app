@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router";
-import { Bot, User, Calendar, MessageSquare, Search } from "lucide-react";
+import {
+  BotIcon,
+  UserIcon,
+  CalendarIcon,
+  MessageSquareIcon,
+  SearchIcon,
+} from "@animateicons/react/lucide";
 import {
   useAiTaskDetail,
   useAiTaskMessages,
@@ -119,7 +125,7 @@ export function AiTaskDetailPage() {
               className="h-7 gap-1 text-xs"
               onClick={() => handleOpenResultDialog(item)}
             >
-              <Search className="size-3" />
+              <SearchIcon className="size-3" />
               {t("features.ai.tasks.messages.checkResult", {
                 defaultValue: "بررسی نتیجه",
               })}
@@ -164,7 +170,7 @@ export function AiTaskDetailPage() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-bold">
-                <Bot className="size-4 text-primary" />
+                <BotIcon className="size-4 text-primary" />
                 {t("features.ai.tasks.overview", {
                   defaultValue: "مشخصات وظیفه",
                 })}
@@ -174,7 +180,7 @@ export function AiTaskDetailPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <User className="size-3.5" />
+                    <UserIcon className="size-3.5" />
                     {t("features.ai.tasks.user", { defaultValue: "کاربر" })}
                   </span>
                   <div>
@@ -193,7 +199,7 @@ export function AiTaskDetailPage() {
 
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Bot className="size-3.5" />
+                    <BotIcon className="size-3.5" />
                     {t("features.ai.tasks.type", {
                       defaultValue: "نوع پردازش",
                     })}
@@ -205,7 +211,7 @@ export function AiTaskDetailPage() {
 
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Calendar className="size-3.5" />
+                    <CalendarIcon className="size-3.5" />
                     {t("features.ai.tasks.createdAt", {
                       defaultValue: "تاریخ ثبت",
                     })}
@@ -219,7 +225,7 @@ export function AiTaskDetailPage() {
 
                 <div className="space-y-1">
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Calendar className="size-3.5" />
+                    <CalendarIcon className="size-3.5" />
                     {t("features.ai.tasks.updatedAt", {
                       defaultValue: "آخرین بروزرسانی",
                     })}
@@ -238,7 +244,7 @@ export function AiTaskDetailPage() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base font-bold">
-                <MessageSquare className="size-4 text-primary" />
+                <MessageSquareIcon className="size-4 text-primary" />
                 {t("features.ai.tasks.messagesList", {
                   defaultValue: "پیام‌های این وظیفه",
                 })}

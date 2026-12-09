@@ -1,5 +1,5 @@
 import { useId, useMemo } from "react";
-import { PencilSimpleLineIcon } from "@phosphor-icons/react";
+import { NotebookPenIcon } from "@animateicons/react/lucide";
 
 import { CaptionPreview } from "@perpix/caption-renderer/react";
 import { type Anchor, type CaptionTemplate } from "@perpix/caption-renderer";
@@ -10,12 +10,14 @@ import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Switch } from "@perpix/ui/components/switch";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { CaptionFontPicker } from "./caption-font-picker";
 import { usePresets } from "./presets/use-presets";
 import type { CaptionPreset } from "./presets/preset";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import type { CaptionObject } from "./caption-model";
 import {
   sampleOf,
+  withFont,
   withAnchor,
   withPreset,
   withSafeZone,
@@ -148,7 +150,7 @@ export function CaptionStylePanel({
         <div className="flex w-full items-center justify-end gap-2">
           {onEditWords ? (
             <Button variant="outline" onClick={onEditWords}>
-              <PencilSimpleLineIcon aria-hidden />
+              <NotebookPenIcon aria-hidden />
               {t("features.studio.caption.editWordsAction")}
             </Button>
           ) : null}
@@ -159,6 +161,14 @@ export function CaptionStylePanel({
       }
     >
       <div className="flex flex-col gap-block">
+        {open ? (
+          <CaptionFontPicker
+            family={object.template.base.font.family}
+            onSelect={(family) =>
+              onChange({ template: withFont(object.template, family) })
+            }
+          />
+        ) : null}
         {presets.isPending ? (
           <Skeleton
             className="h-28"
@@ -240,12 +250,7 @@ export function CaptionStylePanel({
           className="flex items-center justify-between gap-group"
         >
           <span>
-            <Typography
-              render={<span />}
-              variant="subhead"
-              weight="semibold"
-              className="block"
-            >
+            <Typography render={<span />} variant="subhead" className="block">
               {t("features.studio.caption.safeZone")}
             </Typography>
             <Typography

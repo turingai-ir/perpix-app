@@ -1,6 +1,6 @@
 ---
 name: perpix-ui-kit
-description: The PerPix UI standard. Use before building, changing or reviewing any component in packages/ui, any Storybook story, or any app screen that migrates to @perpix/ui. Covers Liquid Glass surfaces, Base UI primitives written with shadcn conventions, design-language roles, CSS-only motion, Phosphor icons, RTL, mobile-first sizing and accessibility.
+description: The PerPix UI standard. Use before building, changing or reviewing any component in packages/ui, any Storybook story, or any app screen that migrates to @perpix/ui. Covers Liquid Glass surfaces, Base UI primitives written with shadcn conventions, design-language roles, CSS-only UI motion, @animateicons/react/lucide icons, RTL, mobile-first sizing and accessibility.
 ---
 
 # PerPix UI kit standard
@@ -178,11 +178,9 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `direction-provider` | Direction context for synchronous RTL and LTR subtrees. |
 
 ## 4. Icons
-- Use `@phosphor-icons/react` with the `XIcon` names (`XIcon`, `CheckIcon`, `CaretLeftIcon`). Do not use lucide or inline SVG for UI icons.
-- Decorative icons get `aria-hidden`. Size comes from the parent (buttons set `size-4` by default) or a `size-*` class. Glyph minimum is `size-4` (16px) for icons that are a control on their own; `size-3` only for marks sized to caption text (badge, chip, link, checkbox mark).
-- Weight is `regular` by default. Use `fill` only for the active or selected state (active tab, selected item); do not use `bold`, `duotone` or `thin`. One exception: dot glyphs (`DotsThreeIcon`, `DotsThreeVerticalIcon`) and check marks are drawn with tiny shapes at `regular` (each dot is about 1.5px at 16px), so they use `weight="bold"`; a three-dots menu trigger is `weight="bold"` at `size-5` inside an `icon-sm` button.
-- Directional icons (carets, arrows) mirror in RTL with `rtl:rotate-180` (or `rtl:-scale-x-100` for asymmetric icons).
-- Every tsconfig that type-checks Phosphor needs the `paths` entry `"react": ["./node_modules/@types/react"]`, `"react/*": ["./node_modules/@types/react/*"]`. Copy it from `packages/ui/tsconfig.json`.
+- Use `@animateicons/react/lucide` with Lucide `XIcon` names (`XIcon`, `CheckIcon`, `ChevronLeftIcon`, `EllipsisVerticalIcon`). Do not use inline SVG for UI icons.
+- Decorative icons get `aria-hidden`. Size comes from the parent (`[&_svg]:size-4` in buttons/inputs) or `size={...}` / `size-*` class. Glyph minimum is `size-4` (16px) for icons that are a control on their own; `size-3` only for marks sized to caption text (badge, chip, link, checkbox mark).
+- Directional icons (chevrons, arrows) mirror in RTL with `rtl:rotate-180` (or `rtl:-scale-x-100` for asymmetric icons).
 
 ## 5. Motion
 
@@ -193,7 +191,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 - **Utilities:** `motion-fade` (scrims), `motion-pop` (menus, popovers, tooltips, dialogs, scaling from `--transform-origin`), `motion-sheet` (edge slide with a spring, drag-aware), `pressable` (scales to 97% on tap), `focus-ring` (outline).
 - **Duration tokens:** tap 100ms, press 150ms, exit 160ms, enter 260ms, sheet 320ms, page 380ms. Easings are `--ease-enter`, `--ease-exit` and `--ease-spring`. Exits are always faster than entries.
 - **Pages:** React Router `viewTransition`, or `withViewTransition()` from `@perpix/ui/lib/view-transition`.
-- **Libraries:** no animation library in `packages/ui` (no GSAP, Motion, Animate UI or react-spring). GSAP lives only in the canvas studio, for seekable timelines.
+- **Libraries:** no extra animation library in `packages/ui` (no GSAP, Animate UI or react-spring); `@animateicons/react/lucide` is the only exception for icon micro-animations. GSAP lives only in the canvas studio, for seekable timelines.
 - **Reduced motion:** a short fade remains. Controls work from the first frame, and every gesture has a button or Escape equivalent.
 
 ## 6. Mobile-first and the native-app feel
