@@ -30,6 +30,7 @@ import { AiTaskEventsProvider } from "@/features/ai-task-events";
 
 import { ShellFx } from "./shell-fx";
 import { ShellPullRefresh } from "./shell-pull-refresh";
+import { ShellScrollRestoration } from "./shell-scroll-restoration";
 import AppLayoutSidebar from "./sidebar";
 import HeaderSlogan from "./header-slogan";
 import AccountWidget from "./account-widget/account-widget";
@@ -96,6 +97,7 @@ export const AppLayout: FC = () => {
       <Backdrop />
       <ShellFx />
       <ShellPullRefresh />
+      <ShellScrollRestoration />
       <RouteProgress />
       <PaymentRedirectPortal />
       <AiTaskEventsProvider />

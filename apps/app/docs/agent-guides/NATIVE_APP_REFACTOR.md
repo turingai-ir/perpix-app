@@ -8,6 +8,22 @@
 
 ---
 
+
+## وضعیت اجرا (به‌روز می‌شود)
+
+| فاز | وضعیت | نکته |
+|---|---|---|
+| ۰ | ✅ | WIP هم‌زمان کامیت شد؛ قاعده‌ی شیشه در skill کیت، `theme.css` و `DESIGN_LANGUAGE.md` اصلاح شد. اندازه‌گیری خط پایه روی دستگاه واقعی هنوز انجام نشده |
+| ۱ | ✅ بخشی | `AppTopBar` (موبایل)، `ErrorBoundary inline` برای هر مسیر با `key`، `OfflineBanner`، `RouteProgress`، تب‌بار در اسکلت پوسته. **مانده:** `RouteHandle` با `nav`، حذف `ScrollArea` سفارشی روی موبایل، `--shell-bottom` |
+| ۲ | ✅ بخشی | `ErrorState`، `useDeferredPending`، `useOnlineStatus`، `LoadingSection` بدون spinner، `staleTime` ۳۰ث و `networkMode: online`. **مانده:** مهاجرت sonner→toast کیت (فعلاً sonner شیشه‌ای شد) |
+| ۳ | ✅ بخشی | `AppLink`، بازیابی اسکرول (`ShellScrollRestoration`). **مانده:** نگه‌داشتن ۳ تب mounted (D2)، پیش‌بارگذاری chunk، قاعده‌ی lint برای `Link` |
+| ۴ | ✅ بخشی | داشبورد موبایل‌محور با کاشی‌های `glass-flat`، خطای بخشی با `ErrorState`. **مانده:** Large‑title، carouselهای `CardCarousel`، sheetهای جزئیات |
+| ۵ | ✅ | `shared/fx`: یک Application، صحنه‌های `aurora`, `ambient` (ripple + trail), `tileGlow`, `inkBubble`, `companion`, `progressOrb`, `pullOrb`. **مانده:** `TokenOrb`, `Reveal`, اندازه‌گیری بودجه‌ی فریم روی دستگاه |
+| ۶ | ⏳ | بقیه‌ی صفحه‌ها روی پوسته جدید هستند (Backdrop + FX + TopBar)؛ مهاجرت درونی هر صفحه با لمس |
+| ۷ | ⏳ | audit دسترس‌پذیری، کنتراست و دستگاه واقعی |
+
+> تست: `native-shell.spec.ts` (پوسته، لایه‌ی FX، tier سبک/حرکت کم، آفلاین). `window.__fx` در dev وضعیت صحنه‌ها و `paintedPixels()` را می‌دهد.
+
 ## ۰. هدف، و چیزی که هدف نیست
 
 **هدف:** اپ وقتی روی گوشی باز می‌شود حس یک اپ نیتیو بدهد، نه یک وب‌سایت. یعنی یک پوسته‌ی ثابت (نوار بالا + تب‌بار پایین) که فقط محتوایش حرکت می‌کند، جابه‌جایی فوری بین صفحه‌ها، لودینگ و خطایی که هیچ‌وقت صفحه را خالی یا ناگهانی نمی‌کند، و زبان بصری **شیشه‌ای (Liquid Glass)** در کل اپ.

@@ -32,10 +32,24 @@ const Toaster = ({
       style={
         {
           "--font-family": "var(--font-sans)",
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          // Toasts are Liquid Glass chrome: the `glass` class paints the surface, so sonner's own
+          // fills stay transparent and only the text colour carries the status.
+          "--normal-bg": "transparent",
+          "--normal-text": "var(--foreground)",
+          "--normal-border": "var(--glass-edge-light)",
+          "--success-bg": "transparent",
+          "--success-text": "var(--success)",
+          "--success-border": "var(--glass-edge-light)",
+          "--error-bg": "transparent",
+          "--error-text": "var(--destructive)",
+          "--error-border": "var(--glass-edge-light)",
+          "--warning-bg": "transparent",
+          "--warning-text": "var(--warning)",
+          "--warning-border": "var(--glass-edge-light)",
+          "--info-bg": "transparent",
+          "--info-text": "var(--foreground)",
+          "--info-border": "var(--glass-edge-light)",
+          "--border-radius": "var(--radius-card)",
           fontFamily: "var(--font-sans)",
           ...style,
         } as React.CSSProperties
@@ -44,7 +58,7 @@ const Toaster = ({
         ...toastOptions,
         classNames: {
           ...toastOptions?.classNames,
-          toast: cn("cn-toast", toastOptions?.classNames?.toast),
+          toast: cn("cn-toast glass", toastOptions?.classNames?.toast),
         },
       }}
       {...props}
