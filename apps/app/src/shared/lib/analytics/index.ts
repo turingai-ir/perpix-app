@@ -1,15 +1,21 @@
 import Clarity from "@microsoft/clarity";
 
 const CLARITY_PROJECT_ID = import.meta.env.VITE_APP_CLARITY_PROJECT_ID;
-const IS_CLARITY_ENABLED = !import.meta.env.DEV && Boolean(CLARITY_PROJECT_ID);
+/** Development stays off unless VITE_APP_CLARITY_IN_DEV=true, to try Clarity on localhost. */
+const IS_CLARITY_ENABLED =
+  Boolean(CLARITY_PROJECT_ID) &&
+  (!import.meta.env.DEV || import.meta.env.VITE_APP_CLARITY_IN_DEV === "true");
 
 /** Sessions upgraded for errors in this page load; Clarity's upgrade quota is limited. */
 const MAX_UPGRADES = 3;
 
 let started = false;
 let upgrades = 0;
+const reportedErrors = new Set<string>();
+/** Latest value per tag, kept until Clarity has started. */
+const pendingTags = new Map<string, string>();
 
-/** Every call is a no-op in development or while no project id is configured. */
+/** Every call is a no-op in development (unless opted in) or while no project id is configured. */
 function run(action: () => void) {
   if (!started) return;
   try {
@@ -19,10 +25,21 @@ function run(action: () => void) {
   }
 }
 
-/** Starts Clarity once and tags the session with what never changes during it. */
+/** Starts Clarity once the page is idle, so it never competes with boot. */
 function initAnalytics() {
   if (!IS_CLARITY_ENABLED || started) return;
-  started = true;
+  const start = () => {
+    started = true;
+    startClarity();
+  };
+  if (document.readyState === "complete") {
+    setTimeout(start, 0);
+    return;
+  }
+  window.addEventListener("load", () => setTimeout(start, 0), { once: true });
+}
+
+function startClarity() {
   run(() => {
     Clarity.init(CLARITY_PROJECT_ID as string);
     Clarity.setTag("release", __APP_RELEASE__);
@@ -32,11 +49,17 @@ function initAnalytics() {
         ? "pwa"
         : "browser",
     );
+    pendingTags.forEach((value, key) => Clarity.setTag(key, value));
+    pendingTags.clear();
   });
 }
 
 /** A filter dimension in Clarity. Values must carry no user data. */
 function setAnalyticsTag(key: string, value: string) {
+  if (!started) {
+    pendingTags.set(key, value);
+    return;
+  }
   run(() => Clarity.setTag(key, value));
 }
 
@@ -47,6 +70,8 @@ function trackEvent(name: string) {
 
 /** Marks the session as a failure so Clarity keeps and surfaces its recording. */
 function trackError(name: string) {
+  if (reportedErrors.has(name)) return;
+  reportedErrors.add(name);
   run(() => {
     Clarity.event(`error:${name}`);
     if (upgrades >= MAX_UPGRADES) return;

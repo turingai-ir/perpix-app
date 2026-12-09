@@ -88,6 +88,7 @@ export function StudioScreen({
         </div>
       </header>
       <main
+        data-clarity-mask="true"
         style={{
           ...(paddingBottom ? { paddingBottom } : null),
           ...(typing ? { paddingTop: "0.5rem" } : null),
