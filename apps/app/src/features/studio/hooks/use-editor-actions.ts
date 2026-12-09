@@ -79,6 +79,7 @@ export function useEditorActions({
     document.objects,
     selectedId,
     playhead.time,
+    document.duration,
   );
   const targetObject = activeContext.targetObject;
 

@@ -62,7 +62,7 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The design is on this device now: noted so its end is known when the list is not.
+  // The design was opened on this device: noted so its end is known when the list is not, and its local copies can be swept.
   const { uuid, expire_at: expireAt } = design;
   useEffect(() => {
     localStore

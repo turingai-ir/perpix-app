@@ -12,7 +12,7 @@ type Painters = {
 };
 
 /**
- * How every kind of object is drawn outside Konva, next to `OBJECT_DEFINITIONS`: a new kind is added to both.
+ * How every kind of object is drawn on a canvas (the editor, an export, a thumbnail), next to `OBJECT_DEFINITIONS`: a new kind is added to both.
  * This file and what it imports have no React and no translations, so a worker can import it.
  */
 export const OBJECT_PAINTERS: Painters = {

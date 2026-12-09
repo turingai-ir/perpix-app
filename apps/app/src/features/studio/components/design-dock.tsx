@@ -28,6 +28,8 @@ interface DesignDockProps {
   designId: string;
   canvas: CanvasSize;
   objects: readonly DesignObject[];
+  /** How long the design runs, in seconds. */
+  duration: number;
   selectedId: string | null;
   playhead: Playhead;
   moving: boolean;
@@ -57,6 +59,7 @@ function useDockContext(
   objects: readonly DesignObject[],
   selectedId: string | null,
   playhead: Playhead,
+  duration: number,
 ): DockContext {
   const cachedRef = useRef<DockContext | null>(null);
   const videoCount = objects.reduce(
@@ -69,7 +72,12 @@ function useDockContext(
     [playhead, videoCount],
   );
   return useSyncExternalStore(subscribe, () => {
-    const next = resolveDockContext(objects, selectedId, playhead.time);
+    const next = resolveDockContext(
+      objects,
+      selectedId,
+      playhead.time,
+      duration,
+    );
     const prev = cachedRef.current;
     if (
       prev &&
@@ -94,6 +102,7 @@ export function DesignDock({
   designId,
   canvas,
   objects,
+  duration,
   selectedId,
   playhead,
   moving,
@@ -112,7 +121,7 @@ export function DesignDock({
   onDeselect,
 }: DesignDockProps) {
   const { t } = useAppTranslate();
-  const context = useDockContext(objects, selectedId, playhead);
+  const context = useDockContext(objects, selectedId, playhead, duration);
 
   const moreButton = (
     <DockAction

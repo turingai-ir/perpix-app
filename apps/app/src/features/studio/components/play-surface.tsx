@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import type { Background } from "../model/background";
+import type { LiveObjectOverride } from "../model/canvas-geometry";
 import { EMPTY_DOCUMENT } from "../model/document";
 import { hasAnimation } from "../model/animation/pose";
 import { paintDocument } from "../model/paint-document";
@@ -26,14 +27,7 @@ import { PERF_WANTED, recordLayerDraw } from "../services/playback-stats";
 /** From this many still objects under the moving ones, they are kept as one picture. */
 const MIN_STILL = 4;
 
-export interface LiveObjectOverride {
-  id: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rotation: number;
-}
+export type { LiveObjectOverride };
 
 export interface PlaySurfaceHandle {
   readonly canvas: HTMLCanvasElement | null;

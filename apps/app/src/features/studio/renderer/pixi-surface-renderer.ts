@@ -1,20 +1,12 @@
-import type { Application, ImageSource, Sprite } from "pixi.js";
+import type { Application, FillGradient, ImageSource, Sprite } from "pixi.js";
 
 import { poseAt } from "../model/animation/pose";
-import { paintBackground, type Background } from "../model/background";
+import type { Background } from "../model/background";
+import type { LiveObjectOverride } from "../model/canvas-geometry";
 import { isVisibleAt } from "../model/timeline";
 import { paintOf } from "../objects/painters";
 import type { DesignObject } from "../objects/registry";
 import { displayCanvas } from "../objects/video/video-display";
-
-export interface PixiLiveOverride {
-  id: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rotation: number;
-}
 
 interface ObjectEntry {
   kind: DesignObject["kind"];
@@ -22,15 +14,26 @@ interface ObjectEntry {
   source: ImageSource;
   canvas: HTMLCanvasElement;
   appearanceKey: string;
+  /** What a caption's picture was made from: a new template or new words ask for a new picture. */
+  captionLook: readonly [unknown, unknown] | null;
   lastCaptionMs: number;
 }
+
+/** The parts of a caption its picture depends on, besides the time. */
+const captionLookOf = (object: DesignObject) =>
+  object.kind === "caption" ? ([object.template, object.words] as const) : null;
+
+const sameLook = (
+  a: ObjectEntry["captionLook"],
+  b: ObjectEntry["captionLook"],
+) => a === b || (a !== null && b !== null && a[0] === b[0] && a[1] === b[1]);
 
 export interface PixiSurfaceRenderer {
   render: (
     time: number,
     playing: boolean,
     editingId: string | null,
-    override: PixiLiveOverride | null,
+    override: LiveObjectOverride | null,
     videoChanged: boolean,
   ) => void;
   resize: (
@@ -91,7 +94,8 @@ export async function createPixiSurfaceRenderer(
   pixelWidth: number,
   pixelHeight: number,
 ): Promise<PixiSurfaceRenderer> {
-  const { Application, ImageSource, Sprite, Texture } = await import("pixi.js");
+  const { Application, FillGradient, Graphics, ImageSource, Sprite, Texture } =
+    await import("pixi.js");
   const app: Application = new Application();
   await app.init({
     canvas,
@@ -108,30 +112,46 @@ export async function createPixiSurfaceRenderer(
   let scale = pixelWidth / designWidth;
   app.stage.scale.set(scale);
 
-  const bgCanvas = document.createElement("canvas");
-  bgCanvas.width = designWidth;
-  bgCanvas.height = designHeight;
-  const bgSource = new ImageSource({ resource: bgCanvas });
-  const bgSprite = new Sprite(new Texture({ source: bgSource }));
-  bgSprite.width = designWidth;
-  bgSprite.height = designHeight;
-  app.stage.addChild(bgSprite);
+  const bgGraphics = new Graphics();
+  app.stage.addChild(bgGraphics);
 
   const entries = new Map<string, ObjectEntry>();
   let currentObjects: readonly DesignObject[] = [];
   let currentDuration = 0;
   let currentTimed = true;
   let bgKey = "";
+  let bgGradient: FillGradient | null = null;
   let disposed = false;
 
   const paintBg = (background: Background) => {
     const nextKey = JSON.stringify(background);
     if (nextKey === bgKey) return;
     bgKey = nextKey;
-    const ctx = bgCanvas.getContext("2d", { alpha: false });
-    if (!ctx) return;
-    paintBackground(ctx, background, designWidth, designHeight);
-    bgSource.update();
+    bgGradient?.destroy();
+    bgGradient = null;
+    bgGraphics.clear().rect(0, 0, designWidth, designHeight);
+    if (background.kind === "color") {
+      bgGraphics.fill(background.color);
+      return;
+    }
+    const radians = (background.angle * Math.PI) / 180;
+    const dx = Math.sin(radians);
+    const dy = -Math.cos(radians);
+    const half = (Math.abs(designWidth * dx) + Math.abs(designHeight * dy)) / 2;
+    bgGradient = new FillGradient({
+      type: "linear",
+      start: {
+        x: designWidth / 2 - dx * half,
+        y: designHeight / 2 - dy * half,
+      },
+      end: { x: designWidth / 2 + dx * half, y: designHeight / 2 + dy * half },
+      colorStops: [
+        { offset: 0, color: background.from },
+        { offset: 1, color: background.to },
+      ],
+      textureSpace: "global",
+    });
+    bgGraphics.fill(bgGradient);
   };
 
   const disposeEntry = (entry: ObjectEntry) => {
@@ -194,16 +214,22 @@ export async function createPixiSurfaceRenderer(
           source,
           canvas: objCanvas,
           appearanceKey: key,
+          captionLook: captionLookOf(object),
           lastCaptionMs: -1,
         };
         entries.set(object.id, entry);
+      } else if (object.kind === "caption") {
+        // A style or word edit while paused keeps the same time, so the picture is asked for again here.
+        const look = captionLookOf(object);
+        if (entry.appearanceKey !== key || !sameLook(entry.captionLook, look)) {
+          entry.appearanceKey = key;
+          entry.captionLook = look;
+          entry.lastCaptionMs = -1;
+        }
       } else if (object.kind !== "video" && entry.appearanceKey !== key) {
         entry.appearanceKey = key;
-        entry.lastCaptionMs = -1;
-        if (object.kind !== "caption") {
-          paintOffscreenObject(entry.canvas, object, 0, Math.max(1, scale));
-          syncSource(entry);
-        }
+        paintOffscreenObject(entry.canvas, object, 0, Math.max(1, scale));
+        syncSource(entry);
       }
 
       // Keep z-order aligned with document.objects (after background at index 0).
@@ -237,9 +263,12 @@ export async function createPixiSurfaceRenderer(
       scale = nextPixelWidth / nextDesignWidth;
       app.stage.scale.set(scale);
       for (const object of currentObjects) {
-        if (object.kind === "text" || object.kind === "icon") {
-          const entry = entries.get(object.id);
-          if (!entry) continue;
+        const entry = entries.get(object.id);
+        if (!entry) continue;
+        if (object.kind === "caption") {
+          // Drawn again at the new size on the next render, whatever the time.
+          entry.lastCaptionMs = -1;
+        } else if (object.kind !== "video") {
           paintOffscreenObject(entry.canvas, object, 0, Math.max(1, scale));
           syncSource(entry);
         }
@@ -295,9 +324,9 @@ export async function createPixiSurfaceRenderer(
       disposed = true;
       for (const entry of entries.values()) disposeEntry(entry);
       entries.clear();
-      bgSprite.destroy({ texture: true, textureSource: true });
-      bgCanvas.width = 0;
-      bgCanvas.height = 0;
+      bgGradient?.destroy();
+      bgGradient = null;
+      bgGraphics.destroy();
       app.destroy(false, { children: true });
     },
   };

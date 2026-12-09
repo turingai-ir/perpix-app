@@ -52,12 +52,7 @@ export function CanvasTextEditor({
     object.weight,
   );
   const inset = sideInset(object.fontSize) * scale;
-  const textAlign =
-    object.align === "center"
-      ? "center"
-      : object.align === "end"
-        ? "end"
-        : "start";
+  const textAlign = object.align ?? "start";
   const placeControlsAbove = object.y > canvasHeight * 0.72;
 
   return (

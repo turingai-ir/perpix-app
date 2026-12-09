@@ -7,8 +7,8 @@ const MAX_STEP = 0.25;
 
 /**
  * The time the design is at, and whether it is playing. It is kept out of React state on purpose: while playing
- * the time changes every frame, and the canvas and the timeline follow it by changing their Konva nodes directly,
- * so the editor is not rendered sixty times a second. Only what shows the time as text asks React to render, and
+ * the time changes every frame, and the canvas and the timeline follow it by subscribing and drawing or moving
+ * their nodes directly, so the editor is not rendered sixty times a second. Only what shows the time as text asks React to render, and
  * only when the tenth of a second changes.
  */
 export class Playhead {

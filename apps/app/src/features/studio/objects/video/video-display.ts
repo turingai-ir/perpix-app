@@ -1,7 +1,7 @@
 import { setVideoFrame } from "./video-frames";
 
 /**
- * The canvas each video object is shown through in the editor, by object id. Konva draws it like an image, and
+ * The canvas each video object is shown through in the editor, by object id. The play surface draws it like an image, and
  * the editor's playback copies the decoded frame for the current moment onto it.
  */
 const canvases = new Map<string, HTMLCanvasElement>();

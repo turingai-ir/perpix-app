@@ -3,13 +3,11 @@ import { useState, type ReactNode } from "react";
 import { useAppTranslate } from "@/shared/hooks";
 import { useDesignDocument } from "../hooks/use-design-document";
 import { useEditorActions } from "../hooks/use-editor-actions";
-import { useExportCapabilities } from "../hooks/use-export-capabilities";
 import { useHistoryKeys } from "../hooks/use-history-keys";
 import { usePlayhead, usePlaying } from "../hooks/use-playhead";
-import { useVideoExport } from "../hooks/use-video-export";
+import { useExportFlow } from "../hooks/use-export-flow";
 import type { Design } from "../model/design";
 import type { DesignDocument } from "../model/document";
-import { isExportFps, type ExportFps } from "../model/export-capability";
 import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
 import { timelinePanelHeight } from "../model/timeline-layout";
 import { AutoCaptionPanel } from "../objects/caption/auto-caption-button";
@@ -17,10 +15,6 @@ import { CaptionEditPanel } from "../objects/caption/caption-edit-panel";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { CaptionStylePanel } from "../objects/caption/caption-style-panel";
 import type { CaptionPageTarget } from "./design-canvas";
-import {
-  rememberExportQuality,
-  storedExportQuality,
-} from "../services/export-quality-pref";
 import { AddObjectPanels } from "./add-object-panels";
 import { AnimationPanel } from "./animation-panel";
 import { CollapsedTransport } from "./collapsed-transport";
@@ -81,17 +75,8 @@ export function DesignEditor({
   const editing = useDesignDocument(design, restored);
   const { document, replace, undo, redo } = editing;
   useHistoryKeys({ undo, redo });
-  const videoExport = useVideoExport();
-  const [exportOpen, setExportOpen] = useState(false);
-  const [exportQuality, setExportQuality] = useState(storedExportQuality);
-  const [exportFps, setExportFps] = useState<ExportFps>(() =>
-    isExportFps(document.fps) ? document.fps : 30,
-  );
-  const capabilities = useExportCapabilities(
-    exportOpen,
-    design.width,
-    design.height,
-  );
+  const exporting = useExportFlow(design, document);
+  const { videoExport } = exporting;
   const playhead = usePlayhead(document.duration);
   const playing = usePlaying(playhead);
   const [quickCaptionOpen, setQuickCaptionOpen] = useState(false);
@@ -163,7 +148,7 @@ export function DesignEditor({
     editingCaption ||
     animationOpen ||
     timingOpen ||
-    exportOpen,
+    exporting.open,
   );
 
   return (
@@ -181,11 +166,8 @@ export function DesignEditor({
           onUndo={undo}
           onRedo={redo}
           exportPercent={videoExport.percent}
-          onExport={() => setExportOpen(true)}
-          onCancelExport={() => {
-            videoExport.cancel();
-            setExportOpen(false);
-          }}
+          onExport={() => exporting.setOpen(true)}
+          onCancelExport={exporting.cancel}
         />
       }
       footer={
@@ -193,6 +175,7 @@ export function DesignEditor({
           designId={design.uuid}
           canvas={design}
           objects={document.objects}
+          duration={document.duration}
           selectedId={selectedId}
           playhead={playhead}
           moving={targetObject?.id === movingId}
@@ -311,8 +294,8 @@ export function DesignEditor({
         }}
       />
       <ExportPanel
-        open={exportOpen && videoExport.result === null}
-        onOpenChange={setExportOpen}
+        open={exporting.open && videoExport.result === null}
+        onOpenChange={exporting.setOpen}
         width={design.width}
         height={design.height}
         duration={document.duration}
@@ -321,34 +304,18 @@ export function DesignEditor({
             object.kind === "video" && object.hasAudio && object.volume > 0,
         )}
         percent={videoExport.percent}
-        capabilities={capabilities}
-        fps={exportFps}
-        onFpsChange={setExportFps}
-        quality={exportQuality}
-        onQualityChange={(quality) => {
-          rememberExportQuality(quality);
-          setExportQuality(quality);
-        }}
-        onStart={() =>
-          void videoExport.start({
-            designId: design.uuid,
-            title: design.title,
-            width: design.width,
-            height: design.height,
-            document,
-            quality: exportQuality,
-            fps: exportFps,
-          })
-        }
-        onCancel={() => {
-          videoExport.cancel();
-          setExportOpen(false);
-        }}
+        capabilities={exporting.capabilities}
+        fps={exporting.fps}
+        onFpsChange={exporting.setFps}
+        quality={exporting.quality}
+        onQualityChange={exporting.changeQuality}
+        onStart={exporting.start}
+        onCancel={exporting.cancel}
       />
       <ExportResultPanel
         video={videoExport.result}
         onClose={() => {
-          setExportOpen(false);
+          exporting.setOpen(false);
           videoExport.dismissResult();
         }}
       />

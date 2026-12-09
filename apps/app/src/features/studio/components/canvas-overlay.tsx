@@ -2,13 +2,11 @@ import { useRef, useSyncExternalStore } from "react";
 
 import { useCanvasGesture } from "../hooks/use-canvas-gesture";
 import type { Playhead } from "../hooks/use-playhead";
-import {
-  SELECTION_COLOR,
-  activeSelectionBox,
-} from "../model/canvas-geometry";
+import { SELECTION_COLOR, activeSelectionBox } from "../model/canvas-geometry";
 import { COARSE_POINTER } from "../model/pointer";
 import { isVisibleAt } from "../model/timeline";
 import type { CaptionObject } from "../objects/caption/caption-model";
+import { captionBlockBox } from "../objects/caption/caption-painter";
 import { definitionOf, type DesignObject } from "../objects/registry";
 import type { CaptionPageTarget } from "./design-canvas";
 import type { LiveObjectOverride } from "./play-surface";
@@ -117,6 +115,7 @@ export function CanvasOverlay({
     editingTextId,
     liveBox,
     clockTime,
+    captionBlockBox,
   );
   const rules = selected ? definitionOf(selected).transform : undefined;
   const handleSize = COARSE_POINTER ? 14 : 10;

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link as RouterLink, useLocation, useParams } from "react-router";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 
@@ -27,13 +28,9 @@ export function DesignPage() {
   const draft = useDesignDraft(design.data);
   const errorKey = design.isError ? designErrorKey(design.error) : null;
 
-  const title = design.isSuccess ? (
-    design.data.title
-  ) : design.isError ? (
-    t("features.studio.design.errorTitle")
-  ) : (
-    <Skeleton className="h-5 w-40 rounded-control" />
-  );
+  let title: ReactNode = <Skeleton className="h-5 w-40 rounded-control" />;
+  if (design.isSuccess) title = design.data.title;
+  else if (design.isError) title = t("features.studio.design.errorTitle");
 
   const back = (
     <Link

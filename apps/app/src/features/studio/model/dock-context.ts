@@ -22,6 +22,8 @@ export function resolveDockContext(
   objects: readonly DesignObject[],
   selectedId: string | null,
   playheadTime: number,
+  /** How long the design runs; without it the end of the last clip stands for it. */
+  duration?: number,
 ): DockContext {
   if (objects.length === 0) {
     return {
@@ -33,10 +35,9 @@ export function resolveDockContext(
     };
   }
 
-  const total = objects.reduce(
-    (max, object) => Math.max(max, endOf(object)),
-    0,
-  );
+  const total =
+    duration ??
+    objects.reduce((max, object) => Math.max(max, endOf(object)), 0);
   const selected = objects.find((object) => object.id === selectedId);
   const videos = objects.filter(
     (object): object is VideoObject => object.kind === "video",

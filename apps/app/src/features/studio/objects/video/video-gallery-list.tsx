@@ -15,6 +15,27 @@ export interface GalleryVideoMeta {
   duration?: number | null;
 }
 
+/** "۱۰۸۰ × ۱۹۲۰ · 0:12.0", or just the length when the size is not known; empty when neither is. */
+const galleryDetail = (
+  meta:
+    | {
+        width?: number | null;
+        height?: number | null;
+        duration_seconds?: number | null;
+      }
+    | null
+    | undefined,
+): string => {
+  const length = meta?.duration_seconds
+    ? formatTime(meta.duration_seconds)
+    : "";
+  if (meta?.width && meta?.height) {
+    const size = formatSize(meta.width, meta.height);
+    return length ? `${size} · ${length}` : size;
+  }
+  return length;
+};
+
 interface VideoGalleryListProps {
   enabled: boolean;
   disabled: boolean;
@@ -85,19 +106,9 @@ export function VideoGalleryList({
               >
                 <FilmStripIcon aria-hidden />
                 <span className="truncate">{file.file_name}</span>
-                {file.media_metadata?.width && file.media_metadata?.height ? (
+                {galleryDetail(file.media_metadata) ? (
                   <span className="ms-auto shrink-0 text-footnote text-muted-foreground tabular-nums">
-                    {formatSize(
-                      file.media_metadata.width,
-                      file.media_metadata.height,
-                    )}
-                    {file.media_metadata.duration_seconds
-                      ? ` · ${formatTime(file.media_metadata.duration_seconds)}`
-                      : ""}
-                  </span>
-                ) : file.media_metadata?.duration_seconds ? (
-                  <span className="ms-auto shrink-0 text-muted-foreground tabular-nums">
-                    {formatTime(file.media_metadata.duration_seconds)}
+                    {galleryDetail(file.media_metadata)}
                   </span>
                 ) : null}
               </Button>

@@ -107,6 +107,15 @@ describe("resolveDockContext", () => {
     expect(atSecond.activeCaption).toBeNull();
   });
 
+  it("judges what is on at the playhead by the design's length, not by the last clip's end", () => {
+    const v1 = video("v1", 0, 5);
+    const v2 = video("v2", 5, 5);
+    // At 5 s the first clip has ended and the second has begun, in a design that runs to 12 s.
+    expect(resolveDockContext([v1, v2], null, 5, 12).activeVideo).toBe(v2);
+    // The first clip is the last instant of a design that ends where it does.
+    expect(resolveDockContext([v1], null, 5, 5).activeVideo).toBe(v1);
+  });
+
   it("resolves parent video and caption when a linked caption is selected", () => {
     const v1 = video("v1", 0, 5);
     const c1 = caption("c1", "v1", 0, 5);

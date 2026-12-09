@@ -2,9 +2,17 @@ import { isLinked } from "./caption-link";
 import type { Box } from "./snapping";
 import { isVisibleAt } from "./timeline";
 import type { CaptionObject } from "../objects/caption/caption-model";
-import { captionBlockBox } from "../objects/caption/caption-painter";
 import type { DesignObject } from "../objects/registry";
-import type { LiveObjectOverride } from "../components/play-surface";
+
+/** The place an object is dragged, resized or turned to while the gesture is still going on. */
+export interface LiveObjectOverride {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+}
 
 export const SELECTION_COLOR = "#3b82f6";
 export const SNAP_DISTANCE = 6;
@@ -37,6 +45,12 @@ export interface CaptionBase {
   cy: number;
 }
 
+/** Where a caption's text block is on the canvas at `time`; the painter knows, so the caller hands it in. */
+export type CaptionBoxOf = (
+  caption: CaptionObject,
+  time: number,
+) => { x: number; y: number; width: number; height: number } | null;
+
 /** Hit-tests visible caption objects using their tight rendered text block box. */
 export const hitCaptionAt = (
   objects: readonly DesignObject[],
@@ -46,6 +60,7 @@ export const hitCaptionAt = (
   time: number,
   duration: number,
   editingId: string | null | undefined,
+  captionBoxOf: CaptionBoxOf,
 ): {
   object: CaptionObject;
   box: { x: number; y: number; width: number; height: number };
@@ -56,7 +71,7 @@ export const hitCaptionAt = (
       continue;
     }
     if (timed && !isVisibleAt(object, time, duration)) continue;
-    const box = captionBlockBox(object, time);
+    const box = captionBoxOf(object, time);
     if (!box) continue;
     if (
       cx >= box.x - CAPTION_HIT_PAD &&
@@ -89,10 +104,7 @@ export const hitObjectAt = (
     const dy = cy - object.y;
     const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
     const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
-    if (
-      Math.abs(lx) <= object.width / 2 &&
-      Math.abs(ly) <= object.height / 2
-    ) {
+    if (Math.abs(lx) <= object.width / 2 && Math.abs(ly) <= object.height / 2) {
       return object;
     }
   }
@@ -160,8 +172,7 @@ export const clampCaptionDelta = (
   canvasHeight: number,
 ): { dx: number; dy: number } => {
   const minDx = CAPTION_FRAME_PAD - clampBox.x;
-  const maxDx =
-    canvasWidth - CAPTION_FRAME_PAD - (clampBox.x + clampBox.width);
+  const maxDx = canvasWidth - CAPTION_FRAME_PAD - (clampBox.x + clampBox.width);
   const minDy = CAPTION_FRAME_PAD - clampBox.y;
   const maxDy =
     canvasHeight - CAPTION_FRAME_PAD - (clampBox.y + clampBox.height);
@@ -205,6 +216,7 @@ export const activeSelectionBox = (
   editingTextId: string | null | undefined,
   liveBox: LiveObjectOverride | null,
   clockTime: number,
+  captionBoxOf: CaptionBoxOf,
 ): {
   x: number;
   y: number;
@@ -217,7 +229,7 @@ export const activeSelectionBox = (
   }
   const base = liveBox && liveBox.id === selected.id ? liveBox : selected;
   if (selected.kind !== "caption") return base;
-  const tight = captionBlockBox(selected, clockTime);
+  const tight = captionBoxOf(selected, clockTime);
   if (!tight) return null;
   const r = base.width / selected.width;
   const cx = base.x + (tight.x + tight.width / 2 - selected.x) * r;

@@ -1,6 +1,11 @@
-import { useRef, useState, type PointerEvent, type RefObject } from "react";
+import {
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 
-import type { LiveObjectOverride } from "../components/play-surface";
 import {
   DRAG_THRESHOLD,
   SNAP_DISTANCE,
@@ -10,55 +15,24 @@ import {
   resizeFromHandle,
   resolveCaptionResize,
   snapAngle,
-  type CaptionBase,
   type HandleId,
-  type ResizeHandleId,
+  type LiveObjectOverride,
 } from "../model/canvas-geometry";
 import {
   boundsOf,
   snapBounds,
   snapResize,
-  type Box,
-  type Bounds,
   type Guide,
 } from "../model/snapping";
 import { captionBlockBox } from "../objects/caption/caption-painter";
-import { definitionOf, type DesignObject } from "../objects/registry";
+import type { DesignObject } from "../objects/registry";
+import {
+  initialOverride,
+  startResize,
+  startRotate,
+  type GestureState,
+} from "./canvas-gesture-state";
 import type { Playhead } from "./use-playhead";
-
-type GestureState =
-  | {
-      mode: "drag";
-      object: DesignObject;
-      startX: number;
-      startY: number;
-      targets: Bounds[];
-      moved: boolean;
-      wasSelected: boolean;
-      clampBox?: { x: number; y: number; width: number; height: number };
-      last: LiveObjectOverride;
-    }
-  | {
-      mode: "resize";
-      object: DesignObject;
-      handle: ResizeHandleId;
-      startX: number;
-      startY: number;
-      baseBox: Box;
-      captionBase?: CaptionBase;
-      targets: Bounds[];
-      keepRatio: boolean;
-      minSize: number;
-      maxSize: number;
-      last: LiveObjectOverride;
-    }
-  | {
-      mode: "rotate";
-      object: DesignObject;
-      startAngle: number;
-      baseRotation: number;
-      last: LiveObjectOverride;
-    };
 
 interface UseCanvasGestureOptions {
   rootRef: RefObject<HTMLDivElement | null>;
@@ -78,15 +52,6 @@ interface UseCanvasGestureOptions {
   onLiveTransform: (override: LiveObjectOverride | null) => void;
   onEditText?: ((id: string) => void) | undefined;
 }
-
-const initialOverride = (object: DesignObject): LiveObjectOverride => ({
-  id: object.id,
-  x: object.x,
-  y: object.y,
-  width: object.width,
-  height: object.height,
-  rotation: object.rotation,
-});
 
 /**
  * Manages pointer selection, dragging, resizing, rotation, and snap guides
@@ -144,6 +109,7 @@ export function useCanvasGesture({
       clock.time,
       duration,
       editingTextId,
+      captionBlockBox,
     );
     if (captionHit) {
       const { object: captionObj, box } = captionHit;
@@ -204,70 +170,22 @@ export function useCanvasGesture({
     event.stopPropagation();
     rootRef.current?.setPointerCapture(event.pointerId);
     const pt = toCanvas(event.clientX, event.clientY);
-    const rules = definitionOf(selected).transform;
-
     if (handle === "rotate") {
-      const startAngle =
-        (Math.atan2(pt.y - selected.y, pt.x - selected.x) * 180) / Math.PI;
-      gestureRef.current = {
-        mode: "rotate",
-        object: selected,
-        startAngle,
-        baseRotation: selected.rotation,
-        last: initialOverride(selected),
-      };
+      gestureRef.current = startRotate(selected, pt);
       return;
     }
-
-    if (selected.kind === "caption") {
-      const tight = captionBlockBox(selected, clock.time);
-      if (tight) {
-        const minObjW = Math.max(rules.minSize, width * 0.45);
-        const maxObjW = width * 1.6;
-        gestureRef.current = {
-          mode: "resize",
-          object: selected,
-          handle,
-          startX: pt.x,
-          startY: pt.y,
-          baseBox: { ...tight, rotation: 0 },
-          captionBase: {
-            x: selected.x,
-            y: selected.y,
-            width: selected.width,
-            height: selected.height,
-            cx: tight.x + tight.width / 2,
-            cy: tight.y + tight.height / 2,
-          },
-          targets: [],
-          keepRatio: true,
-          minSize: tight.width * (minObjW / selected.width),
-          maxSize: tight.width * (maxObjW / selected.width),
-          last: initialOverride(selected),
-        };
-        return;
-      }
-    }
-
-    gestureRef.current = {
-      mode: "resize",
-      object: selected,
+    const tight =
+      selected.kind === "caption"
+        ? captionBlockBox(selected, clock.time)
+        : null;
+    gestureRef.current = startResize(
+      selected,
       handle,
-      startX: pt.x,
-      startY: pt.y,
-      baseBox: {
-        x: selected.x - selected.width / 2,
-        y: selected.y - selected.height / 2,
-        width: selected.width,
-        height: selected.height,
-        rotation: selected.rotation,
-      },
-      targets: objects.filter((o) => o.id !== selected.id).map(boundsOf),
-      keepRatio: rules.keepRatio,
-      minSize: rules.minSize,
-      maxSize: Infinity,
-      last: initialOverride(selected),
-    };
+      pt,
+      objects,
+      width,
+      tight,
+    );
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -285,6 +203,7 @@ export function useCanvasGesture({
         clock.time,
         duration,
         editingTextId,
+        captionBlockBox,
       );
       if (captionHit) {
         setCursor("move");
@@ -394,7 +313,15 @@ export function useCanvasGesture({
     commitLive(null);
 
     if (!g) return;
+    // A handle pressed and let go without moving is not an edit: it must not leave a step in the history.
+    const changed =
+      g.last.x !== g.object.x ||
+      g.last.y !== g.object.y ||
+      g.last.width !== g.object.width ||
+      g.last.height !== g.object.height ||
+      g.last.rotation !== g.object.rotation;
     if (g.mode !== "drag" || g.moved) {
+      if (!changed) return;
       onObjectChange({
         ...g.object,
         x: g.last.x,
@@ -413,7 +340,7 @@ export function useCanvasGesture({
     }
   };
 
-  const onDoubleClick = (event: PointerEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement>) => {
+  const onDoubleClick = (event: MouseEvent<HTMLDivElement>) => {
     if (playing || !onEditText) return;
     const pt = toCanvas(event.clientX, event.clientY);
     const hit = hitObjectAt(
