@@ -464,7 +464,7 @@ const TIMELINE_PAD = 14;
 
 const toggleTimeline = async (page: Page) => {
   if ((await page.getByTestId("timeline").count()) > 0) {
-    await page.getByRole("button", { name: "بستن تایم‌لاین" }).click();
+    await page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
     return;
   }
   const quickToggle = page.getByRole("button", {
@@ -1292,6 +1292,6 @@ test("mobile phone dock stays compact, More tools holds clip actions, and collap
   // Tapping timeline on the transport bar opens the full timeline drawer, and closing returns to transport.
   await transport.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
   await expect(page.getByTestId("timeline")).toBeVisible();
-  await page.getByRole("button", { name: "بستن تایم‌لاین" }).click();
+  await page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
   await expect(transport).toBeVisible();
 });
