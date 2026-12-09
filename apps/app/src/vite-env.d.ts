@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_APP_FONT_BASE_URL?: string;
   readonly VITE_APP_TELEGRAM_SUPPORT?: string;
   readonly VITE_APP_SENTRY_DSN?: string;
+  readonly VITE_APP_CLARITY_PROJECT_ID?: string;
   readonly VITE_APP_PERPIX_TAX_PERCENT?: string;
 }
 

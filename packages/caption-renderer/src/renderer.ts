@@ -129,6 +129,8 @@ interface Built {
   scale: number;
   centerX: number;
   centerY: number;
+  boxWidth: number;
+  boxHeight: number;
   blockBounds: Bounds;
   bars: Array<{ rect: Rect; full: number; rtl: boolean }>;
 }
@@ -189,6 +191,28 @@ export class CaptionRenderer {
     this.update(this.built, hit.page, timeMs);
     this.group.visible(true);
     this.layer.batchDraw();
+  }
+
+  /** Returns the tight laid-out box of the active caption page in canvas pixels, or `null` if none is visible. */
+  blockBox(
+    timeMs: number,
+    width: number,
+    height: number,
+  ): { x: number; y: number; width: number; height: number } | null {
+    const hit = pageAt(this.pages, timeMs);
+    if (!hit) return null;
+    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
+    if (!this.built || this.built.key !== key) {
+      this.render(timeMs, width, height);
+    }
+    const built = this.built;
+    if (!built || built.boxWidth <= 0 || built.boxHeight <= 0) return null;
+    return {
+      x: built.centerX - built.boxWidth / 2,
+      y: built.centerY - built.boxHeight / 2,
+      width: built.boxWidth,
+      height: built.boxHeight,
+    };
   }
 
   /** Returns the laid-out word under `(x, y)` in canvas pixels at `timeMs`, or `null` if none hits. */
@@ -766,6 +790,8 @@ export class CaptionRenderer {
       lineCount: rows.length,
       centerX: width / 2,
       centerY,
+      boxWidth: blockWidth + 2 * padding,
+      boxHeight: 2 * halfBox,
       bars,
       scale,
       blockBounds: {

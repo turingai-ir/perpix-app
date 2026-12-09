@@ -40,7 +40,7 @@ test("production JavaScript chunks stay within the default 500 kB budget", async
               queue.push(...chunk.imports);
               eagerHeavyModules.push(
                 ...Object.keys(chunk.modules).filter((id) =>
-                  /node_modules[\\/](?:konva|@sentry)[\\/]/.test(id),
+                  /node_modules[\\/](?:pixi\.js|@sentry)[\\/]/.test(id),
                 ),
               );
             }

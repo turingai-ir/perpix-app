@@ -1,5 +1,4 @@
-import { useState, type RefObject } from "react";
-import type Konva from "konva";
+import { useState, type PointerEvent, type RefObject } from "react";
 
 import type { ReadoutHandle } from "../components/gesture-readout";
 import { MAX_DURATION, MIN_DURATION, roundTime } from "../model/timeline";
@@ -8,7 +7,8 @@ import type { TimelineLatest } from "./timeline-latest";
 
 interface Input {
   duration: number;
-  rulerRef: RefObject<Konva.Stage | null>;
+  rulerRef: RefObject<HTMLDivElement | null>;
+  scroller: RefObject<HTMLDivElement | null>;
   readout: RefObject<ReadoutHandle | null>;
   /** The design made this many seconds long. */
   onDurationChange: (duration: number) => void;
@@ -21,20 +21,22 @@ interface Input {
 export function useDurationPull({
   duration,
   rulerRef,
+  scroller,
   readout,
   onDurationChange,
 }: Input) {
   const [draftDuration, setDraftDuration] = useState<number | null>(null);
 
   const pullDuration = (
-    event: { cancelBubble: boolean },
+    event: PointerEvent<Element>,
     latest: RefObject<TimelineLatest>,
   ) => {
-    event.cancelBubble = true;
+    event.stopPropagation();
     let pulled = duration;
     followPointer(
       latest,
       rulerRef.current,
+      scroller,
       (time) => {
         pulled = Math.min(
           Math.max(roundTime(time), MIN_DURATION),

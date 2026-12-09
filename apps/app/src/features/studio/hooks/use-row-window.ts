@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState, type UIEvent } from "react";
-import type Konva from "konva";
 
 import { MAX_VISIBLE_ROWS, ROW } from "../model/timeline-layout";
 import { OVERSCAN_ROWS } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
 
 /**
- * Which rows of a long list are drawn. Scrolling moves their group on the canvas; React is told only when a
- * different row comes into view. A selected object's row is brought into view.
+ * Which rows of a long list are rendered. A selected object's row is brought into view.
  */
 export function useRowWindow(
   rows: readonly DesignObject[],
@@ -15,14 +13,10 @@ export function useRowWindow(
   ready: boolean,
 ) {
   const verticalScroller = useRef<HTMLDivElement>(null);
-  const rowsGroup = useRef<Konva.Group>(null);
   const [firstRow, setFirstRow] = useState(0);
 
   const onScroll = (event: UIEvent<HTMLDivElement>) => {
-    const top = event.currentTarget.scrollTop;
-    rowsGroup.current?.y(-top);
-    rowsGroup.current?.getLayer()?.batchDraw();
-    setFirstRow(Math.floor(top / ROW));
+    setFirstRow(Math.floor(event.currentTarget.scrollTop / ROW));
   };
 
   useEffect(() => {
@@ -41,5 +35,5 @@ export function useRowWindow(
     from,
     firstRow + MAX_VISIBLE_ROWS + 1 + OVERSCAN_ROWS,
   );
-  return { verticalScroller, rowsGroup, onScroll, from, shown };
+  return { verticalScroller, onScroll, from, shown };
 }

@@ -29,6 +29,11 @@ export class VideoSession implements PreviewSession {
   private cursor: FrameCursor<WrappedCanvas> | null = null;
   private pulling = false;
   private lastTime = -1;
+  private drawnTime = -1;
+  private seekTarget: number | null = null;
+  private seeking = false;
+  private seekPromise: Promise<void> | null = null;
+  private trackDuration: number | null = null;
   private seekId = 0;
   private disposed = false;
   private failed = false;
@@ -61,6 +66,12 @@ export class VideoSession implements PreviewSession {
     if (this.sink) return this.sink;
     const track = await this.input.getPrimaryVideoTrack();
     if (!track || this.disposed) return null;
+    const duration = await track.computeDuration().catch(() => null);
+    if (this.disposed) return null;
+    this.trackDuration =
+      typeof duration === "number" && Number.isFinite(duration) && duration > 0
+        ? duration
+        : null;
     const scale = Math.min(
       1,
       this.maxSide / Math.max(track.displayWidth, track.displayHeight),
@@ -91,9 +102,23 @@ export class VideoSession implements PreviewSession {
     this.onFrame();
   }
 
+  private clampTime(time: number): number {
+    const safe = Math.max(0, time);
+    if (this.trackDuration === null) return safe;
+    return Math.min(safe, Math.max(0, this.trackDuration - 1e-3));
+  }
+
   /** Shows the frame at `time` (seconds into the video) while the design stands still. The latest call wins. */
   async seek(time: number) {
-    await this.run(() => this.seekTo(time));
+    this.stopFrames();
+    this.seekTarget = time;
+    if (this.seeking && this.seekPromise) return this.seekPromise;
+    this.seeking = true;
+    this.seekPromise = this.run(() => this.drainSeeks()).finally(() => {
+      this.seeking = false;
+      this.seekPromise = null;
+    });
+    return this.seekPromise;
   }
 
   /**
@@ -116,6 +141,7 @@ export class VideoSession implements PreviewSession {
     this.stopFrames();
     this.sink = null;
     this.lastTime = -1;
+    this.drawnTime = -1;
     this.seekId++;
     try {
       await step();
@@ -126,14 +152,32 @@ export class VideoSession implements PreviewSession {
     }
   }
 
-  private async seekTo(time: number) {
-    this.stopFrames();
-    if (time === this.lastTime) return;
-    this.lastTime = time;
-    const id = ++this.seekId;
-    const sink = await this.ensureSink();
-    const frame = sink ? await sink.getCanvas(time) : null;
-    if (frame && id === this.seekId) this.draw(frame);
+  /** Decodes one seek at a time, always jumping to the latest requested timestamp when the previous decode finishes. */
+  private async drainSeeks() {
+    while (this.seekTarget !== null && !this.disposed && !this.failed) {
+      const target = this.seekTarget;
+      this.seekTarget = null;
+      if (target === this.drawnTime) continue;
+      const id = ++this.seekId;
+      try {
+        const sink = await this.ensureSink();
+        if (!sink || this.disposed) return;
+        const clamped = this.clampTime(target);
+        let frame = await sink.getCanvas(clamped);
+        if (!frame && clamped > 0 && id === this.seekId && !this.disposed) {
+          // Near the very end of a file, getCanvas(duration) can miss the last frame; step back slightly.
+          frame = await sink.getCanvas(Math.max(0, clamped - 0.05));
+        }
+        if (this.disposed) return;
+        if (frame && id === this.seekId) {
+          this.draw(frame);
+          this.drawnTime = target;
+        }
+      } catch (error) {
+        if (this.seekTarget === null) this.seekTarget = target;
+        throw error;
+      }
+    }
   }
 
   /** Follows `time` while the design plays: frames are decoded in order, ahead of when they are shown. */
@@ -142,6 +186,8 @@ export class VideoSession implements PreviewSession {
   }
 
   private async follow(time: number) {
+    this.seekTarget = null;
+    this.drawnTime = -1;
     const jumped = time < this.lastTime || time - this.lastTime > MAX_CATCH_UP;
     this.lastTime = time;
     if (!this.cursor || jumped) {
@@ -194,6 +240,8 @@ export class VideoSession implements PreviewSession {
     this.stopFrames();
     this.sink = null;
     this.lastTime = -1;
+    this.drawnTime = -1;
+    this.seekTarget = null;
     this.seekId++;
   }
 
@@ -204,6 +252,7 @@ export class VideoSession implements PreviewSession {
 
   dispose() {
     this.disposed = true;
+    this.seekTarget = null;
     this.stopFrames();
     this.input.dispose();
   }

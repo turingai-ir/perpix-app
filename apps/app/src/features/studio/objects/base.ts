@@ -129,8 +129,6 @@ export interface ObjectDefinition<T extends KindedObject> {
   load?: () => Promise<unknown>;
   /** What the object is called on the timeline. */
   describe: (object: T) => string;
-  /** What the object looks like, drawn with Konva in a box of `object.width` by `object.height` at 0,0. */
-  Content: ComponentType<{ object: T }>;
   /** Its own controls, shown in the toolbar while it is selected. */
   Properties?: ComponentType<PropertiesProps<T>>;
   /** How a new one is made; a kind that is only made from another (captions, from a video) has none. */

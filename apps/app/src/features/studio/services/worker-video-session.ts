@@ -16,6 +16,8 @@ export class WorkerVideoSession implements PreviewSession {
   );
   private readonly releaseWorker = ledger.open("worker");
   private disposed = false;
+  private seekTarget: number | null = null;
+  private seekPromise: Promise<void> | null = null;
 
   constructor(
     file: Blob,
@@ -47,20 +49,35 @@ export class WorkerVideoSession implements PreviewSession {
   }
 
   async seek(time: number) {
-    if (!this.disposed) await this.port.api.seek(time);
+    if (this.disposed) return;
+    this.seekTarget = time;
+    if (this.seekPromise) return this.seekPromise;
+    this.seekPromise = (async () => {
+      while (this.seekTarget !== null && !this.disposed) {
+        const target = this.seekTarget;
+        this.seekTarget = null;
+        await this.port.api.seek(target);
+      }
+    })().finally(() => {
+      this.seekPromise = null;
+    });
+    return this.seekPromise;
   }
 
   async play(time: number) {
+    this.seekTarget = null;
     if (!this.disposed) await this.port.api.play(time);
   }
 
   release() {
+    this.seekTarget = null;
     if (!this.disposed) void this.port.api.release();
   }
 
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.seekTarget = null;
     this.port.dispose();
     this.releaseWorker();
   }

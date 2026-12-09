@@ -18,9 +18,6 @@
     "format": "vp fmt --write .",
     "format:check": "vp fmt --check ."
   },
-  "dependencies": {
-    "konva": "^10.11.0"
-  },
   "devDependencies": {
     "@perpix/tooling": "workspace:*",
     "@types/react": "^19.3.3",
@@ -28,6 +25,12 @@
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
+    "pixi.js": "^8.0.0",
     "react": "^19"
+  },
+  "peerDependenciesMeta": {
+    "pixi.js": {
+      "optional": true
+    }
   }
 }

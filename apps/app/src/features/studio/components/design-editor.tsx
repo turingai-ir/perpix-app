@@ -27,7 +27,7 @@ import { AutoCaptionPanel } from "../objects/caption/auto-caption-button";
 import { CaptionEditPanel } from "../objects/caption/caption-edit-panel";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { CaptionStylePanel } from "../objects/caption/caption-style-panel";
-import { setWordText } from "../objects/caption/caption-words";
+import { setWordText, wordDesignTime } from "../objects/caption/caption-words";
 import type { CaptionWordTarget } from "./design-canvas";
 import { withTiming, type DesignObject } from "../objects/registry";
 import { createTextObject, heightFor } from "../objects/text/text-model";
@@ -285,6 +285,44 @@ export function DesignEditor({
     });
   };
 
+  const stepCaptionWord = (
+    captionId: string,
+    wordIndex: number,
+    delta: -1 | 1,
+    draft: string,
+  ) => {
+    const caption = document.objects.find(
+      (object): object is CaptionObject =>
+        object.kind === "caption" && object.id === captionId,
+    );
+    if (!caption) return;
+    const trimmed = draft.trim();
+    const updatedWords = trimmed
+      ? setWordText(caption.words, wordIndex, trimmed)
+      : caption.words;
+    if (trimmed) {
+      replace({ ...caption, words: updatedWords });
+    }
+    const nextIndex = wordIndex + delta;
+    const target = updatedWords[nextIndex];
+    if (!target) {
+      setEditingCaptionWord(null);
+      return;
+    }
+    playhead.pause();
+    playhead.seek(wordDesignTime(target, caption));
+    setEditingCaptionWord((prev) =>
+      prev
+        ? { ...prev, wordIndex: nextIndex }
+        : {
+            captionId,
+            wordIndex: nextIndex,
+            box: { x: caption.x - 40, y: caption.y - 20, width: 80, height: 40 },
+            fontSize: 32,
+          },
+    );
+  };
+
   const handleEditText = useCallback(
     (id: string) => {
       playhead.pause();
@@ -415,8 +453,23 @@ export function DesignEditor({
           setEditingTextId(null);
           setEditingCaptionWord(hit);
         }}
+        onStepCaptionWord={stepCaptionWord}
         onCommitCaptionWord={commitCaptionWord}
         onCancelEditCaptionWord={() => setEditingCaptionWord(null)}
+        onEditCaption={(caption) => {
+          playhead.pause();
+          setEditingCaptionWord(null);
+          setEditingCaptionId(caption.id);
+        }}
+        onStyleCaption={(caption) => {
+          setEditingCaptionWord(null);
+          setStyleAfterCreated(false);
+          setStylingCaptionId(caption.id);
+        }}
+        onDeleteObject={(object) => {
+          setEditingCaptionWord(null);
+          removeTarget(object);
+        }}
         onSelect={(id) => {
           if (id !== editingTextId) setEditingTextId(null);
           setEditingCaptionWord(null);
@@ -513,6 +566,7 @@ export function DesignEditor({
             if (!open) setStylingCaptionId(null);
           }}
           object={stylingCaption}
+          canvas={{ width: design.width, height: design.height }}
           subtitle={
             styleAfterCreated
               ? t("features.studio.caption.styleAfterCreated")

@@ -35,10 +35,12 @@ const MIN_STILL = 16;
 const SLOTS = 2;
 
 /** The objects on at `time`, and how many of them at the bottom do not move. */
-function split(document: DesignDocument, time: number) {
-  const on = document.objects.filter((object) =>
-    isVisibleAt(object, time, document.duration),
-  );
+function split(document: DesignDocument, time: number, allVisible: boolean) {
+  const on = allVisible
+    ? document.objects
+    : document.objects.filter((object) =>
+        isVisibleAt(object, time, document.duration),
+      );
   // A video changes every frame, as a moving object does.
   const moving = on.findIndex(
     (object) => hasAnimation(object) || paintOf(object).live === true,
@@ -62,6 +64,7 @@ export function createDocumentPainter(
     scale: number;
     /** How many still objects make a layer worth it; a test sets it low. */
     minStill?: number;
+    allVisible?: boolean;
     onLayer?: () => void;
   },
 ): DocumentPainter {
@@ -94,13 +97,14 @@ export function createDocumentPainter(
 
   return {
     paint: (painter, time) => {
-      const { still, rest } = split(document, time);
+      const allVisible = options.allVisible ?? false;
+      const { still, rest } = split(document, time, allVisible);
       const layer =
         still.length >= (options.minStill ?? MIN_STILL)
           ? layerFor(still, time)
           : null;
       if (!layer) {
-        paintDocument(painter, document, size, time);
+        paintDocument(painter, document, size, time, undefined, allVisible);
         return;
       }
       painter.save();

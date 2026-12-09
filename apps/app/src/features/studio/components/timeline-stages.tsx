@@ -1,8 +1,6 @@
-import type { RefObject } from "react";
-import { Group, Layer, Line, Rect, Stage } from "react-konva";
-import type Konva from "konva";
+import type { PointerEvent, RefObject } from "react";
 
-import { RULER } from "../model/timeline-layout";
+import { RULER, ROW } from "../model/timeline-layout";
 import type { Filmstrip } from "../hooks/use-filmstrips";
 import type { ClipDraft } from "../hooks/use-timeline-drags";
 import { PLAYHEAD, SNAP_GUIDE } from "../model/timeline-style";
@@ -10,47 +8,47 @@ import type { DesignObject } from "../objects/registry";
 import { ClipRow, type ClipController } from "./clip-row";
 import { DurationHandle, GridLines, RulerTicks } from "./timeline-ruler";
 
-type StagePointer = Konva.KonvaEventObject<PointerEvent>;
-
 interface Scale {
   contentWidth: number;
-  /** What is in view: the canvases are only this wide, and are moved along the timeline as it scrolls. */
   viewWidth: number;
-  /** The length of the design, or what it is being dragged to. */
   total: number;
   pixelsPerSecond: number;
   fontFamily: string;
+  scroller: RefObject<HTMLDivElement | null>;
 }
 
 interface RulerStageProps extends Scale {
-  stageRef: RefObject<Konva.Stage | null>;
-  headRef: RefObject<Konva.Group | null>;
-  onScrub: (event: StagePointer) => void;
-  onDurationPointerDown: (event: StagePointer) => void;
+  rulerRef: RefObject<HTMLDivElement | null>;
+  headRef: RefObject<HTMLDivElement | null>;
+  onScrub: (event: PointerEvent<HTMLDivElement>) => void;
+  onDurationPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
 }
 
 /** The ruler: its marks, the handle at the design's end and the playhead's head. */
 export function RulerStage({
-  stageRef,
+  rulerRef,
   headRef,
+  contentWidth,
   viewWidth,
   total,
   pixelsPerSecond,
   fontFamily,
+  scroller,
   onScrub,
   onDurationPointerDown,
 }: RulerStageProps) {
   return (
-    <Stage
-      ref={stageRef}
-      width={viewWidth}
-      height={RULER}
-      className="cursor-ew-resize touch-none"
+    <div
+      ref={rulerRef}
+      className="relative cursor-ew-resize touch-none select-none"
+      style={{ width: contentWidth, height: RULER }}
       onPointerDown={onScrub}
     >
       <RulerTicks
         duration={total}
         pixelsPerSecond={pixelsPerSecond}
+        viewWidth={viewWidth}
+        scroller={scroller}
         fontFamily={fontFamily}
       />
       <DurationHandle
@@ -58,42 +56,51 @@ export function RulerStage({
         pixelsPerSecond={pixelsPerSecond}
         onPointerDown={onDurationPointerDown}
       />
-      <Layer listening={false}>
-        <Group ref={headRef}>
-          <Line points={[0, 0, 0, RULER]} stroke={PLAYHEAD} strokeWidth={2} />
-          {/* A knob big enough to see and grab, as in other video editors. */}
-          <Rect
-            x={-7}
-            y={2}
-            width={14}
-            height={16}
-            cornerRadius={5}
-            fill={PLAYHEAD}
-            stroke="#ffffff"
-            strokeWidth={1.5}
-          />
-        </Group>
-      </Layer>
-    </Stage>
+      <div
+        ref={headRef}
+        className="pointer-events-none absolute top-0 left-0 will-change-transform"
+        style={{ height: RULER }}
+      >
+        <div
+          className="absolute top-0"
+          style={{
+            left: -1,
+            width: 2,
+            height: RULER,
+            backgroundColor: PLAYHEAD,
+          }}
+        />
+        <div
+          className="absolute"
+          style={{
+            left: -7,
+            top: 2,
+            width: 14,
+            height: 16,
+            borderRadius: 5,
+            backgroundColor: PLAYHEAD,
+            border: "1.5px solid #ffffff",
+          }}
+        />
+      </div>
+    </div>
   );
 }
 
 interface TracksStageProps extends Scale {
-  stageRef: RefObject<Konva.Stage | null>;
-  headRef: RefObject<Konva.Line | null>;
-  guideRef: RefObject<Konva.Line | null>;
+  tracksRef: RefObject<HTMLDivElement | null>;
+  headRef: RefObject<HTMLDivElement | null>;
+  guideRef: RefObject<HTMLDivElement | null>;
   filmstrips: ReadonlyMap<string, Filmstrip>;
-  rowsRef: RefObject<Konva.Group | null>;
   viewportHeight: number;
+  contentHeight: number;
   shown: readonly DesignObject[];
-  /** The index of the first row in `shown` among all the rows. */
   from: number;
   selectedId: string | null;
   draft: ClipDraft;
   controller: ClipController;
-  onScrub: (event: StagePointer) => void;
-  /** A finger's press: true when it is taken as a pan of the timeline, so it does nothing else. */
-  onTouch: (event: StagePointer) => boolean;
+  onScrub: (event: PointerEvent<HTMLDivElement>) => void;
+  onTouch: (event: PointerEvent<HTMLDivElement>) => boolean;
 }
 
 /** What a row shows while a clip is resized: the clip as drafted, or a clip it carries at its new start. */
@@ -106,17 +113,18 @@ const draftTiming = (draft: ClipDraft, object: DesignObject) => {
 
 /** The rows in view, each with its clip, over the grid, with the playhead's line across them. */
 export function TracksStage({
-  stageRef,
+  tracksRef,
   headRef,
   guideRef,
   filmstrips,
-  rowsRef,
   contentWidth,
   viewWidth,
   viewportHeight,
+  contentHeight,
   total,
   pixelsPerSecond,
   fontFamily,
+  scroller,
   shown,
   from,
   selectedId,
@@ -126,60 +134,68 @@ export function TracksStage({
   onTouch,
 }: TracksStageProps) {
   return (
-    <Stage
-      ref={stageRef}
-      width={viewWidth}
-      height={viewportHeight}
-      className="touch-none"
+    <div
+      ref={tracksRef}
+      className="relative touch-none select-none"
+      style={{
+        width: contentWidth,
+        height: Math.max(contentHeight, viewportHeight),
+      }}
       onPointerDown={(event) => {
         if (onTouch(event)) return;
-        // A press on empty track moves the playhead there; a clip handles its own presses.
-        if (event.target === event.target.getStage()) onScrub(event);
+        if (event.target === event.currentTarget) onScrub(event);
       }}
     >
-      <GridLines
-        duration={total}
-        pixelsPerSecond={pixelsPerSecond}
-        height={viewportHeight}
-        width={contentWidth}
+      <div
+        className="pointer-events-none sticky top-0 left-0"
+        style={{ width: viewWidth, height: viewportHeight }}
+      >
+        <GridLines
+          duration={total}
+          pixelsPerSecond={pixelsPerSecond}
+          height={viewportHeight}
+          width={contentWidth}
+          viewWidth={viewWidth}
+          scroller={scroller}
+        />
+      </div>
+      <div
+        className="absolute inset-0"
+        style={{ height: Math.max(shown.length * ROW, contentHeight) }}
+      >
+        {shown.map((object, offset) => (
+          <ClipRow
+            key={object.id}
+            object={object}
+            timing={draftTiming(draft, object)}
+            index={from + offset}
+            selected={object.id === selectedId}
+            pixelsPerSecond={pixelsPerSecond}
+            fontFamily={fontFamily}
+            controller={controller}
+            filmstrip={filmstrips.get(object.id)}
+          />
+        ))}
+      </div>
+      <div
+        ref={guideRef}
+        className="pointer-events-none absolute top-0 left-0 hidden"
+        style={{
+          width: 1,
+          height: Math.max(contentHeight, viewportHeight),
+          backgroundColor: SNAP_GUIDE,
+        }}
       />
-      <Layer>
-        <Group ref={rowsRef}>
-          {shown.map((object, offset) => (
-            <ClipRow
-              key={object.id}
-              object={object}
-              timing={draftTiming(draft, object)}
-              index={from + offset}
-              selected={object.id === selectedId}
-              pixelsPerSecond={pixelsPerSecond}
-              fontFamily={fontFamily}
-              controller={controller}
-              filmstrip={
-                object.kind === "video"
-                  ? filmstrips.get(object.mediaId)
-                  : undefined
-              }
-            />
-          ))}
-        </Group>
-      </Layer>
-      <Layer listening={false}>
-        <Line
-          ref={guideRef}
-          points={[0, 0, 0, viewportHeight]}
-          stroke={SNAP_GUIDE}
-          strokeWidth={1}
-          dash={[4, 3]}
-          visible={false}
-        />
-        <Line
-          ref={headRef}
-          points={[0, 0, 0, viewportHeight]}
-          stroke={PLAYHEAD}
-          strokeWidth={2}
-        />
-      </Layer>
-    </Stage>
+      <div
+        ref={headRef}
+        className="pointer-events-none absolute top-0 left-0 will-change-transform"
+        style={{
+          marginLeft: -1,
+          width: 2,
+          height: Math.max(contentHeight, viewportHeight),
+          backgroundColor: PLAYHEAD,
+        }}
+      />
+    </div>
   );
 }

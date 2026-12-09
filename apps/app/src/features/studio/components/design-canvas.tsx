@@ -1,9 +1,12 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
-import { Layer, Stage } from "react-konva";
-import type Konva from "konva";
-import { VideoCameraIcon } from "@phosphor-icons/react";
+import { useCallback, useLayoutEffect, useRef } from "react";
+import {
+  PlayIcon,
+  VideoCameraIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
+import { useAppTranslate } from "@/shared/hooks";
 import { backgroundCss, type Background } from "../model/background";
 
 import type { DesignDocument } from "../model/document";
@@ -11,26 +14,25 @@ import { isVisibleAt } from "../model/timeline";
 import { CanvasCaptionWordEditor } from "../objects/caption/canvas-caption-word-editor";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { captionWordAt } from "../objects/caption/caption-painter";
-import { definitionOf, type DesignObject } from "../objects/registry";
+import type { DesignObject } from "../objects/registry";
 import { CanvasTextEditor } from "../objects/text/canvas-text-editor";
 import type { TextObject } from "../objects/text/text-model";
+import { useMediaStatus } from "../objects/video/use-media-status";
+import type { VideoObject } from "../objects/video/video-model";
 import type { Playhead } from "../hooks/use-playhead";
 import { usePlaying } from "../hooks/use-playhead";
-import { useCanvasPlayback } from "../hooks/use-canvas-playback";
-import { OVERSCAN, useCanvasFit } from "../hooks/use-canvas-fit";
-import { useCanvasSnapping } from "../hooks/use-canvas-snapping";
+import { useCanvasFit } from "../hooks/use-canvas-fit";
 import { useElementSize } from "../hooks/use-element-size";
-import { useSelectionHandles } from "../hooks/use-selection-handles";
 import { useThumbnailCapture } from "../hooks/use-thumbnail-capture";
 import { useVideoPlayback } from "../hooks/use-video-playback";
 import { setCaptionPreview } from "../objects/caption/caption-preview";
 import { previewCaptionFps } from "../services/engine-capability";
-import { PERF_WANTED, recordLayerDraw } from "../services/playback-stats";
-import { PlaySurface } from "./play-surface";
-import { ObjectNode } from "./object-node";
-import { OverflowGhostLayer } from "./overflow-ghost-layer";
-import { SelectionTransformer } from "./selection-transformer";
-import { SnapGuides } from "./snap-guides";
+import { CanvasOverlay } from "./canvas-overlay";
+import {
+  PlaySurface,
+  type LiveObjectOverride,
+  type PlaySurfaceHandle,
+} from "./play-surface";
 
 export interface CaptionWordTarget {
   captionId: string;
@@ -54,12 +56,21 @@ interface DesignCanvasProps {
   onCancelEditText?: () => void;
   editingCaptionWord?: CaptionWordTarget | null;
   onEditCaptionWord?: (hit: CaptionWordTarget) => void;
+  onStepCaptionWord?: (
+    captionId: string,
+    wordIndex: number,
+    delta: -1 | 1,
+    draft: string,
+  ) => void;
   onCommitCaptionWord?: (
     captionId: string,
     wordIndex: number,
     text: string,
   ) => void;
   onCancelEditCaptionWord?: () => void;
+  onEditCaption?: (caption: CaptionObject) => void;
+  onStyleCaption?: (caption: CaptionObject) => void;
+  onDeleteObject?: (object: DesignObject) => void;
   onSelect: (id: string | null) => void;
   onObjectChange: (object: DesignObject) => void;
   label: string;
@@ -79,8 +90,8 @@ interface DesignCanvasProps {
 }
 
 /**
- * The canvas: a stage the size of the design, drawn smaller to fit the screen. Everything on it is in canvas
- * pixels, so what is saved does not depend on the screen it was made on.
+ * The canvas: a PixiJS surface sized to fit the paper, with a lightweight DOM/SVG overlay for selection,
+ * dragging, resizing, rotation and snap guides.
  */
 export function DesignCanvas({
   designId,
@@ -95,8 +106,12 @@ export function DesignCanvas({
   onCancelEditText,
   editingCaptionWord,
   onEditCaptionWord,
+  onStepCaptionWord,
   onCommitCaptionWord,
   onCancelEditCaptionWord,
+  onEditCaption,
+  onStyleCaption,
+  onDeleteObject,
   onSelect,
   onObjectChange,
   label,
@@ -106,61 +121,47 @@ export function DesignCanvas({
   duration,
   emptyAction,
 }: DesignCanvasProps) {
+  const { t } = useAppTranslate();
   const [areaRef, area] = useElementSize<HTMLDivElement>();
-  const stageRef = useRef<Konva.Stage>(null);
-  const transformerRef = useRef<Konva.Transformer>(null);
-  const ghostRef = useRef<Konva.Group>(null);
-  const objectsLayerRef = useRef<Konva.Layer>(null);
+  const surfaceRef = useRef<PlaySurfaceHandle>(null);
+  const liveOverrideRef = useRef<LiveObjectOverride | null>(null);
   const playing = usePlaying(clock);
-  const { scale, paper, offset, cachePixelRatio, previewPixelRatio } =
-    useCanvasFit({ area, width, height, stageRef, playing });
+  const { scale, paper, pixelRatio, previewPixelRatio } = useCanvasFit({
+    area,
+    width,
+    height,
+    playing,
+  });
 
-  // While the design plays, a plain canvas shows it and the stage sleeps.
-  const surfacePlayhead = playing && scale > 0 ? playhead : null;
-  const surface = surfacePlayhead !== null;
+  const repaintSurface = useCallback(() => {
+    surfaceRef.current?.repaint();
+  }, []);
+
+  const onLiveTransform = useCallback(
+    (override: LiveObjectOverride | null) => {
+      liveOverrideRef.current = override;
+      surfaceRef.current?.repaint();
+    },
+    [],
+  );
 
   // Captions are drawn at the size they are shown at, and no more often than the playback draws them.
   useLayoutEffect(() => {
     setCaptionPreview(previewPixelRatio, 1000 / previewCaptionFps());
-    if (!surface) objectsLayerRef.current?.batchDraw();
-  }, [previewPixelRatio, surface]);
-
-  useEffect(() => {
-    const layer = objectsLayerRef.current;
-    if (!layer || !PERF_WANTED) return;
-    let started = 0;
-    layer.on("beforeDraw.perf", () => {
-      started = performance.now();
-    });
-    layer.on("draw.perf", () => recordLayerDraw(performance.now() - started));
-    return () => {
-      layer.off("beforeDraw.perf draw.perf");
-    };
-  }, []);
+    surfaceRef.current?.repaint();
+  }, [previewPixelRatio]);
 
   useThumbnailCapture({
     designId,
-    layerRef: objectsLayerRef,
+    surfaceRef,
     width,
     height,
     scale,
-    offset,
     objects,
     background,
     duration,
     following: playhead,
     clock,
-  });
-  useCanvasPlayback({
-    objects,
-    selected,
-    duration,
-    playhead,
-    restTime: clock.time,
-    layerRef: objectsLayerRef,
-    ghostRef,
-    transformerRef,
-    suspended: surface,
   });
   useVideoPlayback({
     designId,
@@ -168,9 +169,9 @@ export function DesignCanvas({
     playhead: clock,
     timed: playhead !== null,
     duration,
-    layerRef: objectsLayerRef,
-    surface,
+    onFrame: repaintSurface,
   });
+
   const editingText = editingTextId
     ? objects.find(
         (object): object is TextObject =>
@@ -190,18 +191,21 @@ export function DesignCanvas({
       ? editingCaption.words[editingCaptionWord.wordIndex]
       : undefined;
 
-  const hoveringWordRef = useRef(false);
   const hasCaptions = objects.some((object) => object.kind === "caption");
+  const activeVideo = objects.find(
+    (object): object is VideoObject =>
+      object.kind === "video" &&
+      (!playhead || isVisibleAt(object, clock.time, duration)),
+  );
+  const videoStatus = useMediaStatus(designId, activeVideo?.mediaId ?? "");
 
   const hitCaptionWord = (
+    canvasX: number,
+    canvasY: number,
     renderIfNeeded: boolean,
   ): CaptionWordTarget | null => {
     if (!scale || !hasCaptions) return null;
-    const pointer = stageRef.current?.getPointerPosition();
-    if (!pointer) return null;
-    const canvasX = (pointer.x - offset.x) / scale;
-    const canvasY = (pointer.y - offset.y) / scale;
-    for (let i = objects.length - 1; i >= 0; i--) {
+    for (let i = objects.length - 1; i >= 0; i -= 1) {
       const object = objects[i];
       if (!object || object.kind !== "caption") continue;
       if (playhead && !isVisibleAt(object, clock.time, duration)) continue;
@@ -224,34 +228,6 @@ export function DesignCanvas({
     return null;
   };
 
-  useSelectionHandles({
-    selected: editingText ? undefined : selected,
-    objects,
-    scale,
-    stageRef,
-    transformerRef,
-    ghostRef,
-  });
-
-  // What the selected object allows, from its kind: the handles follow it.
-  const rules = selected ? definitionOf(selected).transform : undefined;
-  const { guides, controller, beginGesture, endGesture, snapResizeBox } =
-    useCanvasSnapping({
-      width,
-      height,
-      objects,
-      scale,
-      offset,
-      rules,
-      onSelect,
-      onObjectChange,
-    });
-
-  // The background is not listening, so a press on empty canvas hits nothing but the stage itself.
-  const deselectOnBackground = (event: Konva.KonvaEventObject<Event>) => {
-    if (event.target === event.target.getStage()) onSelect(null);
-  };
-
   return (
     <div
       ref={areaRef}
@@ -265,110 +241,71 @@ export function DesignCanvas({
           style={{
             width: paper.width,
             height: paper.height,
-            // The paper is artwork, not UI: its background is the design's in every theme.
             background: backgroundCss(background),
           }}
         >
-          {/* The stage is the whole working area, laid over the paper. */}
-          {surfacePlayhead ? (
-            <PlaySurface
-              objects={objects}
-              background={background}
-              duration={duration}
-              width={width}
-              height={height}
-              paper={paper}
-              playhead={surfacePlayhead}
-            />
+          <PlaySurface
+            ref={surfaceRef}
+            objects={objects}
+            background={background}
+            duration={duration}
+            width={width}
+            height={height}
+            paper={paper}
+            pixelRatio={pixelRatio}
+            playhead={clock}
+            timed={playhead !== null}
+            editingId={editingText?.id ?? null}
+            liveOverrideRef={liveOverrideRef}
+          />
+          <CanvasOverlay
+            width={width}
+            height={height}
+            scale={scale}
+            paper={paper}
+            objects={objects}
+            selected={selected}
+            movingId={movingId}
+            editingTextId={editingText?.id ?? (editingCaptionWord ? editingCaptionWord.captionId : null)}
+            timed={playhead !== null}
+            clock={clock}
+            duration={duration}
+            playing={playing}
+            onSelect={onSelect}
+            onObjectChange={onObjectChange}
+            onLiveTransform={onLiveTransform}
+            onEditText={onEditText}
+            onEditCaption={onEditCaption}
+            onStyleCaption={onStyleCaption}
+            onDeleteObject={onDeleteObject}
+            hitCaptionWord={hitCaptionWord}
+            onEditCaptionWord={onEditCaptionWord}
+          />
+          {activeVideo && videoStatus === "missing" ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+              <div className="flex max-w-xs flex-col items-center gap-2 rounded-card glass px-4 py-3 text-center shadow-popover">
+                <WarningIcon
+                  className="size-6 text-warning"
+                  aria-hidden
+                />
+                <Typography variant="footnote" weight="medium">
+                  {t("features.studio.video.missingTitle")}
+                </Typography>
+              </div>
+            </div>
           ) : null}
-          <div
-            className={surface ? "invisible absolute" : "absolute"}
-            style={{ left: -offset.x, top: -offset.y }}
-          >
-            <Stage
-              ref={stageRef}
-              width={area.width + 2 * OVERSCAN}
-              height={area.height + 2 * OVERSCAN}
-              x={offset.x}
-              y={offset.y}
-              scaleX={scale}
-              scaleY={scale}
-              onPointerDown={deselectOnBackground}
-              onClick={() => {
-                if (!onEditCaptionWord) return;
-                const hit = hitCaptionWord(true);
-                if (hit) onEditCaptionWord(hit);
-              }}
-              onTap={() => {
-                if (!onEditCaptionWord) return;
-                const hit = hitCaptionWord(true);
-                if (hit) onEditCaptionWord(hit);
-              }}
-              onPointerMove={(event) => {
-                if (
-                  playing ||
-                  !hasCaptions ||
-                  event.evt.pointerType === "touch"
-                ) {
-                  return;
-                }
-                const container = stageRef.current?.container();
-                if (!container) return;
-                const hit = onEditCaptionWord ? hitCaptionWord(false) : null;
-                if (hit) {
-                  hoveringWordRef.current = true;
-                  container.style.cursor = "text";
-                } else if (hoveringWordRef.current) {
-                  hoveringWordRef.current = false;
-                  container.style.cursor = "";
-                }
-              }}
-            >
-              {/* Layers, so a drag repaints only what moves: the paper, a DOM element, never does. */}
-              <Layer
-                ref={objectsLayerRef}
-                clipX={0}
-                clipY={0}
-                clipWidth={width}
-                clipHeight={height}
-              >
-                {objects.map((object) => (
-                  <ObjectNode
-                    key={object.id}
-                    object={object}
-                    cachePixelRatio={cachePixelRatio}
-                    controller={controller}
-                    selected={object.id === selected?.id}
-                    movable={object.id === movingId}
-                    editing={object.id === editingText?.id}
-                    onEdit={onEditText}
-                  />
-                ))}
-              </Layer>
-              <OverflowGhostLayer
-                ghostRef={ghostRef}
-                selected={selected}
-                width={width}
-                height={height}
-                cachePixelRatio={cachePixelRatio}
-              />
-              <Layer>
-                <SnapGuides
-                  handle={guides}
-                  width={width}
-                  height={height}
-                  scale={scale}
-                />
-                <SelectionTransformer
-                  ref={transformerRef}
-                  rules={rules}
-                  boundBoxFunc={snapResizeBox}
-                  onTransformStart={() => selected && beginGesture(selected.id)}
-                  onTransformEnd={endGesture}
-                />
-              </Layer>
-            </Stage>
-          </div>
+          {activeVideo &&
+          videoStatus !== "missing" &&
+          !playing &&
+          !selected &&
+          !editingText &&
+          !editingCaptionWord ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <span className="flex size-12 items-center justify-center rounded-full bg-background/60 text-foreground shadow-popover backdrop-blur-sm">
+                <PlayIcon weight="fill" className="size-5" aria-hidden />
+              </span>
+            </div>
+          ) : null}
           {editingText && onCommitText && onCancelEditText ? (
             <CanvasTextEditor
               key={editingText.id}
@@ -391,6 +328,22 @@ export function DesignCanvas({
               scale={scale}
               paperWidth={paper.width}
               paperHeight={paper.height}
+              canPrev={editingCaptionWord.wordIndex > 0}
+              canNext={
+                editingCaption !== undefined &&
+                editingCaptionWord.wordIndex < editingCaption.words.length - 1
+              }
+              onStep={
+                onStepCaptionWord
+                  ? (delta, draft) =>
+                      onStepCaptionWord(
+                        editingCaptionWord.captionId,
+                        editingCaptionWord.wordIndex,
+                        delta,
+                        draft,
+                      )
+                  : undefined
+              }
               onCommit={(text) =>
                 onCommitCaptionWord(
                   editingCaptionWord.captionId,

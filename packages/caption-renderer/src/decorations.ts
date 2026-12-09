@@ -6,7 +6,6 @@ import {
   Star,
   Text,
   type Node,
-  type Shape,
   type TextConfig,
 } from "./konva";
 import { seeded } from "./animators";
@@ -69,7 +68,7 @@ const rectInstance = (
 
 /** An outline that is drawn along its length, or fades in. */
 const outlineInstance = (
-  shape: Shape,
+  shape: Node,
   length: number,
   reveal: Decoration["reveal"],
 ): DecorationInstance => {

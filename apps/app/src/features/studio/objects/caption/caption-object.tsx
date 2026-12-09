@@ -1,5 +1,4 @@
 import type { ObjectDefinition } from "../base";
-import { PainterShape } from "../painter-shape";
 import { CaptionProperties } from "./caption-properties";
 import {
   MIN_CAPTION_SIZE,
@@ -22,7 +21,4 @@ export const captionObjectDefinition: ObjectDefinition<CaptionObject> = {
       .map((word) => word.text)
       .join(" "),
   Properties: CaptionProperties,
-  Content: ({ object }) => (
-    <PainterShape object={object} painter={captionPainter} />
-  ),
 };

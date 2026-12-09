@@ -68,6 +68,7 @@ function StyleCard({
               timeMs={sample.timeMs}
               width={width}
               height={CARD_HEIGHT}
+              mode="2d"
             />
           </span>
         </span>
@@ -89,6 +90,7 @@ interface CaptionStylePanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   object: CaptionObject;
+  canvas?: { width: number; height: number };
   subtitle?: string;
   onEditWords?: () => void;
   onChange: (patch: Partial<CaptionObject>) => void;
@@ -102,6 +104,7 @@ export function CaptionStylePanel({
   open,
   onOpenChange,
   object,
+  canvas,
   subtitle,
   onEditWords,
   onChange,
@@ -219,7 +222,12 @@ export function CaptionStylePanel({
                 aria-pressed={object.template.layout.anchor === anchor}
                 className="flex-1"
                 onClick={() =>
-                  onChange({ template: withAnchor(object.template, anchor) })
+                  onChange({
+                    template: withAnchor(object.template, anchor),
+                    ...(canvas
+                      ? { x: canvas.width / 2, y: canvas.height / 2 }
+                      : {}),
+                  })
                 }
               >
                 {t(`features.studio.caption.anchors.${anchor}`)}

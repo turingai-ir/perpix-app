@@ -45,6 +45,9 @@ export function offscreenCaptions(
     wordAt(timeMs: number, x: number, y: number): CaptionWordHit | null {
       return renderer.wordAt(timeMs, width, height, x, y);
     },
+    blockBox(timeMs: number) {
+      return renderer.blockBox(timeMs, width, height);
+    },
     destroy() {
       renderer.destroy();
       layer.destroy();

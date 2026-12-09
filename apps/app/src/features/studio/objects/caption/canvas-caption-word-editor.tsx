@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CaretRightIcon, CheckIcon } from "@phosphor-icons/react";
 
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
@@ -12,6 +12,9 @@ interface CanvasCaptionWordEditorProps {
   scale: number;
   paperWidth: number;
   paperHeight: number;
+  canPrev?: boolean;
+  canNext?: boolean;
+  onStep?: (delta: -1 | 1, draft: string) => void;
   onCommit: (text: string) => void;
   onCancel: () => void;
 }
@@ -27,6 +30,9 @@ export function CanvasCaptionWordEditor({
   scale,
   paperWidth,
   paperHeight,
+  canPrev = false,
+  canNext = false,
+  onStep,
   onCommit,
   onCancel,
 }: CanvasCaptionWordEditorProps) {
@@ -89,11 +95,52 @@ export function CanvasCaptionWordEditor({
           } else if (event.key === "Enter") {
             event.preventDefault();
             finish(true);
+          } else if (event.key === "Tab" && onStep) {
+            const delta = event.shiftKey ? -1 : 1;
+            if ((delta === -1 && canPrev) || (delta === 1 && canNext)) {
+              event.preventDefault();
+              finishedRef.current = true;
+              onStep(delta, draft);
+            }
           }
         }}
         className="min-w-0 flex-1 bg-transparent text-center font-medium text-foreground outline-none max-md:rounded-control max-md:bg-muted max-md:px-3 max-md:py-2 max-md:text-base"
         style={{ fontSize: md ? displayFontSize : undefined }}
       />
+      {onStep && (canPrev || canNext) ? (
+        <div className="flex shrink-0 items-center gap-0.5" dir="ltr">
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            shape="pill"
+            aria-label={t("features.studio.caption.prevWord")}
+            disabled={!canPrev}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              finishedRef.current = true;
+              onStep(-1, draft);
+            }}
+          >
+            <CaretLeftIcon aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            shape="pill"
+            aria-label={t("features.studio.caption.nextWord")}
+            disabled={!canNext}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              finishedRef.current = true;
+              onStep(1, draft);
+            }}
+          >
+            <CaretRightIcon aria-hidden />
+          </Button>
+        </div>
+      ) : null}
       <Button
         type="button"
         size="icon-sm"

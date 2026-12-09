@@ -3,6 +3,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { Provider } from "jotai";
 
 import App from "./app.tsx";
+import { initAppAnalytics } from "./init-analytics";
+import { router } from "./router/router";
 import { recoverFromPreloadErrors } from "./router/dynamic-import-recovery";
 import { ErrorBoundary } from "@/shared/components/error-boundary";
 import AppContextProvider from "@/shared/hooks/app/provider";
@@ -11,6 +13,7 @@ import { initVisualQuality } from "@/shared/lib/visual-quality";
 
 recoverFromPreloadErrors();
 initVisualQuality();
+initAppAnalytics(router);
 
 const container = document.getElementById("root");
 

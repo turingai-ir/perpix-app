@@ -6,9 +6,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type RefObject,
 } from "react";
-import type Konva from "konva";
 
 import { audioSignature } from "../model/audio-signature";
 import { isVisibleAt } from "../model/timeline";
@@ -55,9 +53,8 @@ interface Input {
   /** Whether the canvas follows the playhead; when it does not, each video shows the first frame of its clip. */
   timed: boolean;
   duration: number;
-  layerRef: RefObject<Konva.Layer | null>;
-  /** The play surface shows the design, so a new frame must not redraw the sleeping stage. */
-  surface?: boolean;
+  /** Called whenever a video decoded a new frame so the surface repaints. */
+  onFrame?: () => void;
 }
 
 const isVideo = (object: DesignObject): object is VideoObject =>
@@ -73,15 +70,14 @@ export function useVideoPlayback({
   playhead,
   timed,
   duration,
-  layerRef,
-  surface = false,
+  onFrame,
 }: Input) {
   const videos = useMemo(() => objects.filter(isVideo), [objects]);
   const sessions = useRef(new Map<string, Entry>());
-  const surfaceRef = useRef(surface);
+  const onFrameRef = useRef(onFrame);
   useLayoutEffect(() => {
-    surfaceRef.current = surface;
-  }, [surface]);
+    onFrameRef.current = onFrame;
+  }, [onFrame]);
   const [opened, setOpened] = useState(0);
   const [audio] = useState(() => new AudioPlayback());
   const media = useSyncExternalStore(subscribeMedia, mediaVersion);
@@ -111,8 +107,7 @@ export function useVideoPlayback({
     const redraw = () => {
       recordFrame();
       markVideoFrame();
-      // The play surface paints the frame; the stage sleeps while it is shown.
-      if (!surfaceRef.current) layerRef.current?.batchDraw();
+      onFrameRef.current?.();
     };
     for (const video of videos) {
       if (sessions.current.has(video.id)) continue;
@@ -157,7 +152,7 @@ export function useVideoPlayback({
     return () => {
       cancelled = true;
     };
-  }, [designId, videos, media, proxyReady, layerRef]);
+  }, [designId, videos, media, proxyReady]);
 
   useEffect(() => {
     const entries = sessions.current;

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type Konva from "konva";
 
 import { useElementWidth } from "../hooks/use-element-width";
 import { usePlayheadNodes } from "../hooks/use-playhead-nodes";
@@ -9,7 +8,6 @@ import { useDurationPull } from "../hooks/use-duration-pull";
 import { useTimelineDrags } from "../hooks/use-timeline-drags";
 import type { ClipDraft } from "../hooks/use-timeline-drags";
 import { startTouchPan } from "../hooks/use-timeline-pan";
-import { useStageScroll } from "../hooks/use-stage-scroll";
 import { useTimelineZoom } from "../hooks/use-timeline-zoom";
 import { useFilmstrips } from "../hooks/use-filmstrips";
 import type { Playhead } from "../hooks/use-playhead";
@@ -41,13 +39,7 @@ interface TimelineTracksProps {
 }
 
 /**
- * The timeline: a ruler and one row per object, with each object's clip on its row. The clip can be dragged to
- * move it and pulled by its ends to change its length, and the ruler (or any empty part of the tracks) can be
- * dragged to move the playhead.
- *
- * It is painted on canvases and made to stay quick with many objects: the tracks' canvas is only as tall as the
- * rows in view and only those rows are drawn, a row is rendered again only when its own clip changes, the clip
- * being dragged is moved on its node, and the playhead is moved on its nodes, so playing renders nothing.
+ * The timeline: a ruler and one row per object, with each object's clip on its row.
  */
 export function TimelineTracks({
   designId,
@@ -67,15 +59,16 @@ export function TimelineTracks({
   const [boxRef, width] = useElementWidth();
   const scroller = useRef<HTMLDivElement>(null);
   const readout = useRef<ReadoutHandle>(null);
-  const rulerRef = useRef<Konva.Stage>(null);
-  const tracksRef = useRef<Konva.Stage>(null);
-  const rulerHead = useRef<Konva.Group>(null);
-  const tracksHead = useRef<Konva.Line>(null);
-  const guide = useRef<Konva.Line>(null);
+  const rulerRef = useRef<HTMLDivElement>(null);
+  const tracksRef = useRef<HTMLDivElement>(null);
+  const rulerHead = useRef<HTMLDivElement>(null);
+  const tracksHead = useRef<HTMLDivElement>(null);
+  const guide = useRef<HTMLDivElement>(null);
   const filmstrips = useFilmstrips(designId, objects);
   const { draftDuration, pullDuration } = useDurationPull({
     duration,
     rulerRef,
+    scroller,
     readout,
     onDurationChange,
   });
@@ -88,15 +81,11 @@ export function TimelineTracks({
   );
 
   const total = draft?.total ?? draftDuration ?? duration;
-  // Zoomed out, five seconds fill the width, whatever the length of the design: making the design longer
-  // extends the timeline and does not squeeze it.
   const basePps = Math.max(1, (width - PAD - PAD_END) / DEFAULT_DURATION);
   const limit = zoomLimit(Math.max(duration, total), basePps);
-  // Never wider than a canvas can be, whatever zoom was asked for.
   const pixelsPerSecond = basePps * Math.min(zoom, limit);
   useEffect(() => onZoomLimit(limit), [limit, onZoomLimit]);
   const contentWidth = Math.max(width, total * pixelsPerSecond + PAD + PAD_END);
-  // The top layer is the first row, as in other editors.
   const rows = useMemo(() => [...objects].reverse(), [objects]);
   const viewportHeight = tracksHeight(rows.length);
   const contentHeight = Math.max(rows.length, 1) * ROW;
@@ -137,12 +126,11 @@ export function TimelineTracks({
     rulerHead,
     tracksHead,
   });
-  const { verticalScroller, rowsGroup, onScroll, from, shown } = useRowWindow(
+  const { verticalScroller, onScroll, from, shown } = useRowWindow(
     rows,
     selectedId,
     width > 0,
   );
-  useStageScroll(scroller, [rulerRef, tracksRef], width > 0, contentWidth);
 
   const scale = {
     contentWidth,
@@ -150,6 +138,7 @@ export function TimelineTracks({
     total,
     pixelsPerSecond,
     fontFamily,
+    scroller,
   };
 
   return (
@@ -164,66 +153,57 @@ export function TimelineTracks({
       {width > 0 ? (
         <div ref={scroller} className="overflow-x-auto" {...pinch}>
           <div style={{ width: contentWidth }}>
-            <div className="sticky left-0" style={{ width }}>
-              <RulerStage
+            <RulerStage
+              {...scale}
+              rulerRef={rulerRef}
+              headRef={rulerHead}
+              onScrub={(event) => scrub(rulerRef.current, event)}
+              onDurationPointerDown={(event) => pullDuration(event, latest)}
+            />
+            <div
+              ref={verticalScroller}
+              className="overflow-y-auto overscroll-contain"
+              style={{ height: viewportHeight }}
+              onScroll={onScroll}
+            >
+              <TracksStage
                 {...scale}
-                stageRef={rulerRef}
-                headRef={rulerHead}
-                onScrub={(event) => scrub(rulerRef.current, event)}
-                onDurationPointerDown={(event) => pullDuration(event, latest)}
+                tracksRef={tracksRef}
+                headRef={tracksHead}
+                guideRef={guide}
+                filmstrips={filmstrips}
+                viewportHeight={viewportHeight}
+                contentHeight={contentHeight}
+                shown={shown}
+                from={from}
+                selectedId={selectedId}
+                draft={draft}
+                controller={controller}
+                onScrub={(event) => scrub(tracksRef.current, event)}
+                onTouch={(event) =>
+                  startTouchPan(event, {
+                    scroller,
+                    verticalScroller,
+                    objects: rows,
+                    controller,
+                    onTap: () => {
+                      const left =
+                        tracksRef.current?.getBoundingClientRect().left ?? 0;
+                      const { playhead: head, pixelsPerSecond: pps } =
+                        latest.current;
+                      head.seek(
+                        roundTime(
+                          (event.clientX -
+                            left +
+                            (scroller.current?.scrollLeft ?? 0) -
+                            PAD) /
+                            pps,
+                        ),
+                      );
+                    },
+                  })
+                }
               />
-              <div
-                ref={verticalScroller}
-                className="overflow-y-auto overscroll-contain"
-                style={{ height: viewportHeight }}
-                onScroll={onScroll}
-              >
-                <div style={{ height: contentHeight }}>
-                  <div
-                    className="sticky top-0"
-                    style={{ height: viewportHeight }}
-                  >
-                    <TracksStage
-                      {...scale}
-                      stageRef={tracksRef}
-                      headRef={tracksHead}
-                      guideRef={guide}
-                      filmstrips={filmstrips}
-                      rowsRef={rowsGroup}
-                      viewportHeight={viewportHeight}
-                      shown={shown}
-                      from={from}
-                      selectedId={selectedId}
-                      draft={draft}
-                      controller={controller}
-                      onScrub={(event) => scrub(tracksRef.current, event)}
-                      onTouch={(event) =>
-                        startTouchPan(event, {
-                          scroller,
-                          verticalScroller,
-                          onTap: () => {
-                            const left =
-                              tracksRef.current
-                                ?.container()
-                                .getBoundingClientRect().left ?? 0;
-                            const { playhead: head, pixelsPerSecond: pps } =
-                              latest.current;
-                            head.seek(
-                              roundTime(
-                                (event.evt.clientX -
-                                  left -
-                                  (tracksRef.current?.x() ?? 0) -
-                                  PAD) /
-                                  pps,
-                              ),
-                            );
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>

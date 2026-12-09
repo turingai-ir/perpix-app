@@ -75,6 +75,24 @@ const imageAt = (drawing: Drawing, asked: number): CanvasImageSource => {
   return drawing.last.image;
 };
 
+export const captionBlockBox = (
+  object: CaptionObject,
+  time: number,
+): { x: number; y: number; width: number; height: number } | null => {
+  const drawing = drawingOf(object);
+  const timeMs = (object.offset + Math.max(0, time - object.start)) * 1000;
+  const local = drawing.captions.blockBox(timeMs);
+  if (!local) return null;
+  const offsetX = object.x - object.width / 2;
+  const offsetY = object.y - object.height / 2;
+  return {
+    x: local.x + offsetX,
+    y: local.y + offsetY,
+    width: local.width,
+    height: local.height,
+  };
+};
+
 export const captionWordAt = (
   object: CaptionObject,
   time: number,

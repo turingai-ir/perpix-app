@@ -1,3 +1,5 @@
+import { trackError } from "@/shared/lib/analytics";
+
 const SENTRY_DSN = import.meta.env.VITE_APP_SENTRY_DSN;
 const IS_SENTRY_ENABLED = !import.meta.env.DEV;
 
@@ -29,6 +31,7 @@ async function getSentry() {
 }
 
 function captureError(error: unknown, componentStack?: string) {
+  trackError(error instanceof Error ? error.name : "unknown");
   void getSentry().then((Sentry) => {
     if (!Sentry) {
       return;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
-import type Konva from "konva";
 
+import type { PlaySurfaceHandle } from "../components/play-surface";
 import { backgroundCss, type Background } from "../model/background";
 import type { DesignDocument } from "../model/document";
 import { isVisibleAt } from "../model/timeline";
@@ -20,12 +20,11 @@ const AT_START = 0.05;
 
 interface Input {
   designId: string;
-  layerRef: RefObject<Konva.Layer | null>;
+  surfaceRef: RefObject<PlaySurfaceHandle | null>;
   width: number;
   height: number;
-  /** How the design is drawn on screen, and where its corner is on the stage. */
+  /** How the design is drawn on screen. */
   scale: number;
-  offset: { x: number; y: number };
   objects: DesignDocument["objects"];
   background: Background;
   duration: number;
@@ -43,11 +42,10 @@ interface Input {
  */
 export function useThumbnailCapture({
   designId,
-  layerRef,
+  surfaceRef,
   width,
   height,
   scale,
-  offset,
   objects,
   background,
   duration,
@@ -62,7 +60,6 @@ export function useThumbnailCapture({
     width,
     height,
     scale,
-    offset,
     objects,
     background,
     duration,
@@ -74,7 +71,6 @@ export function useThumbnailCapture({
       width,
       height,
       scale,
-      offset,
       objects,
       background,
       duration,
@@ -83,9 +79,16 @@ export function useThumbnailCapture({
   });
 
   const take = () => {
-    const layer = layerRef.current;
+    const source = surfaceRef.current?.canvas;
     const now = latest.current;
-    if (!layer || now.scale <= 0) return;
+    if (
+      !source ||
+      now.scale <= 0 ||
+      source.width === 0 ||
+      source.height === 0
+    ) {
+      return;
+    }
     const shown = {
       width: now.width * now.scale,
       height: now.height * now.scale,
@@ -94,12 +97,12 @@ export function useThumbnailCapture({
       1,
       THUMBNAIL_SIDE / Math.max(shown.width, shown.height),
     );
-    const canvas = layer.toCanvas({
-      x: now.offset.x,
-      y: now.offset.y,
-      ...shown,
-      pixelRatio,
-    });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(shown.width * pixelRatio));
+    canvas.height = Math.max(1, Math.round(shown.height * pixelRatio));
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
     canvas.toBlob(
       (image) => {
         if (!image) return;
@@ -145,7 +148,7 @@ export function useThumbnailCapture({
     return () => window.clearTimeout(timer.current);
     // `attempt` reads only refs; `offset` is an object made at every render, its two numbers are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [designId, width, height, scale, offset.x, offset.y, objects, background]);
+  }, [designId, width, height, scale, objects, background]);
 
   // The timeline closing, or the playhead coming back to the start, is when a picture that waited is taken.
   useEffect(() => {

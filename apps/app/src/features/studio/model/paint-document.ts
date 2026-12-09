@@ -25,9 +25,10 @@ export function paintObjects(
   time: number,
   duration: number,
   paintObject: PaintObject = paintByKind,
+  allVisible = false,
 ): void {
   for (const object of objects) {
-    if (!isVisibleAt(object, time, duration)) continue;
+    if (!allVisible && !isVisibleAt(object, time, duration)) continue;
     const pose = poseAt(object, time);
     painter.save();
     painter.globalAlpha = object.opacity * pose.opacity;
@@ -62,6 +63,7 @@ export function paintDocument(
   size: { width: number; height: number },
   time: number,
   paintObject: PaintObject = paintByKind,
+  allVisible = false,
 ): void {
   painter.save();
   // A document from before backgrounds (an old test, a stored export request) is on white.
@@ -72,6 +74,13 @@ export function paintDocument(
     size.height,
   );
   clipToPaper(painter, size);
-  paintObjects(painter, document.objects, time, document.duration, paintObject);
+  paintObjects(
+    painter,
+    document.objects,
+    time,
+    document.duration,
+    paintObject,
+    allVisible,
+  );
   painter.restore();
 }
