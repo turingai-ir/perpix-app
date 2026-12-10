@@ -3,19 +3,18 @@ import { SparklesIcon } from "@animateicons/react/lucide";
 
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
-import {
-  RadioGroup,
-  RadioGroupCard,
-  RadioGroupItem,
-} from "@perpix/ui/components/radio-group";
 import { Switch } from "@perpix/ui/components/switch";
 import { toast } from "@perpix/ui/components/toast";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@perpix/ui/components/toggle-group";
 import { Typography } from "@perpix/ui/components/typography";
 import { usePresets } from "./presets/use-presets";
+import { DictionaryEntryRow } from "./dictionary/dictionary-entry-row";
 import { DictionaryPanel } from "./dictionary/dictionary-panel";
 import { useDictionary } from "./dictionary/use-dictionary";
 import { QuotaLimitView } from "./quota/quota-limit-view";
-import { formatCount } from "./quota/quota-format";
 import { QuotaNotice } from "./quota/quota-notice";
 import { useTranscriptQuota } from "./quota/use-transcript-quota";
 import { usePricingFeature } from "@/features/pricing";
@@ -70,6 +69,7 @@ export function AutoCaptionPanel({
   const [language, setLanguage] = useState<SpeechLanguage>("auto");
   const [latinWords, setLatinWords] = useState(true);
   const latinWordsId = useId();
+  const languageLabelId = useId();
   const [working, setWorking] = useState(false);
   const running = useRef<AbortController | null>(null);
 
@@ -262,81 +262,69 @@ export function AutoCaptionPanel({
                 ))}
               </fieldset>
             ) : null}
-            <RadioGroup
-              value={language}
-              disabled={working}
-              onValueChange={(value) => setLanguage(value as SpeechLanguage)}
-              aria-label={t("features.studio.caption.language")}
-            >
-              {LANGUAGES.map((code) => (
-                <RadioGroupCard key={code}>
-                  <RadioGroupItem value={code} />
-                  {t(`features.studio.caption.languages.${code}`)}
-                </RadioGroupCard>
-              ))}
-            </RadioGroup>
-            <label
-              htmlFor={latinWordsId}
-              className="flex cursor-pointer items-center justify-between gap-group p-inset"
-            >
-              <span className="min-w-0 flex-1">
-                <Typography
-                  render={<span />}
-                  variant="subhead"
-                  weight="medium"
-                  className="block"
-                >
-                  {t("features.studio.caption.latinWords")}
-                </Typography>
-                <Typography
-                  render={<span />}
-                  variant="footnote"
-                  tone="muted"
-                  className="block"
-                >
-                  {t("features.studio.caption.latinWordsHint")}
-                </Typography>
-              </span>
-              <Switch
-                id={latinWordsId}
-                checked={latinWords}
-                disabled={working}
-                onCheckedChange={setLatinWords}
-              />
-            </label>
-            <Button
-              variant="ghost"
-              disabled={working}
-              className="h-auto justify-between gap-group p-inset text-start"
-              onClick={() => setManagingDictionary(true)}
-            >
-              <span className="min-w-0 flex-1">
-                <Typography
-                  render={<span />}
-                  variant="subhead"
-                  weight="medium"
-                  tone="default"
-                  className="block"
-                >
-                  {t("features.studio.caption.dictionary.open")}
-                </Typography>
-                <Typography
-                  render={<span />}
-                  variant="footnote"
-                  tone="muted"
-                  className="block"
-                >
-                  {t("features.studio.caption.dictionary.autoHint")}
-                </Typography>
-              </span>
-              <Typography render={<span />} variant="footnote" tone="primary">
-                {termCount > 0
-                  ? t("features.studio.caption.dictionary.count", {
-                      count: formatCount(termCount),
-                    })
-                  : t("features.studio.caption.dictionary.addFirst")}
+            <div className="flex flex-col gap-1.5">
+              <Typography
+                id={languageLabelId}
+                variant="footnote"
+                weight="medium"
+                tone="muted"
+              >
+                {t("features.studio.caption.language")}
               </Typography>
-            </Button>
+              <ToggleGroup
+                aria-labelledby={languageLabelId}
+                className="w-full"
+                value={[language]}
+                disabled={working}
+                onValueChange={(value) => {
+                  // A toggle can be pressed off; a language is always chosen, so that is ignored.
+                  const next = value[0];
+                  if (next) setLanguage(next as SpeechLanguage);
+                }}
+              >
+                {LANGUAGES.map((code) => (
+                  <ToggleGroupItem key={code} value={code} className="flex-1">
+                    {t(`features.studio.caption.languages.${code}`)}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
+            <div className="divide-y divide-border/50 overflow-hidden rounded-card border border-border/50">
+              <label
+                htmlFor={latinWordsId}
+                className="flex cursor-pointer items-center justify-between gap-group p-inset"
+              >
+                <span className="min-w-0 flex-1">
+                  <Typography
+                    render={<span />}
+                    variant="subhead"
+                    weight="medium"
+                    className="block"
+                  >
+                    {t("features.studio.caption.latinWords")}
+                  </Typography>
+                  <Typography
+                    render={<span />}
+                    variant="footnote"
+                    tone="muted"
+                    className="block"
+                  >
+                    {t("features.studio.caption.latinWordsHint")}
+                  </Typography>
+                </span>
+                <Switch
+                  id={latinWordsId}
+                  checked={latinWords}
+                  disabled={working}
+                  onCheckedChange={setLatinWords}
+                />
+              </label>
+              <DictionaryEntryRow
+                termCount={termCount}
+                disabled={working}
+                onOpen={() => setManagingDictionary(true)}
+              />
+            </div>
             {quota &&
             !free &&
             (status === "OK" || status === "LOW" || status === "LAST") ? (

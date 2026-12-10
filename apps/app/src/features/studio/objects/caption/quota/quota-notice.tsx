@@ -27,7 +27,7 @@ export function QuotaNotice({ quota, status }: QuotaNoticeProps) {
       : t(`features.studio.caption.quota.${status.toLowerCase()}`, params);
 
   return (
-    <div className="flex flex-col gap-1.5 px-inset">
+    <div className="flex flex-col gap-2 rounded-card bg-muted/50 px-inset py-2.5">
       <div className="flex items-baseline justify-between gap-group">
         <Typography
           variant="footnote"
@@ -44,7 +44,7 @@ export function QuotaNotice({ quota, status }: QuotaNoticeProps) {
       </div>
       <Progress
         aria-hidden
-        size="xs"
+        size="sm"
         variant={warn ? "warning" : "tinted"}
         value={(quota.used_today / quota.daily_limit) * 100}
       />
