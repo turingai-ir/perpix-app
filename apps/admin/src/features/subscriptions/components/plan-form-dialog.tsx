@@ -16,11 +16,9 @@ import { UsdmicroInputHint } from "@/components/custom/usdmicro-amount";
 import { parseUsdmicro } from "@/utils/usdmicro";
 import type { PlansRowItem } from "../hooks/use-plans-list";
 import {
-  MAX_CAPTION_PRESET_LIMIT,
   hasStudioScopes,
-  parseCaptionPresetLimit,
   parseScopes,
-  readCaptionPresetLimit,
+  parseLimitField,
   toPlanSettings,
   withStudioScopes,
 } from "../model/plan-settings";
@@ -79,7 +77,10 @@ function PlanFormContent({
       : "",
   );
   const [captionPresetLimit, setCaptionPresetLimit] = useState(
-    String(readCaptionPresetLimit(initialPlan?.settings)),
+    String(initialPlan?.settings.studio?.caption_preset_limit ?? ""),
+  );
+  const [transcriptDailyLimit, setTranscriptDailyLimit] = useState(
+    String(initialPlan?.settings.studio?.transcript_daily_limit ?? ""),
   );
   const [isActive, setIsActive] = useState(initialPlan?.is_active ?? true);
   const [isRecommended, setIsRecommended] = useState(
@@ -106,13 +107,16 @@ function PlanFormContent({
       return;
     }
 
-    const parsedPresetLimit = parseCaptionPresetLimit(captionPresetLimit);
+    const parsedPresetLimit = parseLimitField(captionPresetLimit);
     if (parsedPresetLimit === null) return;
+    const parsedTranscriptLimit = parseLimitField(transcriptDailyLimit);
+    if (parsedTranscriptLimit === null) return;
 
     const scopes = parseScopes(scopesStr);
 
     const settings = toPlanSettings(initialPlan?.settings, {
       captionPresetLimit: parsedPresetLimit,
+      transcriptDailyLimit: parsedTranscriptLimit,
     });
 
     const allowedModels = allowedModelsStr
@@ -358,7 +362,6 @@ function PlanFormContent({
             <Input
               type="number"
               min={0}
-              max={MAX_CAPTION_PRESET_LIMIT}
               step={1}
               value={captionPresetLimit}
               onChange={(e) => setCaptionPresetLimit(e.target.value)}
@@ -369,7 +372,35 @@ function PlanFormContent({
                 "features.subscriptions.plans.settings.studio.captionPresetLimitHint",
                 {
                   defaultValue:
-                    "صفر یعنی کاربر فقط از قالب‌های ادمین استفاده می‌کند. حداکثر ۱۰۰.",
+                    "صفر یعنی کاربر فقط از قالب‌های ادمین استفاده می‌کند. خالی بگذارید تا مقدار پیش‌فرض سیستم اعمال شود.",
+                },
+              )}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.transcriptDailyLimit",
+                {
+                  defaultValue: "سقف روزانه تولید زیرنویس هوشمند برای هر کاربر",
+                },
+              )}
+            </label>
+            <Input
+              type="number"
+              min={0}
+              step={1}
+              value={transcriptDailyLimit}
+              onChange={(e) => setTranscriptDailyLimit(e.target.value)}
+              dir="ltr"
+            />
+            <p className="text-xs text-muted-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.transcriptDailyLimitHint",
+                {
+                  defaultValue:
+                    "فقط تبدیل صدا به متن را محدود می‌کند و در هر ۲۴ ساعت می‌شمارد. هر درخواست جدید به مدل، حتی ناموفق، یک واحد حساب می‌شود؛ استفادهٔ دوباره از زیرنویس موجود حساب نمی‌شود. صفر یعنی ممنوع. خالی بگذارید تا مقدار پیش‌فرض سیستم اعمال شود.",
                 },
               )}
             </p>

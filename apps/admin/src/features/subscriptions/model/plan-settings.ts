@@ -2,12 +2,6 @@ import type { components } from "@/services/api/api";
 
 export type PlanSettings = components["schemas"]["PlanSettings"];
 
-/** What a plan's settings look like when read from the list, which types them loosely. */
-export type PlanSettingsInput = Readonly<Record<string, unknown>> | undefined;
-
-/** The backend rejects a bigger caption preset limit; the form stops it first. */
-export const MAX_CAPTION_PRESET_LIMIT = 100;
-
 /** The two scopes that let a user into the studio; a plan needs both. */
 export const STUDIO_SCOPES: readonly string[] = ["studio:read", "studio:write"];
 
@@ -30,34 +24,30 @@ export const withStudioScopes = (
     : scopes.filter((scope) => !STUDIO_SCOPES.includes(scope));
 
 /**
- * The list endpoint types a plan's settings loosely, so the studio section is
- * read defensively; a plan saved before the setting existed has none, meaning 0.
+ * What a limit field holds: undefined when it is empty (the backend then applies its own default), the number when
+ * it is a whole number written in digits, null when it is neither. Only the shape is checked here: how small or
+ * large the number may be is the backend's rule, which answers a number outside it with a message the panel shows.
  */
-export const readCaptionPresetLimit = (settings: PlanSettingsInput): number => {
-  const studio = settings?.studio;
-  if (typeof studio !== "object" || studio === null) return 0;
-  const limit = (studio as { caption_preset_limit?: unknown })
-    .caption_preset_limit;
-  return typeof limit === "number" ? limit : 0;
-};
-
-/** A whole number from 0 to the maximum, or null when the text is not one. */
-export const parseCaptionPresetLimit = (text: string): number | null => {
-  if (!/^\d+$/.test(text.trim())) return null;
-  const limit = Number(text);
-  return limit <= MAX_CAPTION_PRESET_LIMIT ? limit : null;
+export const parseLimitField = (text: string): number | null | undefined => {
+  const trimmed = text.trim();
+  if (trimmed === "") return undefined;
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : null;
 };
 
 /**
- * The settings sent to the backend, which replaces the whole object. The
- * sections of the plan being edited are carried over and only the studio one
- * is replaced, so a section this form does not know yet is never erased by
- * saving it.
+ * The settings sent to the backend, which replaces the whole object. The plan's own settings are carried over and
+ * only the studio ones are replaced, so a section this form does not know yet is never erased by saving it. A limit
+ * left empty is not sent, so the backend gives it its default; the backend's schema marks every field as present, so
+ * the type is told it is complete.
  */
 export const toPlanSettings = (
-  existing: PlanSettingsInput,
-  studio: { captionPresetLimit: number },
-): PlanSettings => ({
-  ...existing,
-  studio: { caption_preset_limit: studio.captionPresetLimit },
-});
+  existing: PlanSettings | undefined,
+  studio: { captionPresetLimit?: number; transcriptDailyLimit?: number },
+): PlanSettings =>
+  ({
+    ...existing,
+    studio: {
+      caption_preset_limit: studio.captionPresetLimit,
+      transcript_daily_limit: studio.transcriptDailyLimit,
+    },
+  }) as PlanSettings;

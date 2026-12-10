@@ -24,10 +24,7 @@ import { Select } from "@/components/ui/select";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
 import type { AdminSort } from "../model/types";
-import {
-  hasStudioScopes,
-  readCaptionPresetLimit,
-} from "../model/plan-settings";
+import { hasStudioScopes } from "../model/plan-settings";
 
 const faNumber = (val: number) => new Intl.NumberFormat("fa-IR").format(val);
 
@@ -210,11 +207,19 @@ export function PlansListPage() {
         }),
         cell: (item) =>
           hasStudioScopes(Array.from(item.scopes)) ? (
-            <span className="text-xs font-semibold">
-              {faNumber(readCaptionPresetLimit(item.settings))}{" "}
-              {t("features.subscriptions.plans.columns.studioPresets", {
-                defaultValue: "قالب ذخیره‌شده",
-              })}
+            <span className="flex flex-col gap-0.5 text-xs font-semibold">
+              <span>
+                {faNumber(item.settings.studio?.caption_preset_limit ?? 0)}{" "}
+                {t("features.subscriptions.plans.columns.studioPresets", {
+                  defaultValue: "قالب ذخیره‌شده",
+                })}
+              </span>
+              <span>
+                {faNumber(item.settings.studio?.transcript_daily_limit ?? 0)}{" "}
+                {t("features.subscriptions.plans.columns.studioTranscripts", {
+                  defaultValue: "زیرنویس در روز",
+                })}
+              </span>
             </span>
           ) : (
             <span className="text-xs text-muted-foreground">—</span>

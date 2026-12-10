@@ -3150,10 +3150,7 @@ export interface components {
       readonly allowed_models: readonly string[];
       /** Balance Gift Amount Usdmicro */
       readonly balance_gift_amount_usdmicro: number | null;
-      /** Settings */
-      readonly settings: {
-        readonly [key: string]: unknown;
-      };
+      readonly settings: components["schemas"]["PlanSettings"];
       /** Meta */
       readonly meta: {
         readonly [key: string]: unknown;
@@ -3315,6 +3312,12 @@ export interface components {
        * @default 0
        */
       readonly caption_preset_limit: number;
+      /**
+       * Transcript Daily Limit
+       * @description How many new subtitle transcripts a user on this plan can start in 24 hours; 0 allows none. Every attempt that reaches the model counts, a failed one too; a transcript that is reused does not.
+       * @default 20
+       */
+      readonly transcript_daily_limit: number;
     };
     /** SubscriptionOperationRow */
     readonly SubscriptionOperationRow: {
