@@ -30,6 +30,11 @@ export const captionObjectSchema = baseObjectSchema.extend({
    * the video does the same to it, so it is made once per video and never drifts from it.
    */
   videoId: z.string().optional(),
+  /**
+   * Whether English words were asked to keep their Latin spelling when the words were made; a caption made before
+   * this was kept has none and was made with the default (kept).
+   */
+  latinWords: z.boolean().optional(),
   /** Where in the words' time the clip starts, in seconds. */
   offset: z.number().min(0).default(0),
   /** The style it was picked from, to show which one is in use; the template is what is drawn. */
@@ -74,11 +79,13 @@ export const captionForVideo = (
   spoken: readonly SpokenWord[],
   canvas: CanvasSize,
   style?: { uuid: string; config: unknown },
+  latinWords = true,
 ): CaptionObject => ({
   id: crypto.randomUUID(),
   kind: "caption",
   videoId: video.id,
   offset: video.offset,
+  latinWords,
   words: spoken
     .filter((word) => word.text.trim() !== "")
     .map(({ text, startMs, endMs }) => ({

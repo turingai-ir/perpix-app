@@ -101,14 +101,14 @@ export function AutoCaptionPanel({
     try {
       // The same file heard before in this design is not paid for again.
       const words =
-        knownWords(objects, video) ??
+        knownWords(objects, video, latinWords) ??
         (await run(video, language, latinWords, controller.signal));
       if (words.length === 0) {
         toast.warning(t("features.studio.caption.noSpeech"));
         return;
       }
       const first = presets.data?.system.find((preset) => preset.is_active);
-      const caption = captionForVideo(video, words, canvas, first);
+      const caption = captionForVideo(video, words, canvas, first, latinWords);
       onAdd(caption);
       toast.success(t("features.studio.caption.created"));
       onOpenChange(false);
