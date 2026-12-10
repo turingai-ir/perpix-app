@@ -8,7 +8,11 @@ import { HIGHLIGHT_DENSITIES } from "./highlights";
 import { useSmartHighlight } from "./use-smart-highlight";
 
 interface SmartHighlightSectionProps {
-  object: { words: readonly CaptionWord[]; template: CaptionTemplate };
+  object: {
+    id: string;
+    words: readonly CaptionWord[];
+    template: CaptionTemplate;
+  };
   onChange: (patch: {
     words: CaptionWord[];
     template: CaptionTemplate;
@@ -25,7 +29,6 @@ export function SmartHighlightSection({
 }: SmartHighlightSectionProps) {
   const { t } = useAppTranslate();
   const highlight = useSmartHighlight(object, onChange);
-  const result = highlight.result;
 
   return (
     <section
@@ -77,24 +80,23 @@ export function SmartHighlightSection({
         onClick={() => void highlight.run()}
       >
         {t(
-          result
+          highlight.count > 0
             ? "features.studio.caption.highlight.runAgain"
             : "features.studio.caption.highlight.run",
         )}
       </Button>
-      {result ? (
+      {highlight.count > 0 ? (
         <output className="flex items-center justify-between gap-group">
           <Typography render={<span />} variant="footnote" tone="muted">
-            {t(
-              result.count === 0
-                ? "features.studio.caption.highlight.none"
-                : "features.studio.caption.highlight.done",
-              { count: result.count },
-            )}
+            {t("features.studio.caption.highlight.done", {
+              count: highlight.count,
+            })}
           </Typography>
-          <Button variant="ghost" size="sm" onClick={highlight.undo}>
-            {t("features.studio.caption.highlight.undo")}
-          </Button>
+          {highlight.canUndo ? (
+            <Button variant="ghost" size="sm" onClick={highlight.undo}>
+              {t("features.studio.caption.highlight.undo")}
+            </Button>
+          ) : null}
         </output>
       ) : null}
     </section>

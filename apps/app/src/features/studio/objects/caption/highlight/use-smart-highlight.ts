@@ -8,6 +8,7 @@ import { fetchKeyIndices, type HighlightDensity } from "./highlights";
 import { applyKeyWords, withKeyRole } from "./key-words";
 
 interface Caption {
+  id: string;
   words: readonly CaptionWord[];
   template: CaptionTemplate;
 }
@@ -36,6 +37,19 @@ const sameWords = (a: readonly CaptionWord[], b: readonly CaptionWord[]) =>
   });
 
 /**
+ * What a caption remembers of its highlight while the app is open, so closing and opening the panel again shows the
+ * same amount and the same "undo". Kept by caption, outside the panel which is gone once it is closed.
+ */
+const remembered = new Map<
+  string,
+  { density: HighlightDensity; run: Run | null }
+>();
+
+/** How many words of the caption are drawn as key words now: read from the words, so it is always true. */
+export const keyWordCount = (words: readonly CaptionWord[]) =>
+  words.filter((word) => word.emphasis === true).length;
+
+/**
  * "Smart highlight" of a caption: asks the server which words are key words and puts them on the caption.
  * The last run is remembered so it can be taken back, for as long as the words are as it left them.
  */
@@ -47,9 +61,28 @@ export function useSmartHighlight(
   }) => void,
 ) {
   const { t } = useAppTranslate();
-  const [density, setDensity] = useState<HighlightDensity>("medium");
+  const saved = remembered.get(caption.id);
+  const [density, setDensityState] = useState<HighlightDensity>(
+    saved?.density ?? "medium",
+  );
   const [working, setWorking] = useState(false);
-  const [lastRun, setLastRun] = useState<Run | null>(null);
+  const [lastRun, setLastRunState] = useState<Run | null>(saved?.run ?? null);
+
+  const remember = (next: { density?: HighlightDensity; run?: Run | null }) => {
+    const current = remembered.get(caption.id) ?? {
+      density: "medium" as HighlightDensity,
+      run: null,
+    };
+    remembered.set(caption.id, { ...current, ...next });
+  };
+  const setDensity = (value: HighlightDensity) => {
+    setDensityState(value);
+    remember({ density: value });
+  };
+  const setLastRun = (run: Run | null) => {
+    setLastRunState(run);
+    remember({ run });
+  };
   const running = useRef<AbortController | null>(null);
 
   const run = async () => {
@@ -92,5 +125,13 @@ export function useSmartHighlight(
     setLastRun(null);
   };
 
-  return { density, setDensity, working, run, undo, result: current };
+  return {
+    density,
+    setDensity,
+    working,
+    run,
+    undo,
+    canUndo: current !== null,
+    count: keyWordCount(caption.words),
+  };
 }
