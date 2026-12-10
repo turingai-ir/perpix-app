@@ -131,7 +131,7 @@ export function DashboardFiles({
             return (
               <Card
                 key={file.uuid}
-                variant="glass"
+                variant="flat"
                 padding="none"
                 interactive
                 render={<button type="button" />}

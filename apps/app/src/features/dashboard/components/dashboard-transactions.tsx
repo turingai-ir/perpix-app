@@ -42,7 +42,7 @@ export function DashboardTransactions({
 
   if (isLoading) {
     return (
-      <Card variant="glass" padding="default" className="gap-3">
+      <Card variant="flat" padding="default" className="gap-3">
         <Skeleton className="h-6 w-32 rounded-control" />
         <SkeletonText lines={3} />
       </Card>
@@ -51,7 +51,7 @@ export function DashboardTransactions({
 
   return (
     <Card
-      variant="glass"
+      variant="flat"
       padding="default"
       render={<section aria-labelledby="transactions-heading" />}
       data-dashboard-panel

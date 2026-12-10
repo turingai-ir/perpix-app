@@ -42,7 +42,7 @@ export function DashboardAccount({
 
   return (
     <Card
-      variant="glass"
+      variant="flat"
       padding="default"
       render={<section aria-labelledby="account-heading" />}
       data-dashboard-panel

@@ -46,7 +46,7 @@ export const ErrorState: FC<ErrorStateProps> = ({
       )}
     >
       <Card
-        variant="glass"
+        variant="flat"
         className="w-full max-w-sm items-center text-center"
         padding={isPage ? "lg" : "default"}
       >

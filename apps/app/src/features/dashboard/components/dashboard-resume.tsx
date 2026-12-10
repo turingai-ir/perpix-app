@@ -45,7 +45,7 @@ export function DashboardResume({ task }: DashboardResumeProps) {
 
   return (
     <Card
-      variant="glass"
+      variant="flat"
       padding="sm"
       interactive
       render={<RouterLink to={path} viewTransition />}

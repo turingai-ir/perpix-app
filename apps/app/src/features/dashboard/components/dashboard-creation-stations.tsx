@@ -78,7 +78,7 @@ export function DashboardCreationStations({
         {STATIONS.map(({ mode, Icon, isBrand, titleKey, hintKey }) => (
           <Card
             key={mode}
-            variant="glass"
+            variant="flat"
             padding="sm"
             interactive
             data-mode={mode}

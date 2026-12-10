@@ -32,7 +32,7 @@ const cardVariants = cva(
       },
     },
     defaultVariants: {
-      variant: "glass",
+      variant: "flat",
       padding: "default",
       interactive: false,
       selected: false,
@@ -49,13 +49,13 @@ type CardProps = useRender.ComponentProps<"div"> &
   };
 
 /**
- * Structured content card, `glass` (Liquid Glass) by default, with `default` (solid), `subtle`,
- * `outline` and `flat` variants, interactive/selected states,
+ * Structured content card, `flat` (Liquid Glass without blur) by default, with `glass` (blurred), `default` (solid), `subtle`,
+ * `outline` variants, interactive/selected states,
  * and Base UI `render` prop composition.
  */
 function Card({
   className,
-  variant = "glass",
+  variant = "flat",
   padding = "default",
   interactive = false,
   selected = false,
@@ -66,7 +66,7 @@ function Card({
   onClick,
   ...props
 }: CardProps) {
-  const resolvedVariant = variant ?? "glass";
+  const resolvedVariant = variant ?? "flat";
   const isInteractive = Boolean(interactive);
 
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
