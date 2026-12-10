@@ -22,7 +22,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const ExportFormatCards: Story = {
-  render: () => {
+  render: function Render() {
     const [format, setFormat] = useState("png");
 
     return (
@@ -76,14 +76,20 @@ export const HorizontalInline: Story = {
       orientation="horizontal"
       aria-label="مقیاس خروجی"
     >
+      {/* RadioGroupItem is the control wrapped by this label. */}
+      {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control */}
       <label className="flex cursor-pointer items-center gap-2 text-body">
         <RadioGroupItem value="1x" size="sm" />
         <span>۱x</span>
       </label>
+      {/* RadioGroupItem is the control wrapped by this label. */}
+      {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control */}
       <label className="flex cursor-pointer items-center gap-2 text-body">
         <RadioGroupItem value="2x" size="sm" />
         <span>۲x</span>
       </label>
+      {/* RadioGroupItem is the control wrapped by this label. */}
+      {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control */}
       <label className="flex cursor-pointer items-center gap-2 text-body">
         <RadioGroupItem value="3x" size="sm" />
         <span>۳x</span>

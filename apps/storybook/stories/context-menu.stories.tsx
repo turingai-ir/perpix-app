@@ -40,7 +40,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const CanvasLayerContextMenu: Story = {
-  render: () => {
+  render: function Render() {
     const [locked, setLocked] = useState(false);
     const [visible, setVisible] = useState(true);
     const [blendMode, setBlendMode] = useState("normal");

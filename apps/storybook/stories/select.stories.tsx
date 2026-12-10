@@ -352,7 +352,7 @@ const FIELD_OPTIONS = [
 ];
 
 export const SelectFieldSingleSearchable: Story = {
-  render: () => {
+  render: function Render() {
     const [value, setValue] = useState<string | null>("dastkhat");
 
     return (
@@ -375,7 +375,7 @@ export const SelectFieldSingleSearchable: Story = {
 };
 
 export const SelectFieldMultipleWithSelectAll: Story = {
-  render: () => {
+  render: function Render() {
     const [values, setValues] = useState<string[]>(["dastkhat", "sahel"]);
 
     return (

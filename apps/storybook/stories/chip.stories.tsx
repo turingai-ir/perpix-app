@@ -100,7 +100,7 @@ export const AllVariantsAndSizes: Story = {
 };
 
 export const FilterCountsLoadingAndScrollable: Story = {
-  render: () => {
+  render: function Render() {
     const [categories, setCategories] = useState<string[]>(["subtitle"]);
     const [format, setFormat] = useState("mp4");
 
@@ -170,7 +170,7 @@ export const FilterCountsLoadingAndScrollable: Story = {
 };
 
 export const DeletableTagsAndAvatars: Story = {
-  render: () => {
+  render: function Render() {
     const initialTags = [
       { id: "1", name: m["common.sampleUserName"]() },
       { id: "2", name: m["chip.sampleUserNameAmir"]() },

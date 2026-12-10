@@ -1,4 +1,3 @@
-import { useMemo, useRef } from "react";
 import { ImageIcon, SparklesIcon, VideoIcon } from "@animateicons/react/lucide";
 
 import { Badge } from "@perpix/ui/components/badge";
@@ -9,6 +8,16 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 import { useFxScene } from "@/shared/fx/use-fx-scene";
 import { tileGlowScene } from "@/shared/fx/scenes/tile-glow";
 import { companionScene } from "@/shared/fx/scenes/companion";
+
+// Module-level so the scene factories stay stable; targets are looked up lazily each frame.
+const glowScene = tileGlowScene(() =>
+  Array.from(
+    document.querySelectorAll<HTMLElement>("[data-dashboard-primary-action]"),
+  ),
+);
+const companionPeek = companionScene(() =>
+  document.querySelector<HTMLElement>("[data-companion-anchor]"),
+);
 
 export type CreativeMode = "image" | "video" | "studio";
 
@@ -51,34 +60,11 @@ export function DashboardCreationStations({
   mood = "idle",
 }: DashboardCreationStationsProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const sectionRef = useRef<HTMLElement>(null);
-  const glow = useMemo(
-    () =>
-      tileGlowScene(() =>
-        Array.from(
-          sectionRef.current?.querySelectorAll<HTMLElement>(
-            "[data-dashboard-primary-action]",
-          ) ?? [],
-        ),
-      ),
-    [],
-  );
-  useFxScene(glow);
-  const companion = useMemo(
-    () =>
-      companionScene(
-        () =>
-          sectionRef.current?.querySelector<HTMLElement>(
-            "[data-companion-anchor]",
-          ) ?? null,
-      ),
-    [],
-  );
-  useFxScene(companion);
+  useFxScene(glowScene);
+  useFxScene(companionPeek);
 
   return (
     <section
-      ref={sectionRef}
       className="relative isolate mt-6 rounded-panel"
       aria-label={t("pages.root.dashboard.choice.title")}
     >

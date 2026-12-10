@@ -98,7 +98,7 @@ export const GlassSurfaceAlerts: Story = {
 };
 
 export const DismissibleAndWithAction: Story = {
-  render: () => {
+  render: function Render() {
     const [open, setOpen] = useState(true);
 
     if (!open) {

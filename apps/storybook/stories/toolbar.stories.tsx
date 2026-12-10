@@ -46,7 +46,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const StudioCanvasToolbar: Story = {
-  render: (args) => {
+  render: function Render(args) {
     const [activeTool, setActiveTool] = useState("select");
 
     return (
@@ -57,36 +57,28 @@ export const StudioCanvasToolbar: Story = {
             onClick={() => setActiveTool("select")}
             aria-label="ابزار انتخاب"
           >
-            <MousePointerIcon
-              aria-hidden="true"
-            />
+            <MousePointerIcon aria-hidden="true" />
           </ToolbarButton>
           <ToolbarButton
             active={activeTool === "text"}
             onClick={() => setActiveTool("text")}
             aria-label="افزودن متن"
           >
-            <TypeIcon
-              aria-hidden="true"
-            />
+            <TypeIcon aria-hidden="true" />
           </ToolbarButton>
           <ToolbarButton
             active={activeTool === "shapes"}
             onClick={() => setActiveTool("shapes")}
             aria-label="افزودن شکل"
           >
-            <ShapesIcon
-              aria-hidden="true"
-            />
+            <ShapesIcon aria-hidden="true" />
           </ToolbarButton>
           <ToolbarButton
             active={activeTool === "crop"}
             onClick={() => setActiveTool("crop")}
             aria-label="برش تصویر"
           >
-            <CropIcon
-              aria-hidden="true"
-            />
+            <CropIcon aria-hidden="true" />
           </ToolbarButton>
         </ToolbarGroup>
         <ToolbarSeparator />
@@ -111,7 +103,7 @@ export const StudioCanvasToolbar: Story = {
 };
 
 export const VerticalToolbar: Story = {
-  render: () => {
+  render: function Render() {
     const [activeTool, setActiveTool] = useState("select");
 
     return (

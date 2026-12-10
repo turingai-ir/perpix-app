@@ -110,7 +110,7 @@ export const AllVariants: Story = {
 };
 
 export const InteractiveAndSelectable: Story = {
-  render: () => {
+  render: function Render() {
     const [selectedPlan, setSelectedPlan] = useState("pro");
 
     return (

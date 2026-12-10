@@ -63,7 +63,7 @@ export const Playground: Story = {
 };
 
 export const StudioToolbarGroups: Story = {
-  render: () => {
+  render: function Render() {
     const [align, setAlign] = useState<string[]>(["center"]);
     const [format, setFormat] = useState<string[]>(["bold"]);
 

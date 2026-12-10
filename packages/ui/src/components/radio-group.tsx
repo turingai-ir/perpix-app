@@ -108,6 +108,8 @@ type RadioGroupCardProps = ComponentProps<"label">;
  */
 function RadioGroupCard({ className, ...props }: RadioGroupCardProps) {
   return (
+    // The radio control is passed as a child, so the label wraps it.
+    // oxlint-disable-next-line jsx-a11y/label-has-associated-control
     <label
       data-slot="radio-group-card"
       className={cn(

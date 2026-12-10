@@ -397,6 +397,42 @@ function Chip({
       </span>
     ) : null;
 
+  // Called before the delete-layout early return so hooks run in the same order on every render.
+  const rendered = useRender({
+    defaultTagName: isInteractive ? "button" : "div",
+    render,
+    props: mergeProps<"button">(
+      {
+        type: isInteractive && !render ? "button" : undefined,
+        "data-slot": "chip",
+        "data-variant": resolvedVariant,
+        "data-selected": isSelected ? "true" : undefined,
+        "data-disabled": isDisabled ? "true" : undefined,
+        "aria-pressed": isSelectable ? isSelected : undefined,
+        "aria-disabled": isDisabled ? "true" : undefined,
+        "aria-busy": loading ? "true" : undefined,
+        disabled: isInteractive && !render ? isDisabled : undefined,
+        onClick: isInteractive ? handleToggleOrClick : undefined,
+        className: cn(
+          chipVariants({ variant: resolvedVariant, size, shape }),
+          isInteractive &&
+            "pressable cursor-pointer focus-ring active:scale-[0.97]",
+          isDisabled && "pointer-events-none opacity-45",
+          className,
+        ),
+        children: (
+          <>
+            {leadingContent}
+            <span>{children}</span>
+            {trailingCount}
+            {endIcon}
+          </>
+        ),
+      } as useRender.ComponentProps<"button">,
+      props,
+    ),
+  });
+
   if (hasDelete && !render) {
     return (
       <div
@@ -453,40 +489,7 @@ function Chip({
     );
   }
 
-  return useRender({
-    defaultTagName: isInteractive ? "button" : "div",
-    render,
-    props: mergeProps<"button">(
-      {
-        type: isInteractive && !render ? "button" : undefined,
-        "data-slot": "chip",
-        "data-variant": resolvedVariant,
-        "data-selected": isSelected ? "true" : undefined,
-        "data-disabled": isDisabled ? "true" : undefined,
-        "aria-pressed": isSelectable ? isSelected : undefined,
-        "aria-disabled": isDisabled ? "true" : undefined,
-        "aria-busy": loading ? "true" : undefined,
-        disabled: isInteractive && !render ? isDisabled : undefined,
-        onClick: isInteractive ? handleToggleOrClick : undefined,
-        className: cn(
-          chipVariants({ variant: resolvedVariant, size, shape }),
-          isInteractive &&
-            "pressable cursor-pointer focus-ring active:scale-[0.97]",
-          isDisabled && "pointer-events-none opacity-45",
-          className,
-        ),
-        children: (
-          <>
-            {leadingContent}
-            <span>{children}</span>
-            {trailingCount}
-            {endIcon}
-          </>
-        ),
-      } as useRender.ComponentProps<"button">,
-      props,
-    ),
-  });
+  return rendered;
 }
 
 export { Chip, ChipGroup, chipVariants };
