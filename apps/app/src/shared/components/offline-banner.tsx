@@ -16,7 +16,7 @@ export const OfflineBanner: FC = () => {
     <div
       role="status"
       data-offline-banner
-      className="mx-3 mt-2 flex items-center gap-2 rounded-full glass-flat px-3 py-1.5"
+      className="mx-3 mt-2 flex items-center gap-2 rounded-full glass px-3 py-1.5"
     >
       <WifiOffIcon className="size-4 text-warning" aria-hidden />
       <Typography variant="footnote" weight="medium" truncate>

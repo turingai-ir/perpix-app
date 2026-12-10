@@ -38,7 +38,7 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { AppTopBar } from "./app-top-bar";
 import { useAppLayout } from "../hooks/use-app-layout";
 
-const HEADER_SURFACE_CLASS = "glass-flat border-b border-border/50";
+const HEADER_SURFACE_CLASS = "glass border-b border-border/50";
 
 export const AppLayout: FC = () => {
   const {

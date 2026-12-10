@@ -79,7 +79,7 @@ export function DashboardCreationStations({
   return (
     <section
       ref={sectionRef}
-      className="relative isolate mt-6 rounded-panel p-1 sm:p-2"
+      className="relative isolate mt-6 rounded-panel"
       aria-label={t("pages.root.dashboard.choice.title")}
     >
       <span
@@ -92,14 +92,14 @@ export function DashboardCreationStations({
         {STATIONS.map(({ mode, Icon, isBrand, titleKey, hintKey }) => (
           <Card
             key={mode}
-            variant="flat"
+            variant="glass"
             padding="sm"
             interactive
             data-mode={mode}
             data-dashboard-primary-action
             render={<button type="button" />}
             onClick={() => onEnter(mode)}
-            className="relative min-w-0 items-center justify-center gap-1.5 py-3.5 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-inset sm:py-4 sm:text-start"
+            className="relative w-full min-w-0 items-center justify-center gap-1.5 py-3.5 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-inset sm:py-4 sm:text-start"
           >
             {isBrand ? (
               <Badge

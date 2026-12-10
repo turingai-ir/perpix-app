@@ -18,7 +18,7 @@ export const auroraScene: FxSceneFactory = ({ stage, width, height }) => {
     for (let i = RINGS; i >= 1; i--) {
       g.circle(0, 0, (def.r * 100 * i) / RINGS).fill({
         color: def.color,
-        alpha: 0.06,
+        alpha: 0.11,
       });
     }
     layer.addChild(g);

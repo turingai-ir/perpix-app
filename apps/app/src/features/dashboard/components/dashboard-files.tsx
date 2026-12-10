@@ -136,9 +136,9 @@ export function DashboardFiles({
                 interactive
                 render={<button type="button" />}
                 onClick={() => setSelected(file)}
-                className="group relative w-44 shrink-0 snap-start overflow-hidden text-start sm:w-auto"
+                className="group relative w-44 shrink-0 snap-start overflow-hidden text-start sm:w-full"
               >
-                <div className="aspect-4/3 w-full overflow-hidden bg-night">
+                <div className="aspect-4/3 w-full overflow-hidden bg-night/30">
                   <DashboardFileVisual
                     file={file}
                     preview={file.uuid ? previews[file.uuid] : undefined}
@@ -186,7 +186,7 @@ export function DashboardFiles({
             </DialogHeader>
             <DialogBody>
               {selected ? (
-                <div className="aspect-video w-full overflow-hidden rounded-card bg-night">
+                <div className="aspect-video w-full overflow-hidden rounded-card bg-night/30">
                   <DashboardFileVisual
                     file={selected}
                     preview={selectedPreview}
@@ -222,7 +222,7 @@ export function DashboardFiles({
             </SheetHeader>
             <SheetBody>
               {selected ? (
-                <div className="aspect-video w-full overflow-hidden rounded-card bg-night">
+                <div className="aspect-video w-full overflow-hidden rounded-card bg-night/30">
                   <DashboardFileVisual
                     file={selected}
                     preview={selectedPreview}
