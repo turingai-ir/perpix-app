@@ -37,16 +37,6 @@ export const saveTerm = async (term: {
   return termSchema.parse(data);
 };
 
-/** Keeps many `(heard, preferred)` pairs at once; pairs with the same preferred spelling become one term. */
-export const importTerms = async (
-  pairs: readonly { heard: string; preferred: string }[],
-) => {
-  const { data } = await apiClient.POST("/api/v1/studio/dictionary/import", {
-    body: { pairs: [...pairs] },
-  });
-  return dictionarySchema.parse(data);
-};
-
 export const deleteTerm = async (uuid: string) => {
   await apiClient.DELETE("/api/v1/studio/dictionary/{entry_uuid}", {
     params: { path: { entry_uuid: uuid } },

@@ -1,11 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import {
-  deleteTerm,
-  importTerms,
-  listDictionary,
-  saveTerm,
-} from "./dictionary";
+import { deleteTerm, listDictionary, saveTerm } from "./dictionary";
 
 export const dictionaryKey = ["studio", "dictionary"] as const;
 
@@ -23,6 +18,5 @@ export function useDictionaryActions() {
   const refresh = () => client.invalidateQueries({ queryKey: dictionaryKey });
   const save = useMutation({ mutationFn: saveTerm, onSuccess: refresh });
   const remove = useMutation({ mutationFn: deleteTerm, onSuccess: refresh });
-  const bulk = useMutation({ mutationFn: importTerms, onSuccess: refresh });
-  return { save, remove, bulk };
+  return { save, remove };
 }

@@ -1,7 +1,6 @@
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "../../../components/responsive-panel";
-import { BulkImport } from "./bulk-import";
 import { TermForm } from "./term-form";
 import { TermList } from "./term-list";
 import { useDictionary } from "./use-dictionary";
@@ -13,7 +12,7 @@ interface DictionaryPanelProps {
 
 /**
  * The user's own terms. It opens on the one thing to do (teach one term, with an example), shows what is already
- * taught under it, and keeps the rarely needed bulk import folded away. Every term is used for each new subtitle.
+ * taught under it. Every term is used for each new subtitle.
  */
 export function DictionaryPanel({ open, onOpenChange }: DictionaryPanelProps) {
   const { t } = useAppTranslate();
@@ -40,7 +39,6 @@ export function DictionaryPanel({ open, onOpenChange }: DictionaryPanelProps) {
           terms={dictionary.data?.terms ?? []}
           limit={dictionary.data?.limit ?? 0}
         />
-        <BulkImport />
       </div>
     </ResponsivePanel>
   );

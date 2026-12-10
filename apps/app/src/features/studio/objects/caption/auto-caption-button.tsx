@@ -218,7 +218,7 @@ export function AutoCaptionPanel({
           />
         ) : (
           <div className="flex flex-col gap-block">
-            <div className="flex items-center gap-2.5 rounded-card border border-border/50 bg-muted/50 px-inset py-2.5">
+            <div className="flex items-center gap-2.5 rounded-card border border-border/50 bg-muted/50 px-inset py-2.5 max-sm:hidden">
               <Badge variant="brand" size="sm" className="shrink-0 gap-1">
                 {working ? (
                   <span
