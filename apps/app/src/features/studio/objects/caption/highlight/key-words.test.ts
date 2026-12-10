@@ -5,7 +5,15 @@ import {
 } from "@perpix/caption-renderer";
 import { describe, expect, it } from "vite-plus/test";
 
-import { applyKeyWords, withKeyRole } from "./key-words";
+import { highlightSchema } from "../caption-model";
+import {
+  applyKeyWords,
+  canUndo,
+  undoKeyWords,
+  undoOf,
+  withKeyRole,
+  withoutAddedKeyRole,
+} from "./key-words";
 
 const word = (text: string, extra: Partial<CaptionWord> = {}): CaptionWord => ({
   text,
@@ -99,3 +107,77 @@ describe("the key style", () => {
     expect(withKeyRole(own)).toBe(own);
   });
 });
+
+describe("taking a highlight back", () => {
+  const before = [
+    word("الف", { emphasis: true }),
+    word("ب"),
+    word("ج", { role: "accent" }),
+    word("د"),
+  ];
+
+  it("restores only the marks the run changed, however the text was edited since", () => {
+    const after = applyKeyWords(before, [1]);
+    const undo = undoOf(before, after, false);
+    const edited = after.map((item) => ({
+      ...item,
+      text: `${item.text}!`,
+      startMs: 5,
+    }));
+
+    const back = undoKeyWords(edited, undo);
+
+    expect(
+      back.map((item) => [item.text, item.emphasis, item.role, item.startMs]),
+    ).toEqual([
+      ["الف!", true, undefined, 5],
+      ["ب!", undefined, undefined, 5],
+      ["ج!", undefined, "accent", 5],
+      ["د!", undefined, undefined, 5],
+    ]);
+  });
+
+  it("holds only the words that changed, so it stays small", () => {
+    const after = applyKeyWords(before, [0, 3]);
+
+    expect(undoOf(before, after, false).words.map(([index]) => index)).toEqual([
+      1, 3,
+    ]);
+  });
+
+  it("is offered while the marks are as the run left them, and not after a change of them", () => {
+    const after = applyKeyWords(before, [1]);
+    const undo = undoOf(before, after, false);
+
+    expect(canUndo(after, undo)).toBe(true);
+    expect(canUndo(setMark(after), undo)).toBe(false);
+    expect(canUndo(after.slice(1), undo)).toBe(false);
+    expect(canUndo(after, undefined)).toBe(false);
+  });
+
+  it("survives being saved with the design and read back", () => {
+    const after = applyKeyWords(before, [1]);
+    const stored = JSON.parse(
+      JSON.stringify({ density: "high", undo: undoOf(before, after, true) }),
+    );
+
+    const read = highlightSchema.parse(stored);
+
+    expect(read.density).toBe("high");
+    expect(canUndo(after, read.undo)).toBe(true);
+  });
+
+  it("takes the added key style off again, but only while it is the one that was added", () => {
+    const plain = normalizeTemplate(undefined);
+    const given = withKeyRole(plain);
+
+    expect(withoutAddedKeyRole(given).roles.key).toBeUndefined();
+    const own = normalizeTemplate({ roles: { key: { color: "#ff0000" } } });
+    expect(withoutAddedKeyRole(own)).toBe(own);
+  });
+});
+
+const setMark = (words: CaptionWord[]) => [
+  { ...words[0]!, emphasis: true as const },
+  ...words.slice(1),
+];

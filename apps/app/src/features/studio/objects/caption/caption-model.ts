@@ -19,6 +19,31 @@ const wordSchema: z.ZodType<CaptionWord> = z.object({
 });
 
 /**
+ * What "smart highlight" left on a caption, kept with it so the amount chosen and the "undo" survive closing the
+ * panel and reloading the page. The undo holds only the marks the run changed, never the text or the times.
+ */
+export const highlightSchema = z.object({
+  density: z.enum(["low", "medium", "high"]).default("medium"),
+  undo: z
+    .object({
+      /** `[position, emphasis, role]` of each word the run changed, as it was before. */
+      words: z.array(
+        z.tuple([
+          z.number().int(),
+          z.boolean().nullable(),
+          z.string().nullable(),
+        ]),
+      ),
+      /** The marks of all words as the run left them; the undo is offered only while they are still so. */
+      marks: z.string(),
+      /** Whether the run gave the template a key style it did not have. */
+      addedKeyRole: z.boolean(),
+    })
+    .optional(),
+});
+export type CaptionHighlight = z.infer<typeof highlightSchema>;
+
+/**
  * The words of a video, drawn in a template over the whole canvas. Their times are in milliseconds in the video's
  * own time, and `offset` is where in it the clip starts, as for a video: moving or trimming the clip shows the
  * words that belong to the moment on screen.
@@ -40,6 +65,7 @@ export const captionObjectSchema = baseObjectSchema.extend({
   /** The style it was picked from, to show which one is in use; the template is what is drawn. */
   preset: z.string().optional(),
   words: z.array(wordSchema),
+  highlight: highlightSchema.optional(),
   /** Stored as it was saved and read through the template's own normaliser, which fills in what is missing. */
   template: z
     .unknown()

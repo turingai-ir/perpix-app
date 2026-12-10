@@ -4,46 +4,28 @@ import type { CaptionTemplate, CaptionWord } from "@perpix/caption-renderer";
 import { toast } from "@perpix/ui/components/toast";
 
 import { useAppTranslate } from "@/shared/hooks";
+import type { CaptionHighlight } from "../caption-model";
 import { fetchKeyIndices, type HighlightDensity } from "./highlights";
-import { applyKeyWords, withKeyRole } from "./key-words";
+import {
+  applyKeyWords,
+  canUndo,
+  undoKeyWords,
+  undoOf,
+  withKeyRole,
+  withoutAddedKeyRole,
+} from "./key-words";
 
 interface Caption {
-  id: string;
   words: readonly CaptionWord[];
   template: CaptionTemplate;
+  highlight?: CaptionHighlight;
 }
 
-interface Run {
-  /** How many words were made key words. */
-  count: number;
-  /** The caption as it was before, to take the run back. */
-  before: Caption;
-  /** The words as the run left them: once the user changes them the run can no longer be taken back. */
-  after: readonly CaptionWord[];
-}
-
-const sameWords = (a: readonly CaptionWord[], b: readonly CaptionWord[]) =>
-  a.length === b.length &&
-  a.every((word, index) => {
-    const other = b[index];
-    return (
-      other !== undefined &&
-      word.text === other.text &&
-      word.startMs === other.startMs &&
-      word.endMs === other.endMs &&
-      word.emphasis === other.emphasis &&
-      word.role === other.role
-    );
-  });
-
-/**
- * What a caption remembers of its highlight while the app is open, so closing and opening the panel again shows the
- * same amount and the same "undo". Kept by caption, outside the panel which is gone once it is closed.
- */
-const remembered = new Map<
-  string,
-  { density: HighlightDensity; run: Run | null }
->();
+type Patch = Partial<{
+  words: CaptionWord[];
+  template: CaptionTemplate;
+  highlight: CaptionHighlight;
+}>;
 
 /** How many words of the caption are drawn as key words now: read from the words, so it is always true. */
 export const keyWordCount = (words: readonly CaptionWord[]) =>
@@ -51,39 +33,22 @@ export const keyWordCount = (words: readonly CaptionWord[]) =>
 
 /**
  * "Smart highlight" of a caption: asks the server which words are key words and puts them on the caption.
- * The last run is remembered so it can be taken back, for as long as the words are as it left them.
+ * The amount and the undo are kept on the caption itself, so they are there after closing the panel or reloading.
  */
 export function useSmartHighlight(
   caption: Caption,
-  onChange: (patch: {
-    words: CaptionWord[];
-    template: CaptionTemplate;
-  }) => void,
+  onChange: (patch: Patch) => void,
 ) {
   const { t } = useAppTranslate();
-  const saved = remembered.get(caption.id);
-  const [density, setDensityState] = useState<HighlightDensity>(
-    saved?.density ?? "medium",
-  );
   const [working, setWorking] = useState(false);
-  const [lastRun, setLastRunState] = useState<Run | null>(saved?.run ?? null);
-
-  const remember = (next: { density?: HighlightDensity; run?: Run | null }) => {
-    const current = remembered.get(caption.id) ?? {
-      density: "medium" as HighlightDensity,
-      run: null,
-    };
-    remembered.set(caption.id, { ...current, ...next });
-  };
-  const setDensity = (value: HighlightDensity) => {
-    setDensityState(value);
-    remember({ density: value });
-  };
-  const setLastRun = (run: Run | null) => {
-    setLastRunState(run);
-    remember({ run });
-  };
   const running = useRef<AbortController | null>(null);
+  const density: HighlightDensity = caption.highlight?.density ?? "medium";
+  const undo = canUndo(caption.words, caption.highlight?.undo)
+    ? caption.highlight?.undo
+    : undefined;
+
+  const setDensity = (value: HighlightDensity) =>
+    onChange({ highlight: { ...caption.highlight, density: value } });
 
   const run = async () => {
     running.current?.abort();
@@ -98,12 +63,23 @@ export function useSmartHighlight(
       );
       if (controller.signal.aborted) return;
       const words = applyKeyWords(caption.words, keys);
-      setLastRun({
-        count: keys.length,
-        before: { words: caption.words, template: caption.template },
-        after: words,
+      const template = withKeyRole(caption.template);
+      onChange({
+        words,
+        template,
+        highlight: {
+          density,
+          // A second run keeps the very first state to go back to, not the result of the run before.
+          undo:
+            undo === undefined
+              ? undoOf(caption.words, words, template !== caption.template)
+              : undoOf(
+                  undoKeyWords(caption.words, undo),
+                  words,
+                  undo.addedKeyRole,
+                ),
+        },
       });
-      onChange({ words, template: withKeyRole(caption.template) });
     } catch {
       if (!controller.signal.aborted) {
         toast.error(t("features.studio.caption.highlight.failed"));
@@ -113,16 +89,15 @@ export function useSmartHighlight(
     }
   };
 
-  const current =
-    lastRun && sameWords(lastRun.after, caption.words) ? lastRun : null;
-
-  const undo = () => {
-    if (!current) return;
+  const takeBack = () => {
+    if (!undo) return;
     onChange({
-      words: [...current.before.words],
-      template: current.before.template,
+      words: undoKeyWords(caption.words, undo),
+      template: undo.addedKeyRole
+        ? withoutAddedKeyRole(caption.template)
+        : caption.template,
+      highlight: { density },
     });
-    setLastRun(null);
   };
 
   return {
@@ -130,8 +105,8 @@ export function useSmartHighlight(
     setDensity,
     working,
     run,
-    undo,
-    canUndo: current !== null,
+    undo: takeBack,
+    canUndo: undo !== undefined,
     count: keyWordCount(caption.words),
   };
 }

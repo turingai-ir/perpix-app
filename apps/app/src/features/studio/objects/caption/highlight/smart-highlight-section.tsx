@@ -3,20 +3,25 @@ import { ButtonGroup } from "@perpix/ui/components/button-group";
 import { Typography } from "@perpix/ui/components/typography";
 import type { CaptionTemplate, CaptionWord } from "@perpix/caption-renderer";
 
+import type { CaptionHighlight } from "../caption-model";
+
 import { useAppTranslate } from "@/shared/hooks";
 import { HIGHLIGHT_DENSITIES } from "./highlights";
 import { useSmartHighlight } from "./use-smart-highlight";
 
 interface SmartHighlightSectionProps {
   object: {
-    id: string;
     words: readonly CaptionWord[];
     template: CaptionTemplate;
+    highlight?: CaptionHighlight;
   };
-  onChange: (patch: {
-    words: CaptionWord[];
-    template: CaptionTemplate;
-  }) => void;
+  onChange: (
+    patch: Partial<{
+      words: CaptionWord[];
+      template: CaptionTemplate;
+      highlight: CaptionHighlight;
+    }>,
+  ) => void;
 }
 
 /**
