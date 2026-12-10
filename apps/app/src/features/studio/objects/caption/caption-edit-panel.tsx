@@ -167,9 +167,9 @@ export function CaptionEditPanel({
                   push(setWordText(latest.current, index, text))
                 }
                 onEmphasis={(emphasis) =>
-                push(setWordEmphasis(latest.current, selected, emphasis))
-              }
-              onNudge={(edge, delta) =>
+                  push(setWordEmphasis(latest.current, selected, emphasis))
+                }
+                onNudge={(edge, delta) =>
                   push(nudgeWord(latest.current, selected, edge, delta))
                 }
                 onRemove={() => push(removeWord(latest.current, selected))}
