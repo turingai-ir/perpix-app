@@ -35,11 +35,12 @@ export function useGenerationPromptBox(input: Input) {
   const lastSubmissionRef = useRef<{ prompt: string } | undefined>(undefined);
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const { dynamicForm, model } = useGenerationDynamicForm(input);
-  const { estimatedCostUsdmicro, isEstimating } = useEstimateTaskCost({
-    dynamicForm,
-    model,
-    taskType: input.supportedOutputs[0],
-  });
+  const { estimatedCostUsdmicro, isEstimating, needsMoreInput } =
+    useEstimateTaskCost({
+      dynamicForm,
+      model,
+      taskType: input.supportedOutputs[0],
+    });
   const submitState = useGenerationFormSubmit({
     dynamicForm,
     isLoading: input.isLoading,
@@ -115,6 +116,7 @@ export function useGenerationPromptBox(input: Input) {
     dynamicForm,
     estimatedCostUsdmicro,
     isEstimating,
+    needsMoreInput,
     ...submitState,
     isUploadingMedia,
     model,

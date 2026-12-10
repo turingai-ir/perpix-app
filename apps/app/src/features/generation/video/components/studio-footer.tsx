@@ -103,7 +103,11 @@ export function VideoStudioFooter({
         <p className="basis-full text-xs leading-normal text-muted-foreground">
           {hasEstimatedCost
             ? t("pages.generation.video.studio.estimatedCostHint")
-            : t("pages.generation.video.studio.costHint")}
+            : t(
+                studio.needsMoreInput
+                  ? "pages.generation.video.studio.costNeedsInputHint"
+                  : "pages.generation.video.studio.costHint",
+              )}
         </p>
       </div>
       <div className="flex flex-none items-center gap-1 [&>button:not([type=submit])]:min-h-11 [&>button:not([type=submit])]:min-w-11 [&>button[type=submit]]:min-h-12 [&>button[type=submit]]:min-w-32 [&>button[type=submit]]:rounded-md [&>button[type=submit]]:px-2.5 [&>button[type=submit]]:text-subhead max-[700px]:[&>button[type=submit]]:flex-1">

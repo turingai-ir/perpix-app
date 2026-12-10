@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useWatch } from "react-hook-form";
 
-import type { DynamicConfigForm } from "@/features/dynamic-config";
+import type {
+  DynamicConfigForm,
+  JsonConfigSchema,
+} from "@/features/dynamic-config";
 import type { useModel } from "@/features/generation/hooks/use-model";
 import type { AiRegistryModelSupportedTypesEnumValue } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
@@ -9,15 +12,30 @@ import { useReactQueryApi } from "@/shared/hooks/app";
 const ESTIMATE_DEBOUNCE_MS = 250;
 const NON_PRICED_TEXT_FIELDS = new Set(["prompt", "negative_prompt"]);
 
-function serializeEstimateConfig(values: Record<string, unknown>): string {
-  const normalized: Record<string, unknown> = {};
+/**
+ * What the backend prices: the form's own clean values, which leave out hidden fields and empty ones (an empty
+ * list is not a reference), without the text it does not price.
+ */
+function pricedValues(values: Record<string, unknown>) {
+  const priced: Record<string, unknown> = {};
   for (const key of Object.keys(values).sort()) {
-    if (NON_PRICED_TEXT_FIELDS.has(key)) continue;
-    const value = values[key];
-    if (value === undefined) continue;
-    normalized[key] = value;
+    if (NON_PRICED_TEXT_FIELDS.has(key) || values[key] === undefined) continue;
+    priced[key] = values[key];
   }
-  return JSON.stringify(normalized);
+  return priced;
+}
+
+/** The model's schema as the estimate reads it: the same, but asking for nothing it does not price. */
+function pricedSchema(schema: JsonConfigSchema): JsonConfigSchema {
+  const properties = Object.fromEntries(
+    Object.entries(schema.properties ?? {}).filter(
+      ([name]) => !NON_PRICED_TEXT_FIELDS.has(name),
+    ),
+  );
+  const required = schema.required?.filter(
+    (name) => !NON_PRICED_TEXT_FIELDS.has(name),
+  );
+  return { ...schema, properties, required };
 }
 
 type DebouncedTarget = {
@@ -54,10 +72,22 @@ export function useEstimateTaskCost({
     !model.modelState.isPlaceholderData &&
     !model.modelState.isError;
 
-  const configJson = useMemo(
-    () => (isModelReady ? serializeEstimateConfig(watchedValues) : "{}"),
-    [isModelReady, watchedValues],
+  const schema = useMemo(
+    () => pricedSchema(dynamicForm.configSchema),
+    [dynamicForm.configSchema],
   );
+
+  const priced = useMemo(
+    () =>
+      isModelReady ? pricedValues(dynamicForm.cleanValues(watchedValues)) : {},
+    [dynamicForm, isModelReady, watchedValues],
+  );
+
+  // A request the backend would refuse is not sent: it would only fail in the network log and leave the user
+  // guessing. What is still missing is said next to the cost instead.
+  const isComplete = isModelReady && dynamicForm.isComplete(priced, schema);
+
+  const configJson = useMemo(() => JSON.stringify(priced), [priced]);
 
   const [debounced, setDebounced] = useState<DebouncedTarget>({
     configJson,
@@ -112,20 +142,24 @@ export function useEstimateTaskCost({
       },
     },
     {
-      enabled: isDebouncedReady,
+      enabled: isDebouncedReady && isComplete,
       retry: false,
       staleTime: 30_000,
     },
   );
 
   const estimatedCostUsdmicro =
-    isDebouncedReady && !estimateQuery.isError
+    isDebouncedReady && isComplete && !estimateQuery.isError
       ? (estimateQuery.data?.estimated_cost_usdmicro ?? null)
       : null;
 
   return {
     estimatedCostUsdmicro,
     isEstimating:
-      isModelReady && (!isDebouncedReady || estimateQuery.isFetching),
+      isModelReady &&
+      isComplete &&
+      (!isDebouncedReady || estimateQuery.isFetching),
+    /** The model needs more from the user (a reference, say) before it can say what this request costs. */
+    needsMoreInput: isModelReady && !isComplete,
   };
 }

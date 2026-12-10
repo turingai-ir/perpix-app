@@ -211,6 +211,41 @@ function getCompiledValidate(
   return compiledValidate;
 }
 
+/**
+ * What the form's own rules judge: the visible fields only, with empty values dropped and the rest coerced the way
+ * the schema reads them. The resolver and `isConfigValid` both read the values through this, so they never disagree.
+ */
+function normalizeConfigValues(
+  configSchema: JsonConfigSchema,
+  values: Record<string, unknown>,
+  configMeta?: JsonConfigMeta | null,
+) {
+  const visibleFields = getVisibleConfigFields(
+    configSchema,
+    values,
+    configMeta,
+  );
+  return normalizeValuesForAjv(
+    configSchema,
+    sanitizeConfigValues(configSchema, values, { visibleFields }),
+  );
+}
+
+/** Whether the values already satisfy the model's schema, by the same rules the form submits under. */
+export function isConfigValid(
+  configSchema: JsonConfigSchema,
+  values: Record<string, unknown>,
+  options?: {
+    cacheKey?: string | number | null;
+    configMeta?: JsonConfigMeta | null;
+  },
+): boolean {
+  const validate = getCompiledValidate(configSchema, options?.cacheKey);
+  return Boolean(
+    validate(normalizeConfigValues(configSchema, values, options?.configMeta)),
+  );
+}
+
 export function buildAjvResolver(
   configSchema: JsonConfigSchema,
   messages: DynamicConfigValidationMessages = DEFAULT_VALIDATION_MESSAGES,
@@ -222,17 +257,10 @@ export function buildAjvResolver(
   const validate = getCompiledValidate(configSchema, resolverConfig?.cacheKey);
 
   return async (values, _context, options) => {
-    const visibleFields = getVisibleConfigFields(
+    const normalizedValues = normalizeConfigValues(
       configSchema,
       values,
       resolverConfig?.configMeta,
-    );
-    const sanitizedValues = sanitizeConfigValues(configSchema, values, {
-      visibleFields,
-    });
-    const normalizedValues = normalizeValuesForAjv(
-      configSchema,
-      sanitizedValues,
     );
     const isValid = validate(normalizedValues);
 

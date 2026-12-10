@@ -9,6 +9,7 @@ import {
   EMPTY_CONFIG_SCHEMA,
   getOrderedFieldNames,
   getVisibleConfigFields,
+  isConfigValid,
   sanitizeConfigValues,
   stripUndefinedDeep,
 } from "../model/form-schema";
@@ -225,6 +226,19 @@ export function useDynamicConfigForm({
     [configMeta, safeConfigSchema],
   );
 
+  /**
+   * Whether values already satisfy a schema (the model's own unless another is given), by the rules the form submits
+   * under and without touching its errors or touched state.
+   */
+  const isComplete = useCallback(
+    (values: DynamicConfigValues, schema?: JsonConfigSchema) =>
+      isConfigValid(schema ?? safeConfigSchema, stripUndefinedDeep(values), {
+        cacheKey: schema ? undefined : resolvedSchemaKey,
+        configMeta,
+      }),
+    [configMeta, resolvedSchemaKey, safeConfigSchema],
+  );
+
   const getCleanValues = useCallback(
     () => cleanConfigValues(form.getValues()),
     [cleanConfigValues, form],
@@ -271,6 +285,8 @@ export function useDynamicConfigForm({
     setValue: form.setValue,
     getValues: form.getValues,
     getCleanValues,
+    cleanValues: cleanConfigValues,
+    isComplete,
     watch: form.watch,
     reset: form.reset,
     trigger: form.trigger,
