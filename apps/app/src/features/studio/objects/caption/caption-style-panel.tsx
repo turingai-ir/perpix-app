@@ -1,13 +1,8 @@
 import { useId, useMemo, useState } from "react";
-import {
-  NotebookPenIcon,
-  SearchIcon,
-  SparklesIcon,
-} from "@animateicons/react/lucide";
+import { NotebookPenIcon, SearchIcon } from "@animateicons/react/lucide";
 
 import { CaptionPreview } from "@perpix/caption-renderer/react";
 import { type Anchor, type CaptionTemplate } from "@perpix/caption-renderer";
-import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { ButtonGroup } from "@perpix/ui/components/button-group";
 import { Card } from "@perpix/ui/components/card";
@@ -179,15 +174,6 @@ export function CaptionStylePanel({
       }
     >
       <div className="flex flex-col gap-block">
-        <div className="flex items-center gap-2.5 rounded-card border border-border/50 bg-muted/40 px-inset py-2.5">
-          <Badge variant="brand" size="sm" className="shrink-0 gap-1">
-            <SparklesIcon className="size-3" aria-hidden />
-            {t("features.studio.caption.aiBadge")}
-          </Badge>
-          <Typography variant="footnote" tone="muted" className="min-w-0">
-            {t("features.studio.caption.styleAiHint")}
-          </Typography>
-        </div>
         {open ? (
           <CaptionFontPicker
             family={object.template.base.font.family}
