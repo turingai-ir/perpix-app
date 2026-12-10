@@ -730,6 +730,52 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/studio/words/normalize": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Normalize Words
+         * @description The words of a caption cleaned the one way every app keeps them.
+         *
+         *     Persian marks (`؟ ، ؛`), no empty word, in the order they start, each at least `min_word_ms` long, and none
+         *     overlapping the next. Cleaning words that are already clean changes nothing. Nothing is stored.
+         */
+        readonly post: operations["studio_normalize_words"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/studio/words/subtitles": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Subtitle Files
+         * @description The SRT and WebVTT of a caption's words as the user left them, the same for every app.
+         *
+         *     The words are cleaned first (see `/words/normalize`), then cut into subtitles by the same rules as the first
+         *     transcript: a pause, a sentence end, line length and a longest time on screen. Nothing is stored.
+         */
+        readonly post: operations["studio_subtitle_files"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/wallet/charge": {
         readonly parameters: {
             readonly query?: never;
@@ -1693,6 +1739,28 @@ export interface components {
              */
             readonly resend_available_at: string;
         };
+        /** CleanWordsRequest */
+        readonly CleanWordsRequest: {
+            /**
+             * Words
+             * @description The words of the caption, in any order.
+             */
+            readonly words: readonly components["schemas"]["RawWordRequest"][];
+            /**
+             * Min Word Ms
+             * @description The shortest a word may be shown.
+             * @default 50
+             */
+            readonly min_word_ms: number;
+        };
+        /** CleanWordsResponse */
+        readonly CleanWordsResponse: {
+            /**
+             * Words
+             * @description The cleaned words, in the order they start.
+             */
+            readonly words: readonly components["schemas"]["TimedWordResponse"][];
+        };
         /** CopyCaptionPresetRequest */
         readonly CopyCaptionPresetRequest: {
             /**
@@ -2446,6 +2514,39 @@ export interface components {
             readonly studio?: components["schemas"]["StudioPlanSettings"];
         };
         /**
+         * RawWordRequest
+         * @description A word as an app has it, even a broken one: cleaning it is what the endpoint is for.
+         */
+        readonly RawWordRequest: {
+            /** Text */
+            readonly text: string;
+            /**
+             * Start Ms
+             * @description Where the word starts, in milliseconds.
+             */
+            readonly start_ms: number;
+            /**
+             * End Ms
+             * @description Where the word ends; may be wrong, it is repaired.
+             */
+            readonly end_ms: number;
+            /**
+             * Emphasis
+             * @description Marked as a key word.
+             */
+            readonly emphasis?: boolean | null;
+            /**
+             * Role
+             * @description The role it is drawn in.
+             */
+            readonly role?: string | null;
+            /**
+             * Emoji
+             * @description An emoji shown over the word.
+             */
+            readonly emoji?: string | null;
+        };
+        /**
          * RegistrationChallengeRequest
          * @example {
          *       "phone_number": "+989123456789"
@@ -2712,6 +2813,56 @@ export interface components {
              * Format: uuid
              */
             readonly plan_uuid: string;
+        };
+        /** SubtitleFilesRequest */
+        readonly SubtitleFilesRequest: {
+            /**
+             * Words
+             * @description The words of the caption, in any order.
+             */
+            readonly words: readonly components["schemas"]["RawWordRequest"][];
+            /**
+             * Min Word Ms
+             * @description The shortest a word may be shown.
+             * @default 50
+             */
+            readonly min_word_ms: number;
+            /**
+             * Max Chars Per Line
+             * @description The longest a subtitle line may be.
+             * @default 42
+             */
+            readonly max_chars_per_line: number;
+            /**
+             * Max Lines
+             * @description The most lines one subtitle may have.
+             * @default 2
+             */
+            readonly max_lines: number;
+            /**
+             * Max Cue Seconds
+             * @description The longest one subtitle stays.
+             * @default 7
+             */
+            readonly max_cue_seconds: number;
+        };
+        /** SubtitleFilesResponse */
+        readonly SubtitleFilesResponse: {
+            /**
+             * Srt
+             * @description A standard SRT file.
+             */
+            readonly srt: string;
+            /**
+             * Vtt
+             * @description A WebVTT file with the time of every word, for players that highlight along.
+             */
+            readonly vtt: string;
+            /**
+             * Text
+             * @description The words as plain text.
+             */
+            readonly text: string;
         };
         /** SuggestTermsRequest */
         readonly SuggestTermsRequest: {
@@ -3218,6 +3369,8 @@ export type SchemaBodyFileManagerReplaceFile = components['schemas']['Body_file_
 export type SchemaBodyFileManagerSimpleUpload = components['schemas']['Body_file_manager_simple_upload'];
 export type SchemaCaptionPresetResponse = components['schemas']['CaptionPresetResponse'];
 export type SchemaChallengeResponse = components['schemas']['ChallengeResponse'];
+export type SchemaCleanWordsRequest = components['schemas']['CleanWordsRequest'];
+export type SchemaCleanWordsResponse = components['schemas']['CleanWordsResponse'];
 export type SchemaCopyCaptionPresetRequest = components['schemas']['CopyCaptionPresetRequest'];
 export type SchemaCreateApiTokenRequest = components['schemas']['CreateApiTokenRequest'];
 export type SchemaCreateDesignRequest = components['schemas']['CreateDesignRequest'];
@@ -3268,6 +3421,7 @@ export type SchemaPaymentHistoryItemResponse = components['schemas']['PaymentHis
 export type SchemaPaymentListResponse = components['schemas']['PaymentListResponse'];
 export type SchemaPaymentResponse = components['schemas']['PaymentResponse'];
 export type SchemaPlanSettings = components['schemas']['PlanSettings'];
+export type SchemaRawWordRequest = components['schemas']['RawWordRequest'];
 export type SchemaRegistrationChallengeRequest = components['schemas']['RegistrationChallengeRequest'];
 export type SchemaRegistrationRequest = components['schemas']['RegistrationRequest'];
 export type SchemaRegistrationStepResponse = components['schemas']['RegistrationStepResponse'];
@@ -3283,6 +3437,8 @@ export type SchemaStudioTranscriptStatus = components['schemas']['StudioTranscri
 export type SchemaSubscriptionPlanListResponse = components['schemas']['SubscriptionPlanListResponse'];
 export type SchemaSubscriptionPlanResponse = components['schemas']['SubscriptionPlanResponse'];
 export type SchemaSubscriptionPurchaseRequest = components['schemas']['SubscriptionPurchaseRequest'];
+export type SchemaSubtitleFilesRequest = components['schemas']['SubtitleFilesRequest'];
+export type SchemaSubtitleFilesResponse = components['schemas']['SubtitleFilesResponse'];
 export type SchemaSuggestTermsRequest = components['schemas']['SuggestTermsRequest'];
 export type SchemaSupportedCurrency = components['schemas']['SupportedCurrency'];
 export type SchemaTermSuggestionResponse = components['schemas']['TermSuggestionResponse'];
@@ -5595,6 +5751,108 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HighlightWordsResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
+    readonly studio_normalize_words: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["CleanWordsRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["CleanWordsResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
+    readonly studio_subtitle_files: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["SubtitleFilesRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["SubtitleFilesResponse"];
                 };
             };
             /** @description Unprocessable Content */

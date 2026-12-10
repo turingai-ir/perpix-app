@@ -9,6 +9,7 @@ import {
 
 import type { CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
+import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "../../components/responsive-panel";
@@ -25,6 +26,7 @@ import {
   wordDesignTime,
 } from "./caption-words";
 import { wordCorrections } from "./dictionary/corrections";
+import { downloadSrt } from "./subtitle-files";
 import { suggestTerms, type TermSuggestion } from "./dictionary/dictionary";
 import { DictionaryPanel } from "./dictionary/dictionary-panel";
 import { SuggestionsPanel } from "./dictionary/suggestions-panel";
@@ -86,6 +88,7 @@ export function CaptionEditPanel({
   const phrases = useMemo(() => phraseRanges(words, WORDS_PER_PHRASE), [words]);
   const latest = useRef(words);
   const [managing, setManaging] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [suggestions, setSuggestions] = useState<TermSuggestion[]>([]);
   // What the words said when the panel opened, to find what the user corrected.
   const opened = useRef<string[]>([]);
@@ -118,6 +121,17 @@ export function CaptionEditPanel({
   useEffect(() => {
     if (open) opened.current = latest.current.map((item) => item.text);
   }, [open]);
+
+  const saveSubtitles = async () => {
+    setDownloading(true);
+    try {
+      await downloadSrt(latest.current);
+    } catch {
+      toast.error(t("features.studio.caption.downloadFailed"));
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   /** After the user is done: ask which of the corrections are terms worth keeping. A failed ask is not shown. */
   const offerTerms = async () => {
@@ -185,9 +199,23 @@ export function CaptionEditPanel({
             >
               {t("features.studio.caption.done")}
             </Button>
-            <Button variant="ghost" onClick={() => setManaging(true)}>
-              {t("features.studio.caption.dictionary.open")}
-            </Button>
+            <div className="flex gap-group">
+              <Button
+                variant="ghost"
+                className="flex-1"
+                onClick={() => setManaging(true)}
+              >
+                {t("features.studio.caption.dictionary.open")}
+              </Button>
+              <Button
+                variant="ghost"
+                className="flex-1"
+                loading={downloading}
+                onClick={() => void saveSubtitles()}
+              >
+                {t("features.studio.caption.downloadSrt")}
+              </Button>
+            </div>
           </div>
         }
       >
