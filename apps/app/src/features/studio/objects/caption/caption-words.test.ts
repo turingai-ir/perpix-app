@@ -82,4 +82,23 @@ describe("caption words", () => {
     expect(next[3]?.endMs).toBe(900);
     expect(next[4]).toEqual({ text: "next", startMs: 1000, endMs: 1500 });
   });
+
+  it("keeps the highlight of the other words of a page when a term is typed as one word", () => {
+    const page = [
+      { text: "وارد", startMs: 0, endMs: 400, emphasis: true },
+      { text: "پر", startMs: 500, endMs: 700 },
+      { text: "پیکس", startMs: 700, endMs: 1000 },
+      { text: "بشید", startMs: 1100, endMs: 1500, role: "accent" },
+      { text: "بعدی", startMs: 1600, endMs: 2000 },
+    ];
+
+    const next = replacePageWords(page, 0, 4, "وارد PerPix بشید");
+
+    expect(next).toEqual([
+      page[0],
+      { text: "PerPix", startMs: 500, endMs: 1000 },
+      page[3],
+      page[4],
+    ]);
+  });
 });

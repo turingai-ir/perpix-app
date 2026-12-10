@@ -1,5 +1,7 @@
 import { buildPages, type CaptionWord } from "@perpix/caption-renderer";
 
+import { retimeSlice } from "./caption-retime";
+
 /** The shortest a word may be shown, so a word cannot be shrunk away by nudging. */
 export const MIN_WORD_MS = 50;
 
@@ -80,7 +82,8 @@ export const wordDesignTime = (
 /**
  * Replaces the words of one caption page (`[startIndex, startIndex + count)`) with
  * whitespace-separated tokens from `nextText`. Preserves per-word timing and styling
- * when the word count is unchanged; otherwise distributes the page's time span evenly.
+ * when the word count is unchanged; otherwise the words that did not change keep their
+ * time and marks, and only the words that were edited are timed again (`retimeSlice`).
  */
 export const replacePageWords = (
   words: readonly CaptionWord[],
@@ -98,16 +101,16 @@ export const replacePageWords = (
   const replacement: CaptionWord[] =
     tokens.length === count
       ? slice.map((word, i) => ({ ...word, text: tokens[i]! }))
-      : (() => {
-          const spanStart = slice[0]!.startMs;
-          const spanEnd = Math.max(spanStart + tokens.length, slice[count - 1]!.endMs);
-          const step = (spanEnd - spanStart) / tokens.length;
-          return tokens.map((text, i) => {
-            const startMs = Math.round(spanStart + i * step);
-            const endMs = Math.max(startMs + 1, Math.round(spanStart + (i + 1) * step));
-            return { text, startMs, endMs };
-          });
-        })();
+      : retimeSlice(
+          slice,
+          tokens,
+          {
+            before: words[startIndex - 1]?.endMs ?? 0,
+            after:
+              words[startIndex + count]?.startMs ?? Number.POSITIVE_INFINITY,
+          },
+          MIN_WORD_MS,
+        );
 
   return [
     ...words.slice(0, startIndex),
