@@ -624,7 +624,9 @@ export function SubscriptionsListPage() {
                 }
                 className="cursor-pointer gap-2"
               >
-                {isActivating && <LoaderCircleIcon className="size-4 animate-spin" />}
+                {isActivating && (
+                  <LoaderCircleIcon className="size-4 animate-spin" />
+                )}
                 {t("features.subscriptions.activateModal.submit", {
                   defaultValue: "فعال‌سازی اشتراک",
                 })}
