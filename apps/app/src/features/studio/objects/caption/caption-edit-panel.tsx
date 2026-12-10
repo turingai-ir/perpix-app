@@ -23,6 +23,10 @@ import {
   setWordText,
   wordDesignTime,
 } from "./caption-words";
+import { wordCorrections } from "./dictionary/corrections";
+import { suggestTerms, type TermSuggestion } from "./dictionary/dictionary";
+import { DictionaryPanel } from "./dictionary/dictionary-panel";
+import { SuggestionsPanel } from "./dictionary/suggestions-panel";
 import { WordEditor } from "./word-editor";
 
 const WORDS_PER_PHRASE = 6;
@@ -80,6 +84,10 @@ export function CaptionEditPanel({
   const selected = Math.min(picked, Math.max(0, words.length - 1));
   const phrases = useMemo(() => phraseRanges(words, WORDS_PER_PHRASE), [words]);
   const latest = useRef(words);
+  const [managing, setManaging] = useState(false);
+  const [suggestions, setSuggestions] = useState<TermSuggestion[]>([]);
+  // What the words said when the panel opened, to find what the user corrected.
+  const opened = useRef<string[]>([]);
   useLayoutEffect(() => {
     latest.current = words;
   }, [words]);
@@ -106,74 +114,110 @@ export function CaptionEditPanel({
     if (!open && playhead?.playing) playhead.pause();
   }, [open, playhead]);
 
+  useEffect(() => {
+    if (open) opened.current = latest.current.map((item) => item.text);
+  }, [open]);
+
+  /** After the user is done: ask which of the corrections are terms worth keeping. A failed ask is not shown. */
+  const offerTerms = async () => {
+    const corrections = wordCorrections(
+      opened.current,
+      latest.current.map((item) => item.text),
+    );
+    opened.current = latest.current.map((item) => item.text);
+    if (corrections.length === 0) return;
+    try {
+      setSuggestions(await suggestTerms(corrections));
+    } catch {
+      setSuggestions([]);
+    }
+  };
+
   useEffect(() => () => playhead?.pause(), [playhead]);
 
   return (
-    <ResponsivePanel
-      open={open}
-      onOpenChange={(next) => {
-        if (!next && playhead?.playing) playhead.pause();
-        onOpenChange(next);
-      }}
-      size="lg"
-      detent="half"
-      title={t("features.studio.caption.editTitle")}
-      description={
-        keyboard.open ? undefined : t("features.studio.caption.editHint")
-      }
-      closeLabel={t("features.studio.close")}
-      footer={
-        <div className="flex w-full flex-col gap-block">
-          {word ? (
-            <WordEditor
-              word={word}
-              index={selected}
-              count={words.length}
-              playhead={playhead}
-              onPlayFromWord={
-                caption ? () => seekWord(selected, true) : undefined
-              }
-              onText={(text, index) =>
-                push(setWordText(latest.current, index, text))
-              }
-              onNudge={(edge, delta) =>
-                push(nudgeWord(latest.current, selected, edge, delta))
-              }
-              onRemove={() => push(removeWord(latest.current, selected))}
-              onMove={selectWord}
-            />
-          ) : null}
-          <Button variant="tinted" onClick={() => onOpenChange(false)}>
-            {t("features.studio.caption.done")}
-          </Button>
-        </div>
-      }
-    >
-      <ol className="flex flex-col gap-group" data-testid="caption-words">
-        {phrases.map(({ from, to }) => (
-          <li key={from} className="flex flex-col gap-1">
-            <Typography
-              render={<span />}
-              variant="caption"
-              tone="muted"
-              numeric
+    <>
+      <ResponsivePanel
+        open={open}
+        onOpenChange={(next) => {
+          if (!next && playhead?.playing) playhead.pause();
+          if (!next) void offerTerms();
+          onOpenChange(next);
+        }}
+        size="lg"
+        detent="half"
+        title={t("features.studio.caption.editTitle")}
+        description={
+          keyboard.open ? undefined : t("features.studio.caption.editHint")
+        }
+        closeLabel={t("features.studio.close")}
+        footer={
+          <div className="flex w-full flex-col gap-block">
+            {word ? (
+              <WordEditor
+                word={word}
+                index={selected}
+                count={words.length}
+                playhead={playhead}
+                onPlayFromWord={
+                  caption ? () => seekWord(selected, true) : undefined
+                }
+                onText={(text, index) =>
+                  push(setWordText(latest.current, index, text))
+                }
+                onNudge={(edge, delta) =>
+                  push(nudgeWord(latest.current, selected, edge, delta))
+                }
+                onRemove={() => push(removeWord(latest.current, selected))}
+                onMove={selectWord}
+              />
+            ) : null}
+            <Button
+              variant="tinted"
+              onClick={() => {
+                void offerTerms();
+                onOpenChange(false);
+              }}
             >
-              {formatTime((words[from]?.startMs ?? 0) / 1000)}
-            </Typography>
-            <div className="flex flex-wrap gap-1.5">
-              {words.slice(from, to).map((item, offset) => (
-                <WordChip
-                  key={from + offset}
-                  index={from + offset}
-                  text={item.text}
-                  selected={from + offset === selected}
-                  onPick={selectWord}
-                />
-              ))}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </ResponsivePanel>
+              {t("features.studio.caption.done")}
+            </Button>
+            <Button variant="ghost" onClick={() => setManaging(true)}>
+              {t("features.studio.caption.dictionary.open")}
+            </Button>
+          </div>
+        }
+      >
+        <ol className="flex flex-col gap-group" data-testid="caption-words">
+          {phrases.map(({ from, to }) => (
+            <li key={from} className="flex flex-col gap-1">
+              <Typography
+                render={<span />}
+                variant="caption"
+                tone="muted"
+                numeric
+              >
+                {formatTime((words[from]?.startMs ?? 0) / 1000)}
+              </Typography>
+              <div className="flex flex-wrap gap-1.5">
+                {words.slice(from, to).map((item, offset) => (
+                  <WordChip
+                    key={from + offset}
+                    index={from + offset}
+                    text={item.text}
+                    selected={from + offset === selected}
+                    onPick={selectWord}
+                  />
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </ResponsivePanel>
+      <DictionaryPanel open={managing} onOpenChange={setManaging} />
+      <SuggestionsPanel
+        suggestions={suggestions}
+        onClose={() => setSuggestions([])}
+      />
+    </>
   );
 }
