@@ -1,0 +1,6621 @@
+{
+  "retime": [
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 1220,
+          "end_ms": 1757,
+          "emphasis": true
+        }
+      ],
+      "text": "وارد وارد الف وارد ثثث",
+      "before_ms": null,
+      "after_ms": 1757,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 1220,
+          "end_ms": 1334,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1334,
+          "end_ms": 1448,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 1448,
+          "end_ms": 1545,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1545,
+          "end_ms": 1659,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1659,
+          "end_ms": 1757,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1211,
+          "end_ms": 1368
+        },
+        {
+          "text": "ب",
+          "start_ms": 1560,
+          "end_ms": 1991,
+          "emphasis": true
+        },
+        {
+          "text": "پ",
+          "start_ms": 2276,
+          "end_ms": 2601
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2896,
+          "end_ms": 3104,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3340,
+          "end_ms": 3606,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3665,
+          "end_ms": 3932
+        }
+      ],
+      "text": "جججج بشید دنیا وارد",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1211,
+          "end_ms": 1368
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3340,
+          "end_ms": 3606,
+          "emphasis": true
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 3665,
+          "end_ms": 3799
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3799,
+          "end_ms": 3932
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 1119,
+          "end_ms": 1536
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1653,
+          "end_ms": 2138,
+          "emphasis": true
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2378,
+          "end_ms": 2793
+        },
+        {
+          "text": "تت",
+          "start_ms": 2950,
+          "end_ms": 3280
+        },
+        {
+          "text": "پ",
+          "start_ms": 3430,
+          "end_ms": 3905,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 4139,
+          "end_ms": 4600
+        }
+      ],
+      "text": "تت تت پ AI کلاد AI",
+      "before_ms": 800,
+      "after_ms": 5400,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 2950,
+          "end_ms": 3280
+        },
+        {
+          "text": "تت",
+          "start_ms": 3280,
+          "end_ms": 3430
+        },
+        {
+          "text": "پ",
+          "start_ms": 3430,
+          "end_ms": 3905,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "AI",
+          "start_ms": 4139,
+          "end_ms": 4267
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 4267,
+          "end_ms": 4472
+        },
+        {
+          "text": "AI",
+          "start_ms": 4472,
+          "end_ms": 4600
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ب",
+          "start_ms": 1163,
+          "end_ms": 1685
+        },
+        {
+          "text": "تت",
+          "start_ms": 1821,
+          "end_ms": 2333
+        },
+        {
+          "text": "الف",
+          "start_ms": 2543,
+          "end_ms": 2667,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 2898,
+          "end_ms": 3245,
+          "emphasis": true
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 3306,
+          "end_ms": 3673,
+          "emphasis": true
+        }
+      ],
+      "text": "الف الف کلاد تت تت تت کلاد",
+      "before_ms": null,
+      "after_ms": 4473,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "الف",
+          "start_ms": 1163,
+          "end_ms": 1537,
+          "role": "accent"
+        },
+        {
+          "text": "الف",
+          "start_ms": 1537,
+          "end_ms": 1911,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1911,
+          "end_ms": 2393,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 2393,
+          "end_ms": 2659,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 2659,
+          "end_ms": 2925,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 2925,
+          "end_ms": 3191,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 3191,
+          "end_ms": 3673,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "سلام",
+          "start_ms": 991,
+          "end_ms": 1254
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1464,
+          "end_ms": 1713
+        },
+        {
+          "text": "الف",
+          "start_ms": 1720,
+          "end_ms": 2260,
+          "emphasis": true
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2437,
+          "end_ms": 2817,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "ب",
+          "start_ms": 3060,
+          "end_ms": 3277
+        }
+      ],
+      "text": "ب PerPix دنیا PerPix",
+      "before_ms": 800,
+      "after_ms": 3677,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ب",
+          "start_ms": 3060,
+          "end_ms": 3277
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 3277,
+          "end_ms": 3421
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 3421,
+          "end_ms": 3533
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 3533,
+          "end_ms": 3677
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "الف",
+          "start_ms": 1225,
+          "end_ms": 1622,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 1722,
+          "end_ms": 2103,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2199,
+          "end_ms": 2496,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2760,
+          "end_ms": 3268
+        }
+      ],
+      "text": "PerPix PerPix AI",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 2760,
+          "end_ms": 3268
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 3268,
+          "end_ms": 3618
+        },
+        {
+          "text": "AI",
+          "start_ms": 3618,
+          "end_ms": 3768
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "پ",
+          "start_ms": 1291,
+          "end_ms": 1740
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1906,
+          "end_ms": 2221
+        },
+        {
+          "text": "تت",
+          "start_ms": 2489,
+          "end_ms": 2946,
+          "role": "accent"
+        }
+      ],
+      "text": "AI",
+      "before_ms": 800,
+      "after_ms": 3346,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 1291,
+          "end_ms": 2946,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1236,
+          "end_ms": 1778,
+          "emphasis": true
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2065,
+          "end_ms": 2466,
+          "role": "accent"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2756,
+          "end_ms": 3180
+        },
+        {
+          "text": "ب",
+          "start_ms": 3317,
+          "end_ms": 3710,
+          "role": "accent"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3933,
+          "end_ms": 4070,
+          "emphasis": true,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "سلام جججج دنیا",
+      "before_ms": 800,
+      "after_ms": 4070,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "سلام",
+          "start_ms": 2065,
+          "end_ms": 2466,
+          "role": "accent"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2466,
+          "end_ms": 2716
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2756,
+          "end_ms": 3180
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "PerPix",
+          "start_ms": 1043,
+          "end_ms": 1226,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1357,
+          "end_ms": 1619,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1630,
+          "end_ms": 1838,
+          "emphasis": true,
+          "role": "accent"
+        }
+      ],
+      "text": "جججج جججج جججج PerPix جججج دنیا تت",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 800,
+          "end_ms": 881
+        },
+        {
+          "text": "جججج",
+          "start_ms": 881,
+          "end_ms": 962
+        },
+        {
+          "text": "جججج",
+          "start_ms": 962,
+          "end_ms": 1043
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1043,
+          "end_ms": 1226,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1630,
+          "end_ms": 1838,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1838,
+          "end_ms": 2155
+        },
+        {
+          "text": "تت",
+          "start_ms": 2155,
+          "end_ms": 2338
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1247,
+          "end_ms": 1645
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1827,
+          "end_ms": 1906,
+          "role": "accent"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2075,
+          "end_ms": 2273,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 2572,
+          "end_ms": 3084,
+          "emphasis": true
+        },
+        {
+          "text": "ب",
+          "start_ms": 3371,
+          "end_ms": 3449,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 3468,
+          "end_ms": 3582
+        }
+      ],
+      "text": "Claude تت تت وارد",
+      "before_ms": 800,
+      "after_ms": 3582,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "Claude",
+          "start_ms": 1827,
+          "end_ms": 1906,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 2572,
+          "end_ms": 3084,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 3371,
+          "end_ms": 3458,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3458,
+          "end_ms": 3582,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1170,
+          "end_ms": 1234
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1245,
+          "end_ms": 1303
+        }
+      ],
+      "text": "تت تت سلام",
+      "before_ms": null,
+      "after_ms": 2103,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 1170,
+          "end_ms": 1220
+        },
+        {
+          "text": "تت",
+          "start_ms": 1220,
+          "end_ms": 1270
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1270,
+          "end_ms": 1320
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "کلاد",
+          "start_ms": 1240,
+          "end_ms": 1676,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1800,
+          "end_ms": 2090,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2294,
+          "end_ms": 2706
+        }
+      ],
+      "text": "جججج Claude Claude Claude جججج کلاد کلاد",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1240,
+          "end_ms": 1676,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1800,
+          "end_ms": 2090,
+          "emphasis": true
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2090,
+          "end_ms": 2192
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2192,
+          "end_ms": 2294
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2294,
+          "end_ms": 2706
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2706,
+          "end_ms": 2956
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2956,
+          "end_ms": 3206
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ب",
+          "start_ms": 983,
+          "end_ms": 1449,
+          "role": "accent"
+        },
+        {
+          "text": "الف",
+          "start_ms": 1602,
+          "end_ms": 1842
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2115,
+          "end_ms": 2276,
+          "emoji": "🔥"
+        },
+        {
+          "text": "ب",
+          "start_ms": 2470,
+          "end_ms": 2795
+        }
+      ],
+      "text": "ب PerPix",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ب",
+          "start_ms": 983,
+          "end_ms": 1449,
+          "role": "accent"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2115,
+          "end_ms": 2276,
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1200,
+          "end_ms": 1333
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1401,
+          "end_ms": 1949,
+          "emoji": "🔥"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2194,
+          "end_ms": 2724
+        },
+        {
+          "text": "پ",
+          "start_ms": 2988,
+          "end_ms": 3053
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3067,
+          "end_ms": 3571,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 3762,
+          "end_ms": 3844
+        }
+      ],
+      "text": "بشید پ",
+      "before_ms": null,
+      "after_ms": 4244,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "بشید",
+          "start_ms": 1401,
+          "end_ms": 1949,
+          "emoji": "🔥"
+        },
+        {
+          "text": "پ",
+          "start_ms": 2988,
+          "end_ms": 3053
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "کلاد",
+          "start_ms": 1209,
+          "end_ms": 1454
+        }
+      ],
+      "text": "کلاد",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "کلاد",
+          "start_ms": 1209,
+          "end_ms": 1454
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "دنیا",
+          "start_ms": 1191,
+          "end_ms": 1665
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1841,
+          "end_ms": 1933,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2092,
+          "end_ms": 2277
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2536,
+          "end_ms": 2873
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3033,
+          "end_ms": 3173
+        }
+      ],
+      "text": "PerPix بشید وارد AI بشید وارد",
+      "before_ms": 800,
+      "after_ms": 3573,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 2092,
+          "end_ms": 2277
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3033,
+          "end_ms": 3173
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3173,
+          "end_ms": 3280
+        },
+        {
+          "text": "AI",
+          "start_ms": 3280,
+          "end_ms": 3359
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3359,
+          "end_ms": 3466
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3466,
+          "end_ms": 3573
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "سلام",
+          "start_ms": 1099,
+          "end_ms": 1579
+        }
+      ],
+      "text": "سلام سلام سلام سلام سلام سلام",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "سلام",
+          "start_ms": 1099,
+          "end_ms": 1579
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1579,
+          "end_ms": 1829
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1829,
+          "end_ms": 2079
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2079,
+          "end_ms": 2329
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2329,
+          "end_ms": 2579
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2579,
+          "end_ms": 2829
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "کلاد",
+          "start_ms": 1334,
+          "end_ms": 1729
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1982,
+          "end_ms": 2497
+        },
+        {
+          "text": "الف",
+          "start_ms": 2666,
+          "end_ms": 2746
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2882,
+          "end_ms": 3218
+        },
+        {
+          "text": "الف",
+          "start_ms": 3430,
+          "end_ms": 3906
+        }
+      ],
+      "text": "کلاد",
+      "before_ms": null,
+      "after_ms": 4306,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "کلاد",
+          "start_ms": 1334,
+          "end_ms": 1729
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "دنیا",
+          "start_ms": 916,
+          "end_ms": 1370
+        },
+        {
+          "text": "ب",
+          "start_ms": 1559,
+          "end_ms": 1649,
+          "emoji": "🔥"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1728,
+          "end_ms": 1946
+        }
+      ],
+      "text": "Claude دنیا ب دنیا دنیا دنیا",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "Claude",
+          "start_ms": 0,
+          "end_ms": 250
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 916,
+          "end_ms": 1370
+        },
+        {
+          "text": "ب",
+          "start_ms": 1559,
+          "end_ms": 1649,
+          "emoji": "🔥"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1728,
+          "end_ms": 1946
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1946,
+          "end_ms": 2196
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2196,
+          "end_ms": 2446
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1036,
+          "end_ms": 1180
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1357,
+          "end_ms": 1569
+        },
+        {
+          "text": "AI",
+          "start_ms": 1697,
+          "end_ms": 1765,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "جججج جججج جججج AI جججج دنیا بشید",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1036,
+          "end_ms": 1180
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1357,
+          "end_ms": 1569
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1569,
+          "end_ms": 1697
+        },
+        {
+          "text": "AI",
+          "start_ms": 1697,
+          "end_ms": 1765,
+          "emoji": "🔥"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1765,
+          "end_ms": 2015
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2015,
+          "end_ms": 2265
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2265,
+          "end_ms": 2515
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1429,
+          "end_ms": 1828
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2088,
+          "end_ms": 2636
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2809,
+          "end_ms": 3043,
+          "role": "accent"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 3174,
+          "end_ms": 3717
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 3826,
+          "end_ms": 3890
+        },
+        {
+          "text": "وارد",
+          "start_ms": 4150,
+          "end_ms": 4638
+        }
+      ],
+      "text": "وارد کلاد وارد وارد دنیا PerPix PerPix",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 1429,
+          "end_ms": 1828
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2088,
+          "end_ms": 2636
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2809,
+          "end_ms": 3043,
+          "role": "accent"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3043,
+          "end_ms": 3174
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 3174,
+          "end_ms": 3717
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 3826,
+          "end_ms": 3890
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 4150,
+          "end_ms": 4638
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 1160,
+          "end_ms": 1583,
+          "emoji": "🔥"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1600,
+          "end_ms": 1793
+        },
+        {
+          "text": "پ",
+          "start_ms": 2069,
+          "end_ms": 2473
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2568,
+          "end_ms": 2972,
+          "emphasis": true
+        },
+        {
+          "text": "سلام",
+          "start_ms": 3222,
+          "end_ms": 3739,
+          "emphasis": true
+        }
+      ],
+      "text": "وارد PerPix جججج",
+      "before_ms": null,
+      "after_ms": 4539,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 1160,
+          "end_ms": 1583,
+          "emoji": "🔥"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2568,
+          "end_ms": 2972,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 3222,
+          "end_ms": 3739,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1044,
+          "end_ms": 1123,
+          "emphasis": true
+        }
+      ],
+      "text": "پ جججج PerPix جججج بشید تت کلاد",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "پ",
+          "start_ms": 800,
+          "end_ms": 1044
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1044,
+          "end_ms": 1123,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1123,
+          "end_ms": 1473
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1473,
+          "end_ms": 1723
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1723,
+          "end_ms": 1973
+        },
+        {
+          "text": "تت",
+          "start_ms": 1973,
+          "end_ms": 2123
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2123,
+          "end_ms": 2373
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 1155,
+          "end_ms": 1650
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1835,
+          "end_ms": 2245
+        },
+        {
+          "text": "ب",
+          "start_ms": 2491,
+          "end_ms": 2587
+        }
+      ],
+      "text": "جججج ب ب ب تت سلام PerPix",
+      "before_ms": null,
+      "after_ms": 2587,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1155,
+          "end_ms": 1433
+        },
+        {
+          "text": "ب",
+          "start_ms": 1433,
+          "end_ms": 1540
+        },
+        {
+          "text": "ب",
+          "start_ms": 1540,
+          "end_ms": 1647
+        },
+        {
+          "text": "ب",
+          "start_ms": 1647,
+          "end_ms": 1754
+        },
+        {
+          "text": "تت",
+          "start_ms": 1754,
+          "end_ms": 1918
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1918,
+          "end_ms": 2195
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2195,
+          "end_ms": 2587
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 1261,
+          "end_ms": 1458,
+          "emoji": "🔥"
+        },
+        {
+          "text": "پ",
+          "start_ms": 1724,
+          "end_ms": 2009
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2064,
+          "end_ms": 2520
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2753,
+          "end_ms": 2996,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 3126,
+          "end_ms": 3671,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 3950,
+          "end_ms": 4422,
+          "emphasis": true
+        }
+      ],
+      "text": "AI",
+      "before_ms": null,
+      "after_ms": 4822,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 1261,
+          "end_ms": 1458,
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "سلام",
+          "start_ms": 1052,
+          "end_ms": 1511
+        },
+        {
+          "text": "ب",
+          "start_ms": 1522,
+          "end_ms": 1650,
+          "emoji": "🔥"
+        },
+        {
+          "text": "الف",
+          "start_ms": 1850,
+          "end_ms": 1947
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1970,
+          "end_ms": 2403,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 2574,
+          "end_ms": 2991
+        }
+      ],
+      "text": "Claude ب ب",
+      "before_ms": 800,
+      "after_ms": 3391,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "Claude",
+          "start_ms": 1970,
+          "end_ms": 2403,
+          "emphasis": true
+        },
+        {
+          "text": "ب",
+          "start_ms": 2574,
+          "end_ms": 2783
+        },
+        {
+          "text": "ب",
+          "start_ms": 2783,
+          "end_ms": 2991
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 1177,
+          "end_ms": 1531
+        }
+      ],
+      "text": "وارد",
+      "before_ms": 800,
+      "after_ms": 1931,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 1177,
+          "end_ms": 1531
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "سلام",
+          "start_ms": 1063,
+          "end_ms": 1597,
+          "emoji": "🔥"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1835,
+          "end_ms": 2286
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2552,
+          "end_ms": 2762,
+          "emoji": "🔥"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3028,
+          "end_ms": 3163,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 3274,
+          "end_ms": 3624,
+          "emphasis": true
+        }
+      ],
+      "text": "وارد وارد وارد تت",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 3028,
+          "end_ms": 3163,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3274,
+          "end_ms": 3404,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3404,
+          "end_ms": 3534,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 3534,
+          "end_ms": 3624,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ثثث",
+          "start_ms": 1270,
+          "end_ms": 1588
+        },
+        {
+          "text": "AI",
+          "start_ms": 1673,
+          "end_ms": 2202,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2483,
+          "end_ms": 2874,
+          "emphasis": true
+        }
+      ],
+      "text": "ثثث کلاد AI ثثث پ",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ثثث",
+          "start_ms": 1270,
+          "end_ms": 1588
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1588,
+          "end_ms": 1673
+        },
+        {
+          "text": "AI",
+          "start_ms": 1673,
+          "end_ms": 2202,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2483,
+          "end_ms": 2751,
+          "emphasis": true
+        },
+        {
+          "text": "پ",
+          "start_ms": 2751,
+          "end_ms": 2874,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ب",
+          "start_ms": 907,
+          "end_ms": 1103,
+          "emphasis": true
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1382,
+          "end_ms": 1517,
+          "emoji": "🔥"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1697,
+          "end_ms": 1863
+        }
+      ],
+      "text": "PerPix",
+      "before_ms": 800,
+      "after_ms": 1863,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 907,
+          "end_ms": 1863,
+          "emphasis": true,
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "سلام",
+          "start_ms": 1236,
+          "end_ms": 1373
+        },
+        {
+          "text": "AI",
+          "start_ms": 1545,
+          "end_ms": 1799
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1846,
+          "end_ms": 1905,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2169,
+          "end_ms": 2617
+        }
+      ],
+      "text": "AI سلام الف سلام کلاد کلاد دنیا",
+      "before_ms": 800,
+      "after_ms": 2617,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 1236,
+          "end_ms": 1368,
+          "role": "accent"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1368,
+          "end_ms": 1583,
+          "role": "accent"
+        },
+        {
+          "text": "الف",
+          "start_ms": 1583,
+          "end_ms": 1757,
+          "role": "accent"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1757,
+          "end_ms": 1972,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1972,
+          "end_ms": 2187,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2187,
+          "end_ms": 2402,
+          "role": "accent"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2402,
+          "end_ms": 2617,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "PerPix",
+          "start_ms": 1159,
+          "end_ms": 1541
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1666,
+          "end_ms": 2199
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2471,
+          "end_ms": 2526,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2760,
+          "end_ms": 3112,
+          "emphasis": true
+        },
+        {
+          "text": "پ",
+          "start_ms": 3193,
+          "end_ms": 3553,
+          "role": "accent"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 3555,
+          "end_ms": 3918
+        }
+      ],
+      "text": "پ",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "پ",
+          "start_ms": 3193,
+          "end_ms": 3553,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1126,
+          "end_ms": 1403,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "AI",
+          "start_ms": 1569,
+          "end_ms": 1846,
+          "emphasis": true
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2073,
+          "end_ms": 2495
+        },
+        {
+          "text": "ب",
+          "start_ms": 2705,
+          "end_ms": 2995
+        }
+      ],
+      "text": "بشید تت Claude ب بشید",
+      "before_ms": 800,
+      "after_ms": 3395,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "بشید",
+          "start_ms": 1126,
+          "end_ms": 1403,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1569,
+          "end_ms": 1846,
+          "emphasis": true
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2073,
+          "end_ms": 2495
+        },
+        {
+          "text": "ب",
+          "start_ms": 2705,
+          "end_ms": 2995
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2995,
+          "end_ms": 3245
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "کلاد",
+          "start_ms": 968,
+          "end_ms": 1215
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1489,
+          "end_ms": 1741
+        }
+      ],
+      "text": "سلام سلام پ سلام Claude",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "سلام",
+          "start_ms": 1489,
+          "end_ms": 1741
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1741,
+          "end_ms": 2004
+        },
+        {
+          "text": "پ",
+          "start_ms": 2004,
+          "end_ms": 2108
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2108,
+          "end_ms": 2371
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2371,
+          "end_ms": 2741
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "کلاد",
+          "start_ms": 1106,
+          "end_ms": 1499
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1753,
+          "end_ms": 2151,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2169,
+          "end_ms": 2628
+        }
+      ],
+      "text": "Claude بشید Claude بشید",
+      "before_ms": 800,
+      "after_ms": 3028,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "Claude",
+          "start_ms": 1753,
+          "end_ms": 2151,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2169,
+          "end_ms": 2628
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2628,
+          "end_ms": 2858
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2858,
+          "end_ms": 3028
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "PerPix",
+          "start_ms": 1181,
+          "end_ms": 1237
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1423,
+          "end_ms": 1910
+        },
+        {
+          "text": "AI",
+          "start_ms": 1924,
+          "end_ms": 2028
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2229,
+          "end_ms": 2521
+        }
+      ],
+      "text": "PerPix",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 1181,
+          "end_ms": 1237
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "PerPix",
+          "start_ms": 1066,
+          "end_ms": 1350
+        },
+        {
+          "text": "ب",
+          "start_ms": 1470,
+          "end_ms": 1684,
+          "role": "accent"
+        }
+      ],
+      "text": "PerPix ب کلاد بشید بشید ب PerPix",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 1066,
+          "end_ms": 1350
+        },
+        {
+          "text": "ب",
+          "start_ms": 1470,
+          "end_ms": 1684,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1684,
+          "end_ms": 1945
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1945,
+          "end_ms": 2205
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2205,
+          "end_ms": 2466
+        },
+        {
+          "text": "ب",
+          "start_ms": 2466,
+          "end_ms": 2568
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2568,
+          "end_ms": 2934
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 997,
+          "end_ms": 1274,
+          "role": "accent"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1341,
+          "end_ms": 1437,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 1469,
+          "end_ms": 1745,
+          "role": "accent"
+        }
+      ],
+      "text": "وارد PerPix PerPix",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 997,
+          "end_ms": 1274,
+          "role": "accent"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1341,
+          "end_ms": 1437,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1469,
+          "end_ms": 1745,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1443,
+          "end_ms": 1761
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1847,
+          "end_ms": 1902
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2124,
+          "end_ms": 2576,
+          "emphasis": true
+        }
+      ],
+      "text": "PerPix جججج جججج ثثث جججج ثثث Claude",
+      "before_ms": 800,
+      "after_ms": 2576,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 1443,
+          "end_ms": 1650,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1650,
+          "end_ms": 1804,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1804,
+          "end_ms": 1958,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1958,
+          "end_ms": 2087,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2087,
+          "end_ms": 2241,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2241,
+          "end_ms": 2369,
+          "emphasis": true
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2369,
+          "end_ms": 2576,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ثثث",
+          "start_ms": 1143,
+          "end_ms": 1210
+        },
+        {
+          "text": "پ",
+          "start_ms": 1421,
+          "end_ms": 1849
+        },
+        {
+          "text": "ب",
+          "start_ms": 2032,
+          "end_ms": 2499
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2625,
+          "end_ms": 2675
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2837,
+          "end_ms": 3259,
+          "emphasis": true
+        }
+      ],
+      "text": "PerPix PerPix ثثث Claude Claude ب",
+      "before_ms": 800,
+      "after_ms": 3659,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 800,
+          "end_ms": 972
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 972,
+          "end_ms": 1143
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1143,
+          "end_ms": 1210
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2625,
+          "end_ms": 2675
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2837,
+          "end_ms": 3163,
+          "emphasis": true
+        },
+        {
+          "text": "ب",
+          "start_ms": 3163,
+          "end_ms": 3259,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "الف",
+          "start_ms": 1371,
+          "end_ms": 1618
+        }
+      ],
+      "text": "الف دنیا بشید",
+      "before_ms": 800,
+      "after_ms": 2418,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "الف",
+          "start_ms": 1371,
+          "end_ms": 1618
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1618,
+          "end_ms": 1868
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1868,
+          "end_ms": 2118
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "PerPix",
+          "start_ms": 886,
+          "end_ms": 1330
+        },
+        {
+          "text": "تت",
+          "start_ms": 1483,
+          "end_ms": 2001,
+          "role": "accent"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2030,
+          "end_ms": 2119,
+          "emoji": "🔥"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2306,
+          "end_ms": 2834,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2898,
+          "end_ms": 3003
+        }
+      ],
+      "text": "وارد",
+      "before_ms": null,
+      "after_ms": 3803,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 886,
+          "end_ms": 3003,
+          "role": "accent",
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 1016,
+          "end_ms": 1136,
+          "emoji": "🔥"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1282,
+          "end_ms": 1541
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1567,
+          "end_ms": 1829
+        },
+        {
+          "text": "ب",
+          "start_ms": 2103,
+          "end_ms": 2237,
+          "emoji": "🔥"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2469,
+          "end_ms": 3013
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3088,
+          "end_ms": 3539,
+          "emphasis": true
+        }
+      ],
+      "text": "تت وارد",
+      "before_ms": 800,
+      "after_ms": 4339,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 1282,
+          "end_ms": 1541
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3088,
+          "end_ms": 3539,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1069,
+          "end_ms": 1200,
+          "role": "accent"
+        },
+        {
+          "text": "ب",
+          "start_ms": 1438,
+          "end_ms": 1685,
+          "emphasis": true
+        }
+      ],
+      "text": "جججج تت تت جججج تت تت تت",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1069,
+          "end_ms": 1178,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1178,
+          "end_ms": 1258,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1258,
+          "end_ms": 1337,
+          "role": "accent"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1337,
+          "end_ms": 1446,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1446,
+          "end_ms": 1526,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1526,
+          "end_ms": 1605,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1605,
+          "end_ms": 1685,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1263,
+          "end_ms": 1715
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1997,
+          "end_ms": 2176,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2417,
+          "end_ms": 2652
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2894,
+          "end_ms": 2977
+        }
+      ],
+      "text": "تت جججج Claude وارد تت دنیا وارد",
+      "before_ms": 800,
+      "after_ms": 2977,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 1263,
+          "end_ms": 1418,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1418,
+          "end_ms": 1678,
+          "emphasis": true
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1678,
+          "end_ms": 2043,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2043,
+          "end_ms": 2302,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 2302,
+          "end_ms": 2457,
+          "emphasis": true
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2457,
+          "end_ms": 2717,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2717,
+          "end_ms": 2977,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1020,
+          "end_ms": 1202,
+          "role": "accent"
+        },
+        {
+          "text": "ب",
+          "start_ms": 1347,
+          "end_ms": 1549,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "جججج کلاد سلام",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1020,
+          "end_ms": 1202,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1347,
+          "end_ms": 1448,
+          "emoji": "🔥"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1448,
+          "end_ms": 1549
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 917,
+          "end_ms": 1287,
+          "role": "accent"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1553,
+          "end_ms": 2032
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2144,
+          "end_ms": 2215
+        }
+      ],
+      "text": "سلام کلاد سلام AI",
+      "before_ms": 800,
+      "after_ms": 3015,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "سلام",
+          "start_ms": 1553,
+          "end_ms": 2032
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2144,
+          "end_ms": 2215
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2215,
+          "end_ms": 2532
+        },
+        {
+          "text": "AI",
+          "start_ms": 2532,
+          "end_ms": 2715
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "کلاد",
+          "start_ms": 1244,
+          "end_ms": 1702
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1712,
+          "end_ms": 1983,
+          "emoji": "🔥"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2003,
+          "end_ms": 2294
+        },
+        {
+          "text": "ب",
+          "start_ms": 2355,
+          "end_ms": 2770,
+          "role": "accent"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2894,
+          "end_ms": 3160
+        },
+        {
+          "text": "Claude",
+          "start_ms": 3269,
+          "end_ms": 3554,
+          "emphasis": true,
+          "role": "accent",
+          "emoji": "🔥"
+        }
+      ],
+      "text": "PerPix PerPix کلاد Claude PerPix",
+      "before_ms": null,
+      "after_ms": 3954,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 2003,
+          "end_ms": 2294
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2355,
+          "end_ms": 2828,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2828,
+          "end_ms": 3160,
+          "role": "accent"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 3269,
+          "end_ms": 3554,
+          "emphasis": true,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 3554,
+          "end_ms": 3804
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "PerPix",
+          "start_ms": 1239,
+          "end_ms": 1573
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1765,
+          "end_ms": 2249
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2411,
+          "end_ms": 2826
+        }
+      ],
+      "text": "Claude",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "Claude",
+          "start_ms": 1239,
+          "end_ms": 2826
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 1125,
+          "end_ms": 1287
+        }
+      ],
+      "text": "AI AI AI AI AI AI AI",
+      "before_ms": 800,
+      "after_ms": 1687,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 1125,
+          "end_ms": 1287
+        },
+        {
+          "text": "AI",
+          "start_ms": 1287,
+          "end_ms": 1354
+        },
+        {
+          "text": "AI",
+          "start_ms": 1354,
+          "end_ms": 1420
+        },
+        {
+          "text": "AI",
+          "start_ms": 1420,
+          "end_ms": 1487
+        },
+        {
+          "text": "AI",
+          "start_ms": 1487,
+          "end_ms": 1554
+        },
+        {
+          "text": "AI",
+          "start_ms": 1554,
+          "end_ms": 1620
+        },
+        {
+          "text": "AI",
+          "start_ms": 1620,
+          "end_ms": 1687
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1004,
+          "end_ms": 1115,
+          "emphasis": true
+        }
+      ],
+      "text": "تت ثثث تت",
+      "before_ms": null,
+      "after_ms": 1515,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 1004,
+          "end_ms": 1115,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1115,
+          "end_ms": 1345
+        },
+        {
+          "text": "تت",
+          "start_ms": 1345,
+          "end_ms": 1515
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "سلام",
+          "start_ms": 1229,
+          "end_ms": 1676
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1714,
+          "end_ms": 2156
+        }
+      ],
+      "text": "PerPix",
+      "before_ms": null,
+      "after_ms": 2556,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 1714,
+          "end_ms": 2156
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ب",
+          "start_ms": 1472,
+          "end_ms": 1875,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1903,
+          "end_ms": 2405,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "AI",
+          "start_ms": 2565,
+          "end_ms": 2939,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "AI",
+          "start_ms": 2965,
+          "end_ms": 3408,
+          "emphasis": true
+        }
+      ],
+      "text": "تت کلاد کلاد الف AI تت ثثث",
+      "before_ms": 800,
+      "after_ms": 3808,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 1472,
+          "end_ms": 1875,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1903,
+          "end_ms": 2405,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2565,
+          "end_ms": 2772,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "الف",
+          "start_ms": 2772,
+          "end_ms": 2939,
+          "role": "accent"
+        },
+        {
+          "text": "AI",
+          "start_ms": 2965,
+          "end_ms": 3408,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 3408,
+          "end_ms": 3578
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 3578,
+          "end_ms": 3808
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1425,
+          "end_ms": 1830,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 1869,
+          "end_ms": 2378,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 2560,
+          "end_ms": 2652,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2777,
+          "end_ms": 3088,
+          "role": "accent",
+          "emoji": "🔥"
+        }
+      ],
+      "text": "کلاد الف ثثث",
+      "before_ms": null,
+      "after_ms": 3088,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "کلاد",
+          "start_ms": 1425,
+          "end_ms": 2378,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 2560,
+          "end_ms": 2652,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2777,
+          "end_ms": 3088,
+          "role": "accent",
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "پ",
+          "start_ms": 1064,
+          "end_ms": 1366,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1491,
+          "end_ms": 2009,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "AI",
+          "start_ms": 2234,
+          "end_ms": 2305,
+          "emphasis": true
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2315,
+          "end_ms": 2808
+        }
+      ],
+      "text": "PerPix دنیا پ PerPix AI بشید",
+      "before_ms": null,
+      "after_ms": 3608,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 0,
+          "end_ms": 290
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 290,
+          "end_ms": 500
+        },
+        {
+          "text": "پ",
+          "start_ms": 1064,
+          "end_ms": 1366,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1491,
+          "end_ms": 2009,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "AI",
+          "start_ms": 2234,
+          "end_ms": 2305,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2315,
+          "end_ms": 2808
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "پ",
+          "start_ms": 1276,
+          "end_ms": 1388
+        }
+      ],
+      "text": "پ پ کلاد پ پ پ PerPix",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "پ",
+          "start_ms": 1276,
+          "end_ms": 1388
+        },
+        {
+          "text": "پ",
+          "start_ms": 1388,
+          "end_ms": 1524
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1524,
+          "end_ms": 1917
+        },
+        {
+          "text": "پ",
+          "start_ms": 1917,
+          "end_ms": 2052
+        },
+        {
+          "text": "پ",
+          "start_ms": 2052,
+          "end_ms": 2188
+        },
+        {
+          "text": "پ",
+          "start_ms": 2188,
+          "end_ms": 2324
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2324,
+          "end_ms": 2888
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1051,
+          "end_ms": 1356
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1518,
+          "end_ms": 1865
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1911,
+          "end_ms": 2031,
+          "role": "accent"
+        }
+      ],
+      "text": "بشید سلام بشید سلام بشید بشید",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "بشید",
+          "start_ms": 1051,
+          "end_ms": 1214,
+          "role": "accent"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1214,
+          "end_ms": 1378,
+          "role": "accent"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1378,
+          "end_ms": 1541,
+          "role": "accent"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1541,
+          "end_ms": 1704,
+          "role": "accent"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1704,
+          "end_ms": 1868,
+          "role": "accent"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1868,
+          "end_ms": 2031,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "پ",
+          "start_ms": 1202,
+          "end_ms": 1259
+        },
+        {
+          "text": "پ",
+          "start_ms": 1338,
+          "end_ms": 1401
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1668,
+          "end_ms": 1832,
+          "emoji": "🔥"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2018,
+          "end_ms": 2090,
+          "role": "accent"
+        },
+        {
+          "text": "ب",
+          "start_ms": 2356,
+          "end_ms": 2707,
+          "role": "accent"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2867,
+          "end_ms": 2978,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "تت",
+      "before_ms": 800,
+      "after_ms": 2978,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 1202,
+          "end_ms": 2978,
+          "role": "accent",
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "Claude",
+          "start_ms": 1087,
+          "end_ms": 1439
+        },
+        {
+          "text": "AI",
+          "start_ms": 1538,
+          "end_ms": 1918
+        },
+        {
+          "text": "ب",
+          "start_ms": 2120,
+          "end_ms": 2525,
+          "emphasis": true
+        }
+      ],
+      "text": "AI Claude ب سلام AI AI",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 1538,
+          "end_ms": 1918
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1918,
+          "end_ms": 2120
+        },
+        {
+          "text": "ب",
+          "start_ms": 2120,
+          "end_ms": 2525,
+          "emphasis": true
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2525,
+          "end_ms": 2875
+        },
+        {
+          "text": "AI",
+          "start_ms": 2875,
+          "end_ms": 3075
+        },
+        {
+          "text": "AI",
+          "start_ms": 3075,
+          "end_ms": 3275
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "دنیا",
+          "start_ms": 974,
+          "end_ms": 1302
+        },
+        {
+          "text": "AI",
+          "start_ms": 1473,
+          "end_ms": 1627
+        }
+      ],
+      "text": "AI دنیا تت",
+      "before_ms": 800,
+      "after_ms": 1627,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 974,
+          "end_ms": 1150
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1150,
+          "end_ms": 1451
+        },
+        {
+          "text": "تت",
+          "start_ms": 1451,
+          "end_ms": 1627
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ب",
+          "start_ms": 1201,
+          "end_ms": 1474
+        }
+      ],
+      "text": "ب کلاد پ ب کلاد ب",
+      "before_ms": 800,
+      "after_ms": 2274,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ب",
+          "start_ms": 1201,
+          "end_ms": 1474
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1474,
+          "end_ms": 1724
+        },
+        {
+          "text": "پ",
+          "start_ms": 1724,
+          "end_ms": 1824
+        },
+        {
+          "text": "ب",
+          "start_ms": 1824,
+          "end_ms": 1924
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1924,
+          "end_ms": 2174
+        },
+        {
+          "text": "ب",
+          "start_ms": 2174,
+          "end_ms": 2274
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 1102,
+          "end_ms": 1487,
+          "emoji": "🔥"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1540,
+          "end_ms": 1756
+        },
+        {
+          "text": "پ",
+          "start_ms": 1795,
+          "end_ms": 1866,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "وارد ب",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 1102,
+          "end_ms": 1487,
+          "emoji": "🔥"
+        },
+        {
+          "text": "ب",
+          "start_ms": 1540,
+          "end_ms": 1866,
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "دنیا",
+          "start_ms": 1048,
+          "end_ms": 1141
+        }
+      ],
+      "text": "دنیا دنیا دنیا دنیا دنیا سلام",
+      "before_ms": 800,
+      "after_ms": 1941,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "دنیا",
+          "start_ms": 1048,
+          "end_ms": 1141
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1141,
+          "end_ms": 1301
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1301,
+          "end_ms": 1461
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1461,
+          "end_ms": 1621
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1621,
+          "end_ms": 1781
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1781,
+          "end_ms": 1941
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "Claude",
+          "start_ms": 1107,
+          "end_ms": 1566
+        }
+      ],
+      "text": "پ Claude",
+      "before_ms": 800,
+      "after_ms": 2366,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "پ",
+          "start_ms": 800,
+          "end_ms": 1050
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1107,
+          "end_ms": 1566
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "الف",
+          "start_ms": 1154,
+          "end_ms": 1610
+        },
+        {
+          "text": "پ",
+          "start_ms": 1758,
+          "end_ms": 2173,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2319,
+          "end_ms": 2800
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2877,
+          "end_ms": 3058
+        }
+      ],
+      "text": "کلاد پ ثثث ثثث ثثث ثثث ثثث",
+      "before_ms": 800,
+      "after_ms": 3058,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "کلاد",
+          "start_ms": 1154,
+          "end_ms": 1515,
+          "emphasis": true
+        },
+        {
+          "text": "پ",
+          "start_ms": 1515,
+          "end_ms": 1643,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1643,
+          "end_ms": 1926,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1926,
+          "end_ms": 2209,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2209,
+          "end_ms": 2492,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2492,
+          "end_ms": 2775,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2775,
+          "end_ms": 3058,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1229,
+          "end_ms": 1479,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 1489,
+          "end_ms": 1684
+        }
+      ],
+      "text": "جججج الف جججج تت الف",
+      "before_ms": 800,
+      "after_ms": 1684,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1229,
+          "end_ms": 1330,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 1330,
+          "end_ms": 1419,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1419,
+          "end_ms": 1520,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 1520,
+          "end_ms": 1596,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 1596,
+          "end_ms": 1684,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ثثث",
+          "start_ms": 1325,
+          "end_ms": 1612,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1742,
+          "end_ms": 1938
+        },
+        {
+          "text": "الف",
+          "start_ms": 1960,
+          "end_ms": 2459
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2619,
+          "end_ms": 2882
+        }
+      ],
+      "text": "AI PerPix PerPix ثثث الف ثثث",
+      "before_ms": 800,
+      "after_ms": 3682,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 800,
+          "end_ms": 904
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 904,
+          "end_ms": 1114
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1114,
+          "end_ms": 1325
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1325,
+          "end_ms": 1612,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "الف",
+          "start_ms": 1960,
+          "end_ms": 2459
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2619,
+          "end_ms": 2882
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "الف",
+          "start_ms": 949,
+          "end_ms": 1292
+        },
+        {
+          "text": "تت",
+          "start_ms": 1589,
+          "end_ms": 1959
+        }
+      ],
+      "text": "تت ب الف تت الف پ",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 800,
+          "end_ms": 883
+        },
+        {
+          "text": "ب",
+          "start_ms": 883,
+          "end_ms": 949
+        },
+        {
+          "text": "الف",
+          "start_ms": 949,
+          "end_ms": 1292
+        },
+        {
+          "text": "تت",
+          "start_ms": 1589,
+          "end_ms": 1959
+        },
+        {
+          "text": "الف",
+          "start_ms": 1959,
+          "end_ms": 2309
+        },
+        {
+          "text": "پ",
+          "start_ms": 2309,
+          "end_ms": 2459
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "دنیا",
+          "start_ms": 1058,
+          "end_ms": 1116,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 1190,
+          "end_ms": 1556
+        }
+      ],
+      "text": "الف AI دنیا AI ب",
+      "before_ms": 800,
+      "after_ms": 1956,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "الف",
+          "start_ms": 800,
+          "end_ms": 945
+        },
+        {
+          "text": "AI",
+          "start_ms": 945,
+          "end_ms": 1058
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1058,
+          "end_ms": 1116,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 1190,
+          "end_ms": 1556
+        },
+        {
+          "text": "ب",
+          "start_ms": 1556,
+          "end_ms": 1806
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ب",
+          "start_ms": 1135,
+          "end_ms": 1292
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1513,
+          "end_ms": 1920
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2001,
+          "end_ms": 2094,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2204,
+          "end_ms": 2693
+        }
+      ],
+      "text": "کلاد دنیا بشید ب ب تت ب",
+      "before_ms": null,
+      "after_ms": 3093,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "کلاد",
+          "start_ms": 1135,
+          "end_ms": 1292
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1513,
+          "end_ms": 1920
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2001,
+          "end_ms": 2094,
+          "role": "accent"
+        },
+        {
+          "text": "ب",
+          "start_ms": 2204,
+          "end_ms": 2312
+        },
+        {
+          "text": "ب",
+          "start_ms": 2312,
+          "end_ms": 2420
+        },
+        {
+          "text": "تت",
+          "start_ms": 2420,
+          "end_ms": 2585
+        },
+        {
+          "text": "ب",
+          "start_ms": 2585,
+          "end_ms": 2693
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1263,
+          "end_ms": 1526
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1571,
+          "end_ms": 1733,
+          "role": "accent"
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1872,
+          "end_ms": 2302,
+          "role": "accent"
+        },
+        {
+          "text": "پ",
+          "start_ms": 2316,
+          "end_ms": 2823
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2915,
+          "end_ms": 2993
+        },
+        {
+          "text": "AI",
+          "start_ms": 3190,
+          "end_ms": 3730
+        }
+      ],
+      "text": "AI",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 3190,
+          "end_ms": 3730
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "Claude",
+          "start_ms": 1044,
+          "end_ms": 1314,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1446,
+          "end_ms": 1657,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1848,
+          "end_ms": 2211,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "ثثث بشید ثثث Claude AI",
+      "before_ms": 800,
+      "after_ms": 3011,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ثثث",
+          "start_ms": 1446,
+          "end_ms": 1657,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1848,
+          "end_ms": 2211,
+          "emoji": "🔥"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2211,
+          "end_ms": 2425
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2425,
+          "end_ms": 2802
+        },
+        {
+          "text": "AI",
+          "start_ms": 2802,
+          "end_ms": 2961
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "الف",
+          "start_ms": 1024,
+          "end_ms": 1537
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1594,
+          "end_ms": 1750,
+          "role": "accent"
+        },
+        {
+          "text": "AI",
+          "start_ms": 1771,
+          "end_ms": 1953,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2214,
+          "end_ms": 2637,
+          "emphasis": true
+        },
+        {
+          "text": "ب",
+          "start_ms": 2852,
+          "end_ms": 2935,
+          "emphasis": true,
+          "role": "accent",
+          "emoji": "🔥"
+        }
+      ],
+      "text": "AI AI AI الف الف",
+      "before_ms": 800,
+      "after_ms": 3335,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 1771,
+          "end_ms": 1953,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 2214,
+          "end_ms": 2368,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "AI",
+          "start_ms": 2368,
+          "end_ms": 2522,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 2522,
+          "end_ms": 2729,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 2729,
+          "end_ms": 2935,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "کلاد",
+          "start_ms": 1268,
+          "end_ms": 1634,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1721,
+          "end_ms": 1950,
+          "emoji": "🔥"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2034,
+          "end_ms": 2569,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2868,
+          "end_ms": 3227
+        },
+        {
+          "text": "تت",
+          "start_ms": 3380,
+          "end_ms": 3521
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3716,
+          "end_ms": 4096
+        }
+      ],
+      "text": "تت",
+      "before_ms": 800,
+      "after_ms": 4096,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 3380,
+          "end_ms": 3521
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "دنیا",
+          "start_ms": 1191,
+          "end_ms": 1376,
+          "emphasis": true
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1632,
+          "end_ms": 1705
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1886,
+          "end_ms": 2404
+        }
+      ],
+      "text": "سلام سلام دنیا",
+      "before_ms": 800,
+      "after_ms": 3204,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "سلام",
+          "start_ms": 1632,
+          "end_ms": 1705
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1886,
+          "end_ms": 2145
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2145,
+          "end_ms": 2404
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 947,
+          "end_ms": 1327
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1517,
+          "end_ms": 1820,
+          "role": "accent"
+        }
+      ],
+      "text": "تت دنیا تت دنیا تت ب",
+      "before_ms": 800,
+      "after_ms": 1820,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 947,
+          "end_ms": 1073,
+          "role": "accent"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1073,
+          "end_ms": 1276,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1276,
+          "end_ms": 1403,
+          "role": "accent"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1403,
+          "end_ms": 1605,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1605,
+          "end_ms": 1732,
+          "role": "accent"
+        },
+        {
+          "text": "ب",
+          "start_ms": 1732,
+          "end_ms": 1820,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 927,
+          "end_ms": 1228
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1425,
+          "end_ms": 1574
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1579,
+          "end_ms": 1786,
+          "role": "accent"
+        }
+      ],
+      "text": "کلاد",
+      "before_ms": 800,
+      "after_ms": 1786,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "کلاد",
+          "start_ms": 927,
+          "end_ms": 1786,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1274,
+          "end_ms": 1540,
+          "role": "accent"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1838,
+          "end_ms": 2239
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2295,
+          "end_ms": 2606,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 2785,
+          "end_ms": 3030
+        }
+      ],
+      "text": "وارد AI",
+      "before_ms": 800,
+      "after_ms": 3030,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 1838,
+          "end_ms": 2239
+        },
+        {
+          "text": "AI",
+          "start_ms": 2785,
+          "end_ms": 3030
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "پ",
+          "start_ms": 881,
+          "end_ms": 1025
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1195,
+          "end_ms": 1665,
+          "emphasis": true
+        }
+      ],
+      "text": "کلاد پ کلاد کلاد",
+      "before_ms": 800,
+      "after_ms": 2465,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "کلاد",
+          "start_ms": 800,
+          "end_ms": 881
+        },
+        {
+          "text": "پ",
+          "start_ms": 881,
+          "end_ms": 1025
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1195,
+          "end_ms": 1665,
+          "emphasis": true
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1665,
+          "end_ms": 1915
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "سلام",
+          "start_ms": 1306,
+          "end_ms": 1751,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1927,
+          "end_ms": 2139
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2144,
+          "end_ms": 2577
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2847,
+          "end_ms": 2994,
+          "emoji": "🔥"
+        },
+        {
+          "text": "تت",
+          "start_ms": 3273,
+          "end_ms": 3693
+        }
+      ],
+      "text": "PerPix",
+      "before_ms": 800,
+      "after_ms": 4493,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 1927,
+          "end_ms": 2139
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "PerPix",
+          "start_ms": 1084,
+          "end_ms": 1365
+        },
+        {
+          "text": "ب",
+          "start_ms": 1507,
+          "end_ms": 1578,
+          "emoji": "🔥"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1868,
+          "end_ms": 1962
+        },
+        {
+          "text": "الف",
+          "start_ms": 1989,
+          "end_ms": 2143
+        }
+      ],
+      "text": "PerPix الف دنیا",
+      "before_ms": 800,
+      "after_ms": 2543,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 1084,
+          "end_ms": 1365
+        },
+        {
+          "text": "الف",
+          "start_ms": 1989,
+          "end_ms": 2143
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2143,
+          "end_ms": 2393
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "دنیا",
+          "start_ms": 1144,
+          "end_ms": 1209,
+          "emphasis": true
+        },
+        {
+          "text": "ب",
+          "start_ms": 1318,
+          "end_ms": 1746
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1992,
+          "end_ms": 2488
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2628,
+          "end_ms": 2786,
+          "role": "accent"
+        }
+      ],
+      "text": "AI جججج PerPix جججج Claude",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 1144,
+          "end_ms": 2488,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2628,
+          "end_ms": 2786,
+          "role": "accent"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2786,
+          "end_ms": 3061
+        },
+        {
+          "text": "جججج",
+          "start_ms": 3061,
+          "end_ms": 3261
+        },
+        {
+          "text": "Claude",
+          "start_ms": 3261,
+          "end_ms": 3536
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 1139,
+          "end_ms": 1259,
+          "role": "accent"
+        },
+        {
+          "text": "AI",
+          "start_ms": 1397,
+          "end_ms": 1636
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1694,
+          "end_ms": 1859
+        }
+      ],
+      "text": "ثثث بشید دنیا",
+      "before_ms": 800,
+      "after_ms": 1859,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ثثث",
+          "start_ms": 1139,
+          "end_ms": 1344,
+          "role": "accent"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1344,
+          "end_ms": 1602,
+          "role": "accent"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1602,
+          "end_ms": 1859,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1039,
+          "end_ms": 1584,
+          "role": "accent"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1692,
+          "end_ms": 1842
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2104,
+          "end_ms": 2615
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2763,
+          "end_ms": 3169
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 3318,
+          "end_ms": 3405
+        }
+      ],
+      "text": "بشید پ",
+      "before_ms": 800,
+      "after_ms": 3405,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "بشید",
+          "start_ms": 1039,
+          "end_ms": 1584,
+          "role": "accent"
+        },
+        {
+          "text": "پ",
+          "start_ms": 1692,
+          "end_ms": 3405
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ب",
+          "start_ms": 1320,
+          "end_ms": 1695
+        }
+      ],
+      "text": "ب",
+      "before_ms": null,
+      "after_ms": 2495,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ب",
+          "start_ms": 1320,
+          "end_ms": 1695
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 1197,
+          "end_ms": 1430,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1468,
+          "end_ms": 1542
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1839,
+          "end_ms": 2045,
+          "role": "accent"
+        }
+      ],
+      "text": "جججج",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1468,
+          "end_ms": 1542
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1139,
+          "end_ms": 1420,
+          "emphasis": true
+        }
+      ],
+      "text": "جججج جججج جججج بشید جججج وارد پ",
+      "before_ms": 800,
+      "after_ms": 1820,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1139,
+          "end_ms": 1420,
+          "emphasis": true
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1420,
+          "end_ms": 1489
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1489,
+          "end_ms": 1558
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1558,
+          "end_ms": 1627
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1627,
+          "end_ms": 1696
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1696,
+          "end_ms": 1765
+        },
+        {
+          "text": "پ",
+          "start_ms": 1765,
+          "end_ms": 1820
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "سلام",
+          "start_ms": 1130,
+          "end_ms": 1445
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1581,
+          "end_ms": 1737,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1954,
+          "end_ms": 2062
+        }
+      ],
+      "text": "بشید Claude سلام",
+      "before_ms": 800,
+      "after_ms": 2462,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "بشید",
+          "start_ms": 1130,
+          "end_ms": 1445
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1581,
+          "end_ms": 1737,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1954,
+          "end_ms": 2062
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "دنیا",
+          "start_ms": 1136,
+          "end_ms": 1226
+        },
+        {
+          "text": "AI",
+          "start_ms": 1323,
+          "end_ms": 1749
+        },
+        {
+          "text": "ب",
+          "start_ms": 1772,
+          "end_ms": 2210
+        }
+      ],
+      "text": "Claude AI الف دنیا AI بشید",
+      "before_ms": 800,
+      "after_ms": 2210,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "Claude",
+          "start_ms": 800,
+          "end_ms": 951
+        },
+        {
+          "text": "AI",
+          "start_ms": 951,
+          "end_ms": 1035
+        },
+        {
+          "text": "الف",
+          "start_ms": 1035,
+          "end_ms": 1136
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1136,
+          "end_ms": 1226
+        },
+        {
+          "text": "AI",
+          "start_ms": 1323,
+          "end_ms": 1749
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1772,
+          "end_ms": 2210
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "Claude",
+          "start_ms": 1319,
+          "end_ms": 1759,
+          "role": "accent"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1817,
+          "end_ms": 2216
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2274,
+          "end_ms": 2398
+        }
+      ],
+      "text": "PerPix Claude Claude",
+      "before_ms": 800,
+      "after_ms": 2798,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 1817,
+          "end_ms": 2216
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2274,
+          "end_ms": 2336
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2336,
+          "end_ms": 2398
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "پ",
+          "start_ms": 1069,
+          "end_ms": 1123,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1351,
+          "end_ms": 1640
+        }
+      ],
+      "text": "ثثث AI پ پ پ الف پ",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ثثث",
+          "start_ms": 1351,
+          "end_ms": 1640
+        },
+        {
+          "text": "AI",
+          "start_ms": 1640,
+          "end_ms": 1957
+        },
+        {
+          "text": "پ",
+          "start_ms": 1957,
+          "end_ms": 2140
+        },
+        {
+          "text": "پ",
+          "start_ms": 2140,
+          "end_ms": 2323
+        },
+        {
+          "text": "پ",
+          "start_ms": 2323,
+          "end_ms": 2507
+        },
+        {
+          "text": "الف",
+          "start_ms": 2507,
+          "end_ms": 2957
+        },
+        {
+          "text": "پ",
+          "start_ms": 2957,
+          "end_ms": 3140
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ب",
+          "start_ms": 986,
+          "end_ms": 1387
+        },
+        {
+          "text": "AI",
+          "start_ms": 1551,
+          "end_ms": 1677,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1881,
+          "end_ms": 2159
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2169,
+          "end_ms": 2405,
+          "emphasis": true
+        }
+      ],
+      "text": "AI AI دنیا ب سلام دنیا تت",
+      "before_ms": null,
+      "after_ms": 2805,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 1551,
+          "end_ms": 1677,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 1881,
+          "end_ms": 1968
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1968,
+          "end_ms": 2091
+        },
+        {
+          "text": "ب",
+          "start_ms": 2091,
+          "end_ms": 2159
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2169,
+          "end_ms": 2405,
+          "emphasis": true
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2405,
+          "end_ms": 2655
+        },
+        {
+          "text": "تت",
+          "start_ms": 2655,
+          "end_ms": 2805
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 1013,
+          "end_ms": 1087,
+          "emphasis": true
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1284,
+          "end_ms": 1489
+        },
+        {
+          "text": "AI",
+          "start_ms": 1612,
+          "end_ms": 1917
+        },
+        {
+          "text": "تت",
+          "start_ms": 2149,
+          "end_ms": 2561,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "تت AI تت",
+      "before_ms": 800,
+      "after_ms": 2561,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 1013,
+          "end_ms": 1489,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 1612,
+          "end_ms": 1917
+        },
+        {
+          "text": "تت",
+          "start_ms": 2149,
+          "end_ms": 2561,
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "Claude",
+          "start_ms": 1303,
+          "end_ms": 1479
+        },
+        {
+          "text": "AI",
+          "start_ms": 1714,
+          "end_ms": 1906,
+          "emphasis": true
+        }
+      ],
+      "text": "Claude کلاد AI Claude",
+      "before_ms": 800,
+      "after_ms": 2306,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "Claude",
+          "start_ms": 1303,
+          "end_ms": 1479
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1479,
+          "end_ms": 1714
+        },
+        {
+          "text": "AI",
+          "start_ms": 1714,
+          "end_ms": 1906,
+          "emphasis": true
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1906,
+          "end_ms": 2156
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ب",
+          "start_ms": 903,
+          "end_ms": 1445
+        },
+        {
+          "text": "تت",
+          "start_ms": 1731,
+          "end_ms": 2256,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2306,
+          "end_ms": 2599,
+          "role": "accent"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2602,
+          "end_ms": 2993
+        },
+        {
+          "text": "الف",
+          "start_ms": 3104,
+          "end_ms": 3246,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3485,
+          "end_ms": 3792
+        }
+      ],
+      "text": "ب تت جججج ب وارد بشید",
+      "before_ms": null,
+      "after_ms": 4192,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ب",
+          "start_ms": 903,
+          "end_ms": 1445
+        },
+        {
+          "text": "تت",
+          "start_ms": 1731,
+          "end_ms": 2256,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2602,
+          "end_ms": 2993
+        },
+        {
+          "text": "ب",
+          "start_ms": 3104,
+          "end_ms": 3162,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3162,
+          "end_ms": 3246,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3485,
+          "end_ms": 3792
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 1184,
+          "end_ms": 1400,
+          "emphasis": true
+        },
+        {
+          "text": "ب",
+          "start_ms": 1655,
+          "end_ms": 1770,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "پ",
+          "start_ms": 1841,
+          "end_ms": 1921
+        },
+        {
+          "text": "AI",
+          "start_ms": 2147,
+          "end_ms": 2502
+        },
+        {
+          "text": "ب",
+          "start_ms": 2720,
+          "end_ms": 2970
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 3163,
+          "end_ms": 3516
+        }
+      ],
+      "text": "ب دنیا PerPix",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ب",
+          "start_ms": 1655,
+          "end_ms": 1770,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1841,
+          "end_ms": 2970
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 3163,
+          "end_ms": 3516
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ثثث",
+          "start_ms": 1212,
+          "end_ms": 1676
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1868,
+          "end_ms": 2370
+        },
+        {
+          "text": "وارد",
+          "start_ms": 2375,
+          "end_ms": 2448
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2730,
+          "end_ms": 2939,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 3115,
+          "end_ms": 3647,
+          "role": "accent"
+        }
+      ],
+      "text": "وارد ثثث جججج ب PerPix",
+      "before_ms": null,
+      "after_ms": 4047,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 0,
+          "end_ms": 250
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1212,
+          "end_ms": 1676
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1868,
+          "end_ms": 2370
+        },
+        {
+          "text": "ب",
+          "start_ms": 2375,
+          "end_ms": 2448
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2730,
+          "end_ms": 2939,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "Claude",
+          "start_ms": 1289,
+          "end_ms": 1499
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1522,
+          "end_ms": 1720,
+          "role": "accent"
+        }
+      ],
+      "text": "Claude AI Claude PerPix Claude Claude Claude",
+      "before_ms": 800,
+      "after_ms": 1720,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "Claude",
+          "start_ms": 1289,
+          "end_ms": 1352,
+          "role": "accent"
+        },
+        {
+          "text": "AI",
+          "start_ms": 1352,
+          "end_ms": 1406,
+          "role": "accent"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1406,
+          "end_ms": 1469,
+          "role": "accent"
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1469,
+          "end_ms": 1532,
+          "role": "accent"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1532,
+          "end_ms": 1594,
+          "role": "accent"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1594,
+          "end_ms": 1657,
+          "role": "accent"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1657,
+          "end_ms": 1720,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 1183,
+          "end_ms": 1291,
+          "emoji": "🔥"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1573,
+          "end_ms": 2078
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2212,
+          "end_ms": 2555
+        }
+      ],
+      "text": "پ کلاد AI",
+      "before_ms": 800,
+      "after_ms": 2555,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "پ",
+          "start_ms": 800,
+          "end_ms": 907
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 907,
+          "end_ms": 1183
+        },
+        {
+          "text": "AI",
+          "start_ms": 1183,
+          "end_ms": 1291,
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1138,
+          "end_ms": 1412,
+          "role": "accent"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1558,
+          "end_ms": 1714,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1756,
+          "end_ms": 2013
+        }
+      ],
+      "text": "وارد وارد ب ثثث تت",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 1558,
+          "end_ms": 1714,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1756,
+          "end_ms": 1829
+        },
+        {
+          "text": "ب",
+          "start_ms": 1829,
+          "end_ms": 1885
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1885,
+          "end_ms": 1952
+        },
+        {
+          "text": "تت",
+          "start_ms": 1952,
+          "end_ms": 2013
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "الف",
+          "start_ms": 1040,
+          "end_ms": 1334
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1350,
+          "end_ms": 1580,
+          "emphasis": true
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1812,
+          "end_ms": 2333
+        }
+      ],
+      "text": "سلام الف الف سلام الف",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "سلام",
+          "start_ms": 0,
+          "end_ms": 250
+        },
+        {
+          "text": "الف",
+          "start_ms": 1040,
+          "end_ms": 1334
+        },
+        {
+          "text": "الف",
+          "start_ms": 1350,
+          "end_ms": 1580,
+          "emphasis": true
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1812,
+          "end_ms": 2333
+        },
+        {
+          "text": "الف",
+          "start_ms": 2333,
+          "end_ms": 2583
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 921,
+          "end_ms": 1001
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1256,
+          "end_ms": 1347
+        }
+      ],
+      "text": "بشید وارد AI Claude",
+      "before_ms": 800,
+      "after_ms": 1347,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "بشید",
+          "start_ms": 921,
+          "end_ms": 1028
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1028,
+          "end_ms": 1134
+        },
+        {
+          "text": "AI",
+          "start_ms": 1134,
+          "end_ms": 1212
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1212,
+          "end_ms": 1347
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1039,
+          "end_ms": 1147,
+          "emphasis": true
+        },
+        {
+          "text": "الف",
+          "start_ms": 1248,
+          "end_ms": 1394,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "ب",
+      "before_ms": null,
+      "after_ms": 1394,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ب",
+          "start_ms": 1039,
+          "end_ms": 1394,
+          "emphasis": true,
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1190,
+          "end_ms": 1697,
+          "role": "accent"
+        },
+        {
+          "text": "Claude",
+          "start_ms": 1702,
+          "end_ms": 2083
+        },
+        {
+          "text": "AI",
+          "start_ms": 2160,
+          "end_ms": 2490,
+          "emoji": "🔥"
+        },
+        {
+          "text": "AI",
+          "start_ms": 2514,
+          "end_ms": 2609
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2822,
+          "end_ms": 2904
+        },
+        {
+          "text": "ب",
+          "start_ms": 2972,
+          "end_ms": 3150,
+          "emphasis": true
+        }
+      ],
+      "text": "ب ب الف",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ب",
+          "start_ms": 2972,
+          "end_ms": 3150,
+          "emphasis": true
+        },
+        {
+          "text": "ب",
+          "start_ms": 3150,
+          "end_ms": 3300
+        },
+        {
+          "text": "الف",
+          "start_ms": 3300,
+          "end_ms": 3650
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 1452,
+          "end_ms": 1887
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1937,
+          "end_ms": 2179
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2347,
+          "end_ms": 2452,
+          "emphasis": true,
+          "role": "accent"
+        }
+      ],
+      "text": "دنیا ثثث AI",
+      "before_ms": null,
+      "after_ms": 2452,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "دنیا",
+          "start_ms": 1452,
+          "end_ms": 1880,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1880,
+          "end_ms": 2213,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "AI",
+          "start_ms": 2213,
+          "end_ms": 2452,
+          "emphasis": true,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "پ",
+          "start_ms": 1079,
+          "end_ms": 1610
+        }
+      ],
+      "text": "وارد",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "وارد",
+          "start_ms": 1079,
+          "end_ms": 1610
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1200,
+          "end_ms": 1629,
+          "role": "accent"
+        },
+        {
+          "text": "ب",
+          "start_ms": 1656,
+          "end_ms": 2012
+        },
+        {
+          "text": "سلام",
+          "start_ms": 2064,
+          "end_ms": 2508,
+          "emphasis": true,
+          "role": "accent"
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2757,
+          "end_ms": 3161
+        },
+        {
+          "text": "پ",
+          "start_ms": 3178,
+          "end_ms": 3282
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3336,
+          "end_ms": 3833,
+          "role": "accent"
+        }
+      ],
+      "text": "تت تت",
+      "before_ms": 800,
+      "after_ms": 4233,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 1200,
+          "end_ms": 1629,
+          "role": "accent"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1656,
+          "end_ms": 3833,
+          "emphasis": true,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "دنیا",
+          "start_ms": 1157,
+          "end_ms": 1489
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1658,
+          "end_ms": 1958,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 1972,
+          "end_ms": 2338
+        }
+      ],
+      "text": "ثثث دنیا دنیا دنیا دنیا بشید",
+      "before_ms": 800,
+      "after_ms": 3138,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ثثث",
+          "start_ms": 1658,
+          "end_ms": 1958,
+          "emphasis": true
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1972,
+          "end_ms": 2045
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2045,
+          "end_ms": 2118
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2118,
+          "end_ms": 2192
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 2192,
+          "end_ms": 2265
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2265,
+          "end_ms": 2338
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "بشید",
+          "start_ms": 1397,
+          "end_ms": 1782,
+          "role": "accent"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1797,
+          "end_ms": 2239
+        },
+        {
+          "text": "ب",
+          "start_ms": 2250,
+          "end_ms": 2476,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "بشید سلام بشید الف کلاد",
+      "before_ms": 800,
+      "after_ms": 3276,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "بشید",
+          "start_ms": 1397,
+          "end_ms": 1782,
+          "role": "accent"
+        },
+        {
+          "text": "سلام",
+          "start_ms": 1797,
+          "end_ms": 2239
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2250,
+          "end_ms": 2328,
+          "emoji": "🔥"
+        },
+        {
+          "text": "الف",
+          "start_ms": 2328,
+          "end_ms": 2398
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2398,
+          "end_ms": 2476
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "وارد",
+          "start_ms": 880,
+          "end_ms": 1398,
+          "emoji": "🔥"
+        },
+        {
+          "text": "پ",
+          "start_ms": 1633,
+          "end_ms": 1878,
+          "role": "accent"
+        },
+        {
+          "text": "جججج",
+          "start_ms": 2031,
+          "end_ms": 2377,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "PerPix پ",
+      "before_ms": null,
+      "after_ms": 3177,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "PerPix",
+          "start_ms": 880,
+          "end_ms": 1398,
+          "emoji": "🔥"
+        },
+        {
+          "text": "پ",
+          "start_ms": 1633,
+          "end_ms": 1878,
+          "role": "accent"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 887,
+          "end_ms": 986,
+          "emphasis": true
+        }
+      ],
+      "text": "AI وارد",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 887,
+          "end_ms": 937,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 937,
+          "end_ms": 987,
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "الف",
+          "start_ms": 1188,
+          "end_ms": 1414
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1463,
+          "end_ms": 1744
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1983,
+          "end_ms": 2119
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2417,
+          "end_ms": 2881,
+          "emoji": "🔥"
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3072,
+          "end_ms": 3194
+        },
+        {
+          "text": "الف",
+          "start_ms": 3290,
+          "end_ms": 3386,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "الف PerPix الف الف وارد سلام",
+      "before_ms": 800,
+      "after_ms": 3786,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "الف",
+          "start_ms": 1188,
+          "end_ms": 1414
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1463,
+          "end_ms": 3194,
+          "emoji": "🔥"
+        },
+        {
+          "text": "الف",
+          "start_ms": 3290,
+          "end_ms": 3386,
+          "emoji": "🔥"
+        },
+        {
+          "text": "الف",
+          "start_ms": 3386,
+          "end_ms": 3504
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3504,
+          "end_ms": 3645
+        },
+        {
+          "text": "سلام",
+          "start_ms": 3645,
+          "end_ms": 3786
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1106,
+          "end_ms": 1174
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 1264,
+          "end_ms": 1738
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1920,
+          "end_ms": 2426
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 2724,
+          "end_ms": 2958,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 3108,
+          "end_ms": 3282,
+          "role": "accent",
+          "emoji": "🔥"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3521,
+          "end_ms": 4066
+        }
+      ],
+      "text": "دنیا تت تت بشید",
+      "before_ms": 800,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "دنیا",
+          "start_ms": 1920,
+          "end_ms": 2426
+        },
+        {
+          "text": "تت",
+          "start_ms": 2724,
+          "end_ms": 3003,
+          "emphasis": true,
+          "emoji": "🔥"
+        },
+        {
+          "text": "تت",
+          "start_ms": 3003,
+          "end_ms": 3282,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3521,
+          "end_ms": 4066
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "جججج",
+          "start_ms": 1057,
+          "end_ms": 1295
+        }
+      ],
+      "text": "جججج جججج",
+      "before_ms": 800,
+      "after_ms": 1695,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "جججج",
+          "start_ms": 1057,
+          "end_ms": 1295
+        },
+        {
+          "text": "جججج",
+          "start_ms": 1295,
+          "end_ms": 1545
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "ثثث",
+          "start_ms": 1241,
+          "end_ms": 1431,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1541,
+          "end_ms": 1853,
+          "emphasis": true
+        }
+      ],
+      "text": "ثثث تت ثثث ثثث ثثث پ",
+      "before_ms": null,
+      "after_ms": 2653,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "ثثث",
+          "start_ms": 1241,
+          "end_ms": 1431,
+          "emphasis": true
+        },
+        {
+          "text": "تت",
+          "start_ms": 1431,
+          "end_ms": 1541
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1541,
+          "end_ms": 1853,
+          "emphasis": true
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 1853,
+          "end_ms": 2160
+        },
+        {
+          "text": "ثثث",
+          "start_ms": 2160,
+          "end_ms": 2467
+        },
+        {
+          "text": "پ",
+          "start_ms": 2467,
+          "end_ms": 2603
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1244,
+          "end_ms": 1780,
+          "emoji": "🔥"
+        }
+      ],
+      "text": "تت تت تت کلاد تت تت ب",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "تت",
+          "start_ms": 1244,
+          "end_ms": 1780,
+          "emoji": "🔥"
+        },
+        {
+          "text": "تت",
+          "start_ms": 1780,
+          "end_ms": 2015
+        },
+        {
+          "text": "تت",
+          "start_ms": 2015,
+          "end_ms": 2249
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2249,
+          "end_ms": 2668
+        },
+        {
+          "text": "تت",
+          "start_ms": 2668,
+          "end_ms": 2903
+        },
+        {
+          "text": "تت",
+          "start_ms": 2903,
+          "end_ms": 3138
+        },
+        {
+          "text": "ب",
+          "start_ms": 3138,
+          "end_ms": 3280
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "PerPix",
+          "start_ms": 1073,
+          "end_ms": 1528,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1701,
+          "end_ms": 1754
+        },
+        {
+          "text": "الف",
+          "start_ms": 1922,
+          "end_ms": 2443,
+          "emphasis": true
+        }
+      ],
+      "text": "کلاد PerPix",
+      "before_ms": 800,
+      "after_ms": 3243,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "کلاد",
+          "start_ms": 1073,
+          "end_ms": 1528,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1701,
+          "end_ms": 1754
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "تت",
+          "start_ms": 1182,
+          "end_ms": 1331
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1574,
+          "end_ms": 2109
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2387,
+          "end_ms": 2815
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3069,
+          "end_ms": 3291,
+          "emoji": "🔥"
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3397,
+          "end_ms": 3842
+        },
+        {
+          "text": "پ",
+          "start_ms": 3860,
+          "end_ms": 4383
+        }
+      ],
+      "text": "بشید پ تت AI بشید وارد",
+      "before_ms": null,
+      "after_ms": null,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "بشید",
+          "start_ms": 1574,
+          "end_ms": 2109
+        },
+        {
+          "text": "پ",
+          "start_ms": 2109,
+          "end_ms": 2185
+        },
+        {
+          "text": "تت",
+          "start_ms": 2185,
+          "end_ms": 2286
+        },
+        {
+          "text": "AI",
+          "start_ms": 2286,
+          "end_ms": 2387
+        },
+        {
+          "text": "بشید",
+          "start_ms": 2387,
+          "end_ms": 2815
+        },
+        {
+          "text": "وارد",
+          "start_ms": 3069,
+          "end_ms": 3291,
+          "emoji": "🔥"
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 1017,
+          "end_ms": 1385,
+          "emphasis": true
+        },
+        {
+          "text": "وارد",
+          "start_ms": 1655,
+          "end_ms": 1895
+        },
+        {
+          "text": "دنیا",
+          "start_ms": 1965,
+          "end_ms": 2410
+        }
+      ],
+      "text": "AI AI PerPix AI الف",
+      "before_ms": 800,
+      "after_ms": 2410,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "AI",
+          "start_ms": 1017,
+          "end_ms": 1385,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 1655,
+          "end_ms": 1790
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1790,
+          "end_ms": 2097
+        },
+        {
+          "text": "AI",
+          "start_ms": 2097,
+          "end_ms": 2232
+        },
+        {
+          "text": "الف",
+          "start_ms": 2232,
+          "end_ms": 2410
+        }
+      ]
+    },
+    {
+      "old": [
+        {
+          "text": "AI",
+          "start_ms": 1062,
+          "end_ms": 1410,
+          "emphasis": true
+        },
+        {
+          "text": "PerPix",
+          "start_ms": 1658,
+          "end_ms": 2146
+        },
+        {
+          "text": "ب",
+          "start_ms": 2228,
+          "end_ms": 2324
+        },
+        {
+          "text": "Claude",
+          "start_ms": 2443,
+          "end_ms": 2636
+        },
+        {
+          "text": "پ",
+          "start_ms": 2928,
+          "end_ms": 3173
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3189,
+          "end_ms": 3423
+        }
+      ],
+      "text": "Claude بشید پ کلاد پ AI بشید",
+      "before_ms": null,
+      "after_ms": 4223,
+      "min_ms": 50,
+      "expected": [
+        {
+          "text": "Claude",
+          "start_ms": 1062,
+          "end_ms": 1660,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 1660,
+          "end_ms": 2076,
+          "emphasis": true
+        },
+        {
+          "text": "پ",
+          "start_ms": 2076,
+          "end_ms": 2218,
+          "emphasis": true
+        },
+        {
+          "text": "کلاد",
+          "start_ms": 2218,
+          "end_ms": 2633,
+          "emphasis": true
+        },
+        {
+          "text": "پ",
+          "start_ms": 2633,
+          "end_ms": 2775,
+          "emphasis": true
+        },
+        {
+          "text": "AI",
+          "start_ms": 2775,
+          "end_ms": 3007,
+          "emphasis": true
+        },
+        {
+          "text": "بشید",
+          "start_ms": 3007,
+          "end_ms": 3423,
+          "emphasis": true
+        }
+      ]
+    }
+  ],
+  "corrections": [
+    {
+      "before": ["Claude", "PerPix", "ثثث", "Claude", "دنیا", "Claude"],
+      "after": ["AI", "جججج", "ثثث", "Claude", "دنیا", "Claude"],
+      "expected": [
+        {
+          "heard": "Claude PerPix",
+          "preferred": "AI جججج"
+        }
+      ]
+    },
+    {
+      "before": ["دنیا", "وارد", "تت", "PerPix"],
+      "after": ["وارد", "PerPix", "PerPix"],
+      "expected": []
+    },
+    {
+      "before": ["AI"],
+      "after": [],
+      "expected": []
+    },
+    {
+      "before": ["ثثث", "سلام", "جججج", "پ", "PerPix", "بشید"],
+      "after": ["ثثث", "سلام", "جججج", "پ", "PerPix", "بشید"],
+      "expected": []
+    },
+    {
+      "before": ["سلام", "Claude", "ب", "پ", "الف", "PerPix", "کلاد", "ثثث"],
+      "after": ["سلام", "Claude", "ب", "پ", "الف", "PerPix", "کلاد", "ثثث"],
+      "expected": []
+    },
+    {
+      "before": ["ب", "وارد", "ب", "الف", "الف", "جججج", "Claude"],
+      "after": ["الف", "ب", "وارد", "ب", "الف", "الف", "جججج", "Claude"],
+      "expected": []
+    },
+    {
+      "before": ["جججج", "وارد", "ب", "ثثث", "Claude", "پ", "دنیا"],
+      "after": ["جججج", "وارد", "ب", "ثثث", "کلاد", "پ", "دنیا"],
+      "expected": [
+        {
+          "heard": "Claude",
+          "preferred": "کلاد"
+        }
+      ]
+    },
+    {
+      "before": ["ثثث", "ب"],
+      "after": ["ثثث", "ب"],
+      "expected": []
+    },
+    {
+      "before": ["الف", "ثثث", "الف", "جججج", "AI", "وارد", "ثثث", "ثثث"],
+      "after": ["AI", "ثثث", "الف", "جججج", "AI", "وارد", "ثثث"],
+      "expected": [
+        {
+          "heard": "الف",
+          "preferred": "AI"
+        }
+      ]
+    },
+    {
+      "before": ["ثثث", "PerPix", "AI", "بشید", "وارد", "سلام"],
+      "after": ["ثثث", "PerPix", "سلام", "بشید", "وارد", "سلام"],
+      "expected": [
+        {
+          "heard": "AI",
+          "preferred": "سلام"
+        }
+      ]
+    },
+    {
+      "before": ["تت", "Claude", "Claude", "Claude", "Claude"],
+      "after": ["تت", "Claude", "Claude", "Claude", "Claude"],
+      "expected": []
+    },
+    {
+      "before": ["جججج", "تت", "الف", "پ"],
+      "after": ["جججج", "ب", "الف", "پ"],
+      "expected": [
+        {
+          "heard": "تت",
+          "preferred": "ب"
+        }
+      ]
+    },
+    {
+      "before": ["وارد"],
+      "after": ["وارد"],
+      "expected": []
+    },
+    {
+      "before": ["کلاد", "وارد", "ثثث", "الف", "جججج", "جججج", "ثثث"],
+      "after": ["وارد", "وارد", "ثثث", "الف", "جججج", "ثثث"],
+      "expected": []
+    },
+    {
+      "before": ["پ", "کلاد", "الف", "ثثث"],
+      "after": ["ب", "کلاد"],
+      "expected": [
+        {
+          "heard": "پ",
+          "preferred": "ب"
+        }
+      ]
+    },
+    {
+      "before": ["جججج", "ب"],
+      "after": ["جججج", "ب", "سلام", "دنیا"],
+      "expected": []
+    },
+    {
+      "before": ["وارد", "ثثث", "الف", "پ", "وارد", "PerPix"],
+      "after": ["وارد", "ثثث", "الف", "کلاد", "ثثث", "وارد", "سلام"],
+      "expected": [
+        {
+          "heard": "پ",
+          "preferred": "کلاد ثثث"
+        },
+        {
+          "heard": "PerPix",
+          "preferred": "سلام"
+        }
+      ]
+    },
+    {
+      "before": [
+        "بشید",
+        "جججج",
+        "دنیا",
+        "PerPix",
+        "دنیا",
+        "Claude",
+        "Claude",
+        "الف"
+      ],
+      "after": [
+        "بشید",
+        "جججج",
+        "دنیا",
+        "PerPix",
+        "AI",
+        "Claude",
+        "Claude",
+        "الف"
+      ],
+      "expected": [
+        {
+          "heard": "دنیا",
+          "preferred": "AI"
+        }
+      ]
+    },
+    {
+      "before": ["دنیا", "دنیا", "ب", "دنیا", "AI", "دنیا", "جججج", "ب"],
+      "after": ["دنیا", "دنیا", "ب", "دنیا", "AI", "دنیا", "جججج", "ب"],
+      "expected": []
+    },
+    {
+      "before": [],
+      "after": [],
+      "expected": []
+    },
+    {
+      "before": ["سلام", "ثثث", "کلاد", "Claude", "PerPix"],
+      "after": ["سلام", "ثثث", "کلاد", "Claude", "PerPix"],
+      "expected": []
+    },
+    {
+      "before": ["AI", "تت", "وارد", "ثثث", "سلام"],
+      "after": ["AI", "تت", "وارد", "ثثث", "سلام"],
+      "expected": []
+    },
+    {
+      "before": ["پ", "AI", "سلام"],
+      "after": ["سلام", "دنیا", "سلام"],
+      "expected": []
+    },
+    {
+      "before": ["ثثث", "AI", "PerPix"],
+      "after": ["ثثث", "بشید"],
+      "expected": [
+        {
+          "heard": "AI PerPix",
+          "preferred": "بشید"
+        }
+      ]
+    },
+    {
+      "before": ["PerPix", "Claude", "ب", "کلاد", "پ", "ثثث", "وارد", "بشید"],
+      "after": ["PerPix", "Claude", "ب", "کلاد", "پ", "ثثث", "وارد", "بشید"],
+      "expected": []
+    },
+    {
+      "before": ["وارد", "AI", "ثثث", "تت", "وارد"],
+      "after": ["وارد", "AI", "ثثث", "تت", "وارد"],
+      "expected": []
+    },
+    {
+      "before": ["پ", "بشید", "AI"],
+      "after": ["پ", "بشید", "AI"],
+      "expected": []
+    },
+    {
+      "before": ["دنیا", "سلام", "تت", "ثثث", "وارد", "ب"],
+      "after": ["دنیا", "سلام", "تت", "ثثث", "وارد", "ب"],
+      "expected": []
+    },
+    {
+      "before": ["Claude", "بشید", "پ"],
+      "after": ["دنیا", "بشید", "بشید", "بشید", "پ"],
+      "expected": [
+        {
+          "heard": "Claude",
+          "preferred": "دنیا"
+        }
+      ]
+    },
+    {
+      "before": ["دنیا", "بشید"],
+      "after": ["تت"],
+      "expected": [
+        {
+          "heard": "دنیا بشید",
+          "preferred": "تت"
+        }
+      ]
+    },
+    {
+      "before": ["پ", "Claude", "AI", "الف"],
+      "after": ["سلام", "پ", "Claude", "جججج", "AI", "الف"],
+      "expected": []
+    },
+    {
+      "before": ["دنیا"],
+      "after": [],
+      "expected": []
+    },
+    {
+      "before": ["تت", "دنیا"],
+      "after": ["تت", "دنیا"],
+      "expected": []
+    },
+    {
+      "before": ["تت"],
+      "after": ["تت"],
+      "expected": []
+    },
+    {
+      "before": ["بشید", "الف", "وارد", "دنیا", "الف", "بشید", "Claude"],
+      "after": ["بشید", "الف", "وارد", "دنیا", "بشید", "الف", "بشید"],
+      "expected": []
+    },
+    {
+      "before": ["دنیا"],
+      "after": [],
+      "expected": []
+    },
+    {
+      "before": ["ثثث"],
+      "after": ["تت", "دنیا"],
+      "expected": [
+        {
+          "heard": "ثثث",
+          "preferred": "تت دنیا"
+        }
+      ]
+    },
+    {
+      "before": [],
+      "after": ["ب"],
+      "expected": []
+    },
+    {
+      "before": ["AI", "کلاد", "Claude", "تت", "جججج", "دنیا", "پ", "سلام"],
+      "after": ["AI", "کلاد", "ب", "ب", "تت", "جججج", "دنیا", "پ", "سلام"],
+      "expected": [
+        {
+          "heard": "Claude",
+          "preferred": "ب ب"
+        }
+      ]
+    },
+    {
+      "before": ["کلاد", "وارد", "AI", "دنیا", "پ", "PerPix", "پ"],
+      "after": ["ب", "وارد", "AI", "دنیا", "PerPix", "پ", "Claude"],
+      "expected": [
+        {
+          "heard": "کلاد",
+          "preferred": "ب"
+        }
+      ]
+    },
+    {
+      "before": ["PerPix", "وارد", "جججج", "ب"],
+      "after": ["PerPix", "جججج", "ب"],
+      "expected": []
+    },
+    {
+      "before": ["جججج", "Claude"],
+      "after": ["بشید"],
+      "expected": [
+        {
+          "heard": "جججج Claude",
+          "preferred": "بشید"
+        }
+      ]
+    },
+    {
+      "before": ["پ", "ب", "سلام", "ثثث", "بشید", "ب"],
+      "after": ["پ", "ب", "سلام", "سلام", "ثثث", "ب"],
+      "expected": []
+    },
+    {
+      "before": ["الف", "Claude", "سلام", "الف", "کلاد", "بشید"],
+      "after": ["الف", "سلام", "الف", "کلاد", "بشید"],
+      "expected": []
+    },
+    {
+      "before": ["تت", "پ"],
+      "after": ["تت", "جججج", "پ"],
+      "expected": []
+    },
+    {
+      "before": ["Claude", "ثثث", "ثثث"],
+      "after": ["Claude", "ب", "ثثث", "ثثث"],
+      "expected": []
+    },
+    {
+      "before": ["الف", "ب"],
+      "after": ["دنیا"],
+      "expected": [
+        {
+          "heard": "الف ب",
+          "preferred": "دنیا"
+        }
+      ]
+    },
+    {
+      "before": ["پ", "Claude", "ب"],
+      "after": ["پ", "Claude", "تت", "وارد", "ب"],
+      "expected": []
+    },
+    {
+      "before": ["Claude", "سلام", "پ"],
+      "after": ["Claude", "سلام"],
+      "expected": []
+    },
+    {
+      "before": ["سلام", "تت"],
+      "after": ["بشید", "تت"],
+      "expected": [
+        {
+          "heard": "سلام",
+          "preferred": "بشید"
+        }
+      ]
+    },
+    {
+      "before": ["پ", "سلام"],
+      "after": ["پ", "پ"],
+      "expected": [
+        {
+          "heard": "سلام",
+          "preferred": "پ"
+        }
+      ]
+    },
+    {
+      "before": ["الف", "AI", "وارد", "کلاد", "تت", "الف", "ثثث", "PerPix"],
+      "after": ["جججج", "AI", "وارد", "کلاد", "تت", "الف", "ثثث", "PerPix"],
+      "expected": [
+        {
+          "heard": "الف",
+          "preferred": "جججج"
+        }
+      ]
+    },
+    {
+      "before": ["جججج", "جججج", "کلاد", "ثثث", "AI", "دنیا", "الف", "وارد"],
+      "after": [
+        "جججج",
+        "جججج",
+        "کلاد",
+        "سلام",
+        "تت",
+        "AI",
+        "دنیا",
+        "الف",
+        "وارد"
+      ],
+      "expected": [
+        {
+          "heard": "ثثث",
+          "preferred": "سلام تت"
+        }
+      ]
+    },
+    {
+      "before": [],
+      "after": ["وارد"],
+      "expected": []
+    },
+    {
+      "before": ["ب", "Claude", "تت", "پ"],
+      "after": ["ب", "Claude", "تت", "پ"],
+      "expected": []
+    },
+    {
+      "before": ["PerPix", "جججج", "کلاد", "تت", "PerPix", "ثثث", "PerPix"],
+      "after": ["PerPix", "جججج", "کلاد", "تت", "PerPix", "ثثث", "PerPix"],
+      "expected": []
+    },
+    {
+      "before": ["سلام", "سلام", "دنیا", "Claude"],
+      "after": ["سلام", "سلام", "دنیا", "Claude"],
+      "expected": []
+    },
+    {
+      "before": ["الف", "PerPix", "جججج", "ثثث", "پ", "PerPix"],
+      "after": ["الف", "PerPix", "جججج", "ثثث", "پ", "PerPix"],
+      "expected": []
+    },
+    {
+      "before": ["تت", "جججج", "تت", "ب", "وارد", "PerPix", "وارد"],
+      "after": ["تت", "جججج", "تت", "ب", "وارد", "PerPix", "وارد"],
+      "expected": []
+    },
+    {
+      "before": ["جججج", "دنیا", "ب", "ب", "وارد", "وارد", "جججج"],
+      "after": ["جججج", "دنیا", "ب", "ب", "وارد", "وارد", "جججج"],
+      "expected": []
+    }
+  ]
+}
