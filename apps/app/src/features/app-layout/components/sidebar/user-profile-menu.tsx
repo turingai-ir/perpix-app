@@ -4,15 +4,18 @@ import {
   CrownIcon,
   DownloadIcon,
   LogOutIcon,
+  UserRoundIcon,
 } from "@animateicons/react/lucide";
-
-import { AccountIcon } from "./menu-icons";
+import {
+  pulseChildIcons,
+  triggerChildIcons,
+} from "@perpix/ui/lib/icon-animation";
 import AppLayoutSidebarUserAvatar from "./user-avatar";
 import { IconTile } from "./sidebar-parts";
-import { GLASS_PRESS_CLASS } from "./sidebar-styles";
 
-import { Button } from "@/shared/ui/button";
-import { cn } from "@/shared/lib/utils";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import { cn } from "@perpix/ui/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,25 +35,25 @@ type UserProfileMenuProps = {
 };
 
 const MENU_ITEM_CLASS =
-  "min-h-12 cursor-pointer gap-2.5 rounded-xl border border-transparent px-2 py-1.5 text-xs font-semibold data-highlighted:border-primary/20 data-highlighted:bg-primary/12 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
+  "min-h-11 cursor-pointer gap-2.5 rounded-control px-2 py-1.5 text-footnote font-semibold data-highlighted:bg-primary/12 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
 
 const MENU_ICON_CLASS =
-  "size-8 rounded-lg border-primary/20 bg-primary/10 text-primary";
+  "size-8 rounded-control border-transparent bg-primary/10 text-primary";
 
 type ProfileTextProps = { title: string; subtitle: string; badge?: boolean };
 
 const ProfileText: FC<ProfileTextProps> = ({ title, subtitle, badge }) => (
-  <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-right">
-    <span className="w-full truncate text-xs font-bold">{title}</span>
-    <small
-      className={cn(
-        "w-full truncate text-xs text-muted-foreground",
-        badge &&
-          "w-fit max-w-full rounded-full border border-primary/25 bg-primary/13 px-2 py-0.5 text-primary",
-      )}
-    >
-      {subtitle}
-    </small>
+  <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-start">
+    <span className="w-full truncate text-footnote font-bold">{title}</span>
+    {badge ? (
+      <Badge variant="tinted" size="sm" className="max-w-full">
+        {subtitle}
+      </Badge>
+    ) : (
+      <small className="w-full truncate text-caption text-muted-foreground">
+        {subtitle}
+      </small>
+    )}
   </div>
 );
 
@@ -77,12 +80,9 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
         render={
           <Button
             ref={triggerRef}
-            variant="ghost"
+            variant="glass"
             size="lg"
-            className={cn(
-              GLASS_PRESS_CLASS,
-              "group/profile h-auto min-h-14 w-full justify-start gap-3 rounded-2xl border border-primary/20 bg-linear-120 from-primary/13 to-(--video-accent-soft) px-2.5 py-2 text-foreground shadow-overlay inset-shadow-highlight backdrop-blur-lg [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/30 [&_[data-slot=avatar]]:bg-primary/14",
-            )}
+            className="group/profile h-auto min-h-13 w-full justify-start gap-3 rounded-control px-2.5 py-2 text-foreground [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/30 [&_[data-slot=avatar]]:bg-primary/14"
           />
         }
       >
@@ -98,15 +98,15 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         positionerClassName="z-70"
-        className="z-70 w-(--anchor-width) min-w-56 rounded-2xl border border-primary/25 bg-[radial-gradient(circle_at_85%_0%,var(--ambient-brand),transparent_58%)] p-2 shadow-modal backdrop-blur-xl"
+        className="z-70 w-(--anchor-width) min-w-56 rounded-card glass p-2 shadow-modal"
         side="top"
         align="end"
         sideOffset={8}
         finalFocus={!isIosGuideOpen}
       >
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="rounded-xl border border-primary/12 bg-linear-110 from-primary/13 to-(--video-accent-soft) p-2.5">
-            <div className="flex items-center gap-2.5 [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/30 [&_[data-slot=avatar]]:bg-primary/14">
+          <DropdownMenuLabel className="rounded-control bg-primary/8 p-2.5">
+            <div className="flex items-center gap-2.5 [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/25 [&_[data-slot=avatar]]:bg-primary/12">
               <AppLayoutSidebarUserAvatar />
               <ProfileText
                 title={t("pages.app.layout.sidebar.user.membership")}
@@ -120,15 +120,21 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
           <DropdownMenuItem
             className={MENU_ITEM_CLASS}
             onClick={navigateToProfile}
+            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
           >
             <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
-              <AccountIcon aria-hidden="true" />
+              <UserRoundIcon aria-hidden="true" />
             </IconTile>
             <span>{t("pages.app.layout.sidebar.user.manageAccount")}</span>
           </DropdownMenuItem>
           <DropdownMenuItem
             className={MENU_ITEM_CLASS}
             onClick={handleOpenPricing}
+            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
           >
             <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
               <CrownIcon aria-hidden="true" />
@@ -143,6 +149,9 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
               )}
               disabled={isInstallPending}
               onClick={() => void requestInstall()}
+              onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+              onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+              onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
             >
               <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
                 <DownloadIcon aria-hidden="true" />
@@ -157,6 +166,9 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
             )}
             disabled={isSignOutPending}
             onClick={handleSignOut}
+            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
           >
             <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
               <LogOutIcon aria-hidden="true" />

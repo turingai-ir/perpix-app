@@ -408,6 +408,21 @@ test("dashboard content fits a 340px phone without sideways overflow", async ({
     expect(box.left).toBeGreaterThanOrEqual(0);
     expect(box.right).toBeLessThanOrEqual(340);
   }
+
+  // Every tab, and the lit pill under the active one, stays inside the tab list.
+  const tabFit = await page.evaluate(() => {
+    const list = document.querySelector("[data-slot=tabs-list]");
+    if (!list) return null;
+    const bounds = list.getBoundingClientRect();
+    return [
+      ...list.querySelectorAll("[role=tab], [data-slot=tabs-indicator]"),
+    ].map((el) => {
+      const { left, right } = el.getBoundingClientRect();
+      return left >= bounds.left - 1 && right <= bounds.right + 1;
+    });
+  });
+  expect(tabFit).not.toBeNull();
+  expect(tabFit).not.toContain(false);
 });
 
 for (const [mode, path] of [

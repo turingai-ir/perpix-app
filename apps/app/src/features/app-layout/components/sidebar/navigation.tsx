@@ -1,12 +1,17 @@
 import { type ComponentType, type FC } from "react";
 import { NavLink } from "react-router";
 import {
-  GalleryIcon,
-  HomeIcon,
+  HouseIcon,
   ImageIcon,
-  StudioIcon,
+  LayoutGridIcon,
   VideoIcon,
-} from "./menu-icons";
+  WandSparklesIcon,
+} from "@animateicons/react/lucide";
+import { Badge } from "@perpix/ui/components/badge";
+import {
+  pulseChildIcons,
+  triggerChildIcons,
+} from "@perpix/ui/lib/icon-animation";
 import { IconTile } from "./sidebar-parts";
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
@@ -23,21 +28,20 @@ type SidebarMenuItem = {
 };
 
 const NAV_LINK_CLASS = [
-  "group/link relative flex min-h-14 w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-foreground/10 px-2 py-1.5 text-muted-foreground no-underline backdrop-blur-lg",
-  "bg-linear-110 from-foreground/6 to-foreground/2 to-65% inset-shadow-highlight-sm shadow-overlay",
-  "[--item-accent:var(--primary)] [--item-glow:color-mix(in_srgb,var(--primary)_15%,transparent)]",
+  "group/link relative flex min-h-12 w-full min-w-0 items-center gap-3 overflow-hidden rounded-control border border-transparent px-2.5 py-2 text-muted-foreground no-underline",
+  "[--item-accent:var(--primary)] [--item-glow:color-mix(in_srgb,var(--primary)_18%,transparent)]",
   "data-[tone=image]:[--item-accent:var(--image-accent)] data-[tone=image]:[--item-glow:var(--image-accent-soft)]",
   "data-[tone=video]:[--item-accent:var(--video-accent)] data-[tone=video]:[--item-glow:var(--video-accent-soft)]",
-  "transition-[border-color,background-color,color,transform,box-shadow] duration-200 ease-out-quint",
-  "before:absolute before:inset-y-1/4 before:start-0 before:w-0.5 before:scale-y-[0.55] before:rounded-full before:bg-(--item-accent) before:opacity-0 before:shadow-[0_0_13px_var(--item-accent)] before:transition-[opacity,transform] before:duration-200 before:content-['']",
-  "aria-[current=page]:border-[color-mix(in_srgb,var(--item-accent)_32%,transparent)] aria-[current=page]:bg-linear-110 aria-[current=page]:from-(--item-glow) aria-[current=page]:to-foreground/4 aria-[current=page]:to-80% aria-[current=page]:text-foreground aria-[current=page]:shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_13%,transparent),0_9px_26px_var(--item-glow)] aria-[current=page]:before:scale-y-100 aria-[current=page]:before:opacity-100",
-  "hover-capable:hover:-translate-x-0.5 hover-capable:hover:border-[color-mix(in_srgb,var(--item-accent)_30%,transparent)] hover-capable:hover:bg-foreground/6 hover-capable:hover:text-foreground",
+  "transition-[background-color,border-color,color,transform,box-shadow] duration-(--duration-press) ease-(--ease-spring)",
+  "before:absolute before:inset-y-2.5 before:start-0 before:w-0.5 before:scale-y-0 before:rounded-full before:bg-(--item-accent) before:opacity-0 before:shadow-[0_0_12px_var(--item-accent)] before:transition-[opacity,transform] before:duration-200 before:content-['']",
+  "aria-[current=page]:border-glass-edge-light aria-[current=page]:bg-linear-110 aria-[current=page]:from-(--item-glow) aria-[current=page]:to-foreground/5 aria-[current=page]:text-foreground aria-[current=page]:inset-shadow-highlight aria-[current=page]:shadow-[0_6px_20px_var(--item-glow)] aria-[current=page]:before:scale-y-100 aria-[current=page]:before:opacity-100",
+  "hover-capable:hover:border-glass-edge-light hover-capable:hover:bg-foreground/8 hover-capable:hover:text-foreground hover-capable:hover:inset-shadow-highlight-sm active:scale-[0.985]",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-  "motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:hover:translate-x-0",
+  "motion-reduce:transition-none motion-reduce:before:transition-none motion-reduce:active:scale-100",
 ].join(" ");
 
 const NAV_ICON_CLASS =
-  "size-10 rounded-xl border-[color-mix(in_srgb,var(--item-accent)_20%,transparent)] bg-linear-[145deg] from-(--item-glow) to-foreground/2 text-(--item-accent) inset-shadow-highlight-sm transition-[transform,box-shadow] duration-200 ease-out-quint hover-capable:group-hover/link:scale-105 hover-capable:group-hover/link:shadow-[0_0_18px_var(--item-glow),inset_0_1px_color-mix(in_oklch,var(--night-foreground)_12%,transparent)] motion-reduce:transition-none motion-reduce:group-hover/link:scale-100";
+  "size-9 rounded-control border-glass-edge-light bg-foreground/8 text-muted-foreground inset-shadow-highlight-sm transition-[background-color,border-color,color,transform,box-shadow] duration-(--duration-press) ease-(--ease-spring) group-hover/link:bg-(--item-glow) group-hover/link:text-(--item-accent) group-hover/link:inset-shadow-highlight group-hover/link:shadow-[0_0_16px_var(--item-glow)] group-aria-[current=page]/link:bg-(--item-glow) group-aria-[current=page]/link:text-(--item-accent) group-aria-[current=page]/link:inset-shadow-highlight group-aria-[current=page]/link:shadow-[0_0_16px_var(--item-glow)] motion-reduce:transition-none";
 
 const AppLayoutSidebarNavigation: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -47,7 +51,7 @@ const AppLayoutSidebarNavigation: FC = () => {
       key: "home",
       label: t("pages.app.layout.sidebar.menu.home.label"),
       href: APP_ROUTES_KEY.app.path,
-      Icon: HomeIcon,
+      Icon: HouseIcon,
       tone: "neutral",
     },
     {
@@ -56,6 +60,7 @@ const AppLayoutSidebarNavigation: FC = () => {
       href: APP_ROUTES_KEY.generation.image.path,
       Icon: ImageIcon,
       tone: "image",
+      badge: t("pages.app.layout.sidebar.menu.imageGeneration.badge"),
     },
     {
       key: "video-generation",
@@ -63,12 +68,13 @@ const AppLayoutSidebarNavigation: FC = () => {
       href: APP_ROUTES_KEY.generation.video.path,
       Icon: VideoIcon,
       tone: "video",
+      badge: t("pages.app.layout.sidebar.menu.videoGeneration.badge"),
     },
     {
       key: "studio",
       label: t("pages.app.layout.sidebar.menu.studio.label"),
       href: APP_ROUTES_KEY.studio.path,
-      Icon: StudioIcon,
+      Icon: WandSparklesIcon,
       tone: "video",
       badge: t("pages.app.layout.sidebar.menu.studio.badge"),
     },
@@ -76,19 +82,19 @@ const AppLayoutSidebarNavigation: FC = () => {
       key: "gallery",
       label: t("pages.app.layout.sidebar.menu.gallery.label"),
       href: APP_ROUTES_KEY.gallery.path,
-      Icon: GalleryIcon,
+      Icon: LayoutGridIcon,
       tone: "neutral",
     },
   ];
 
   return (
-    <ul className="m-0 flex min-w-0 list-none flex-col gap-2 p-0">
+    <ul className="m-0 flex min-w-0 list-none flex-col gap-1.5 p-0">
       {menuItems.map(({ key, label, href, Icon, tone, badge }) => (
         <li
           key={key}
           className={cn(
             "min-w-0",
-            key === "gallery" && "mt-2.5 border-t border-primary/10 pt-3.5",
+            key === "gallery" && "mt-2 border-t border-glass-edge-light pt-2.5",
           )}
         >
           <NavLink
@@ -96,18 +102,28 @@ const AppLayoutSidebarNavigation: FC = () => {
             end={key === "home"}
             data-tone={tone}
             className={NAV_LINK_CLASS}
+            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
           >
             <IconTile className={NAV_ICON_CLASS}>
-              <Icon
-                aria-hidden
-                className="size-5 [&_.icon-accent]:stroke-foreground"
-              />
+              <Icon aria-hidden className="size-4.5" />
             </IconTile>
-            <span className="truncate text-sm font-semibold">{label}</span>
+            <span className="truncate text-subhead font-semibold">{label}</span>
             {badge ? (
-              <span className="ms-auto rounded-full border border-accent-sky/20 bg-accent-sky/10 px-2 py-0.5 text-xs font-semibold text-accent-sky">
+              <Badge
+                variant={key === "studio" ? "brand" : "tinted"}
+                size="sm"
+                className={cn(
+                  "ms-auto",
+                  key === "image-generations" &&
+                    "border-(--image-accent)/30 bg-(--image-accent-soft) text-(--image-accent)",
+                  key === "video-generation" &&
+                    "border-(--video-accent)/30 bg-(--video-accent-soft) text-(--video-accent)",
+                )}
+              >
                 {badge}
-              </span>
+              </Badge>
             ) : null}
           </NavLink>
         </li>

@@ -20,6 +20,7 @@ import { DashboardActivity } from "./dashboard-activity";
 import { DashboardCreativeCommand } from "./dashboard-creative-command";
 import { DashboardFiles } from "./dashboard-files";
 import { DashboardModels } from "./dashboard-models";
+import { DashboardPixiStage } from "./dashboard-pixi-stage";
 import { DashboardResume } from "./dashboard-resume";
 import { DashboardTransactions } from "./dashboard-transactions";
 
@@ -45,7 +46,8 @@ export const DashboardPage: FC = () => {
       className="relative isolate min-h-full w-full overflow-x-clip text-foreground"
       data-dashboard-page
     >
-      <div className="relative mx-auto flex w-full max-w-5xl flex-col gap-block px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-6 sm:gap-section sm:px-5 sm:py-6">
+      <DashboardPixiStage hostRef={pageRef} />
+      <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-block px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-6 sm:gap-section sm:px-5 sm:py-6">
         {/* Native App Top Bar */}
         <header className="flex items-center justify-between gap-3 pt-1">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -116,13 +118,22 @@ export const DashboardPage: FC = () => {
         {/* Native Segmented Tabs for Activity, Transactions & Account */}
         <Tabs defaultValue="activity" className="min-w-0">
           <TabsList variant="glass" className="w-full">
-            <TabsTrigger value="activity" className="flex-1">
+            <TabsTrigger
+              value="activity"
+              className="min-w-0 flex-1 px-2 sm:px-4"
+            >
               {t("pages.root.dashboard.activity.title")}
             </TabsTrigger>
-            <TabsTrigger value="transactions" className="flex-1">
+            <TabsTrigger
+              value="transactions"
+              className="min-w-0 flex-1 px-2 sm:px-4"
+            >
               {t("pages.root.dashboard.transactions.title")}
             </TabsTrigger>
-            <TabsTrigger value="account" className="flex-1">
+            <TabsTrigger
+              value="account"
+              className="min-w-0 flex-1 px-2 sm:px-4"
+            >
               {t("pages.root.dashboard.account.title")}
             </TabsTrigger>
           </TabsList>

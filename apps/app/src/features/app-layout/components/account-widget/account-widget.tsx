@@ -11,8 +11,12 @@ import AccountWidgetPanel from "./account-widget-panel";
 import { useAccountWidget } from "./use-account-widget";
 import { AccountLabel, AccountUnit } from "./account-widget-parts";
 
+import { Skeleton } from "@perpix/ui/components/skeleton";
+import {
+  pulseChildIcons,
+  triggerChildIcons,
+} from "@perpix/ui/lib/icon-animation";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
-import { Skeleton } from "@/shared/ui/skeleton";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -25,12 +29,12 @@ const SEGMENT_CLASS =
   "flex flex-col items-start gap-0.5 leading-snug tabular-nums [&_strong]:inline-flex [&_strong]:items-center [&_strong]:gap-1.5 [&_strong]:text-headline [&_strong]:font-extrabold [&_strong]:tracking-tight [&_strong]:whitespace-nowrap [&+&]:border-s [&+&]:border-night-foreground/12 [&+&]:ps-4";
 
 const TRIGGER_CLASS = [
-  "group/trigger inline-flex min-h-12 cursor-pointer items-center gap-3.5 rounded-full border border-night-foreground/12 bg-night-foreground/6 py-1.5 ps-1.5 pe-5 text-night-foreground/95",
-  "[--glow:rgb(185_138_244/30%)] data-[tone=expiring]:[--glow:rgb(245_185_74/32%)] data-[tone=free]:[--glow:rgb(141_216_246/22%)]",
-  "shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_14%,transparent),0_8px_24px_color-mix(in_oklch,var(--shadow-ink)_22%,transparent),0_0_24px_-6px_var(--glow)] backdrop-blur-lg backdrop-saturate-150",
-  "transition-[scale,background-color,border-color,box-shadow] duration-200 ease-out-quint active:scale-[0.96]",
+  "glass group/trigger inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-full border border-glass-edge-light bg-foreground/6 py-1.5 ps-1.5 pe-4 text-night-foreground/95",
+  "[--glow:color-mix(in_srgb,var(--primary)_28%,transparent)] data-[tone=expiring]:[--glow:color-mix(in_srgb,var(--warning)_30%,transparent)] data-[tone=free]:[--glow:color-mix(in_srgb,var(--accent-sky)_22%,transparent)]",
+  "inset-shadow-highlight shadow-[0_8px_24px_color-mix(in_oklch,var(--shadow-ink)_22%,transparent),0_0_22px_-6px_var(--glow)]",
+  "transition-[scale,background-color,border-color,box-shadow] duration-(--duration-press) ease-(--ease-spring) active:scale-[0.97]",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-violet",
-  "data-popup-open:border-accent-violet/45 data-popup-open:bg-night-foreground/10 hover-capable:hover:border-accent-violet/40 hover-capable:hover:bg-night-foreground/10",
+  "data-popup-open:border-accent-violet/45 data-popup-open:bg-foreground/10 hover-capable:hover:border-accent-violet/40 hover-capable:hover:bg-foreground/10",
   "motion-reduce:transition-none motion-reduce:active:scale-100",
 ].join(" ");
 
@@ -76,6 +80,9 @@ const AccountWidgetContent: FC = () => {
           data-empty={widget.isZeroBalance || undefined}
           data-low={widget.isLowRunway || undefined}
           aria-label={t(`${PREFIX}.triggerLabel`, { balance, plan: planName })}
+          onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+          onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+          onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
         >
           <DaysRing
             ratio={tiers?.remainingRatio ?? null}

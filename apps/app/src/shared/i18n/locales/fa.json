@@ -1018,10 +1018,12 @@
               "label": "استودیو هوشمند"
             },
             "imageGeneration": {
-              "label": "ساخت عکس"
+              "badge": "AI",
+              "label": "ساخت عکس هوشمند"
             },
             "videoGeneration": {
-              "label": "ساخت ویدیو"
+              "badge": "AI",
+              "label": "ساخت ویدیو هوشمند"
             }
           },
           "toggle": {
@@ -1888,9 +1890,9 @@
         "logoAlt": "نشان پرپیکس",
         "tokenPill": "{{balance}} توکن",
         "quickHints": {
-          "image": "از متن یا ایده",
-          "video": "کلیپ و ریلز",
-          "studio": "زیرنویس و صدا"
+          "image": "خلق تصویر با AI",
+          "video": "ساخت ویدیو با AI",
+          "studio": "زیرنویس و صدا با AI"
         },
         "partialError": "بعضی اطلاعات به‌روز نشدن. اگه نسخهٔ ذخیره‌شده داشته باشیم، همون رو نشون می‌دیم.",
         "retryFailed": "به‌روزرسانی",

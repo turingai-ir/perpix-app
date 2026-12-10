@@ -1,12 +1,14 @@
 import type { FC } from "react";
 import { useLocation, useMatches } from "react-router";
-import { ChevronLeftIcon } from "@animateicons/react/lucide";
+import { useImmerAtom } from "jotai-immer";
+import { ChevronLeftIcon, MenuIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate, useRouteBack } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { appLayoutAtom } from "../model/app-layout-state";
 
 const TAB_ROOTS: string[] = [
   APP_ROUTES_KEY.gallery.path,
@@ -15,14 +17,15 @@ const TAB_ROOTS: string[] = [
 ];
 
 /**
- * Phone-only glass top bar: title from the route handle, back button on pushed screens.
- * The dashboard draws its own identity bar, so it is skipped here.
+ * Phone-only glass top bar: title from the route handle, back button on pushed screens,
+ * and quick menu drawer trigger.
  */
 export const AppTopBar: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { pathname } = useLocation();
   const goBack = useRouteBack();
   const matches = useMatches();
+  const [appLayoutState, setAppLayoutState] = useImmerAtom(appLayoutAtom);
 
   if (pathname === APP_ROUTES_KEY.app.path) return null;
 
@@ -35,12 +38,12 @@ export const AppTopBar: FC = () => {
   return (
     <header
       data-app-top-bar
-      className="sticky top-0 z-20 flex min-h-12 items-center gap-2 border-b-0 glass px-2 pt-[env(safe-area-inset-top)] lg:hidden"
+      className="sticky top-0 z-20 flex min-h-13 items-center gap-2 border-b glass border-glass-edge-light bg-sidebar/32 bg-[radial-gradient(ellipse_at_50%_-40%,var(--ambient-brand),transparent_70%)] px-3 pt-[env(safe-area-inset-top)] inset-shadow-highlight lg:hidden"
     >
       {isTabRoot ? null : (
         <Button
-          variant="ghost"
-          size="icon"
+          variant="glass"
+          size="icon-sm"
           shape="pill"
           aria-label={t("components.custom.errorState.back")}
           onClick={goBack}
@@ -52,10 +55,25 @@ export const AppTopBar: FC = () => {
         variant="headline"
         weight="semibold"
         truncate
-        className="px-2"
+        className="px-1.5"
       >
         {title}
       </Typography>
+      <Button
+        variant="glass"
+        size="icon-sm"
+        shape="pill"
+        className="ms-auto"
+        aria-expanded={appLayoutState.isSidebarOpen}
+        aria-label={t("pages.app.layout.sidebar.toggle.menu")}
+        onClick={() =>
+          setAppLayoutState((draft) => {
+            draft.isSidebarOpen = !draft.isSidebarOpen;
+          })
+        }
+      >
+        <MenuIcon aria-hidden="true" className="size-4" />
+      </Button>
     </header>
   );
 };

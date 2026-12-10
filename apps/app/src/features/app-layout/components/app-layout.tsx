@@ -12,10 +12,9 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@perpix/ui/components/alert";
-import { Button as UiButton } from "@perpix/ui/components/button";
+import { Button } from "@perpix/ui/components/button";
 import { Backdrop } from "@perpix/ui/components/backdrop";
 import { Skeleton } from "@perpix/ui/components/skeleton";
-import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 import { useAppTranslate } from "@/shared/hooks";
@@ -38,7 +37,8 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { AppTopBar } from "./app-top-bar";
 import { useAppLayout } from "../hooks/use-app-layout";
 
-const HEADER_SURFACE_CLASS = "glass border-b border-border/50";
+const HEADER_SURFACE_CLASS =
+  "glass border-b border-glass-edge-light bg-sidebar/32 bg-[radial-gradient(ellipse_at_50%_-40%,var(--ambient-brand),transparent_65%)] inset-shadow-highlight";
 
 export const AppLayout: FC = () => {
   const {
@@ -63,14 +63,14 @@ export const AppLayout: FC = () => {
             {t("pages.app.layout.shellErrorDescription")}
           </AlertDescription>
           <AlertAction>
-            <UiButton
+            <Button
               size="sm"
               variant="brand"
               onClick={() => void userState.refetch()}
             >
               <RefreshCwIcon aria-hidden />
               {t("pages.app.layout.retry")}
-            </UiButton>
+            </Button>
           </AlertAction>
         </Alert>
       </div>
@@ -124,20 +124,18 @@ export const AppLayout: FC = () => {
           viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-20 lg:pb-0"
         >
           <header
-            className={`${HEADER_SURFACE_CLASS} sticky top-0 z-10 hidden min-h-[68px] w-full min-w-0 items-center justify-between gap-2 px-5 lg:flex`}
+            className={`${HEADER_SURFACE_CLASS} sticky top-0 z-10 hidden min-h-16 w-full min-w-0 items-center justify-between gap-3 px-4 lg:flex xl:px-5`}
           >
             <Button
-              variant="ghost"
-              size="sm"
+              variant="glass"
+              size="icon"
+              shape="pill"
               aria-expanded={appLayoutState.isSidebarOpen}
               aria-label={sidebarToggleLabel}
               title={sidebarToggleLabel}
-              className="group relative inline-flex min-h-11 gap-2.5 overflow-hidden rounded-full border border-night-foreground/10 bg-night-foreground/5 px-2.5 text-foreground shadow-overlay inset-shadow-highlight transition-[background,border-color,box-shadow,transform] duration-200 ease-out hover:border-night-foreground/18 hover:bg-night-foreground/9 hover:shadow-overlay hover:inset-shadow-highlight-lg focus-visible:ring-2 focus-visible:ring-primary/75 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] active:bg-night-foreground/12 motion-reduce:transition-none"
               onClick={toggleSidebar}
             >
-              <span className="relative flex h-4 w-4 items-center justify-center">
-                <MenuIcon className="h-4 w-4 transition-transform duration-200 ease-out group-hover:scale-110" />
-              </span>
+              <MenuIcon aria-hidden="true" className="size-4" />
             </Button>
             <HeaderSlogan />
             <AccountWidget />

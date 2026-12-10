@@ -3,6 +3,11 @@ import { ImageIcon, SparklesIcon, VideoIcon } from "@animateicons/react/lucide";
 import { Badge } from "@perpix/ui/components/badge";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
+import {
+  pulseChildIcons,
+  triggerChildIcons,
+} from "@perpix/ui/lib/icon-animation";
+import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useFxScene } from "@/shared/fx/use-fx-scene";
@@ -85,23 +90,33 @@ export function DashboardCreationStations({
             data-dashboard-primary-action
             render={<button type="button" />}
             onClick={() => onEnter(mode)}
+            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
             className="relative w-full min-w-0 items-center justify-center gap-1.5 py-3.5 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-inset sm:py-4 sm:text-start"
           >
-            {isBrand ? (
-              <Badge
-                variant="brand"
-                size="xs"
-                className="absolute start-1.5 top-1.5 sm:static sm:order-last sm:ms-auto"
-              >
-                AI
-              </Badge>
-            ) : null}
+            <Badge
+              variant={isBrand ? "brand" : "tinted"}
+              size="xs"
+              className={cn(
+                "absolute start-1.5 top-1.5 sm:static sm:order-last sm:ms-auto",
+                mode === "image" &&
+                  "border-(--image-accent)/30 bg-(--image-accent-soft) text-(--image-accent)",
+                mode === "video" &&
+                  "border-(--video-accent)/30 bg-(--video-accent-soft) text-(--video-accent)",
+              )}
+            >
+              AI
+            </Badge>
             <span
-              className={
-                isBrand
-                  ? "grid size-11 shrink-0 place-items-center rounded-card glass-brand text-primary-foreground [&_svg]:size-5"
-                  : "grid size-11 shrink-0 place-items-center rounded-card bg-primary/14 text-primary [&_svg]:size-5"
-              }
+              className={cn(
+                "grid size-11 shrink-0 place-items-center rounded-card [&_svg]:size-5",
+                isBrand && "glass-brand text-primary-foreground",
+                mode === "image" &&
+                  "border border-(--image-accent)/25 bg-(--image-accent-soft) text-(--image-accent) inset-shadow-highlight-sm",
+                mode === "video" &&
+                  "border border-(--video-accent)/25 bg-(--video-accent-soft) text-(--video-accent) inset-shadow-highlight-sm",
+              )}
               aria-hidden="true"
             >
               <Icon />

@@ -1,11 +1,12 @@
 import { useMemo, type FC } from "react";
 import { Link as RouterLink, useLocation } from "react-router";
+import { useImmerAtom } from "jotai-immer";
 import {
   HouseIcon,
   ImageIcon,
-  LayoutGridIcon,
-  SparklesIcon,
+  MenuIcon,
   VideoIcon,
+  WandSparklesIcon,
 } from "@animateicons/react/lucide";
 
 import {
@@ -13,15 +14,23 @@ import {
   BottomNavigationItem,
   BottomNavigationList,
 } from "@perpix/ui/components/bottom-navigation";
+import {
+  pulseChildIcons,
+  triggerChildIcons,
+} from "@perpix/ui/lib/icon-animation";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useFxScene } from "@/shared/fx/use-fx-scene";
 import { inkBubbleScene } from "@/shared/fx/scenes/ink-bubble";
+import { appLayoutAtom } from "../model/app-layout-state";
+
+const MENU_VALUE = "__menu__";
 
 export const MobileBottomNav: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { pathname } = useLocation();
+  const [appLayoutState, setAppLayoutState] = useImmerAtom(appLayoutAtom);
 
   const items = [
     {
@@ -42,23 +51,21 @@ export const MobileBottomNav: FC = () => {
     {
       value: APP_ROUTES_KEY.studio.path,
       label: t("pages.app.layout.mobileNav.studio"),
-      Icon: SparklesIcon,
+      Icon: WandSparklesIcon,
       badge: t("pages.app.layout.sidebar.menu.studio.badge"),
-    },
-    {
-      value: APP_ROUTES_KEY.gallery.path,
-      label: t("pages.app.layout.sidebar.menu.gallery.label"),
-      Icon: LayoutGridIcon,
     },
   ];
 
-  const active =
-    items.find(
-      (item) =>
-        item.value === pathname ||
-        (item.value !== APP_ROUTES_KEY.app.path &&
-          pathname.startsWith(item.value)),
-    )?.value ?? APP_ROUTES_KEY.app.path;
+  const active = appLayoutState.isSidebarOpen
+    ? MENU_VALUE
+    : pathname.startsWith(APP_ROUTES_KEY.gallery.path)
+      ? MENU_VALUE
+      : (items.find(
+          (item) =>
+            item.value === pathname ||
+            (item.value !== APP_ROUTES_KEY.app.path &&
+              pathname.startsWith(item.value)),
+        )?.value ?? APP_ROUTES_KEY.app.path);
 
   const ink = useMemo(
     () =>
@@ -74,12 +81,12 @@ export const MobileBottomNav: FC = () => {
   return (
     <BottomNavigation
       value={active}
-      variant="docked"
+      variant="glass"
       position="fixed"
       size="sm"
       showLabels="always"
       aria-label={t("pages.app.layout.mobileNav.label")}
-      className="lg:hidden"
+      className="mb-[env(safe-area-inset-bottom)] max-w-lg lg:hidden"
     >
       <BottomNavigationList>
         {items.map(({ value, label, Icon, badge }) => (
@@ -89,9 +96,26 @@ export const MobileBottomNav: FC = () => {
             icon={<Icon aria-hidden />}
             label={label}
             badge={badge}
+            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
             render={<RouterLink to={value} viewTransition />}
           />
         ))}
+        <BottomNavigationItem
+          value={MENU_VALUE}
+          icon={<MenuIcon aria-hidden />}
+          label={t("pages.app.layout.sidebar.toggle.menu")}
+          aria-expanded={appLayoutState.isSidebarOpen}
+          onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+          onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+          onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
+          onClick={() =>
+            setAppLayoutState((draft) => {
+              draft.isSidebarOpen = !draft.isSidebarOpen;
+            })
+          }
+        />
       </BottomNavigationList>
     </BottomNavigation>
   );

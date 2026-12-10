@@ -1,11 +1,21 @@
-import { type CSSProperties, type FC } from "react";
-import { ArrowUpLeftIcon, CrownIcon, SparklesIcon } from "@animateicons/react/lucide";
-
-import { Skeleton } from "@/shared/ui/skeleton";
+import { type FC } from "react";
+import {
+  ArrowUpLeftIcon,
+  CrownIcon,
+  SparklesIcon,
+} from "@animateicons/react/lucide";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import { Card } from "@perpix/ui/components/card";
+import { Progress } from "@perpix/ui/components/progress";
+import { Skeleton } from "@perpix/ui/components/skeleton";
+import {
+  pulseChildIcons,
+  triggerChildIcons,
+} from "@perpix/ui/lib/icon-animation";
 import { usePlanTiers, usePricingFeature } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { Button } from "@/shared/ui/button";
 
 type PlanCardTone = "free" | "active" | "expiring" | "top";
 
@@ -44,14 +54,20 @@ const AppLayoutSidebarPlanCard: FC = () => {
   const ratioPercent = Math.round((remainingRatio ?? 0) * 100);
 
   return (
-    <section
+    <Card
+      render={<section />}
+      variant="glass"
+      padding="default"
       data-tone={tone}
-      className="group/plan relative isolate flex w-full flex-col gap-2.5 overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--plan-accent)_28%,transparent)] bg-card/60 bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_srgb,var(--plan-accent)_20%,transparent),transparent_62%)] p-3.5 text-foreground shadow-overlay inset-shadow-highlight backdrop-blur-lg backdrop-saturate-[1.2] [--plan-accent-2:var(--primary)] [--plan-accent:var(--image-accent)] data-[tone=expiring]:[--plan-accent:var(--chart-5)] data-[tone=top]:[--plan-accent:var(--video-accent)]"
+      className="group/plan gap-2.5 overflow-hidden bg-[radial-gradient(120%_90%_at_90%_0%,color-mix(in_srgb,var(--video-accent)_18%,transparent),transparent_62%)]"
       aria-label={t(`${PREFIX}.label`)}
+      onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+      onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+      onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
     >
       <div className="flex items-center gap-2.5">
         <span
-          className="grid size-9 flex-none place-items-center rounded-xl bg-gradient-to-br from-[var(--plan-accent-2)] to-[var(--plan-accent)] text-night-foreground shadow-[0_6px_16px_color-mix(in_srgb,var(--plan-accent)_38%,transparent)] [&_svg]:size-[1.1rem]"
+          className="grid size-9 flex-none place-items-center rounded-control border border-glass-edge-light bg-linear-to-br from-primary to-accent-violet text-primary-foreground shadow-[0_6px_18px_color-mix(in_srgb,var(--primary)_36%,transparent)] inset-shadow-highlight [&_svg]:size-4"
           aria-hidden="true"
         >
           {isFree ? <SparklesIcon /> : <CrownIcon />}
@@ -60,42 +76,39 @@ const AppLayoutSidebarPlanCard: FC = () => {
           <small className="text-caption text-muted-foreground">
             {t(`${PREFIX}.label`)}
           </small>
-          <strong className="truncate text-headline font-bold">
+          <strong className="truncate text-subhead font-bold">
             {isFree ? t(`${PREFIX}.freeTitle`) : planName}
           </strong>
         </div>
         {daysText ? (
-          <span className="flex-none rounded-full bg-[color-mix(in_srgb,var(--plan-accent)_14%,transparent)] px-2 py-0.5 text-caption font-bold text-[var(--plan-accent)]">
+          <Badge
+            variant={tone === "expiring" ? "warning" : "tinted"}
+            size="sm"
+            className="flex-none"
+          >
             {daysText}
-          </span>
+          </Badge>
         ) : null}
       </div>
 
       {isFree ? (
-        <p className="m-0 text-xs leading-[1.7] text-muted-foreground">
+        <p className="m-0 text-footnote leading-relaxed text-muted-foreground">
           {t(`${PREFIX}.freeHint`)}
         </p>
       ) : null}
 
       {!isFree && remainingRatio !== null ? (
-        <div
-          className="h-1.5 overflow-hidden rounded-full bg-foreground/10"
-          role="progressbar"
+        <Progress
+          value={ratioPercent}
+          variant={tone === "expiring" ? "warning" : "brand"}
+          size="xs"
           aria-label={t(`${PREFIX}.progressLabel`)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={ratioPercent}
           aria-valuetext={daysText ?? undefined}
-        >
-          <span
-            className="block size-full origin-right scale-x-[var(--ratio,0)] rounded-[inherit] bg-gradient-to-r from-[var(--plan-accent-2)] to-[var(--plan-accent)] transition-transform duration-[600ms] ease-out-quint motion-reduce:transition-none ltr:origin-left"
-            style={{ "--ratio": remainingRatio } as CSSProperties}
-          />
-        </div>
+        />
       ) : null}
 
       {!isFree && !ctaLabel ? (
-        <p className="m-0 text-xs leading-[1.7] text-muted-foreground">
+        <p className="m-0 text-footnote leading-relaxed text-muted-foreground">
           {t(`${PREFIX}.topHint`)}
         </p>
       ) : null}
@@ -103,14 +116,16 @@ const AppLayoutSidebarPlanCard: FC = () => {
       {ctaLabel ? (
         <Button
           type="button"
+          variant={isFree || tone === "expiring" ? "brand" : "tinted"}
+          size="default"
           onClick={() => openPricingFeature()}
-          className="hover-capable:hover:-translate-y-px hover-capable:hover:brightness-110 hover-capable:[&:hover_svg]:-translate-x-0.5 hover-capable:[&:hover_svg]:-translate-y-0.5 h-11 w-full justify-between rounded-xl border-0 bg-gradient-to-r from-[var(--plan-accent-2)] to-[var(--plan-accent)] px-4 text-subhead font-bold text-night-foreground shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_28%,transparent),0_8px_22px_color-mix(in_srgb,var(--plan-accent)_32%,transparent)] transition-[transform,filter] duration-200 ease-out-quint group-data-[tone=expiring]/plan:text-night group-data-[tone=top]/plan:text-night hover:bg-transparent active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 [&_svg]:size-4 [&_svg]:transition-transform"
+          className="w-full justify-between"
         >
           <span>{ctaLabel}</span>
           <ArrowUpLeftIcon aria-hidden="true" />
         </Button>
       ) : null}
-    </section>
+    </Card>
   );
 };
 
