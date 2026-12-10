@@ -20,6 +20,7 @@ import {
   nudgeWord,
   phraseRanges,
   removeWord,
+  setWordEmphasis,
   setWordText,
   wordDesignTime,
 } from "./caption-words";
@@ -165,7 +166,10 @@ export function CaptionEditPanel({
                 onText={(text, index) =>
                   push(setWordText(latest.current, index, text))
                 }
-                onNudge={(edge, delta) =>
+                onEmphasis={(emphasis) =>
+                push(setWordEmphasis(latest.current, selected, emphasis))
+              }
+              onNudge={(edge, delta) =>
                   push(nudgeWord(latest.current, selected, edge, delta))
                 }
                 onRemove={() => push(removeWord(latest.current, selected))}

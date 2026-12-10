@@ -23,6 +23,18 @@ export const setWordText = (
   return word ? replaceAt(words, index, { ...word, text }) : [...words];
 };
 
+/** Marks a word as a key word, drawn in the template's key style, or takes the mark off. */
+export const setWordEmphasis = (
+  words: readonly CaptionWord[],
+  index: number,
+  emphasis: boolean,
+): CaptionWord[] => {
+  const word = words[index];
+  if (!word) return [...words];
+  const { emphasis: _was, ...rest } = word;
+  return replaceAt(words, index, emphasis ? { ...rest, emphasis: true } : rest);
+};
+
 /** Moves the start or the end of a word by `deltaMs`; the word keeps at least `MIN_WORD_MS` and never starts before 0. */
 export const nudgeWord = (
   words: readonly CaptionWord[],

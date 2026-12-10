@@ -27,11 +27,13 @@ import {
   withAnchor,
   withPreset,
   withSafeZone,
+  withWordsPerPage,
 } from "./caption-style";
 
 const CARD_HEIGHT = 112;
 const CARD_WIDTH = 112;
 const ANCHORS: Anchor[] = ["top", "middle", "bottom"];
+const WORDS_PER_PAGE_CHOICES = [1, 2, 3, 4, 5, 6];
 
 interface StyleCardProps {
   preset: CaptionPreset;
@@ -296,6 +298,38 @@ export function CaptionStylePanel({
                   }
                 >
                   {t(`features.studio.caption.anchors.${anchor}`)}
+                </Button>
+              ))}
+            </ButtonGroup>
+          </section>
+          <section
+            aria-label={t("features.studio.caption.wordsPerPage")}
+            className="flex flex-wrap items-center justify-between gap-group p-inset"
+          >
+            <h3 className="text-subhead font-medium">
+              {t("features.studio.caption.wordsPerPage")}
+            </h3>
+            <ButtonGroup
+              variant="outline"
+              aria-label={t("features.studio.caption.wordsPerPage")}
+            >
+              {WORDS_PER_PAGE_CHOICES.map((count) => (
+                <Button
+                  key={count}
+                  size="sm"
+                  variant={
+                    object.template.layout.wordsPerPage === count
+                      ? "tinted"
+                      : "plain"
+                  }
+                  aria-pressed={object.template.layout.wordsPerPage === count}
+                  onClick={() =>
+                    onChange({
+                      template: withWordsPerPage(object.template, count),
+                    })
+                  }
+                >
+                  {count}
                 </Button>
               ))}
             </ButtonGroup>

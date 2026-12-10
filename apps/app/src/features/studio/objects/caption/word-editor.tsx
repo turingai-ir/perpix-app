@@ -102,6 +102,7 @@ interface WordEditorProps {
   playhead?: Playhead;
   onPlayFromWord?: () => void;
   onText: (text: string, index: number) => void;
+  onEmphasis: (emphasis: boolean) => void;
   onNudge: (edge: "start" | "end", deltaMs: number) => void;
   onRemove: () => void;
   onMove: (to: number) => void;
@@ -140,6 +141,7 @@ export function WordEditor({
   playhead,
   onPlayFromWord,
   onText,
+  onEmphasis,
   onNudge,
   onRemove,
   onMove,
@@ -189,6 +191,14 @@ export function WordEditor({
           <TrashIcon aria-hidden />
         </Button>
       </div>
+      <Button
+        variant={word.emphasis ? "tinted" : "outline"}
+        size="sm"
+        aria-pressed={word.emphasis === true}
+        onClick={() => onEmphasis(word.emphasis !== true)}
+      >
+        {t("features.studio.caption.keyWord")}
+      </Button>
       <Accordion variant="plain" className="[html[data-keyboard]_&]:hidden">
         <AccordionItem value="timing">
           <AccordionTrigger className="px-1 py-2 text-footnote text-muted-foreground">

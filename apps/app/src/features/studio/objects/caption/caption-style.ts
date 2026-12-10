@@ -49,6 +49,19 @@ export const withAnchor = (
   layout: { ...template.layout, anchor },
 });
 
+/** How many words one caption shows together, at least one and at most `MAX_WORDS_PER_PAGE`. */
+export const MAX_WORDS_PER_PAGE = 8;
+export const withWordsPerPage = (
+  template: CaptionTemplate,
+  count: number,
+): CaptionTemplate => ({
+  ...template,
+  layout: {
+    ...template.layout,
+    wordsPerPage: Math.min(MAX_WORDS_PER_PAGE, Math.max(1, Math.round(count))),
+  },
+});
+
 export const withSafeZone = (
   template: CaptionTemplate,
   reels: boolean,
