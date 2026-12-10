@@ -1,5 +1,5 @@
 import { normalizeTemplate } from "./normalize";
-import type { CaptionTemplate } from "./template";
+import type { CaptionTemplate, RoleStyle } from "./template";
 
 const FADE_OUT = {
   select: { scope: "page" },
@@ -266,7 +266,7 @@ const make = (title: string, raw: Record<string, unknown>): Reference => ({
  * Starting points for a new template, each a different look built from the same
  * parts. Every one only says what differs from the default.
  */
-export const REFERENCE_TEMPLATES: Record<string, Reference> = {
+const BASE_REFERENCES: Record<string, Reference> = {
   classic: make("کلاسیک", {}),
   karaoke: make("کاراوکه", {
     animators: [PAGE_FADE_IN, FADE_OUT],
@@ -685,3 +685,48 @@ export const REFERENCE_TEMPLATES: Record<string, Reference> = {
     ],
   }),
 };
+
+/**
+ * What a key word looks like when a template does not say: bolder and a little bigger, in gold. It is only
+ * used for a word marked key (by hand or by the smart highlight); no rule picks one by itself, so a template's
+ * ordinary look does not change.
+ */
+const KEY_ROLE: RoleStyle = { color: "#ffd400", weight: 900, scale: 1.18 };
+
+/** Templates whose own accent is gold or a fill behind the words: gold would not stand out, so the key word is bolder and bigger only. */
+const KEY_WITHOUT_COLOR = new Set([
+  "karaoke",
+  "two_word_pop",
+  "boxed",
+  "marker",
+  "rainbow",
+  "shine_gold",
+  "progress_bar",
+  "strike_spoken",
+  "sparkle_hype",
+  "rubber_pop",
+]);
+
+/** Templates where gold is already the colour of the active word, or clashes with their palette. */
+const KEY_COLORS: Record<string, string> = {
+  neon: "#ffd1fb",
+  frame_tech: "#ffffff",
+  letter_bounce: "#ff4d6d",
+};
+
+const withKeyRole = ([name, reference]: [string, Reference]): [string, Reference] => {
+  if ("key" in reference.template.roles) return [name, reference];
+  const { color: gold, ...plain } = KEY_ROLE;
+  const key: RoleStyle = KEY_WITHOUT_COLOR.has(name)
+    ? plain
+    : { ...KEY_ROLE, color: KEY_COLORS[name] ?? gold };
+  const template = {
+    ...reference.template,
+    roles: { ...reference.template.roles, key },
+  };
+  return [name, { ...reference, template }];
+};
+
+/** Every reference has a `key` role, so a highlighted word is always set apart from the rest of its sentence. */
+export const REFERENCE_TEMPLATES: Record<string, Reference> =
+  Object.fromEntries(Object.entries(BASE_REFERENCES).map(withKeyRole));
