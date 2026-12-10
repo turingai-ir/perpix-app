@@ -706,6 +706,30 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/studio/words/highlights": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Highlight Words
+         * @description Which words of a caption are worth drawing in the key style, the same for every app.
+         *
+         *     One or two words in a sentence at most, never two side by side, and a small share of all the words: numbers,
+         *     brands and Latin terms, terms of the user's own dictionary and long content words, never the words that only
+         *     hold a sentence together. The same words always give the same answer. Nothing is stored or paid for.
+         */
+        readonly post: operations["studio_highlight_words"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/wallet/charge": {
         readonly parameters: {
             readonly query?: never;
@@ -2191,6 +2215,54 @@ export interface components {
             /** Detail */
             readonly detail?: readonly components["schemas"]["ValidationError"][];
         };
+        /**
+         * HighlightDensity
+         * @description How much of a caption may be drawn in the key style.
+         * @enum {string}
+         */
+        readonly HighlightDensity: "low" | "medium" | "high";
+        /** HighlightWordRequest */
+        readonly HighlightWordRequest: {
+            /** Text */
+            readonly text: string;
+            /**
+             * Start Ms
+             * @description Where the word starts, in milliseconds.
+             */
+            readonly start_ms: number;
+            /**
+             * End Ms
+             * @description Where the word ends; not before it starts.
+             */
+            readonly end_ms: number;
+        };
+        /** HighlightWordsRequest */
+        readonly HighlightWordsRequest: {
+            /**
+             * Words
+             * @description The words of the caption, in the order spoken.
+             */
+            readonly words: readonly components["schemas"]["HighlightWordRequest"][];
+            /**
+             * @description How many words may be key words: low, medium or high.
+             * @default medium
+             */
+            readonly density: components["schemas"]["HighlightDensity"];
+            /**
+             * Pause Ms
+             * @description A pause this long ends a sentence without punctuation.
+             * @default 700
+             */
+            readonly pause_ms: number;
+        };
+        /** HighlightWordsResponse */
+        readonly HighlightWordsResponse: {
+            /**
+             * Key Indices
+             * @description The positions in `words` of the key words, in order; may be empty.
+             */
+            readonly key_indices: readonly number[];
+        };
         /** ImportDictionaryRequest */
         readonly ImportDictionaryRequest: {
             /**
@@ -3177,6 +3249,10 @@ export type SchemaGenerationFailureReasonEnum = components['schemas']['Generatio
 export type SchemaGetWalletResponse = components['schemas']['GetWalletResponse'];
 export type SchemaGetWalletTransactionsResponse = components['schemas']['GetWalletTransactionsResponse'];
 export type SchemaHttpValidationError = components['schemas']['HTTPValidationError'];
+export type SchemaHighlightDensity = components['schemas']['HighlightDensity'];
+export type SchemaHighlightWordRequest = components['schemas']['HighlightWordRequest'];
+export type SchemaHighlightWordsRequest = components['schemas']['HighlightWordsRequest'];
+export type SchemaHighlightWordsResponse = components['schemas']['HighlightWordsResponse'];
 export type SchemaImportDictionaryRequest = components['schemas']['ImportDictionaryRequest'];
 export type SchemaLoginRequest = components['schemas']['LoginRequest'];
 export type SchemaMachineScope = components['schemas']['MachineScope'];
@@ -5499,6 +5575,57 @@ export interface operations {
             };
         };
     };
+    readonly studio_highlight_words: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["HighlightWordsRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["HighlightWordsResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
     readonly wallet_charge_wallet: {
         readonly parameters: {
             readonly query?: never;
@@ -6962,6 +7089,7 @@ export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<com
 export const fileManagerMediaMetadataResponseKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FileManagerMediaMetadataResponse"]["kind"]> = ["image", "video", "audio"];
 export const generationFailureActionEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GenerationFailureActionEnum"]> = ["MODIFY_INPUT", "RETRY_LATER", "RETRY_NOW", "CONTACT_SUPPORT"];
 export const generationFailureReasonEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GenerationFailureReasonEnum"]> = ["CONTENT_POLICY", "INVALID_INPUT", "RATE_LIMITED", "PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT", "PROVIDER_OUT_OF_CREDIT", "PROVIDER_AUTH_FAILED", "PLATFORM_CONFIGURATION", "PROVIDER_FAILED", "INTERNAL", "OPERATOR"];
+export const highlightDensityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HighlightDensity"]> = ["low", "medium", "high"];
 export const machineScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MachineScope"]> = ["ai_registry:read", "ai_task:read", "ai_task:write", "file_manager:read", "file_manager:write"];
 export const passwordStepResponseNext_stepValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PasswordStepResponse"]["next_step"]> = ["password"];
 export const paymentExecutionStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentExecutionStatus"]> = ["PENDING", "SUCCEEDED", "FAILED", "EXPIRED"];
@@ -7143,6 +7271,14 @@ export const GenerationFailureReasonEnumMap = {
 } as const;
 export type GenerationFailureReasonEnumKey = keyof typeof GenerationFailureReasonEnumMap;
 export type GenerationFailureReasonEnumValue = (typeof GenerationFailureReasonEnumMap)[GenerationFailureReasonEnumKey];
+
+export const HighlightDensityMap = {
+  "low": "low",
+  "medium": "medium",
+  "high": "high",
+} as const;
+export type HighlightDensityKey = keyof typeof HighlightDensityMap;
+export type HighlightDensityValue = (typeof HighlightDensityMap)[HighlightDensityKey];
 
 export const MachineScopeMap = {
   "ai_registry:read": "ai_registry:read",

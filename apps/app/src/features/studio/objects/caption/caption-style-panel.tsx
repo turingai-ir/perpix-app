@@ -17,6 +17,8 @@ import { Switch } from "@perpix/ui/components/switch";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { CaptionFontPicker } from "./caption-font-picker";
+import { HIGHLIGHT_DENSITIES } from "./highlight/highlights";
+import { useSmartHighlight } from "./highlight/use-smart-highlight";
 import { usePresets } from "./presets/use-presets";
 import type { CaptionPreset } from "./presets/preset";
 import { ResponsivePanel } from "../../components/responsive-panel";
@@ -121,6 +123,7 @@ export function CaptionStylePanel({
   const { t } = useAppTranslate();
   const presets = usePresets();
   const safeZoneId = useId();
+  const highlight = useSmartHighlight(object, onChange);
   const [query, setQuery] = useState("");
   const sample = useMemo(
     () => (open ? sampleOf(object.words) : { words: [], timeMs: 0 }),
@@ -301,6 +304,57 @@ export function CaptionStylePanel({
                 </Button>
               ))}
             </ButtonGroup>
+          </section>
+          <section
+            aria-label={t("features.studio.caption.highlight.title")}
+            className="flex flex-col gap-group p-inset"
+          >
+            <span className="min-w-0">
+              <h3 className="block text-subhead font-medium">
+                {t("features.studio.caption.highlight.title")}
+              </h3>
+              <Typography
+                render={<span />}
+                variant="footnote"
+                tone="muted"
+                className="block"
+              >
+                {t("features.studio.caption.highlight.hint")}
+              </Typography>
+            </span>
+            <ButtonGroup
+              variant="outline"
+              aria-label={t("features.studio.caption.highlight.density")}
+            >
+              {HIGHLIGHT_DENSITIES.map((density) => (
+                <Button
+                  key={density}
+                  size="sm"
+                  variant={highlight.density === density ? "tinted" : "plain"}
+                  aria-pressed={highlight.density === density}
+                  disabled={highlight.working}
+                  onClick={() => highlight.setDensity(density)}
+                >
+                  {t(`features.studio.caption.highlight.densities.${density}`)}
+                </Button>
+              ))}
+            </ButtonGroup>
+            <div className="flex gap-group">
+              <Button
+                variant="tinted"
+                className="flex-1"
+                loading={highlight.working}
+                disabled={object.words.length === 0}
+                onClick={() => void highlight.run()}
+              >
+                {t("features.studio.caption.highlight.run")}
+              </Button>
+              {highlight.canUndo ? (
+                <Button variant="outline" onClick={highlight.undo}>
+                  {t("features.studio.caption.highlight.undo")}
+                </Button>
+              ) : null}
+            </div>
           </section>
           <section
             aria-label={t("features.studio.caption.wordsPerPage")}

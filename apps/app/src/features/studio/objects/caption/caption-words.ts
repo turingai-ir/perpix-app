@@ -1,4 +1,8 @@
-import { buildPages, type CaptionWord } from "@perpix/caption-renderer";
+import {
+  buildPages,
+  NORMAL_ROLE,
+  type CaptionWord,
+} from "@perpix/caption-renderer";
 
 import { retimeSlice } from "./caption-retime";
 
@@ -23,7 +27,10 @@ export const setWordText = (
   return word ? replaceAt(words, index, { ...word, text }) : [...words];
 };
 
-/** Marks a word as a key word, drawn in the template's key style, or takes the mark off. */
+/**
+ * Marks a word as a key word, drawn in the template's key style, or says it is not one. Turning it off is a choice
+ * of the user, so the template's own rules (such as "the longest word") do not bring it back.
+ */
 export const setWordEmphasis = (
   words: readonly CaptionWord[],
   index: number,
@@ -31,8 +38,12 @@ export const setWordEmphasis = (
 ): CaptionWord[] => {
   const word = words[index];
   if (!word) return [...words];
-  const { emphasis: _was, ...rest } = word;
-  return replaceAt(words, index, emphasis ? { ...rest, emphasis: true } : rest);
+  const { emphasis: _was, role: _role, ...rest } = word;
+  return replaceAt(
+    words,
+    index,
+    emphasis ? { ...rest, emphasis: true } : { ...rest, role: NORMAL_ROLE },
+  );
 };
 
 /** Moves the start or the end of a word by `deltaMs`; the word keeps at least `MIN_WORD_MS` and never starts before 0. */
