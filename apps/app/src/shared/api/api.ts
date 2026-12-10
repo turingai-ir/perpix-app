@@ -646,6 +646,8 @@ export interface paths {
         /**
          * Suggest Dictionary Terms
          * @description Which of the user's edits are worth remembering as terms; nothing is saved by asking.
+         *
+         *     Send the `corrections` the app found, or the words before and after the edit and the replaced ones are found here.
          */
         readonly post: operations["studio_suggest_dictionary_terms"];
         readonly delete?: never;
@@ -675,6 +677,30 @@ export interface paths {
          * @description Forget a term; transcripts already made keep what they were written with.
          */
         readonly delete: operations["studio_delete_dictionary_term"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/studio/words/retime": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Retime Words
+         * @description The time of the words of a caption after its text was edited, the same for every app.
+         *
+         *     A word the edit left alone keeps its time and marks; words typed in the place of others take their time by the
+         *     length of their letters; a word added takes the pause it lands in. Nothing is stored. The words come back in the
+         *     order of `text`.
+         */
+        readonly post: operations["studio_retime_words"];
+        readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
         readonly patch?: never;
@@ -1112,6 +1138,23 @@ export interface paths {
         readonly put?: never;
         /** Generate Task */
         readonly post: operations["ai_task_generate_task"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/ai-task/estimate": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /** Estimate Task Cost */
+        readonly post: operations["ai_task_estimate_task_cost"];
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -1837,6 +1880,47 @@ export interface components {
              */
             readonly updated_at: string;
         };
+        /**
+         * EstimateTaskCostRequest
+         * @description Input payload to estimate the cost of an AI generation configuration.
+         */
+        readonly EstimateTaskCostRequest: {
+            /**
+             * Ai Model Uuid
+             * Format: uuid
+             * @description The unique identifier (UUID) of the target AI model registered in the system.
+             * @example b3f2e1a0-1234-4567-89ab-cdef01234567
+             */
+            readonly ai_model_uuid: string;
+            /**
+             * @description The modality or task type for generation (e.g. IMAGE, VIDEO, TEXT).
+             * @example IMAGE
+             */
+            readonly task_type: components["schemas"]["AiTaskTypeEnum"];
+            /**
+             * Ai Model Config
+             * @description Model-specific configuration parameters to price.
+             * @example {
+             *       "aspect_ratio": "16:9",
+             *       "duration": 5,
+             *       "resolution": "720p"
+             *     }
+             */
+            readonly ai_model_config?: {
+                readonly [key: string]: unknown;
+            };
+        };
+        /**
+         * EstimateTaskCostResponse
+         * @description Estimated pre-execution cost in usdmicro for the requested configuration.
+         */
+        readonly EstimateTaskCostResponse: {
+            /**
+             * Estimated Cost Usdmicro
+             * @description Estimated cost in usdmicro (1,000,000 usdmicro = 1 USD).
+             */
+            readonly estimated_cost_usdmicro: number;
+        };
         /** FileManagerMediaMetadataResponse */
         readonly FileManagerMediaMetadataResponse: {
             /**
@@ -2369,6 +2453,43 @@ export interface components {
              */
             readonly replace_transcript_uuid?: string | null;
         };
+        /** RetimeWordsRequest */
+        readonly RetimeWordsRequest: {
+            /**
+             * Words
+             * @description The words being edited, in order.
+             */
+            readonly words: readonly components["schemas"]["TimedWordRequest"][];
+            /**
+             * Text
+             * @description What they say after the edit, words split by spaces.
+             */
+            readonly text: string;
+            /**
+             * Before Ms
+             * @description Where the word before these ends; the new words stay after it.
+             */
+            readonly before_ms?: number | null;
+            /**
+             * After Ms
+             * @description Where the word after these starts; the new words stay before it.
+             */
+            readonly after_ms?: number | null;
+            /**
+             * Min Word Ms
+             * @description The shortest a word may be shown.
+             * @default 50
+             */
+            readonly min_word_ms: number;
+        };
+        /** RetimeWordsResponse */
+        readonly RetimeWordsResponse: {
+            /**
+             * Words
+             * @description The words after the edit, each with its time.
+             */
+            readonly words: readonly components["schemas"]["TimedWordResponse"][];
+        };
         /** SaveCaptionPresetRequest */
         readonly SaveCaptionPresetRequest: {
             /**
@@ -2526,7 +2647,17 @@ export interface components {
              * Corrections
              * @description What the user changed while editing: the recognized text as `heard`, theirs as `preferred`.
              */
-            readonly corrections: readonly components["schemas"]["DictionaryPairRequest"][];
+            readonly corrections?: readonly components["schemas"]["DictionaryPairRequest"][] | null;
+            /**
+             * Before Words
+             * @description Instead of `corrections`: the words as they were before the edit; `after_words` is required too.
+             */
+            readonly before_words?: readonly string[] | null;
+            /**
+             * After Words
+             * @description The words as the user left them; the replaced ones are found by comparing with `before_words`.
+             */
+            readonly after_words?: readonly string[] | null;
         };
         /**
          * SupportedCurrency
@@ -2547,6 +2678,51 @@ export interface components {
              * @description Corrections worth remembering.
              */
             readonly suggestions: readonly components["schemas"]["TermSuggestionResponse"][];
+        };
+        /** TimedWordRequest */
+        readonly TimedWordRequest: {
+            /** Text */
+            readonly text: string;
+            /**
+             * Start Ms
+             * @description Where the word starts, in milliseconds.
+             */
+            readonly start_ms: number;
+            /**
+             * End Ms
+             * @description Where the word ends; not before it starts.
+             */
+            readonly end_ms: number;
+            /**
+             * Emphasis
+             * @description Marked as a key word.
+             */
+            readonly emphasis?: boolean | null;
+            /**
+             * Role
+             * @description The role it is drawn in.
+             */
+            readonly role?: string | null;
+            /**
+             * Emoji
+             * @description An emoji shown over the word.
+             */
+            readonly emoji?: string | null;
+        };
+        /** TimedWordResponse */
+        readonly TimedWordResponse: {
+            /** Text */
+            readonly text: string;
+            /** Start Ms */
+            readonly start_ms: number;
+            /** End Ms */
+            readonly end_ms: number;
+            /** Emphasis */
+            readonly emphasis: boolean | null;
+            /** Role */
+            readonly role: string | null;
+            /** Emoji */
+            readonly emoji: string | null;
         };
         /** TopupNextTierResponse */
         readonly TopupNextTierResponse: {
@@ -2981,6 +3157,8 @@ export type SchemaDesignSummaryResponse = components['schemas']['DesignSummaryRe
 export type SchemaDictionaryPairRequest = components['schemas']['DictionaryPairRequest'];
 export type SchemaDictionaryResponse = components['schemas']['DictionaryResponse'];
 export type SchemaDictionaryTermResponse = components['schemas']['DictionaryTermResponse'];
+export type SchemaEstimateTaskCostRequest = components['schemas']['EstimateTaskCostRequest'];
+export type SchemaEstimateTaskCostResponse = components['schemas']['EstimateTaskCostResponse'];
 export type SchemaFileManagerMediaMetadataResponse = components['schemas']['FileManagerMediaMetadataResponse'];
 export type SchemaFileManagerMultipartCompleteRequest = components['schemas']['FileManagerMultipartCompleteRequest'];
 export type SchemaFileManagerMultipartCompletedPart = components['schemas']['FileManagerMultipartCompletedPart'];
@@ -3018,6 +3196,8 @@ export type SchemaRegistrationChallengeRequest = components['schemas']['Registra
 export type SchemaRegistrationRequest = components['schemas']['RegistrationRequest'];
 export type SchemaRegistrationStepResponse = components['schemas']['RegistrationStepResponse'];
 export type SchemaRequestTranscriptRequest = components['schemas']['RequestTranscriptRequest'];
+export type SchemaRetimeWordsRequest = components['schemas']['RetimeWordsRequest'];
+export type SchemaRetimeWordsResponse = components['schemas']['RetimeWordsResponse'];
 export type SchemaSaveCaptionPresetRequest = components['schemas']['SaveCaptionPresetRequest'];
 export type SchemaSaveDesignRequest = components['schemas']['SaveDesignRequest'];
 export type SchemaSaveDictionaryTermRequest = components['schemas']['SaveDictionaryTermRequest'];
@@ -3031,6 +3211,8 @@ export type SchemaSuggestTermsRequest = components['schemas']['SuggestTermsReque
 export type SchemaSupportedCurrency = components['schemas']['SupportedCurrency'];
 export type SchemaTermSuggestionResponse = components['schemas']['TermSuggestionResponse'];
 export type SchemaTermSuggestionsResponse = components['schemas']['TermSuggestionsResponse'];
+export type SchemaTimedWordRequest = components['schemas']['TimedWordRequest'];
+export type SchemaTimedWordResponse = components['schemas']['TimedWordResponse'];
 export type SchemaTopupNextTierResponse = components['schemas']['TopupNextTierResponse'];
 export type SchemaTopupPolicyResponse = components['schemas']['TopupPolicyResponse'];
 export type SchemaTopupQuoteResponse = components['schemas']['TopupQuoteResponse'];
@@ -5266,6 +5448,57 @@ export interface operations {
             };
         };
     };
+    readonly studio_retime_words: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["RetimeWordsRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["RetimeWordsResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
     readonly wallet_charge_wallet: {
         readonly parameters: {
             readonly query?: never;
@@ -6402,6 +6635,48 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["AiTaskResponse"];
+                };
+            };
+            /** @description Validation Error */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
+    readonly ai_task_estimate_task_cost: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["EstimateTaskCostRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["EstimateTaskCostResponse"];
                 };
             };
             /** @description Validation Error */
