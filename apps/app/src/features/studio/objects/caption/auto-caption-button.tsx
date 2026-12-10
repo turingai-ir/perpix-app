@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SparklesIcon } from "@animateicons/react/lucide";
 
 import { Badge } from "@perpix/ui/components/badge";
@@ -8,6 +8,7 @@ import {
   RadioGroupCard,
   RadioGroupItem,
 } from "@perpix/ui/components/radio-group";
+import { Switch } from "@perpix/ui/components/switch";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
 import { usePresets } from "./presets/use-presets";
@@ -60,6 +61,8 @@ export function AutoCaptionPanel({
 }: AutoCaptionPanelProps) {
   const { t } = useAppTranslate();
   const [language, setLanguage] = useState<SpeechLanguage>("auto");
+  const [latinWords, setLatinWords] = useState(true);
+  const latinWordsId = useId();
   const [working, setWorking] = useState(false);
   const running = useRef<AbortController | null>(null);
 
@@ -99,7 +102,7 @@ export function AutoCaptionPanel({
       // The same file heard before in this design is not paid for again.
       const words =
         knownWords(objects, video) ??
-        (await run(video, language, controller.signal));
+        (await run(video, language, latinWords, controller.signal));
       if (words.length === 0) {
         toast.warning(t("features.studio.caption.noSpeech"));
         return;
@@ -219,6 +222,35 @@ export function AutoCaptionPanel({
             </RadioGroupCard>
           ))}
         </RadioGroup>
+        <label
+          htmlFor={latinWordsId}
+          className="flex cursor-pointer items-center justify-between gap-group p-inset"
+        >
+          <span className="min-w-0 flex-1">
+            <Typography
+              render={<span />}
+              variant="subhead"
+              weight="medium"
+              className="block"
+            >
+              {t("features.studio.caption.latinWords")}
+            </Typography>
+            <Typography
+              render={<span />}
+              variant="footnote"
+              tone="muted"
+              className="block"
+            >
+              {t("features.studio.caption.latinWordsHint")}
+            </Typography>
+          </span>
+          <Switch
+            id={latinWordsId}
+            checked={latinWords}
+            disabled={working}
+            onCheckedChange={setLatinWords}
+          />
+        </label>
       </div>
     </ResponsivePanel>
   );

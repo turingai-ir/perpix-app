@@ -29,6 +29,7 @@ const sleep = (ms: number, signal: AbortSignal) =>
 export async function transcribeFile(
   fileUuid: string,
   language: SpeechLanguage,
+  latinWords: boolean,
   signal: AbortSignal,
   onUpdate?: (transcript: Transcript) => void,
 ): Promise<Transcript> {
@@ -36,6 +37,7 @@ export async function transcribeFile(
   let transcript = await requestTranscript({
     file_uuid: fileUuid,
     language,
+    latin_words: latinWords,
   });
   while (transcript.status === "PROCESSING") {
     onUpdate?.(transcript);

@@ -64,6 +64,7 @@ export function useVideoWords(designId: string) {
   const run = async (
     video: VideoObject,
     language: SpeechLanguage,
+    latinWords: boolean,
     signal: AbortSignal,
   ): Promise<SpokenWord[]> => {
     try {
@@ -73,6 +74,7 @@ export function useVideoWords(designId: string) {
       const { words } = await transcribeFile(
         file.uuid,
         language,
+        latinWords,
         signal,
         // A transcript an operator is checking takes longer; say so instead of looking stuck.
         (current) => setStage(current.in_review ? "reviewing" : "transcribing"),

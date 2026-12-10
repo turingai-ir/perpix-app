@@ -2283,6 +2283,12 @@ export interface components {
             /** @description Spoken language hint. An omitted or null value uses automatic detection. */
             readonly language?: components["schemas"]["StudioTranscriptLanguage"] | null;
             /**
+             * Latin Words
+             * @description Write English words and names in their original Latin spelling (ChatGPT); false writes them in Persian script.
+             * @default true
+             */
+            readonly latin_words?: boolean;
+            /**
              * Replace Transcript Uuid
              * @description Rebuild only when this UUID is the current completed transcript of the file.
              */
