@@ -33,7 +33,9 @@ export function ImagePromptActions({
   chooseModelLabel,
   disabled,
   dynamicForm,
+  estimatedCostUsdmicro,
   inlineFieldNames,
+  isEstimating,
   isLoading,
   isSubmitDisabled,
   model,
@@ -112,6 +114,8 @@ export function ImagePromptActions({
             />
             <GenerationRulesDialog />
             <ModelTokenPriceTooltip
+              estimatedCostUsdmicro={estimatedCostUsdmicro}
+              isEstimating={isEstimating}
               isLoading={model.modelState.isLoading}
               pricingTiers={[
                 { price_usdmicro: model.modelState.data?.min_cost },

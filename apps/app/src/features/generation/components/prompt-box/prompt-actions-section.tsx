@@ -21,7 +21,9 @@ export type PromptActionsSectionProps = {
   chooseModelLabel: string;
   disabled?: boolean;
   dynamicForm: DynamicConfigForm;
+  estimatedCostUsdmicro?: number | null;
   inlineFieldNames: readonly string[];
+  isEstimating?: boolean;
   isLoading?: boolean;
   isSubmitDisabled?: boolean;
   model: PromptBoxModel;
@@ -42,7 +44,9 @@ export const PromptActionsSection: FC<PromptActionsSectionProps> = (props) => {
     chooseModelLabel,
     disabled,
     dynamicForm,
+    estimatedCostUsdmicro,
     inlineFieldNames,
+    isEstimating,
     isLoading,
     isSubmitDisabled,
     model,
@@ -94,6 +98,8 @@ export const PromptActionsSection: FC<PromptActionsSectionProps> = (props) => {
         />
         <GenerationRulesDialog />
         <ModelTokenPriceTooltip
+          estimatedCostUsdmicro={estimatedCostUsdmicro}
+          isEstimating={isEstimating}
           isLoading={model.modelState.isLoading}
           pricingTiers={[
             { price_usdmicro: model.modelState.data?.min_cost },

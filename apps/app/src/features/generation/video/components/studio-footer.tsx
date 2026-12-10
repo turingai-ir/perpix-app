@@ -31,6 +31,25 @@ export function VideoStudioFooter({
         { price_usdmicro: model.modelState.data?.max_cost },
       ])
     : undefined;
+  const hasEstimatedCost =
+    hasCurrentModelPrice &&
+    typeof studio.estimatedCostUsdmicro === "number" &&
+    Number.isFinite(studio.estimatedCostUsdmicro) &&
+    studio.estimatedCostUsdmicro >= 0;
+
+  let costValue = t("pages.generation.modelTokenPrice.empty");
+  if (hasEstimatedCost) {
+    costValue = t("pages.generation.modelTokenPrice.estimatedAmount", {
+      amount: formatTokenAmount(studio.estimatedCostUsdmicro!),
+    });
+  } else if (studio.isEstimating && hasCurrentModelPrice) {
+    costValue = t("pages.generation.modelTokenPrice.estimating");
+  } else if (range) {
+    costValue = t("pages.generation.modelTokenPrice.range", {
+      min: formatTokenAmount(range.min),
+      max: formatTokenAmount(range.max),
+    });
+  }
   let status = "";
   if (model.modelsListState.isLoading || model.modelState.isLoading)
     status = t("pages.generation.video.studio.loading");
@@ -74,18 +93,17 @@ export function VideoStudioFooter({
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-1.5 gap-y-1 text-xs">
         <span className="flex items-center gap-1.5 text-muted-foreground">
           <CoinsIcon aria-hidden="true" size={16} />
-          {t("pages.generation.video.studio.cost")}
+          {hasEstimatedCost
+            ? t("pages.generation.video.studio.estimatedCost")
+            : t("pages.generation.video.studio.cost")}
         </span>
         <strong className="text-xs leading-relaxed font-semibold tabular-nums">
-          {range
-            ? t("pages.generation.modelTokenPrice.range", {
-                min: formatTokenAmount(range.min),
-                max: formatTokenAmount(range.max),
-              })
-            : t("pages.generation.modelTokenPrice.empty")}
+          {costValue}
         </strong>
         <p className="basis-full text-xs leading-normal text-muted-foreground">
-          {t("pages.generation.video.studio.costHint")}
+          {hasEstimatedCost
+            ? t("pages.generation.video.studio.estimatedCostHint")
+            : t("pages.generation.video.studio.costHint")}
         </p>
       </div>
       <div className="flex flex-none items-center gap-1 [&>button:not([type=submit])]:min-h-11 [&>button:not([type=submit])]:min-w-11 [&>button[type=submit]]:min-h-12 [&>button[type=submit]]:min-w-32 [&>button[type=submit]]:rounded-md [&>button[type=submit]]:px-2.5 [&>button[type=submit]]:text-subhead max-[700px]:[&>button[type=submit]]:flex-1">

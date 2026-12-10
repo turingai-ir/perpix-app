@@ -4,6 +4,7 @@ import { getPromptConfigFieldNames } from "@/features/dynamic-config";
 import type { GenerationPromptBoxProps } from "@/features/generation/components/prompt-box/types";
 import { useGenerationDynamicForm } from "@/features/generation/hooks/use-generation-dynamic-form";
 import { useGenerationFormSubmit } from "@/features/generation/hooks/use-generation-form-submit";
+import { useEstimateTaskCost } from "./use-estimate-task-cost";
 import { useGenerationComposerIntent } from "./use-generation-composer-intent";
 import { useRestoreFailedRequest } from "./use-restore-failed-request";
 
@@ -34,6 +35,11 @@ export function useGenerationPromptBox(input: Input) {
   const lastSubmissionRef = useRef<{ prompt: string } | undefined>(undefined);
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const { dynamicForm, model } = useGenerationDynamicForm(input);
+  const { estimatedCostUsdmicro, isEstimating } = useEstimateTaskCost({
+    dynamicForm,
+    model,
+    taskType: input.supportedOutputs[0],
+  });
   const submitState = useGenerationFormSubmit({
     dynamicForm,
     isLoading: input.isLoading,
@@ -107,6 +113,8 @@ export function useGenerationPromptBox(input: Input) {
     advancedFieldNames,
     composerIntentBlocked: composerIntent.isBlocked,
     dynamicForm,
+    estimatedCostUsdmicro,
+    isEstimating,
     ...submitState,
     isUploadingMedia,
     model,

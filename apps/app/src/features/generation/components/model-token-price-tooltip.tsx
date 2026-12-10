@@ -11,9 +11,11 @@ import {
 import { formatTokenAmount } from "@/shared/utils";
 
 export const ModelTokenPriceTooltip: FC<{
+  estimatedCostUsdmicro?: number | null;
+  isEstimating?: boolean;
   isLoading?: boolean;
   pricingTiers?: unknown;
-}> = ({ isLoading, pricingTiers }) => {
+}> = ({ estimatedCostUsdmicro, isEstimating, isLoading, pricingTiers }) => {
   const { t } = useAppTranslate();
   const normalizedPricingTiers = useMemo(
     () => normalizePricingTiers(pricingTiers),
@@ -24,9 +26,24 @@ export const ModelTokenPriceTooltip: FC<{
     [normalizedPricingTiers],
   );
 
+  const hasEstimatedCost =
+    typeof estimatedCostUsdmicro === "number" &&
+    Number.isFinite(estimatedCostUsdmicro) &&
+    estimatedCostUsdmicro >= 0;
+
   const tooltipText = useMemo(() => {
     if (isLoading) {
       return t("pages.generation.modelTokenPrice.loading");
+    }
+
+    if (hasEstimatedCost) {
+      return t("pages.generation.modelTokenPrice.estimated", {
+        amount: formatTokenAmount(estimatedCostUsdmicro),
+      });
+    }
+
+    if (isEstimating) {
+      return t("pages.generation.modelTokenPrice.estimating");
     }
 
     if (!priceRange) {
@@ -37,7 +54,14 @@ export const ModelTokenPriceTooltip: FC<{
       max: formatTokenAmount(priceRange.max),
       min: formatTokenAmount(priceRange.min),
     });
-  }, [isLoading, t, priceRange]);
+  }, [
+    estimatedCostUsdmicro,
+    hasEstimatedCost,
+    isEstimating,
+    isLoading,
+    priceRange,
+    t,
+  ]);
 
   return (
     <Popover>
