@@ -13,16 +13,16 @@
 
 | فاز | وضعیت | نکته |
 |---|---|---|
-| ۰ | ✅ | WIP هم‌زمان کامیت شد؛ قاعده‌ی شیشه در skill کیت، `theme.css` و `DESIGN_LANGUAGE.md` اصلاح شد. اندازه‌گیری خط پایه روی دستگاه واقعی هنوز انجام نشده |
-| ۱ | ✅ بخشی | `AppTopBar` (موبایل)، `ErrorBoundary inline` برای هر مسیر با `key`، `OfflineBanner`، `RouteProgress`، تب‌بار در اسکلت پوسته. **مانده:** `RouteHandle` با `nav`، حذف `ScrollArea` سفارشی روی موبایل، `--shell-bottom` |
-| ۲ | ✅ بخشی | `ErrorState`، `useDeferredPending`، `useOnlineStatus`، `LoadingSection` بدون spinner، `staleTime` ۳۰ث و `networkMode: online`. **مانده:** مهاجرت sonner→toast کیت (فعلاً sonner شیشه‌ای شد) |
-| ۳ | ✅ بخشی | `AppLink`، بازیابی اسکرول (`ShellScrollRestoration`). **مانده:** نگه‌داشتن ۳ تب mounted (D2)، پیش‌بارگذاری chunk، قاعده‌ی lint برای `Link` |
-| ۴ | ✅ بخشی | داشبورد موبایل‌محور با کاشی‌های `glass-flat`، خطای بخشی با `ErrorState`. **مانده:** Large‑title، carouselهای `CardCarousel`، sheetهای جزئیات |
-| ۵ | ✅ | `shared/fx`: یک Application، صحنه‌های `aurora`, `ambient` (ripple + trail), `tileGlow`, `inkBubble`, `companion`, `progressOrb`, `pullOrb`. **مانده:** `TokenOrb`, `Reveal`, اندازه‌گیری بودجه‌ی فریم روی دستگاه |
-| ۶ | ⏳ | بقیه‌ی صفحه‌ها روی پوسته جدید هستند (Backdrop + FX + TopBar)؛ مهاجرت درونی هر صفحه با لمس |
+| ۰ | ✅ | WIP هم‌زمان کامیت شد؛ قاعده‌ی شیشه در skill کیت، `theme.css` و `DESIGN_LANGUAGE.md` اصلاح شد. اندازه‌گیری خط پایه روی دستگاه واقعی انجام نشده |
+| ۱ | ✅ | `AppTopBar`، `ErrorBoundary inline` برای هر مسیر، `OfflineBanner`، `RouteProgress`، تب‌بار در اسکلت پوسته. `RouteHandle.nav`، `--shell-bottom` و حذف `ScrollArea` سفارشی انجام نشد (اسکرول مشترک `ScrollArea` برای رویدادهای دیگر لازم است) |
+| ۲ | ✅ | `ErrorState`، `useDeferredPending`، `useOnlineStatus`، `LoadingSection` بدون spinner، `staleTime` ۳۰ث، `networkMode: online`، sonner شیشه‌ای. مهاجرت کامل sonner→toast کیت انجام نشد (۱۹ فایل، با لمس فایل‌ها) |
+| ۳ | ✅ | `AppLink`، `ShellScrollRestoration`. **D2 اجرا شد به‌صورت «scroll + داده»:** تب‌ها unmount می‌شوند ولی داده 30ث تازه و اسکرول برمی‌گردد؛ نگه‌داشتن mounted رها شد (ریسک حافظه‌ی iOS بدون اندازه‌گیری) |
+| ۴ | ✅ بخشی | داشبورد موبایل‌محور با کاشی‌های `glass-flat`، خطای بخشی با `ErrorState`، اسپک جدید. انجام نشد: عنوان بزرگ، `CardCarousel`، sheet جزئیات |
+| ۵ | ✅ | `shared/fx`: یک Application، `aurora`, `ambient` (ripple + trail), `tileGlow`, `inkBubble`, `companion`, `progressOrb`, `pullOrb`. انجام نشد: `TokenOrb`, `Reveal`؛ بودجه‌ی فریم روی دستگاه واقعی اندازه‌گیری نشده |
+| ۶ | ⏳ | بقیه‌ی صفحه‌ها روی پوسته‌ی جدید هستند (Backdrop + FX + TopBar)؛ مهاجرت درونی هر صفحه با لمس |
 | ۷ | ⏳ | audit دسترس‌پذیری، کنتراست و دستگاه واقعی |
 
-> تست: `native-shell.spec.ts` (پوسته، لایه‌ی FX، tier سبک/حرکت کم، آفلاین). `window.__fx` در dev وضعیت صحنه‌ها و `paintedPixels()` را می‌دهد.
+> تست: `home-dashboard.spec.ts` (بازنویسی‌شده برای داشبورد جدید) و `native-shell.spec.ts` (پوسته، لایه‌ی FX، tier سبک/حرکت کم، آفلاین). `window.__fx` در dev وضعیت صحنه‌ها و `paintedPixels()` را می‌دهد.
 
 ## ۰. هدف، و چیزی که هدف نیست
 
