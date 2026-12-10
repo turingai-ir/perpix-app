@@ -12,6 +12,10 @@ import { Switch } from "@perpix/ui/components/switch";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
 import { usePresets } from "./presets/use-presets";
+import { QuotaLimitView } from "./quota/quota-limit-view";
+import { QuotaNotice } from "./quota/quota-notice";
+import { useTranscriptQuota } from "./quota/use-transcript-quota";
+import { usePricingFeature } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { HttpStatus } from "@/shared/utils";
 import {
@@ -72,6 +76,17 @@ export function AutoCaptionPanel({
   const presets = usePresets();
   const isLocal = video.source.kind === "local";
 
+  const { quota, refresh } = useTranscriptQuota(open);
+  const { openPricingFeature } = usePricingFeature();
+  const status = quota?.status;
+  // Words already made for this file in the design cost nothing, so a used-up day does not stop them.
+  const free = knownWords(objects, video, latinWords) !== undefined;
+  const blocked = !free && (status === "REACHED" || status === "NOT_INCLUDED");
+  const upgrade = () => {
+    onOpenChange(false);
+    openPricingFeature();
+  };
+
   /**
    * The message for a failure, or null when the app already told the user: every failed request is reported by
    * the app (network, pricing sheet, daily limit, the server's own message), so only what it cannot know is said here.
@@ -118,6 +133,8 @@ export function AutoCaptionPanel({
       if (key) toast.error(t(key));
     } finally {
       setWorking(false);
+      // Every attempt that reached the model counts, a failed one too, so the count is read again either way.
+      void refresh();
     }
   };
 
@@ -133,125 +150,159 @@ export function AutoCaptionPanel({
       // Once the sound is on its way PerPix pays for it, so the work is not stopped half way.
       dismissible={!working}
       title={t("features.studio.caption.autoTitle")}
-      description={t(
-        working
-          ? `features.studio.caption.stage.${stage === "idle" ? "transcribing" : stage}`
-          : isLocal
-            ? "features.studio.caption.deviceHint"
-            : "features.studio.caption.autoHint",
-      )}
-      closeLabel={t("features.studio.close")}
-      footer={
-        <>
-          <Button
-            variant="brand"
-            disabled={working}
-            loading={working}
-            onClick={() => void start()}
-          >
-            <SparklesIcon aria-hidden />
-            {t(
-              working
-                ? "features.studio.caption.workingShort"
-                : "features.studio.caption.start",
-            )}
-          </Button>
-          {working ? null : (
-            <Button variant="plain" onClick={() => close(false)}>
-              {t("features.studio.delete.cancel")}
-            </Button>
-          )}
-        </>
-      }
-    >
-      <div className="flex flex-col gap-block">
-        <div className="flex items-center gap-2.5 rounded-card border border-border/50 bg-muted/50 px-inset py-2.5">
-          <Badge variant="brand" size="sm" className="shrink-0 gap-1">
-            {working ? (
-              <span
-                className="size-1.5 animate-pulse rounded-full bg-current"
-                aria-hidden
-              />
-            ) : (
-              <SparklesIcon className="size-3" aria-hidden />
-            )}
-            {t("features.studio.caption.aiBadge")}
-          </Badge>
-          <Typography variant="footnote" tone="muted" className="min-w-0">
-            {t(
+      description={
+        blocked
+          ? undefined
+          : t(
               working
                 ? `features.studio.caption.stage.${stage === "idle" ? "transcribing" : stage}`
-                : "features.studio.caption.aiPrecisionHint",
-            )}
-          </Typography>
-        </div>
-        {candidates && candidates.length > 1 && onSelectVideo ? (
-          <fieldset className="flex thin-scrollbar min-w-0 gap-1.5 overflow-x-auto border-0 p-0 pb-0.5">
-            <legend className="sr-only">
-              {t("features.studio.caption.targetVideo")}
-            </legend>
-            {candidates.map((candidate, index) => (
-              <Button
-                key={candidate.id}
-                size="sm"
-                shape="pill"
-                variant={candidate.id === video.id ? "tinted" : "outline"}
-                aria-pressed={candidate.id === video.id}
-                disabled={working}
-                className="shrink-0"
-                onClick={() => onSelectVideo(candidate)}
-              >
-                {t("features.studio.caption.clipOption", {
-                  number: index + 1,
-                  start: formatTime(candidate.start),
-                })}
+                : isLocal
+                  ? "features.studio.caption.deviceHint"
+                  : "features.studio.caption.autoHint",
+            )
+      }
+      closeLabel={t("features.studio.close")}
+      footer={
+        blocked ? (
+          <>
+            <Button
+              variant={status === "NOT_INCLUDED" ? "brand" : "tinted"}
+              onClick={upgrade}
+            >
+              {t(
+                status === "NOT_INCLUDED"
+                  ? "features.studio.caption.quota.viewPlans"
+                  : "features.studio.caption.quota.upgrade",
+              )}
+            </Button>
+            <Button variant="plain" onClick={() => close(false)}>
+              {t("features.studio.close")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="brand"
+              disabled={working}
+              loading={working}
+              onClick={() => void start()}
+            >
+              <SparklesIcon aria-hidden />
+              {t(
+                working
+                  ? "features.studio.caption.workingShort"
+                  : "features.studio.caption.start",
+              )}
+            </Button>
+            {working ? null : (
+              <Button variant="plain" onClick={() => close(false)}>
+                {t("features.studio.delete.cancel")}
               </Button>
-            ))}
-          </fieldset>
-        ) : null}
-        <RadioGroup
-          value={language}
-          disabled={working}
-          onValueChange={(value) => setLanguage(value as SpeechLanguage)}
-          aria-label={t("features.studio.caption.language")}
-        >
-          {LANGUAGES.map((code) => (
-            <RadioGroupCard key={code}>
-              <RadioGroupItem value={code} />
-              {t(`features.studio.caption.languages.${code}`)}
-            </RadioGroupCard>
-          ))}
-        </RadioGroup>
-        <label
-          htmlFor={latinWordsId}
-          className="flex cursor-pointer items-center justify-between gap-group p-inset"
-        >
-          <span className="min-w-0 flex-1">
-            <Typography
-              render={<span />}
-              variant="subhead"
-              weight="medium"
-              className="block"
-            >
-              {t("features.studio.caption.latinWords")}
+            )}
+          </>
+        )
+      }
+    >
+      {blocked && quota ? (
+        <QuotaLimitView
+          quota={quota}
+          kind={status === "NOT_INCLUDED" ? "none" : "reached"}
+        />
+      ) : (
+        <div className="flex flex-col gap-block">
+          <div className="flex items-center gap-2.5 rounded-card border border-border/50 bg-muted/50 px-inset py-2.5">
+            <Badge variant="brand" size="sm" className="shrink-0 gap-1">
+              {working ? (
+                <span
+                  className="size-1.5 animate-pulse rounded-full bg-current"
+                  aria-hidden
+                />
+              ) : (
+                <SparklesIcon className="size-3" aria-hidden />
+              )}
+              {t("features.studio.caption.aiBadge")}
+            </Badge>
+            <Typography variant="footnote" tone="muted" className="min-w-0">
+              {t(
+                working
+                  ? `features.studio.caption.stage.${stage === "idle" ? "transcribing" : stage}`
+                  : "features.studio.caption.aiPrecisionHint",
+              )}
             </Typography>
-            <Typography
-              render={<span />}
-              variant="footnote"
-              tone="muted"
-              className="block"
-            >
-              {t("features.studio.caption.latinWordsHint")}
-            </Typography>
-          </span>
-          <Switch
-            id={latinWordsId}
-            checked={latinWords}
+          </div>
+          {candidates && candidates.length > 1 && onSelectVideo ? (
+            <fieldset className="flex thin-scrollbar min-w-0 gap-1.5 overflow-x-auto border-0 p-0 pb-0.5">
+              <legend className="sr-only">
+                {t("features.studio.caption.targetVideo")}
+              </legend>
+              {candidates.map((candidate, index) => (
+                <Button
+                  key={candidate.id}
+                  size="sm"
+                  shape="pill"
+                  variant={candidate.id === video.id ? "tinted" : "outline"}
+                  aria-pressed={candidate.id === video.id}
+                  disabled={working}
+                  className="shrink-0"
+                  onClick={() => onSelectVideo(candidate)}
+                >
+                  {t("features.studio.caption.clipOption", {
+                    number: index + 1,
+                    start: formatTime(candidate.start),
+                  })}
+                </Button>
+              ))}
+            </fieldset>
+          ) : null}
+          <RadioGroup
+            value={language}
             disabled={working}
-            onCheckedChange={setLatinWords}
-          />
-        </label>
-      </div>
+            onValueChange={(value) => setLanguage(value as SpeechLanguage)}
+            aria-label={t("features.studio.caption.language")}
+          >
+            {LANGUAGES.map((code) => (
+              <RadioGroupCard key={code}>
+                <RadioGroupItem value={code} />
+                {t(`features.studio.caption.languages.${code}`)}
+              </RadioGroupCard>
+            ))}
+          </RadioGroup>
+          <label
+            htmlFor={latinWordsId}
+            className="flex cursor-pointer items-center justify-between gap-group p-inset"
+          >
+            <span className="min-w-0 flex-1">
+              <Typography
+                render={<span />}
+                variant="subhead"
+                weight="medium"
+                className="block"
+              >
+                {t("features.studio.caption.latinWords")}
+              </Typography>
+              <Typography
+                render={<span />}
+                variant="footnote"
+                tone="muted"
+                className="block"
+              >
+                {t("features.studio.caption.latinWordsHint")}
+              </Typography>
+            </span>
+            <Switch
+              id={latinWordsId}
+              checked={latinWords}
+              disabled={working}
+              onCheckedChange={setLatinWords}
+            />
+          </label>
+          {quota &&
+          !free &&
+          (status === "OK" || status === "LOW" || status === "LAST") ? (
+            <QuotaNotice quota={quota} status={status} />
+          ) : null}
+        </div>
+      )}
     </ResponsivePanel>
   );
 }

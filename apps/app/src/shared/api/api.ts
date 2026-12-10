@@ -448,10 +448,33 @@ export interface paths {
          * Request Transcript
          * @description Make the subtitles of a file; this is the only step that costs PerPix money, and it is free for the user.
          *
-         *     The user is never charged and needs no balance, but still needs the studio scope and access to the model. A request reuses the current transcript unless it explicitly names it for replacement. A running transcript is always reused. A new attempt counts toward a daily limit per user (`MAX_TRANSCRIPTS_PER_DAY`), because PerPix pays for each.
+         *     The user is never charged and needs no balance, but still needs the studio scope and access to the model. A request reuses the current transcript unless it explicitly names it for replacement. A running transcript is always reused. A new attempt counts toward the daily limit of the user's plan (`transcript_daily_limit`), because PerPix pays for each; a failed attempt counts too, a reused transcript does not.
          *     Read it again (`GET /{uuid}`) until it is no longer PROCESSING.
          */
         readonly post: operations["studio_request_transcript"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/studio/transcripts/quota": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Get Transcript Quota
+         * @description How many new subtitle transcripts the user has left today, so the app can say so before they ask for one.
+         *
+         *     Counted the way `POST /transcripts` counts, but reading it costs nothing and takes no lock. Reusing a transcript
+         *     that already exists does not use one up, so a user at the limit may still be answered for such a file.
+         */
+        readonly get: operations["studio_get_transcript_quota"];
+        readonly put?: never;
+        readonly post?: never;
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -2732,7 +2755,19 @@ export interface components {
              * @default 0
              */
             readonly caption_preset_limit: number;
+            /**
+             * Transcript Daily Limit
+             * @description How many new subtitle transcripts a user on this plan can start in 24 hours; 0 allows none. Every attempt that reaches the model counts, a failed one too; a transcript that is reused does not.
+             * @default 20
+             */
+            readonly transcript_daily_limit: number;
         };
+        /**
+         * StudioTranscriptQuotaStatus
+         * @description How the app should tell a user where they stand against their plan's daily limit.
+         * @enum {string}
+         */
+        readonly StudioTranscriptQuotaStatus: "OK" | "LOW" | "LAST" | "REACHED" | "NOT_INCLUDED";
         /**
          * StudioTranscriptLanguage
          * @enum {string}
@@ -2986,6 +3021,34 @@ export interface components {
          * @enum {string}
          */
         readonly TranscriptExportFormat: "srt" | "vtt";
+        /** TranscriptQuotaResponse */
+        readonly TranscriptQuotaResponse: {
+            /**
+             * Daily Limit
+             * @description How many new transcripts the user's plan lets them start in 24 hours.
+             */
+            readonly daily_limit: number;
+            /**
+             * Used Today
+             * @description How many they started in the last 24 hours; a failed attempt counts.
+             */
+            readonly used_today: number;
+            /**
+             * Remaining
+             * @description How many they can still start; 0 once the limit is reached.
+             */
+            readonly remaining: number;
+            /**
+             * Status
+             * @description How to tell it: OK, LOW (the end is near), LAST (one left), REACHED (none left, waiting frees one) or NOT_INCLUDED (the plan allows none).
+             */
+            readonly status: components["schemas"]["StudioTranscriptQuotaStatus"];
+            /**
+             * Resets At
+             * @description When they can start the next one, once the limit is reached; null while some are left, and null when the plan allows none (waiting does not help).
+             */
+            readonly resets_at: string | null;
+        };
         /** TranscriptListResponse */
         readonly TranscriptListResponse: {
             /**
@@ -3451,6 +3514,7 @@ export type SchemaTopupQuoteResponse = components['schemas']['TopupQuoteResponse
 export type SchemaTopupTierSchema = components['schemas']['TopupTierSchema'];
 export type SchemaTranscriptExportFormat = components['schemas']['TranscriptExportFormat'];
 export type SchemaTranscriptListResponse = components['schemas']['TranscriptListResponse'];
+export type SchemaTranscriptQuotaResponse = components['schemas']['TranscriptQuotaResponse'];
 export type SchemaTranscriptResponse = components['schemas']['TranscriptResponse'];
 export type SchemaTranscriptSummaryResponse = components['schemas']['TranscriptSummaryResponse'];
 export type SchemaTranscriptWordResponse = components['schemas']['TranscriptWordResponse'];
@@ -4839,6 +4903,44 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
+    readonly studio_get_transcript_quota: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["TranscriptQuotaResponse"];
                 };
             };
             /** @description Upgrade Required */
