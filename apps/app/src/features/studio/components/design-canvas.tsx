@@ -31,10 +31,7 @@ import { useElementSize } from "../hooks/use-element-size";
 import { useThumbnailCapture } from "../hooks/use-thumbnail-capture";
 import { useVideoPlayback } from "../hooks/use-video-playback";
 import { setCaptionPreview } from "../objects/caption/caption-preview";
-import {
-  fontEpoch,
-  subscribeFonts,
-} from "../objects/caption/font-registry";
+import { fontEpoch, subscribeFonts } from "../objects/caption/font-registry";
 import { previewCaptionFps } from "../services/engine-capability";
 import { CanvasOverlay } from "./canvas-overlay";
 import {
@@ -268,9 +265,21 @@ export function DesignCanvas({
           !editingText &&
           !editingCaptionPage ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-background/60 text-foreground shadow-popover backdrop-blur-sm">
+              <Button
+                type="button"
+                size="icon"
+                variant="glass"
+                shape="pill"
+                aria-label={t("features.studio.timeline.play")}
+                className="pointer-events-auto size-12 bg-background/60 text-foreground shadow-popover backdrop-blur-sm hover:bg-background/80"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  clock.play();
+                }}
+              >
                 <PlayIcon className="size-5" aria-hidden />
-              </span>
+              </Button>
             </div>
           ) : null}
           {editingText && onCommitText && onCancelEditText ? (

@@ -145,20 +145,12 @@ export function DesignEditor({
   );
 
   const hasVideo = document.objects.some((object) => object.kind === "video");
-  const halfSheetOpen = Boolean(
-    stylingCaption ||
-    editingCaption ||
-    animationOpen ||
-    timingOpen ||
-    exporting.open,
-  );
 
   return (
     <StudioScreen
       title={design.title}
       leading={back}
       canvasBusy={playing}
-      halfSheetOpen={halfSheetOpen}
       action={
         <EditorActions
           status={editing.status}

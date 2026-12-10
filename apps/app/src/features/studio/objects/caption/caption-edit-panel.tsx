@@ -146,7 +146,7 @@ export function CaptionEditPanel({
           onOpenChange(next);
         }}
         size="lg"
-        detent="half"
+        detent="tall"
         title={t("features.studio.caption.editTitle")}
         description={
           keyboard.open ? undefined : t("features.studio.caption.editHint")

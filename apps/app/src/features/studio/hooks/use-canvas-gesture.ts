@@ -22,12 +22,14 @@ import {
   boundsOf,
   snapBounds,
   snapResize,
+  type Bounds,
   type Guide,
 } from "../model/snapping";
 import { captionBlockBox } from "../objects/caption/caption-painter";
 import type { DesignObject } from "../objects/registry";
 import {
   initialOverride,
+  startPinch,
   startResize,
   startRotate,
   type GestureState,
@@ -79,6 +81,12 @@ export function useCanvasGesture({
   const [liveBox, setLiveBox] = useState<LiveObjectOverride | null>(null);
   const [cursor, setCursor] = useState<string>("");
   const gestureRef = useRef<GestureState | null>(null);
+  const pointersRef = useRef<Map<number, { clientX: number; clientY: number }>>(
+    new Map(),
+  );
+
+  const snapThreshold = (pointerType: string) =>
+    (pointerType === "touch" ? 10 : SNAP_DISTANCE) / scale;
 
   const toCanvas = (clientX: number, clientY: number) => {
     const rect = rootRef.current?.getBoundingClientRect();
@@ -96,9 +104,75 @@ export function useCanvasGesture({
 
   const handleBackgroundDown = (event: PointerEvent<HTMLDivElement>) => {
     if (playing) {
+      pointersRef.current.clear();
       clock.pause();
       return;
     }
+    pointersRef.current.set(event.pointerId, {
+      clientX: event.clientX,
+      clientY: event.clientY,
+    });
+
+    if (pointersRef.current.size === 2) {
+      const currentGesture = gestureRef.current;
+      if (
+        currentGesture &&
+        (currentGesture.mode === "resize" || currentGesture.mode === "rotate")
+      ) {
+        return;
+      }
+      const target = currentGesture?.object ?? selected;
+      if (!target || target.id === editingTextId) return;
+      const canPinch =
+        target.kind !== "video" ||
+        target.id === movingId ||
+        event.pointerType !== "touch";
+      if (!canPinch) return;
+
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore capture failures on synthetic or detached pointers.
+      }
+      const entries = Array.from(pointersRef.current.entries());
+      const [id1, raw1] = entries[0]!;
+      const [id2, raw2] = entries[1]!;
+      const live: DesignObject = currentGesture
+        ? { ...currentGesture.object, ...currentGesture.last }
+        : target;
+      let tight: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      } | null = null;
+      if (live.kind === "caption") {
+        tight =
+          currentGesture?.mode === "drag" && currentGesture.clampBox
+            ? {
+                ...currentGesture.clampBox,
+                x: currentGesture.clampBox.x + (live.x - target.x),
+                y: currentGesture.clampBox.y + (live.y - target.y),
+              }
+            : captionBlockBox(live, clock.time);
+      }
+      onSelect(target.id);
+      setGuides([]);
+      gestureRef.current = startPinch(
+        target,
+        live,
+        toCanvas(raw1.clientX, raw1.clientY),
+        toCanvas(raw2.clientX, raw2.clientY),
+        [id1, id2],
+        objects,
+        width,
+        tight,
+      );
+      return;
+    }
+
+    if (pointersRef.current.size > 2) return;
+
     const pt = toCanvas(event.clientX, event.clientY);
 
     const captionHit = hitCaptionAt(
@@ -118,10 +192,11 @@ export function useCanvasGesture({
       event.currentTarget.setPointerCapture(event.pointerId);
       gestureRef.current = {
         mode: "drag",
+        pointerId: event.pointerId,
         object: captionObj,
         startX: pt.x,
         startY: pt.y,
-        targets: [],
+        targets: objects.filter((o) => o.id !== captionObj.id).map(boundsOf),
         moved: false,
         wasSelected,
         clampBox: box,
@@ -155,6 +230,7 @@ export function useCanvasGesture({
     event.currentTarget.setPointerCapture(event.pointerId);
     gestureRef.current = {
       mode: "drag",
+      pointerId: event.pointerId,
       object: hit,
       startX: pt.x,
       startY: pt.y,
@@ -171,7 +247,7 @@ export function useCanvasGesture({
     rootRef.current?.setPointerCapture(event.pointerId);
     const pt = toCanvas(event.clientX, event.clientY);
     if (handle === "rotate") {
-      gestureRef.current = startRotate(selected, pt);
+      gestureRef.current = startRotate(selected, pt, event.pointerId);
       return;
     }
     const tight =
@@ -185,11 +261,18 @@ export function useCanvasGesture({
       objects,
       width,
       tight,
+      event.pointerId,
     );
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (playing) return;
+    if (pointersRef.current.has(event.pointerId)) {
+      pointersRef.current.set(event.pointerId, {
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
+    }
     const pt = toCanvas(event.clientX, event.clientY);
     const g = gestureRef.current;
 
@@ -222,6 +305,74 @@ export function useCanvasGesture({
       return;
     }
 
+    if (g.mode === "pinch") {
+      const raw1 = pointersRef.current.get(g.pointerIds[0]);
+      const raw2 = pointersRef.current.get(g.pointerIds[1]);
+      if (!raw1 || !raw2) return;
+      const p1 = toCanvas(raw1.clientX, raw1.clientY);
+      const p2 = toCanvas(raw2.clientX, raw2.clientY);
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      const ratio = g.baseBox.width / Math.max(g.baseBox.height, 1);
+      const rawWidth = Math.min(
+        Math.max(g.baseBox.width * (dist / g.startDist), g.minSize),
+        g.maxSize,
+      );
+      const rawHeight = rawWidth / ratio;
+      const cx = Math.min(
+        Math.max(g.baseBox.x + g.baseBox.width / 2 + (mid.x - g.startMid.x), 0),
+        width,
+      );
+      const cy = Math.min(
+        Math.max(
+          g.baseBox.y + g.baseBox.height / 2 + (mid.y - g.startMid.y),
+          0,
+        ),
+        height,
+      );
+      const movingBounds: Bounds = {
+        left: cx - rawWidth / 2,
+        right: cx + rawWidth / 2,
+        top: cy - rawHeight / 2,
+        bottom: cy + rawHeight / 2,
+      };
+      const snapped = snapBounds(
+        movingBounds,
+        g.targets,
+        { width, height },
+        snapThreshold(event.pointerType),
+      );
+      setGuides(snapped.guides);
+      const snappedBox = {
+        x: movingBounds.left + snapped.dx,
+        y: movingBounds.top + snapped.dy,
+        width: rawWidth,
+        height: rawHeight,
+        rotation: g.baseBox.rotation,
+      };
+      const next: LiveObjectOverride = g.captionBase
+        ? resolveCaptionResize(
+            snappedBox,
+            g.baseBox,
+            g.captionBase,
+            g.object.id,
+            g.object.rotation,
+          )
+        : {
+            id: g.object.id,
+            x: snappedBox.x + snappedBox.width / 2,
+            y: snappedBox.y + snappedBox.height / 2,
+            width: snappedBox.width,
+            height: snappedBox.height,
+            rotation: g.object.rotation,
+          };
+      g.last = next;
+      commitLive(next);
+      return;
+    }
+
+    if (g.pointerId !== event.pointerId) return;
+
     if (g.mode === "drag") {
       let dx = pt.x - g.startX;
       let dy = pt.y - g.startY;
@@ -233,13 +384,24 @@ export function useCanvasGesture({
       }
       const rawX = g.object.x + dx;
       const rawY = g.object.y + dy;
+      const threshold = snapThreshold(event.pointerType);
       const snapped = g.clampBox
-        ? { dx: 0, dy: 0, guides: [] as Guide[] }
+        ? snapBounds(
+            {
+              left: g.clampBox.x + dx,
+              right: g.clampBox.x + dx + g.clampBox.width,
+              top: g.clampBox.y + dy,
+              bottom: g.clampBox.y + dy + g.clampBox.height,
+            },
+            g.targets,
+            { width, height },
+            threshold,
+          )
         : snapBounds(
             boundsOf({ ...g.object, x: rawX, y: rawY }),
             g.targets,
             { width, height },
-            SNAP_DISTANCE / scale,
+            threshold,
           );
       setGuides(snapped.guides);
       const next: LiveObjectOverride = {
@@ -280,7 +442,7 @@ export function useCanvasGesture({
         g.keepRatio,
         g.targets,
         { width, height },
-        SNAP_DISTANCE / scale,
+        snapThreshold(event.pointerType),
       );
       setGuides(snapped.guides);
 
@@ -306,13 +468,20 @@ export function useCanvasGesture({
   };
 
   const finishGesture = (event: PointerEvent<HTMLDivElement>) => {
+    pointersRef.current.delete(event.pointerId);
     const g = gestureRef.current;
+    if (!g) return;
+    if (g.mode === "pinch") {
+      if (!g.pointerIds.includes(event.pointerId)) return;
+    } else if (g.pointerId !== event.pointerId) {
+      return;
+    }
+
     gestureRef.current = null;
     setGuides([]);
     setCursor("");
     commitLive(null);
 
-    if (!g) return;
     // A handle pressed and let go without moving is not an edit: it must not leave a step in the history.
     const changed =
       g.last.x !== g.object.x ||

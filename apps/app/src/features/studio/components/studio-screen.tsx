@@ -24,8 +24,6 @@ interface StudioScreenProps {
   panelHeight?: number;
   /** Drops Liquid Glass blur to solid flat while playing, scrubbing, or dragging for 60fps mobile smoothness. */
   canvasBusy?: boolean;
-  /** Reserves space for a mobile half-height sheet (`60dvh`) so the canvas stays visible above it. */
-  halfSheetOpen?: boolean;
   children: ReactNode;
 }
 
@@ -42,21 +40,15 @@ export function StudioScreen({
   panel,
   panelHeight = 0,
   canvasBusy = false,
-  halfSheetOpen = false,
   children,
 }: StudioScreenProps) {
   const { md } = useViewportBreakpoint();
   const keyboard = useKeyboardViewport();
   /** A phone with the keyboard up: only the canvas and the field being typed in fit, so the bars step aside. */
   const typing = fill && keyboard.open && !md;
-  const reserveHalfSheet = fill && halfSheetOpen && !md;
   let paddingBottom: string | undefined;
   if (typing) {
-    paddingBottom = halfSheetOpen
-      ? "calc(var(--vv-h) * 0.62 + 0.5rem)"
-      : "4.5rem";
-  } else if (reserveHalfSheet) {
-    paddingBottom = "calc(60dvh + 0.5rem)";
+    paddingBottom = "4.5rem";
   } else if (fill && panel) {
     paddingBottom = `calc(env(safe-area-inset-bottom) + 5.25rem + ${panelHeight + 8}px)`;
   }

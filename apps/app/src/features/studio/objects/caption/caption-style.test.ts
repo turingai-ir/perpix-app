@@ -33,7 +33,10 @@ describe("caption style", () => {
 
   it("keeps a font the user brought through a preset, and takes the preset's own otherwise", () => {
     const own = withFont(normalizeTemplate(undefined), "uf-0123456789ab");
-    const config = { version: 2, base: { font: { family: "Georgia", size: 90 } } };
+    const config = {
+      version: 2,
+      base: { font: { family: "Georgia", size: 90 } },
+    };
     const kept = withPreset(own, config);
     expect(kept.base.font.family).toBe("uf-0123456789ab");
     expect(kept.base.font.size).toBe(90);
