@@ -80,11 +80,11 @@ export function DashboardModels({
             return (
               <Card
                 key={model.uuid}
-                variant="glass"
+                variant="flat"
                 padding="sm"
                 interactive
                 render={<RouterLink to={path} viewTransition />}
-                className="w-56 shrink-0 snap-start flex-row items-center gap-3 sm:w-auto"
+                className="w-56 shrink-0 snap-start flex-row items-center gap-3 sm:w-full"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-control bg-muted">
                   {model.icon_url ? (
@@ -122,7 +122,7 @@ export function DashboardModels({
         </div>
       ) : (
         <Card
-          variant="subtle"
+          variant="flat"
           padding="default"
           className="items-center text-center"
         >

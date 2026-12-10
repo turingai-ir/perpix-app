@@ -144,7 +144,7 @@ export function DashboardFiles({
                     preview={file.uuid ? previews[file.uuid] : undefined}
                   />
                 </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-night/90 via-night/40 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-night/70 via-night/25 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-2 p-3">
                   <FileIcon
                     className="size-4 shrink-0 text-primary"
@@ -165,7 +165,7 @@ export function DashboardFiles({
         </div>
       ) : (
         <Card
-          variant="subtle"
+          variant="flat"
           padding="default"
           className="items-center text-center"
         >

@@ -90,17 +90,17 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         glass:
-          "rounded-full border border-glass-edge-light bg-card shadow-raised",
+          "rounded-full border border-glass-edge-light bg-foreground/14 shadow-raised",
         subtle:
-          "rounded-full border border-glass-edge-light bg-card shadow-raised",
-        flat: "rounded-full bg-background",
+          "rounded-full border border-glass-edge-light bg-foreground/14 shadow-raised",
+        flat: "rounded-full bg-foreground/14",
         ghost: "rounded-full bg-foreground/8",
         outline: "rounded-full border border-foreground/25 bg-transparent",
         tinted: "rounded-full bg-primary shadow-raised",
         underline:
           "top-[calc(var(--active-tab-top)+var(--active-tab-height)-2px)] left-[var(--active-tab-left)] h-[2px] w-[var(--active-tab-width)] rounded-full bg-primary group-data-[orientation=vertical]/tabs-list:top-[var(--active-tab-top)] group-data-[orientation=vertical]/tabs-list:h-[var(--active-tab-height)] group-data-[orientation=vertical]/tabs-list:w-1 rtl:group-data-[orientation=vertical]/tabs-list:left-[calc(var(--active-tab-left)+var(--active-tab-width)-2px)]",
         segmented:
-          "rounded-[calc(var(--radius-control)-4px)] border border-glass-edge-light bg-card shadow-raised",
+          "rounded-[calc(var(--radius-control)-4px)] border border-glass-edge-light bg-foreground/14 shadow-raised",
       },
     },
     compoundVariants: [

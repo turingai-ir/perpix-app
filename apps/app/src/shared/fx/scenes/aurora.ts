@@ -7,7 +7,7 @@ const BLOBS = [
   { color: 0x38bdf8, r: 0.36, fx: 0.1, fy: 0.14, px: 2.1, py: 0.4 },
   { color: 0xe879f9, r: 0.3, fx: 0.12, fy: 0.09, px: 4.2, py: 2.6 },
 ];
-const RINGS = 7;
+const RINGS = 16;
 
 /** Slow soft colour fields that drift behind the glass; the Backdrop stays underneath. */
 export const auroraScene: FxSceneFactory = ({ stage, width, height }) => {
@@ -18,7 +18,7 @@ export const auroraScene: FxSceneFactory = ({ stage, width, height }) => {
     for (let i = RINGS; i >= 1; i--) {
       g.circle(0, 0, (def.r * 100 * i) / RINGS).fill({
         color: def.color,
-        alpha: 0.11,
+        alpha: 0.05,
       });
     }
     layer.addChild(g);
