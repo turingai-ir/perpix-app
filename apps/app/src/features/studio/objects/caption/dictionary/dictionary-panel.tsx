@@ -2,10 +2,12 @@ import { useState } from "react";
 
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
+import { Textarea } from "@perpix/ui/components/textarea";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "../../../components/responsive-panel";
+import { parsePairs } from "./pairs";
 import { useDictionary, useDictionaryActions } from "./use-dictionary";
 
 interface DictionaryPanelProps {
@@ -17,9 +19,10 @@ interface DictionaryPanelProps {
 export function DictionaryPanel({ open, onOpenChange }: DictionaryPanelProps) {
   const { t } = useAppTranslate();
   const dictionary = useDictionary(open);
-  const { save, remove } = useDictionaryActions();
+  const { save, remove, bulk } = useDictionaryActions();
   const [heard, setHeard] = useState("");
   const [preferred, setPreferred] = useState("");
+  const [pasted, setPasted] = useState("");
 
   const add = async () => {
     try {
@@ -29,6 +32,17 @@ export function DictionaryPanel({ open, onOpenChange }: DictionaryPanelProps) {
       });
       setHeard("");
       setPreferred("");
+    } catch {
+      toast.error(t("features.studio.caption.dictionary.saveFailed"));
+    }
+  };
+
+  const pairs = parsePairs(pasted);
+  const importPasted = async () => {
+    try {
+      await bulk.mutateAsync(pairs);
+      setPasted("");
+      toast.success(t("features.studio.caption.dictionary.saved"));
     } catch {
       toast.error(t("features.studio.caption.dictionary.saveFailed"));
     }
@@ -75,6 +89,25 @@ export function DictionaryPanel({ open, onOpenChange }: DictionaryPanelProps) {
         </form>
       }
     >
+      <div className="flex flex-col gap-block">
+        <Textarea
+          value={pasted}
+          onChange={(event) => setPasted(event.target.value)}
+          placeholder={t("features.studio.caption.dictionary.pastePlaceholder")}
+          aria-label={t("features.studio.caption.dictionary.paste")}
+          rows={3}
+        />
+        <Button
+          variant="outline"
+          loading={bulk.isPending}
+          disabled={pairs.length === 0}
+          onClick={() => void importPasted()}
+        >
+          {t("features.studio.caption.dictionary.import", {
+            count: pairs.length,
+          })}
+        </Button>
+      </div>
       {terms.length === 0 ? (
         <Typography variant="subhead" tone="muted">
           {t("features.studio.caption.dictionary.empty")}
