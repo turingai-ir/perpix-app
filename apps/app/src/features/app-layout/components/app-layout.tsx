@@ -121,7 +121,7 @@ export const AppLayout: FC = () => {
             }
           }}
           className="relative flex h-full max-h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
-          viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-rows-[auto_1fr] pb-20 lg:pb-0"
+          viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-20 lg:pb-0"
         >
           <header
             className={`${HEADER_SURFACE_CLASS} sticky top-0 z-10 hidden min-h-[68px] w-full min-w-0 items-center justify-between gap-2 px-5 lg:flex`}

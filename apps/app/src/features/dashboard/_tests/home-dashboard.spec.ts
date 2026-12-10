@@ -385,6 +385,31 @@ test("shows the native dashboard with launchpad, sections and tab bar", async ({
   expect(widths.scroll).toBe(widths.client);
 });
 
+test("dashboard content fits a 340px phone without sideways overflow", async ({
+  page,
+}) => {
+  await mockDashboardApi(page);
+  await page.setViewportSize({ width: 340, height: 740 });
+  await page.goto("/");
+  await expect(page.locator("[data-dashboard-primary-action]")).toHaveCount(3);
+
+  // The scroll viewport clips overflow, so measure the page box and every launchpad tile.
+  const boxes = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        "[data-dashboard-page] > div, [data-dashboard-primary-action]",
+      ),
+    ].map((el) => {
+      const { left, right } = el.getBoundingClientRect();
+      return { left: Math.round(left), right: Math.round(right) };
+    }),
+  );
+  for (const box of boxes) {
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(340);
+  }
+});
+
 for (const [mode, path] of [
   ["image", "/generation/image"],
   ["video", "/generation/video"],
