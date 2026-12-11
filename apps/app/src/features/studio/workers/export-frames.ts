@@ -2,7 +2,11 @@ import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
 import type { DesignDocument } from "../model/document";
 import { isVisibleAt } from "../model/timeline";
+import { maskToImage } from "@perpix/caption-renderer";
+
+import { createSegmenter, type Segmenter } from "../matte/segmenter";
 import { setVideoFrame } from "../objects/video/video-frames";
+import { setVideoMatte } from "../objects/video/video-mattes";
 import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
 import { FrameCursor } from "../services/frame-cursor";
 import { openVideo } from "../services/media-input";
@@ -25,6 +29,12 @@ export async function createFrameFeeder(
   scale: number,
 ) {
   const tracks: Track[] = [];
+  // The videos some object is meant to stand behind; only they need their people found.
+  const behind = new Set(
+    document.objects.flatMap((o) => (o.behind ? [o.behind.videoId] : [])),
+  );
+  const segmenter: Segmenter | null =
+    behind.size > 0 ? await createSegmenter() : null;
   for (const object of document.objects) {
     if (object.kind !== "video") continue;
     const file = media[object.mediaId];
@@ -59,19 +69,25 @@ export async function createFrameFeeder(
         const { video, sink } = track;
         if (!sink || !isVisibleAt(video, time, document.duration)) {
           setVideoFrame(video.id, null);
+          setVideoMatte(video.id, null);
           continue;
         }
         track.cursor ??= new FrameCursor(
           sink.canvases(mediaTimeAt(video, time)),
         );
-        setVideoFrame(
-          video.id,
-          await track.cursor.at(mediaTimeAt(video, time)),
-        );
+        const frame = await track.cursor.at(mediaTimeAt(video, time));
+        setVideoFrame(video.id, frame);
+        if (segmenter && behind.has(video.id) && frame) {
+          // The frame is a canvas from the decoder's pool, which segmenter accepts as it is.
+          const mask = segmenter.segment(frame as OffscreenCanvas);
+          setVideoMatte(video.id, maskToImage(mask));
+        }
       }
     },
     dispose: () => {
+      segmenter?.close();
       for (const track of tracks) {
+        setVideoMatte(track.video.id, null);
         track.cursor?.close();
         track.dispose();
         setVideoFrame(track.video.id, null);
