@@ -100,4 +100,11 @@ export type Command =
       stroke?: Stroke;
     }
   /** Text whose first line starts at the group's origin, left-aligned. */
-  | ({ op: "text"; text: string } & TextLook);
+  | ({ op: "text"; text: string } & TextLook)
+  /**
+   * Lays the part of the picture named `source` that shows the subject back
+   * over everything drawn so far, so text drawn before it appears behind the
+   * subject. The picture and its mask belong to the host; the executor only
+   * asks the host to draw them.
+   */
+  | { op: "cutout"; source: string };

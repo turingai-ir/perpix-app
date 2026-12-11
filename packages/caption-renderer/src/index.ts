@@ -7,3 +7,6 @@ export * from "./renderer";
 export * from "./fonts";
 export * from "./samples";
 export * from "./references";
+export * from "./subject-cutout";
+export * from "./display-list";
+export * from "./canvas-executor";

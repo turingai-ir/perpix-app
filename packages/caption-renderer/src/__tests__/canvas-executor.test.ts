@@ -208,4 +208,25 @@ describe("executeCommands", () => {
     const draw = outer.log.findIndex((entry) => entry.startsWith("drawImage"));
     expect(outer.log[draw]).toBe("drawImage(obj,-10,-20,100,50)");
   });
+
+  it("asks the host to draw the subject where a cutout stands, and not inside a hidden group", () => {
+    const { ctx } = recorder();
+    const asked: string[] = [];
+    const cutout = (_: unknown, source: string) => asked.push(source);
+
+    executeCommands(
+      ctx,
+      [
+        { op: "rect", width: 5, height: 5, fill: "#fff" },
+        { op: "cutout", source: "clip-1" },
+        { op: "push", opacity: 0 },
+        { op: "cutout", source: "hidden" },
+        { op: "pop" },
+      ],
+      { cutout },
+    );
+    executeCommands(ctx, [{ op: "cutout", source: "no host" }]);
+
+    expect(asked).toEqual(["clip-1"]);
+  });
 });

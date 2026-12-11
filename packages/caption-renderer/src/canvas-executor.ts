@@ -196,7 +196,16 @@ const drawBlurred = (
   }
 };
 
-export const executeCommands = (ctx: Ctx, commands: readonly Command[]) => {
+export interface ExecuteOptions {
+  /** Draws the subject of the picture `source` on `ctx`, in the canvas's own pixels. Without it a `cutout` draws nothing. */
+  cutout?: (ctx: Ctx, source: string) => void;
+}
+
+export const executeCommands = (
+  ctx: Ctx,
+  commands: readonly Command[],
+  options: ExecuteOptions = {},
+) => {
   const open: Open[] = [];
   let current: Ctx = ctx;
   // How many groups deep inside one that draws nothing.
@@ -324,6 +333,9 @@ export const executeCommands = (ctx: Ctx, commands: readonly Command[]) => {
       }
       case "text":
         drawText(current, command);
+        break;
+      case "cutout":
+        options.cutout?.(current, command.source);
         break;
     }
   }
