@@ -2568,11 +2568,6 @@ export interface components {
              * @description An emoji shown over the word.
              */
             readonly emoji?: string | null;
-            /**
-             * Speaker
-             * @description Who says the word: 1, 2...
-             */
-            readonly speaker?: string | null;
         };
         /**
          * RegistrationChallengeRequest
@@ -2648,12 +2643,6 @@ export interface components {
              * @default true
              */
             readonly latin_words: boolean;
-            /**
-             * Speakers
-             * @description Tell the speakers apart: each word then says which speaker (1, 2...) said it, in order of first speaking.
-             * @default false
-             */
-            readonly speakers: boolean;
             /**
              * Replace Transcript Uuid
              * @description Rebuild only when this UUID is the current completed transcript of the file.
@@ -2977,11 +2966,6 @@ export interface components {
              * @description An emoji shown over the word.
              */
             readonly emoji?: string | null;
-            /**
-             * Speaker
-             * @description Who says the word: 1, 2...
-             */
-            readonly speaker?: string | null;
         };
         /** TimedWordResponse */
         readonly TimedWordResponse: {
@@ -2997,8 +2981,6 @@ export interface components {
             readonly role: string | null;
             /** Emoji */
             readonly emoji: string | null;
-            /** Speaker */
-            readonly speaker: string | null;
         };
         /** TopupNextTierResponse */
         readonly TopupNextTierResponse: {

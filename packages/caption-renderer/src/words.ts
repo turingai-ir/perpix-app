@@ -9,8 +9,6 @@ export interface CaptionWord {
   role?: string;
   /** An emoji shown over the word while it is on screen. */
   emoji?: string;
-  /** Who says the word (`1`, `2`...), when the speakers were told apart. */
-  speaker?: string;
 }
 
 /** The words that are on screen together. */
@@ -76,12 +74,7 @@ export const buildPages = (
   let current: CaptionWord[] = [];
   for (const word of words) {
     const previous = current[current.length - 1];
-    // Another speaker starts a page of their own, so a page is never two people's words.
-    const otherSpeaker =
-      previous?.speaker !== undefined &&
-      word.speaker !== undefined &&
-      previous.speaker !== word.speaker;
-    if (previous && (word.startMs - previous.endMs > pauseMs || otherSpeaker)) {
+    if (previous && word.startMs - previous.endMs > pauseMs) {
       stretches.push(current);
       current = [];
     }
