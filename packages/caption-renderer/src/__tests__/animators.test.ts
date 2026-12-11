@@ -40,7 +40,7 @@ const wordUnit = (index: number, role = "normal"): Unit => ({
 });
 
 const only = (animator: Record<string, unknown>) =>
-  normalizeTemplate({ version: 2, animators: [animator] });
+  normalizeTemplate({ version: 3, animators: [animator] });
 
 describe("wordStateAt", () => {
   it("is upcoming, active, then spoken", () => {
@@ -183,7 +183,7 @@ describe("evaluate", () => {
   });
 
   it("is a pure function of time, in any order", () => {
-    const t = normalizeTemplate({ version: 2 });
+    const t = normalizeTemplate({ version: 3 });
     const times = [0, 700, 100, 1400, 700];
     const forward = times.map((time) => evaluate(t, wordUnit(1), page, time));
     const backward = [...times]
@@ -207,7 +207,7 @@ describe("seeded", () => {
 
 describe("roleOf", () => {
   const template = normalizeTemplate({
-    version: 2,
+    version: 3,
     roles: { key: {}, other: {} },
     roleRules: [
       { role: "other", when: "number" },

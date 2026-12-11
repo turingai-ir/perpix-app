@@ -259,7 +259,7 @@ interface Reference {
 
 const make = (title: string, raw: Record<string, unknown>): Reference => ({
   title,
-  template: normalizeTemplate({ version: 2, ...raw }),
+  template: normalizeTemplate({ version: 3, ...raw }),
 });
 
 /**

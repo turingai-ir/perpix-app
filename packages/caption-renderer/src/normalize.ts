@@ -1,4 +1,3 @@
-import { legacyToTemplate } from "./migrate";
 import {
   AFTER,
   ALIGNS,
@@ -51,6 +50,13 @@ import {
 
 const list = (value: unknown, max: number): unknown[] =>
   Array.isArray(value) ? value.slice(0, max) : [];
+
+const CAPABILITY = /^[a-z][a-z0-9_.]{0,39}$/;
+
+const requires = (value: unknown): string[] =>
+  list(value, 16).filter(
+    (name): name is string => typeof name === "string" && CAPABILITY.test(name),
+  );
 
 const roleNames = (value: unknown): string[] =>
   list(value, MAX_ROLES + 1).filter(
@@ -179,7 +185,7 @@ const stateStyle = (value: unknown): StateStyle => {
   return style;
 };
 
-const normalizeV2 = (raw: Raw): CaptionTemplate => {
+const normalizeV3 = (raw: Raw): CaptionTemplate => {
   const d = DEFAULT_TEMPLATE;
   const base = section(raw.base);
   const font = section(base.font);
@@ -213,7 +219,8 @@ const normalizeV2 = (raw: Raw): CaptionTemplate => {
 
   const hasList = (key: string) => Array.isArray(raw[key]);
   return {
-    version: 2,
+    version: 3,
+    requires: requires(raw.requires),
     base: {
       font: {
         family: family(font.family, d.base.font.family),
@@ -297,16 +304,10 @@ const normalizeV2 = (raw: Raw): CaptionTemplate => {
 };
 
 /**
- * Reads a stored config into a complete template. A version 1 config is
- * migrated first. Anything missing, out of range or of an unknown kind falls
- * back to the default, so a preset saved by another version never breaks the
- * renderer and this never throws.
+ * Reads a stored config into a complete template. The backend rejects a
+ * template that is not valid when it is saved, so this only fills what an
+ * editor left out: anything missing, out of range or of an unknown kind falls
+ * back to the default, and this never throws.
  */
-export const normalizeTemplate = (raw: unknown): CaptionTemplate => {
-  if (!isRecord(raw)) return DEFAULT_TEMPLATE;
-  // Version 1 has no `version` field. A newer one is read as far as this version understands it.
-  if (typeof raw.version === "number" && raw.version >= 2) {
-    return normalizeV2(raw);
-  }
-  return normalizeV2(legacyToTemplate(raw));
-};
+export const normalizeTemplate = (raw: unknown): CaptionTemplate =>
+  isRecord(raw) ? normalizeV3(raw) : DEFAULT_TEMPLATE;

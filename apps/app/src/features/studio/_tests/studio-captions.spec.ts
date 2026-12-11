@@ -35,8 +35,8 @@ const transcript = (status: "PROCESSING" | "COMPLETED") => ({
 const PRESET = {
   uuid: "55555555-5555-4555-8555-555555555555",
   name: "طلایی براق",
-  config: { version: 2 },
-  schema_version: 2,
+  config: { version: 3 },
+  schema_version: 3,
   is_active: true,
   sort_order: 1,
   source_preset_uuid: null,
