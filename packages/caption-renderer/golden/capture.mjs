@@ -25,7 +25,6 @@ const TIMES = [600, 1500, 2700, 4600];
 const check = process.argv.includes("--check");
 // Pixels may differ by this much per channel (of 255); `GOLDEN_TOLERANCE=0` asks for the exact picture.
 const tolerance = Number(process.env.GOLDEN_TOLERANCE ?? 8);
-const outDir = path.join(here, "chromium");
 
 const bundle = await build({
   entryPoints: [path.join(here, "entry.ts")],
@@ -41,10 +40,12 @@ const font = (
   )
 ).toString("base64");
 
-// `--browser=webkit` renders in WebKit; with `--check` it is compared against the Chromium frames.
+// `--browser=webkit` renders in WebKit and uses the frames in `golden/webkit`; the default is Chromium.
 const engine =
   process.argv.find((a) => a.startsWith("--browser="))?.split("=")[1] ??
   "chromium";
+// Each engine draws text and edges a little differently, so each is checked against its own frames.
+const outDir = path.join(here, engine);
 const browser =
   engine === "webkit"
     ? await webkit.launch()
@@ -65,8 +66,6 @@ for (const name of names) {
       [name, time],
     );
     const file = path.join(outDir, `${name}-${time}.png`);
-    if (!check && engine !== "chromium")
-      throw new Error("write Chromium frames only");
     if (!check) {
       await writeFile(file, Buffer.from(url.split(",")[1], "base64"));
       continue;
