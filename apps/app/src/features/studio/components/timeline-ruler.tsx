@@ -1,4 +1,10 @@
-import { memo, useEffect, useRef, type PointerEvent, type RefObject } from "react";
+import {
+  memo,
+  useEffect,
+  useRef,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 
 import { RULER } from "../model/timeline-layout";
 import {
@@ -145,12 +151,16 @@ export const GridLines = memo(function GridLines({
       }
 
       context.beginPath();
-      forEachMark(duration, stepFor(pixelsPerSecond, MIN_MARK_GAP), (second) => {
-        const x = timeToX(second, pixelsPerSecond);
-        if (x < scrollLeft - 2 || x > scrollLeft + viewWidth + 2) return;
-        context.moveTo(x, 0);
-        context.lineTo(x, height);
-      });
+      forEachMark(
+        duration,
+        stepFor(pixelsPerSecond, MIN_MARK_GAP),
+        (second) => {
+          const x = timeToX(second, pixelsPerSecond);
+          if (x < scrollLeft - 2 || x > scrollLeft + viewWidth + 2) return;
+          context.moveTo(x, 0);
+          context.lineTo(x, height);
+        },
+      );
       context.strokeStyle = GRID;
       context.lineWidth = 1;
       context.stroke();

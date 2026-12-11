@@ -89,15 +89,7 @@ export const ClipRow = memo(function ClipRow({
       fontFamily,
       filmstrip: frames,
     });
-  }, [
-    width,
-    object.kind,
-    selected,
-    handle,
-    label,
-    fontFamily,
-    frames,
-  ]);
+  }, [width, object.kind, selected, handle, label, fontFamily, frames]);
 
   return (
     <div

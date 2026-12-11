@@ -36,10 +36,7 @@ interface ClipPaint {
  * A clip's bar in one go: its colour (or a video's frames), its label, and, when selected, an outline and the
  * grips at both ends.
  */
-export function paintClip(
-  context: CanvasRenderingContext2D,
-  paint: ClipPaint,
-) {
+export function paintClip(context: CanvasRenderingContext2D, paint: ClipPaint) {
   const { width, color, selected, handle, label, fontFamily, filmstrip } =
     paint;
   context.save();
