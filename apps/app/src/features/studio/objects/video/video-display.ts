@@ -18,6 +18,9 @@ export function displayCanvas(id: string): HTMLCanvasElement {
   return canvas;
 }
 
+/** The canvas of video `id` if one was made; unlike `displayCanvas` it makes none. */
+export const peekDisplayCanvas = (id: string) => canvases.get(id);
+
 /** Gives the canvas's memory back; Safari counts canvas memory and refuses new canvases past its limit. */
 export function releaseDisplayCanvas(id: string) {
   const canvas = canvases.get(id);

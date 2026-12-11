@@ -1,3 +1,4 @@
+import { setMatteTargets } from "../services/matte-host";
 import {
   useEffect,
   useImperativeHandle,
@@ -190,6 +191,12 @@ export function PlaySurface({
       canvas.remove();
     };
   }, [fallback2d]);
+
+  // The videos some object stands behind are the ones whose people are looked for.
+  useEffect(() => {
+    setMatteTargets(objects);
+  }, [objects]);
+  useEffect(() => () => setMatteTargets([]), []);
 
   // PixiJS render loop & document sync.
   useEffect(() => {

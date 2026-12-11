@@ -18,6 +18,7 @@ import {
 } from "../objects/video/video-display";
 import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
 import { AudioPlayback, type AudioClip } from "../services/audio-playback";
+import { onVideoFrame } from "../services/matte-host";
 import {
   markUnsupported,
   mediaVersion,
@@ -177,7 +178,10 @@ export function useVideoPlayback({
           const session = new Session(
             proxy ?? file,
             canvas,
-            redraw,
+            () => {
+              redraw();
+              onVideoFrame(video.id, canvas);
+            },
             () => markUnsupported(designId, video.mediaId),
             reportPlayback,
           );

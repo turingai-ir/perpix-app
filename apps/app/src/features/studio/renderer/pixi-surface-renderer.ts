@@ -8,6 +8,7 @@ import { paintOf } from "../objects/painters";
 import type { DesignObject } from "../objects/registry";
 import { fontEpoch } from "../objects/caption/font-registry";
 import { displayCanvas } from "../objects/video/video-display";
+import { createCutouts } from "./pixi-cutout";
 
 interface ObjectEntry {
   kind: DesignObject["kind"];
@@ -119,6 +120,11 @@ export async function createPixiSurfaceRenderer(
   app.stage.addChild(bgGraphics);
 
   const entries = new Map<string, ObjectEntry>();
+  const cutouts = createCutouts(
+    { Sprite, Texture, ImageSource },
+    app.stage,
+    (sprite) => app.stage.getChildIndex(sprite),
+  );
   let currentObjects: readonly DesignObject[] = [];
   let currentDuration = 0;
   let currentTimed = true;
@@ -183,6 +189,7 @@ export async function createPixiSurfaceRenderer(
   };
 
   const syncObjects = (objects: readonly DesignObject[]) => {
+    cutouts.detach();
     const wanted = new Set(objects.map((o) => o.id));
     for (const [id, entry] of entries) {
       if (!wanted.has(id)) {
@@ -326,11 +333,19 @@ export async function createPixiSurfaceRenderer(
         entry.sprite.height = effective.height * poseScale;
         entry.sprite.alpha = effective.opacity * poseOpacity;
       }
+      cutouts.update(
+        currentObjects,
+        (id) => entries.get(id)?.sprite,
+        (id) => displayCanvas(id),
+        Math.max(1, scale),
+        videoChanged,
+      );
       app.renderer.render(app.stage);
     },
     dispose: () => {
       if (disposed) return;
       disposed = true;
+      cutouts.dispose();
       for (const entry of entries.values()) disposeEntry(entry);
       entries.clear();
       bgGradient?.destroy();
