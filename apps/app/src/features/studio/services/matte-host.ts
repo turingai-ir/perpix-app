@@ -21,6 +21,18 @@ const asked = new Map<
 >();
 let targets: ReadonlySet<string> = new Set();
 const busy = new Set<string>();
+const listeners = new Set<() => void>();
+
+const changed = () => {
+  for (const listener of listeners) listener();
+};
+
+/** For `useSyncExternalStore`: whether any picture is being analysed right now. */
+export const subscribeMatteBusy = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+export const isMatteBusy = () => busy.size > 0;
 const waiting = new Map<string, HTMLCanvasElement>();
 
 const startWorker = (): Worker => {
@@ -47,6 +59,7 @@ const analyse = (frame: ImageBitmap): Promise<SubjectMask> =>
 
 const run = async (id: string, canvas: HTMLCanvasElement) => {
   busy.add(id);
+  changed();
   try {
     const mask = await analyse(await createImageBitmap(canvas));
     if (targets.has(id)) {
@@ -59,6 +72,7 @@ const run = async (id: string, canvas: HTMLCanvasElement) => {
     setVideoMatte(id, null);
   } finally {
     busy.delete(id);
+    changed();
     const next = waiting.get(id);
     waiting.delete(id);
     if (next && targets.has(id)) void run(id, next);

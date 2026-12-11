@@ -13,6 +13,8 @@
   "scripts": {
     "typecheck": "tsrs -p tsconfig.json --noEmit",
     "test": "vp test run",
+    "golden": "node golden/capture.mjs",
+    "golden:check": "node golden/capture.mjs --check",
     "lint": "vp lint .",
     "lint:fix": "vp lint --fix .",
     "format": "vp fmt --write .",

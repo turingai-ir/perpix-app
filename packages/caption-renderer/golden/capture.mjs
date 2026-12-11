@@ -49,7 +49,9 @@ const outDir = path.join(here, engine);
 const browser =
   engine === "webkit"
     ? await webkit.launch()
-    : await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+    : await chromium.launch({
+        executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome",
+      });
 const page = await browser.newPage();
 await page.setContent("<!doctype html><body></body>");
 await page.addScriptTag({ content: script });

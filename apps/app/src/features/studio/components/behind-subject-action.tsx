@@ -1,7 +1,9 @@
+import { useSyncExternalStore } from "react";
 import { LayersIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import type { DesignObject } from "../objects/registry";
+import { isMatteBusy, subscribeMatteBusy } from "../services/matte-host";
 import { DockAction } from "./dock-action";
 
 interface BehindSubjectActionProps {
@@ -22,6 +24,7 @@ export function BehindSubjectAction({
   const { t } = useAppTranslate();
   const video = objects.find((candidate) => candidate.kind === "video");
   const on = Boolean(object.behind);
+  const working = useSyncExternalStore(subscribeMatteBusy, isMatteBusy);
 
   return (
     <DockAction
@@ -30,6 +33,7 @@ export function BehindSubjectAction({
       label={t("features.studio.behindSubject.label")}
       aria-label={t("features.studio.behindSubject.aria")}
       aria-pressed={on}
+      aria-busy={on && working}
       disabled={!video && !on}
       title={
         video || on ? undefined : t("features.studio.behindSubject.needsVideo")
