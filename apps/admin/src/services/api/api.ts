@@ -2698,7 +2698,7 @@ export interface components {
        * Version
        * @constant
        */
-      readonly version: 3;
+      readonly version: 1;
       /**
        * Requires
        * @description Drawing capabilities a client must have to show this template as designed. Recorded now; a client that lacks one is not yet asked to degrade.
@@ -2726,7 +2726,7 @@ export interface components {
        * Version
        * @constant
        */
-      readonly version: 3;
+      readonly version: 1;
       /**
        * Requires
        * @description Drawing capabilities a client must have to show this template as designed. Recorded now; a client that lacks one is not yet asked to degrade.
@@ -3512,10 +3512,10 @@ export interface components {
       /**
        * Schema Version
        * @description The version of the caption template format.
-       * @default 3
+       * @default 1
        * @constant
        */
-      readonly schema_version: 3;
+      readonly schema_version: 1;
       /**
        * Is Active
        * @description A hidden preset is no longer offered to users.

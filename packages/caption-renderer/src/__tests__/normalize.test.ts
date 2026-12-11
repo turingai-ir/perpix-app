@@ -24,18 +24,18 @@ describe("normalizeTemplate", () => {
       "x",
       [],
       {},
-      { version: 3 },
-      { version: 3, base: 7 },
+      { version: 1 },
+      { version: 1, base: 7 },
     ]) {
       const template = normalizeTemplate(junk);
-      expect(template.version).toBe(3);
+      expect(template.version).toBe(1);
       expect(template.base.font.size).toBeGreaterThan(0);
     }
   });
 
   it("clamps numbers and drops unknown kinds", () => {
     const template = normalizeTemplate({
-      version: 3,
+      version: 1,
       base: { font: { size: 9999, weight: 850 }, fill: { color: "red" } },
       layout: { anchor: "sideways", wordsPerPage: 99 },
       animators: [
@@ -59,23 +59,23 @@ describe("normalizeTemplate", () => {
     const roles = Object.fromEntries(
       Array.from({ length: 30 }, (_, i) => [`r${i}`, {}]),
     );
-    const template = normalizeTemplate({ version: 3, animators, roles });
+    const template = normalizeTemplate({ version: 1, animators, roles });
     expect(template.animators).toHaveLength(MAX_ANIMATORS);
     expect(Object.keys(template.roles).length).toBeLessThanOrEqual(7);
   });
 
   it("keeps an empty animator list the author chose", () => {
-    expect(normalizeTemplate({ version: 3, animators: [] }).animators).toEqual(
+    expect(normalizeTemplate({ version: 1, animators: [] }).animators).toEqual(
       [],
     );
-    expect(normalizeTemplate({ version: 3 }).animators.length).toBeGreaterThan(
+    expect(normalizeTemplate({ version: 1 }).animators.length).toBeGreaterThan(
       0,
     );
   });
 
   it("rejects role names that are not short lowercase words", () => {
     const template = normalizeTemplate({
-      version: 3,
+      version: 1,
       roles: { key: {}, __proto__: {}, "Bad Name": {}, normal: {} },
     });
     expect(Object.keys(template.roles)).toEqual(["key"]);
@@ -88,7 +88,7 @@ describe("normalizeTemplate", () => {
   });
 
   it("writes the schema version it reads", () => {
-    expect(CAPTION_CONFIG_SCHEMA_VERSION).toBe(3);
+    expect(CAPTION_CONFIG_SCHEMA_VERSION).toBe(1);
   });
 });
 
@@ -97,7 +97,7 @@ describe("animator presets", () => {
     const { ANIMATOR_PRESETS } = await import("../references");
     for (const [key, preset] of Object.entries(ANIMATOR_PRESETS)) {
       const template = normalizeTemplate({
-        version: 3,
+        version: 1,
         animators: [preset.animator],
       });
       const [animator] = template.animators;
@@ -111,7 +111,7 @@ describe("animator presets", () => {
 describe("decoration kinds and palette", () => {
   it("accepts the new kinds, clamps the count and keeps only colours in the palette", () => {
     const template = normalizeTemplate({
-      version: 3,
+      version: 1,
       base: {
         fill: {
           palette: [

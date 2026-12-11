@@ -1,5 +1,5 @@
 /** The version of the caption `config` this package writes; a preset stores it as `schema_version`. */
-export const CAPTION_CONFIG_SCHEMA_VERSION: 3 = 3;
+export const CAPTION_CONFIG_SCHEMA_VERSION: 1 = 1;
 
 export const MAX_ROLES = 7;
 export const MAX_ROLE_RULES = 8;
@@ -153,7 +153,7 @@ export interface RoleRule {
  * real frame; positions are fractions of the frame.
  */
 export interface CaptionTemplate {
-  version: 3;
+  version: 1;
   /** Drawing capabilities a client needs to show this as designed. Recorded; no client acts on it yet. */
   requires: string[];
   base: {
@@ -237,7 +237,7 @@ export const DEFAULT_DECORATION: Decoration = {
 };
 
 export const DEFAULT_TEMPLATE: CaptionTemplate = {
-  version: 3,
+  version: 1,
   requires: [],
   base: {
     font: { family: "Dastkhat", size: 72, weight: 800, italic: false },

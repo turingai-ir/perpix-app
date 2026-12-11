@@ -4,7 +4,7 @@
 
 ## قرارداد
 
-1. **قالب:** JSON نسخه‌ی ۳ از بک‌اند (`CaptionTemplate` در OpenAPI). فیلد `requires` فهرست قابلیت‌های لازم است؛ تا انتشار اپ بومی فقط ثبت می‌شود.
+1. **قالب:** JSON نسخه‌ی ۱ از بک‌اند (`CaptionTemplate` در OpenAPI). فیلد `requires` فهرست قابلیت‌های لازم است؛ تا انتشار اپ بومی فقط ثبت می‌شود.
 2. **فهرست دستور رسم:** نوع‌ها در `packages/caption-renderer/src/display-list.ts`. دستورها: `push` (انتقال، چرخش، مقیاس، برش، blur، شفافیت؛ شفافیت ≤ ۰ یعنی کل زیرشاخه رسم نمی‌شود)، `pop`، `rect`، `ellipse`، `polyline`، `star`، `text` و `cutout`.
 3. **اجراکننده:** چند صد خط بی‌منطق. مرجع: `canvas-executor.ts`. هر اندازه و رنگ همراه دستور می‌آید.
 4. **متن:** پلتفرم کلمه‌ی کامل را با `direction` صریح (`ltr` یا `rtl`) داخل جعبه می‌کشد. `letterSpacing` در WebKit اتصال حروف فارسی را می‌شکند؛ روی iOS هم آزموده شود.
@@ -17,7 +17,7 @@
 | :-- | :-- | :-- |
 | `packages/caption-renderer/golden/commands/*.json` | فهرست دستور هر قالب در ۴ زمان (`node golden/capture.mjs --commands`), ۱۰۸۰×۱۹۲۰، متن نمونه‌ی فارسی، عرض‌ها با Chrome و فونت Dastkhat اندازه‌گیری شده | **اجراکننده‌ی بومی** را آزمایش کنید: بدون چیدمان و بدون اندازه‌گیری، فقط رسم |
 | `golden/chromium`، `golden/webkit` | تصویر مرجع همان فریم‌ها (۵۴۰×۹۶۰) | مقایسه‌ی بصری با تلورانس (وب خودش با ۸ از ۲۵۵ در هر کانال تطبیق می‌دهد؛ بومی تلورانس بزرگ‌تر لازم دارد) |
-| `tests/fixtures/studio/caption_reference_templates.json` (بک‌اند) | ۲۶ قالب مرجع v3 | آزمون چیدمان و انیمیشن بومی |
+| `tests/fixtures/studio/caption_reference_templates.json` (بک‌اند) | ۲۶ قالب مرجع نسخه‌ی ۱ | آزمون چیدمان و انیمیشن بومی |
 
 ## ترتیب کار پیشنهادی
 

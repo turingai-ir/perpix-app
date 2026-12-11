@@ -219,7 +219,7 @@ const normalizeV3 = (raw: Raw): CaptionTemplate => {
 
   const hasList = (key: string) => Array.isArray(raw[key]);
   return {
-    version: 3,
+    version: 1,
     requires: requires(raw.requires),
     base: {
       font: {

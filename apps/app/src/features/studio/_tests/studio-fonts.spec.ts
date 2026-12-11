@@ -156,7 +156,7 @@ test("a design that uses a font this device does not have says so, and adding th
   const family = `uf-${hash.slice(0, 12)}`;
   const withFont = {
     ...caption,
-    template: { version: 3, base: { font: { family } } },
+    template: { version: 1, base: { font: { family } } },
   };
   await openStyle(page, { duration: 5, objects: [withFont] });
   await expect(

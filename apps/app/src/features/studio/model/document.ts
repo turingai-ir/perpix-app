@@ -13,7 +13,7 @@ import {
 } from "./background";
 
 /** The version of the document format the editor writes; the backend only stores it next to the document. */
-export const DOCUMENT_SCHEMA_VERSION = 3;
+export const DOCUMENT_SCHEMA_VERSION = 2;
 const ALLOWED_FPS = [24, 30, 60] as const;
 const DEFAULT_FPS = 30;
 type DocumentFps = (typeof ALLOWED_FPS)[number];
@@ -23,8 +23,6 @@ type Raw = Record<string, unknown>;
 /** What turns a document of version `n` into one of version `n + 1`. */
 const MIGRATIONS: Record<number, (raw: Raw) => Raw> = {
   1: (raw) => ({ ...raw, fps: DEFAULT_FPS }),
-  // Version 3 only adds the optional `behind` of an object; nothing in a version 2 document changes.
-  2: (raw) => raw,
 };
 
 /** Versions newer than the editor's are not opened: saving them would drop what this editor does not know. */
