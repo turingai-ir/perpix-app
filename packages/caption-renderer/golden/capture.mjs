@@ -1,0 +1,57 @@
+// Usage: node golden/capture.mjs [--check]   (run from packages/caption-renderer)
+// Renders every reference template at fixed times in system Chrome and writes or checks PNGs.
+import { createRequire } from "node:module";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "../../..");
+const requireFrom = (dir) => createRequire(path.join(dir, "package.json"));
+const { build } = createRequire(path.join(root, "node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/package.json"))("esbuild");
+const { chromium } = createRequire(path.join(root, "node_modules/.pnpm/playwright-core@1.65.1/node_modules/playwright-core/package.json"))("playwright-core");
+
+const TIMES = [600, 1500, 2700, 4600];
+const check = process.argv.includes("--check");
+const outDir = path.join(here, "chromium");
+
+const bundle = await build({
+  entryPoints: [path.join(here, "entry.ts")],
+  bundle: true,
+  write: false,
+  format: "iife",
+  target: "es2022",
+});
+const script = bundle.outputFiles[0].text;
+const font = (
+  await readFile(path.join(root, "packages/ui/src/fonts/dastkhat/Dastkhat-Variable.woff2"))
+).toString("base64");
+
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const page = await browser.newPage();
+await page.setContent("<!doctype html><body></body>");
+await page.addScriptTag({ content: script });
+await page.evaluate((b64) => window.goldenFont(b64), font);
+await mkdir(outDir, { recursive: true });
+
+let failures = 0;
+const names = await page.evaluate(() => window.goldenNames());
+for (const name of names) {
+  for (const time of TIMES) {
+    const url = await page.evaluate(([n, t]) => window.goldenFrame(n, t), [name, time]);
+    const file = path.join(outDir, `${name}-${time}.png`);
+    if (!check) {
+      await writeFile(file, Buffer.from(url.split(",")[1], "base64"));
+      continue;
+    }
+    const expected = `data:image/png;base64,${(await readFile(file)).toString("base64")}`;
+    const different = await page.evaluate(([a, b]) => window.goldenDiff(a, b), [expected, url]);
+    if (different > 0) {
+      failures++;
+      console.log(`DIFF ${name}@${time}: ${different}px`);
+    }
+  }
+}
+await browser.close();
+console.log(check ? (failures ? `${failures} frames differ` : "all frames match") : `wrote ${names.length * TIMES.length} frames`);
+process.exit(failures ? 1 : 0);
