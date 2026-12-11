@@ -2438,6 +2438,62 @@ export interface components {
      * @enum {string}
      */
     readonly AiTaskTypeEnum: "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
+    /** Animator */
+    readonly Animator: {
+      readonly select: components["schemas"]["Selector"];
+      /**
+       * Trigger
+       * @enum {string}
+       */
+      readonly trigger: "enter" | "exit" | "active" | "loop";
+      /**
+       * From
+       * @enum {string}
+       */
+      readonly from: "page" | "word";
+      /** Durationms */
+      readonly durationMs: number;
+      /** Delayms */
+      readonly delayMs: number;
+      /** Staggerms */
+      readonly staggerMs: number;
+      /**
+       * Ease
+       * @enum {string}
+       */
+      readonly ease:
+        | "linear"
+        | "power2.out"
+        | "power3.out"
+        | "power2.inOut"
+        | "back.out"
+        | "bounce.out"
+        | "elastic.out"
+        | "expo.out"
+        | "sine.inOut";
+      /**
+       * Props
+       * @description Each is [from, to]. Opacity, scale, scaleX, scaleY and reveal multiply; x and y (in font sizes), rotate and skewX (degrees), blur (px) and glow add; tint (0 to 1) mixes the text colour toward `tint`.
+       */
+      readonly props: {
+        readonly [key: string]: readonly [number, number];
+      };
+      readonly jitter: components["schemas"]["Jitter"];
+      /**
+       * Tint
+       * @description The colour `tint` mixes toward and the colour of `glow`.
+       */
+      readonly tint: string;
+      /** Seed */
+      readonly seed: number;
+      /**
+       * After
+       * @enum {string}
+       */
+      readonly after: "revert" | "keep";
+      /** Periodms */
+      readonly periodMs: number;
+    };
     /**
      * ApplicationErrorCode
      * @enum {integer}
@@ -2515,7 +2571,10 @@ export interface components {
       | 1907
       | 1908
       | 1909
-      | 1910;
+      | 1910
+      | 1911
+      | 1912
+      | 1913;
     /** ApplicationErrorResponse */
     readonly ApplicationErrorResponse: {
       /**
@@ -2570,6 +2629,27 @@ export interface components {
        */
       readonly created_at: string;
     };
+    /** Base */
+    readonly Base: {
+      readonly font: components["schemas"]["Font"];
+      readonly text: components["schemas"]["Text"];
+      readonly fill: components["schemas"]["Fill"];
+      readonly stroke: components["schemas"]["Stroke"];
+      readonly shadow: components["schemas"]["Shadow"];
+    };
+    /** Box */
+    readonly Box: {
+      /** Enabled */
+      readonly enabled: boolean;
+      /** Color */
+      readonly color: string;
+      /** Opacity */
+      readonly opacity: number;
+      /** Padding */
+      readonly padding: number;
+      /** Radius */
+      readonly radius: number;
+    };
     /** CaptionPresetListResponse */
     readonly CaptionPresetListResponse: {
       /** Items */
@@ -2592,10 +2672,7 @@ export interface components {
       readonly uuid: string;
       /** Name */
       readonly name: string;
-      /** Config */
-      readonly config: {
-        readonly [key: string]: unknown;
-      };
+      readonly config: components["schemas"]["CaptionTemplate-Output"];
       /** Schema Version */
       readonly schema_version: number;
       /** Is Active */
@@ -2614,6 +2691,62 @@ export interface components {
        * Format: date-time
        */
       readonly updated_at: string;
+    };
+    /** CaptionTemplate */
+    readonly "CaptionTemplate-Input": {
+      /**
+       * Version
+       * @constant
+       */
+      readonly version: 3;
+      /**
+       * Requires
+       * @description Drawing capabilities a client must have to show this template as designed. Recorded now; a client that lacks one is not yet asked to degrade.
+       */
+      readonly requires: readonly string[];
+      readonly base: components["schemas"]["Base"];
+      readonly layout: components["schemas"]["Layout"];
+      readonly box: components["schemas"]["Box"];
+      readonly states: components["schemas"]["States-Input"];
+      /** Roles */
+      readonly roles: {
+        readonly [key: string]: components["schemas"]["RoleStyle-Input"];
+      };
+      /** Rolerules */
+      readonly roleRules: readonly components["schemas"]["RoleRule"][];
+      /** Animators */
+      readonly animators: readonly components["schemas"]["Animator"][];
+      /** Decorations */
+      readonly decorations: readonly components["schemas"]["Decoration"][];
+      readonly emoji: components["schemas"]["Emoji"];
+    };
+    /** CaptionTemplate */
+    readonly "CaptionTemplate-Output": {
+      /**
+       * Version
+       * @constant
+       */
+      readonly version: 3;
+      /**
+       * Requires
+       * @description Drawing capabilities a client must have to show this template as designed. Recorded now; a client that lacks one is not yet asked to degrade.
+       */
+      readonly requires: readonly string[];
+      readonly base: components["schemas"]["Base"];
+      readonly layout: components["schemas"]["Layout"];
+      readonly box: components["schemas"]["Box"];
+      readonly states: components["schemas"]["States-Output"];
+      /** Roles */
+      readonly roles: {
+        readonly [key: string]: components["schemas"]["RoleStyle-Output"];
+      };
+      /** Rolerules */
+      readonly roleRules: readonly components["schemas"]["RoleRule"][];
+      /** Animators */
+      readonly animators: readonly components["schemas"]["Animator"][];
+      /** Decorations */
+      readonly decorations: readonly components["schemas"]["Decoration"][];
+      readonly emoji: components["schemas"]["Emoji"];
     };
     /** ChargeWalletRequest */
     readonly ChargeWalletRequest: {
@@ -2741,6 +2874,59 @@ export interface components {
        */
       readonly user_uuid: string;
     };
+    /** Decoration */
+    readonly Decoration: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      readonly kind:
+        | "pill"
+        | "underline"
+        | "marker"
+        | "wipe"
+        | "frame"
+        | "strike"
+        | "squiggle"
+        | "circle"
+        | "sparkle"
+        | "shine"
+        | "progress";
+      readonly select: components["schemas"]["DecorationSelect"];
+      /** Color */
+      readonly color: string;
+      /**
+       * Size
+       * @description Thickness of an underline or marker, or padding of a pill.
+       */
+      readonly size: number;
+      /** Radius */
+      readonly radius: number;
+      /**
+       * Reveal
+       * @enum {string}
+       */
+      readonly reveal: "fade" | "sweep";
+      /**
+       * Count
+       * @description How many stars a `sparkle` throws.
+       */
+      readonly count: number;
+    };
+    /** DecorationSelect */
+    readonly DecorationSelect: {
+      /** Roles */
+      readonly roles: readonly string[];
+      /** States */
+      readonly states: readonly components["schemas"]["WordState"][];
+    };
+    /** Emoji */
+    readonly Emoji: {
+      /** Enabled */
+      readonly enabled: boolean;
+      /** Size */
+      readonly size: number;
+    };
     /** FileManagerAdminDeleteBulkRequest */
     readonly FileManagerAdminDeleteBulkRequest: {
       /** File Uuids */
@@ -2839,6 +3025,28 @@ export interface components {
        * Format: date-time
        */
       readonly created_at: string;
+    };
+    /** Fill */
+    readonly Fill: {
+      /** Color */
+      readonly color: string;
+      readonly gradient: components["schemas"]["Gradient"];
+      /**
+       * Palette
+       * @description Colours the words take in turn, when a word has none of its own.
+       */
+      readonly palette: readonly string[];
+    };
+    /** Font */
+    readonly Font: {
+      /** Family */
+      readonly family: string;
+      /** Size */
+      readonly size: number;
+      /** Weight */
+      readonly weight: number;
+      /** Italic */
+      readonly italic: boolean;
     };
     /** GenerationActionRequest */
     readonly GenerationActionRequest: {
@@ -3002,10 +3210,51 @@ export interface components {
        */
       readonly updated_at: string;
     };
+    /** Gradient */
+    readonly Gradient: {
+      /** Enabled */
+      readonly enabled: boolean;
+      /** From */
+      readonly from: string;
+      /** To */
+      readonly to: string;
+    };
     /** HTTPValidationError */
     readonly HTTPValidationError: {
       /** Detail */
       readonly detail?: readonly components["schemas"]["ValidationError"][];
+    };
+    /** Jitter */
+    readonly Jitter: {
+      /** Rotate */
+      readonly rotate: number;
+      /** X */
+      readonly x: number;
+      /** Y */
+      readonly y: number;
+      /** Scale */
+      readonly scale: number;
+    };
+    /** Layout */
+    readonly Layout: {
+      /**
+       * Anchor
+       * @enum {string}
+       */
+      readonly anchor: "top" | "middle" | "bottom";
+      /** Offset */
+      readonly offset: number;
+      /** Maxwidth */
+      readonly maxWidth: number;
+      /** Wordsperpage */
+      readonly wordsPerPage: number;
+      /** Pausems */
+      readonly pauseMs: number;
+      /**
+       * Safezone
+       * @enum {string}
+       */
+      readonly safeZone: "none" | "reels";
     };
     /** MessageRow */
     readonly MessageRow: {
@@ -3213,6 +3462,41 @@ export interface components {
        */
       readonly created_at: string;
     };
+    /** RoleRule */
+    readonly RoleRule: {
+      /** Role */
+      readonly role: string;
+      /**
+       * When
+       * @enum {string}
+       */
+      readonly when: "number" | "longest" | "last";
+    };
+    /**
+     * RoleStyle
+     * @description What a role changes about a word. A missing key changes nothing.
+     */
+    readonly "RoleStyle-Input": {
+      /** Color */
+      readonly color?: string | null;
+      /** Scale */
+      readonly scale?: number | null;
+      /** Weight */
+      readonly weight?: number | null;
+      /** Italic */
+      readonly italic?: boolean | null;
+      /** Family */
+      readonly family?: string | null;
+      /** Uppercase */
+      readonly uppercase?: boolean | null;
+      /** Strokecolor */
+      readonly strokeColor?: string | null;
+      /** Strokewidth */
+      readonly strokeWidth?: number | null;
+    };
+    readonly "RoleStyle-Output": {
+      readonly [key: string]: unknown;
+    };
     /**
      * SaveAdminCaptionPresetRequest
      * @description An admin preset: which users are offered it, and where in the list.
@@ -3223,19 +3507,15 @@ export interface components {
        * @description Shown to the user.
        */
       readonly name: string;
-      /**
-       * Config
-       * @description The look of the caption, in the frontend's own format; the backend only keeps it.
-       */
-      readonly config: {
-        readonly [key: string]: unknown;
-      };
+      /** @description The look of the caption; every field is checked when it is saved. */
+      readonly config: components["schemas"]["CaptionTemplate-Input"];
       /**
        * Schema Version
-       * @description Which version of the frontend's format `config` is in.
-       * @default 1
+       * @description The version of the caption template format.
+       * @default 3
+       * @constant
        */
-      readonly schema_version: number;
+      readonly schema_version: 3;
       /**
        * Is Active
        * @description A hidden preset is no longer offered to users.
@@ -3248,6 +3528,29 @@ export interface components {
        * @default 0
        */
       readonly sort_order: number;
+    };
+    /** Selector */
+    readonly Selector: {
+      /**
+       * Scope
+       * @enum {string}
+       */
+      readonly scope: "page" | "line" | "word" | "char";
+      /**
+       * Roles
+       * @description Empty means every role.
+       */
+      readonly roles: readonly string[];
+      /**
+       * States
+       * @description Empty means every state; only words have one.
+       */
+      readonly states: readonly components["schemas"]["WordState"][];
+      /**
+       * Position
+       * @enum {string}
+       */
+      readonly position: "any" | "first" | "last" | "odd" | "even";
     };
     /** SessionsRow */
     readonly SessionsRow: {
@@ -3276,6 +3579,21 @@ export interface components {
        */
       readonly created_at: string;
     };
+    /** Shadow */
+    readonly Shadow: {
+      /** Enabled */
+      readonly enabled: boolean;
+      /** Color */
+      readonly color: string;
+      /** Blur */
+      readonly blur: number;
+      /** Offsetx */
+      readonly offsetX: number;
+      /** Offsety */
+      readonly offsetY: number;
+      /** Opacity */
+      readonly opacity: number;
+    };
     /**
      * SmsTestRequest
      * @example {
@@ -3297,6 +3615,39 @@ export interface components {
        * @constant
        */
       readonly status: "queued";
+    };
+    /** StateStyle */
+    readonly "StateStyle-Input": {
+      /** Color */
+      readonly color?: string | null;
+      /** Opacity */
+      readonly opacity?: number | null;
+      /** Scale */
+      readonly scale?: number | null;
+      /** Strokecolor */
+      readonly strokeColor?: string | null;
+    };
+    readonly "StateStyle-Output": {
+      readonly [key: string]: unknown;
+    };
+    /** States */
+    readonly "States-Input": {
+      readonly upcoming: components["schemas"]["StateStyle-Input"];
+      readonly active: components["schemas"]["StateStyle-Input"];
+      readonly spoken: components["schemas"]["StateStyle-Input"];
+    };
+    /** States */
+    readonly "States-Output": {
+      readonly upcoming: components["schemas"]["StateStyle-Output"];
+      readonly active: components["schemas"]["StateStyle-Output"];
+      readonly spoken: components["schemas"]["StateStyle-Output"];
+    };
+    /** Stroke */
+    readonly Stroke: {
+      /** Width */
+      readonly width: number;
+      /** Color */
+      readonly color: string;
     };
     /**
      * StudioPlanSettings
@@ -3476,6 +3827,20 @@ export interface components {
        * Format: date-time
        */
       readonly created_at: string;
+    };
+    /** Text */
+    readonly Text: {
+      /** Uppercase */
+      readonly uppercase: boolean;
+      /**
+       * Align
+       * @enum {string}
+       */
+      readonly align: "center" | "left" | "right";
+      /** Lineheight */
+      readonly lineHeight: number;
+      /** Letterspacing */
+      readonly letterSpacing: number;
     };
     /** TokensRow */
     readonly TokensRow: {
@@ -3732,6 +4097,11 @@ export interface components {
        */
       readonly created_at: string;
     };
+    /**
+     * WordState
+     * @enum {string}
+     */
+    readonly WordState: "upcoming" | "active" | "spoken";
     /** AccessTokenResponse */
     readonly AccessTokenResponse: {
       /** Access Token */
@@ -4113,17 +4483,24 @@ export type SchemaAiTaskMessageStatusEnum =
   components["schemas"]["AiTaskMessageStatusEnum"];
 export type SchemaAiTaskRuleEnum = components["schemas"]["AiTaskRuleEnum"];
 export type SchemaAiTaskTypeEnum = components["schemas"]["AiTaskTypeEnum"];
+export type SchemaAnimator = components["schemas"]["Animator"];
 export type SchemaApplicationErrorCode =
   components["schemas"]["ApplicationErrorCode"];
 export type SchemaApplicationErrorResponse =
   components["schemas"]["ApplicationErrorResponse"];
 export type SchemaAuditRow = components["schemas"]["AuditRow"];
+export type SchemaBase = components["schemas"]["Base"];
+export type SchemaBox = components["schemas"]["Box"];
 export type SchemaCaptionPresetListResponse =
   components["schemas"]["CaptionPresetListResponse"];
 export type SchemaCaptionPresetOrderRequest =
   components["schemas"]["CaptionPresetOrderRequest"];
 export type SchemaCaptionPresetResponse =
   components["schemas"]["CaptionPresetResponse"];
+export type SchemaCaptionTemplateInput =
+  components["schemas"]["CaptionTemplate-Input"];
+export type SchemaCaptionTemplateOutput =
+  components["schemas"]["CaptionTemplate-Output"];
 export type SchemaChargeWalletRequest =
   components["schemas"]["ChargeWalletRequest"];
 export type SchemaCreateSubscriptionPlanRequest =
@@ -4135,6 +4512,9 @@ export type SchemaCurrencyExchangeRateRefreshResponse =
 export type SchemaCurrencyUnitEnum = components["schemas"]["CurrencyUnitEnum"];
 export type SchemaDeactivateUserSubscriptionRequest =
   components["schemas"]["DeactivateUserSubscriptionRequest"];
+export type SchemaDecoration = components["schemas"]["Decoration"];
+export type SchemaDecorationSelect = components["schemas"]["DecorationSelect"];
+export type SchemaEmoji = components["schemas"]["Emoji"];
 export type SchemaFileManagerAdminDeleteBulkRequest =
   components["schemas"]["FileManagerAdminDeleteBulkRequest"];
 export type SchemaFileManagerAdminDeleteBulkResponse =
@@ -4146,6 +4526,8 @@ export type SchemaFileManagerAdminUpdateFileRequest =
 export type SchemaFileManagerPresignedUrlsResponse =
   components["schemas"]["FileManagerPresignedUrlsResponse"];
 export type SchemaFilesRow = components["schemas"]["FilesRow"];
+export type SchemaFill = components["schemas"]["Fill"];
+export type SchemaFont = components["schemas"]["Font"];
 export type SchemaGenerationActionRequest =
   components["schemas"]["GenerationActionRequest"];
 export type SchemaGenerationDetail = components["schemas"]["GenerationDetail"];
@@ -4165,8 +4547,11 @@ export type SchemaGenerationStatusEnum =
   components["schemas"]["GenerationStatusEnum"];
 export type SchemaGetWalletTransactionsResponse =
   components["schemas"]["GetWalletTransactionsResponse"];
+export type SchemaGradient = components["schemas"]["Gradient"];
 export type SchemaHttpValidationError =
   components["schemas"]["HTTPValidationError"];
+export type SchemaJitter = components["schemas"]["Jitter"];
+export type SchemaLayout = components["schemas"]["Layout"];
 export type SchemaMessageRow = components["schemas"]["MessageRow"];
 export type SchemaModelsRow = components["schemas"]["ModelsRow"];
 export type SchemaPaymentFinancialStatus =
@@ -4177,11 +4562,21 @@ export type SchemaPaymentsRow = components["schemas"]["PaymentsRow"];
 export type SchemaPlanSettings = components["schemas"]["PlanSettings"];
 export type SchemaPlansRow = components["schemas"]["PlansRow"];
 export type SchemaProvidersRow = components["schemas"]["ProvidersRow"];
+export type SchemaRoleRule = components["schemas"]["RoleRule"];
+export type SchemaRoleStyleInput = components["schemas"]["RoleStyle-Input"];
+export type SchemaRoleStyleOutput = components["schemas"]["RoleStyle-Output"];
 export type SchemaSaveAdminCaptionPresetRequest =
   components["schemas"]["SaveAdminCaptionPresetRequest"];
+export type SchemaSelector = components["schemas"]["Selector"];
 export type SchemaSessionsRow = components["schemas"]["SessionsRow"];
+export type SchemaShadow = components["schemas"]["Shadow"];
 export type SchemaSmsTestRequest = components["schemas"]["SmsTestRequest"];
 export type SchemaSmsTestResponse = components["schemas"]["SmsTestResponse"];
+export type SchemaStateStyleInput = components["schemas"]["StateStyle-Input"];
+export type SchemaStateStyleOutput = components["schemas"]["StateStyle-Output"];
+export type SchemaStatesInput = components["schemas"]["States-Input"];
+export type SchemaStatesOutput = components["schemas"]["States-Output"];
+export type SchemaStroke = components["schemas"]["Stroke"];
 export type SchemaStudioPlanSettings =
   components["schemas"]["StudioPlanSettings"];
 export type SchemaSubscriptionOperationRow =
@@ -4194,6 +4589,7 @@ export type SchemaSuperadminDeleteUserRequest =
 export type SchemaSupportedCurrency =
   components["schemas"]["SupportedCurrency"];
 export type SchemaTasksRow = components["schemas"]["TasksRow"];
+export type SchemaText = components["schemas"]["Text"];
 export type SchemaTokensRow = components["schemas"]["TokensRow"];
 export type SchemaTopupTierSchema = components["schemas"]["TopupTierSchema"];
 export type SchemaTransactionsRow = components["schemas"]["TransactionsRow"];
@@ -4212,6 +4608,7 @@ export type SchemaWalletTransactionResponse =
 export type SchemaWalletTransactionTypeEnum =
   components["schemas"]["WalletTransactionTypeEnum"];
 export type SchemaWalletsRow = components["schemas"]["WalletsRow"];
+export type SchemaWordState = components["schemas"]["WordState"];
 export type SchemaAccessTokenResponse =
   components["schemas"]["AccessTokenResponse"];
 export type SchemaApiTokenListResponse =
@@ -9182,6 +9579,28 @@ export const aiTaskRuleEnumValues: ReadonlyArray<
 export const aiTaskTypeEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AiTaskTypeEnum"]
 > = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const animatorTriggerValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Animator"]["trigger"]
+> = ["enter", "exit", "active", "loop"];
+export const animatorFromValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Animator"]["from"]
+> = ["page", "word"];
+export const animatorEaseValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Animator"]["ease"]
+> = [
+  "linear",
+  "power2.out",
+  "power3.out",
+  "power2.inOut",
+  "back.out",
+  "bounce.out",
+  "elastic.out",
+  "expo.out",
+  "sine.inOut",
+];
+export const animatorAfterValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Animator"]["after"]
+> = ["revert", "keep"];
 export const applicationErrorCodeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]
 > = [
@@ -9190,11 +9609,29 @@ export const applicationErrorCodeValues: ReadonlyArray<
   1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506,
   1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802,
   1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816,
-  1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910,
+  1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913,
 ];
 export const currencyUnitEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CurrencyUnitEnum"]
 > = ["USD", "IRR", "USDMICRO"];
+export const decorationKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Decoration"]["kind"]
+> = [
+  "pill",
+  "underline",
+  "marker",
+  "wipe",
+  "frame",
+  "strike",
+  "squiggle",
+  "circle",
+  "sparkle",
+  "shine",
+  "progress",
+];
+export const decorationRevealValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Decoration"]["reveal"]
+> = ["fade", "sweep"];
 export const generationFailureActionEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["GenerationFailureActionEnum"]
 > = ["MODIFY_INPUT", "RETRY_LATER", "RETRY_NOW", "CONTACT_SUPPORT"];
@@ -9227,21 +9664,42 @@ export const generationStatusEnumValues: ReadonlyArray<
   "FAILED",
   "NEEDS_REVIEW",
 ];
+export const layoutAnchorValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Layout"]["anchor"]
+> = ["top", "middle", "bottom"];
+export const layoutSafeZoneValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Layout"]["safeZone"]
+> = ["none", "reels"];
 export const paymentFinancialStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PaymentFinancialStatus"]
 > = ["PENDING", "SUCCEEDED", "CLOSED"];
 export const paymentFulfillmentStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PaymentFulfillmentStatus"]
 > = ["NOT_READY", "PENDING", "SUCCEEDED", "NEEDS_REVIEW"];
+export const roleRuleWhenValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["RoleRule"]["when"]
+> = ["number", "longest", "last"];
+export const selectorScopeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Selector"]["scope"]
+> = ["page", "line", "word", "char"];
+export const selectorPositionValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Selector"]["position"]
+> = ["any", "first", "last", "odd", "even"];
 export const supportedCurrencyValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SupportedCurrency"]
 > = ["IRR"];
+export const textAlignValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Text"]["align"]
+> = ["center", "left", "right"];
 export const walletOperationSourceEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WalletOperationSourceEnum"]
 > = ["admin", "ai_gateway_request", "ai_task_message", "subscription"];
 export const walletTransactionTypeEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WalletTransactionTypeEnum"]
 > = ["DEPOSIT", "WITHDRAW", "REFUND"];
+export const wordStateValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["WordState"]
+> = ["upcoming", "active", "spoken"];
 export const machineScopeValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["MachineScope"]
 > = [
@@ -9429,6 +9887,9 @@ export const ApplicationErrorCodeMap = {
   1908: 1908,
   1909: 1909,
   1910: 1910,
+  1911: 1911,
+  1912: 1912,
+  1913: 1913,
 } as const;
 export type ApplicationErrorCodeKey = keyof typeof ApplicationErrorCodeMap;
 export type ApplicationErrorCodeValue =
@@ -9541,6 +10002,14 @@ export type WalletTransactionTypeEnumKey =
   keyof typeof WalletTransactionTypeEnumMap;
 export type WalletTransactionTypeEnumValue =
   (typeof WalletTransactionTypeEnumMap)[WalletTransactionTypeEnumKey];
+
+export const WordStateMap = {
+  upcoming: "upcoming",
+  active: "active",
+  spoken: "spoken",
+} as const;
+export type WordStateKey = keyof typeof WordStateMap;
+export type WordStateValue = (typeof WordStateMap)[WordStateKey];
 
 export const MachineScopeMap = {
   "ai_registry:read": "ai_registry:read",
