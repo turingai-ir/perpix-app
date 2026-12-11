@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
     optimizeDeps: {
       exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/core"],
     },
-    assetsInclude: ["**/*.wasm"],
+    assetsInclude: ["**/*.wasm", "**/*.tflite"],
     define: {
       __APP_RELEASE__: JSON.stringify(appRelease),
     },
