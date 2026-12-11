@@ -154,7 +154,10 @@ export function DesignDock({
               onToggleMove={onToggleMove}
               onEdit={() => onEditText?.(selected.id)}
               object={selected}
-              onChange={(patch) => onChange({ ...selected, ...patch })}
+              // A panel patches only the object it was opened for, so the merge stays that object's own kind.
+              onChange={(patch) =>
+                onChange({ ...selected, ...patch } as DesignObject)
+              }
             />
           </>
         ) : null}

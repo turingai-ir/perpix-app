@@ -18,13 +18,18 @@ export const knownWords = (
   objects: readonly DesignObject[],
   video: VideoObject,
   latinWords = true,
+  speakers = false,
 ): SpokenWord[] | undefined => {
   const key = sourceKey(video);
   for (const other of objects) {
     if (other.kind !== "video" || other.id === video.id) continue;
     if (sourceKey(other) !== key) continue;
     const [caption] = captionsOfVideo(objects, other.id);
-    if (caption && (caption.latinWords ?? true) === latinWords) {
+    if (
+      caption &&
+      (caption.latinWords ?? true) === latinWords &&
+      (caption.speakers ?? false) === speakers
+    ) {
       return caption.words;
     }
   }

@@ -8,6 +8,7 @@ import {
 import { retimeWithOffset } from "../../model/offset-clip";
 import type { Timing } from "../../model/timeline";
 import { BASE_DEFAULTS, baseObjectSchema, type CanvasSize } from "../base";
+import { withSpeakerRoles } from "./speakers/speakers";
 
 const wordSchema: z.ZodType<CaptionWord> = z.object({
   text: z.string(),
@@ -16,6 +17,7 @@ const wordSchema: z.ZodType<CaptionWord> = z.object({
   emphasis: z.boolean().optional(),
   role: z.string().optional(),
   emoji: z.string().optional(),
+  speaker: z.string().optional(),
 });
 
 /**
@@ -60,6 +62,8 @@ export const captionObjectSchema = baseObjectSchema.extend({
    * this was kept has none and was made with the default (kept).
    */
   latinWords: z.boolean().optional(),
+  /** Whether the speakers were told apart when the words were made; a caption made before has none. */
+  speakers: z.boolean().optional(),
   /** Where in the words' time the clip starts, in seconds. */
   offset: z.number().min(0).default(0),
   /** The style it was picked from, to show which one is in use; the template is what is drawn. */
@@ -88,6 +92,8 @@ export interface SpokenWord {
   text: string;
   startMs: number;
   endMs: number;
+  /** Who said it (`1`, `2`...), when the speakers were told apart. */
+  speaker?: string;
 }
 
 const PERSIAN_LETTER = /[\u0600-\u06FF]/;
@@ -106,27 +112,34 @@ export const captionForVideo = (
   canvas: CanvasSize,
   style?: { uuid: string; config: unknown },
   latinWords = true,
-): CaptionObject => ({
-  id: crypto.randomUUID(),
-  kind: "caption",
-  videoId: video.id,
-  offset: video.offset,
-  latinWords,
-  words: spoken
+  speakers = false,
+): CaptionObject => {
+  const words = spoken
     .filter((word) => word.text.trim() !== "")
-    .map(({ text, startMs, endMs }) => ({
+    .map(({ text, startMs, endMs, speaker }) => ({
       text: persianPunctuation(text.trim()),
       startMs,
       endMs,
-    })),
-  ...(style ? { preset: style.uuid } : {}),
-  template: normalizeTemplate(style?.config),
-  x: canvas.width / 2,
-  y: canvas.height / 2,
-  width: canvas.width,
-  height: canvas.height,
-  rotation: 0,
-  ...BASE_DEFAULTS,
-  start: video.start,
-  duration: video.duration,
-});
+      ...(speakers && speaker !== undefined ? { speaker } : {}),
+    }));
+  const template = normalizeTemplate(style?.config);
+  return {
+    id: crypto.randomUUID(),
+    kind: "caption",
+    videoId: video.id,
+    offset: video.offset,
+    latinWords,
+    ...(speakers ? { speakers } : {}),
+    words,
+    ...(style ? { preset: style.uuid } : {}),
+    template: speakers ? withSpeakerRoles(template, words) : template,
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    width: canvas.width,
+    height: canvas.height,
+    rotation: 0,
+    ...BASE_DEFAULTS,
+    start: video.start,
+    duration: video.duration,
+  };
+};

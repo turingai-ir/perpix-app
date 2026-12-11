@@ -30,6 +30,7 @@ export async function transcribeFile(
   fileUuid: string,
   language: SpeechLanguage,
   latinWords: boolean,
+  speakers: boolean,
   signal: AbortSignal,
   onUpdate?: (transcript: Transcript) => void,
 ): Promise<Transcript> {
@@ -38,6 +39,7 @@ export async function transcribeFile(
     file_uuid: fileUuid,
     language,
     latin_words: latinWords,
+    speakers,
   });
   while (transcript.status === "PROCESSING") {
     onUpdate?.(transcript);
