@@ -13,7 +13,7 @@ import {
   speakersOf,
   withSpeakerColor,
   withSpeakerRoles,
-  withWordSpeaker,
+  withTurnSpeaker,
 } from "./speakers";
 
 const word = (text: string, speaker?: string): CaptionWord => ({
@@ -82,13 +82,39 @@ describe("a speaker's colour", () => {
   });
 });
 
-describe("withWordSpeaker", () => {
-  it("moves one word to another speaker and leaves the rest", () => {
-    const words = [word("a", "1"), word("b", "1")];
+describe("withTurnSpeaker", () => {
+  it("moves the whole turn of a word to another speaker", () => {
+    const words = [
+      word("a", "1"),
+      word("b", "1"),
+      word("c", "1"),
+      word("d", "2"),
+    ];
 
-    const result = withWordSpeaker(words, 1, "2");
+    const result = withTurnSpeaker(words, 1, "2");
 
-    expect(result.map((x) => x.speaker)).toEqual(["1", "2"]);
+    expect(result.map((x) => x.speaker)).toEqual(["2", "2", "2", "2"]);
     expect(words[1]?.speaker).toBe("1");
+  });
+
+  it("stops at the words of another speaker", () => {
+    const words = [
+      word("a", "1"),
+      word("b", "2"),
+      word("c", "2"),
+      word("d", "1"),
+    ];
+
+    const result = withTurnSpeaker(words, 2, "1");
+
+    expect(result.map((x) => x.speaker)).toEqual(["1", "1", "1", "1"]);
+  });
+
+  it("leaves the turns before and after alone", () => {
+    const words = [word("a", "1"), word("b", "2"), word("c", "1")];
+
+    const result = withTurnSpeaker(words, 1, "3");
+
+    expect(result.map((x) => x.speaker)).toEqual(["1", "3", "1"]);
   });
 });

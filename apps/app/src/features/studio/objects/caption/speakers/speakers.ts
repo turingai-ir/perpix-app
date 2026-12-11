@@ -59,12 +59,21 @@ export const withSpeakerColor = (
   };
 };
 
-/** The words with the one at `index` said by `speaker`. */
-export const withWordSpeaker = (
+/**
+ * The words with the whole turn of the word at `index` (the words around it said by the same speaker, without
+ * another speaker between) said by `speaker`. A wrong speaker is nearly always a whole turn, not one word.
+ */
+export const withTurnSpeaker = (
   words: readonly CaptionWord[],
   index: number,
   speaker: string,
-): CaptionWord[] =>
-  words.map((word, position) =>
-    position === index ? { ...word, speaker } : word,
+): CaptionWord[] => {
+  const was = words[index]?.speaker;
+  let from = index;
+  let to = index;
+  while (from > 0 && words[from - 1]?.speaker === was) from -= 1;
+  while (to < words.length - 1 && words[to + 1]?.speaker === was) to += 1;
+  return words.map((word, position) =>
+    position >= from && position <= to ? { ...word, speaker } : word,
   );
+};

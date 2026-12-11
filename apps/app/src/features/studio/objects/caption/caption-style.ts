@@ -7,6 +7,8 @@ import {
 import { isUserFont } from "../../model/user-font";
 import { isStudioFont } from "./studio-fonts";
 
+const SPEAKER_ROLE = /^speaker\d+$/;
+
 /** A preset's look in place of the caption's, keeping where the user put it and the font the user picked. */
 export const withPreset = (
   current: CaptionTemplate,
@@ -16,8 +18,13 @@ export const withPreset = (
   const keepsFont =
     isUserFont(current.base.font.family) ||
     isStudioFont(current.base.font.family);
+  // The colours of the speakers are the user's, not the style's, so they stay when a style is picked.
+  const speakers = Object.fromEntries(
+    Object.entries(current.roles).filter(([name]) => SPEAKER_ROLE.test(name)),
+  );
   return {
     ...next,
+    roles: { ...next.roles, ...speakers },
     base: keepsFont
       ? {
           ...next.base,

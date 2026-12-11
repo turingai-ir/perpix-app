@@ -23,6 +23,22 @@ describe("caption style", () => {
     expect(next.layout.safeZone).toBe("reels");
   });
 
+  it("keeps the colours of the speakers when another style is picked", () => {
+    const current = normalizeTemplate({
+      version: 2,
+      roles: { speaker1: { color: "#111111" }, speaker2: { color: "#222222" } },
+    });
+
+    const next = withPreset(current, {
+      version: 2,
+      roles: { key: { weight: 900 } },
+    });
+
+    expect(next.roles.speaker1?.color).toBe("#111111");
+    expect(next.roles.speaker2?.color).toBe("#222222");
+    expect(next.roles.key?.weight).toBe(900);
+  });
+
   it("changes only the font family", () => {
     const base = normalizeTemplate(undefined);
     const changed = withFont(base, "uf-0123456789ab");
