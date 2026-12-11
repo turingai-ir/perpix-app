@@ -3,12 +3,14 @@ import { executeCommands } from "../canvas-executor";
 import type { Command, TextLook } from "../display-list";
 
 /** A context that writes down what it is asked to do, and every value it is given. */
-const recorder = () => {
+const recorder = (withFilter = true) => {
   const log: string[] = [];
   const target: Record<string, unknown> = { globalAlpha: 1 };
+  if (withFilter) target.filter = "none";
   const ctx = new Proxy(target, {
     get(_, key: string) {
       if (key in target) return target[key];
+      if (key === "getTransform") return () => ({ a: 1, b: 0, c: 0, d: 1 });
       return (...args: unknown[]) => {
         log.push(
           `${key}(${args.map((a) => (typeof a === "object" ? "obj" : a)).join(",")})`,
@@ -176,5 +178,34 @@ describe("executeCommands", () => {
     expect(outer.log[draw - 1]).toBe("filter=blur(6px)");
     expect(outer.log[draw]).toBe("drawImage(obj,-10,-20,100,50)");
     expect(outer.log[draw + 1]).toBe("filter=none");
+  });
+  it("blurs by shrinking the picture when the context has no filter", () => {
+    const inner = recorder();
+    class FakeCanvas {
+      constructor(
+        public width: number,
+        public height: number,
+      ) {}
+      getContext() {
+        return inner.ctx;
+      }
+    }
+    vi.stubGlobal("OffscreenCanvas", FakeCanvas);
+    vi.stubGlobal("document", undefined);
+    const outer = recorder(false);
+    executeCommands(outer.ctx, [
+      {
+        op: "push",
+        blur: { radius: 6, bounds: { x: -10, y: -20, width: 100, height: 50 } },
+      },
+      { op: "rect", width: 5, height: 5, fill: "#fff" },
+      { op: "pop" },
+    ]);
+    expect(inner.log).toContain("setTransform(1,0,0,1,10,20)");
+    expect(inner.log).toContain("rect(0,0,5,5)");
+    expect(outer.log).not.toContain("rect(0,0,5,5)");
+    expect(outer.log.some((entry) => entry.startsWith("filter"))).toBe(false);
+    const draw = outer.log.findIndex((entry) => entry.startsWith("drawImage"));
+    expect(outer.log[draw]).toBe("drawImage(obj,-10,-20,100,50)");
   });
 });

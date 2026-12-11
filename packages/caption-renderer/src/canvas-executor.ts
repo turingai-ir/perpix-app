@@ -120,6 +120,82 @@ const drawText = (ctx: Ctx, command: Extract<Command, { op: "text" }>) => {
  * Draws a list of commands on a canvas, in the canvas's own pixels. Nothing is
  * decided here: every size and colour came with the commands.
  */
+const resample = (
+  source: CanvasImageSource,
+  size: { w: number; h: number },
+): CanvasImageSource => {
+  const canvas = makeCanvas(size.w, size.h);
+  const target = canvas.getContext("2d") as Ctx;
+  target.imageSmoothingEnabled = true;
+  target.imageSmoothingQuality = "high";
+  target.drawImage(source, 0, 0, size.w, size.h);
+  return canvas as CanvasImageSource;
+};
+
+const supportsFilter = (ctx: Ctx) => "filter" in ctx;
+
+/**
+ * Blur for engines without `ctx.filter` (WebKit): shrink the picture so the
+ * blur radius becomes about one pixel, then stretch it back with smoothing.
+ * It is an approximation of a Gaussian, enough for the short blur transitions.
+ */
+const drawBlurredByScaling = (
+  ctx: Ctx,
+  source: CanvasImageSource,
+  radius: number,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+) => {
+  const m = ctx.getTransform();
+  const deviceRadius = radius * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+  // Halving in steps averages every pixel; one big jump would skip most of them.
+  const steps = Math.min(
+    6,
+    Math.max(1, Math.round(Math.log2(deviceRadius + 1)) + 2),
+  );
+  const sizes = [
+    { w: Math.max(1, Math.round(width)), h: Math.max(1, Math.round(height)) },
+  ];
+  for (let i = 0; i < steps; i++) {
+    const last = sizes[sizes.length - 1];
+    sizes.push({
+      w: Math.max(1, Math.ceil(last.w / 2)),
+      h: Math.max(1, Math.ceil(last.h / 2)),
+    });
+  }
+  let from: CanvasImageSource = source;
+  for (let i = 1; i < sizes.length; i++) from = resample(from, sizes[i]);
+  for (let i = sizes.length - 2; i >= 1; i--) from = resample(from, sizes[i]);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(from, x, y, width, height);
+  ctx.restore();
+};
+
+const drawBlurred = (
+  ctx: Ctx,
+  canvas: unknown,
+  radius: number,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+) => {
+  const image = canvas as CanvasImageSource;
+  if (radius <= 0) {
+    ctx.drawImage(image, x, y, width, height);
+  } else if (supportsFilter(ctx)) {
+    ctx.filter = `blur(${radius}px)`;
+    ctx.drawImage(image, x, y, width, height);
+    ctx.filter = "none";
+  } else {
+    drawBlurredByScaling(ctx, image, radius, x, y, width, height);
+  }
+};
+
 export const executeCommands = (ctx: Ctx, commands: readonly Command[]) => {
   const open: Open[] = [];
   let current: Ctx = ctx;
@@ -188,15 +264,7 @@ export const executeCommands = (ctx: Ctx, commands: readonly Command[]) => {
         if (entry.clipped) entry.inner.restore();
         if (entry.blur) {
           const { canvas, radius, x, y, width, height } = entry.blur;
-          if (radius > 0) entry.outer.filter = `blur(${radius}px)`;
-          entry.outer.drawImage(
-            canvas as CanvasImageSource,
-            x,
-            y,
-            width,
-            height,
-          );
-          if (radius > 0) entry.outer.filter = "none";
+          drawBlurred(entry.outer, canvas, radius, x, y, width, height);
         }
         entry.outer.restore();
         current = entry.outer;
