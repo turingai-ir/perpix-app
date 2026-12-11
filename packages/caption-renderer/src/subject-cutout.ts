@@ -46,11 +46,37 @@ export const maskToImage = (mask: SubjectMask): CanvasImageSource => {
   return canvas as CanvasImageSource;
 };
 
+let scratch: OffscreenCanvas | HTMLCanvasElement | null = null;
+
 /**
- * Draws `frame` on `ctx` over the rectangle `x, y, width, height`, but only
- * where the mask says the subject is. The mask is smaller than the frame and
- * is stretched with smoothing, which also softens its edge.
+ * `frame` cut to the subject: the picture is `width` by `height` and is
+ * transparent wherever the mask says background. The mask is smaller than the
+ * frame and is stretched with smoothing, which also softens its edge. The
+ * returned canvas is reused by the next call, so draw it before asking again.
  */
+export const subjectLayer = (
+  frame: CanvasImageSource,
+  mask: CanvasImageSource,
+  width: number,
+  height: number,
+): CanvasImageSource => {
+  const w = Math.max(1, Math.round(width));
+  const h = Math.max(1, Math.round(height));
+  if (!scratch || scratch.width !== w || scratch.height !== h) {
+    scratch = makeCanvas(w, h);
+  }
+  const ctx = scratch.getContext("2d") as Ctx;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.clearRect(0, 0, w, h);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(frame, 0, 0, w, h);
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.drawImage(mask, 0, 0, w, h);
+  ctx.globalCompositeOperation = "source-over";
+  return scratch as CanvasImageSource;
+};
+
+/** Draws the subject of `frame` on `ctx` over the rectangle `x, y, width, height`. */
 export const drawSubject = (
   ctx: Ctx,
   frame: CanvasImageSource,
@@ -60,13 +86,5 @@ export const drawSubject = (
   width: number,
   height: number,
 ) => {
-  const w = Math.max(1, Math.round(width));
-  const h = Math.max(1, Math.round(height));
-  const layer = makeCanvas(w, h);
-  const layerCtx = layer.getContext("2d") as Ctx;
-  layerCtx.imageSmoothingEnabled = true;
-  layerCtx.drawImage(frame, 0, 0, w, h);
-  layerCtx.globalCompositeOperation = "destination-in";
-  layerCtx.drawImage(mask, 0, 0, w, h);
-  ctx.drawImage(layer as CanvasImageSource, x, y, width, height);
+  ctx.drawImage(subjectLayer(frame, mask, width, height), x, y, width, height);
 };

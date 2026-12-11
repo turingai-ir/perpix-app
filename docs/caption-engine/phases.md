@@ -133,7 +133,7 @@
 6. اعتبارسنجی ماسک (WebGPU گاهی ماسک خالی می‌دهد) و فالبک.
 7. بودجه‌ی کارایی و آزمون روی iPhone.
 
-**وضعیت:** بخش بدون وابستگی انجام شد: دستور `cutout` در فهرست دستورها، قلاب `cutout` در اجراکننده (میزبان فریم و ماسک را می‌کشد)، و `drawSubject` / `isUsableMask` / `maskCoverage` در `subject-cutout.ts` (گام ۶ اعتبارسنجی ماسک). **نصب شد:** `@mediapipe/tasks-vision@1.3.0` (D10) با مدل `selfie_segmenter.tflite` داخل مخزن (`apps/app/src/features/studio/matte/`)؛ در Chrome دسکتاپ داخل module Worker بارگذاری و اجرا شد (≈۱۴ تا ۱۶ms برای هر فریم، فقط به origin خودمان درخواست می‌زند). نمونه‌ی واقعی با آدم و iPhone هنوز آزموده نشده. **منتظر:** Worker و کش OPFS، `behind` در سند، رابط و i18n، اکسپورت.
+**وضعیت:** بخش بدون وابستگی انجام شد: دستور `cutout` در فهرست دستورها، قلاب `cutout` در اجراکننده (میزبان فریم و ماسک را می‌کشد)، و `drawSubject` / `isUsableMask` / `maskCoverage` در `subject-cutout.ts` (گام ۶ اعتبارسنجی ماسک). **نصب شد:** `@mediapipe/tasks-vision@1.3.0` (D10) با مدل `selfie_segmenter.tflite` داخل مخزن (`apps/app/src/features/studio/matte/`)؛ در Chrome دسکتاپ داخل module Worker بارگذاری و اجرا شد (≈۱۴ تا ۱۶ms برای هر فریم، فقط به origin خودمان درخواست می‌زند). نمونه‌ی واقعی با آدم و iPhone هنوز آزموده نشده. **انجام شد:** فیلد `behind:{videoId}` روی همه‌ی آبجکت‌ها، نسخه‌ی سند ۳، `video-mattes.ts` و رسم cutout در `paintObjects` (با transform خود ویدیو؛ بدون ماسک، آبجکت جلو می‌ماند). **منتظر:** Worker ماسک‌سازی و کش OPFS، `behind` در سند، رابط و i18n، اکسپورت.
 
 **معیار خروج:** ویدیوی نمونه با متن پشت سوژه در پیش‌نمایش و خروجی یکسان؛ بدون آپلود ویدیو؛ بسته و مدل از npm/سرور خودمان.
 

@@ -1,6 +1,9 @@
 import type { Painter } from "../objects/base";
 import type { DesignObject } from "../objects/registry";
 import { paintOf } from "../objects/painters";
+import { subjectLayer } from "@perpix/caption-renderer";
+import { videoFrame } from "../objects/video/video-frames";
+import { videoMatte } from "../objects/video/video-mattes";
 import type { DesignDocument } from "./document";
 import { poseAt } from "./animation/pose";
 import { isVisibleAt } from "./timeline";
@@ -17,6 +20,41 @@ type PaintObject = (
   object: DesignObject,
   time: number,
 ) => void;
+
+/**
+ * Lays the people of the video `videoId` back over what is painted so far, so an object drawn just before this
+ * seems to stand behind them. It follows the video's own place and pose, not the object's. Without a frame or a
+ * matte (not made yet, or analysis failed) it draws nothing and the object stays in front.
+ */
+function paintCutout(
+  painter: Painter,
+  objects: readonly DesignObject[],
+  videoId: string,
+  time: number,
+  duration: number,
+  allVisible: boolean,
+): void {
+  const video = objects.find((o) => o.id === videoId && o.kind === "video");
+  if (!video || (!allVisible && !isVisibleAt(video, time, duration))) return;
+  const frame = videoFrame(video.id);
+  const matte = videoMatte(video.id);
+  if (!frame || !matte) return;
+  const pose = poseAt(video, time);
+  painter.save();
+  painter.globalAlpha = video.opacity * pose.opacity;
+  painter.translate(video.x + pose.dx, video.y + pose.dy);
+  painter.rotate((video.rotation * Math.PI) / 180);
+  if (pose.scale !== 1) painter.scale(pose.scale, pose.scale);
+  painter.translate(-video.width / 2, -video.height / 2);
+  painter.drawImage(
+    subjectLayer(frame, matte, video.width, video.height),
+    0,
+    0,
+    video.width,
+    video.height,
+  );
+  painter.restore();
+}
 
 /** Paints `objects`, bottom first, as they are at `time`; the ones that are off at that moment are skipped. */
 export function paintObjects(
@@ -38,6 +76,16 @@ export function paintObjects(
     painter.translate(-object.width / 2, -object.height / 2);
     paintObject(painter, object, time);
     painter.restore();
+    if (object.behind) {
+      paintCutout(
+        painter,
+        objects,
+        object.behind.videoId,
+        time,
+        duration,
+        allVisible,
+      );
+    }
   }
 }
 

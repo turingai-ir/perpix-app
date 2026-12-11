@@ -29,6 +29,11 @@ export const baseObjectSchema = z.object({
   opacity: z.number().min(0).max(1).default(1),
   /** How the object comes in and goes out of the design. */
   animation: animationSchema.default({}),
+  /**
+   * The video whose people stand in front of this object, by the video object's id. Absent means the object is
+   * in front of everything below it. The mask itself is not in the document: it is made from the video.
+   */
+  behind: z.object({ videoId: z.string() }).optional(),
 });
 export type BaseObject = z.infer<typeof baseObjectSchema>;
 
