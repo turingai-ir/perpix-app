@@ -17,12 +17,13 @@ import { type Playhead } from "../hooks/use-playhead";
 import { resolveDockContext, type DockContext } from "../model/dock-context";
 import type { CanvasSize } from "../objects/base";
 import type { CaptionObject } from "../objects/caption/caption-model";
-import { definitionOf, type DesignObject } from "../objects/registry";
+import { type DesignObject } from "../objects/registry";
 import type { VideoObject } from "../objects/video/video-model";
 import { useMediaStatus } from "../objects/video/use-media-status";
 import { VideoRecoveryAction } from "../objects/video/video-recovery-action";
 import { DenoiseAction } from "../objects/video/denoise-action";
 import { DockAction } from "./dock-action";
+import { SelectedProperties } from "./selected-properties";
 
 interface DesignDockProps {
   designId: string;
@@ -132,7 +133,6 @@ export function DesignDock({
 
   if (context.mode === "object" && context.selected) {
     const selected = context.selected;
-    const { Properties } = definitionOf(selected);
     return (
       <Toolbar aria-label={t("features.studio.editor.selection")}>
         <DockAction
@@ -141,26 +141,19 @@ export function DesignDock({
           aria-label={t("features.studio.dock.back")}
           onClick={onDeselect}
         />
-        {Properties ? (
-          <>
-            <ToolbarSeparator />
-            <Properties
-              designId={designId}
-              canvas={canvas}
-              objects={objects}
-              onAdd={onAdd}
-              onSwap={(next) => onSwap(selected.id, next)}
-              moving={moving}
-              onToggleMove={onToggleMove}
-              onEdit={() => onEditText?.(selected.id)}
-              object={selected}
-              // A panel patches only the object it was opened for, so the merge stays that object's own kind.
-              onChange={(patch) =>
-                onChange({ ...selected, ...patch } as DesignObject)
-              }
-            />
-          </>
-        ) : null}
+        <ToolbarSeparator />
+        <SelectedProperties
+          designId={designId}
+          canvas={canvas}
+          objects={objects}
+          selected={selected}
+          moving={moving}
+          onToggleMove={onToggleMove}
+          onAdd={onAdd}
+          onSwap={onSwap}
+          onChange={onChange}
+          onEditText={onEditText}
+        />
         <ToolbarSeparator />
         <DockAction
           variant="destructive"

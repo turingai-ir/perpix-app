@@ -65,10 +65,11 @@ export interface ObjectPainter<T extends KindedObject> {
   paint: (painter: Painter, object: T, time: number) => void;
 }
 
-/** The fields of an object that a property panel may change; its identity and kind never change. */
-type ObjectPatch<T extends KindedObject> = T extends unknown
-  ? Partial<Omit<T, "id" | "kind">>
-  : never;
+/**
+ * The fields of an object that a property panel may change; its identity and kind never change. Not spread over
+ * a union: each kind has its own panel, and a generic `T` then merges with its own patch without a cast.
+ */
+type ObjectPatch<T extends KindedObject> = Partial<Omit<T, "id" | "kind">>;
 
 /** How a kind of object may be transformed on the canvas. */
 export interface TransformRules {

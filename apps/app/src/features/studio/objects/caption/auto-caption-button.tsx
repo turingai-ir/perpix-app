@@ -68,9 +68,7 @@ export function AutoCaptionPanel({
   const { t } = useAppTranslate();
   const [language, setLanguage] = useState<SpeechLanguage>("auto");
   const [latinWords, setLatinWords] = useState(true);
-  const [speakers, setSpeakers] = useState(false);
   const latinWordsId = useId();
-  const speakersId = useId();
   const languageLabelId = useId();
   const [working, setWorking] = useState(false);
   const running = useRef<AbortController | null>(null);
@@ -89,7 +87,7 @@ export function AutoCaptionPanel({
   const { openPricingFeature } = usePricingFeature();
   const status = quota?.status;
   // Words already made for this file in the design cost nothing, so a used-up day does not stop them.
-  const free = knownWords(objects, video, latinWords, speakers) !== undefined;
+  const free = knownWords(objects, video, latinWords) !== undefined;
   const blocked = !free && (status === "REACHED" || status === "NOT_INCLUDED");
   const upgrade = () => {
     onOpenChange(false);
@@ -125,21 +123,14 @@ export function AutoCaptionPanel({
     try {
       // The same file heard before in this design is not paid for again.
       const words =
-        knownWords(objects, video, latinWords, speakers) ??
-        (await run(video, language, latinWords, speakers, controller.signal));
+        knownWords(objects, video, latinWords) ??
+        (await run(video, language, latinWords, false, controller.signal));
       if (words.length === 0) {
         toast.warning(t("features.studio.caption.noSpeech"));
         return;
       }
       const first = presets.data?.system.find((preset) => preset.is_active);
-      const caption = captionForVideo(
-        video,
-        words,
-        canvas,
-        first,
-        latinWords,
-        speakers,
-      );
+      const caption = captionForVideo(video, words, canvas, first, latinWords);
       onAdd(caption);
       toast.success(t("features.studio.caption.created"));
       onOpenChange(false);
@@ -326,35 +317,6 @@ export function AutoCaptionPanel({
                   checked={latinWords}
                   disabled={working}
                   onCheckedChange={setLatinWords}
-                />
-              </label>
-              <label
-                htmlFor={speakersId}
-                className="flex cursor-pointer items-center justify-between gap-group p-inset"
-              >
-                <span className="min-w-0 flex-1">
-                  <Typography
-                    render={<span />}
-                    variant="subhead"
-                    weight="medium"
-                    className="block"
-                  >
-                    {t("features.studio.caption.speakers")}
-                  </Typography>
-                  <Typography
-                    render={<span />}
-                    variant="footnote"
-                    tone="muted"
-                    className="block"
-                  >
-                    {t("features.studio.caption.speakersHint")}
-                  </Typography>
-                </span>
-                <Switch
-                  id={speakersId}
-                  checked={speakers}
-                  disabled={working}
-                  onCheckedChange={setSpeakers}
                 />
               </label>
               <DictionaryEntryRow
