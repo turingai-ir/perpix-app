@@ -13,6 +13,7 @@ interface ServerWord {
   emphasis?: boolean;
   role?: string;
   emoji?: string;
+  speaker?: string;
 }
 
 const word = ({

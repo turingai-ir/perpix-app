@@ -60,12 +60,22 @@ const align = (
   return segments;
 };
 
-/** The marks of a word that stay on the words typed in its place; the emoji sits on the first of them only. */
+/**
+ * The marks of a word that stay on the words typed in its place; the emoji sits on the first of them only. The
+ * speaker is every word's: whoever said the old words says the new ones.
+ */
 const marks = (from: CaptionWord, first: boolean) => ({
   ...(from.emphasis === undefined ? {} : { emphasis: from.emphasis }),
   ...(from.role === undefined ? {} : { role: from.role }),
+  ...(from.speaker === undefined ? {} : { speaker: from.speaker }),
   ...(first && from.emoji !== undefined ? { emoji: from.emoji } : {}),
 });
+
+/** A word added after `left` is said by the same speaker and carries no other mark. */
+const speaking = (left: CaptionWord | undefined): CaptionWord | undefined =>
+  left?.speaker === undefined
+    ? undefined
+    : { text: "", startMs: 0, endMs: 0, speaker: left.speaker };
 
 /** `tokens` laid over `[start, end)` one after the other, each as long as its share of the letters, none under `minMs`. */
 const spread = (
@@ -166,6 +176,8 @@ export const retimeSlice = (
         ...spread(segment.tokens, first.startMs + pushed, last.endMs, minMs, {
           ...styled,
           ...(emoji ? { emoji: emoji.emoji } : {}),
+          // The words that replace a stretch are said by whoever began it.
+          ...(first.speaker === undefined ? {} : { speaker: first.speaker }),
         }),
       );
       pushed = 0;
@@ -185,7 +197,9 @@ export const retimeSlice = (
     const want = added * minMs;
     if (room >= want) {
       const size = Math.min(room, added * INSERTED_MS);
-      result.push(...spread(segment.tokens, from, from + size, minMs));
+      result.push(
+        ...spread(segment.tokens, from, from + size, minMs, speaking(left)),
+      );
       continue;
     }
     // No pause to take: the word before gives up the end of its time, and the one after the start of its.
@@ -198,7 +212,9 @@ export const retimeSlice = (
       result[result.length - 1] = { ...left, endMs: left.endMs - fromLeft };
     }
     const start = from - Math.max(0, fromLeft);
-    result.push(...spread(segment.tokens, start, start + want, minMs));
+    result.push(
+      ...spread(segment.tokens, start, start + want, minMs, speaking(left)),
+    );
     pushed = Math.max(0, fromRight - Math.max(0, room));
   }
 
