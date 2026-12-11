@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../..");
 const requireFrom = (dir) => createRequire(path.join(dir, "package.json"));
 const { build } = createRequire(path.join(root, "node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/package.json"))("esbuild");
-const { chromium } = createRequire(path.join(root, "node_modules/.pnpm/playwright-core@1.65.1/node_modules/playwright-core/package.json"))("playwright-core");
+const { chromium, webkit } = createRequire(path.join(root, "node_modules/.pnpm/playwright-core@1.65.1/node_modules/playwright-core/package.json"))("playwright-core");
 
 const TIMES = [600, 1500, 2700, 4600];
 const check = process.argv.includes("--check");
@@ -27,7 +27,9 @@ const font = (
   await readFile(path.join(root, "packages/ui/src/fonts/dastkhat/Dastkhat-Variable.woff2"))
 ).toString("base64");
 
-const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+// `--browser=webkit` renders in WebKit; with `--check` it is compared against the Chromium frames.
+const engine = process.argv.find((a) => a.startsWith("--browser="))?.split("=")[1] ?? "chromium";
+const browser = engine === "webkit" ? await webkit.launch() : await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
 const page = await browser.newPage();
 await page.setContent("<!doctype html><body></body>");
 await page.addScriptTag({ content: script });
@@ -35,11 +37,13 @@ await page.evaluate((b64) => window.goldenFont(b64), font);
 await mkdir(outDir, { recursive: true });
 
 let failures = 0;
+const diffs = new Map();
 const names = await page.evaluate(() => window.goldenNames());
 for (const name of names) {
   for (const time of TIMES) {
     const url = await page.evaluate(([n, t]) => window.goldenFrame(n, t), [name, time]);
     const file = path.join(outDir, `${name}-${time}.png`);
+    if (!check && engine !== "chromium") throw new Error("write Chromium frames only");
     if (!check) {
       await writeFile(file, Buffer.from(url.split(",")[1], "base64"));
       continue;
@@ -49,6 +53,7 @@ for (const name of names) {
     if (different > 0) {
       failures++;
       console.log(`DIFF ${name}@${time}: ${different}px`);
+      diffs.set(name, (diffs.get(name) ?? 0) + different);
     }
   }
 }
