@@ -8,26 +8,13 @@ import {
   Text,
   type TextConfig,
 } from "./konva";
-import {
-  combine,
-  emojiState,
-  evaluate,
-  stateProgress,
-  wordStateAt,
-  type Transform,
-  type Unit,
-} from "./animators";
-import { mixColors } from "./colors";
+import type { Transform } from "./animators";
+import { evaluateFrame, type TextPaint } from "./frame-state";
 import { captionDirection } from "./caption-bidi";
 import { makeDecoration, type DecorationInstance } from "./decorations";
 import { layoutPage, pageMetrics } from "./page-layout";
 import { NORMAL_ROLE, roleOf } from "./roles";
-import type {
-  CaptionTemplate,
-  Decoration,
-  RoleStyle,
-  WordStateName,
-} from "./template";
+import type { CaptionTemplate, Decoration, RoleStyle } from "./template";
 import {
   buildPages,
   isRtl,
@@ -341,17 +328,23 @@ export class CaptionRenderer {
   }
 
   private update(built: Built, page: CaptionPage, timeMs: number) {
-    const { template } = this;
-    const { fontSize, lineCount, scale } = built;
-    const hasChars = template.animators.some((a) => a.select.scope === "char");
-    const pageUnit: Unit = {
-      scope: "page",
-      index: 0,
-      count: 1,
-      role: NORMAL_ROLE,
-      seedIndex: 0,
-    };
-    const block = evaluate(template, pageUnit, page, timeMs);
+    const { fontSize, scale } = built;
+    const frame = evaluateFrame({
+      template: this.template,
+      page,
+      timeMs,
+      scale,
+      lineCount: built.lineCount,
+      words: built.words.map((placed) => ({
+        word: placed.word,
+        role: placed.role,
+        roleStyle: placed.roleStyle,
+        index: placed.index,
+        gradient: placed.gradient,
+        chars: placed.chars.length,
+        decorations: placed.decorations.map(({ decoration }) => decoration),
+      })),
+    });
     const blurred: Array<{ node: Node; bounds: Bounds; radius: number }> = [];
     const place = (
       node: Node,
@@ -373,127 +366,45 @@ export class CaptionRenderer {
         blurred.push({ node, bounds, radius: tr.blur * scale });
       else if (node.isCached()) node.clearCache();
     };
+    const paint = (text: Text, look: TextPaint) => {
+      text.fillPriority(look.gradient ? "linear-gradient" : "color");
+      text.fill(look.fill);
+      text.stroke(look.stroke);
+      text.setAttrs({
+        shadowEnabled: look.shadow.enabled,
+        shadowColor: look.shadow.color,
+        shadowBlur: look.shadow.blur,
+        shadowOffset: { x: look.shadow.offsetX, y: look.shadow.offsetY },
+        shadowOpacity: look.shadow.opacity,
+      });
+    };
 
-    place(built.block, built.centerX, built.centerY, block, built.blockBounds);
-    const span = Math.max(1, page.endMs - page.startMs);
+    place(
+      built.block,
+      built.centerX,
+      built.centerY,
+      frame.block,
+      built.blockBounds,
+    );
     for (const bar of built.bars) {
-      const covered =
-        bar.full * Math.min(1, Math.max(0, (timeMs - page.startMs) / span));
+      const covered = bar.full * frame.bar;
       bar.rect.width(covered);
       bar.rect.offsetX(bar.rtl ? covered - bar.full : 0);
     }
-
     for (const line of built.lines) {
-      const unit: Unit = {
-        scope: "line",
-        index: line.index,
-        count: lineCount,
-        role: NORMAL_ROLE,
-        seedIndex: line.index,
-      };
-      place(
-        line.group,
-        0,
-        line.restY,
-        evaluate(template, unit, page, timeMs),
-        line.bounds,
-      );
+      place(line.group, 0, line.restY, frame.lines[line.index]!, line.bounds);
     }
 
-    const { base, states } = template;
-    for (const placed of built.words) {
-      const unit: Unit = {
-        scope: "word",
-        index: placed.index,
-        count: built.words.length,
-        role: placed.role,
-        word: placed.word,
-        seedIndex: placed.index,
-      };
-      const state = states[wordStateAt(placed.word, timeMs)];
-      const motion = evaluate(template, unit, page, timeMs);
-      // A word with letters that are not animated separately gets the letter
-      // animators as a whole, so a template still plays on Persian words.
-      const whole =
-        hasChars && placed.chars.length === 0
-          ? combine(
-              motion,
-              evaluate(
-                template,
-                { ...unit, scope: "char", index: 0, count: 1 },
-                page,
-                timeMs,
-              ),
-            )
-          : motion;
-      const stateScale = state.scale ?? 1;
-      place(
-        placed.wrap,
-        placed.restX,
-        0,
-        {
-          ...whole,
-          scale: whole.scale * stateScale,
-          opacity: whole.opacity * (state.opacity ?? 1),
-        },
-        placed.bounds,
-      );
-      placed.reveal.value = whole.reveal;
-
-      const palette = base.fill.palette;
-      const colored =
-        state.color ??
-        placed.roleStyle.color ??
-        (palette.length > 0
-          ? palette[placed.index % palette.length]
-          : undefined);
-      const gradient = placed.gradient && colored === undefined;
-      const rest = colored ?? base.fill.color;
-      const strokeColor =
-        state.strokeColor ?? placed.roleStyle.strokeColor ?? base.stroke.color;
-      const paint = (text: Text, tr: Transform) => {
-        const mixed =
-          tr.tint > 0 ? mixColors(rest, tr.tintColor, tr.tint) : rest;
-        text.fillPriority(
-          gradient && tr.tint === 0 ? "linear-gradient" : "color",
-        );
-        text.fill(mixed);
-        text.stroke(strokeColor);
-        if (tr.glow > 0) {
-          text.setAttrs({
-            shadowEnabled: true,
-            shadowColor: tr.tintColor,
-            shadowBlur: tr.glow * 30 * scale,
-            shadowOffset: { x: 0, y: 0 },
-            shadowOpacity: 1,
-          });
-        } else {
-          text.setAttrs({
-            shadowEnabled: base.shadow.enabled,
-            shadowColor: base.shadow.color,
-            shadowBlur: base.shadow.blur * scale,
-            shadowOffset: {
-              x: base.shadow.offsetX * scale,
-              y: base.shadow.offsetY * scale,
-            },
-            shadowOpacity: base.shadow.opacity,
-          });
-        }
-      };
+    built.words.forEach((placed, wordIndex) => {
+      const state = frame.words[wordIndex]!;
+      place(placed.wrap, placed.restX, 0, state.wrap, placed.bounds);
+      placed.reveal.value = state.reveal;
 
       if (placed.chars.length > 0) {
         placed.chars.forEach((char, i) => {
-          const charUnit: Unit = {
-            scope: "char",
-            index: i,
-            count: placed.chars.length,
-            role: placed.role,
-            word: placed.word,
-            seedIndex: placed.index * 64 + i,
-          };
-          const letter = evaluate(template, charUnit, page, timeMs);
-          paint(char.text, combine(whole, letter));
-          place(char.group, char.restX, 0, letter, {
+          const letter = state.chars[i]!;
+          paint(char.text, letter.paint);
+          place(char.group, char.restX, 0, letter.letter, {
             x: -char.width / 2 - placed.margin,
             y: -placed.height / 2 - placed.margin,
             width: char.width + 2 * placed.margin,
@@ -501,27 +412,21 @@ export class CaptionRenderer {
           });
         });
       } else {
-        for (const text of placed.texts) paint(text, whole);
+        for (const text of placed.texts) paint(text, state.paint);
       }
 
-      for (const { decoration, item } of placed.decorations) {
-        this.updateDecoration(
-          item,
-          decoration.kind,
-          decoration.select.states,
-          placed,
-          timeMs,
-        );
-      }
+      placed.decorations.forEach(({ item }, i) => {
+        const { on, progress } = state.decorations[i]!;
+        item.apply(on, progress, timeMs);
+      });
       if (placed.emoji) {
-        const emoji = emojiState(placed.word, timeMs);
         placed.emoji.setAttrs({
-          opacity: emoji.opacity,
-          scaleX: emoji.scale,
-          scaleY: emoji.scale,
+          opacity: state.emoji.opacity,
+          scaleX: state.emoji.scale,
+          scaleY: state.emoji.scale,
         });
       }
-    }
+    });
 
     // A cache is a picture of what is inside it, so blur is applied last, from
     // the inside out, once every colour and position is final.
@@ -530,21 +435,6 @@ export class CaptionRenderer {
       node.filters([Blur]);
       node.blurRadius(radius);
     }
-  }
-
-  private updateDecoration(
-    item: DecorationInstance,
-    kind: Decoration["kind"],
-    states: readonly WordStateName[],
-    placed: PlacedWord,
-    timeMs: number,
-  ) {
-    const on = states.includes(wordStateAt(placed.word, timeMs));
-    const sweepsWord = kind === "wipe" || kind === "shine";
-    const progress = on
-      ? stateProgress(placed.word, timeMs, sweepsWord ? "wipe" : "quick")
-      : 0;
-    item.apply(on, progress, timeMs);
   }
 
   private build(
