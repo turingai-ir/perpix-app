@@ -1,4 +1,4 @@
-import { Konva, Layer } from "./konva";
+import { executeCommands } from "./canvas-executor";
 import {
   CaptionRenderer,
   type CaptionPageHit,
@@ -9,8 +9,7 @@ import type { CaptionTemplate } from "./template";
 import type { CaptionWord } from "./words";
 
 /**
- * A detached Konva layer draws the same caption as the editor, in a dedicated worker or on the page. In a worker
- * Konva's globals are set for it alone; on the page they are left as they are, because the editor's stage uses them.
+ * A canvas of its own draws the same caption as the editor, in a dedicated worker or on the page.
  */
 export function offscreenCaptions(
   template: CaptionTemplate,
@@ -20,31 +19,32 @@ export function offscreenCaptions(
   /** Canvas pixels per design pixel: below 1 for a preview shown smaller than the design. */
   pixelRatio = 1,
 ) {
-  const inWorker = typeof document === "undefined";
-  if (inWorker) {
-    Konva.Util.createCanvasElement = () =>
-      Object.assign(new OffscreenCanvas(1, 1), {
-        style: {},
-      }) as unknown as HTMLCanvasElement;
-    Konva.pixelRatio = 1;
-    Konva.autoDrawEnabled = false;
-  }
-  const layer = new Layer({ listening: false });
-  layer.batchDraw = () => layer;
-  // Whatever the screen's density, the canvas is as sharp as asked, not as dense as the screen.
-  layer.getCanvas().setPixelRatio(pixelRatio);
-  layer.getCanvas().setSize(width, height);
-  const renderer = new CaptionRenderer(layer, template);
+  const canvas = (
+    typeof document === "undefined"
+      ? new OffscreenCanvas(1, 1)
+      : document.createElement("canvas")
+  ) as HTMLCanvasElement;
+  let ratio = pixelRatio;
+  const resize = () => {
+    canvas.width = Math.max(1, Math.round(width * ratio));
+    canvas.height = Math.max(1, Math.round(height * ratio));
+  };
+  resize();
+  const renderer = new CaptionRenderer(template);
   renderer.setWords(words);
   return {
     render(timeMs: number) {
-      renderer.render(timeMs, width, height);
-      layer.drawScene();
-      return layer.getNativeCanvasElement();
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return canvas;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      executeCommands(ctx, renderer.commands(timeMs, width, height));
+      return canvas;
     },
     /** Draws at another resolution from the next `render`; the layout is in design pixels and stays. */
     setPixelRatio(next: number) {
-      layer.getCanvas().setPixelRatio(next);
+      ratio = next;
+      resize();
     },
     wordAt(timeMs: number, x: number, y: number): CaptionWordHit | null {
       return renderer.wordAt(timeMs, width, height, x, y);
@@ -60,7 +60,6 @@ export function offscreenCaptions(
     },
     destroy() {
       renderer.destroy();
-      layer.destroy();
     },
   };
 }

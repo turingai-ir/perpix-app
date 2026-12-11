@@ -11,7 +11,7 @@ declare global {
   interface Window {
     goldenNames: () => string[];
     goldenFrame: (name: string, timeMs: number) => Promise<string>;
-    goldenDiff: (a: string, b: string) => Promise<number>;
+    goldenDiff: (a: string, b: string, tolerance: number) => Promise<number>;
     goldenFont: (base64: string) => Promise<void>;
   }
 }
@@ -55,8 +55,8 @@ const pixels = async (url: string) => {
   return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
 };
 
-/** Count of pixels whose any channel differs by more than 8/255. */
-window.goldenDiff = async (a, b) => {
+/** Count of pixels whose any channel differs by more than `tolerance` of 255. */
+window.goldenDiff = async (a, b, tolerance) => {
   const [first, second] = await Promise.all([pixels(a), pixels(b)]);
   if (first.width !== second.width || first.height !== second.height) {
     return Number.MAX_SAFE_INTEGER;
@@ -64,7 +64,7 @@ window.goldenDiff = async (a, b) => {
   let different = 0;
   for (let i = 0; i < first.data.length; i += 4) {
     for (let c = 0; c < 4; c++) {
-      if (Math.abs(first.data[i + c]! - second.data[i + c]!) > 8) {
+      if (Math.abs(first.data[i + c]! - second.data[i + c]!) > tolerance) {
         different++;
         break;
       }

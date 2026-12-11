@@ -44,7 +44,7 @@ export interface TextLook {
   /** The height of one line, in px. */
   lineHeight: number;
   /** The direction of the word itself; the page's must not leak into it. */
-  direction: "ltr" | "rtl";
+  direction: "ltr" | "rtl" | "inherit";
   fill: Paint;
   stroke?: { color: string; width: number; join: "round" | "bevel" | "miter" };
   shadow?: Shadow;

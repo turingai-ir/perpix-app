@@ -1,0 +1,241 @@
+import { captionDirection } from "./caption-bidi";
+import {
+  prepareDecoration,
+  type PreparedDecoration,
+} from "./decoration-commands";
+import type { Bounds } from "./display-list";
+import { layoutPage, pageMetrics, type PageLayout } from "./page-layout";
+import { NORMAL_ROLE, roleOf } from "./roles";
+import type { MeasureText } from "./text-measure";
+import type { CaptionTemplate, Decoration, RoleStyle } from "./template";
+import { isRtl, type CaptionPage, type CaptionWord } from "./words";
+
+/** The letters of a word as the user sees them (a letter with its marks is one). */
+interface SegmenterLike {
+  segment(text: string): Iterable<{ segment: string }>;
+}
+
+const makeSegmenter = (): SegmenterLike | null => {
+  const ctor = (
+    Intl as unknown as {
+      Segmenter?: new (
+        locale?: string,
+        options?: { granularity: "grapheme" },
+      ) => SegmenterLike;
+    }
+  ).Segmenter;
+  return ctor ? new ctor(undefined, { granularity: "grapheme" }) : null;
+};
+
+/** Built once: making a segmenter is costly, and every word of every page asks for it. */
+let segmenter: SegmenterLike | null | undefined;
+
+const splitLetters = (text: string): string[] => {
+  if (segmenter === undefined) segmenter = makeSegmenter();
+  return segmenter
+    ? Array.from(segmenter.segment(text), (part) => part.segment)
+    : Array.from(text);
+};
+
+/** A piece of a word that is drawn on its own: the whole word, or one letter of it. */
+export interface ScenePiece {
+  text: string;
+  width: number;
+  /** Where its middle is, from the middle of the word. */
+  restX: number;
+}
+
+export interface SceneWord {
+  word: CaptionWord;
+  role: string;
+  roleStyle: RoleStyle;
+  index: number;
+  rtl: boolean;
+  width: number;
+  height: number;
+  /** One piece for the word, or one per letter when letters are animated. */
+  pieces: ScenePiece[];
+  split: boolean;
+  font: string;
+  fontSize: number;
+  direction: "ltr" | "rtl";
+  strokeWidth: number;
+  gradient: boolean;
+  gradientColors: { from: string; to: string };
+  decorations: Array<{ decoration: Decoration; prepared: PreparedDecoration }>;
+  emoji: {
+    text: string;
+    font: string;
+    size: number;
+    width: number;
+    height: number;
+  } | null;
+  /** Where a blurred word is drawn from, in its own space. */
+  bounds: Bounds;
+}
+
+export interface PageScene {
+  template: CaptionTemplate;
+  layout: PageLayout;
+  words: SceneWord[];
+  /** The page's direction, and the direction of its progress bar. */
+  rtl: boolean;
+  /** Room around a part, for the blur and the clip not to cut it. */
+  margin: number;
+  bars: Array<{ decoration: Decoration; full: number }>;
+}
+
+/**
+ * Measures every word of a page and works out where each goes, once for a
+ * frame size; what moves from moment to moment is `evaluateFrame`'s business.
+ */
+export const buildScene = (
+  template: CaptionTemplate,
+  page: CaptionPage,
+  width: number,
+  height: number,
+  measure: MeasureText,
+): PageScene => {
+  const { base, emoji } = template;
+  const { scale, fontSize } = pageMetrics(template, height);
+  const stroke = base.stroke.width;
+  const direction = captionDirection(page.words.map((word) => word.text));
+  const rtl = direction === "rtl";
+  const hasChars = template.animators.some((x) => x.select.scope === "char");
+  const margin = 60 * scale;
+
+  const words = page.words.map((word, index): SceneWord => {
+    const role = roleOf(word, page, template);
+    const roleStyle: RoleStyle =
+      role === NORMAL_ROLE ? {} : (template.roles[role] ?? {});
+    const wordRtl = isRtl(word.text);
+    const italic = roleStyle.italic ?? base.font.italic;
+    const weight = roleStyle.weight ?? base.font.weight;
+    const upper = roleStyle.uppercase ?? base.text.uppercase;
+    const size = fontSize * (roleStyle.scale ?? 1);
+    const font = `${italic ? "italic " : ""}${weight} ${size}px ${
+      roleStyle.family ?? base.font.family
+    }`;
+    const wordDirection = wordRtl ? "rtl" : "ltr";
+    // Letter spacing would break the joined letters of Arabic script.
+    const spacing = wordRtl ? 0 : base.text.letterSpacing * scale;
+    const shown = (content: string) =>
+      upper ? content.toUpperCase() : content;
+    const widthOf = (content: string) =>
+      Math.max(
+        0,
+        ...shown(content)
+          .split("\n")
+          .map(
+            (line) =>
+              measure(line, font, wordDirection) +
+              (spacing > 0 ? Math.max(0, line.length - 1) * spacing : 0),
+          ),
+      );
+
+    let pieces: ScenePiece[];
+    let w: number;
+    const h = size;
+    const split = hasChars && !wordRtl;
+    if (split) {
+      // Letters are placed one by one, which is safe for scripts whose
+      // letters do not join.
+      const letters = splitLetters(word.text).map((letter) => ({
+        text: shown(letter),
+        width: widthOf(letter),
+      }));
+      w = letters.reduce((sum, letter) => sum + letter.width, 0);
+      let cursor = -w / 2;
+      pieces = letters.map((letter) => {
+        const piece = { ...letter, restX: cursor + letter.width / 2 };
+        cursor += letter.width;
+        return piece;
+      });
+    } else {
+      w = widthOf(word.text);
+      pieces = [{ text: shown(word.text), width: w, restX: 0 }];
+    }
+
+    const decorations: SceneWord["decorations"] = [];
+    for (const decoration of template.decorations) {
+      const { roles } = decoration.select;
+      if (roles.length > 0 && !roles.includes(role)) continue;
+      const prepared = prepareDecoration(decoration, {
+        startMs: word.startMs,
+        w,
+        h,
+        rtl,
+        scale,
+        text: {
+          text: shown(word.text),
+          font,
+          lineHeight: size,
+          direction: wordDirection,
+        },
+        hasChars: split,
+        seedIndex: index,
+      });
+      if (prepared) decorations.push({ decoration, prepared });
+    }
+
+    let emojiScene: SceneWord["emoji"] = null;
+    if (emoji.enabled && word.emoji) {
+      const emojiSize = fontSize * emoji.size;
+      const emojiFont = `normal ${emojiSize}px sans-serif`;
+      emojiScene = {
+        text: word.emoji,
+        font: emojiFont,
+        size: emojiSize,
+        width: measure(word.emoji, emojiFont, "inherit"),
+        height: emojiSize,
+      };
+    }
+
+    return {
+      word,
+      role,
+      roleStyle,
+      index,
+      rtl: wordRtl,
+      width: w,
+      height: h,
+      pieces,
+      split,
+      font,
+      fontSize: size,
+      direction: wordDirection,
+      strokeWidth: (roleStyle.strokeWidth ?? stroke) * scale,
+      gradient: base.fill.gradient.enabled,
+      gradientColors: {
+        from: base.fill.gradient.from,
+        to: base.fill.gradient.to,
+      },
+      decorations,
+      emoji: emojiScene,
+      bounds: {
+        x: -w / 2 - margin,
+        y: -h / 2 - margin,
+        width: w + 2 * margin,
+        height: h + 2 * margin,
+      },
+    };
+  });
+
+  const layout = layoutPage({
+    template,
+    texts: words.map(({ word }) => word.text),
+    widths: words.map(({ width: w }) => w),
+    direction,
+    width,
+    height,
+  });
+
+  const bars = template.decorations
+    .filter((decoration) => decoration.kind === "progress")
+    .map((decoration) => ({
+      decoration,
+      full: layout.blockWidth + 2 * layout.padding,
+    }));
+
+  return { template, layout, words, rtl, margin, bars };
+};

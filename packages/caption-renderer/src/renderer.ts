@@ -1,97 +1,15 @@
-import {
-  Blur,
-  Group,
-  Konva,
-  Layer,
-  Node,
-  Rect,
-  Text,
-  type TextConfig,
-} from "./konva";
-import type { Transform } from "./animators";
-import { evaluateFrame, type TextPaint } from "./frame-state";
-import { captionDirection } from "./caption-bidi";
-import { makeDecoration, type DecorationInstance } from "./decorations";
-import { layoutPage, pageMetrics } from "./page-layout";
-import { NORMAL_ROLE, roleOf } from "./roles";
-import type { CaptionTemplate, Decoration, RoleStyle } from "./template";
+import type { Command } from "./display-list";
+import { evaluateFrame } from "./frame-state";
+import { buildScene, type PageScene } from "./page-scene";
+import { sceneCommands, type WordPosition } from "./scene-commands";
+import { canvasTextMeasure, type MeasureText } from "./text-measure";
+import type { CaptionTemplate } from "./template";
 import {
   buildPages,
-  isRtl,
   pageAt,
   type CaptionPage,
   type CaptionWord,
 } from "./words";
-
-/** The letters of a word as the user sees them (a letter with its marks is one). */
-interface SegmenterLike {
-  segment(text: string): Iterable<{ segment: string }>;
-}
-
-const makeSegmenter = (): SegmenterLike | null => {
-  const ctor = (
-    Intl as unknown as {
-      Segmenter?: new (
-        locale?: string,
-        options?: { granularity: "grapheme" },
-      ) => SegmenterLike;
-    }
-  ).Segmenter;
-  return ctor ? new ctor(undefined, { granularity: "grapheme" }) : null;
-};
-
-/** Built once: making a segmenter is costly, and every word of every page asks for it. */
-let segmenter: SegmenterLike | null | undefined;
-
-const splitLetters = (text: string): string[] => {
-  if (segmenter === undefined) segmenter = makeSegmenter();
-  return segmenter
-    ? Array.from(segmenter.segment(text), (part) => part.segment)
-    : Array.from(text);
-};
-
-interface PlacedChar {
-  group: Group;
-  text: Text;
-  restX: number;
-  width: number;
-}
-
-interface PlacedWord {
-  word: CaptionWord;
-  role: string;
-  roleStyle: RoleStyle;
-  wrap: Group;
-  /** One text for the word, or one per letter when letters are animated. */
-  texts: Text[];
-  chars: PlacedChar[];
-  height: number;
-  margin: number;
-  /** How much of the word is uncovered; read by the clip. */
-  reveal: { value: number };
-  /** Where a cached (blurred) word is drawn from, in its own space. */
-  bounds: Bounds;
-  width: number;
-  gradient: boolean;
-  decorations: Array<{ decoration: Decoration; item: DecorationInstance }>;
-  emoji: Text | null;
-  restX: number;
-  index: number;
-}
-
-interface Bounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-interface PlacedLine {
-  group: Group;
-  restY: number;
-  index: number;
-  bounds: Bounds;
-}
 
 export interface CaptionWordHit {
   index: number;
@@ -110,27 +28,16 @@ export interface CaptionPageHit {
 
 interface Built {
   key: string;
-  block: Group;
-  lines: PlacedLine[];
-  words: PlacedWord[];
-  fontSize: number;
-  lineCount: number;
-  scale: number;
-  centerX: number;
-  centerY: number;
-  boxWidth: number;
-  boxHeight: number;
-  blockBounds: Bounds;
-  bars: Array<{ rect: Rect; full: number; rtl: boolean }>;
+  page: CaptionPage;
+  scene: PageScene;
 }
 
 /**
- * Draws a caption into a Konva layer, for any moment of the file. `render` is a
+ * Works out a caption for any moment of the file, as drawing commands. It is a
  * function of the time it is given and nothing else, so scrubbing, playing and
  * exporting frame by frame all show the same picture.
  */
 export class CaptionRenderer {
-  private readonly group = new Group();
   private pages: CaptionPage[] = [];
   private template: CaptionTemplate;
   private templateKey: string;
@@ -138,12 +45,11 @@ export class CaptionRenderer {
   private words: readonly CaptionWord[] = [];
 
   constructor(
-    private readonly layer: Layer,
     template: CaptionTemplate,
+    private readonly measure: MeasureText = canvasTextMeasure,
   ) {
     this.template = template;
     this.templateKey = JSON.stringify(template);
-    this.layer.add(this.group);
   }
 
   setTemplate(template: CaptionTemplate) {
@@ -153,33 +59,19 @@ export class CaptionRenderer {
     this.template = template;
     this.templateKey = key;
     this.paginate();
-    this.dropBuilt();
+    this.built = null;
   }
 
   setWords(words: readonly CaptionWord[]) {
     if (words === this.words) return;
     this.words = words;
     this.paginate();
-    this.dropBuilt();
+    this.built = null;
   }
 
-  /** Puts the caption of `timeMs` on the layer, which is `width` by `height` pixels. */
-  render(timeMs: number, width: number, height: number) {
-    const hit = pageAt(this.pages, timeMs);
-    if (!hit) {
-      this.group.visible(false);
-      this.layer.batchDraw();
-      return;
-    }
-    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
-    if (!this.built || this.built.key !== key) {
-      this.dropBuilt();
-      this.built = this.build(hit.page, key, width, height);
-      this.group.add(this.built.block);
-    }
-    this.update(this.built, hit.page, timeMs);
-    this.group.visible(true);
-    this.layer.batchDraw();
+  /** The commands that draw the caption of `timeMs` on a frame `width` by `height` pixels; none when nothing is said. */
+  commands(timeMs: number, width: number, height: number): Command[] {
+    return this.at(timeMs, width, height)?.commands ?? [];
   }
 
   /** Returns the tight laid-out box of the active caption page in canvas pixels, or `null` if none is visible. */
@@ -188,19 +80,15 @@ export class CaptionRenderer {
     width: number,
     height: number,
   ): { x: number; y: number; width: number; height: number } | null {
-    const hit = pageAt(this.pages, timeMs);
-    if (!hit) return null;
-    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
-    if (!this.built || this.built.key !== key) {
-      this.render(timeMs, width, height);
-    }
-    const built = this.built;
-    if (!built || built.boxWidth <= 0 || built.boxHeight <= 0) return null;
+    const built = this.builtAt(timeMs, width, height)?.built;
+    if (!built) return null;
+    const { layout } = built.scene;
+    if (layout.boxWidth <= 0 || layout.boxHeight <= 0) return null;
     return {
-      x: built.centerX - built.boxWidth / 2,
-      y: built.centerY - built.boxHeight / 2,
-      width: built.boxWidth,
-      height: built.boxHeight,
+      x: layout.centerX - layout.boxWidth / 2,
+      y: layout.centerY - layout.boxHeight / 2,
+      width: layout.boxWidth,
+      height: layout.boxHeight,
     };
   }
 
@@ -210,31 +98,13 @@ export class CaptionRenderer {
     width: number,
     height: number,
   ): CaptionWordHit | null {
-    const hit = pageAt(this.pages, timeMs);
-    if (!hit) return null;
-    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
-    if (!this.built || this.built.key !== key) {
-      this.render(timeMs, width, height);
-    }
-    const built = this.built;
-    if (!built || built.words.length === 0) return null;
-    const placed =
-      built.words.find(
-        (w) => timeMs >= w.word.startMs && timeMs <= w.word.endMs,
-      ) ?? built.words[0]!;
-    const lineGroup = placed.wrap.getParent();
-    const cx = built.block.x() + (lineGroup?.x() ?? 0) + placed.wrap.x();
-    const cy = built.block.y() + (lineGroup?.y() ?? 0) + placed.wrap.y();
-    const w = Math.max(placed.width, 1);
-    const h = Math.max(placed.height, 1);
-    const index = this.words.indexOf(placed.word);
-    if (index < 0) return null;
-    return {
-      index,
-      word: placed.word,
-      fontSize: built.fontSize,
-      box: { x: cx - w / 2, y: cy - h / 2, width: w, height: h },
-    };
+    const hit = this.at(timeMs, width, height);
+    if (!hit || hit.built.scene.words.length === 0) return null;
+    const { scene } = hit.built;
+    const found = scene.words.findIndex(
+      (w) => timeMs >= w.word.startMs && timeMs <= w.word.endMs,
+    );
+    return this.hitOf(scene, hit.positions, found >= 0 ? found : 0);
   }
 
   /** Returns the currently active caption page at `timeMs`, or `null` if none. */
@@ -245,25 +115,21 @@ export class CaptionRenderer {
   ): CaptionPageHit | null {
     const hit = pageAt(this.pages, timeMs);
     if (!hit || hit.page.words.length === 0) return null;
-    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
-    if (!this.built || this.built.key !== key) {
-      this.render(timeMs, width, height);
-    }
-    const built = this.built;
+    const built = this.builtAt(timeMs, width, height)?.built;
     if (!built) return null;
-    const firstWord = hit.page.words[0]!;
-    const startIndex = this.words.indexOf(firstWord);
+    const startIndex = this.words.indexOf(hit.page.words[0]!);
     if (startIndex < 0) return null;
+    const { layout } = built.scene;
     return {
       startIndex,
       count: hit.page.words.length,
       text: hit.page.words.map((w) => w.text).join(" "),
-      fontSize: built.fontSize,
+      fontSize: layout.fontSize,
       box: {
-        x: built.centerX - built.boxWidth / 2,
-        y: built.centerY - built.boxHeight / 2,
-        width: Math.max(built.boxWidth, 1),
-        height: Math.max(built.boxHeight, 1),
+        x: layout.centerX - layout.boxWidth / 2,
+        y: layout.centerY - layout.boxHeight / 2,
+        width: Math.max(layout.boxWidth, 1),
+        height: Math.max(layout.boxHeight, 1),
       },
     };
   }
@@ -276,32 +142,21 @@ export class CaptionRenderer {
     x: number,
     y: number,
   ): CaptionWordHit | null {
-    const hit = pageAt(this.pages, timeMs);
+    const hit = this.at(timeMs, width, height);
     if (!hit) return null;
-    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
-    if (!this.built || this.built.key !== key) {
-      this.render(timeMs, width, height);
-    }
-    const built = this.built;
-    if (!built) return null;
-    const pad = Math.max(8, built.fontSize * 0.18);
-    for (const placed of built.words) {
-      const lineGroup = placed.wrap.getParent();
-      const cx = built.block.x() + (lineGroup?.x() ?? 0) + placed.wrap.x();
-      const cy = built.block.y() + (lineGroup?.y() ?? 0) + placed.wrap.y();
-      const w = Math.max(placed.width, 1);
-      const h = Math.max(placed.height, 1);
-      const box = { x: cx - w / 2, y: cy - h / 2, width: w, height: h };
+    const { scene } = hit.built;
+    const pad = Math.max(8, scene.layout.fontSize * 0.18);
+    for (let i = 0; i < scene.words.length; i++) {
+      const found = this.hitOf(scene, hit.positions, i);
+      if (!found) continue;
+      const { box } = found;
       if (
         x >= box.x - pad &&
         x <= box.x + box.width + pad &&
         y >= box.y - pad &&
         y <= box.y + box.height + pad
       ) {
-        const index = this.words.indexOf(placed.word);
-        if (index >= 0) {
-          return { index, word: placed.word, fontSize: built.fontSize, box };
-        }
+        return found;
       }
     }
     return null;
@@ -309,12 +164,31 @@ export class CaptionRenderer {
 
   /** Forgets the laid-out words, for when something they depend on (a font) changed. */
   invalidate() {
-    this.dropBuilt();
+    this.built = null;
   }
 
   destroy() {
-    this.group.destroy();
     this.built = null;
+  }
+
+  private hitOf(
+    scene: PageScene,
+    positions: WordPosition[],
+    wordIndex: number,
+  ): CaptionWordHit | null {
+    const placed = scene.words[wordIndex];
+    const at = positions[wordIndex];
+    if (!placed || !at) return null;
+    const index = this.words.indexOf(placed.word);
+    if (index < 0) return null;
+    const w = Math.max(placed.width, 1);
+    const h = Math.max(placed.height, 1);
+    return {
+      index,
+      word: placed.word,
+      fontSize: scene.layout.fontSize,
+      box: { x: at.x - w / 2, y: at.y - h / 2, width: w, height: h },
+    };
   }
 
   private paginate() {
@@ -322,396 +196,43 @@ export class CaptionRenderer {
     this.pages = buildPages(this.words, wordsPerPage, pauseMs);
   }
 
-  private dropBuilt() {
-    this.built?.block.destroy();
-    this.built = null;
+  /** The page of `timeMs` laid out for the frame, built again only when the page or the frame changes. */
+  private builtAt(timeMs: number, width: number, height: number) {
+    const hit = pageAt(this.pages, timeMs);
+    if (!hit) return null;
+    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
+    if (!this.built || this.built.key !== key) {
+      this.built = {
+        key,
+        page: hit.page,
+        scene: buildScene(this.template, hit.page, width, height, this.measure),
+      };
+    }
+    return { built: this.built, page: hit.page };
   }
 
-  private update(built: Built, page: CaptionPage, timeMs: number) {
-    const { fontSize, scale } = built;
+  private at(timeMs: number, width: number, height: number) {
+    const found = this.builtAt(timeMs, width, height);
+    if (!found) return null;
+    const { built, page } = found;
+    const { scene } = built;
     const frame = evaluateFrame({
       template: this.template,
       page,
       timeMs,
-      scale,
-      lineCount: built.lineCount,
-      words: built.words.map((placed) => ({
-        word: placed.word,
-        role: placed.role,
-        roleStyle: placed.roleStyle,
-        index: placed.index,
-        gradient: placed.gradient,
-        chars: placed.chars.length,
-        decorations: placed.decorations.map(({ decoration }) => decoration),
+      scale: scene.layout.scale,
+      lineCount: scene.layout.rows.length,
+      words: scene.words.map((word) => ({
+        word: word.word,
+        role: word.role,
+        roleStyle: word.roleStyle,
+        index: word.index,
+        gradient: word.gradient,
+        chars: word.split ? word.pieces.length : 0,
+        decorations: word.decorations.map(({ decoration }) => decoration),
       })),
     });
-    const blurred: Array<{ node: Node; bounds: Bounds; radius: number }> = [];
-    const place = (
-      node: Node,
-      restX: number,
-      restY: number,
-      tr: Transform,
-      bounds: Bounds,
-    ) => {
-      node.setAttrs({
-        x: restX + tr.x * fontSize,
-        y: restY + tr.y * fontSize,
-        scaleX: tr.scale * tr.scaleX,
-        scaleY: tr.scale * tr.scaleY,
-        rotation: tr.rotate,
-        skewX: Math.tan((tr.skewX * Math.PI) / 180),
-        opacity: tr.opacity,
-      });
-      if (tr.blur > 0.3)
-        blurred.push({ node, bounds, radius: tr.blur * scale });
-      else if (node.isCached()) node.clearCache();
-    };
-    const paint = (text: Text, look: TextPaint) => {
-      text.fillPriority(look.gradient ? "linear-gradient" : "color");
-      text.fill(look.fill);
-      text.stroke(look.stroke);
-      text.setAttrs({
-        shadowEnabled: look.shadow.enabled,
-        shadowColor: look.shadow.color,
-        shadowBlur: look.shadow.blur,
-        shadowOffset: { x: look.shadow.offsetX, y: look.shadow.offsetY },
-        shadowOpacity: look.shadow.opacity,
-      });
-    };
-
-    place(
-      built.block,
-      built.centerX,
-      built.centerY,
-      frame.block,
-      built.blockBounds,
-    );
-    for (const bar of built.bars) {
-      const covered = bar.full * frame.bar;
-      bar.rect.width(covered);
-      bar.rect.offsetX(bar.rtl ? covered - bar.full : 0);
-    }
-    for (const line of built.lines) {
-      place(line.group, 0, line.restY, frame.lines[line.index]!, line.bounds);
-    }
-
-    built.words.forEach((placed, wordIndex) => {
-      const state = frame.words[wordIndex]!;
-      place(placed.wrap, placed.restX, 0, state.wrap, placed.bounds);
-      placed.reveal.value = state.reveal;
-
-      if (placed.chars.length > 0) {
-        placed.chars.forEach((char, i) => {
-          const letter = state.chars[i]!;
-          paint(char.text, letter.paint);
-          place(char.group, char.restX, 0, letter.letter, {
-            x: -char.width / 2 - placed.margin,
-            y: -placed.height / 2 - placed.margin,
-            width: char.width + 2 * placed.margin,
-            height: placed.height + 2 * placed.margin,
-          });
-        });
-      } else {
-        for (const text of placed.texts) paint(text, state.paint);
-      }
-
-      placed.decorations.forEach(({ item }, i) => {
-        const { on, progress } = state.decorations[i]!;
-        item.apply(on, progress, timeMs);
-      });
-      if (placed.emoji) {
-        placed.emoji.setAttrs({
-          opacity: state.emoji.opacity,
-          scaleX: state.emoji.scale,
-          scaleY: state.emoji.scale,
-        });
-      }
-    });
-
-    // A cache is a picture of what is inside it, so blur is applied last, from
-    // the inside out, once every colour and position is final.
-    for (const { node, bounds, radius } of blurred.reverse()) {
-      node.cache({ ...bounds, pixelRatio: Konva.pixelRatio });
-      node.filters([Blur]);
-      node.blurRadius(radius);
-    }
-  }
-
-  private build(
-    page: CaptionPage,
-    key: string,
-    width: number,
-    height: number,
-  ): Built {
-    const { template } = this;
-    const { base, box, emoji } = template;
-    const { scale, fontSize, lineHeight, padding } = pageMetrics(
-      template,
-      height,
-    );
-    const direction = captionDirection(page.words.map((word) => word.text));
-    const rtl = direction === "rtl";
-    const stroke = base.stroke.width;
-
-    const hasChars = template.animators.some((x) => x.select.scope === "char");
-    const margin = 60 * scale;
-    const placed: PlacedWord[] = page.words.map((word, index) => {
-      const role = roleOf(word, page, template);
-      const roleStyle: RoleStyle =
-        role === NORMAL_ROLE ? {} : (template.roles[role] ?? {});
-      const wordRtl = isRtl(word.text);
-      const textProps = (content: string): TextConfig => {
-        const italic = roleStyle.italic ?? base.font.italic;
-        const weight = roleStyle.weight ?? base.font.weight;
-        const upper = roleStyle.uppercase ?? base.text.uppercase;
-        return {
-          text: upper ? content.toUpperCase() : content,
-          fontFamily: roleStyle.family ?? base.font.family,
-          fontStyle: `${italic ? "italic " : ""}${weight}`,
-          fontSize: fontSize * (roleStyle.scale ?? 1),
-          lineHeight: 1,
-          // The page's own direction must not leak into the canvas.
-          direction: wordRtl ? "rtl" : "ltr",
-          // Letter spacing would break the joined letters of Arabic script.
-          letterSpacing: wordRtl ? 0 : base.text.letterSpacing * scale,
-          wrap: "none",
-        };
-      };
-      const strokeWidth = (roleStyle.strokeWidth ?? stroke) * scale;
-      const gradientOn = base.fill.gradient.enabled;
-      const makeText = (content: string) => {
-        const text = new Text({
-          ...textProps(content),
-          fill: base.fill.color,
-          stroke: strokeWidth > 0 ? base.stroke.color : undefined,
-          strokeWidth,
-          fillAfterStrokeEnabled: true,
-          lineJoin: "round",
-          shadowEnabled: base.shadow.enabled,
-          shadowColor: base.shadow.color,
-          shadowBlur: base.shadow.blur * scale,
-          shadowOffset: {
-            x: base.shadow.offsetX * scale,
-            y: base.shadow.offsetY * scale,
-          },
-          shadowOpacity: base.shadow.opacity,
-          shadowForStrokeEnabled: false,
-        });
-        if (gradientOn) {
-          text.setAttrs({
-            fillLinearGradientStartPoint: { x: 0, y: 0 },
-            fillLinearGradientEndPoint: { x: 0, y: text.height() },
-            fillLinearGradientColorStops: [
-              0,
-              base.fill.gradient.from,
-              1,
-              base.fill.gradient.to,
-            ],
-          });
-        }
-        return text;
-      };
-
-      const wrap = new Group();
-      const texts: Text[] = [];
-      const chars: PlacedChar[] = [];
-      let w: number;
-      let h: number;
-      if (hasChars && !wordRtl) {
-        // Letters are placed one by one, which is safe for scripts whose
-        // letters do not join.
-        const pieces = splitLetters(word.text).map((piece) => makeText(piece));
-        w = pieces.reduce((sum, piece) => sum + piece.width(), 0);
-        h = pieces[0]?.height() ?? fontSize;
-        let cursor = -w / 2;
-        for (const piece of pieces) {
-          const cw = piece.width();
-          const group = new Group();
-          piece.position({ x: -cw / 2, y: -h / 2 });
-          group.add(piece);
-          chars.push({ group, text: piece, restX: cursor + cw / 2, width: cw });
-          texts.push(piece);
-          cursor += cw;
-        }
-      } else {
-        const text = makeText(word.text);
-        w = text.width();
-        h = text.height();
-        text.position({ x: -w / 2, y: -h / 2 });
-        texts.push(text);
-      }
-
-      const decorations: PlacedWord["decorations"] = [];
-      for (const decoration of template.decorations) {
-        const { roles } = decoration.select;
-        if (roles.length > 0 && !roles.includes(role)) continue;
-        const made = makeDecoration(decoration, {
-          startMs: word.startMs,
-          w,
-          h,
-          rtl,
-          scale,
-          textProps: () => textProps(word.text),
-          hasChars: chars.length > 0,
-          seedIndex: index,
-        });
-        if (made) decorations.push({ decoration, item: made });
-      }
-
-      for (const { item } of decorations) {
-        if (item.layer === "behind") wrap.add(item.node as Group);
-      }
-      if (chars.length > 0) for (const char of chars) wrap.add(char.group);
-      else for (const text of texts) wrap.add(text);
-      for (const { item } of decorations) {
-        if (item.layer === "above") wrap.add(item.node as Group);
-      }
-
-      let emojiNode: Text | null = null;
-      if (emoji.enabled && word.emoji) {
-        emojiNode = new Text({
-          text: word.emoji,
-          fontSize: fontSize * emoji.size,
-          lineHeight: 1,
-          opacity: 0,
-        });
-        emojiNode.offset({
-          x: emojiNode.width() / 2,
-          y: emojiNode.height() / 2,
-        });
-        emojiNode.position({ x: 0, y: -h / 2 - lineHeight * 0.55 });
-        wrap.add(emojiNode);
-      }
-
-      // Uncovers the word from its first letter; wide open when fully shown.
-      const reveal = { value: 1 };
-      const room = margin + 40 * scale;
-      wrap.clipFunc((context) => {
-        if (reveal.value >= 1) {
-          context.rect(
-            -w / 2 - room,
-            -h / 2 - room - lineHeight,
-            w + 2 * room,
-            h + 2 * room + lineHeight,
-          );
-          return;
-        }
-        const covered = w * Math.max(0, reveal.value);
-        context.rect(
-          wordRtl ? w / 2 - covered : -w / 2,
-          -h / 2 - room - lineHeight,
-          covered,
-          h + 2 * room + lineHeight,
-        );
-      });
-
-      return {
-        word,
-        role,
-        roleStyle,
-        wrap,
-        texts,
-        chars,
-        height: h,
-        reveal,
-        margin,
-        bounds: {
-          x: -w / 2 - margin,
-          y: -h / 2 - margin,
-          width: w + 2 * margin,
-          height: h + 2 * margin,
-        },
-        width: w,
-        gradient: gradientOn,
-        decorations,
-        emoji: emojiNode,
-        restX: 0,
-        index,
-      };
-    });
-
-    const laid = layoutPage({
-      template,
-      texts: placed.map(({ word }) => word.text),
-      widths: placed.map(({ width }) => width),
-      direction,
-      width,
-      height,
-    });
-    const { blockWidth, blockHeight, halfBox, centerY } = laid;
-    const block = new Group();
-
-    if (box.enabled) {
-      block.add(
-        new Rect({
-          x: -blockWidth / 2 - padding,
-          y: -blockHeight / 2 - padding,
-          width: blockWidth + 2 * padding,
-          height: blockHeight + 2 * padding,
-          cornerRadius: box.radius * scale,
-          fill: box.color,
-          opacity: box.opacity,
-        }),
-      );
-    }
-
-    // A bar under the caption that fills as the page goes by.
-    const bars: Built["bars"] = template.decorations
-      .filter((decoration) => decoration.kind === "progress")
-      .map((decoration) => {
-        const full = blockWidth + 2 * padding;
-        const rect = new Rect({
-          x: -full / 2,
-          y: blockHeight / 2 + padding + 14 * scale,
-          width: 0,
-          height: Math.max(2, decoration.size * scale),
-          cornerRadius: decoration.radius * scale,
-          fill: decoration.color,
-        });
-        block.add(rect);
-        return { rect, full, rtl };
-      });
-
-    const lines: PlacedLine[] = laid.rows.map((laidRow, index) => {
-      const lineGroup = new Group();
-      for (const wordIndex of laidRow.order) {
-        const item = placed[wordIndex]!;
-        item.restX = laid.words[wordIndex]!.restX;
-        lineGroup.add(item.wrap);
-      }
-      block.add(lineGroup);
-      return {
-        group: lineGroup,
-        restY: laidRow.restY,
-        index,
-        bounds: {
-          x: -blockWidth / 2 - margin,
-          y: -lineHeight / 2 - margin,
-          width: Math.max(blockWidth, laidRow.width) + 2 * margin,
-          height: lineHeight + 2 * margin,
-        },
-      };
-    });
-
-    return {
-      key,
-      block,
-      lines,
-      words: placed,
-      fontSize,
-      lineCount: laid.rows.length,
-      centerX: width / 2,
-      centerY,
-      boxWidth: laid.boxWidth,
-      boxHeight: laid.boxHeight,
-      bars,
-      scale,
-      blockBounds: {
-        x: -blockWidth / 2 - padding - margin,
-        y: -halfBox - margin,
-        width: blockWidth + 2 * padding + 2 * margin,
-        height: 2 * halfBox + 2 * margin,
-      },
-    };
+    const { commands, positions } = sceneCommands(scene, frame, timeMs);
+    return { built, commands, positions };
   }
 }

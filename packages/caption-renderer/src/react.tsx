@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Layer, Rect } from "./konva";
+import { executeCommands } from "./canvas-executor";
 import { captionFamilies, ensureCaptionFont } from "./fonts";
 import { CaptionRenderer } from "./renderer";
 import type { CaptionTemplate } from "./template";
@@ -32,7 +32,8 @@ export function CaptionPreview({
 }: CaptionPreviewProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const renderer = useRef<CaptionRenderer | null>(null);
-  const layerRef = useRef<Layer | null>(null);
+  const surfaceRef = useRef<HTMLCanvasElement | null>(null);
+  const backgroundRef = useRef<string | null>(background);
   const presentRef = useRef<() => void>(() => {});
   const timeRef = useRef(timeMs);
 
@@ -47,15 +48,13 @@ export function CaptionPreview({
     display.style.display = "block";
     host.appendChild(display);
 
-    const layer = new Layer();
-    layer.getCanvas().setSize(width, height);
-    if (background !== null) {
-      layer.add(
-        new Rect({ width, height, fill: background, listening: false }),
-      );
-    }
-    const captionRenderer = new CaptionRenderer(layer, template);
-    layerRef.current = layer;
+    // The caption is drawn here, and `display` shows it, by PixiJS or by a plain copy.
+    const surface = document.createElement("canvas");
+    surface.width = width;
+    surface.height = height;
+    const captionRenderer = new CaptionRenderer(template);
+    surfaceRef.current = surface;
+    backgroundRef.current = background;
     renderer.current = captionRenderer;
 
     let cancelled = false;
@@ -65,7 +64,7 @@ export function CaptionPreview({
       const ctx = display.getContext("2d");
       if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
-      ctx.drawImage(layer.getNativeCanvasElement(), 0, 0, width, height);
+      ctx.drawImage(surface, 0, 0, width, height);
     };
 
     presentRef.current = paint2d;
@@ -75,9 +74,8 @@ export function CaptionPreview({
         cancelled = true;
         presentRef.current = () => {};
         captionRenderer.destroy();
-        layer.destroy();
         renderer.current = null;
-        layerRef.current = null;
+        surfaceRef.current = null;
         display.remove();
       };
     }
@@ -101,7 +99,7 @@ export function CaptionPreview({
           return;
         }
         const source = new ImageSource({
-          resource: layer.getNativeCanvasElement(),
+          resource: surface,
         });
         const sprite = new Sprite(new Texture({ source }));
         sprite.width = width;
@@ -127,9 +125,8 @@ export function CaptionPreview({
       presentRef.current = () => {};
       disposePixi?.();
       captionRenderer.destroy();
-      layer.destroy();
       renderer.current = null;
-      layerRef.current = null;
+      surfaceRef.current = null;
       display.remove();
     };
     // The surface is rebuilt only when its size or backdrop changes.
@@ -137,8 +134,17 @@ export function CaptionPreview({
   }, [width, height, background]);
 
   const drawAt = (ms: number) => {
-    renderer.current?.render(ms, width, height);
-    layerRef.current?.drawScene();
+    const surface = surfaceRef.current;
+    const ctx = surface?.getContext("2d");
+    if (surface && ctx && renderer.current) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      if (backgroundRef.current !== null) {
+        ctx.fillStyle = backgroundRef.current;
+        ctx.fillRect(0, 0, width, height);
+      }
+      executeCommands(ctx, renderer.current.commands(ms, width, height));
+    }
     presentRef.current();
   };
 
