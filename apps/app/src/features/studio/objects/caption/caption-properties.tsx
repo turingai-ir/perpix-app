@@ -3,6 +3,7 @@ import { PaletteIcon, NotebookPenIcon } from "@animateicons/react/lucide";
 
 import { ToolbarGroup } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
+import { BehindSubjectAction } from "../../components/behind-subject-action";
 import { DockAction } from "../../components/dock-action";
 import type { PropertiesProps } from "../base";
 import { CaptionStylePanel } from "./caption-style-panel";
@@ -15,6 +16,7 @@ import type { CaptionObject } from "./caption-model";
  */
 export function CaptionProperties({
   object,
+  objects,
   onChange,
 }: PropertiesProps<CaptionObject>) {
   const { t } = useAppTranslate();
@@ -36,6 +38,11 @@ export function CaptionProperties({
         label={t("features.studio.caption.style")}
         aria-label={t("features.studio.caption.style")}
         onClick={() => setStyling(true)}
+      />
+      <BehindSubjectAction
+        object={object}
+        objects={objects}
+        onChange={onChange}
       />
       <CaptionStylePanel
         open={styling}
