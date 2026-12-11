@@ -11,3 +11,8 @@ export function useCaptionPresets() {
     { placeholderData: (previous) => previous, staleTime: 30_000 },
   );
 }
+
+/** One preset as the list gives it, with the types the query client hands out. */
+export type CaptionPresetItem = NonNullable<
+  ReturnType<typeof useCaptionPresets>["data"]
+>["items"][number];

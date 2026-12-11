@@ -485,7 +485,11 @@ function PreviewPane({ template }: { template: CaptionTemplate }) {
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? "pause" : "play"}
         >
-          {playing ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
+          {playing ? (
+            <PauseIcon className="size-4" />
+          ) : (
+            <PlayIcon className="size-4" />
+          )}
         </Button>
         <input
           type="range"

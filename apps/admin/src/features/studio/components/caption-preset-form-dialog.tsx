@@ -73,7 +73,7 @@ function CaptionPresetFormContent({
     if (!canSave || !config.ok) return;
     const body = {
       name: trimmedName,
-      config: config.value,
+      config: look,
       schema_version: CAPTION_CONFIG_SCHEMA_VERSION,
       is_active: isActive,
       sort_order: parsedSortOrder,
