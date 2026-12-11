@@ -18,8 +18,9 @@ import {
   type Unit,
 } from "./animators";
 import { mixColors } from "./colors";
-import { captionDirection, visualWordOrder } from "./caption-bidi";
+import { captionDirection } from "./caption-bidi";
 import { makeDecoration, type DecorationInstance } from "./decorations";
+import { layoutPage, pageMetrics } from "./page-layout";
 import { NORMAL_ROLE, roleOf } from "./roles";
 import type {
   CaptionTemplate,
@@ -34,10 +35,6 @@ import {
   type CaptionPage,
   type CaptionWord,
 } from "./words";
-
-/** Frames are laid out for this height; real sizes scale from it. */
-const REFERENCE_HEIGHT = 1080;
-const SPACE_RATIO = 0.28;
 
 /** The letters of a word as the user sees them (a letter with its marks is one). */
 interface SegmenterLike {
@@ -65,9 +62,6 @@ const splitLetters = (text: string): string[] => {
     ? Array.from(segmenter.segment(text), (part) => part.segment)
     : Array.from(text);
 };
-
-/** Free space on a 9:16 frame that social apps cover with their own buttons and text. */
-const REELS_SAFE = { top: 0.14, bottom: 0.35, side: 0.06 };
 
 interface PlacedChar {
   group: Group;
@@ -560,11 +554,11 @@ export class CaptionRenderer {
     height: number,
   ): Built {
     const { template } = this;
-    const { base, layout, box, emoji } = template;
-    const scale = height / REFERENCE_HEIGHT;
-    const fontSize = base.font.size * scale;
-    const lineHeight = fontSize * base.text.lineHeight;
-    const padding = box.enabled ? box.padding * scale : 0;
+    const { base, box, emoji } = template;
+    const { scale, fontSize, lineHeight, padding } = pageMetrics(
+      template,
+      height,
+    );
     const direction = captionDirection(page.words.map((word) => word.text));
     const rtl = direction === "rtl";
     const stroke = base.stroke.width;
@@ -746,30 +740,15 @@ export class CaptionRenderer {
       };
     });
 
-    // Greedy line breaking on the measured widths.
-    const space = fontSize * SPACE_RATIO;
-    const sideRoom = layout.safeZone === "reels" ? 1 - 2 * REELS_SAFE.side : 1;
-    const limit = width * Math.min(layout.maxWidth, sideRoom) - 2 * padding;
-    const rows: PlacedWord[][] = [];
-    let row: PlacedWord[] = [];
-    let rowWidth = 0;
-    for (const item of placed) {
-      const next = row.length ? rowWidth + space + item.width : item.width;
-      if (row.length && next > limit) {
-        rows.push(row);
-        row = [];
-        rowWidth = 0;
-      }
-      rowWidth = row.length ? rowWidth + space + item.width : item.width;
-      row.push(item);
-    }
-    if (row.length) rows.push(row);
-
-    const widthOf = (items: PlacedWord[]) =>
-      items.reduce((sum, item) => sum + item.width, 0) +
-      space * Math.max(0, items.length - 1);
-    const blockWidth = Math.max(...rows.map(widthOf), 0);
-    const blockHeight = rows.length * lineHeight;
+    const laid = layoutPage({
+      template,
+      texts: placed.map(({ word }) => word.text),
+      widths: placed.map(({ width }) => width),
+      direction,
+      width,
+      height,
+    });
+    const { blockWidth, blockHeight, halfBox, centerY } = laid;
     const block = new Group();
 
     if (box.enabled) {
@@ -803,67 +782,38 @@ export class CaptionRenderer {
         return { rect, full, rtl };
       });
 
-    const lines: PlacedLine[] = rows.map((items, index) => {
+    const lines: PlacedLine[] = laid.rows.map((laidRow, index) => {
       const lineGroup = new Group();
-      const free = blockWidth - widthOf(items);
-      const shift =
-        base.text.align === "center"
-          ? free / 2
-          : base.text.align === "left"
-            ? 0
-            : free;
-      let cursor = rtl ? free - shift : shift;
-      const restY = -blockHeight / 2 + index * lineHeight + lineHeight / 2;
-      const order = visualWordOrder(
-        items.map(({ word }) => word.text),
-        direction,
-      );
-      for (const wordIndex of order) {
-        const item = items[wordIndex];
-        item.restX = cursor - blockWidth / 2 + item.width / 2;
+      for (const wordIndex of laidRow.order) {
+        const item = placed[wordIndex]!;
+        item.restX = laid.words[wordIndex]!.restX;
         lineGroup.add(item.wrap);
-        cursor += item.width + space;
       }
       block.add(lineGroup);
-      const lineWidth = widthOf(items);
       return {
         group: lineGroup,
-        restY,
+        restY: laidRow.restY,
         index,
         bounds: {
           x: -blockWidth / 2 - margin,
           y: -lineHeight / 2 - margin,
-          width: Math.max(blockWidth, lineWidth) + 2 * margin,
+          width: Math.max(blockWidth, laidRow.width) + 2 * margin,
           height: lineHeight + 2 * margin,
         },
       };
     });
 
-    const edge = layout.offset * height;
-    const halfBox = blockHeight / 2 + padding;
-    let centerY =
-      layout.anchor === "top"
-        ? edge + halfBox
-        : layout.anchor === "bottom"
-          ? height - edge - halfBox
-          : height / 2;
-    if (layout.safeZone === "reels") {
-      const low = height * REELS_SAFE.top + halfBox;
-      const high = height * (1 - REELS_SAFE.bottom) - halfBox;
-      centerY =
-        high >= low ? Math.min(high, Math.max(low, centerY)) : (low + high) / 2;
-    }
     return {
       key,
       block,
       lines,
       words: placed,
       fontSize,
-      lineCount: rows.length,
+      lineCount: laid.rows.length,
       centerX: width / 2,
       centerY,
-      boxWidth: blockWidth + 2 * padding,
-      boxHeight: 2 * halfBox,
+      boxWidth: laid.boxWidth,
+      boxHeight: laid.boxHeight,
       bars,
       scale,
       blockBounds: {
