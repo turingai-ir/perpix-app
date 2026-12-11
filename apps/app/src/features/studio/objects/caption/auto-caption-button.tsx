@@ -124,7 +124,7 @@ export function AutoCaptionPanel({
       // The same file heard before in this design is not paid for again.
       const words =
         knownWords(objects, video, latinWords) ??
-        (await run(video, language, latinWords, false, controller.signal));
+        (await run(video, language, latinWords, controller.signal));
       if (words.length === 0) {
         toast.warning(t("features.studio.caption.noSpeech"));
         return;

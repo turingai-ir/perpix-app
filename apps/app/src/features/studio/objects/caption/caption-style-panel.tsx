@@ -13,7 +13,6 @@ import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { CaptionFontPicker } from "./caption-font-picker";
 import { SmartHighlightSection } from "./highlight/smart-highlight-section";
-import { SpeakersSection } from "./speakers/speakers-section";
 import { usePresets } from "./presets/use-presets";
 import type { CaptionPreset } from "./presets/preset";
 import { ResponsivePanel } from "../../components/responsive-panel";
@@ -254,7 +253,6 @@ export function CaptionStylePanel({
             ))}
           </div>
         ) : null}
-        <SpeakersSection object={object} onChange={onChange} />
         <SmartHighlightSection object={object} onChange={onChange} />
         <div className="divide-y divide-border/50 rounded-card border border-border/50 bg-muted/40">
           <section

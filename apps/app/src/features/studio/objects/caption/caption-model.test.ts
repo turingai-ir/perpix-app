@@ -27,46 +27,6 @@ describe("captionForVideo", () => {
   });
 });
 
-describe("captionForVideo with speakers", () => {
-  const video = {
-    id: "video",
-    kind: "video",
-    start: 0,
-    duration: 5,
-    offset: 0,
-  };
-  const spoken = [
-    { text: "سلام", startMs: 0, endMs: 300, speaker: "1" },
-    { text: "خوبی", startMs: 400, endMs: 700, speaker: "2" },
-  ];
-
-  it("keeps who said each word, and a colour for each speaker", () => {
-    const caption = captionForVideo(
-      video,
-      spoken,
-      canvas,
-      undefined,
-      true,
-      true,
-    );
-
-    expect(caption.speakers).toBe(true);
-    expect(caption.words.map((word) => word.speaker)).toEqual(["1", "2"]);
-    expect(caption.template.roles.speaker1?.color).toBeDefined();
-    expect(caption.template.roles.speaker2?.color).toBeDefined();
-  });
-
-  it("is a caption without speakers when they were not asked for", () => {
-    const caption = captionForVideo(video, spoken, canvas);
-
-    expect(caption.speakers).toBeUndefined();
-    expect(caption.words.every((word) => word.speaker === undefined)).toBe(
-      true,
-    );
-    expect(caption.template.roles.speaker1).toBeUndefined();
-  });
-});
-
 describe("persianPunctuation", () => {
   it("uses the Persian marks in Persian words only", () => {
     expect(persianPunctuation("درسته?")).toBe("درسته؟");

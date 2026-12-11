@@ -11,13 +11,12 @@ const video = (id: string, fileId = "file-1") =>
     source: { kind: "gallery", fileId },
   }) as unknown as VideoObject;
 
-const caption = (videoId: string, latinWords?: boolean, speakers?: boolean) =>
+const caption = (videoId: string, latinWords?: boolean) =>
   ({
     id: `caption-${videoId}`,
     kind: "caption",
     videoId,
     latinWords,
-    speakers,
     words: [{ text: "سلام", startMs: 0, endMs: 300 }],
   }) as unknown as DesignObject;
 
@@ -41,15 +40,6 @@ describe("known words", () => {
     const objects = [video("a"), caption("a")];
 
     expect(knownWords(objects, video("b"), false)).toBeUndefined();
-  });
-
-  it("does not reuse words made with the speakers told apart, or without, for the other", () => {
-    const told = [video("a"), caption("a", true, true)];
-    const plain = [video("a"), caption("a")];
-
-    expect(knownWords(told, video("b"), true, false)).toBeUndefined();
-    expect(knownWords(plain, video("b"), true, true)).toBeUndefined();
-    expect(knownWords(told, video("b"), true, true)).toBeDefined();
   });
 
   it("does not reuse the words of a different file", () => {

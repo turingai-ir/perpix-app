@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { DEFAULT_PAUSE_MS, type CaptionWord } from "@perpix/caption-renderer";
+import type { CaptionWord } from "@perpix/caption-renderer";
 
 import { apiClient } from "@/shared/api";
 
@@ -23,7 +23,6 @@ export const fetchKeyIndices = async (
         end_ms: Math.max(0, Math.round(endMs)),
       })),
       density,
-      pause_ms: DEFAULT_PAUSE_MS,
     },
     signal,
   });

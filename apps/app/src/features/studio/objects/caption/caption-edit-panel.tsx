@@ -30,8 +30,6 @@ import { downloadSrt } from "./subtitle-files";
 import { suggestTerms, type TermSuggestion } from "./dictionary/dictionary";
 import { DictionaryPanel } from "./dictionary/dictionary-panel";
 import { SuggestionsPanel } from "./dictionary/suggestions-panel";
-import { SpeakerPicker } from "./speakers/speaker-picker";
-import { withTurnSpeaker } from "./speakers/speakers";
 import { WordEditor } from "./word-editor";
 
 const WORDS_PER_PHRASE = 6;
@@ -170,15 +168,6 @@ export function CaptionEditPanel({
         closeLabel={t("features.studio.close")}
         footer={
           <div className="flex w-full flex-col gap-block">
-            {word ? (
-              <SpeakerPicker
-                words={words}
-                index={selected}
-                onPick={(speaker) =>
-                  push(withTurnSpeaker(latest.current, selected, speaker))
-                }
-              />
-            ) : null}
             {word ? (
               <WordEditor
                 word={word}

@@ -65,7 +65,6 @@ export function useVideoWords(designId: string) {
     video: VideoObject,
     language: SpeechLanguage,
     latinWords: boolean,
-    speakers: boolean,
     signal: AbortSignal,
   ): Promise<SpokenWord[]> => {
     try {
@@ -76,7 +75,6 @@ export function useVideoWords(designId: string) {
         file.uuid,
         language,
         latinWords,
-        speakers,
         signal,
         // A transcript an operator is checking takes longer; say so instead of looking stuck.
         (current) => setStage(current.in_review ? "reviewing" : "transcribing"),
@@ -85,7 +83,6 @@ export function useVideoWords(designId: string) {
         text: word.text,
         startMs: word.start_ms + file.shiftMs,
         endMs: word.end_ms + file.shiftMs,
-        ...(word.speaker === null ? {} : { speaker: word.speaker }),
       }));
     } finally {
       setStage("idle");
