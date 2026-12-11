@@ -1,0 +1,135 @@
+[
+ {
+  "op": "push",
+  "x": 540,
+  "y": 960,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1
+ },
+ {
+  "op": "push",
+  "x": 0,
+  "y": -85.86666666666665,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1
+ },
+ {
+  "op": "push",
+  "x": 0,
+  "y": 0,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1,
+  "clip": {
+   "x": -481.2198248969184,
+   "y": -435.3777777777777,
+   "width": 962.4396497938368,
+   "height": 699.0222222222221
+  }
+ },
+ {
+  "op": "push",
+  "x": -303.4420471191406,
+  "y": -85.86666666666665
+ },
+ {
+  "op": "text",
+  "text": "زیرنویس",
+  "font": "900 171.7333333333333px Dastkhat",
+  "lineHeight": 171.7333333333333,
+  "direction": "rtl",
+  "fill": "#ffd400",
+  "stroke": {
+   "color": "#000000",
+   "width": 16,
+   "join": "round"
+  },
+  "shadow": {
+   "color": "#000000",
+   "blur": 14.222222222222221,
+   "offsetX": 0,
+   "offsetY": 7.111111111111111
+  },
+  "shadowOnStroke": false
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "push",
+  "x": 0,
+  "y": 85.86666666666665,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1
+ },
+ {
+  "op": "push",
+  "x": 0,
+  "y": 0,
+  "scaleX": 1.1276963875000001,
+  "scaleY": 1.1276963875000001,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1,
+  "clip": {
+   "x": -393.74942694769965,
+   "y": -424.1777777777777,
+   "width": 787.4988538953993,
+   "height": 676.6222222222221
+  }
+ },
+ {
+  "op": "push",
+  "x": -215.97164916992188,
+  "y": -74.66666666666666
+ },
+ {
+  "op": "text",
+  "text": "بسازیم",
+  "font": "900 149.33333333333331px Dastkhat",
+  "lineHeight": 149.33333333333331,
+  "direction": "rtl",
+  "fill": "#2bff88",
+  "stroke": {
+   "color": "#000000",
+   "width": 16,
+   "join": "round"
+  },
+  "shadow": {
+   "color": "#000000",
+   "blur": 14.222222222222221,
+   "offsetX": 0,
+   "offsetY": 7.111111111111111
+  },
+  "shadowOnStroke": false
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ }
+]

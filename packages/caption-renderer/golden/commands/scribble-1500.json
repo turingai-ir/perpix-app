@@ -1,0 +1,288 @@
+[
+ {
+  "op": "push",
+  "x": 540,
+  "y": 1449.6,
+  "scaleX": 0.9443135567242675,
+  "scaleY": 0.9443135567242675,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 0.8607838918106687
+ },
+ {
+  "op": "push",
+  "x": 0,
+  "y": -160,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1
+ },
+ {
+  "op": "push",
+  "x": 0,
+  "y": 0,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1,
+  "clip": {
+   "x": -312.96527777777777,
+   "y": -401.77777777777777,
+   "width": 625.9305555555555,
+   "height": 643.5555555555555
+  }
+ },
+ {
+  "op": "push",
+  "x": -135.1875,
+  "y": -64
+ },
+ {
+  "op": "text",
+  "text": "امروز",
+  "font": "800 128px Dastkhat",
+  "lineHeight": 128,
+  "direction": "rtl",
+  "fill": "#ffffff",
+  "stroke": {
+   "color": "#000000",
+   "width": 10.666666666666666,
+   "join": "round"
+  },
+  "shadow": {
+   "color": "#000000",
+   "blur": 14.222222222222221,
+   "offsetX": 0,
+   "offsetY": 7.111111111111111
+  },
+  "shadowOnStroke": false
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "push",
+  "x": 0,
+  "y": 0,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1
+ },
+ {
+  "op": "push",
+  "x": 0,
+  "y": 0,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1,
+  "clip": {
+   "x": -495.70511542426215,
+   "y": -408.1777777777778,
+   "width": 991.4102308485243,
+   "height": 656.3555555555556
+  }
+ },
+ {
+  "op": "push",
+  "rotation": -3,
+  "opacity": 0
+ },
+ {
+  "op": "ellipse",
+  "radiusX": 360.1673376464844,
+  "radiusY": 87.296,
+  "stroke": {
+   "color": "#ff4d6d",
+   "width": 8.88888888888889,
+   "cap": "round",
+   "dash": [
+    1539.6268823058556,
+    1539.6268823058556
+   ],
+   "dashOffset": 1539.6268823058556
+  }
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "push",
+  "x": -317.9273376464844,
+  "y": -70.4
+ },
+ {
+  "op": "text",
+  "text": "می‌خواهیم",
+  "font": "800 140.8px Dastkhat",
+  "lineHeight": 140.8,
+  "direction": "rtl",
+  "fill": "#ffd400",
+  "stroke": {
+   "color": "#000000",
+   "width": 10.666666666666666,
+   "join": "round"
+  },
+  "shadow": {
+   "color": "#000000",
+   "blur": 14.222222222222221,
+   "offsetX": 0,
+   "offsetY": 7.111111111111111
+  },
+  "shadowOnStroke": false
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "push",
+  "x": 0,
+  "y": 160,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1
+ },
+ {
+  "op": "push",
+  "x": -265.38002197265627,
+  "y": 0,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1,
+  "clip": {
+   "x": -361.90277777777777,
+   "y": -401.77777777777777,
+   "width": 723.8055555555555,
+   "height": 643.5555555555555
+  }
+ },
+ {
+  "op": "push",
+  "x": -184.125,
+  "y": -64
+ },
+ {
+  "op": "text",
+  "text": "بسازیم",
+  "font": "800 128px Dastkhat",
+  "lineHeight": 128,
+  "direction": "rtl",
+  "fill": "#ffffff",
+  "stroke": {
+   "color": "#000000",
+   "width": 10.666666666666666,
+   "join": "round"
+  },
+  "shadow": {
+   "color": "#000000",
+   "blur": 14.222222222222221,
+   "offsetX": 0,
+   "offsetY": 7.111111111111111
+  },
+  "shadowOnStroke": false
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "push",
+  "x": 202.04500000000002,
+  "y": 0,
+  "scaleX": 1,
+  "scaleY": 1,
+  "rotation": 0,
+  "skewX": 0,
+  "opacity": 1,
+  "clip": {
+   "x": -425.237799750434,
+   "y": -408.1777777777778,
+   "width": 850.475599500868,
+   "height": 656.3555555555556
+  }
+ },
+ {
+  "op": "push",
+  "rotation": -3,
+  "opacity": 0
+ },
+ {
+  "op": "ellipse",
+  "radiusX": 289.70002197265626,
+  "radiusY": 87.296,
+  "stroke": {
+   "color": "#ff4d6d",
+   "width": 8.88888888888889,
+   "cap": "round",
+   "dash": [
+    1271.3111509674598,
+    1271.3111509674598
+   ],
+   "dashOffset": 1271.3111509674598
+  }
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "push",
+  "x": -247.46002197265625,
+  "y": -70.4
+ },
+ {
+  "op": "text",
+  "text": "زیرنویس",
+  "font": "800 140.8px Dastkhat",
+  "lineHeight": 140.8,
+  "direction": "rtl",
+  "fill": "#ffd400",
+  "stroke": {
+   "color": "#000000",
+   "width": 10.666666666666666,
+   "join": "round"
+  },
+  "shadow": {
+   "color": "#000000",
+   "blur": 14.222222222222221,
+   "offsetX": 0,
+   "offsetY": 7.111111111111111
+  },
+  "shadowOnStroke": false
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ },
+ {
+  "op": "pop"
+ }
+]

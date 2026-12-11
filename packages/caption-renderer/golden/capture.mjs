@@ -23,6 +23,8 @@ const { chromium, webkit } = createRequire(
 
 const TIMES = [600, 1500, 2700, 4600];
 const check = process.argv.includes("--check");
+// `--commands` writes the drawing commands (JSON) of each frame, the fixtures a native executor is tested with.
+const commandsOnly = process.argv.includes("--commands");
 // Pixels may differ by this much per channel (of 255); `GOLDEN_TOLERANCE=0` asks for the exact picture.
 const tolerance = Number(process.env.GOLDEN_TOLERANCE ?? 8);
 
@@ -63,6 +65,19 @@ const diffs = new Map();
 const names = await page.evaluate(() => window.goldenNames());
 for (const name of names) {
   for (const time of TIMES) {
+    if (commandsOnly) {
+      const json = await page.evaluate(
+        ([n, t]) => window.goldenCommands(n, t),
+        [name, time],
+      );
+      const dir = path.join(here, "commands");
+      await mkdir(dir, { recursive: true });
+      await writeFile(
+        path.join(dir, `${name}-${time}.json`),
+        JSON.stringify(JSON.parse(json), null, 1),
+      );
+      continue;
+    }
     const url = await page.evaluate(
       ([n, t]) => window.goldenFrame(n, t),
       [name, time],
@@ -90,6 +105,6 @@ console.log(
     ? failures
       ? `${failures} frames differ`
       : "all frames match"
-    : `wrote ${names.length * TIMES.length} frames`,
+    : `wrote ${names.length * TIMES.length} ${commandsOnly ? "command lists" : "frames"}`,
 );
 process.exit(failures ? 1 : 0);

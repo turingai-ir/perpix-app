@@ -1,6 +1,7 @@
 import { REFERENCE_TEMPLATES } from "../src/references";
 import { offscreenCaptions } from "../src/offscreen";
 import { ensureCaptionFont } from "../src/fonts";
+import { CaptionRenderer } from "../src/renderer";
 import { SAMPLE_WORDS } from "../src/samples";
 
 const WIDTH = 1080;
@@ -13,6 +14,7 @@ declare global {
     goldenFrame: (name: string, timeMs: number) => Promise<string>;
     goldenDiff: (a: string, b: string, tolerance: number) => Promise<number>;
     goldenFont: (base64: string) => Promise<void>;
+    goldenCommands: (name: string, timeMs: number) => Promise<string>;
   }
 }
 
@@ -45,6 +47,18 @@ window.goldenFrame = async (name, timeMs) => {
   ctx.drawImage(source, 0, 0);
   captions.destroy();
   return flat.toDataURL("image/png");
+};
+
+/** The drawing commands of a frame as JSON: what a native executor is given, with the words already measured. */
+window.goldenCommands = async (name, timeMs) => {
+  const reference = REFERENCE_TEMPLATES[name];
+  if (!reference) throw new Error(`unknown template ${name}`);
+  await ensureCaptionFont(reference.template);
+  const renderer = new CaptionRenderer(reference.template);
+  renderer.setWords(SAMPLE_WORDS.fa);
+  const commands = renderer.commands(timeMs, WIDTH, HEIGHT);
+  renderer.destroy();
+  return JSON.stringify(commands);
 };
 
 const pixels = async (url: string) => {
