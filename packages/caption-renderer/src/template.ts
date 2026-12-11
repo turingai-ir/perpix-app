@@ -1,5 +1,5 @@
 /** The version of the caption `config` this package writes; a preset stores it as `schema_version`. */
-export const CAPTION_CONFIG_SCHEMA_VERSION = 3;
+export const CAPTION_CONFIG_SCHEMA_VERSION: 3 = 3;
 
 export const MAX_ROLES = 7;
 export const MAX_ROLE_RULES = 8;

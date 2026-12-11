@@ -96,7 +96,7 @@
 6. `generate-api` برای تایپ‌های تازه (آدرس `src/shared/api/api.ts` دستی ویرایش نمی‌شود).
 7. تست‌های بک‌اند (pytest، ruff، pyright) و کلاینت.
 
-**وضعیت:** انجام شد (backend: `studio/domain/caption_template.py`، نسخه‌ی ۳ با `requires`). درخواست و پاسخ پیش‌تنظیم‌ها `CaptionTemplate` تایپ‌دار هستند و نوشتن یک قالب نامعتبر ۴۲۲ می‌دهد. `migrate.ts` و `legacy.ts` حذف شدند و `normalizeTemplate` فقط v3 را می‌خواند. ۲۶ قالب مرجع در تست بک‌اند (`test_caption_reference_templates.py`) معتبر هستند. دیتابیسی برای seed دوباره لازم نبود، چون قالب‌های مرجع در ویرایشگر ادمین بارگذاری می‌شوند. `apps/app` با `generate-api` به‌روز شد. **باقی‌مانده:** `generate-api` در `apps/admin` خروجی دیگری می‌دهد (نوع‌های `plan` را از دست می‌دهد)، پس فعلاً `apps/admin/src/services/api/api.ts` دست‌نخورده است؛ ردیف‌های قدیمی preset در دیتابیس توسعه (config نسخه‌ی ۲) با پاسخ تایپ‌دار خوانده نمی‌شوند و باید پاک شوند.
+**وضعیت:** انجام شد (backend: `studio/domain/caption_template.py`، نسخه‌ی ۳ با `requires`). درخواست و پاسخ پیش‌تنظیم‌ها `CaptionTemplate` تایپ‌دار هستند و نوشتن یک قالب نامعتبر ۴۲۲ می‌دهد. `migrate.ts` و `legacy.ts` حذف شدند و `normalizeTemplate` فقط v3 را می‌خواند. ۲۶ قالب مرجع در تست بک‌اند (`test_caption_reference_templates.py`) معتبر هستند. دیتابیسی برای seed دوباره لازم نبود، چون قالب‌های مرجع در ویرایشگر ادمین بارگذاری می‌شوند. `apps/app` با `generate-api` به‌روز شد. **`apps/admin` هم با `generate-api` به‌روز شد** (باید هر دو فایل schema عمومی و ادمین سرو شوند). **باقی‌مانده:** ردیف‌های قدیمی preset در دیتابیس توسعه (config نسخه‌ی ۲) با پاسخ تایپ‌دار خوانده نمی‌شوند و باید پاک شوند.
 
 **معیار خروج:** همه‌ی قالب‌های مرجع و ادمین با schema جدید معتبر؛ قالب نامعتبر در نوشتن رد می‌شود؛ تست‌ها سبز.
 

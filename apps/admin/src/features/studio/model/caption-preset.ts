@@ -1,6 +1,7 @@
 import type { components } from "@/services/api/api";
+import type { CaptionPresetItem } from "../hooks/use-caption-presets";
 
-export type CaptionPreset = components["schemas"]["CaptionPresetResponse"];
+export type CaptionPreset = CaptionPresetItem;
 export type SaveCaptionPresetBody =
   components["schemas"]["SaveAdminCaptionPresetRequest"];
 
@@ -9,8 +10,15 @@ export const MAX_PRESET_NAME_LENGTH = 64;
 export const MAX_PRESET_CONFIG_BYTES = 64 * 1024;
 export const MAX_SORT_ORDER = 10_000;
 
+/** What a save sends: the backend's own template type, which it checks field by field. */
+export type PresetConfig = SaveCaptionPresetBody["config"];
+
+/** A stored preset's look, ready to be sent back (the response type is read-only, the request type is not). */
+export const editableConfig = (config: CaptionPreset["config"]): PresetConfig =>
+  structuredClone(config) as PresetConfig;
+
 export type ConfigParse =
-  | { ok: true; value: Record<string, unknown>; bytes: number }
+  | { ok: true; value: PresetConfig; bytes: number }
   | {
       ok: false;
       reason: "invalid_json" | "not_object" | "too_large";
@@ -21,9 +29,9 @@ const sizeInBytes = (value: unknown) =>
   new TextEncoder().encode(JSON.stringify(value)).length;
 
 /**
- * The caption's look is the frontend's own JSON, which the backend only keeps,
- * so all that can be checked here is that it is an object that fits. The size
- * is counted the way the backend counts it: compact JSON in UTF-8.
+ * The editor builds a complete look, but the form still takes what is typed; here only "an object that fits"
+ * is checked. The backend checks every field and refuses a template that is not valid, so the cast below
+ * is where the editor's own type meets the backend's.
  */
 export const parseConfigText = (text: string): ConfigParse => {
   let parsed: unknown;
@@ -39,7 +47,7 @@ export const parseConfigText = (text: string): ConfigParse => {
   if (bytes > MAX_PRESET_CONFIG_BYTES) {
     return { ok: false, reason: "too_large", bytes };
   }
-  return { ok: true, value: parsed as Record<string, unknown>, bytes };
+  return { ok: true, value: parsed as PresetConfig, bytes };
 };
 
 const wholeNumber = (text: string): number | null =>

@@ -20,7 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAppTranslate } from "@/hooks";
-import type { CaptionPreset } from "../model/caption-preset";
+import { CAPTION_CONFIG_SCHEMA_VERSION } from "@perpix/caption-renderer";
+import { editableConfig, type CaptionPreset } from "../model/caption-preset";
 
 const faNumber = (value: number) =>
   new Intl.NumberFormat("fa-IR").format(value);
@@ -36,10 +37,7 @@ export function CaptionPresetsPage() {
   const { updatePreset, deletePreset, isSaving, isDeleting } =
     useCaptionPresetActions();
 
-  const items = useMemo<CaptionPreset[]>(
-    () => Array.from(data?.items ?? []),
-    [data],
-  );
+  const items = useMemo(() => Array.from(data?.items ?? []), [data]);
   const nextSortOrder = useMemo(
     () => items.reduce((last, item) => Math.max(last, item.sort_order), -1) + 1,
     [items],
@@ -51,8 +49,8 @@ export function CaptionPresetsPage() {
         presetUuid: preset.uuid,
         body: {
           name: preset.name,
-          config: preset.config,
-          schema_version: preset.schema_version,
+          config: editableConfig(preset.config),
+          schema_version: CAPTION_CONFIG_SCHEMA_VERSION,
           sort_order: preset.sort_order,
           is_active: !preset.is_active,
         },
