@@ -142,7 +142,10 @@ export function createCustomFetch(
         throw combinedSignal.aborted ? combinedSignal.reason : error;
       }
       let failure = error;
-      if (timeoutTriggered) failure = new FetchTimeoutError(error, input);
+      // The server did answer (a 5xx that was retried until the time ran out): that is a server error, not a slow network.
+      if (timeoutTriggered && lastError instanceof Response)
+        failure = new FetchHttpError(lastError, input);
+      else if (timeoutTriggered) failure = new FetchTimeoutError(error, input);
       else if (error instanceof Response)
         failure = new FetchHttpError(error, input);
       onFinalError?.(failure);

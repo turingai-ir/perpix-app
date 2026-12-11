@@ -55,6 +55,16 @@ export function useRootLayout() {
 
       if (
         error instanceof FetchHttpError &&
+        error.response.status >= HttpStatus.INTERNAL_SERVER_ERROR
+      ) {
+        toast.error(t("common.fetchErrors.serverError"), {
+          id: "fetch-server-error",
+        });
+        return;
+      }
+
+      if (
+        error instanceof FetchHttpError &&
         error.response.status === HttpStatus.UPGRADE_REQUIRED
       ) {
         const parsedError = await error.parseJson();
