@@ -76,7 +76,7 @@ export function DashboardFiles({
     return (
       <section aria-label={t("pages.root.dashboard.files.title")}>
         <Skeleton className="mb-3 h-7 w-40 rounded-control" />
-        <div className="-mx-3 no-scrollbar flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
+        <div className="scrollbar-adaptive -mx-3 flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
           <Skeleton className="aspect-4/3 w-44 shrink-0 rounded-card sm:col-span-2 sm:aspect-2/1 sm:w-full" />
           <Skeleton className="aspect-4/3 w-44 shrink-0 rounded-card sm:w-full" />
           <Skeleton className="aspect-4/3 w-44 shrink-0 rounded-card sm:w-full" />
@@ -117,7 +117,7 @@ export function DashboardFiles({
           onRetry={onRetry}
         />
       ) : files.length ? (
-        <div className="-mx-3 no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+        <div className="scrollbar-adaptive -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
           {files.slice(0, 6).map((file) => {
             const name = file.file_name ?? "";
             const isAudio = /\.(mp3|wav|ogg|m4a|aac)$/i.test(name);

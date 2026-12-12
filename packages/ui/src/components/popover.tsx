@@ -23,7 +23,7 @@ function PopoverClose(props: PopoverCloseProps) {
 }
 
 const popoverVariants = cva(
-  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] w-72 max-w-[calc(100vw-1.5rem)] motion-pop overflow-y-auto overscroll-contain rounded-overlay p-inset focus-ring outline-none",
+  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] w-72 max-w-[calc(100vw-1.5rem)] motion-pop thin-scrollbar overflow-y-auto overscroll-contain rounded-overlay p-inset focus-ring outline-none",
   {
     variants: {
       variant: {

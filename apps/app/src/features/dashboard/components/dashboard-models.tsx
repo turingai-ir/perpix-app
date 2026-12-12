@@ -44,7 +44,7 @@ export function DashboardModels({
     return (
       <section aria-label={t("pages.root.dashboard.models.title")}>
         <Skeleton className="mb-3 h-7 w-44 rounded-control" />
-        <div className="-mx-3 no-scrollbar flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0">
+        <div className="scrollbar-adaptive -mx-3 flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0">
           <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
           <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
           <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
@@ -68,7 +68,7 @@ export function DashboardModels({
           onRetry={onRetry}
         />
       ) : models.length ? (
-        <div className="-mx-3 no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
+        <div className="scrollbar-adaptive -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
           {models.map((model) => {
             const output = model.supported_outputs[0] ?? "IMAGE";
             const OutputIcon = outputIcon[output];

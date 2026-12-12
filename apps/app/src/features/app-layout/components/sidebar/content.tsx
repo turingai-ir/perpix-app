@@ -30,7 +30,7 @@ const AppLayoutSidebarContent: FC<AppLayoutSidebarContentProps> = ({
           className="mx-2 h-px flex-none bg-glass-edge-light"
           aria-hidden="true"
         />
-        <div className="min-h-0 flex-1 [scrollbar-width:none] overflow-x-hidden overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden">
+        <div className="thin-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
           <AppLayoutSidebarHistory />
         </div>
       </nav>

@@ -43,7 +43,7 @@ export function FinanceToolbar({
         </label>
         <SearchIcon
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3.5 z-1 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 end-3.5 z-1 size-4 -translate-y-1/2 text-muted-foreground"
         />
         <Input
           id="finance-history-search"
@@ -55,7 +55,7 @@ export function FinanceToolbar({
           onChange={(event) => onSearchChange(event.target.value)}
         />
       </div>
-      <fieldset className="flex min-w-0 [scrollbar-width:none] gap-2 overflow-x-auto p-0.5 [&::-webkit-scrollbar]:hidden">
+      <fieldset className="flex thin-scrollbar min-w-0 gap-2 overflow-x-auto p-0.5">
         <legend className="sr-only">{filtersLabel}</legend>
         {filters.map((filter) => (
           <Button

@@ -120,7 +120,7 @@ export function VideoModelPicker({
               placeholder={t("pages.generation.video.studio.modelSearch")}
             />
           </label>
-          <div className="grid max-h-[min(58dvh,500px)] min-h-0 [scrollbar-width:thin] grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain p-px pe-1 max-[720px]:grid-cols-1">
+          <div className="grid max-h-[min(58dvh,500px)] min-h-0 thin-scrollbar grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain p-px pe-1 max-[720px]:grid-cols-1">
             {matches.map((item) => {
               const modelName = item.display_name || item.name;
               return (

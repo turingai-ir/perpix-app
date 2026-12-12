@@ -22,7 +22,7 @@ function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
 }
 
 const dropdownMenuVariants = cva(
-  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop overflow-y-auto overscroll-contain rounded-card p-1 shadow-modal focus-ring outline-none",
+  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop thin-scrollbar overflow-y-auto overscroll-contain rounded-card p-1 shadow-modal focus-ring outline-none",
   {
     variants: {
       variant: {

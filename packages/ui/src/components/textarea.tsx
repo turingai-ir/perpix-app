@@ -215,7 +215,7 @@ function Textarea({
   const isInvalid = error || isOverLimit;
   const autoResizeClasses = [
     autoResize && !size && "min-h-12",
-    autoResize && "field-sizing-content max-h-60 overflow-y-auto",
+    autoResize && "field-sizing-content thin-scrollbar max-h-60 overflow-y-auto",
   ];
 
   const textareaElement = (

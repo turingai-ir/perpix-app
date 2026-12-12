@@ -24,7 +24,7 @@ export function GallerySearchField({
         placeholder={t("pages.gallery.studio.search")}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full min-w-0 rounded-[inherit] bg-transparent ps-10 pe-12 text-base outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="h-12 w-full min-w-0 rounded-[inherit] bg-transparent focus-visible:underline ps-10 pe-12 text-base outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <Button

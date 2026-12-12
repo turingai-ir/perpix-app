@@ -91,7 +91,7 @@ export function CanvasCaptionWordEditor({
             finish(true);
           }
         }}
-        className="min-w-0 flex-1 bg-transparent text-center font-medium text-foreground outline-none max-md:rounded-control max-md:bg-muted max-md:px-3 max-md:py-2 max-md:text-base"
+        className="min-w-0 flex-1 bg-transparent text-center font-medium text-foreground outline-none focus-visible:underline max-md:rounded-control max-md:bg-muted max-md:px-3 max-md:py-2 max-md:text-base"
         style={{ fontSize: md ? displayFontSize : undefined }}
       />
       <Button

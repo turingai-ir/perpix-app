@@ -96,7 +96,7 @@ export function AspectRatioPicker({
                 <p className="shrink-0 px-1 pb-3 text-sm font-semibold">
                   {label}
                 </p>
-                <div className="flex max-h-120 min-h-0 [scrollbar-width:thin] flex-col gap-1 overflow-y-auto overscroll-contain">
+                <div className="flex max-h-120 min-h-0 thin-scrollbar flex-col gap-1 overflow-y-auto overscroll-contain">
                   {options.map((option) => {
                     const optionValue = String(option);
                     const selected = optionValue === value;

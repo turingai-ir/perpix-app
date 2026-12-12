@@ -118,9 +118,7 @@ function MobileAppExperienceView() {
                     }}
                   >
                     <span>{style}</span>
-                    {selectedStyle === style ? (
-                      <CheckIcon size={18} />
-                    ) : null}
+                    {selectedStyle === style ? <CheckIcon size={18} /> : null}
                   </Button>
                 ))}
               </div>
@@ -247,7 +245,7 @@ function MobileAppExperienceView() {
           <h3 className="text-headline font-semibold text-muted-foreground">
             {m["mobileNative.quickTouchTools"]()}
           </h3>
-          <div className="-mx-4 no-scrollbar flex scroll-snap-x gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1">
+          <div className="scrollbar-adaptive -mx-4 flex scroll-snap-x gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1">
             <Button
               variant="glass"
               className="h-16 min-w-[130px] shrink-0 scroll-snap-start flex-col items-center justify-center gap-1 rounded-control text-footnote"
@@ -323,9 +321,7 @@ function MobileAppExperienceView() {
               setActiveTab("home");
             }}
           >
-            <HouseIcon
-              size={22}
-            />
+            <HouseIcon size={22} />
             <span>{m["common.home"]()}</span>
           </Button>
 
@@ -341,9 +337,7 @@ function MobileAppExperienceView() {
               setActiveTab("studio");
             }}
           >
-            <VideoIcon
-              size={22}
-            />
+            <VideoIcon size={22} />
             <span>{m["common.studio"]()}</span>
           </Button>
 
@@ -359,9 +353,7 @@ function MobileAppExperienceView() {
               setActiveTab("projects");
             }}
           >
-            <FolderIcon
-              size={22}
-            />
+            <FolderIcon size={22} />
             <span>{m["common.projects"]()}</span>
           </Button>
 
@@ -377,9 +369,7 @@ function MobileAppExperienceView() {
               setActiveTab("profile");
             }}
           >
-            <UserIcon
-              size={22}
-            />
+            <UserIcon size={22} />
             <span>{m["common.account"]()}</span>
           </Button>
         </div>

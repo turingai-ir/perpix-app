@@ -111,7 +111,7 @@ export function CaptionFontPicker({
       data-testid="caption-font-picker"
     >
       <h3 className="text-subhead font-semibold">{key("title")}</h3>
-      <div className="-mx-inset no-scrollbar flex items-center gap-1.5 overflow-x-auto px-inset py-1 sm:mx-0 sm:px-1">
+      <div className="scrollbar-adaptive -mx-inset flex items-center gap-1.5 overflow-x-auto px-inset py-1 sm:mx-0 sm:px-1">
         {system ? chip(family, family) : null}
         {chip(key("default"), BUILT_IN)}
         {STUDIO_SAMPLE_FONTS.map((font) => chip(font.label, font.family))}

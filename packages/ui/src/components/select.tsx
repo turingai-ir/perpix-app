@@ -137,7 +137,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "relative isolate max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop overflow-y-auto overscroll-contain rounded-card glass p-1 shadow-modal outline-none",
+            "relative isolate max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop thin-scrollbar overflow-y-auto overscroll-contain rounded-card glass p-1 shadow-modal outline-none",
             className,
           )}
           {...props}

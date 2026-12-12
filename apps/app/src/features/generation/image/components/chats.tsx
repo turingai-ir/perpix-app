@@ -86,7 +86,7 @@ export const GenerationImageChats: FC<Props> = ({
         }) => (
           <div
             data-message-role="assistant"
-            className="mr-auto w-full max-w-3xl"
+            className="me-auto w-full max-w-3xl"
           >
             <ImageResultCard
               images={generatedMedia}

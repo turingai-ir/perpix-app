@@ -39,7 +39,7 @@ export function GalleryViewerMedia({ url, name, mediaType, zoomed }: Props) {
     return (
       <div
         dir="ltr"
-        className="size-full [scrollbar-width:thin] overflow-auto overscroll-contain"
+        className="size-full thin-scrollbar overflow-auto overscroll-contain"
       >
         <img
           key={attempt}

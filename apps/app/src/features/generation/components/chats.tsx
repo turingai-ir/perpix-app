@@ -111,8 +111,8 @@ export const GenerationChats: FC<Props> = ({
             className={cn("w-full", {
               "max-w-125": !assistantResult && !userMessage,
               "max-w-full": assistantResult || userMessage,
-              "ml-auto": isUser,
-              "mr-auto": !isUser,
+              "ms-auto": isUser,
+              "me-auto": !isUser,
             })}
           >
             {isFailed ? (

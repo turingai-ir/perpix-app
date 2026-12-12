@@ -10,7 +10,7 @@ import { cn } from "@perpix/ui/lib/utils";
 type SheetSide = "bottom" | "top" | "inline-start" | "inline-end";
 
 const sheetVariants = cva(
-  "has-([data-slot=sheet-body]):overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-3 overflow-y-auto overscroll-contain p-inset outline-none sm:gap-block sm:p-inset-lg",
+  "has-([data-slot=sheet-body]):overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-3 thin-scrollbar overflow-y-auto overscroll-contain p-inset outline-none sm:gap-block sm:p-inset-lg",
   {
     variants: {
       variant: {
@@ -175,7 +175,7 @@ function SheetBody({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sheet-body"
       className={cn(
-        "-mx-inset-lg no-scrollbar flex-1 overflow-y-auto overscroll-contain px-inset-lg py-1",
+        "scrollbar-adaptive -mx-inset-lg flex-1 overflow-y-auto overscroll-contain px-inset-lg py-1",
         className,
       )}
       {...props}

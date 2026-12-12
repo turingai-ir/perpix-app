@@ -89,7 +89,7 @@ export function ImageResultCard({
     });
   };
   return (
-    <article className="relative isolate mr-auto mb-0 ml-0 w-full max-w-3xl origin-[50%_20%] animate-message-arrival motion-reduce:animate-none">
+    <article className="relative isolate me-auto mb-0 ms-0 w-full max-w-3xl origin-[50%_20%] animate-message-arrival motion-reduce:animate-none">
       <header
         className="mb-3 flex min-h-13 w-full flex-wrap items-center justify-between gap-2.5"
         dir="rtl"
@@ -190,7 +190,7 @@ export function ImageResultCard({
           </div>
         ))}
       </div>
-      <footer className="mt-2.5 mr-auto ml-0 flex flex-wrap items-center gap-1.5 max-sm:ms-0">
+      <footer className="mt-2.5 me-auto ms-0 flex flex-wrap items-center gap-1.5 max-sm:ms-0">
         {onUseAsReference && images[0] && images.length === 1 ? (
           <Button
             type="button"

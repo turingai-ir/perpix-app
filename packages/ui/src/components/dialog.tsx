@@ -38,7 +38,7 @@ function DialogOverlay({ className, ...props }: DialogOverlayProps) {
 type DialogSize = "sm" | "default" | "lg" | "xl" | "full" | "screen";
 
 const dialogVariants = cva(
-  "has-([data-slot=dialog-body]):overflow-hidden fixed top-1/2 left-1/2 isolate z-50 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section overflow-y-auto overscroll-contain rounded-panel p-inset-lg focus-ring outline-none",
+  "has-([data-slot=dialog-body]):overflow-hidden fixed top-1/2 left-1/2 isolate z-50 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section thin-scrollbar overflow-y-auto overscroll-contain rounded-panel p-inset-lg focus-ring outline-none",
   {
     variants: {
       variant: {
@@ -132,7 +132,7 @@ function DialogBody({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="dialog-body"
       className={cn(
-        "-mx-inset-lg no-scrollbar flex-1 overflow-y-auto overscroll-contain px-inset-lg py-1",
+        "scrollbar-adaptive -mx-inset-lg flex-1 overflow-y-auto overscroll-contain px-inset-lg py-1",
         className,
       )}
       {...props}

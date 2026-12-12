@@ -3,6 +3,12 @@
  * phone. Loaded by globals.css for every app. See the perpix-ui-kit skill, section "Native feel".
  */
 @layer base {
+  /* Every scroll container gets a thin themed bar so overflow is discoverable. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent)
+      transparent;
+  }
   :root {
     --sat: env(safe-area-inset-top, 0px);
     --sab: env(safe-area-inset-bottom, 0px);
@@ -85,13 +91,21 @@
 }
 
 /*
- * Hide ugly scrollbars on touch bars, pill carousels and horizontal lists while
- * retaining full momentum touch scroll.
+ * scrollbar-adaptive: touch devices hide the bar (overlay scrollbars + momentum scroll);
+ * pointer devices keep a thin themed bar so scrollable areas are discoverable.
  */
-@utility no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
+/* Named apart from shadcn's own no-scrollbar utility, which always hides the bar. */
+.scrollbar-adaptive {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent)
+    transparent;
+}
+@media (pointer: coarse) {
+  .scrollbar-adaptive {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-adaptive::-webkit-scrollbar {
     display: none;
   }
 }

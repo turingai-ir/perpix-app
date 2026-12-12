@@ -151,7 +151,7 @@ export function ImageSettingsDialog({
             {t("pages.generation.image.studio.settingsHelp")}
           </Description>
         </header>
-        <div className="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden">
+        <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <ImageSettingsFields
             dynamicForm={dynamicForm}
             settings={settings}
@@ -174,7 +174,8 @@ export function ImageSettingsDialog({
               <RotateCcwIcon aria-hidden="true" />
               {t("pages.generation.image.studio.settings.reset")}
             </Button>
-            <Button variant="brand"
+            <Button
+              variant="brand"
               type="button"
               disabled={disabled || validating}
               onPointerDown={(event) => event.preventDefault()}

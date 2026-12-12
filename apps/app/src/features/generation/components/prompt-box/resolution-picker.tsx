@@ -93,7 +93,7 @@ export function ResolutionPicker({
                 className="w-[min(300px,calc(100vw-2rem))] rounded-2xl border border-border p-3 shadow-2xl"
               >
                 <p className="px-1 pb-3 text-sm font-semibold">{label}</p>
-                <div className="flex max-h-[min(480px,calc(100dvh-10rem))] [scrollbar-width:none] flex-col gap-1 overflow-y-auto overscroll-contain [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex thin-scrollbar max-h-[min(480px,calc(100dvh-10rem))] flex-col gap-1 overflow-y-auto overscroll-contain">
                   {options.map((option) => {
                     const optionValue = String(option);
                     const selected = optionValue === value;

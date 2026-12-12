@@ -56,7 +56,7 @@ function Toolbar({
         className={cn(
           "flex min-w-0 gap-1",
           horizontal
-            ? "no-scrollbar items-center overflow-x-auto"
+            ? "scrollbar-adaptive items-center overflow-x-auto"
             : "flex-col items-stretch",
         )}
       >

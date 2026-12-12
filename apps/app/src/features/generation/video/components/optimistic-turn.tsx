@@ -32,7 +32,7 @@ export function OptimisticVideoTurn({
         prompt={turn.snapshot.prompt}
         referenceImages={images}
       />
-      <div data-message-role="assistant" className="mr-auto w-full max-w-3xl">
+      <div data-message-role="assistant" className="me-auto w-full max-w-3xl">
         {turn.status === "failed" ? (
           <GenerationFailure
             title={t("pages.generation.video.studio.sendFailed")}

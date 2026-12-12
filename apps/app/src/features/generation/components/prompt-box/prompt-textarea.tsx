@@ -88,7 +88,7 @@ export const PromptTextarea: FC<{
                 rows={5}
                 wrap="soft"
                 disabled={disabled}
-                className="block h-30 w-full resize-none overflow-y-auto border-none wrap-anywhere break-all outline-none"
+                className="block h-30 w-full resize-none overflow-y-auto border-none wrap-anywhere break-all outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                 placeholder={placeholder}
               />
             </FormControl>

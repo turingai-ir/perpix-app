@@ -51,7 +51,7 @@ const GenerationVideoSession: FC = () => {
         <div className="relative z-1 mx-auto grid min-h-0 w-full max-w-none grid-cols-[minmax(0,1fr)_minmax(360px,410px)] grid-rows-[minmax(0,1fr)] items-stretch gap-3 [direction:ltr] *:[direction:rtl] max-[950px]:flex max-[950px]:flex-col max-[950px]:[direction:rtl]">
           <section
             aria-label={t("pages.generation.video.studio.timelineLabel")}
-            className="col-start-1 row-start-1 min-h-0 w-full max-w-none [scrollbar-width:thin] overflow-y-auto rounded-xl border border-border bg-card p-4 max-[950px]:order-1 max-[950px]:min-h-60 max-[950px]:overflow-visible max-[950px]:data-[empty=true]:hidden"
+            className="col-start-1 row-start-1 min-h-0 w-full max-w-none thin-scrollbar overflow-y-auto rounded-xl border border-border bg-card p-4 max-[950px]:order-1 max-[950px]:min-h-60 max-[950px]:overflow-visible max-[950px]:data-[empty=true]:hidden"
             data-empty={shouldShowIntro}
           >
             <GenerationVideoChats

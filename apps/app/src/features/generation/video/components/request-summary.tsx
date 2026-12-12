@@ -19,7 +19,7 @@ export function VideoRequestSummary({
     <div
       data-message-role="user"
       data-video-request-summary
-      className="ml-auto flex w-fit max-w-[min(95%,42rem)] min-w-0 flex-col items-end gap-2"
+      className="ms-auto flex w-fit max-w-[min(95%,42rem)] min-w-0 flex-col items-end gap-2"
     >
       {referenceImages.length > 0 ? (
         <div className="flex max-w-72 flex-wrap justify-end gap-2">
