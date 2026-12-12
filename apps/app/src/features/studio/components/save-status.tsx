@@ -27,7 +27,10 @@ export function SaveStatus({ status, onRetry }: SaveStatusProps) {
     <div className="flex shrink-0 items-center gap-1" data-save-status={status}>
       {/* On a phone a quiet state is an icon, leaving the bar's room to the title; a problem is always spelled out. */}
       {status === "saved" || status === "saving" ? (
-        <span className="text-muted-foreground sm:hidden" aria-hidden>
+        <span
+          className="px-1 text-muted-foreground sm:hidden [&_svg]:size-4"
+          aria-hidden
+        >
           {status === "saved" ? <CloudCheckIcon /> : <CloudUploadIcon />}
         </span>
       ) : null}

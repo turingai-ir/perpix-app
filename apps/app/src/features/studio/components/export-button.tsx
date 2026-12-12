@@ -27,9 +27,7 @@ export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
         onClick={onOpen}
       >
         <DownloadIcon aria-hidden />
-        <span className="max-[380px]:sr-only">
-          {t("features.studio.export.short")}
-        </span>
+        {t("features.studio.export.short")}
       </Button>
     );
   }

@@ -149,6 +149,7 @@ export function DesignEditor({
   return (
     <StudioScreen
       title={design.title}
+      titleHiddenOnPhone
       leading={back}
       canvasBusy={playing}
       action={

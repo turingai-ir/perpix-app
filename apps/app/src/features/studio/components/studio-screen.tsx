@@ -9,6 +9,8 @@ import { useKeyboardViewport } from "../hooks/use-keyboard-viewport";
 
 interface StudioScreenProps {
   title: ReactNode;
+  /** Leaves the title to screen readers on a phone, where the bar's room belongs to the actions. */
+  titleHiddenOnPhone?: boolean;
   /** Sits before the title in the floating bar (a way back). */
   leading?: ReactNode;
   /** Sits beside the title in the floating bar. */
@@ -34,6 +36,7 @@ interface StudioScreenProps {
  */
 export function StudioScreen({
   title,
+  titleHiddenOnPhone = false,
   leading,
   action,
   footer,
@@ -73,7 +76,7 @@ export function StudioScreen({
               render={<span />}
               variant="headline"
               truncate
-              className="block"
+              className={cn("block", titleHiddenOnPhone && "max-sm:sr-only")}
             >
               {title}
             </Typography>
