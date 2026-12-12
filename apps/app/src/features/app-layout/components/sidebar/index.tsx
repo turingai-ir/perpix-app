@@ -108,7 +108,7 @@ const AppLayoutSidebar: FC<{
           dir="rtl"
           className={cn(
             SIDEBAR_SHELL_CLASS,
-            "fixed z-60 h-dvh max-h-dvh w-[min(var(--sidebar-width),100dvw)] max-w-full min-w-0 overflow-x-hidden overscroll-contain p-0",
+            "fixed z-60 h-dvh max-h-dvh w-[min(var(--sidebar-width),100dvw)] max-w-full min-w-0 overflow-x-hidden overscroll-contain bg-sidebar/92 p-0",
           )}
           style={
             {
