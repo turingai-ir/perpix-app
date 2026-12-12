@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { useWatch } from "react-hook-form";
 
-import type {
-  DynamicConfigForm,
-  JsonConfigSchema,
-} from "@/features/dynamic-config";
+import type { DynamicConfigForm } from "@/features/dynamic-config";
 import type { useModel } from "@/features/generation/hooks/use-model";
+import {
+  NON_PRICED_TEXT_FIELDS,
+  pricedSchema,
+} from "@/features/generation/model/priced-schema";
 import type { AiRegistryModelSupportedTypesEnumValue } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
 
 const ESTIMATE_DEBOUNCE_MS = 250;
-const NON_PRICED_TEXT_FIELDS = new Set(["prompt", "negative_prompt"]);
 
 /**
  * What the backend prices: the form's own clean values, which leave out hidden fields and empty ones (an empty
@@ -23,19 +23,6 @@ function pricedValues(values: Record<string, unknown>) {
     priced[key] = values[key];
   }
   return priced;
-}
-
-/** The model's schema as the estimate reads it: the same, but asking for nothing it does not price. */
-function pricedSchema(schema: JsonConfigSchema): JsonConfigSchema {
-  const properties = Object.fromEntries(
-    Object.entries(schema.properties ?? {}).filter(
-      ([name]) => !NON_PRICED_TEXT_FIELDS.has(name),
-    ),
-  );
-  const required = schema.required?.filter(
-    (name) => !NON_PRICED_TEXT_FIELDS.has(name),
-  );
-  return { ...schema, properties, required };
 }
 
 type DebouncedTarget = {
