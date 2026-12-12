@@ -21,7 +21,6 @@ import { DashboardActivity } from "./dashboard-activity";
 import { DashboardCreativeCommand } from "./dashboard-creative-command";
 import { DashboardFiles } from "./dashboard-files";
 import { DashboardModels } from "./dashboard-models";
-import { DashboardPixiStage } from "./dashboard-pixi-stage";
 import { DashboardResume } from "./dashboard-resume";
 import { DashboardTransactions } from "./dashboard-transactions";
 
@@ -44,11 +43,10 @@ export const DashboardPage: FC = () => {
   return (
     <div
       ref={pageRef}
-      className="relative isolate min-h-full w-full overflow-x-clip text-foreground"
+      className="relative isolate min-h-full w-full overflow-clip text-foreground"
       data-dashboard-page
     >
-      <FluidBackdrop className="pointer-events-none absolute inset-x-0 top-0" />
-      <DashboardPixiStage hostRef={pageRef} />
+      <FluidBackdrop className="pointer-events-none fixed inset-0 z-0 h-dvh" />
       <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-block px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-6 sm:gap-section sm:px-5 sm:py-6">
         {/* Native App Top Bar */}
         <header className="flex items-center justify-between gap-3 pt-1">

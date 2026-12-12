@@ -61,7 +61,7 @@ export function StudioScreen({
       className="relative isolate flex h-dvh flex-col"
     >
       <Backdrop />
-      <FluidBackdrop className="pointer-events-none absolute inset-x-0 top-0 -z-10 in-data-canvas-busy:hidden" />
+      <FluidBackdrop className="pointer-events-none absolute inset-0 -z-10 h-full in-data-canvas-busy:hidden" />
       <header
         hidden={typing}
         className="absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg"

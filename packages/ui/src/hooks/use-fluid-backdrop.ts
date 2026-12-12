@@ -160,7 +160,6 @@ export function useFluidBackdrop(
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", run);
       motion.removeEventListener("change", run);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [canvasRef, hostRef, onUnsupported]);
 }
