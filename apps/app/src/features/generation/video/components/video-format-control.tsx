@@ -127,7 +127,7 @@ export function VideoFormatControl({
                 <div className="px-0.5 pt-0.5 pb-2 text-xs font-bold text-muted-foreground">
                   {label}
                 </div>
-                <div className="grid max-h-65 grid-cols-3 gap-1.5 overflow-y-auto">
+                <div className="grid max-h-65 grid-cols-3 gap-1.5 thin-scrollbar overflow-y-auto overscroll-contain">
                   {options.map((option) => (
                     <button
                       key={option}

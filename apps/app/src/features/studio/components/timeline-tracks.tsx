@@ -162,7 +162,7 @@ export function TimelineTracks({
             />
             <div
               ref={verticalScroller}
-              className="overflow-y-auto overscroll-contain"
+              className="thin-scrollbar overflow-y-auto overscroll-contain"
               style={{ height: viewportHeight }}
               onScroll={onScroll}
             >

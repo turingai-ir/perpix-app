@@ -57,7 +57,7 @@ export const PricingFeature: FC = () => {
         ) : null}
 
         {open && plansState.isSuccess && plans.length === 0 ? (
-          <div className="flex min-h-0 flex-1 flex-col items-center gap-6 overflow-y-auto px-6 py-8 text-center">
+          <div className="flex min-h-0 flex-1 flex-col items-center gap-6 thin-scrollbar overflow-y-auto px-6 py-8 text-center">
             {isTopTier && tiers.currentPlan ? (
               <div className="w-full max-w-sm">
                 <PricingPlanCard

@@ -76,7 +76,7 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 thin-scrollbar overflow-y-auto overscroll-contain px-4">
           <NewFileUploadCard
             accept={accept}
             disabled={

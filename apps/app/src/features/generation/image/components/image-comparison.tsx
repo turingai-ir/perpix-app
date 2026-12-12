@@ -84,7 +84,7 @@ export function ImageComparison({
         <DialogContent
           size="full"
           closeLabel={t("common.close")}
-          className="w-[min(74rem,calc(100%-1.5rem))] overflow-auto sm:max-h-[min(88dvh,60rem)] sm:max-w-296"
+          className="w-[min(74rem,calc(100%-1.5rem))] thin-scrollbar overflow-auto sm:max-h-[min(88dvh,60rem)] sm:max-w-296"
         >
           <DialogHeader>
             <DialogTitle>

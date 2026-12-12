@@ -75,7 +75,7 @@ export function WalletChargeSurface({
           >
             <XIcon aria-hidden="true" />
           </Button>
-          <div className="overflow-y-auto overscroll-contain px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-6">
+          <div className="thin-scrollbar overflow-y-auto overscroll-contain px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-6">
             {children}
           </div>
         </Content>
