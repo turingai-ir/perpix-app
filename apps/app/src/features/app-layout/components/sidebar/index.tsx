@@ -1,5 +1,12 @@
 import { useImmerAtom } from "jotai-immer";
-import { Suspense, type CSSProperties, type FC, type RefObject } from "react";
+import { useAtomValue } from "jotai";
+import {
+  Suspense,
+  useEffect,
+  type CSSProperties,
+  type FC,
+  type RefObject,
+} from "react";
 
 import appLayoutAtom from "../../model/app-layout-state";
 
@@ -9,7 +16,11 @@ import { SIDEBAR_SHELL_CLASS } from "./sidebar-styles";
 import { cn } from "@/shared/lib/utils";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { useActiveSubscription, usePricingFeature } from "@/features/pricing";
+import {
+  pricingFeatureAtom,
+  useActiveSubscription,
+  usePricingFeature,
+} from "@/features/pricing";
 import {
   useWallet,
   useWalletChargeDialog,
@@ -38,7 +49,17 @@ const AppLayoutSidebar: FC<{
     setWalletChargeOpen,
     walletChargeReason,
   } = useWalletChargeDialog();
+  const isPricingOpen = useAtomValue(pricingFeatureAtom).open;
   const balanceUsdmicro = walletState.data?.balance_usdmicro ?? 0;
+
+  // The menu Sheet and a dialog are both modal; never let them stack on small screens.
+  const hasOverlayOpen = isPricingOpen || isWalletChargeOpen;
+  useEffect(() => {
+    if (breakpoints.lg || !hasOverlayOpen) return;
+    setAppLayoutState((draft) => {
+      draft.isSidebarOpen = false;
+    });
+  }, [breakpoints.lg, hasOverlayOpen, setAppLayoutState]);
   const sidebarContent = (
     <AppLayoutSidebarContent
       balanceUsdmicro={balanceUsdmicro}

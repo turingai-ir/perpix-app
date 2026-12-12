@@ -34,7 +34,7 @@ export function useRootLayout() {
   const { t } = useAppTranslate();
   const authStatus = useAuthStatus();
   useSessionLifecycle();
-  const { openPricingFeature } = usePricingFeature();
+  const { openPricingFeature, closePricingFeature } = usePricingFeature();
   const location = useLocation();
   const closeSidebar = useCloseSidebar();
   const previousPathnameRef = useRef(location.pathname);
@@ -168,10 +168,13 @@ export function useRootLayout() {
 
     previousPathnameRef.current = location.pathname;
 
+    // Global dialogs must not outlive the page that opened them.
+    closePricingFeature();
+
     if (getViewportBreakpoints().lg) return;
 
     closeSidebar();
-  }, [location.pathname, closeSidebar]);
+  }, [location.pathname, closeSidebar, closePricingFeature]);
 
   const matches = useMatches();
   const matchWithTitle = [...matches]

@@ -113,12 +113,13 @@ export function usePricing() {
     async (planId: string) => {
       const res = await purchaseSubscriptionState.purchase(planId);
       if (res.payment_url) {
+        closePricingFeature();
         openPaymentUrl(res);
       } else {
         window.location.assign(`/payment/verify/${res.execution_uuid}`);
       }
     },
-    [purchaseSubscriptionState, openPaymentUrl],
+    [purchaseSubscriptionState, openPaymentUrl, closePricingFeature],
   );
 
   const handleOpenChange = useCallback(
