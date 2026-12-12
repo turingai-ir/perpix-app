@@ -31,10 +31,7 @@ export const AccountLinks: FC = () => {
   ];
 
   return (
-    <Card
-      padding="sm"
-      render={<nav aria-label={t("pages.profile.settings.overviewTitle")} />}
-    >
+    <Card padding="sm">
       {links.map((link) => (
         <Link key={link.to} to={link.to} className={ROW_CLASS}>
           <link.icon
