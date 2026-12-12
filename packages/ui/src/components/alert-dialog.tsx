@@ -32,14 +32,14 @@ function AlertDialogOverlay({ className, ...props }: AlertDialogOverlayProps) {
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
-      className={cn("fixed inset-0 z-50 glass-scrim motion-fade", className)}
+      className={cn("fixed inset-0 z-65 glass-scrim motion-fade", className)}
       {...props}
     />
   );
 }
 
 const alertDialogVariants = cva(
-  "fixed top-1/2 left-1/2 isolate z-50 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section thin-scrollbar overflow-y-auto overscroll-contain rounded-panel p-inset-lg focus-ring outline-none",
+  "fixed top-1/2 left-1/2 isolate z-65 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section thin-scrollbar overflow-y-auto overscroll-contain rounded-panel p-inset-lg focus-ring outline-none",
   {
     variants: {
       variant: {

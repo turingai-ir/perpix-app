@@ -53,7 +53,7 @@ export const DeleteButton: FC<{
       type="button"
       aria-label={label ?? t("features.mediaUploader.actions.remove")}
       className={cn(
-        "absolute top-1 right-1 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full outline-none after:absolute after:-inset-1.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-night-foreground",
+        "absolute top-1 end-1 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full outline-none after:absolute after:-inset-1.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-night-foreground",
         variant === "strong" ? "bg-destructive" : "bg-destructive/80",
       )}
       onClick={onClick}

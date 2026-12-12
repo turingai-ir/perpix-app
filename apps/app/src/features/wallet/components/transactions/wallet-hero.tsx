@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { PlusIcon, WalletIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
-import { useActiveSubscription, usePricingFeature } from "@/features/pricing";
-import { useWallet, WalletChargeFlow } from "@/features/wallet";
+import { useWallet, useWalletChargeDialog } from "@/features/wallet";
 import { useAppTranslate } from "@/shared/hooks";
 import { FinanceHero } from "@/shared/components/finance/finance-hero";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -13,9 +11,7 @@ import { FINANCE_CHIP_CLASS } from "@/shared/components/finance/finance-styles";
 export function WalletHero() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const walletState = useWallet();
-  const subscriptionState = useActiveSubscription();
-  const { openPricingFeature } = usePricingFeature();
-  const [chargeOpen, setChargeOpen] = useState(false);
+  const { openWalletCharge } = useWalletChargeDialog();
   const balance = walletState.data?.balance_usdmicro ?? 0;
   let balanceLabel = t("pages.profile.finance.loading");
   if (walletState.isError)
@@ -36,23 +32,17 @@ export function WalletHero() {
           <WalletIcon aria-hidden="true" />
           <strong>{balanceLabel}</strong>
         </span>
-        <Button variant="brand"
+        <Button
+          variant="brand"
           type="button"
           className="h-11 rounded-xl bg-night-foreground px-4 text-night shadow-raised hover:bg-night-foreground/90"
           disabled={!walletState.isSuccess}
-          onClick={() => setChargeOpen(true)}
+          onClick={() => openWalletCharge()}
         >
           <PlusIcon aria-hidden="true" />
           {t("pages.app.layout.sidebar.balanceCard.actions.addFunds")}
         </Button>
       </FinanceHero>
-      <WalletChargeFlow
-        balanceUsdmicro={balance}
-        open={chargeOpen}
-        onOpenChange={setChargeOpen}
-        requiresSubscription={subscriptionState.data?.plan.is_default === true}
-        onOpenPricing={openPricingFeature}
-      />
     </>
   );
 }

@@ -100,7 +100,7 @@ export const UserFileCard: FC<UserFileCardProps> = ({
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground motion-safe:transition-opacity motion-safe:duration-150",
+            "pointer-events-none absolute top-2 end-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground motion-safe:transition-opacity motion-safe:duration-150",
             isSelected ? "opacity-100" : "opacity-0",
           )}
         >
