@@ -13,5 +13,5 @@ export type CaptionPreset = z.infer<typeof presetSchema>;
 export const presetsSchema = z.object({
   system: z.array(presetSchema),
   mine: z.array(presetSchema),
-  mine_limit: z.number(),
+  mine_limit: z.number().nullable(),
 });

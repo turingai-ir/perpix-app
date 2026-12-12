@@ -67,19 +67,12 @@ function ReachedBody({
   );
 }
 
-interface QuotaLimitViewProps {
-  quota: TranscriptQuota;
-  /** `none`: the plan has no subtitles at all, so there is nothing to wait for. */
-  kind: "reached" | "none";
-}
-
 /**
- * What the panel shows instead of its options once no subtitle can be made: why, when it frees up, and that
- * nothing already made is lost. The user is told before spending an upload, not turned away after it.
+ * What the panel shows instead of its options once the day's subtitles are used up: why, when it frees up, and
+ * that nothing already made is lost. The user is told before spending an upload, not turned away after it.
  */
-export function QuotaLimitView({ quota, kind }: QuotaLimitViewProps) {
+export function QuotaLimitView({ quota }: { quota: TranscriptQuota }) {
   const { t } = useAppTranslate();
-  const waits = kind === "reached" && quota.resets_at !== null;
 
   return (
     <output className="flex flex-col gap-block rounded-card glass-flat p-inset">
@@ -88,23 +81,16 @@ export function QuotaLimitView({ quota, kind }: QuotaLimitViewProps) {
           <ClockIcon className="size-5 text-warning" aria-hidden />
         </span>
         <Typography variant="headline" className="text-balance">
-          {t(
-            kind === "none"
-              ? "features.studio.caption.quota.noneTitle"
-              : "features.studio.caption.quota.reachedTitle",
-          )}
+          {t("features.studio.caption.quota.reachedTitle")}
         </Typography>
       </div>
-      {waits && quota.resets_at ? (
+      {quota.resets_at ? (
         <ReachedBody quota={quota} resetsAt={quota.resets_at} />
       ) : (
         <Typography variant="subhead" tone="muted" className="text-balance">
-          {t(
-            kind === "none"
-              ? "features.studio.caption.quota.noneBody"
-              : "features.studio.caption.quota.reachedBody",
-            { limit: formatCount(quota.daily_limit ?? 0) },
-          )}
+          {t("features.studio.caption.quota.reachedBody", {
+            limit: formatCount(quota.daily_limit ?? 0),
+          })}
         </Typography>
       )}
     </output>

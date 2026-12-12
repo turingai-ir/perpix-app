@@ -1790,7 +1790,7 @@ export interface components {
          * ApplicationErrorCode
          * @enum {integer}
          */
-        readonly ApplicationErrorCode: 900 | 901 | 902 | 999 | 1000 | 1100 | 1103 | 1104 | 1106 | 1107 | 1108 | 1109 | 1200 | 1201 | 1202 | 1203 | 1204 | 1205 | 1206 | 1300 | 1301 | 1302 | 1303 | 1304 | 1305 | 1306 | 1307 | 1308 | 1309 | 1310 | 1400 | 1401 | 1500 | 1501 | 1502 | 1503 | 1504 | 1505 | 1506 | 1507 | 1600 | 1601 | 1602 | 1603 | 1604 | 1605 | 1700 | 1701 | 1702 | 1800 | 1801 | 1802 | 1803 | 1804 | 1805 | 1806 | 1807 | 1808 | 1810 | 1811 | 1812 | 1813 | 1814 | 1815 | 1816 | 1900 | 1901 | 1904 | 1906 | 1907 | 1908 | 1909 | 1910 | 1911 | 1912 | 1913 | 1914;
+        readonly ApplicationErrorCode: 900 | 901 | 902 | 999 | 1000 | 1100 | 1103 | 1104 | 1106 | 1107 | 1108 | 1109 | 1200 | 1201 | 1202 | 1203 | 1204 | 1205 | 1206 | 1300 | 1301 | 1302 | 1303 | 1304 | 1305 | 1306 | 1307 | 1308 | 1309 | 1310 | 1400 | 1401 | 1500 | 1501 | 1502 | 1503 | 1504 | 1505 | 1506 | 1507 | 1600 | 1601 | 1602 | 1603 | 1604 | 1605 | 1700 | 1701 | 1702 | 1800 | 1801 | 1802 | 1803 | 1804 | 1805 | 1806 | 1807 | 1808 | 1810 | 1811 | 1812 | 1813 | 1814 | 1815 | 1816 | 1900 | 1901 | 1904 | 1906 | 1907 | 1908 | 1909 | 1910 | 1911 | 1912 | 1913 | 1914 | 1915;
         /** ApplicationErrorResponse */
         readonly ApplicationErrorResponse: {
             /**
@@ -3155,22 +3155,34 @@ export interface components {
         readonly StudioPlanSettings: {
             /**
              * Caption Preset Limit
-             * @description How many caption presets of their own a user on this plan can keep.
+             * @description How many caption presets of their own a user on this plan can keep; 0 means no limit of the plan's own (nobody keeps more than 100).
              * @default 0
              */
             readonly caption_preset_limit: number;
             /**
              * Transcript Daily Limit
-             * @description How many new subtitle transcripts a user on this plan can start in 24 hours; 0 allows none and null (set on purpose) means no limit. A plan saved before this setting existed keeps the default. Every attempt that reaches the model counts, a failed one too; a transcript that is reused does not.
+             * @description How many new subtitle transcripts a user on this plan can start in 24 hours; 0 means no limit. Every attempt that reaches the model counts, a failed one too; a transcript that is reused does not.
              * @default 20
              */
-            readonly transcript_daily_limit: number | null;
+            readonly transcript_daily_limit: number;
             /**
              * Transcript Max Duration Seconds
-             * @description How long, in seconds, the sound of one video or audio file may be for a user on this plan to ask for its subtitles. A longer file is refused, and the app does not offer it. Null (set on purpose) means no limit on the length.
+             * @description How long, in seconds, the sound of one video or audio file may be for a user on this plan to ask for its subtitles; 0 means no limit. A longer file is refused, and the app does not offer it.
              * @default 600
              */
-            readonly transcript_max_duration_seconds: number | null;
+            readonly transcript_max_duration_seconds: number;
+            /**
+             * Transcript Daily Minutes Limit
+             * @description How many minutes of sound a user on this plan can ask subtitles for in 24 hours, all files together; 0 means no limit. Like the count, a failed attempt uses its minutes too; a reused transcript does not.
+             * @default 0
+             */
+            readonly transcript_daily_minutes_limit: number;
+            /**
+             * Transcript Monthly Minutes Limit
+             * @description How many minutes of sound a user on this plan can ask subtitles for in 30 days, all files together; 0 means no limit.
+             * @default 0
+             */
+            readonly transcript_monthly_minutes_limit: number;
         };
         /**
          * StudioTranscriptLanguage
@@ -3182,7 +3194,7 @@ export interface components {
          * @description How the app should tell a user where they stand against their plan's daily limit.
          * @enum {string}
          */
-        readonly StudioTranscriptQuotaStatus: "OK" | "LOW" | "LAST" | "REACHED" | "NOT_INCLUDED";
+        readonly StudioTranscriptQuotaStatus: "OK" | "LOW" | "LAST" | "REACHED";
         /**
          * StudioTranscriptStatus
          * @enum {string}
@@ -3457,7 +3469,7 @@ export interface components {
         readonly TranscriptQuotaResponse: {
             /**
              * Daily Limit
-             * @description How many new transcripts the user's plan lets them start in 24 hours; null when the plan has no limit.
+             * @description How many new transcripts the user's plan lets them start in 24 hours; null when it sets no limit.
              */
             readonly daily_limit: number | null;
             /**
@@ -3467,21 +3479,41 @@ export interface components {
             readonly used_today: number;
             /**
              * Remaining
-             * @description How many they can still start; 0 once the limit is reached, null when the plan has no limit.
+             * @description How many they can still start; 0 once the limit is reached, null when the plan sets no limit.
              */
             readonly remaining: number | null;
-            /** @description How to tell it: OK, LOW (the end is near), LAST (one left), REACHED (none left, waiting frees one) or NOT_INCLUDED (the plan allows none). */
+            /** @description How to tell it: OK, LOW (the end is near), LAST (one left) or REACHED (none left, waiting frees one). A plan with no limit is always OK. */
             readonly status: components["schemas"]["StudioTranscriptQuotaStatus"];
             /**
              * Resets At
-             * @description When they can start the next one, once the limit is reached; null while some are left, and null when the plan allows none (waiting does not help).
+             * @description When they can start the next one, once the limit is reached; null while some are left, and null when the plan sets no limit.
              */
             readonly resets_at: string | null;
             /**
              * Max Duration Seconds
-             * @description The longest sound, in seconds, the user's plan lets them ask subtitles for; a longer file is refused. Null when the plan has no limit on the length.
+             * @description The longest sound, in seconds, the user's plan lets them ask subtitles for; a longer file is refused. Null when the plan sets no limit.
              */
             readonly max_duration_seconds: number | null;
+            /**
+             * Daily Seconds Limit
+             * @description How many seconds of sound the plan lets them ask subtitles for in 24 hours; null when no limit.
+             */
+            readonly daily_seconds_limit: number | null;
+            /**
+             * Daily Seconds Remaining
+             * @description How many of those are left; a file longer than this is refused. Null when no limit.
+             */
+            readonly daily_seconds_remaining: number | null;
+            /**
+             * Monthly Seconds Limit
+             * @description How many seconds of sound the plan lets them ask subtitles for in 30 days; null when no limit.
+             */
+            readonly monthly_seconds_limit: number | null;
+            /**
+             * Monthly Seconds Remaining
+             * @description How many of those are left; a file longer than this is refused. Null when no limit.
+             */
+            readonly monthly_seconds_remaining: number | null;
         };
         /** TranscriptResponse */
         readonly TranscriptResponse: {
@@ -3593,9 +3625,9 @@ export interface components {
             readonly mine: readonly components["schemas"]["CaptionPresetResponse"][];
             /**
              * Mine Limit
-             * @description How many presets of their own the user's plan lets them keep.
+             * @description How many presets of their own the user's plan lets them keep; null when it sets no limit.
              */
-            readonly mine_limit: number;
+            readonly mine_limit: number | null;
         };
         /** UserChargeWalletRequest */
         readonly UserChargeWalletRequest: {
@@ -7128,7 +7160,7 @@ export const animatorTriggerValues: ReadonlyArray<FlattenedDeepRequired<componen
 export const animatorFromValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Animator"]["from"]> = ["page", "word"];
 export const animatorEaseValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Animator"]["ease"]> = ["linear", "power2.out", "power3.out", "power2.inOut", "back.out", "bounce.out", "elastic.out", "expo.out", "sine.inOut"];
 export const animatorAfterValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Animator"]["after"]> = ["revert", "keep"];
-export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]> = [900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200, 1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816, 1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914];
+export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]> = [900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200, 1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816, 1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914, 1915];
 export const decorationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Decoration"]["kind"]> = ["pill", "underline", "marker", "wipe", "frame", "strike", "squiggle", "circle", "sparkle", "shine", "progress"];
 export const decorationRevealValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Decoration"]["reveal"]> = ["fade", "sweep"];
 export const fileManagerMediaMetadataResponseKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FileManagerMediaMetadataResponse"]["kind"]> = ["image", "video", "audio"];
@@ -7147,7 +7179,7 @@ export const roleRuleWhenValues: ReadonlyArray<FlattenedDeepRequired<components>
 export const selectorScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Selector"]["scope"]> = ["page", "line", "word", "char"];
 export const selectorPositionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Selector"]["position"]> = ["any", "first", "last", "odd", "even"];
 export const studioTranscriptLanguageValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioTranscriptLanguage"]> = ["auto", "en", "fa"];
-export const studioTranscriptQuotaStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioTranscriptQuotaStatus"]> = ["OK", "LOW", "LAST", "REACHED", "NOT_INCLUDED"];
+export const studioTranscriptQuotaStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioTranscriptQuotaStatus"]> = ["OK", "LOW", "LAST", "REACHED"];
 export const studioTranscriptStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioTranscriptStatus"]> = ["PROCESSING", "COMPLETED", "FAILED"];
 export const supportedCurrencyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupportedCurrency"]> = ["IRR"];
 export const textAlignValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Text"]["align"]> = ["center", "left", "right"];
@@ -7297,6 +7329,7 @@ export const ApplicationErrorCodeMap = {
   1912: 1912,
   1913: 1913,
   1914: 1914,
+  1915: 1915,
 } as const;
 export type ApplicationErrorCodeKey = keyof typeof ApplicationErrorCodeMap;
 export type ApplicationErrorCodeValue = (typeof ApplicationErrorCodeMap)[ApplicationErrorCodeKey];
@@ -7383,7 +7416,6 @@ export const StudioTranscriptQuotaStatusMap = {
   "LOW": "LOW",
   "LAST": "LAST",
   "REACHED": "REACHED",
-  "NOT_INCLUDED": "NOT_INCLUDED",
 } as const;
 export type StudioTranscriptQuotaStatusKey = keyof typeof StudioTranscriptQuotaStatusMap;
 export type StudioTranscriptQuotaStatusValue = (typeof StudioTranscriptQuotaStatusMap)[StudioTranscriptQuotaStatusKey];

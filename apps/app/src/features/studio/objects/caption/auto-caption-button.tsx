@@ -14,9 +14,10 @@ import { usePresets } from "./presets/use-presets";
 import { DictionaryEntryRow } from "./dictionary/dictionary-entry-row";
 import { DictionaryPanel } from "./dictionary/dictionary-panel";
 import { useDictionary } from "./dictionary/use-dictionary";
+import { MinutesNotice } from "./quota/minutes-notice";
 import { QuotaLimitView } from "./quota/quota-limit-view";
 import { QuotaNotice } from "./quota/quota-notice";
-import { exceedsMaxDuration } from "./quota/transcript-quota";
+import { exceedsMaxDuration, minutesShortfall } from "./quota/transcript-quota";
 import { useTranscriptQuota } from "./quota/use-transcript-quota";
 import { usePricingFeature } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
@@ -89,10 +90,12 @@ export function AutoCaptionPanel({
   const status = quota?.status;
   // Words already made for this file in the design cost nothing, so a used-up day does not stop them.
   const free = knownWords(objects, video, latinWords) !== undefined;
-  const blocked = !free && (status === "REACHED" || status === "NOT_INCLUDED");
+  const blocked = !free && status === "REACHED";
   // The plan's longest sound; a file over it is refused by the server, so it is not offered here.
   const maxSeconds = quota?.max_duration_seconds ?? null;
   const tooLong = !free && exceedsMaxDuration(video.mediaDuration, maxSeconds);
+  const shortfall =
+    !free && quota ? minutesShortfall(video.mediaDuration, quota) : null;
   const upgrade = () => {
     onOpenChange(false);
     openPricingFeature();
@@ -177,15 +180,8 @@ export function AutoCaptionPanel({
         footer={
           blocked ? (
             <>
-              <Button
-                variant={status === "NOT_INCLUDED" ? "brand" : "tinted"}
-                onClick={upgrade}
-              >
-                {t(
-                  status === "NOT_INCLUDED"
-                    ? "features.studio.caption.quota.viewPlans"
-                    : "features.studio.caption.quota.upgrade",
-                )}
+              <Button variant="tinted" onClick={upgrade}>
+                {t("features.studio.caption.quota.upgrade")}
               </Button>
               <Button variant="plain" onClick={() => close(false)}>
                 {t("features.studio.close")}
@@ -195,7 +191,7 @@ export function AutoCaptionPanel({
             <>
               <Button
                 variant="brand"
-                disabled={working || tooLong}
+                disabled={working || tooLong || shortfall !== null}
                 loading={working}
                 onClick={() => void start()}
               >
@@ -216,10 +212,7 @@ export function AutoCaptionPanel({
         }
       >
         {blocked && quota ? (
-          <QuotaLimitView
-            quota={quota}
-            kind={status === "NOT_INCLUDED" ? "none" : "reached"}
-          />
+          <QuotaLimitView quota={quota} />
         ) : (
           <div className="flex flex-col gap-block">
             <div className="flex items-center gap-2.5 rounded-card glass-flat px-inset py-2.5 max-sm:hidden">
@@ -335,6 +328,13 @@ export function AutoCaptionPanel({
                   max: formatTime(maxSeconds),
                 })}
               </Typography>
+            ) : null}
+            {quota && !free && !tooLong ? (
+              <MinutesNotice
+                quota={quota}
+                shortfall={shortfall}
+                onUpgrade={upgrade}
+              />
             ) : null}
             {quota &&
             !free &&

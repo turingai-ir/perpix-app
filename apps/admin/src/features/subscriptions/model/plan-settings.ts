@@ -40,8 +40,8 @@ const SECONDS_PER_MINUTE = 60;
 /**
  * The settings sent to the backend, which replaces the whole object. The plan's own settings are carried over and
  * only the studio ones are replaced, so a section this form does not know yet is never erased by saving it. A
- * preset limit left empty is not sent, so the backend gives it its default. The two subtitle limits are different:
- * left empty they are sent as null, which is how the backend is told "no limit". The backend's schema marks every
+ * preset limit left empty is not sent, so the backend gives it its default. The subtitle limits are different:
+ * 0 is how the backend is told "no limit", and one left empty is sent as 0. The backend's schema marks every
  * field as present, so the type is told it is complete.
  */
 export const toPlanSettings = (
@@ -50,16 +50,18 @@ export const toPlanSettings = (
     captionPresetLimit?: number;
     transcriptDailyLimit?: number;
     transcriptMaxMinutes?: number;
+    transcriptDailyMinutes?: number;
+    transcriptMonthlyMinutes?: number;
   },
 ): PlanSettings =>
   ({
     ...existing,
     studio: {
       caption_preset_limit: studio.captionPresetLimit,
-      transcript_daily_limit: studio.transcriptDailyLimit ?? null,
+      transcript_daily_limit: studio.transcriptDailyLimit ?? 0,
       transcript_max_duration_seconds:
-        studio.transcriptMaxMinutes === undefined
-          ? null
-          : studio.transcriptMaxMinutes * SECONDS_PER_MINUTE,
+        (studio.transcriptMaxMinutes ?? 0) * SECONDS_PER_MINUTE,
+      transcript_daily_minutes_limit: studio.transcriptDailyMinutes ?? 0,
+      transcript_monthly_minutes_limit: studio.transcriptMonthlyMinutes ?? 0,
     },
   }) as PlanSettings;

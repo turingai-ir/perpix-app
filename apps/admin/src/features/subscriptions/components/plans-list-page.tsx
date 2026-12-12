@@ -209,19 +209,21 @@ export function PlansListPage() {
           hasStudioScopes(Array.from(item.scopes)) ? (
             <span className="flex flex-col gap-0.5 text-xs font-semibold">
               <span>
-                {faNumber(item.settings.studio?.caption_preset_limit ?? 0)}{" "}
+                {!item.settings.studio?.caption_preset_limit
+                  ? t("features.subscriptions.plans.columns.unlimited", {
+                      defaultValue: "نامحدود",
+                    })
+                  : faNumber(item.settings.studio.caption_preset_limit)}{" "}
                 {t("features.subscriptions.plans.columns.studioPresets", {
                   defaultValue: "قالب ذخیره‌شده",
                 })}
               </span>
               <span>
-                {item.settings.studio?.transcript_daily_limit === null
+                {!item.settings.studio?.transcript_daily_limit
                   ? t("features.subscriptions.plans.columns.unlimited", {
                       defaultValue: "نامحدود",
                     })
-                  : faNumber(
-                      item.settings.studio?.transcript_daily_limit ?? 0,
-                    )}{" "}
+                  : faNumber(item.settings.studio.transcript_daily_limit)}{" "}
                 {t("features.subscriptions.plans.columns.studioTranscripts", {
                   defaultValue: "زیرنویس در روز",
                 })}

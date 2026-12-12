@@ -90,6 +90,19 @@ function PlanFormContent({
     )?.transcript_max_duration_seconds;
     return seconds == null ? "" : String(Math.ceil(seconds / 60));
   });
+  // The generated types do not list the minute limits yet.
+  const initialMinutes = initialPlan?.settings.studio as
+    | {
+        transcript_daily_minutes_limit?: number;
+        transcript_monthly_minutes_limit?: number;
+      }
+    | undefined;
+  const [transcriptDailyMinutes, setTranscriptDailyMinutes] = useState(
+    String(initialMinutes?.transcript_daily_minutes_limit ?? ""),
+  );
+  const [transcriptMonthlyMinutes, setTranscriptMonthlyMinutes] = useState(
+    String(initialMinutes?.transcript_monthly_minutes_limit ?? ""),
+  );
   const [isActive, setIsActive] = useState(initialPlan?.is_active ?? true);
   const [isRecommended, setIsRecommended] = useState(
     initialPlan?.is_recommended ?? false,
@@ -121,6 +134,10 @@ function PlanFormContent({
     if (parsedTranscriptLimit === null) return;
     const parsedMaxMinutes = parseLimitField(transcriptMaxMinutes);
     if (parsedMaxMinutes === null) return;
+    const parsedDailyMinutes = parseLimitField(transcriptDailyMinutes);
+    if (parsedDailyMinutes === null) return;
+    const parsedMonthlyMinutes = parseLimitField(transcriptMonthlyMinutes);
+    if (parsedMonthlyMinutes === null) return;
 
     const scopes = parseScopes(scopesStr);
 
@@ -128,6 +145,8 @@ function PlanFormContent({
       captionPresetLimit: parsedPresetLimit,
       transcriptDailyLimit: parsedTranscriptLimit,
       transcriptMaxMinutes: parsedMaxMinutes,
+      transcriptDailyMinutes: parsedDailyMinutes,
+      transcriptMonthlyMinutes: parsedMonthlyMinutes,
     });
 
     const allowedModels = allowedModelsStr
@@ -383,7 +402,7 @@ function PlanFormContent({
                 "features.subscriptions.plans.settings.studio.captionPresetLimitHint",
                 {
                   defaultValue:
-                    "صفر یعنی کاربر فقط از قالب‌های ادمین استفاده می‌کند. خالی بگذارید تا مقدار پیش‌فرض سیستم اعمال شود.",
+                    "تعداد قالب‌هایی که کاربر می‌تواند ذخیره کند. صفر یا خالی یعنی پلن محدودیتی نمی‌گذارد (سقف کلی سیستم ۱۰۰ است).",
                 },
               )}
             </p>
@@ -411,7 +430,7 @@ function PlanFormContent({
                 "features.subscriptions.plans.settings.studio.transcriptDailyLimitHint",
                 {
                   defaultValue:
-                    "فقط تبدیل صدا به متن را محدود می‌کند و در هر ۲۴ ساعت می‌شمارد. هر درخواست جدید به مدل، حتی ناموفق، یک واحد حساب می‌شود؛ استفادهٔ دوباره از زیرنویس موجود حساب نمی‌شود. صفر یعنی ممنوع. خالی بگذارید تا نامحدود باشد.",
+                    "فقط تبدیل صدا به متن را محدود می‌کند و در هر ۲۴ ساعت می‌شمارد. هر درخواست جدید به مدل، حتی ناموفق، یک واحد حساب می‌شود؛ استفادهٔ دوباره از زیرنویس موجود حساب نمی‌شود. صفر یا خالی یعنی نامحدود.",
                 },
               )}
             </p>
@@ -429,7 +448,7 @@ function PlanFormContent({
             </label>
             <Input
               type="number"
-              min={1}
+              min={0}
               step={1}
               value={transcriptMaxMinutes}
               onChange={(e) => setTranscriptMaxMinutes(e.target.value)}
@@ -440,7 +459,63 @@ function PlanFormContent({
                 "features.subscriptions.plans.settings.studio.transcriptMaxMinutesHint",
                 {
                   defaultValue:
-                    "ویدیوی طولانی‌تر از این مقدار زیرنویس نمی‌شود و اپ آن را پیشنهاد نمی‌دهد. خالی بگذارید تا نامحدود باشد.",
+                    "ویدیوی طولانی‌تر از این مقدار زیرنویس نمی‌شود و اپ آن را پیشنهاد نمی‌دهد. صفر یا خالی یعنی نامحدود.",
+                },
+              )}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.transcriptDailyMinutes",
+                {
+                  defaultValue: "سقف دقیقهٔ زیرنویس هوشمند در روز",
+                },
+              )}
+            </label>
+            <Input
+              type="number"
+              min={0}
+              step={1}
+              value={transcriptDailyMinutes}
+              onChange={(e) => setTranscriptDailyMinutes(e.target.value)}
+              dir="ltr"
+            />
+            <p className="text-xs text-muted-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.transcriptDailyMinutesHint",
+                {
+                  defaultValue:
+                    "مجموع طول ویدیوها در هر ۲۴ ساعت، حتی درخواست‌های ناموفق. صفر یا خالی یعنی نامحدود.",
+                },
+              )}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.transcriptMonthlyMinutes",
+                {
+                  defaultValue: "سقف دقیقهٔ زیرنویس هوشمند در ماه",
+                },
+              )}
+            </label>
+            <Input
+              type="number"
+              min={0}
+              step={1}
+              value={transcriptMonthlyMinutes}
+              onChange={(e) => setTranscriptMonthlyMinutes(e.target.value)}
+              dir="ltr"
+            />
+            <p className="text-xs text-muted-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.transcriptMonthlyMinutesHint",
+                {
+                  defaultValue:
+                    "مجموع طول ویدیوها در ۳۰ روز اخیر، حتی درخواست‌های ناموفق. صفر یا خالی یعنی نامحدود.",
                 },
               )}
             </p>
