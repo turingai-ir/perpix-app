@@ -1,4 +1,8 @@
-import { ImageIcon, SparklesIcon, VideoIcon } from "@animateicons/react/lucide";
+import {
+  ImageIcon,
+  VideoIcon,
+  WandSparklesIcon,
+} from "@animateicons/react/lucide";
 
 import { Badge } from "@perpix/ui/components/badge";
 import { Card } from "@perpix/ui/components/card";
@@ -30,21 +34,18 @@ const STATIONS = [
   {
     mode: "image",
     Icon: ImageIcon,
-    isBrand: false,
     titleKey: "pages.root.dashboard.actions.image",
     hintKey: "pages.root.dashboard.quickHints.image",
   },
   {
     mode: "video",
     Icon: VideoIcon,
-    isBrand: false,
     titleKey: "pages.root.dashboard.actions.video",
     hintKey: "pages.root.dashboard.quickHints.video",
   },
   {
     mode: "studio",
-    Icon: SparklesIcon,
-    isBrand: true,
+    Icon: WandSparklesIcon,
     titleKey: "pages.app.layout.mobileNav.studio",
     hintKey: "pages.root.dashboard.quickHints.studio",
   },
@@ -80,7 +81,7 @@ export function DashboardCreationStations({
         className="pointer-events-none absolute end-5 -top-7 size-12"
       />
       <div className="relative z-1 grid grid-cols-3 gap-2.5 sm:gap-block">
-        {STATIONS.map(({ mode, Icon, isBrand, titleKey, hintKey }) => (
+        {STATIONS.map(({ mode, Icon, titleKey, hintKey }) => (
           <Card
             key={mode}
             variant="flat"
@@ -96,7 +97,7 @@ export function DashboardCreationStations({
             className="relative w-full min-w-0 items-center justify-center gap-1.5 py-3.5 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-inset sm:py-4 sm:text-start"
           >
             <Badge
-              variant={isBrand ? "brand" : "tinted"}
+              variant="tinted"
               size="xs"
               className={cn(
                 "absolute start-1.5 top-1.5 sm:static sm:order-last sm:ms-auto",
@@ -104,6 +105,8 @@ export function DashboardCreationStations({
                   "border-(--image-accent)/30 bg-(--image-accent-soft) text-(--image-accent)",
                 mode === "video" &&
                   "border-(--video-accent)/30 bg-(--video-accent-soft) text-(--video-accent)",
+                mode === "studio" &&
+                  "border-primary/30 bg-primary/12 text-primary",
               )}
             >
               AI
@@ -111,11 +114,12 @@ export function DashboardCreationStations({
             <span
               className={cn(
                 "grid size-11 shrink-0 place-items-center rounded-card [&_svg]:size-5",
-                isBrand && "glass-brand text-primary-foreground",
                 mode === "image" &&
                   "border border-(--image-accent)/25 bg-(--image-accent-soft) text-(--image-accent) inset-shadow-highlight-sm",
                 mode === "video" &&
                   "border border-(--video-accent)/25 bg-(--video-accent-soft) text-(--video-accent) inset-shadow-highlight-sm",
+                mode === "studio" &&
+                  "border border-primary/25 bg-primary/12 text-primary inset-shadow-highlight-sm",
               )}
               aria-hidden="true"
             >
