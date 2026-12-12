@@ -5,6 +5,7 @@ import { CoinsIcon } from "@animateicons/react/lucide";
 import { Avatar } from "@perpix/ui/components/avatar";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
+import { FluidBackdrop } from "@perpix/ui/components/fluid-backdrop";
 import {
   Tabs,
   TabsContent,
@@ -46,6 +47,7 @@ export const DashboardPage: FC = () => {
       className="relative isolate min-h-full w-full overflow-x-clip text-foreground"
       data-dashboard-page
     >
+      <FluidBackdrop className="pointer-events-none absolute inset-x-0 top-0" />
       <DashboardPixiStage hostRef={pageRef} />
       <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-block px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-6 sm:gap-section sm:px-5 sm:py-6">
         {/* Native App Top Bar */}
