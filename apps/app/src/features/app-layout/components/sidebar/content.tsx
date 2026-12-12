@@ -20,23 +20,27 @@ const AppLayoutSidebarContent: FC<AppLayoutSidebarContentProps> = ({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <div className="relative z-1 flex h-full w-full min-w-0 [scrollbar-width:none] flex-col gap-5 overflow-x-hidden overflow-y-auto overscroll-contain p-3 [font-feature-settings:'ss01','ss02'] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+    <div className="relative z-1 flex h-full w-full min-w-0 flex-col gap-3 overflow-hidden p-3 [font-feature-settings:'ss01','ss02']">
       <nav
         aria-label={t("pages.app.layout.sidebar.toggle.menu")}
-        className="flex min-w-0 flex-col gap-4"
+        className="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
       >
         <AppLayoutSidebarNavigation />
         <div
-          className="mx-2 -my-1 h-px bg-linear-to-r from-transparent via-primary/25 to-transparent"
+          className="mx-2 h-px flex-none bg-glass-edge-light"
           aria-hidden="true"
         />
+        <div className="min-h-0 flex-1 [scrollbar-width:none] overflow-x-hidden overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden">
+          <AppLayoutSidebarHistory />
+        </div>
+      </nav>
+      <div className="flex flex-none flex-col gap-2 border-t border-glass-edge-light pt-3">
         <AppLayoutSidebarWallet
           balanceUsdmicro={balanceUsdmicro}
           onOpenWalletCharge={onOpenWalletCharge}
         />
-        <AppLayoutSidebarHistory />
-      </nav>
-      <AppLayoutSidebarUserMenu />
+        <AppLayoutSidebarUserMenu />
+      </div>
     </div>
   );
 };

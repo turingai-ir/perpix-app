@@ -1,6 +1,10 @@
 import { UserRoundIcon } from "@animateicons/react/lucide";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@perpix/ui/components/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@perpix/ui/components/avatar";
 
 function AppLayoutSidebarUserAvatar() {
   return (

@@ -25,7 +25,7 @@ const AppLayoutSidebarUserMenu: FC = () => {
 
   return (
     <>
-      <div className="mt-auto flex w-full flex-col gap-2.5 pt-2">
+      <div className="flex w-full flex-col gap-2">
         <AppLayoutSidebarUserActions />
         <AppLayoutSidebarUserProfileMenu
           canInstall={pwaInstall.canInstall}

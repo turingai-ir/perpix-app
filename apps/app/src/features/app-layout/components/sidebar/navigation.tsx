@@ -28,7 +28,7 @@ type SidebarMenuItem = {
 };
 
 const NAV_LINK_CLASS = [
-  "group/link relative flex min-h-12 w-full min-w-0 items-center gap-3 overflow-hidden rounded-control border border-transparent px-2.5 py-2 text-muted-foreground no-underline",
+  "group/link relative flex min-h-11 w-full min-w-0 items-center gap-3 overflow-hidden rounded-control border border-transparent px-2.5 py-2 text-muted-foreground no-underline",
   "[--item-accent:var(--primary)] [--item-glow:color-mix(in_srgb,var(--primary)_18%,transparent)]",
   "data-[tone=image]:[--item-accent:var(--image-accent)] data-[tone=image]:[--item-glow:var(--image-accent-soft)]",
   "data-[tone=video]:[--item-accent:var(--video-accent)] data-[tone=video]:[--item-glow:var(--video-accent-soft)]",
@@ -41,7 +41,7 @@ const NAV_LINK_CLASS = [
 ].join(" ");
 
 const NAV_ICON_CLASS =
-  "size-9 rounded-control border-glass-edge-light bg-foreground/8 text-muted-foreground inset-shadow-highlight-sm transition-[background-color,border-color,color,transform,box-shadow] duration-(--duration-press) ease-(--ease-spring) group-hover/link:bg-(--item-glow) group-hover/link:text-(--item-accent) group-hover/link:inset-shadow-highlight group-hover/link:shadow-[0_0_16px_var(--item-glow)] group-aria-[current=page]/link:bg-(--item-glow) group-aria-[current=page]/link:text-(--item-accent) group-aria-[current=page]/link:inset-shadow-highlight group-aria-[current=page]/link:shadow-[0_0_16px_var(--item-glow)] motion-reduce:transition-none";
+  "size-8 rounded-control border-glass-edge-light bg-foreground/8 text-muted-foreground inset-shadow-highlight-sm transition-[background-color,border-color,color,transform,box-shadow] duration-(--duration-press) ease-(--ease-spring) group-hover/link:bg-(--item-glow) group-hover/link:text-(--item-accent) group-hover/link:inset-shadow-highlight group-hover/link:shadow-[0_0_16px_var(--item-glow)] group-aria-[current=page]/link:bg-(--item-glow) group-aria-[current=page]/link:text-(--item-accent) group-aria-[current=page]/link:inset-shadow-highlight group-aria-[current=page]/link:shadow-[0_0_16px_var(--item-glow)] motion-reduce:transition-none";
 
 const AppLayoutSidebarNavigation: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);

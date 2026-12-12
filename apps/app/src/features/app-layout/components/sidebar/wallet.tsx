@@ -1,11 +1,5 @@
-import { ArrowUpLeftIcon, WalletIcon } from "@animateicons/react/lucide";
+import { CirclePlusIcon, WalletIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
-import { Card } from "@perpix/ui/components/card";
-import {
-  pulseChildIcons,
-  triggerChildIcons,
-} from "@perpix/ui/lib/icon-animation";
-import { IconTile } from "./sidebar-parts";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
@@ -22,42 +16,38 @@ function AppLayoutSidebarWallet({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <Card
-      render={<section />}
-      variant="glass"
-      padding="default"
-      className="gap-3 overflow-hidden bg-[radial-gradient(120%_90%_at_90%_0%,color-mix(in_srgb,var(--primary)_18%,transparent),transparent_62%)]"
+    <section
       aria-label={t("pages.app.layout.sidebar.balanceCard.title")}
-      onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
-      onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-      onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
+      className="flex min-w-0 items-center gap-3 rounded-control border border-glass-edge-light bg-primary/8 p-2 ps-3"
     >
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-footnote font-semibold text-muted-foreground">
+      <WalletIcon
+        aria-hidden="true"
+        className="size-4.5 flex-none text-primary"
+      />
+      <div className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="truncate text-caption text-muted-foreground">
           {t("pages.app.layout.sidebar.balanceCard.title")}
         </span>
-        <IconTile className="size-8 rounded-control border-glass-edge-light bg-primary/14 text-primary shadow-[0_0_16px_color-mix(in_srgb,var(--primary)_26%,transparent)] inset-shadow-highlight">
-          <WalletIcon aria-hidden="true" />
-        </IconTile>
-      </div>
-      <div className="flex items-baseline gap-1.5 text-title-1 leading-tight font-bold tracking-tight tabular-nums">
-        <span dir="ltr">{formatTokenAmount(balanceUsdmicro)}</span>
-        <small className="text-caption font-medium tracking-normal text-muted-foreground">
-          {t("common.token")}
-        </small>
+        <span className="flex items-baseline gap-1 text-headline font-bold tabular-nums">
+          <span dir="ltr">{formatTokenAmount(balanceUsdmicro)}</span>
+          <small className="text-caption font-medium text-muted-foreground">
+            {t("common.token")}
+          </small>
+        </span>
       </div>
       <Button
         variant="tinted"
-        size="default"
-        className="w-full justify-between"
+        size="icon-sm"
+        shape="pill"
+        aria-label={t(
+          "pages.app.layout.sidebar.balanceCard.chargeWallet.title",
+        )}
+        title={t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
         onClick={onOpenWalletCharge}
       >
-        <span>
-          {t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
-        </span>
-        <ArrowUpLeftIcon aria-hidden="true" size={16} />
+        <CirclePlusIcon aria-hidden="true" className="size-4" />
       </Button>
-    </Card>
+    </section>
   );
 }
 

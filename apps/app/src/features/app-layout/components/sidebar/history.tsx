@@ -45,14 +45,11 @@ export default function AppLayoutSidebarHistory() {
   if (!taskType) return null;
 
   return (
-    <section
-      className="relative overflow-hidden rounded-3xl border border-foreground/8 bg-sidebar-accent/42 p-2 shadow-overlay inset-shadow-highlight-sm"
-      aria-labelledby="sidebar-history-heading"
-    >
-      <header className="flex items-center justify-between px-2 pt-2 pb-3">
+    <section className="relative" aria-labelledby="sidebar-history-heading">
+      <header className="sticky top-0 z-1 flex items-center justify-between bg-sidebar/60 px-2 py-1.5">
         <h2
           id="sidebar-history-heading"
-          className="flex items-center gap-2 text-xs font-bold tracking-tight text-sidebar-foreground/90"
+          className="flex items-center gap-2 text-footnote font-semibold text-muted-foreground"
         >
           <SparklesIcon
             aria-hidden="true"
@@ -61,7 +58,7 @@ export default function AppLayoutSidebarHistory() {
           {t("pages.app.layout.sidebar.history.title")}
         </h2>
         <span
-          className="min-w-6 rounded-full border border-foreground/8 bg-foreground/4 px-1.5 py-0.5 text-center text-xs leading-tight text-sidebar-foreground/55"
+          className="min-w-6 rounded-full bg-foreground/8 px-1.5 text-center text-caption text-muted-foreground"
           aria-hidden="true"
         >
           {total}
@@ -83,7 +80,7 @@ export default function AppLayoutSidebarHistory() {
       </ul>
       {isLoading && <LoadingSection />}
       {!isLoading && !isError && !hasItems && (
-        <p className="px-2 py-3 text-center text-xs leading-loose text-sidebar-foreground/65">
+        <p className="px-2 py-3 text-center text-footnote leading-loose text-muted-foreground">
           {t("pages.app.layout.sidebar.history.empty")}
         </p>
       )}
@@ -99,16 +96,16 @@ export default function AppLayoutSidebarHistory() {
           {isFetchNextPageError && (
             <p
               role="alert"
-              className="mb-2 text-xs leading-relaxed text-destructive"
+              className="mb-2 text-footnote leading-relaxed text-destructive"
             >
               {t("pages.app.layout.sidebar.history.loadError")}
             </p>
           )}
           <Button
             type="button"
-            variant="outline"
-            size="lg"
-            className="w-full gap-2.5 rounded-xl border-primary/25 bg-linear-110 from-primary/13 to-(--video-accent-soft) text-xs font-semibold text-sidebar-foreground aria-disabled:cursor-wait aria-disabled:opacity-65"
+            variant="subtle"
+            size="default"
+            className="w-full gap-2.5 text-footnote font-semibold aria-disabled:cursor-wait aria-disabled:opacity-65"
             aria-controls="sidebar-history-list"
             aria-disabled={isFetchingNextPage}
             onClick={(event) => {
