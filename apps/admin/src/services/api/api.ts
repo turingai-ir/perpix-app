@@ -2574,7 +2574,8 @@ export interface components {
       | 1910
       | 1911
       | 1912
-      | 1913;
+      | 1913
+      | 1914;
     /** ApplicationErrorResponse */
     readonly ApplicationErrorResponse: {
       /**
@@ -3665,10 +3666,16 @@ export interface components {
       readonly caption_preset_limit: number;
       /**
        * Transcript Daily Limit
-       * @description How many new subtitle transcripts a user on this plan can start in 24 hours; 0 allows none. Every attempt that reaches the model counts, a failed one too; a transcript that is reused does not.
+       * @description How many new subtitle transcripts a user on this plan can start in 24 hours; 0 allows none and null (set on purpose) means no limit. A plan saved before this setting existed keeps the default. Every attempt that reaches the model counts, a failed one too; a transcript that is reused does not.
        * @default 20
        */
-      readonly transcript_daily_limit: number;
+      readonly transcript_daily_limit: number | null;
+      /**
+       * Transcript Max Duration Seconds
+       * @description How long, in seconds, the sound of one video or audio file may be for a user on this plan to ask for its subtitles. A longer file is refused, and the app does not offer it. Null (set on purpose) means no limit on the length.
+       * @default 600
+       */
+      readonly transcript_max_duration_seconds: number | null;
     };
     /** SubscriptionOperationRow */
     readonly SubscriptionOperationRow: {
@@ -9609,7 +9616,7 @@ export const applicationErrorCodeValues: ReadonlyArray<
   1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506,
   1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802,
   1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816,
-  1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913,
+  1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914,
 ];
 export const currencyUnitEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CurrencyUnitEnum"]
@@ -9890,6 +9897,7 @@ export const ApplicationErrorCodeMap = {
   1911: 1911,
   1912: 1912,
   1913: 1913,
+  1914: 1914,
 } as const;
 export type ApplicationErrorCodeKey = keyof typeof ApplicationErrorCodeMap;
 export type ApplicationErrorCodeValue =
