@@ -101,6 +101,7 @@ export function DashboardFiles({
             size="xs"
             shape="pill"
             variant="ghost"
+            nativeButton={false}
             render={
               <RouterLink to={APP_ROUTES_KEY.gallery.path} viewTransition />
             }
