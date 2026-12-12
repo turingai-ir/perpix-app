@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { SparklesIcon } from "@animateicons/react/lucide";
 
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Switch } from "@perpix/ui/components/switch";
@@ -236,27 +237,33 @@ export function AutoCaptionPanel({
               </Typography>
             </div>
             {candidates && candidates.length > 1 && onSelectVideo ? (
-              <fieldset className="flex min-w-0 gap-1.5 overflow-x-auto border-0 p-0 pb-0.5">
+              <fieldset className="min-w-0 border-0 p-0">
                 <legend className="sr-only">
                   {t("features.studio.caption.targetVideo")}
                 </legend>
-                {candidates.map((candidate, index) => (
-                  <Button
-                    key={candidate.id}
-                    size="sm"
-                    shape="pill"
-                    variant={candidate.id === video.id ? "tinted" : "outline"}
-                    aria-pressed={candidate.id === video.id}
-                    disabled={working}
-                    className="shrink-0"
-                    onClick={() => onSelectVideo(candidate)}
-                  >
-                    {t("features.studio.caption.clipOption", {
-                      number: index + 1,
-                      start: formatTime(candidate.start),
-                    })}
-                  </Button>
-                ))}
+                <ScrollArea orientation="horizontal">
+                  <div className="flex w-max gap-1.5 pb-3">
+                    {candidates.map((candidate, index) => (
+                      <Button
+                        key={candidate.id}
+                        size="sm"
+                        shape="pill"
+                        variant={
+                          candidate.id === video.id ? "tinted" : "outline"
+                        }
+                        aria-pressed={candidate.id === video.id}
+                        disabled={working}
+                        className="shrink-0"
+                        onClick={() => onSelectVideo(candidate)}
+                      >
+                        {t("features.studio.caption.clipOption", {
+                          number: index + 1,
+                          start: formatTime(candidate.start),
+                        })}
+                      </Button>
+                    ))}
+                  </div>
+                </ScrollArea>
               </fieldset>
             ) : null}
             <div className="flex flex-col gap-1.5">

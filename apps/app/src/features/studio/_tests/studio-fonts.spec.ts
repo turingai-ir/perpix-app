@@ -227,5 +227,13 @@ for (const [device, width, height] of [
       .first()
       .evaluate((viewport) => viewport.scrollWidth - viewport.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+    // The long rows inside it can be reached with a mouse: each has a scrollbar of its own.
+    await expect(
+      page
+        .getByTestId("caption-font-picker")
+        .locator(
+          "[data-slot='scroll-area-scrollbar'][data-orientation='horizontal']",
+        ),
+    ).toBeVisible();
   });
 }

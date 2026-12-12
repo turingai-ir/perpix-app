@@ -5,6 +5,7 @@ import {
   TriangleAlertIcon,
 } from "@animateicons/react/lucide";
 
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
@@ -111,36 +112,38 @@ export function CaptionFontPicker({
       data-testid="caption-font-picker"
     >
       <h3 className="text-subhead font-semibold">{key("title")}</h3>
-      <div className="-mx-inset flex items-center gap-1.5 overflow-x-auto px-inset py-1 sm:mx-0 sm:px-1">
-        {system ? chip(family, family) : null}
-        {chip(key("default"), BUILT_IN)}
-        {STUDIO_SAMPLE_FONTS.map((font) => chip(font.label, font.family))}
-        {own.map((font) => chip(font.name, font.family, true))}
-        <Button
-          size="sm"
-          shape="pill"
-          variant="outline"
-          className="shrink-0 border-dashed"
-          disabled={adding}
-          loading={adding}
-          onClick={() => picker.current?.click()}
-        >
-          <PlusIcon aria-hidden />
-          {key("add")}
-        </Button>
-        <input
-          ref={picker}
-          type="file"
-          accept={FONT_ACCEPT}
-          hidden
-          data-testid="caption-font-input"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            void bring(file);
-          }}
-        />
-      </div>
+      <ScrollArea orientation="horizontal" className="-mx-inset sm:mx-0">
+        <div className="flex w-max items-center gap-1.5 px-inset pt-1 pb-3 sm:px-1">
+          {system ? chip(family, family) : null}
+          {chip(key("default"), BUILT_IN)}
+          {STUDIO_SAMPLE_FONTS.map((font) => chip(font.label, font.family))}
+          {own.map((font) => chip(font.name, font.family, true))}
+          <Button
+            size="sm"
+            shape="pill"
+            variant="outline"
+            className="shrink-0 border-dashed"
+            disabled={adding}
+            loading={adding}
+            onClick={() => picker.current?.click()}
+          >
+            <PlusIcon aria-hidden />
+            {key("add")}
+          </Button>
+          <input
+            ref={picker}
+            type="file"
+            accept={FONT_ACCEPT}
+            hidden
+            data-testid="caption-font-input"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              void bring(file);
+            }}
+          />
+        </div>
+      </ScrollArea>
       {missing ? (
         <div className="flex items-start gap-2">
           <TriangleAlertIcon

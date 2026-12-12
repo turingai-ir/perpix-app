@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SparklesIcon } from "@animateicons/react/lucide";
 
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Button } from "@perpix/ui/components/button";
 import { DockAction } from "./dock-action";
 import { ButtonGroup } from "@perpix/ui/components/button-group";
@@ -103,32 +104,34 @@ export function AnimationPanel({
             ))}
           </ButtonGroup>
           {/* One row that scrolls sideways, as a phone's own pickers do. Each choice shows itself moving. */}
-          <div className="-mx-inset-lg flex gap-1.5 overflow-x-auto px-inset-lg pt-1 pb-2">
-            {[null, ...ANIMATION_PRESETS].map((preset) => {
-              const selected =
-                (object.animation[end]?.preset ?? null) === preset;
-              return (
-                <button
-                  key={preset ?? "none"}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => choose(end, preset)}
-                  className="flex w-20 shrink-0 flex-col items-center gap-1 rounded-control bg-muted/50 p-1.5 ring-1 ring-border transition-transform active:scale-95 aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary"
-                >
-                  <AnimationPreview
-                    end={end}
-                    preset={preset}
-                    color={PREVIEW_COLOR}
-                  />
-                  <Typography variant="caption" render={<span />}>
-                    {preset === null
-                      ? t("features.studio.animation.none")
-                      : t(`features.studio.animation.presets.${preset}`)}
-                  </Typography>
-                </button>
-              );
-            })}
-          </div>
+          <ScrollArea orientation="horizontal" className="-mx-inset-lg">
+            <div className="flex w-max gap-1.5 px-inset-lg pt-1 pb-3">
+              {[null, ...ANIMATION_PRESETS].map((preset) => {
+                const selected =
+                  (object.animation[end]?.preset ?? null) === preset;
+                return (
+                  <button
+                    key={preset ?? "none"}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => choose(end, preset)}
+                    className="flex w-20 shrink-0 flex-col items-center gap-1 rounded-control bg-muted/50 p-1.5 ring-1 ring-border transition-transform active:scale-95 aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary"
+                  >
+                    <AnimationPreview
+                      end={end}
+                      preset={preset}
+                      color={PREVIEW_COLOR}
+                    />
+                    <Typography variant="caption" render={<span />}>
+                      {preset === null
+                        ? t("features.studio.animation.none")
+                        : t(`features.studio.animation.presets.${preset}`)}
+                    </Typography>
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollArea>
         </div>
       </ResponsivePanel>
     </>

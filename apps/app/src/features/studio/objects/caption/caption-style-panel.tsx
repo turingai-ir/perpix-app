@@ -3,6 +3,7 @@ import { NotebookPenIcon, SearchIcon } from "@animateicons/react/lucide";
 
 import { CaptionPreview } from "@perpix/caption-renderer/react";
 import { type Anchor, type CaptionTemplate } from "@perpix/caption-renderer";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Button } from "@perpix/ui/components/button";
 import { ButtonGroup } from "@perpix/ui/components/button-group";
 import { Card } from "@perpix/ui/components/card";
@@ -231,24 +232,33 @@ export function CaptionStylePanel({
                 {index > 0 ? (
                   <h4 className="text-subhead font-semibold">{title}</h4>
                 ) : null}
-                <ul className="-mx-inset flex snap-x snap-mandatory gap-group overflow-x-auto px-inset pt-1.5 pb-2.5 sm:mx-0 sm:px-1.5">
-                  {items.map((preset) => (
-                    <StyleCard
-                      key={preset.uuid}
-                      preset={preset}
-                      template={withPreset(object.template, preset.config)}
-                      sample={sample}
-                      width={CARD_WIDTH}
-                      selected={object.preset === preset.uuid}
-                      onSelect={() =>
-                        onChange({
-                          preset: preset.uuid,
-                          template: withPreset(object.template, preset.config),
-                        })
-                      }
-                    />
-                  ))}
-                </ul>
+                <ScrollArea
+                  orientation="horizontal"
+                  className="-mx-inset sm:mx-0"
+                  viewportClassName="snap-x snap-mandatory scroll-px-inset"
+                >
+                  <ul className="flex w-max gap-group px-inset pt-1.5 pb-3 sm:px-1.5">
+                    {items.map((preset) => (
+                      <StyleCard
+                        key={preset.uuid}
+                        preset={preset}
+                        template={withPreset(object.template, preset.config)}
+                        sample={sample}
+                        width={CARD_WIDTH}
+                        selected={object.preset === preset.uuid}
+                        onSelect={() =>
+                          onChange({
+                            preset: preset.uuid,
+                            template: withPreset(
+                              object.template,
+                              preset.config,
+                            ),
+                          })
+                        }
+                      />
+                    ))}
+                  </ul>
+                </ScrollArea>
               </section>
             ))}
           </div>
