@@ -20,7 +20,7 @@ export function FinanceStatus({
   return (
     <Badge
       className={cn(
-        "h-auto min-h-7 border-0 px-2.5 text-xs font-bold",
+        "h-auto min-h-7 border-0 px-2.5 text-footnote font-bold",
         FINANCE_STATUS_TONE_CLASS[tone],
       )}
     >

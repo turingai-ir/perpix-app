@@ -274,9 +274,7 @@ test("wallet type filter is sent to the backend", async ({
   await expect(
     page.getByRole("heading", { name: "حواست به اعتبارت باشه" }),
   ).toBeVisible();
-  await expect(
-    page.getByLabel("حواست به اعتبارت باشه").getByText("۲۴۵ توکن"),
-  ).toBeVisible();
+  await expect(page.getByText("۲۴۵ توکن").first()).toBeVisible();
   await page.getByRole("button", { name: "برداشت" }).click();
   await expect.poll(() => requestedTypes.at(-1)).toBe("WITHDRAW");
   await expect(page).toHaveURL(/type=WITHDRAW/);

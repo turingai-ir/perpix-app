@@ -1,5 +1,5 @@
 export * from "./finance-styles";
-export * from "./finance-hero";
+export * from "./finance-page-header";
 export * from "./finance-toolbar";
 export * from "./finance-status";
 export * from "./finance-summary";

@@ -1,12 +1,12 @@
-import { PlusIcon, WalletIcon } from "@animateicons/react/lucide";
+import { PlusIcon } from "@animateicons/react/lucide";
 
+import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { useWallet, useWalletChargeDialog } from "@/features/wallet";
 import { useAppTranslate } from "@/shared/hooks";
-import { FinanceHero } from "@/shared/components/finance/finance-hero";
+import { FinancePageHeader } from "@/shared/components/finance";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
-import { FINANCE_CHIP_CLASS } from "@/shared/components/finance/finance-styles";
 
 export function WalletHero() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -21,28 +21,20 @@ export function WalletHero() {
   }
 
   return (
-    <>
-      <FinanceHero
-        kind="wallet"
-        title={t("pages.profile.finance.walletTitle")}
-        description={t("pages.profile.finance.walletDescription")}
-        artLabel={t("pages.profile.finance.walletArt")}
+    <FinancePageHeader
+      title={t("pages.profile.finance.walletTitle")}
+      description={t("pages.profile.finance.walletDescription")}
+    >
+      <Badge variant="outline">{balanceLabel}</Badge>
+      <Button
+        variant="brand"
+        type="button"
+        disabled={!walletState.isSuccess}
+        onClick={() => openWalletCharge()}
       >
-        <span className={FINANCE_CHIP_CLASS}>
-          <WalletIcon aria-hidden="true" />
-          <strong>{balanceLabel}</strong>
-        </span>
-        <Button
-          variant="brand"
-          type="button"
-          className="h-11 rounded-xl bg-night-foreground px-4 text-night shadow-raised hover:bg-night-foreground/90"
-          disabled={!walletState.isSuccess}
-          onClick={() => openWalletCharge()}
-        >
-          <PlusIcon aria-hidden="true" />
-          {t("pages.app.layout.sidebar.balanceCard.actions.addFunds")}
-        </Button>
-      </FinanceHero>
-    </>
+        <PlusIcon aria-hidden="true" />
+        {t("pages.app.layout.sidebar.balanceCard.actions.addFunds")}
+      </Button>
+    </FinancePageHeader>
   );
 }

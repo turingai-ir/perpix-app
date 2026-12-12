@@ -34,7 +34,7 @@ export function PaginationFooter({
         to: formatLocalizedNumber({ value: to }),
       })}
     >
-      <div className="text-sm text-muted-foreground">
+      <div className="text-subhead text-muted-foreground">
         {t("pages.profile.finance.range", {
           from: formatLocalizedNumber({ value: from }),
           to: formatLocalizedNumber({ value: to }),

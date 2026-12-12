@@ -1771,6 +1771,7 @@
     },
     "profile": {
       "navigationLabel": "بخش‌های پروفایل",
+      "pageTitle": "حساب من",
       "finance": {
         "eyebrow": "حساب و پرداخت‌های تو",
         "paymentsTitle": "همهٔ پرداخت‌هات یه‌جا",

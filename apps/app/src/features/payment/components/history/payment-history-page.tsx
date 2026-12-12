@@ -1,11 +1,10 @@
 import type { FC } from "react";
-import { RadioIcon } from "@animateicons/react/lucide";
+import { Badge } from "@perpix/ui/components/badge";
 
 import { formatLocalizedNumber } from "@/shared/utils";
 import {
-  FINANCE_CHIP_CLASS,
   FINANCE_PAGE_CLASS,
-  FinanceHero,
+  FinancePageHeader,
 } from "@/shared/components/finance";
 import { PaymentDetailsDialog } from "../payment-details-dialog";
 import { PaymentSummary } from "./payment-summary";
@@ -18,21 +17,16 @@ export const PaymentHistoryPage: FC = () => {
 
   return (
     <div className={FINANCE_PAGE_CLASS} data-finance-page="payments">
-      <FinanceHero
-        kind="payments"
+      <FinancePageHeader
         title={t("pages.profile.finance.paymentsTitle")}
         description={t("pages.profile.finance.paymentsDescription")}
-        artLabel={t("pages.profile.finance.paymentArt")}
       >
-        <span className={FINANCE_CHIP_CLASS}>
-          <RadioIcon aria-hidden="true" />
-          <strong>
-            {t("pages.profile.finance.resultCount", {
-              value: formatLocalizedNumber({ value: payments.length }),
-            })}
-          </strong>
-        </span>
-      </FinanceHero>
+        <Badge variant="outline">
+          {t("pages.profile.finance.resultCount", {
+            value: formatLocalizedNumber({ value: payments.length }),
+          })}
+        </Badge>
+      </FinancePageHeader>
       <PaymentSummary payments={payments} />
       <PaymentArchive {...pageState} />
       {detailsId ? (

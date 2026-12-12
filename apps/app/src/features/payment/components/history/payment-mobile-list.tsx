@@ -56,11 +56,11 @@ export function PaymentMobileList({ payments, onOpenDetails }: Props) {
             </span>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-2 border-t border-border pt-3 [&>button]:mt-1 [&>button]:min-h-11">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-footnote text-muted-foreground">
               {t("pages.profile.finance.trackingId")}
             </span>
             <bdi
-              className="min-w-0 font-mono text-xs leading-relaxed wrap-anywhere [direction:ltr]"
+              className="min-w-0 font-mono text-footnote leading-relaxed wrap-anywhere [direction:ltr]"
               title={payment.id}
             >
               {payment.id}

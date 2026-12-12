@@ -3,10 +3,10 @@ import type { FC } from "react";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { useProfileSettings } from "../../hooks/use-profile-settings";
-import { IdentityHero } from "./identity-hero";
-import { PersonalInfoForm } from "./personal-info-form";
-import { AccountGlance } from "./account-glance";
+import { AccountLinks } from "./account-links";
 import { PasswordSecurity } from "./password-security";
+import { PersonalInfoForm } from "./personal-info-form";
+import { ProfileHeader } from "./profile-header";
 
 export const ProfileSettingsPage: FC = () => {
   const { userState, editState, form, onSubmit } = useProfileSettings();
@@ -28,18 +28,18 @@ export const ProfileSettingsPage: FC = () => {
   }
 
   return (
-    <div className="pb-12">
-      <IdentityHero user={userState.data} />
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
-        <PersonalInfoForm
-          form={form}
-          isPending={editState.isPending}
-          onSubmit={onSubmit}
-        />
-        <AccountGlance />
-      </div>
-      <div className="mt-6">
-        <PasswordSecurity />
+    <div className="flex flex-col gap-5">
+      <ProfileHeader user={userState.data} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <PersonalInfoForm
+            form={form}
+            isPending={editState.isPending}
+            onSubmit={onSubmit}
+          />
+          <PasswordSecurity />
+        </div>
+        <AccountLinks />
       </div>
     </div>
   );
