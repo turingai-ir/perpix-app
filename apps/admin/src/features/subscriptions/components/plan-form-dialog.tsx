@@ -161,6 +161,7 @@ function PlanFormContent({
           body: {
             display_name: displayName.trim() || undefined,
             description: description.trim() || undefined,
+            duration_days: parseInt(durationDays, 10),
             is_active: isActive,
             is_recommended: isRecommended,
             is_default: isDefault,
@@ -256,10 +257,17 @@ function PlanFormContent({
             min={1}
             value={durationDays}
             onChange={(e) => setDurationDays(e.target.value)}
-            disabled={isEdit}
             dir="ltr"
             required
           />
+          {isEdit && (
+            <p className="text-[11px] text-muted-foreground">
+              {t("features.subscriptions.plans.fields.durationDaysHint", {
+                defaultValue:
+                  "فقط روی خریدهای بعدی اعمال می‌شود؛ اشتراک‌های فعلی همان تاریخ پایان قبلی را دارند.",
+              })}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
