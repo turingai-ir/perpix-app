@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { Muted } from "@/shared/ui/typography";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -24,7 +24,7 @@ const RegistrationPolicies: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <Muted className="text-center">
+    <Typography variant="subhead" tone="muted" className="text-center">
       {t("pages.auth.login.registrationPolicies.description")}{" "}
       <a
         className="text-primary underline"
@@ -46,7 +46,7 @@ const RegistrationPolicies: FC = () => {
         {t("pages.auth.login.registrationPolicies.privacy")}
       </a>{" "}
       {t("pages.auth.login.registrationPolicies.agreementSuffix")}
-    </Muted>
+    </Typography>
   );
 };
 

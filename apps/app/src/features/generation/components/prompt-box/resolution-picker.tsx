@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { CheckIcon, ChevronDownIcon, GemIcon } from "@animateicons/react/lucide";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  GemIcon,
+} from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import {
@@ -9,7 +13,11 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@perpix/ui/components/popover";
 import { useAppTranslate } from "@/shared/hooks";
 import type { DynamicConfigForm } from "../../../dynamic-config";
 

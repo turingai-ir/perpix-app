@@ -41,7 +41,12 @@ type PopoverContentProps = PopoverPrimitive.Popup.Props &
   VariantProps<typeof popoverVariants> &
   Pick<
     PopoverPrimitive.Positioner.Props,
-    "side" | "align" | "sideOffset" | "alignOffset" | "collisionPadding"
+    | "side"
+    | "align"
+    | "sideOffset"
+    | "alignOffset"
+    | "collisionPadding"
+    | "anchor"
   > & {
     /** Accessible, localized label for the corner close button; omit to hide the button. */
     closeLabel?: string;
@@ -56,6 +61,7 @@ function PopoverContent({
   sideOffset = 8,
   alignOffset = 0,
   collisionPadding = 12,
+  anchor,
   closeLabel,
   ...props
 }: PopoverContentProps) {
@@ -70,6 +76,7 @@ function PopoverContent({
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         collisionPadding={collisionPadding}
+        anchor={anchor}
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"

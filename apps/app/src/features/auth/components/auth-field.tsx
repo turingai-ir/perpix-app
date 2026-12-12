@@ -12,7 +12,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import { Muted } from "@/shared/ui/typography";
+import { Typography } from "@perpix/ui/components/typography";
 
 interface AuthFieldProps {
   name: string;
@@ -38,7 +38,11 @@ export const AuthField: FC<AuthFieldProps> = ({
           <FormLabel>{label}</FormLabel>
           <FormControl>{children(field)}</FormControl>
           {fieldState.error ? <FormMessage /> : null}
-          {!fieldState.error && hint ? <Muted>{hint}</Muted> : null}
+          {!fieldState.error && hint ? (
+            <Typography variant="subhead" tone="muted">
+              {hint}
+            </Typography>
+          ) : null}
         </FormItem>
       )}
     />

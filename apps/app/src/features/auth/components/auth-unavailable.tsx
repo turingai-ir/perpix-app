@@ -6,7 +6,7 @@ import { getLoginPath } from "../model/auth-navigation";
 import { retryBootstrap } from "../services/session-manager";
 
 import { Button } from "@perpix/ui/components/button";
-import { Heading2, Paragraph } from "@/shared/ui/typography";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -31,10 +31,12 @@ export const AuthUnavailable: FC = () => {
       role="alert"
       className="grid h-dvh w-full place-content-center justify-items-center gap-4 p-4 text-center"
     >
-      <Heading2>{t("features.auth.bootstrap.unavailableTitle")}</Heading2>
-      <Paragraph>
+      <Typography variant="title-2">
+        {t("features.auth.bootstrap.unavailableTitle")}
+      </Typography>
+      <Typography variant="body">
         {t("features.auth.bootstrap.unavailableDescription")}
-      </Paragraph>
+      </Typography>
       <Button variant="brand" onClick={retry} disabled={isRetrying}>
         {t("features.auth.bootstrap.retry")}
       </Button>

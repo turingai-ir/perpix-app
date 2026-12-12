@@ -1,8 +1,12 @@
 import type { FC, ReactNode } from "react";
 import dayjs from "dayjs";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@perpix/ui/components/avatar";
-import { Muted } from "@/shared/ui/typography";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@perpix/ui/components/avatar";
+import { Typography } from "@perpix/ui/components/typography";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -44,12 +48,16 @@ export const ChatBubble: FC<ChatBubbleProps> = ({
       <div className="flex w-full flex-col gap-2">
         {timestamp ? (
           <div>
-            <Muted>{dayjs(timestamp).format("HH:mm")}</Muted>
+            <Typography variant="subhead" tone="muted">
+              {dayjs(timestamp).format("HH:mm")}
+            </Typography>
           </div>
         ) : null}
         {status === "FAILED" ? (
           <div>
-            <Muted>{t("common.taskStatus.failed")}</Muted>
+            <Typography variant="subhead" tone="muted">
+              {t("common.taskStatus.failed")}
+            </Typography>
           </div>
         ) : null}
         {typeof message === "string" ? (

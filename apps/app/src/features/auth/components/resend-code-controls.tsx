@@ -10,7 +10,7 @@ import {
 } from "../hooks/use-auth-mutations";
 
 import { Button } from "@perpix/ui/components/button";
-import { Muted } from "@/shared/ui/typography";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -63,11 +63,11 @@ export const ResendCodeControls: FC<ResendCodeControlsProps> = ({
 
   if (!isExpired && timers.resendInSeconds > 0) {
     return (
-      <Muted>
+      <Typography variant="subhead" tone="muted">
         {t("features.auth.complete.resendIn", {
           seconds: timers.resendInSeconds,
         })}
-      </Muted>
+      </Typography>
     );
   }
 

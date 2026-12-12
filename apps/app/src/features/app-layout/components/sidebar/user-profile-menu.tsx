@@ -23,7 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu";
+} from "@perpix/ui/components/dropdown-menu";
 import { useSidebarUserProfile } from "../../hooks/use-sidebar-user-profile";
 
 type UserProfileMenuProps = {

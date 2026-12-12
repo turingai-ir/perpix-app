@@ -16,7 +16,11 @@ import {
   pulseChildIcons,
   triggerChildIcons,
 } from "@perpix/ui/lib/icon-animation";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@perpix/ui/components/popover";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 

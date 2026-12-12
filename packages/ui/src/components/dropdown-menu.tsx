@@ -41,10 +41,11 @@ type DropdownMenuContentProps = MenuPrimitive.Popup.Props &
   Pick<
     MenuPrimitive.Positioner.Props,
     "side" | "align" | "sideOffset" | "alignOffset" | "collisionPadding"
-  >;
+  > & { positionerClassName?: string };
 
 function DropdownMenuContent({
   className,
+  positionerClassName,
   variant = "glass",
   side = "bottom",
   align = "start",
@@ -58,7 +59,7 @@ function DropdownMenuContent({
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
-        className="z-50"
+        className={cn("z-50", positionerClassName)}
         side={side}
         align={align}
         sideOffset={sideOffset}

@@ -11,11 +11,7 @@ const LEGACY_DIR = join(SRC, "shared/ui");
  * kit (`@perpix/ui/components/<name>`) also ships. This list may only shrink:
  * migrate a file, then delete its entry. Never add one.
  */
-const LEGACY_ALLOWLIST: Record<string, number> = {
-  "dropdown-menu": 1,
-  popover: 7,
-  typography: 8,
-};
+const LEGACY_ALLOWLIST: Record<string, number> = {};
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

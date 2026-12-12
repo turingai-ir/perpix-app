@@ -14,7 +14,11 @@ import {
   CommandEmpty,
   CommandItem,
 } from "@/shared/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@perpix/ui/components/popover";
 import type { useModel } from "@/features/generation/hooks/use-model";
 import { isModelAllowed } from "@/features/generation/model/model-access";
 import { getModelStrength } from "../model/model-strength";

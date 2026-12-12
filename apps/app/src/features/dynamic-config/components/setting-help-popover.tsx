@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { CircleQuestionMarkIcon, LightbulbIcon } from "@animateicons/react/lucide";
+import {
+  CircleQuestionMarkIcon,
+  LightbulbIcon,
+} from "@animateicons/react/lucide";
 
-import { Popover, PopoverContent } from "@/shared/ui/popover";
+import { Popover, PopoverContent } from "@perpix/ui/components/popover";
 import { useAppTranslate } from "@/shared/hooks";
 
 export function SettingHelpPopover({
