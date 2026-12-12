@@ -13,6 +13,7 @@ import {
   type SelectOption,
 } from "@perpix/ui/hooks/use-select";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { cn } from "@perpix/ui/lib/utils";
 
 type SelectProps<
@@ -137,12 +138,17 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "relative isolate max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop thin-scrollbar overflow-y-auto overscroll-contain rounded-card glass p-1 shadow-modal outline-none",
+            "relative isolate flex max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop flex-col overflow-hidden overscroll-contain rounded-card glass p-1 shadow-modal outline-none",
             className,
           )}
           {...props}
         >
-          {children}
+          <ScrollArea
+            className="flex min-h-0 flex-1 flex-col"
+            viewportClassName="h-auto min-h-0 flex-1"
+          >
+            {children}
+          </ScrollArea>
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>

@@ -1,3 +1,4 @@
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { useState } from "react";
 import { Link as RouterLink } from "react-router";
 import {
@@ -76,7 +77,7 @@ export function DashboardFiles({
     return (
       <section aria-label={t("pages.root.dashboard.files.title")}>
         <Skeleton className="mb-3 h-7 w-40 rounded-control" />
-        <div className="scrollbar-adaptive -mx-3 flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
+        <div className="-mx-3 flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
           <Skeleton className="aspect-4/3 w-44 shrink-0 rounded-card sm:col-span-2 sm:aspect-2/1 sm:w-full" />
           <Skeleton className="aspect-4/3 w-44 shrink-0 rounded-card sm:w-full" />
           <Skeleton className="aspect-4/3 w-44 shrink-0 rounded-card sm:w-full" />
@@ -117,52 +118,58 @@ export function DashboardFiles({
           onRetry={onRetry}
         />
       ) : files.length ? (
-        <div className="scrollbar-adaptive -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
-          {files.slice(0, 6).map((file) => {
-            const name = file.file_name ?? "";
-            const isAudio = /\.(mp3|wav|ogg|m4a|aac)$/i.test(name);
-            const isVideo = /\.(mp4|webm|mov|mkv)$/i.test(name);
-            const FileIcon = isAudio
-              ? AudioLinesIcon
-              : isVideo
-                ? VideoIcon
-                : ImageIcon;
-            const label = humanFileName(name, t) || t("common.emptyTitle");
-            return (
-              <Card
-                key={file.uuid}
-                variant="flat"
-                padding="none"
-                interactive
-                render={<button type="button" />}
-                onClick={() => setSelected(file)}
-                className="group relative w-44 shrink-0 snap-start overflow-hidden text-start sm:w-full"
-              >
-                <div className="aspect-4/3 w-full overflow-hidden bg-night/30">
-                  <DashboardFileVisual
-                    file={file}
-                    preview={file.uuid ? previews[file.uuid] : undefined}
-                  />
-                </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-night/70 via-night/25 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-2 p-3">
-                  <FileIcon
-                    className="size-4 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                  <Typography
-                    variant="footnote"
-                    weight="medium"
-                    truncate
-                    className="text-night-foreground"
-                  >
-                    {label}
-                  </Typography>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+        <ScrollArea
+          orientation="horizontal"
+          className="-mx-3 sm:mx-0"
+          viewportClassName="px-3 pb-3 sm:px-0 sm:pb-0"
+        >
+          <div className="flex snap-x snap-mandatory gap-3 sm:grid sm:grid-cols-3">
+            {files.slice(0, 6).map((file) => {
+              const name = file.file_name ?? "";
+              const isAudio = /\.(mp3|wav|ogg|m4a|aac)$/i.test(name);
+              const isVideo = /\.(mp4|webm|mov|mkv)$/i.test(name);
+              const FileIcon = isAudio
+                ? AudioLinesIcon
+                : isVideo
+                  ? VideoIcon
+                  : ImageIcon;
+              const label = humanFileName(name, t) || t("common.emptyTitle");
+              return (
+                <Card
+                  key={file.uuid}
+                  variant="flat"
+                  padding="none"
+                  interactive
+                  render={<button type="button" />}
+                  onClick={() => setSelected(file)}
+                  className="group relative w-44 shrink-0 snap-start overflow-hidden text-start sm:w-full"
+                >
+                  <div className="aspect-4/3 w-full overflow-hidden bg-night/30">
+                    <DashboardFileVisual
+                      file={file}
+                      preview={file.uuid ? previews[file.uuid] : undefined}
+                    />
+                  </div>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-night/70 via-night/25 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 flex min-w-0 items-center gap-2 p-3">
+                    <FileIcon
+                      className="size-4 shrink-0 text-primary"
+                      aria-hidden
+                    />
+                    <Typography
+                      variant="footnote"
+                      weight="medium"
+                      truncate
+                      className="text-night-foreground"
+                    >
+                      {label}
+                    </Typography>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </ScrollArea>
       ) : (
         <Card
           variant="flat"

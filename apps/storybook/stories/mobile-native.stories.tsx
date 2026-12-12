@@ -245,7 +245,7 @@ function MobileAppExperienceView() {
           <h3 className="text-headline font-semibold text-muted-foreground">
             {m["mobileNative.quickTouchTools"]()}
           </h3>
-          <div className="scrollbar-adaptive -mx-4 flex scroll-snap-x gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1">
+          <div className="-mx-4 flex scroll-snap-x gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1">
             <Button
               variant="glass"
               className="h-16 min-w-[130px] shrink-0 scroll-snap-start flex-col items-center justify-center gap-1 rounded-control text-footnote"

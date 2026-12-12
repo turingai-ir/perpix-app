@@ -60,7 +60,8 @@ export function ImageComparison({
           </span>
         </div>
         <div className="col-span-full grid w-full grid-cols-[minmax(0,1fr)_2.75rem] gap-2 rounded-2xl border border-foreground/8 bg-foreground/3 p-1.5 min-[641px]:flex min-[641px]:w-auto min-[641px]:flex-none min-[641px]:items-center min-[641px]:border-0 min-[641px]:bg-transparent min-[641px]:p-0 [&>button]:min-h-11 [&>button]:w-full [&>button]:touch-manipulation [&>button]:transition-transform motion-reduce:[&>button]:transition-none min-[641px]:[&>button]:w-auto [&>button:active:not(:disabled)]:scale-[0.97] motion-reduce:[&>button:active:not(:disabled)]:scale-100">
-          <Button variant="brand"
+          <Button
+            variant="brand"
             type="button"
             size="sm"
             disabled={disabled || items.length < 2}
@@ -84,7 +85,7 @@ export function ImageComparison({
         <DialogContent
           size="full"
           closeLabel={t("common.close")}
-          className="w-[min(74rem,calc(100%-1.5rem))] thin-scrollbar overflow-auto sm:max-h-[min(88dvh,60rem)] sm:max-w-296"
+          className="w-[min(74rem,calc(100%-1.5rem))] overflow-auto sm:max-h-[min(88dvh,60rem)] sm:max-w-296"
         >
           <DialogHeader>
             <DialogTitle>

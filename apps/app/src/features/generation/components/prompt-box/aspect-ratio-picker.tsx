@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { CheckIcon, ChevronDownIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
@@ -96,38 +97,43 @@ export function AspectRatioPicker({
                 <p className="shrink-0 px-1 pb-3 text-sm font-semibold">
                   {label}
                 </p>
-                <div className="flex max-h-120 min-h-0 thin-scrollbar flex-col gap-1 overflow-y-auto overscroll-contain">
-                  {options.map((option) => {
-                    const optionValue = String(option);
-                    const selected = optionValue === value;
-                    return (
-                      <button
-                        key={optionValue}
-                        type="button"
-                        aria-pressed={selected}
-                        className="flex min-h-14 items-center gap-3 rounded-xl px-3 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:bg-muted"
-                        data-selected={selected || undefined}
-                        onClick={() => {
-                          field.onChange(option);
-                          setOpen(false);
-                        }}
-                      >
-                        <span className="grid size-8 shrink-0 place-items-center text-muted-foreground">
-                          <RatioShape ratio={optionValue} large />
-                        </span>
-                        <bdi dir="ltr" className="font-medium">
-                          {optionValue}
-                        </bdi>
-                        {selected && (
-                          <CheckIcon
-                            aria-hidden="true"
-                            className="ms-auto size-4 text-primary"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                <ScrollArea
+                  className="max-h-120 min-h-0"
+                  viewportClassName="max-h-[inherit]"
+                >
+                  <div className="flex flex-col gap-1">
+                    {options.map((option) => {
+                      const optionValue = String(option);
+                      const selected = optionValue === value;
+                      return (
+                        <button
+                          key={optionValue}
+                          type="button"
+                          aria-pressed={selected}
+                          className="flex min-h-14 items-center gap-3 rounded-xl px-3 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:bg-muted"
+                          data-selected={selected || undefined}
+                          onClick={() => {
+                            field.onChange(option);
+                            setOpen(false);
+                          }}
+                        >
+                          <span className="grid size-8 shrink-0 place-items-center text-muted-foreground">
+                            <RatioShape ratio={optionValue} large />
+                          </span>
+                          <bdi dir="ltr" className="font-medium">
+                            {optionValue}
+                          </bdi>
+                          {selected && (
+                            <CheckIcon
+                              aria-hidden="true"
+                              className="ms-auto size-4 text-primary"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </ScrollArea>
               </PopoverContent>
             </Popover>
             <FormMessage />

@@ -192,11 +192,9 @@ const mockDashboardApi = async (page: Page) => {
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-test("mobile shell: floating bars stay inside the viewport and blur stays in budget", async ({ page }) => {
+test("mobile shell: the bottom nav stays inside the viewport and blur stays in budget", async ({ page }) => {
   await mockDashboardApi(page);
   await page.goto("/gallery");
-  const bar = page.locator("[data-app-top-bar]");
-  await expect(bar).toBeVisible();
   const nav = page.locator("nav").last();
   const box = await nav.boundingBox();
   expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844);

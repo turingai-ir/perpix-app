@@ -43,7 +43,7 @@ test("signs in with a canonical E.164 phone converted from Persian digits", asyn
   await page.waitForTimeout(4000);
   await expect(page).toHaveURL(/\/auth\/login$/);
   await expect(page.locator("[data-auth-celebration]")).toBeVisible();
-  await expect(page.getByRole("region", { name: "حساب تو" })).toBeVisible({
+  await expect(page.getByRole("group", { name: "موجودی حساب" })).toBeVisible({
     timeout: 15_000,
   });
   expect(body).toEqual({ phone_number: "+989123456789", password: "secret" });

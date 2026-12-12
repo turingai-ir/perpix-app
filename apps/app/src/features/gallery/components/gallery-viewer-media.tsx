@@ -37,10 +37,7 @@ export function GalleryViewerMedia({ url, name, mediaType, zoomed }: Props) {
     );
   if (mediaType === "image")
     return (
-      <div
-        dir="ltr"
-        className="size-full thin-scrollbar overflow-auto overscroll-contain"
-      >
+      <div dir="ltr" className="size-full overflow-auto overscroll-contain">
         <img
           key={attempt}
           src={url}

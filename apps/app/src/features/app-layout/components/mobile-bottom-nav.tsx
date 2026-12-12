@@ -65,7 +65,7 @@ export const MobileBottomNav: FC = () => {
             item.value === pathname ||
             (item.value !== APP_ROUTES_KEY.app.path &&
               pathname.startsWith(item.value)),
-        )?.value ?? APP_ROUTES_KEY.app.path);
+        )?.value ?? MENU_VALUE);
 
   const ink = useMemo(
     () =>

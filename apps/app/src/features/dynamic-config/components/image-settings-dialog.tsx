@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import {
   CheckIcon,
   RotateCcwIcon,
@@ -151,15 +152,20 @@ export function ImageSettingsDialog({
             {t("pages.generation.image.studio.settingsHelp")}
           </Description>
         </header>
-        <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <ImageSettingsFields
-            dynamicForm={dynamicForm}
-            settings={settings}
-            disabled={disabled || validating}
-            professionalOpen={professionalOpen}
-            onProfessionalOpenChange={setProfessionalOpen}
-          />
-        </div>
+        <ScrollArea
+          className="flex min-h-0 flex-1 flex-col"
+          viewportClassName="h-auto min-h-0 flex-1"
+        >
+          <div className="">
+            <ImageSettingsFields
+              dynamicForm={dynamicForm}
+              settings={settings}
+              disabled={disabled || validating}
+              professionalOpen={professionalOpen}
+              onProfessionalOpenChange={setProfessionalOpen}
+            />
+          </div>
+        </ScrollArea>
         <footer className="flex-none border-t border-[color-mix(in_srgb,var(--foreground)_14%,var(--border))] bg-[color-mix(in_srgb,var(--muted)_42%,var(--popover))] px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] shadow-overlay contrast-more:border-foreground md:px-6 md:pt-4 md:pb-5">
           <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
             {t("pages.generation.image.studio.settings.liveHint")}

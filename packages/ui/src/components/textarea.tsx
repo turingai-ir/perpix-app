@@ -22,7 +22,7 @@ const SURFACE_VARIANT_CLASSES = {
 } as const;
 
 const textareaInputVariants = cva(
-  "block thin-scrollbar w-full overscroll-contain text-start text-body leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:text-base",
+  "block w-full overscroll-contain text-start text-body leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:text-base",
   {
     variants: {
       size: {
@@ -43,7 +43,7 @@ const textareaInputVariants = cva(
 );
 
 const textareaVariants = cva(
-  `${SURFACE_BASE_CLASSES} block thin-scrollbar w-full overscroll-contain px-4 py-3 text-start text-body leading-relaxed text-foreground focus-ring outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-55 pointer-coarse:text-base`,
+  `${SURFACE_BASE_CLASSES} block w-full overscroll-contain px-4 py-3 text-start text-body leading-relaxed text-foreground focus-ring outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-55 pointer-coarse:text-base`,
   {
     variants: {
       variant: {
@@ -215,7 +215,7 @@ function Textarea({
   const isInvalid = error || isOverLimit;
   const autoResizeClasses = [
     autoResize && !size && "min-h-12",
-    autoResize && "field-sizing-content thin-scrollbar max-h-60 overflow-y-auto",
+    autoResize && "field-sizing-content max-h-60 overflow-y-auto",
   ];
 
   const textareaElement = (

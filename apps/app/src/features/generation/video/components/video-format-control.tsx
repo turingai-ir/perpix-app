@@ -3,6 +3,7 @@ import {
   ChevronDownIcon,
   MonitorPlayIcon,
 } from "@animateicons/react/lucide";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { useState } from "react";
 
 import {
@@ -127,27 +128,32 @@ export function VideoFormatControl({
                 <div className="px-0.5 pt-0.5 pb-2 text-xs font-bold text-muted-foreground">
                   {label}
                 </div>
-                <div className="grid max-h-65 grid-cols-3 gap-1.5 thin-scrollbar overflow-y-auto overscroll-contain">
-                  {options.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      className="hover-capable:hover:border-primary/50 hover-capable:hover:bg-accent relative grid min-h-16 cursor-pointer content-center justify-items-center gap-1.5 rounded-md border border-border bg-muted px-1 py-1.5 text-xs tabular-nums transition-[border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[selected=true]:border-primary data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground motion-reduce:transition-none [&>svg:last-child:not(:first-child)]:absolute [&>svg:last-child:not(:first-child)]:end-1.5 [&>svg:last-child:not(:first-child)]:top-1.5 [&>svg:last-child:not(:first-child)]:text-primary"
-                      data-selected={option === value}
-                      aria-pressed={option === value}
-                      onClick={() => {
-                        field.onChange(option);
-                        setOpen(false);
-                      }}
-                    >
-                      {icon(option)}
-                      <span dir="ltr">{optionLabel(option)}</span>
-                      {option === value && (
-                        <CheckIcon size={14} aria-hidden="true" />
-                      )}
-                    </button>
-                  ))}
-                </div>
+                <ScrollArea
+                  className="max-h-65"
+                  viewportClassName="max-h-[inherit]"
+                >
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {options.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        className="hover-capable:hover:border-primary/50 hover-capable:hover:bg-accent relative grid min-h-16 cursor-pointer content-center justify-items-center gap-1.5 rounded-md border border-border bg-muted px-1 py-1.5 text-xs tabular-nums transition-[border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[selected=true]:border-primary data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground motion-reduce:transition-none [&>svg:last-child:not(:first-child)]:absolute [&>svg:last-child:not(:first-child)]:end-1.5 [&>svg:last-child:not(:first-child)]:top-1.5 [&>svg:last-child:not(:first-child)]:text-primary"
+                        data-selected={option === value}
+                        aria-pressed={option === value}
+                        onClick={() => {
+                          field.onChange(option);
+                          setOpen(false);
+                        }}
+                      >
+                        {icon(option)}
+                        <span dir="ltr">{optionLabel(option)}</span>
+                        {option === value && (
+                          <CheckIcon size={14} aria-hidden="true" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </ScrollArea>
               </PopoverContent>
             </Popover>
             <FormMessage />

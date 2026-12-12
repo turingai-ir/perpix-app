@@ -1,3 +1,4 @@
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Link as RouterLink } from "react-router";
 import {
   ArrowUpLeftIcon,
@@ -44,7 +45,7 @@ export function DashboardModels({
     return (
       <section aria-label={t("pages.root.dashboard.models.title")}>
         <Skeleton className="mb-3 h-7 w-44 rounded-control" />
-        <div className="scrollbar-adaptive -mx-3 flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0">
+        <div className="-mx-3 flex gap-3 overflow-x-auto px-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0">
           <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
           <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
           <Skeleton className="h-16 w-56 shrink-0 rounded-card sm:w-full" />
@@ -68,58 +69,69 @@ export function DashboardModels({
           onRetry={onRetry}
         />
       ) : models.length ? (
-        <div className="scrollbar-adaptive -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
-          {models.map((model) => {
-            const output = model.supported_outputs[0] ?? "IMAGE";
-            const OutputIcon = outputIcon[output];
-            const path =
-              output === "VIDEO"
-                ? APP_ROUTES_KEY.generation.video.path
-                : APP_ROUTES_KEY.generation.image.path;
-            const minimumCost = formatTokenAmount(model.min_cost ?? 0);
-            return (
-              <Card
-                key={model.uuid}
-                variant="flat"
-                padding="sm"
-                interactive
-                render={<RouterLink to={path} viewTransition />}
-                className="w-56 shrink-0 snap-start flex-row items-center gap-3 sm:w-full"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-control bg-muted">
-                  {model.icon_url ? (
-                    <img
-                      src={model.icon_url}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <OutputIcon
-                      className="size-5 text-primary"
-                      aria-hidden="true"
-                    />
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <Typography variant="subhead" weight="semibold" truncate>
-                    {model.display_name || model.name}
-                  </Typography>
-                  <Typography variant="footnote" tone="muted" truncate numeric>
-                    {t("pages.root.dashboard.models.fromPrice", {
-                      price: minimumCost,
-                    })}
-                  </Typography>
-                </span>
-                <ArrowUpLeftIcon
-                  className="size-4 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </Card>
-            );
-          })}
-        </div>
+        <ScrollArea
+          orientation="horizontal"
+          className="-mx-3 sm:mx-0"
+          viewportClassName="px-3 pb-3 sm:px-0 sm:pb-0"
+        >
+          <div className="flex snap-x snap-mandatory gap-3 sm:grid sm:grid-cols-2">
+            {models.map((model) => {
+              const output = model.supported_outputs[0] ?? "IMAGE";
+              const OutputIcon = outputIcon[output];
+              const path =
+                output === "VIDEO"
+                  ? APP_ROUTES_KEY.generation.video.path
+                  : APP_ROUTES_KEY.generation.image.path;
+              const minimumCost = formatTokenAmount(model.min_cost ?? 0);
+              return (
+                <Card
+                  key={model.uuid}
+                  variant="flat"
+                  padding="sm"
+                  interactive
+                  render={<RouterLink to={path} viewTransition />}
+                  className="w-56 shrink-0 snap-start flex-row items-center gap-3 sm:w-full"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-control bg-muted">
+                    {model.icon_url ? (
+                      <img
+                        src={model.icon_url}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <OutputIcon
+                        className="size-5 text-primary"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <Typography variant="subhead" weight="semibold" truncate>
+                      {model.display_name || model.name}
+                    </Typography>
+                    <Typography
+                      variant="footnote"
+                      tone="muted"
+                      truncate
+                      numeric
+                    >
+                      {t("pages.root.dashboard.models.fromPrice", {
+                        price: minimumCost,
+                      })}
+                    </Typography>
+                  </span>
+                  <ArrowUpLeftIcon
+                    className="size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </Card>
+              );
+            })}
+          </div>
+        </ScrollArea>
       ) : (
         <Card
           variant="flat"

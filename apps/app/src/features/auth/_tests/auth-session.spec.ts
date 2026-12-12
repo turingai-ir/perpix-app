@@ -45,7 +45,7 @@ test("reload restores the session with csrf then refresh and keeps tokens out of
 
   await page.goto("/");
 
-  await expect(page.getByRole("region", { name: "موجودی حساب" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "موجودی حساب" })).toBeVisible();
   expect(calls).toEqual(["csrf", "refresh:csrf-1"]);
   await expect
     .poll(() => profileAuthorization)
@@ -146,7 +146,7 @@ test("a failed session check offers a retry instead of showing the login form", 
 
   await page.getByRole("button", { name: "دوباره امتحان کن" }).click();
 
-  await expect(page.getByRole("region", { name: "موجودی حساب" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "موجودی حساب" })).toBeVisible();
 });
 
 test("an expired refresh session ends in the login page", async ({ page }) => {
@@ -174,5 +174,5 @@ test("an authenticated visitor skips the login page", async ({ page }) => {
   await page.goto("/auth/login");
 
   await expect(page).not.toHaveURL(/\/auth\/login$/);
-  await expect(page.getByRole("region", { name: "موجودی حساب" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "موجودی حساب" })).toBeVisible();
 });

@@ -103,7 +103,7 @@ export function AnimationPanel({
             ))}
           </ButtonGroup>
           {/* One row that scrolls sideways, as a phone's own pickers do. Each choice shows itself moving. */}
-          <div className="-mx-inset-lg flex thin-scrollbar gap-1.5 overflow-x-auto px-inset-lg pt-1 pb-2">
+          <div className="-mx-inset-lg flex gap-1.5 overflow-x-auto px-inset-lg pt-1 pb-2">
             {[null, ...ANIMATION_PRESETS].map((preset) => {
               const selected =
                 (object.animation[end]?.preset ?? null) === preset;

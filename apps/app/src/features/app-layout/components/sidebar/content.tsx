@@ -1,6 +1,7 @@
 import { type FC } from "react";
 
-import AppLayoutSidebarWallet from "./wallet";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
+import AppLayoutSidebarPlanCard from "./plan-card";
 import AppLayoutSidebarHistory from "./history";
 import AppLayoutSidebarNavigation from "./navigation";
 import AppLayoutSidebarUserMenu from "./user-menu";
@@ -23,19 +24,24 @@ const AppLayoutSidebarContent: FC<AppLayoutSidebarContentProps> = ({
     <div className="relative z-1 flex h-full w-full min-w-0 flex-col gap-3 overflow-hidden p-3 [font-feature-settings:'ss01','ss02']">
       <nav
         aria-label={t("pages.app.layout.sidebar.toggle.menu")}
-        className="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
+        className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain"
       >
-        <AppLayoutSidebarNavigation />
+        <div className="shrink-0">
+          <AppLayoutSidebarNavigation />
+        </div>
         <div
           className="mx-2 h-px flex-none bg-glass-edge-light"
           aria-hidden="true"
         />
-        <div className="thin-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+        <ScrollArea
+          className="flex min-h-32 flex-1 flex-col"
+          viewportClassName="h-auto min-h-0 flex-1"
+        >
           <AppLayoutSidebarHistory />
-        </div>
+        </ScrollArea>
       </nav>
       <div className="flex flex-none flex-col gap-2 border-t border-glass-edge-light pt-3">
-        <AppLayoutSidebarWallet
+        <AppLayoutSidebarPlanCard
           balanceUsdmicro={balanceUsdmicro}
           onOpenWalletCharge={onOpenWalletCharge}
         />

@@ -3,6 +3,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "@perpix/ui/components/button";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { cn } from "@perpix/ui/lib/utils";
 
 type DialogProps = DialogPrimitive.Root.Props;
@@ -38,7 +39,7 @@ function DialogOverlay({ className, ...props }: DialogOverlayProps) {
 type DialogSize = "sm" | "default" | "lg" | "xl" | "full" | "screen";
 
 const dialogVariants = cva(
-  "has-([data-slot=dialog-body]):overflow-hidden fixed top-1/2 left-1/2 isolate z-65 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section thin-scrollbar overflow-y-auto overscroll-contain rounded-panel p-inset-lg focus-ring outline-none",
+  "has-([data-slot=dialog-body]):overflow-hidden fixed top-1/2 left-1/2 isolate z-65 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section overflow-y-auto overscroll-contain rounded-panel p-inset-lg focus-ring outline-none",
   {
     variants: {
       variant: {
@@ -127,16 +128,16 @@ function DialogHeader({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-function DialogBody({ className, ...props }: ComponentProps<"div">) {
+function DialogBody({ className, children, ...props }: ComponentProps<"div">) {
   return (
-    <div
+    <ScrollArea
       data-slot="dialog-body"
-      className={cn(
-        "scrollbar-adaptive -mx-inset-lg flex-1 overflow-y-auto overscroll-contain px-inset-lg py-1",
-        className,
-      )}
+      className={cn("-mx-inset-lg flex min-h-0 flex-1 flex-col", className)}
+      viewportClassName="h-auto min-h-0 flex-1 px-inset-lg py-1"
       {...props}
-    />
+    >
+      {children}
+    </ScrollArea>
   );
 }
 

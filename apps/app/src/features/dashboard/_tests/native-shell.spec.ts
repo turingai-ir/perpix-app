@@ -57,7 +57,6 @@ test("phone shell keeps the tab bar and runs the shared Pixi layer once", async 
   await nav.getByRole("link", { name: "گالری" }).click();
   await expect(page).toHaveURL(/\/gallery/);
   await expect(nav).toBeVisible();
-  await expect(page.locator("[data-app-top-bar]")).toBeVisible();
   await expect(page.locator("[data-fx-layer]")).toHaveCount(1);
 });
 

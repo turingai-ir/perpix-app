@@ -77,39 +77,6 @@ test.describe("sidebar navigation (desktop)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("a sidebar the user collapsed stays collapsed after navigating", async ({
-    page,
-  }) => {
-    await mockShell(page);
-    await page.goto("/");
-    await page
-      .getByRole("button", { expanded: true, name: /منو|نوار/ })
-      .click();
-    await expect(sidebar(page)).toHaveAttribute("aria-hidden", "true");
-    // Client-side navigation (no reload), as a link or the back button does.
-    await page.evaluate(() => {
-      window.history.pushState({}, "", "/gallery");
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    });
-    await expect(page).toHaveURL(/\/gallery/);
-    await expect(sidebar(page)).toHaveAttribute("aria-hidden", "true");
-  });
-
-  test("menu button collapses and restores the sidebar", async ({ page }) => {
-    await mockShell(page);
-    await page.goto("/");
-    const toggle = page.getByRole("button", {
-      expanded: true,
-      name: /منو|نوار/,
-    });
-    await toggle.click();
-    await expect(sidebar(page)).toHaveAttribute("aria-hidden", "true");
-    await page
-      .getByRole("button", { expanded: false, name: /منو|نوار/ })
-      .click();
-    await expect(sidebar(page)).not.toHaveAttribute("aria-hidden", "true");
-  });
-
   test("wallet card shows the balance and opens wallet charge", async ({
     page,
   }) => {
@@ -245,8 +212,6 @@ test.describe("pricing sheet ladder", () => {
   }) => {
     await mockShell(page, { plan: MAX, daysLeft: 25 });
     await page.goto("/");
-    await page.getByRole("button", { name: /وضعیت حساب/ }).click();
-    await page.getByRole("dialog", { name: "وضعیت حساب" }).waitFor();
     await sidebar(page)
       .getByRole("button", { name: /پروفایل من/ })
       .click();
@@ -343,7 +308,7 @@ test.describe("mobile menu", () => {
     const errors = trackErrors(page);
     await mockShell(page);
     await page.goto("/");
-    await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
+    await page.getByRole("button", { name: "منو", exact: true }).click();
     const nav = page.getByRole("dialog");
     await expect(nav.getByRole("link", { name: "ساخت عکس" })).toBeVisible();
     await expect(planCard(page)).toBeVisible();
@@ -359,7 +324,7 @@ test.describe("mobile menu", () => {
   }) => {
     await mockShell(page);
     await page.goto("/");
-    await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
+    await page.getByRole("button", { name: "منو", exact: true }).click();
     await planCard(page).getByRole("button", { name: "ارتقا به Max" }).click();
     await expect(
       page.getByRole("heading", { name: "ارتقای اشتراک" }),
@@ -371,7 +336,7 @@ test.describe("mobile menu", () => {
   }) => {
     await mockShell(page);
     await page.goto("/");
-    await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
+    await page.getByRole("button", { name: "منو", exact: true }).click();
     await planCard(page).getByRole("button", { name: "ارتقا به Max" }).click();
     await expect(pricingSheet(page).getByRole("article").first()).toBeVisible();
     const overflow = await page.evaluate(

@@ -21,10 +21,10 @@ export function GalleryHeader({
   return (
     <header className="glass-blur relative isolate grid min-h-68 grid-cols-[minmax(0,1fr)_clamp(10rem,22vw,18rem)] items-center gap-[clamp(18px,4vw,56px)] overflow-hidden rounded-[clamp(24px,3vw,34px)] border border-glass-edge bg-glass bg-[linear-gradient(135deg,color-mix(in_oklch,var(--night-foreground)_8%,transparent),transparent_38%)] p-[clamp(24px,4vw,52px)] shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_14%,transparent),0_28px_80px_-48px_color-mix(in_srgb,var(--foreground)_48%,transparent)] [--glass-blur:28px] [--glass-saturate:155%] after:pointer-events-none after:absolute after:inset-[auto_-8%_-72%_24%] after:-z-10 after:h-[125%] after:rounded-[50%] after:bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_68%)] after:content-[''] contrast-more:border-foreground/44 max-[430px]:grid-cols-1 max-md:min-h-0 max-md:grid-cols-[minmax(0,1fr)_5.5rem] max-md:gap-3 max-md:rounded-3xl max-md:p-5">
       <div className="relative z-2 max-w-176">
-        <p className="mb-4 inline-flex min-h-8 items-center gap-2 rounded-full border border-primary/24 bg-primary/8 px-3 text-xs font-[650] text-[color-mix(in_srgb,var(--foreground)_76%,var(--primary))] max-md:mb-[0.65rem]">
+        <div className="mb-4 inline-flex min-h-8 items-center gap-2 rounded-full border border-primary/24 bg-primary/8 px-3 text-xs font-[650] text-[color-mix(in_srgb,var(--foreground)_76%,var(--primary))] max-md:mb-[0.65rem]">
           <SparklesIcon className="size-4" aria-hidden="true" />
           {t("pages.gallery.studio.eyebrow")}
-        </p>
+        </div>
         <h1 className="max-w-[18ch] text-[clamp(2rem,4vw,3.75rem)] leading-[1.25] font-[730] tracking-[-0.035em] text-balance max-md:text-[clamp(1.65rem,8vw,2.2rem)] max-md:leading-[1.35]">
           {t("pages.gallery.studio.title")}
         </h1>

@@ -243,7 +243,7 @@ export function AutoCaptionPanel({
               </Typography>
             </div>
             {candidates && candidates.length > 1 && onSelectVideo ? (
-              <fieldset className="flex thin-scrollbar min-w-0 gap-1.5 overflow-x-auto border-0 p-0 pb-0.5">
+              <fieldset className="flex min-w-0 gap-1.5 overflow-x-auto border-0 p-0 pb-0.5">
                 <legend className="sr-only">
                   {t("features.studio.caption.targetVideo")}
                 </legend>

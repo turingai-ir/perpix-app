@@ -158,7 +158,10 @@ function Input({
     !hasStart && !hasEnd ? (
       inputElement
     ) : (
-      <div className="relative isolate flex w-full items-center">
+      <div
+        dir={props.dir}
+        className="relative isolate flex w-full items-center"
+      >
         {hasStart ? (
           <span
             ref={startRef}

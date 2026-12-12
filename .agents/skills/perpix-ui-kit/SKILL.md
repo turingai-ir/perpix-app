@@ -133,7 +133,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 - Compose other parts through Base UI's `render` prop (`render={<Button variant="glass" size="icon-sm" />}`), not by wrapping in an extra element.
 - Keep each file focused and under about 100 logical lines. Put behaviour hooks in `src/hooks/` (for example `use-sheet-drag.ts`).
 - **API-first:** before writing a new component, confirm its compound parts, `cva` variants, and prop types against Base UI and an existing component in `packages/ui/src/components/`.
-- **Non-overlapping input actions & scrollbars:** for multi-line/scrollable fields with actions (`clearable`), use a `flex` surface shell (`focus-within` + `has-[...:focus-visible]`) instead of `absolute` overlays, add `relative` on coarse-pointer buttons using `pointer-coarse:before:absolute`, and use `thin-scrollbar` for vertical inputs.
+- **Non-overlapping input actions & scrollbars:** for multi-line/scrollable fields with actions (`clearable`), use a `flex` surface shell (`focus-within` + `has-[...:focus-visible]`) instead of `absolute` overlays, add `relative` on coarse-pointer buttons using `pointer-coarse:before:absolute`, and vertical inputs scroll without a bar.
 - **Cross-browser auto-sizing:** pair `field-sizing-content` with a `useLayoutEffect` (`scrollHeight` + `ResizeObserver`) fallback.
 
 ### 3.3 Inputs a component receives, and what stays outside it
@@ -149,7 +149,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `toast` | Stacked deck collapse (`stacked`), pause on hover, visual countdown bar (`ToastProgress`), exit transitions (`data-[ending-style]`), drop-in `<Toaster />`, and imperative API: `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.promise()`, `toast.dismiss()`. |
 | `alert` | Semantic banners (`default`, `info`, `success`, `warning`, `destructive`), `solid` / `glass` surfaces, `AlertTitle`, `AlertDescription`, `AlertAction`, `dismissible` (`open`/`defaultOpen`/`onOpenChange`, `closeLabel`). |
 | `input` | Clearable button slot (`clearable`, `onClear`), password reveal eye toggle (`showPasswordToggle` on `type="password"`), neutral `helperText` alongside destructive `errorText`, symmetrical `startIcon` / `endIcon` slots, 40px touch targets. |
-| `textarea` | `default` / `glass` variants, `sm`–`lg` sizes, cross-browser `autoResize`, `clearable` flex shell (`textarea-field`), localized `showCount`, `helperText` / `errorText`, `thin-scrollbar`. |
+| `textarea` | `default` / `glass` variants, `sm`–`lg` sizes, cross-browser `autoResize`, `clearable` flex shell (`textarea-field`), localized `showCount`, `helperText` / `errorText`. |
 | `avatar` | Outer wrapper `rounded-full`, automatic initials generator (`name` prop) supporting Persian/Arabic and Latin, status dots (`online`, `busy`, `away`, `offline`), `AvatarGroup` with logical crescent overlap (`[&>*+*]:-ms-2.5`). |
 | `badge` | Non-interactive status dots (`dot`, `dotVariant`) and numeric `count` with localized Persian numerals and `overflowCount` (`+۹۹`). For interactive/deletable tags use `chip`. |
 | `chip` | Interactive filter/action/tag chips + `ChipGroup` (`single`/`multiple` selection), `glass`/`flat`/`solid`/`outline`/`tinted`/`success`/`destructive`, `avatar`/`icon` slots, `deletable` (`deleteLabel`), `useRender`. |

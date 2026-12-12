@@ -1,3 +1,5 @@
+import { XIcon } from "@animateicons/react/lucide";
+import { Button } from "@perpix/ui/components/button";
 import { useImmerAtom } from "jotai-immer";
 import { useAtomValue } from "jotai";
 import {
@@ -28,6 +30,7 @@ import {
 } from "@/features/wallet";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
@@ -127,6 +130,7 @@ const AppLayoutSidebar: FC<{
       >
         <SheetContent
           dir="rtl"
+          side="inline-start"
           className={cn(
             SIDEBAR_SHELL_CLASS,
             "fixed z-60 h-dvh max-h-dvh w-[min(var(--sidebar-width),100dvw)] max-w-full min-w-0 overflow-x-hidden overscroll-contain bg-sidebar/92 p-0",
@@ -137,10 +141,16 @@ const AppLayoutSidebar: FC<{
             } as CSSProperties
           }
         >
-          <SheetHeader>
-            <SheetTitle className="sr-only">
+          <SheetHeader className="flex-row items-center justify-between px-4 pe-4 pt-3">
+            <SheetTitle className="text-headline">
               {t("pages.app.layout.sidebar.toggle.menu")}
             </SheetTitle>
+            <SheetClose
+              aria-label={t("common.close")}
+              render={<Button variant="glass" size="icon-sm" />}
+            >
+              <XIcon aria-hidden="true" />
+            </SheetClose>
           </SheetHeader>
           {sidebarContent}
         </SheetContent>

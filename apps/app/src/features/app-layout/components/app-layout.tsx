@@ -1,10 +1,6 @@
 import type { FC } from "react";
 import { Outlet } from "react-router";
-import {
-  MenuIcon,
-  RefreshCwIcon,
-  TriangleAlertIcon,
-} from "@animateicons/react/lucide";
+import { RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 
 import {
   Alert,
@@ -31,22 +27,13 @@ import { ShellFx } from "./shell-fx";
 import { ShellPullRefresh } from "./shell-pull-refresh";
 import { ShellScrollRestoration } from "./shell-scroll-restoration";
 import AppLayoutSidebar from "./sidebar";
-import AccountWidget from "./account-widget/account-widget";
 import { MobileBottomNav } from "./mobile-bottom-nav";
-import { AppTopBar } from "./app-top-bar";
+import { MobileBackButton } from "./mobile-back-button";
 import { useAppLayout } from "../hooks/use-app-layout";
 
-const HEADER_SURFACE_CLASS = "glass border-b border-glass-edge-light";
-
 export const AppLayout: FC = () => {
-  const {
-    appLayoutState,
-    scrollAreaRef,
-    sidebarRef,
-    userState,
-    sidebarToggleLabel,
-    toggleSidebar,
-  } = useAppLayout();
+  const { appLayoutState, scrollAreaRef, sidebarRef, userState } =
+    useAppLayout();
 
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { pathname } = useLocation();
@@ -121,29 +108,13 @@ export const AppLayout: FC = () => {
           className="relative flex h-full max-h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
           viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-20 lg:pb-0"
         >
-          <header
-            className={`${HEADER_SURFACE_CLASS} sticky top-0 z-10 hidden min-h-14 w-full min-w-0 items-center justify-between gap-3 px-4 lg:flex`}
-          >
-            <Button
-              variant="glass"
-              size="icon"
-              shape="pill"
-              aria-expanded={appLayoutState.isSidebarOpen}
-              aria-label={sidebarToggleLabel}
-              title={sidebarToggleLabel}
-              onClick={toggleSidebar}
-            >
-              <MenuIcon aria-hidden="true" className="size-4" />
-            </Button>
-            <AccountWidget />
-          </header>
-          <AppTopBar />
           <OfflineBanner />
           <ErrorBoundary key={pathname} inline>
             <Outlet />
           </ErrorBoundary>
         </ScrollArea>
       </main>
+      <MobileBackButton />
       <MobileBottomNav />
     </TooltipProvider>
   );

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -93,40 +94,45 @@ export function ResolutionPicker({
                 className="w-[min(300px,calc(100vw-2rem))] rounded-2xl border border-border p-3 shadow-2xl"
               >
                 <p className="px-1 pb-3 text-sm font-semibold">{label}</p>
-                <div className="flex thin-scrollbar max-h-[min(480px,calc(100dvh-10rem))] flex-col gap-1 overflow-y-auto overscroll-contain">
-                  {options.map((option) => {
-                    const optionValue = String(option);
-                    const selected = optionValue === value;
-                    return (
-                      <button
-                        key={optionValue}
-                        type="button"
-                        aria-pressed={selected}
-                        className="flex min-h-15 items-center gap-3 rounded-xl px-3 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:bg-muted"
-                        data-selected={selected}
-                        onClick={() => {
-                          field.onChange(option);
-                          setOpen(false);
-                        }}
-                      >
-                        <span className="min-w-0 flex-1">
-                          <bdi dir="ltr" className="block font-semibold">
-                            {optionValue}
-                          </bdi>
-                          <span className="block text-xs leading-5 text-muted-foreground">
-                            {resolutionHint(optionValue, t)}
+                <ScrollArea
+                  className="max-h-[min(480px,calc(100dvh-10rem))]"
+                  viewportClassName="max-h-[inherit]"
+                >
+                  <div className="flex flex-col gap-1">
+                    {options.map((option) => {
+                      const optionValue = String(option);
+                      const selected = optionValue === value;
+                      return (
+                        <button
+                          key={optionValue}
+                          type="button"
+                          aria-pressed={selected}
+                          className="flex min-h-15 items-center gap-3 rounded-xl px-3 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:bg-muted"
+                          data-selected={selected}
+                          onClick={() => {
+                            field.onChange(option);
+                            setOpen(false);
+                          }}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <bdi dir="ltr" className="block font-semibold">
+                              {optionValue}
+                            </bdi>
+                            <span className="block text-xs leading-5 text-muted-foreground">
+                              {resolutionHint(optionValue, t)}
+                            </span>
                           </span>
-                        </span>
-                        {selected && (
-                          <CheckIcon
-                            aria-hidden="true"
-                            className="size-4 shrink-0 text-primary"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                          {selected && (
+                            <CheckIcon
+                              aria-hidden="true"
+                              className="size-4 shrink-0 text-primary"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </ScrollArea>
               </PopoverContent>
             </Popover>
             <FormMessage />

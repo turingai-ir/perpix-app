@@ -6,7 +6,6 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
 import { AuthReaction } from "./auth-reaction";
@@ -40,9 +39,9 @@ export const AuthCard: FC<AuthCardProps> = ({
           />
           <span className="h-px flex-1 bg-gradient-to-r from-primary/50 to-transparent rtl:bg-gradient-to-l" />
         </div>
-        <CardTitle>
+        <div data-slot="card-title">
           <Typography variant="title-2">{title}</Typography>
-        </CardTitle>
+        </div>
         <CardDescription>
           <Typography variant="body">{description}</Typography>
         </CardDescription>

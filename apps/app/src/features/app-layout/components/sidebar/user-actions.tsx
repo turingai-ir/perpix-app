@@ -8,7 +8,6 @@ import {
 import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import AppLayoutSidebarPlanCard from "./plan-card";
 
 const AppLayoutSidebarUserActions: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -16,7 +15,6 @@ const AppLayoutSidebarUserActions: FC = () => {
 
   return (
     <div className="flex w-full flex-col gap-2">
-      <AppLayoutSidebarPlanCard />
       <a
         href={telegramSupportUrl}
         rel="noreferrer"

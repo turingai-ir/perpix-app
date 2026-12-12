@@ -58,7 +58,7 @@ export const GenerationVideoPromptBox: FC<Props> = (props) => {
     >
       <Form {...dynamicForm.form}>
         <form aria-busy={isFormBusy} onSubmit={studio.handleFormSubmit}>
-          <div className="flex min-h-0 flex-1 thin-scrollbar flex-col gap-5 overflow-y-auto overscroll-contain px-4.5 pt-5 pb-6 max-[950px]:overflow-visible max-[600px]:gap-3.5 max-[600px]:px-3.5 max-[600px]:pt-4 max-[600px]:pb-4.5">
+          <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4.5 pt-5 pb-6 max-[950px]:overflow-visible max-[600px]:gap-3.5 max-[600px]:px-3.5 max-[600px]:pt-4 max-[600px]:pb-4.5">
             <div className="grid grid-cols-1 items-center gap-5">
               <header className="flex items-center gap-2.5">
                 <img

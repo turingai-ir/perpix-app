@@ -4,6 +4,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { XIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
@@ -62,9 +63,7 @@ export function WalletChargeSurface({
   return (
     <WalletChargeMobileContext value={mobile}>
       <Root open={open} onOpenChange={onOpenChange}>
-        <Content
-          className="max-h-[90dvh] overflow-hidden border-border bg-popover p-0 shadow-2xl sm:max-w-lg"
-        >
+        <Content className="flex max-h-[90dvh] flex-col overflow-hidden border-border bg-popover p-0 shadow-2xl sm:max-w-lg">
           <Button
             type="button"
             size="icon"
@@ -75,9 +74,14 @@ export function WalletChargeSurface({
           >
             <XIcon aria-hidden="true" />
           </Button>
-          <div className="thin-scrollbar overflow-y-auto overscroll-contain px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-6">
-            {children}
-          </div>
+          <ScrollArea
+            className="flex min-h-0 flex-1 flex-col"
+            viewportClassName="h-auto min-h-0 flex-1"
+          >
+            <div className="px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-6">
+              {children}
+            </div>
+          </ScrollArea>
         </Content>
       </Root>
     </WalletChargeMobileContext>

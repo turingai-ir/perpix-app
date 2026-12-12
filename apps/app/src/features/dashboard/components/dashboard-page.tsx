@@ -2,8 +2,6 @@ import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
 import { CoinsIcon } from "@animateicons/react/lucide";
 
-import { Avatar } from "@perpix/ui/components/avatar";
-import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { FluidBackdrop } from "@perpix/ui/components/fluid-backdrop";
 import {
@@ -24,6 +22,15 @@ import { DashboardModels } from "./dashboard-models";
 import { DashboardResume } from "./dashboard-resume";
 import { DashboardTransactions } from "./dashboard-transactions";
 
+type DayPart = "morning" | "afternoon" | "evening" | "night";
+
+const getDayPart = (hour: number): DayPart => {
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 21) return "evening";
+  return "night";
+};
+
 export const DashboardPage: FC = () => {
   const { t, pageRef, account, content } = useDashboard();
 
@@ -36,9 +43,7 @@ export const DashboardPage: FC = () => {
       ?.task_status;
   const isWorking = lastStatus === "PENDING" || lastStatus === "IN_PROGRESS";
   const balance = formatTokenAmount(account.wallet?.balance_usdmicro ?? 0);
-  const planName =
-    account.subscription?.plan.name ||
-    t("pages.root.dashboard.account.freePlan");
+  const dayPart = getDayPart(new Date().getHours());
 
   return (
     <div
@@ -48,23 +53,19 @@ export const DashboardPage: FC = () => {
     >
       <FluidBackdrop className="pointer-events-none fixed inset-0 z-0 h-dvh" />
       <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-block px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-6 sm:gap-section sm:px-5 sm:py-6">
-        {/* Native App Top Bar */}
-        <header className="flex items-center justify-between gap-3 pt-1">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar name={displayName} size="sm" />
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <Typography variant="headline" weight="semibold" truncate>
-                  {displayName}
-                </Typography>
-                <Badge variant="subtle" size="xs">
-                  {planName}
-                </Badge>
-              </div>
-              <Typography variant="caption" tone="muted" truncate>
-                {t("pages.root.dashboard.welcome.eyebrow")}
-              </Typography>
-            </div>
+        {/* Greeting: large title + one line of context, token balance on the side */}
+        <header className="flex items-end justify-between gap-3 pt-2">
+          <div className="min-w-0">
+            <Typography variant="title-1" render={<h1 />} truncate>
+              {t(`pages.root.dashboard.welcome.greeting.${dayPart}`, {
+                name: displayName,
+              })}
+            </Typography>
+            <Typography variant="subhead" tone="muted" truncate>
+              {isWorking
+                ? t("pages.root.dashboard.welcome.working")
+                : t("pages.root.dashboard.welcome.prompt")}
+            </Typography>
           </div>
           <Button
             variant="glass"

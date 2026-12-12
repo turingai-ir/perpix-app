@@ -91,7 +91,7 @@ export function StudioScreen({
           "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+4.5rem)] md:px-inset-lg md:pt-[calc(env(safe-area-inset-top)+5.5rem)]",
           fill
             ? "overflow-clip pb-[calc(env(safe-area-inset-bottom)+5.25rem)]"
-            : "thin-scrollbar overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",
+            : "overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",
         )}
       >
         <div className={cn("mx-auto max-w-6xl", fill && "size-full")}>

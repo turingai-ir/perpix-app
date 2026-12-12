@@ -21,8 +21,10 @@ export const SubmitButton: FC<SubmitButtonProps> = ({
   isPending,
   lockedSeconds = 0,
 }) => (
-  <Button variant="brand"
-    className="w-full"
+  <Button
+    variant="brand"
+    size="lg"
+    className="w-full justify-between"
     type="submit"
     disabled={isPending || lockedSeconds > 0}
   >
@@ -30,8 +32,12 @@ export const SubmitButton: FC<SubmitButtonProps> = ({
       {label}
       {lockedSeconds > 0 ? ` (${lockedSeconds})` : null}
     </span>
-    <span aria-hidden="true" data-auth-submit-icon="">
-      {isPending ? <LoaderCircleIcon className="animate-spin" /> : <ArrowLeftIcon />}
+    <span aria-hidden="true" data-auth-submit-icon="" className="flex">
+      {isPending ? (
+        <LoaderCircleIcon className="animate-spin" />
+      ) : (
+        <ArrowLeftIcon />
+      )}
     </span>
   </Button>
 );

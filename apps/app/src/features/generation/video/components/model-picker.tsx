@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -93,34 +94,38 @@ export function VideoModelPicker({
         <ChevronDownIcon size={18} aria-hidden="true" />
       </DialogTrigger>
       <DialogContent
-          size="full"
-          className="max-h-[min(720px,86dvh)] gap-4.5 overflow-hidden sm:max-w-180 max-[600px]:top-auto max-[600px]:bottom-0 max-[600px]:left-0 max-[600px]:max-h-[90dvh] max-[600px]:w-full max-[600px]:max-w-full max-[600px]:translate-x-0 max-[600px]:translate-y-0 max-[600px]:rounded-b-none max-[600px]:pb-[max(20px,env(safe-area-inset-bottom))]"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <DialogTitle>{t("common.chooseModel")}</DialogTitle>
-              <DialogDescription className="mt-1 leading-relaxed text-muted-foreground">
-                {t("pages.generation.video.studio.modelHint")}
-              </DialogDescription>
-            </div>
-            <DialogClose
-              className="grid size-11 min-w-11 cursor-pointer place-items-center rounded-full border border-border bg-muted"
-              aria-label={t("common.close")}
-            >
-              <XIcon size={20} />
-            </DialogClose>
+        size="full"
+        className="max-h-[min(720px,86dvh)] gap-4.5 overflow-hidden max-[600px]:top-auto max-[600px]:bottom-0 max-[600px]:left-0 max-[600px]:max-h-[90dvh] max-[600px]:w-full max-[600px]:max-w-full max-[600px]:translate-x-0 max-[600px]:translate-y-0 max-[600px]:rounded-b-none max-[600px]:pb-[max(20px,env(safe-area-inset-bottom))] sm:max-w-180"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <DialogTitle>{t("common.chooseModel")}</DialogTitle>
+            <DialogDescription className="mt-1 leading-relaxed text-muted-foreground">
+              {t("pages.generation.video.studio.modelHint")}
+            </DialogDescription>
           </div>
-          <label className="flex min-h-13 items-center gap-2.5 rounded-2xl border border-border bg-background/40 px-4 text-muted-foreground inset-shadow-highlight-sm [&_input]:h-11.5 [&_input]:w-full [&_input]:min-w-0 [&_input]:bg-transparent [&_input]:text-base [&_input]:text-foreground">
-            <SearchIcon size={18} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label={t("pages.generation.video.studio.modelSearch")}
-              placeholder={t("pages.generation.video.studio.modelSearch")}
-            />
-          </label>
-          <div className="grid max-h-[min(58dvh,500px)] min-h-0 thin-scrollbar grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain p-px pe-1 max-[720px]:grid-cols-1">
+          <DialogClose
+            className="grid size-11 min-w-11 cursor-pointer place-items-center rounded-full border border-border bg-muted"
+            aria-label={t("common.close")}
+          >
+            <XIcon size={20} />
+          </DialogClose>
+        </div>
+        <label className="flex min-h-13 items-center gap-2.5 rounded-2xl border border-border bg-background/40 px-4 text-muted-foreground inset-shadow-highlight-sm [&_input]:h-11.5 [&_input]:w-full [&_input]:min-w-0 [&_input]:bg-transparent [&_input]:text-base [&_input]:text-foreground">
+          <SearchIcon size={18} aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label={t("pages.generation.video.studio.modelSearch")}
+            placeholder={t("pages.generation.video.studio.modelSearch")}
+          />
+        </label>
+        <ScrollArea
+          className="max-h-[min(58dvh,500px)] min-h-0"
+          viewportClassName="max-h-[inherit]"
+        >
+          <div className="grid grid-cols-2 gap-2.5 p-px pe-1 max-[720px]:grid-cols-1">
             {matches.map((item) => {
               const modelName = item.display_name || item.name;
               return (
@@ -179,7 +184,8 @@ export function VideoModelPicker({
               </p>
             )}
           </div>
-        </DialogContent>
+        </ScrollArea>
+      </DialogContent>
     </Dialog>
   );
 }

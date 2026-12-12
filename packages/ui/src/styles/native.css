@@ -3,11 +3,13 @@
  * phone. Loaded by globals.css for every app. See the perpix-ui-kit skill, section "Native feel".
  */
 @layer base {
-  /* Every scroll container gets a thin themed bar so overflow is discoverable. */
+  /* Never use the browser's own scrollbar: it takes layout space. Scroll areas draw an overlay
+     bar with the kit ScrollArea instead. */
   * {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent)
-      transparent;
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
   }
   :root {
     --sat: env(safe-area-inset-top, 0px);
@@ -88,47 +90,6 @@
 
 @utility mt-safe {
   margin-top: max(env(safe-area-inset-top, 0px), 1rem);
-}
-
-/*
- * scrollbar-adaptive: touch devices hide the bar (overlay scrollbars + momentum scroll);
- * pointer devices keep a thin themed bar so scrollable areas are discoverable.
- */
-/* Named apart from shadcn's own no-scrollbar utility, which always hides the bar. */
-.scrollbar-adaptive {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent)
-    transparent;
-}
-@media (pointer: coarse) {
-  .scrollbar-adaptive {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .scrollbar-adaptive::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* Minimal, theme-aware scrollbar for textareas and scrollable containers. */
-@utility thin-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent)
-    transparent;
-  &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  &::-webkit-scrollbar-thumb {
-    border-radius: 9999px;
-    background-color: color-mix(in oklch, var(--foreground) 22%, transparent);
-  }
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in oklch, var(--foreground) 38%, transparent);
-  }
 }
 
 /* Native carousel and swipe list snap utilities */

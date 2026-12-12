@@ -76,17 +76,17 @@ function ScrollBar({
       data-slot="scroll-area-scrollbar"
       orientation={orientation}
       className={cn(
-        "flex touch-none p-1 opacity-0 transition-opacity duration-(--duration-tap) select-none data-hovering:opacity-100 data-scrolling:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-60",
+        "group/scrollbar z-10 flex cursor-default touch-none p-1 opacity-45 transition-[opacity,padding] duration-(--duration-tap) select-none hover:p-[2px] data-hovering:opacity-100 data-scrolling:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-60",
         orientation === "vertical" && "end-1 top-0 bottom-0 w-3 justify-center",
         orientation === "horizontal" &&
-          "inset-x-0 bottom-1 h-3 flex-col justify-center",
+          "inset-x-0 bottom-0 h-3 flex-col justify-center",
         className,
       )}
       {...props}
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-foreground/20 transition-colors duration-(--duration-tap) hover:bg-foreground/35 active:bg-foreground/45 motion-reduce:transition-none forced-colors:bg-[ButtonText]"
+        className="relative flex-1 cursor-grab rounded-full bg-foreground/30 transition-colors duration-(--duration-tap) group-data-[orientation=horizontal]/scrollbar:min-w-10 group-data-[orientation=vertical]/scrollbar:min-h-10 hover:bg-foreground/50 active:cursor-grabbing active:bg-foreground/60 motion-reduce:transition-none forced-colors:bg-[ButtonText]"
       />
     </ScrollAreaPrimitive.Scrollbar>
   );

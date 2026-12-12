@@ -56,7 +56,7 @@ const tabsListVariants = cva(
         lg: "min-h-12 pointer-coarse:min-h-touch-lg",
       },
       scrollable: {
-        true: "scrollbar-adaptive w-full max-w-full cursor-grab scroll-snap-x justify-start overflow-x-auto overscroll-x-contain select-none active:cursor-grabbing",
+        true: "w-full max-w-full cursor-grab scroll-snap-x justify-start overflow-x-auto overscroll-x-contain select-none active:cursor-grabbing",
         false: "justify-center",
       },
     },

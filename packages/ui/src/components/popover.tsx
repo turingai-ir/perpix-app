@@ -2,6 +2,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { XIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "@perpix/ui/components/button";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { cn } from "@perpix/ui/lib/utils";
 
 type PopoverProps = PopoverPrimitive.Root.Props;
@@ -23,7 +24,7 @@ function PopoverClose(props: PopoverCloseProps) {
 }
 
 const popoverVariants = cva(
-  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] w-72 max-w-[calc(100vw-1.5rem)] motion-pop thin-scrollbar overflow-y-auto overscroll-contain rounded-overlay p-inset focus-ring outline-none",
+  "relative isolate flex max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] w-72 max-w-[calc(100vw-1.5rem)] motion-pop flex-col overflow-hidden overscroll-contain rounded-overlay p-inset focus-ring outline-none",
   {
     variants: {
       variant: {
@@ -88,7 +89,12 @@ function PopoverContent({
           )}
           {...props}
         >
-          {children}
+          <ScrollArea
+            className="flex min-h-0 flex-1 flex-col"
+            viewportClassName="h-auto min-h-0 flex-1"
+          >
+            {children}
+          </ScrollArea>
           {closeLabel ? (
             <PopoverPrimitive.Close
               data-slot="popover-close"

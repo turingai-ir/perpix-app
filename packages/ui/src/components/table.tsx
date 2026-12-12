@@ -32,7 +32,7 @@ const TableContext = createContext<{ density: TableDensity }>({
 });
 
 const tableVariants = cva(
-  "relative thin-scrollbar w-full overflow-x-auto overscroll-x-contain",
+  "relative w-full overflow-x-auto overscroll-x-contain",
   {
     variants: {
       variant: {

@@ -4,13 +4,14 @@ import { XIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Button } from "@perpix/ui/components/button";
 import { useSheetDrag } from "@perpix/ui/hooks/use-sheet-drag";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { cn } from "@perpix/ui/lib/utils";
 
 /* Sheet = a Base UI dialog that slides from an edge. `bottom` is the mobile default. */
 type SheetSide = "bottom" | "top" | "inline-start" | "inline-end";
 
 const sheetVariants = cva(
-  "has-([data-slot=sheet-body]):overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-3 thin-scrollbar overflow-y-auto overscroll-contain p-inset outline-none sm:gap-block sm:p-inset-lg",
+  "has-([data-slot=sheet-body]):overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-3 overflow-y-auto overscroll-contain p-inset outline-none sm:gap-block sm:p-inset-lg",
   {
     variants: {
       variant: {
@@ -170,16 +171,16 @@ function SheetHeader({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-function SheetBody({ className, ...props }: ComponentProps<"div">) {
+function SheetBody({ className, children, ...props }: ComponentProps<"div">) {
   return (
-    <div
+    <ScrollArea
       data-slot="sheet-body"
-      className={cn(
-        "scrollbar-adaptive -mx-inset-lg flex-1 overflow-y-auto overscroll-contain px-inset-lg py-1",
-        className,
-      )}
+      className={cn("-mx-inset-lg flex min-h-0 flex-1 flex-col", className)}
+      viewportClassName="h-auto min-h-0 flex-1 px-inset-lg py-1"
       {...props}
-    />
+    >
+      {children}
+    </ScrollArea>
   );
 }
 

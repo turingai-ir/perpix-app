@@ -1,5 +1,6 @@
 import type { FC } from "react";
 
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,
@@ -76,59 +77,64 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 thin-scrollbar overflow-y-auto overscroll-contain px-4">
-          <NewFileUploadCard
-            accept={accept}
-            disabled={
-              disabled ||
-              (maxItems !== undefined && stagedIds.length >= remainingSlots)
-            }
-            inputId={uploadInputId}
-            isUploading={isUploading}
-            onFileChange={handleFileChange}
-            onPasteClick={
-              previewType === "image" ? handlePasteClick : undefined
-            }
-          />
+        <ScrollArea
+          className="flex min-h-0 flex-1 flex-col"
+          viewportClassName="h-auto min-h-0 flex-1"
+        >
+          <div className="flex flex-col gap-4 px-4">
+            <NewFileUploadCard
+              accept={accept}
+              disabled={
+                disabled ||
+                (maxItems !== undefined && stagedIds.length >= remainingSlots)
+              }
+              inputId={uploadInputId}
+              isUploading={isUploading}
+              onFileChange={handleFileChange}
+              onPasteClick={
+                previewType === "image" ? handlePasteClick : undefined
+              }
+            />
 
-          {localItems.length > 0 && (
-            <div className="flex shrink-0 flex-col gap-2">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t("features.mediaUploader.uploadStatus")}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {localItems.map((item) => (
-                  <LocalUploadStatusItem
-                    key={item.id ?? item.file.name}
-                    item={item}
-                    onRetry={
-                      !disabled && !isUploading
-                        ? (file) => {
-                            void uploadFile(file);
-                          }
-                        : undefined
-                    }
-                  />
-                ))}
+            {localItems.length > 0 && (
+              <div className="flex shrink-0 flex-col gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  {t("features.mediaUploader.uploadStatus")}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {localItems.map((item) => (
+                    <LocalUploadStatusItem
+                      key={item.id ?? item.file.name}
+                      item={item}
+                      onRetry={
+                        !disabled && !isUploading
+                          ? (file) => {
+                              void uploadFile(file);
+                            }
+                          : undefined
+                      }
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <UserFilesSection
-            isError={isFilesError}
-            isFetching={isFetchingFiles}
-            isFetchingMore={isFetchingMoreFiles}
-            isLoading={isLoadingFiles}
-            hasMore={hasMoreFiles}
-            previewType={previewType}
-            selectedIdsSet={selectedIdsSet}
-            toggleableIdsSet={new Set(stagedIds)}
-            userFiles={userFiles}
-            onFetchMore={fetchMoreFiles}
-            onRefresh={() => refetchFiles()}
-            onSelect={handleSelect}
-          />
-        </div>
+            <UserFilesSection
+              isError={isFilesError}
+              isFetching={isFetchingFiles}
+              isFetchingMore={isFetchingMoreFiles}
+              isLoading={isLoadingFiles}
+              hasMore={hasMoreFiles}
+              previewType={previewType}
+              selectedIdsSet={selectedIdsSet}
+              toggleableIdsSet={new Set(stagedIds)}
+              userFiles={userFiles}
+              onFetchMore={fetchMoreFiles}
+              onRefresh={() => refetchFiles()}
+              onSelect={handleSelect}
+            />
+          </div>
+        </ScrollArea>
 
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-muted/40 p-4">
           {maxItems !== undefined && (
@@ -149,7 +155,8 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
               {t("features.mediaUploader.actions.close")}
             </Button>
             {maxItems !== undefined && (
-              <Button variant="brand"
+              <Button
+                variant="brand"
                 type="button"
                 disabled={disabled || isUploading || stagedIds.length === 0}
                 onClick={handleConfirm}

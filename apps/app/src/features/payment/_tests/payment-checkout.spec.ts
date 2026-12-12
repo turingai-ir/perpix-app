@@ -90,7 +90,9 @@ for (const delayedDetails of [false, true]) {
     await page.goto("/");
     await expect(page.getByText("۱", { exact: true })).toBeVisible();
     await expect(
-      page.getByLabel("حساب تو").getByText("توکن", { exact: true }),
+      page
+        .getByRole("group", { name: "موجودی حساب" })
+        .getByText("توکن", { exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     await page.getByRole("textbox", { name: "توکن" }).fill("10.0001");
@@ -259,7 +261,7 @@ for (const viewport of [
 
     await page.goto("/");
     if (viewport.width < 1024) {
-      await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
+      await page.getByRole("button", { name: "منو", exact: true }).click();
     }
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     await expect(
@@ -274,7 +276,7 @@ for (const viewport of [
     await expect(pricing).toBeHidden();
 
     if (viewport.width < 1024) {
-      await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
+      await page.getByRole("button", { name: "منو", exact: true }).click();
     }
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     await page.getByRole("button", { name: "خرید اشتراک" }).click();

@@ -39,6 +39,7 @@ export const PricingFeature: FC = () => {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side="bottom"
+        closeLabel={t("common.close")}
         className="flex !h-dvh w-full flex-col overflow-hidden"
       >
         <SheetHeader className="p-4 sm:p-6">
@@ -57,52 +58,57 @@ export const PricingFeature: FC = () => {
         ) : null}
 
         {open && plansState.isSuccess && plans.length === 0 ? (
-          <div className="flex min-h-0 flex-1 flex-col items-center gap-6 thin-scrollbar overflow-y-auto px-6 py-8 text-center">
-            {isTopTier && tiers.currentPlan ? (
-              <div className="w-full max-w-sm">
-                <PricingPlanCard
-                  plan={tiers.currentPlan}
-                  isCurrent
-                  hasPrice={isPurchasablePrice(tiers.currentPlan)}
-                >
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    className="w-full"
-                    onClick={closePricingFeature}
+          <ScrollArea
+            className="flex min-h-0 flex-1 flex-col"
+            viewportClassName="h-auto min-h-0 flex-1"
+          >
+            <div className="flex flex-col items-center gap-6 px-6 py-8 text-center">
+              {isTopTier && tiers.currentPlan ? (
+                <div className="w-full max-w-sm">
+                  <PricingPlanCard
+                    plan={tiers.currentPlan}
+                    isCurrent
+                    hasPrice={isPurchasablePrice(tiers.currentPlan)}
                   >
-                    {t("features.pricing.close")}
-                  </Button>
-                </PricingPlanCard>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="w-full"
+                      onClick={closePricingFeature}
+                    >
+                      {t("features.pricing.close")}
+                    </Button>
+                  </PricingPlanCard>
+                </div>
+              ) : null}
+              <div role="status" className="max-w-md space-y-2">
+                <h3 className="text-lg font-medium">
+                  {t(
+                    isTopTier
+                      ? "features.pricing.topTierTitle"
+                      : "features.pricing.emptyTitle",
+                  )}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {t(
+                    isTopTier
+                      ? "features.pricing.topTierDescription"
+                      : "features.pricing.emptyDescription",
+                  )}
+                </p>
               </div>
-            ) : null}
-            <div role="status" className="max-w-md space-y-2">
-              <h3 className="text-lg font-medium">
-                {t(
-                  isTopTier
-                    ? "features.pricing.topTierTitle"
-                    : "features.pricing.emptyTitle",
-                )}
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                {t(
-                  isTopTier
-                    ? "features.pricing.topTierDescription"
-                    : "features.pricing.emptyDescription",
-                )}
-              </p>
+              {isTopTier ? null : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={closePricingFeature}
+                >
+                  {t("features.pricing.close")}
+                </Button>
+              )}
             </div>
-            {isTopTier ? null : (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={closePricingFeature}
-              >
-                {t("features.pricing.close")}
-              </Button>
-            )}
-          </div>
+          </ScrollArea>
         ) : null}
 
         {open && plansState.isSuccess && plans.length > 0 ? (

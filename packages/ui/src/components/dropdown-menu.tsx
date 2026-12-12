@@ -7,6 +7,7 @@ import {
   pulseChildIcons,
   triggerChildIcons,
 } from "@perpix/ui/lib/icon-animation";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { cn } from "@perpix/ui/lib/utils";
 
 type DropdownMenuProps = MenuPrimitive.Root.Props;
@@ -22,7 +23,7 @@ function DropdownMenuTrigger(props: DropdownMenuTriggerProps) {
 }
 
 const dropdownMenuVariants = cva(
-  "relative isolate max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop thin-scrollbar overflow-y-auto overscroll-contain rounded-card p-1 shadow-modal focus-ring outline-none",
+  "relative isolate flex max-h-[min(calc(100dvh-2.5rem),var(--available-height,calc(100dvh-2.5rem)))] max-w-[calc(100vw-1.5rem)] min-w-52 motion-pop flex-col overflow-hidden overscroll-contain rounded-card p-1 shadow-modal focus-ring outline-none",
   {
     variants: {
       variant: {
@@ -46,6 +47,7 @@ type DropdownMenuContentProps = MenuPrimitive.Popup.Props &
 function DropdownMenuContent({
   className,
   positionerClassName,
+  children,
   variant = "glass",
   side = "bottom",
   align = "start",
@@ -74,7 +76,14 @@ function DropdownMenuContent({
             className,
           )}
           {...props}
-        />
+        >
+          <ScrollArea
+            className="flex min-h-0 flex-1 flex-col"
+            viewportClassName="h-auto min-h-0 flex-1"
+          >
+            {children}
+          </ScrollArea>
+        </MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
   );

@@ -94,5 +94,9 @@ test("top tier far from expiry shows no call to action", async ({ page }) => {
   await setup(page, max, 25);
   const card = page.getByRole("region", { name: "اشتراک من" });
   await expect(card.getByRole("progressbar")).toBeVisible();
-  await expect(card.getByRole("button")).toHaveCount(0);
+  // Only the wallet top-up button remains; no upgrade or renew action.
+  await expect(card.getByRole("button")).toHaveCount(1);
+  await expect(
+    card.getByRole("button", { name: "شارژ کیف پول" }),
+  ).toBeVisible();
 });

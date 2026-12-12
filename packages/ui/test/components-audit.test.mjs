@@ -864,7 +864,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       );
     });
 
-    test("Table exposes cva variants, density, sorting accessibility, thin-scrollbar, and logical alignment", () => {
+    test("Table exposes cva variants, density, sorting accessibility, and logical alignment", () => {
       const tableContent = fs.readFileSync(
         path.join(componentsDir, "table.tsx"),
         "utf8",
@@ -885,13 +885,12 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "table.tsx must export tableVariants and declare semantic table and helper data-slots",
       );
       assert.ok(
-        tableContent.includes("thin-scrollbar") &&
-          tableContent.includes("overscroll-x-contain") &&
+        tableContent.includes("overscroll-x-contain") &&
           tableContent.includes("aria-sort") &&
           tableContent.includes("aria-selected") &&
           tableContent.includes("tabular-nums") &&
           tableContent.includes("rtl:rotate-180"),
-        "table.tsx must support thin-scrollbar, overscroll-x-contain, aria-sort, aria-selected, tabular-nums, and RTL pagination arrows",
+        "table.tsx must support overscroll-x-contain, aria-sort, aria-selected, tabular-nums, and RTL pagination arrows",
       );
       assert.ok(
         !tableContent.includes("transition-all") &&

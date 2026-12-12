@@ -231,7 +231,7 @@ export function CaptionStylePanel({
                 {index > 0 ? (
                   <h4 className="text-subhead font-semibold">{title}</h4>
                 ) : null}
-                <ul className="-mx-inset flex thin-scrollbar snap-x snap-mandatory gap-group overflow-x-auto px-inset pt-1.5 pb-2.5 sm:mx-0 sm:px-1.5">
+                <ul className="-mx-inset flex snap-x snap-mandatory gap-group overflow-x-auto px-inset pt-1.5 pb-2.5 sm:mx-0 sm:px-1.5">
                   {items.map((preset) => (
                     <StyleCard
                       key={preset.uuid}

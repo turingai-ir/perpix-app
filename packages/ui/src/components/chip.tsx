@@ -142,7 +142,7 @@ function ChipGroup({
         className={cn(
           "flex items-center gap-group",
           scrollable
-            ? "scrollbar-adaptive w-full max-w-full cursor-grab flex-nowrap overflow-x-auto overscroll-x-contain py-1 select-none active:cursor-grabbing"
+            ? "w-full max-w-full cursor-grab flex-nowrap overflow-x-auto overscroll-x-contain py-1 select-none active:cursor-grabbing"
             : "flex-wrap",
           className,
         )}

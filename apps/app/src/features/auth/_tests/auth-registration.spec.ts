@@ -59,7 +59,7 @@ test("registers with an OTP that keeps its leading zero and Persian digits", asy
   await page.getByRole("button", { name: "ثبت‌نام" }).click();
 
   await expect(page.locator("[data-auth-celebration]")).toBeVisible();
-  await expect(page.getByRole("region", { name: "حساب تو" })).toBeVisible({
+  await expect(page.getByRole("group", { name: "موجودی حساب" })).toBeVisible({
     timeout: 15_000,
   });
   expect(startBody).toEqual({ phone_number: "+989123456789" });
