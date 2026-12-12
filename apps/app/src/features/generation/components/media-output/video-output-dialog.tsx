@@ -1,6 +1,6 @@
 import { DownloadIcon, XIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   DialogClose,
   DialogContent,
@@ -96,7 +96,7 @@ export function VideoOutputDialog({
           <VideoOutputHint>
             {t("pages.generation.video.output.screeningHint")}
           </VideoOutputHint>
-          <Button
+          <Button variant="brand"
             type="button"
             className="min-h-11 shrink-0 gap-2 self-center"
             disabled={!downloadUrl}

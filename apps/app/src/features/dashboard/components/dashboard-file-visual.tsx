@@ -18,6 +18,7 @@ export function DashboardFileVisual({
         src={preview.preview_url}
         alt=""
         loading="lazy"
+        decoding="async"
         className={DASHBOARD_FILE_MEDIA_CLASS}
       />
     );

@@ -8,7 +8,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import { Input } from "@/shared/ui/input";
+import { Input } from "@perpix/ui/components/input";
 
 import type { DynamicConfigForm } from "../../../model/field-types";
 import type { FieldLayoutClasses } from "./field-layout";

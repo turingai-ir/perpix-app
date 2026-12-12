@@ -1,7 +1,7 @@
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { Maximize2Icon, XIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,
   DialogClose,
@@ -114,7 +114,7 @@ export function ExpandedPromptEditor({
             className="min-h-0 flex-1 resize-none rounded-xl border border-border bg-muted/20 p-4 text-base leading-8 outline-none focus-visible:border-primary focus-visible:ring-2"
           />
           <DialogFooter className="bg-transparent p-0 pt-4">
-            <Button
+            <Button variant="brand"
               type="button"
               onClick={() => {
                 onChange(draft);

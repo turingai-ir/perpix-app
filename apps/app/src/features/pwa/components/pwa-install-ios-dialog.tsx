@@ -6,7 +6,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -23,7 +23,7 @@ export function PwaInstallIosDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent closeLabel={t("common.close")} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("features.pwaInstall.ios.title")}</DialogTitle>
           <DialogDescription>

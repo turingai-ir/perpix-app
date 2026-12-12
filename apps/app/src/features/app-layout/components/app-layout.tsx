@@ -15,8 +15,8 @@ import {
 import { Button } from "@perpix/ui/components/button";
 import { Backdrop } from "@perpix/ui/components/backdrop";
 import { Skeleton } from "@perpix/ui/components/skeleton";
-import { ScrollArea } from "@/shared/ui/scroll-area";
-import { TooltipProvider } from "@/shared/ui/tooltip";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
+import { TooltipProvider } from "@perpix/ui/components/tooltip";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { APP_LAYOUT_SIDEBAR_WIDTH } from "@/shared/utils";
@@ -31,14 +31,12 @@ import { ShellFx } from "./shell-fx";
 import { ShellPullRefresh } from "./shell-pull-refresh";
 import { ShellScrollRestoration } from "./shell-scroll-restoration";
 import AppLayoutSidebar from "./sidebar";
-import HeaderSlogan from "./header-slogan";
 import AccountWidget from "./account-widget/account-widget";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { AppTopBar } from "./app-top-bar";
 import { useAppLayout } from "../hooks/use-app-layout";
 
-const HEADER_SURFACE_CLASS =
-  "glass border-b border-glass-edge-light bg-sidebar/32 bg-[radial-gradient(ellipse_at_50%_-40%,var(--ambient-brand),transparent_65%)] inset-shadow-highlight";
+const HEADER_SURFACE_CLASS = "glass rounded-full";
 
 export const AppLayout: FC = () => {
   const {
@@ -124,7 +122,7 @@ export const AppLayout: FC = () => {
           viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-20 lg:pb-0"
         >
           <header
-            className={`${HEADER_SURFACE_CLASS} sticky top-0 z-10 hidden min-h-16 w-full min-w-0 items-center justify-between gap-3 px-4 lg:flex xl:px-5`}
+            className={`${HEADER_SURFACE_CLASS} sticky top-3 z-10 mx-4 mt-3 hidden min-h-14 min-w-0 items-center justify-between gap-3 px-2 lg:flex xl:mx-5`}
           >
             <Button
               variant="glass"
@@ -137,7 +135,6 @@ export const AppLayout: FC = () => {
             >
               <MenuIcon aria-hidden="true" className="size-4" />
             </Button>
-            <HeaderSlogan />
             <AccountWidget />
           </header>
           <AppTopBar />

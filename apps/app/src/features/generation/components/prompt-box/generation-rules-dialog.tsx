@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { CircleQuestionMarkIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 
 export const GenerationRulesDialog: FC = () => {
@@ -29,7 +29,7 @@ export const GenerationRulesDialog: FC = () => {
       >
         <CircleQuestionMarkIcon />
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent closeLabel={t("common.close")}>
         <DialogHeader>
           <DialogTitle>{t("pages.generation.rules.title")}</DialogTitle>
           <DialogDescription>

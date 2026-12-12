@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@perpix/ui/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1 align-middle font-medium whitespace-nowrap select-none forced-colors:border forced-colors:border-[CanvasText] [&_svg]:size-3 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-1 align-middle font-medium whitespace-nowrap backdrop-filter-none! select-none forced-colors:border forced-colors:border-[CanvasText] [&_svg]:size-3 [&_svg]:shrink-0",
   {
     variants: {
       variant: {

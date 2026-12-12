@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { formatLocalizedNumber } from "@/shared/utils";
 import {
   FINANCE_ARCHIVE_CLASS,

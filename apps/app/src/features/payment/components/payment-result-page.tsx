@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import LoadingSection from "@/shared/components/loading-section";
 import ErrorSection from "@/shared/components/error-section";
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { cn } from "@/shared/lib/utils";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { PaymentAmount } from "./payment-amount";
@@ -79,7 +79,7 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
             ? successNextStep
             : null}
           {canRetry ? (
-            <Button
+            <Button variant="brand"
               disabled={isRetrying}
               onClick={retryPayment}
               className="h-11 w-full"

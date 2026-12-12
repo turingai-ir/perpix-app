@@ -8,7 +8,7 @@ import {
 import { PromptTextarea } from "./prompt-textarea";
 import type { GenerationPromptBoxProps } from "./types";
 
-import { Card } from "@/shared/ui/card";
+import { Card } from "@perpix/ui/components/card";
 import { Form } from "@/shared/ui/form";
 import { useAppTranslate } from "@/shared/hooks";
 import {

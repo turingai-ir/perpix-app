@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CheckIcon, ChevronDownIcon, GemIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   FormControl,
   FormField,

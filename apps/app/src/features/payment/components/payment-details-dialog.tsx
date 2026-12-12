@@ -4,7 +4,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { useAppTranslate } from "@/shared/hooks";
@@ -28,7 +28,7 @@ export function PaymentDetailsDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent>
+      <DialogContent closeLabel={t("common.close")}>
         <DialogHeader>
           <DialogTitle>{t("pages.profile.payments.details")}</DialogTitle>
           <DialogDescription>{intentUuid}</DialogDescription>

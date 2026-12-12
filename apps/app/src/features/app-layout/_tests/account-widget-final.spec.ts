@@ -24,7 +24,7 @@ test.describe("account widget visibility by header width", () => {
   }
 
   for (const width of [900, 1180, 1280, 1440, 1920]) {
-    test(`is visible and never overlaps the slogan at ${width}px`, async ({
+    test(`is visible and stays inside the header at ${width}px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -32,11 +32,8 @@ test.describe("account widget visibility by header width", () => {
       await page.goto("/");
       await expect(widgetButton(page)).toBeVisible();
       const widget = await widgetButton(page).boundingBox();
-      const slogan = await page.locator("[data-header-slogan]").boundingBox();
-      expect(widget && slogan).toBeTruthy();
-      // RTL: the widget sits on the physical left, the slogan to its right.
+      expect(widget).toBeTruthy();
       expect(widget!.x).toBeGreaterThanOrEqual(0);
-      expect(widget!.x + widget!.width).toBeLessThanOrEqual(slogan!.x - 8);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );

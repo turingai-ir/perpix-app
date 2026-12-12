@@ -8,7 +8,7 @@ import { AuthField } from "./auth-field";
 import { FormAlert, SubmitButton } from "./form-feedback";
 
 import { Form } from "@/shared/ui/form";
-import { Input } from "@/shared/ui/input";
+import { Input } from "@perpix/ui/components/input";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 

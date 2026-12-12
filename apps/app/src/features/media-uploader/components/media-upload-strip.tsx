@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { ScrollArea } from "@/shared/ui/scroll-area";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { cn } from "@/shared/lib/utils";
 
 import { ComposerReferenceTray } from "./composer-reference-tray";

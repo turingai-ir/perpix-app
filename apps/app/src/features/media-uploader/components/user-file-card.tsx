@@ -6,7 +6,7 @@ import {
 } from "@animateicons/react/lucide";
 import type { FC } from "react";
 
-import { Skeleton } from "@/shared/ui/skeleton";
+import { Skeleton } from "@perpix/ui/components/skeleton";
 import {
   canUseFileForGeneration,
   FileFacts,

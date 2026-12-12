@@ -16,7 +16,7 @@ import { formatLocalizedNumber } from "@/shared/utils";
 import { AI_TASKS_PAGE_SIZE } from "@/features/generation";
 import HistoryItem from "./history-item";
 import { IconTile } from "./sidebar-parts";
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 
 export default function AppLayoutSidebarHistory() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);

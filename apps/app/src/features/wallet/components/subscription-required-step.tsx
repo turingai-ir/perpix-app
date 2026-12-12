@@ -1,6 +1,6 @@
 import { CircleAlertIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import {
@@ -30,7 +30,7 @@ export function SubscriptionRequiredStep({
           {t(`${key}.description`)}
         </WalletChargeDescription>
       </header>
-      <Button
+      <Button variant="brand"
         className="h-12 w-full font-semibold transition-transform duration-150 active:scale-[0.98]"
         onClick={onOpenPricing}
       >

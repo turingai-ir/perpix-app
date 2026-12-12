@@ -4,7 +4,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { useAppTranslate } from "@/shared/hooks";
@@ -33,7 +33,7 @@ export function PaymentConfirmationDialog({ payment, onClose }: Props) {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent closeLabel={t("common.close")} className="sm:max-w-md">
         <DialogHeader className="text-right!">
           <DialogTitle>{t("pages.payment.redirect.title")}</DialogTitle>
           <DialogDescription>

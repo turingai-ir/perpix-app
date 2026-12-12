@@ -1,7 +1,7 @@
 import { usePaymentRedirect } from "../hooks/use-payment-redirect";
 
-import { Button } from "@/shared/ui/button";
-import { Progress } from "@/shared/ui/progress";
+import { Button } from "@perpix/ui/components/button";
+import { Progress } from "@perpix/ui/components/progress";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatLocalizedNumber } from "@/shared/utils";
@@ -30,7 +30,7 @@ export function PaymentRedirectControls({
           value={((REDIRECT_SECONDS - seconds) / REDIRECT_SECONDS) * 100}
         />
       </div>
-      <Button onClick={redirect}>{t("pages.payment.redirect.continue")}</Button>
+      <Button variant="brand" onClick={redirect}>{t("pages.payment.redirect.continue")}</Button>
     </>
   );
 }

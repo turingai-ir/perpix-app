@@ -10,7 +10,7 @@ import { DynamicPromptConfigField } from "./dynamic-config-field";
 import { SettingHelpPopover } from "./setting-help-popover";
 import type { DynamicConfigForm } from "../model/field-types";
 import type { useImageSettings } from "../hooks/use-image-settings";
-import { Badge } from "@/shared/ui/badge";
+import { Badge } from "@perpix/ui/components/badge";
 import {
   SETTINGS_CARD_CLASS,
   SETTINGS_FIELD_CLASS,

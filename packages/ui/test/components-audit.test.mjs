@@ -16,22 +16,17 @@ const REQUIRED_COMPONENTS = [
   "backdrop.tsx",
   "badge.tsx",
   "bottom-navigation.tsx",
-  "breadcrumb.tsx",
   "button-group.tsx",
   "button.tsx",
   "card.tsx",
   "chart.tsx",
   "checkbox.tsx",
   "chip.tsx",
-  "context-menu.tsx",
   "dialog.tsx",
   "direction-provider.tsx",
-  "divider.tsx",
   "dropdown-menu.tsx",
   "input.tsx",
   "link.tsx",
-  "menubar.tsx",
-  "number-field.tsx",
   "popover.tsx",
   "progress.tsx",
   "radio-group.tsx",
@@ -131,13 +126,8 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         { file: "chart.tsx", pattern: /pointer-coarse:min-h-touch/ },
         { file: "sheet.tsx", pattern: /pointer-coarse:min-h-touch/ },
         { file: "dropdown-menu.tsx", pattern: /pointer-coarse:min-h-touch/ },
-        { file: "menubar.tsx", pattern: /pointer-coarse:min-h-touch/ },
         {
           file: "link.tsx",
-          pattern: /pointer-coarse:(before:min-h-touch|min-h-touch)/,
-        },
-        {
-          file: "breadcrumb.tsx",
           pattern: /pointer-coarse:(before:min-h-touch|min-h-touch)/,
         },
         {
@@ -160,9 +150,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         },
         { file: "toggle.tsx", pattern: /pointer-coarse:min-h-touch/ },
         { file: "accordion.tsx", pattern: /pointer-coarse:min-h-touch-lg/ },
-        { file: "number-field.tsx", pattern: /pointer-coarse:min-w-touch/ },
         { file: "toolbar.tsx", pattern: /pointer-coarse:min-h-touch/ },
-        { file: "context-menu.tsx", pattern: /pointer-coarse:min-h-touch/ },
         {
           file: "radio-group.tsx",
           pattern: /pointer-coarse:before:min-h-touch/,
@@ -365,9 +353,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "toast.tsx",
         "popover.tsx",
         "dropdown-menu.tsx",
-        "menubar.tsx",
         "link.tsx",
-        "breadcrumb.tsx",
         "typography.tsx",
         "bottom-navigation.tsx",
         "card.tsx",
@@ -376,9 +362,7 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "dialog.tsx",
         "toggle.tsx",
         "accordion.tsx",
-        "number-field.tsx",
         "toolbar.tsx",
-        "context-menu.tsx",
         "scroll-area.tsx",
         "radio-group.tsx",
         "alert-dialog.tsx",
@@ -402,15 +386,11 @@ describe("PerPix Component Audit - 6 Pillars", () => {
         "sheet.tsx",
         "toast.tsx",
         "dropdown-menu.tsx",
-        "menubar.tsx",
         "link.tsx",
-        "breadcrumb.tsx",
         "typography.tsx",
         "alert.tsx",
         "chip.tsx",
         "accordion.tsx",
-        "number-field.tsx",
-        "context-menu.tsx",
       ]) {
         const content = fs.readFileSync(path.join(componentsDir, file), "utf8");
         assert.ok(
@@ -957,42 +937,6 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       );
     });
 
-    test("Menubar builds on Base UI Menubar/Menu, supports RTL submenus/shortcuts, haptics, and forced-colors", () => {
-      const menubarContent = fs.readFileSync(
-        path.join(componentsDir, "menubar.tsx"),
-        "utf8",
-      );
-      assert.ok(
-        menubarContent.includes("@base-ui/react/menubar") &&
-          menubarContent.includes("@base-ui/react/menu") &&
-          menubarContent.includes("menubarVariants") &&
-          menubarContent.includes('data-slot="menubar"') &&
-          menubarContent.includes('data-slot="menubar-trigger"') &&
-          menubarContent.includes('data-slot="menubar-content"') &&
-          menubarContent.includes('data-slot="menubar-item"') &&
-          menubarContent.includes('data-slot="menubar-checkbox-item"') &&
-          menubarContent.includes('data-slot="menubar-radio-item"') &&
-          menubarContent.includes('data-slot="menubar-sub-trigger"') &&
-          menubarContent.includes('data-slot="menubar-shortcut"'),
-        "menubar.tsx must wrap Base UI Menubar/Menu primitives and declare semantic data-slots",
-      );
-      assert.ok(
-        menubarContent.includes("rtl:rotate-180") &&
-          menubarContent.includes('dir = "ltr"') &&
-          menubarContent.includes("end-2") &&
-          menubarContent.includes("overscroll-contain") &&
-          menubarContent.includes("triggerHaptic") &&
-          menubarContent.includes("forced-colors:"),
-        "menubar.tsx must support RTL submenus/shortcuts, logical indicators, overscroll-contain, haptics, and forced-colors",
-      );
-      assert.ok(
-        !menubarContent.includes("transition-all") &&
-          !menubarContent.includes("backdrop-blur-") &&
-          !/text-\[\d+px\]/.test(menubarContent),
-        "menubar.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
-      );
-    });
-
     test("Link uses Base UI useRender, supports external safety, disabled aria-disabled, RTL external icon, and forced-colors", () => {
       const linkContent = fs.readFileSync(
         path.join(componentsDir, "link.tsx"),
@@ -1013,34 +957,6 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           !linkContent.includes("backdrop-blur-") &&
           !/text-\[\d+px\]/.test(linkContent),
         "link.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
-      );
-    });
-
-    test("Breadcrumb exposes semantic nav/list/page slots, useRender link, RTL separator, and forced-colors", () => {
-      const breadcrumbContent = fs.readFileSync(
-        path.join(componentsDir, "breadcrumb.tsx"),
-        "utf8",
-      );
-      assert.ok(
-        breadcrumbContent.includes("@base-ui/react/use-render") &&
-          breadcrumbContent.includes("breadcrumbVariants") &&
-          breadcrumbContent.includes('data-slot="breadcrumb"') &&
-          breadcrumbContent.includes('data-slot="breadcrumb-list"') &&
-          breadcrumbContent.includes('data-slot="breadcrumb-item"') &&
-          breadcrumbContent.includes('"data-slot": "breadcrumb-link"') &&
-          breadcrumbContent.includes('data-slot="breadcrumb-page"') &&
-          breadcrumbContent.includes('data-slot="breadcrumb-separator"') &&
-          breadcrumbContent.includes('data-slot="breadcrumb-ellipsis"') &&
-          breadcrumbContent.includes('aria-current="page"') &&
-          breadcrumbContent.includes("rtl:rotate-180") &&
-          breadcrumbContent.includes("forced-colors:"),
-        "breadcrumb.tsx must expose semantic parts, useRender on BreadcrumbLink, aria-current, RTL separator, and forced-colors",
-      );
-      assert.ok(
-        !breadcrumbContent.includes("transition-all") &&
-          !breadcrumbContent.includes("backdrop-blur-") &&
-          !/text-\[\d+px\]/.test(breadcrumbContent),
-        "breadcrumb.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
       );
     });
 
@@ -1156,29 +1072,6 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       );
     });
 
-    test("Divider wraps Base UI Separator, exposes variants/insets/textAlign, and forced-colors", () => {
-      const dividerContent = fs.readFileSync(
-        path.join(componentsDir, "divider.tsx"),
-        "utf8",
-      );
-      assert.ok(
-        dividerContent.includes("@base-ui/react/separator") &&
-          dividerContent.includes("dividerVariants") &&
-          dividerContent.includes('data-slot="divider"') &&
-          dividerContent.includes('data-slot="divider-label"') &&
-          dividerContent.includes("textAlign") &&
-          dividerContent.includes("decorative") &&
-          dividerContent.includes("forced-colors:"),
-        "divider.tsx must wrap Base UI Separator, expose dividerVariants, textAlign, decorative, and forced-colors",
-      );
-      assert.ok(
-        !dividerContent.includes("transition-all") &&
-          !dividerContent.includes("backdrop-blur-") &&
-          !/text-\[\d+px\]/.test(dividerContent),
-        "divider.tsx must avoid transition-all, manual blur, and arbitrary pixel values",
-      );
-    });
-
     test("Chip exposes ChipGroup, scrollable/maxSelections, loading, count, Base UI useRender, aria-pressed, and forced-colors", () => {
       const chipContent = fs.readFileSync(
         path.join(componentsDir, "chip.tsx"),
@@ -1270,24 +1163,6 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       );
     });
 
-    test("NumberField exposes Base UI primitives with scrub area, tabular-nums, and no hardcoded labels", () => {
-      const content = fs.readFileSync(
-        path.join(componentsDir, "number-field.tsx"),
-        "utf8",
-      );
-      assert.ok(
-        content.includes("@base-ui/react/number-field") &&
-          content.includes('data-slot="number-field"') &&
-          content.includes("NumberFieldScrubArea") &&
-          content.includes("tabular-nums") &&
-          content.includes("pointer-coarse:text-base") &&
-          content.includes("decrementLabel") &&
-          content.includes("incrementLabel") &&
-          content.includes('triggerHaptic("selection")'),
-        "number-field.tsx must wrap @base-ui/react/number-field with scrub area, tabular-nums, i18n label props, and haptic feedback",
-      );
-    });
-
     test("ButtonGroup provides RTL-safe attached/spaced grouping with separator and text helpers", () => {
       const content = fs.readFileSync(
         path.join(componentsDir, "button-group.tsx"),
@@ -1317,22 +1192,6 @@ describe("PerPix Component Audit - 6 Pillars", () => {
           content.includes("ToolbarSeparator") &&
           content.includes('triggerHaptic("selection")'),
         "toolbar.tsx must wrap @base-ui/react/toolbar with subcomponents and haptic feedback",
-      );
-    });
-
-    test("ContextMenu wraps Base UI ContextMenu with glass popup, submenus, shortcuts, and RTL caret", () => {
-      const content = fs.readFileSync(
-        path.join(componentsDir, "context-menu.tsx"),
-        "utf8",
-      );
-      assert.ok(
-        content.includes("@base-ui/react/context-menu") &&
-          content.includes('data-slot="context-menu"') &&
-          content.includes("ContextMenuContent") &&
-          content.includes("ContextMenuCheckboxItem") &&
-          content.includes("ContextMenuSubTrigger") &&
-          content.includes("rtl:rotate-180"),
-        "context-menu.tsx must wrap @base-ui/react/context-menu with full subcomponents and RTL submenu caret",
       );
     });
 

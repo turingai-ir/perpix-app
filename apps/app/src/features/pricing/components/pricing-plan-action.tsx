@@ -1,7 +1,7 @@
 import { useState, type FC } from "react";
 import { CircleCheckIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -69,7 +69,7 @@ const PricingPlanAction: FC<PricingPlanActionProps> = ({
         type="button"
         variant={
           isRecommended || kind === "upgrade" || kind === "renew"
-            ? "default"
+            ? "brand"
             : "outline"
         }
         size="lg"

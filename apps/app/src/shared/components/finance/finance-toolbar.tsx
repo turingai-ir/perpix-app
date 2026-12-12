@@ -1,7 +1,7 @@
 import { SearchIcon, XIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { cn } from "@/shared/lib/utils";
 
 type FinanceFilter = { value: string; label: string };

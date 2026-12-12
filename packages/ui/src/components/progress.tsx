@@ -52,7 +52,7 @@ const progressTrackVariants = cva(
 const progressVariants = progressTrackVariants;
 
 const progressIndicatorVariants = cva(
-  "relative h-full shadow-raised transition-[width,transform] duration-(--duration-enter) ease-(--ease-enter) data-indeterminate:animate-indeterminate-progress motion-reduce:transition-none motion-reduce:data-indeterminate:w-2/5 motion-reduce:data-indeterminate:animate-none forced-colors:bg-[Highlight]",
+  "relative h-full shadow-raised transition-[width,transform] duration-(--duration-enter) ease-(--ease-enter) data-indeterminate:w-full data-indeterminate:origin-left rtl:data-indeterminate:origin-right data-indeterminate:animate-indeterminate-progress motion-reduce:transition-none motion-reduce:data-indeterminate:w-2/5 motion-reduce:data-indeterminate:animate-none forced-colors:bg-[Highlight]",
   {
     variants: {
       variant: {

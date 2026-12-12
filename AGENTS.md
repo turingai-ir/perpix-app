@@ -55,6 +55,9 @@ Choose the skills relevant to the component or review from `.agents/skills/`.
 - Mobile-first (`sm:`/`md:`/`lg:`); coarse-pointer sizes are handled inside `shared/ui` (`pointer-coarse:`), do not hand-size touch targets.
 - Shared keyframes live in `packages/ui/src/styles/theme.css` (`--animate-*`). The only allowed CSS Modules are animated art scenes (list and rules: `docs/agent-guides/FRONTEND_ARCHITECTURE_FULL.md` §3).
 - Tests select by role, text or `data-*` hooks, never by styling classes.
+- Performance budget (phones first; enforced by `packages/ui/test/glass-budget.test.mjs`): at most 3 blurred (`glass`) surfaces visible at once on mobile (floating header, bottom nav, one open overlay). Buttons, badges, chips, cards, tabs lists and anything inside a scrolling list use `glass-flat` (no blur). Components never declare `backdrop-filter`; only the `glass*` utilities do, and they drop blur under `<html data-fx="lite">`, `data-canvas-busy` and reduced transparency.
+- Visual tier: `<html data-fx="full|lite">` is set by `apps/app/src/shared/lib/visual-quality` (hardware detection, scroll-jank auto-downgrade, `?fx=lite|full` for QA). Do not build another tier system; react to `data-fx`. In `lite` the fluid WebGL backdrop is off and decorative loops stop after one pass (keep a functional loop with `data-keep-motion`).
+- Looping animations animate only `transform` and `opacity`. Use `--motion-dir` (1 or -1 in RTL) for horizontal transforms.
 - Design language (Apple HIG as reference): `docs/agent-guides/DESIGN_LANGUAGE.md`. Read it before new pages, redesigns or any change that picks a font size, radius, shadow or colour. Pick a role, never a pixel value; do not add `text-[..px]`, `rounded-[..]`, `#hex` or `transition-all`.
 
 ## Code Standards

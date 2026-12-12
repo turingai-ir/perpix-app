@@ -21,6 +21,13 @@ description: The PerPix UI standard. Use before building, changing or reviewing 
 - **Glass-flat:** content surfaces (cards, rows, tiles, chips) use `glass-flat`/`Card variant="flat"`: the glass look without blur, directly on the Backdrop. **Solid:** dense data only: tables, form fields, media. Content runs edge to edge under the floating chrome. Pad scroll areas so the chrome does not cover the first or last item.
 - Never stack glass on glass more than one level. A button on a glass sheet is fine; a glass card inside a glass panel is not. Similarly, form tracks (`Switch`, `Slider`, `Checkbox`) that sit inside cards or panels must use neutral ink-alpha tracks (`bg-foreground/20–25 border-foreground/25–30`), never `glass` / `glass-flat`, so white thumbs stay legible in light mode.
 
+### 1.1a Performance budget (phones first)
+
+- At most 3 blurred surfaces visible at once on mobile: floating header, bottom nav, one open overlay. Everything else (Button, Badge, Chip, Card, Tabs list, list items) is `glass-flat`. `Button`, `Badge` and `Chip` carry `backdrop-filter-none!` so a stray `glass` class cannot blur them.
+- The tier lives in `<html data-fx="full|lite">` (app `shared/lib/visual-quality`). The kit only reacts to it: `glass*` drop blur, `FluidBackdrop` stops, skeleton shimmer stops, decorative loops end after one pass.
+- Looping keyframes animate `transform`/`opacity` only; horizontal motion uses `--motion-dir`.
+- `packages/ui/test/glass-budget.test.mjs` enforces these rules.
+
 ### 1.2 Utilities (defined in `src/styles/theme.css`)
 
 | Utility | Use |
@@ -154,24 +161,19 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `slider` | Base UI slider, live value bubble (`showValueBubble`), tactile step haptics, 40px coarse touch area. |
 | `select` | Base UI select (`Select`, `SelectTrigger`, `SelectContent`, `SelectItem`) + `SelectField` (`useSelect` + `@base-ui/react/combobox`) supporting `multiple` chips, `searchable`, `clearable`, `selectAll`, `loading`, `errorText`. |
 | `dropdown-menu` | Base UI menu, items with icons, checked state (`DropdownMenuCheckboxItem`), destructive variant, shortcut slot (`DropdownMenuShortcut`). |
-| `menubar` | Base UI `Menubar` + `Menu`, `glass` / `flat` / `solid` bar, roving focus, submenus (`rtl:rotate-180`), `CheckboxItem`, `RadioGroup`, `MenubarShortcut` (`dir="ltr"`). |
 | `popover` | Base UI popover, glass overlay with spring animation (`motion-pop`), collision padding. |
 | `tooltip` | Base UI tooltip, night surface (`bg-night`), hidden on mobile touch devices (`pointer-coarse:hidden`). |
 | `table` | `Table` + `DataTable` (`default` / `plain` / `glass`), `density`, `striped`, `stickyHeader`, sortable `TableHead` (`aria-sort`), selectable rows (`aria-selected`), custom `cell` renderers, `TableToolbar`, `TablePagination` (`rtl:rotate-180`). |
 | `chart` | Canvas charts via `react-chartjs-2` + `chart.js`, `useChartTheme` (live `--chart-1..5`, light/dark, RTL, `prefers-reduced-motion`), `ChartLegend` toggle (`aria-pressed`), `loading`/`error`/`empty` states. |
 | `link` | `useRender` (`<a>` or React Router), `default`/`muted`/`foreground`/`destructive`/`plain`/`glass`, `underline`, `external` (`rel="noopener noreferrer"`, `ArrowUpRightIcon`), `disabled` (`aria-disabled`). |
-| `breadcrumb` | Semantic `<nav>`/`<ol>`, `plain`/`solid`/`glass`, `BreadcrumbLink` (`useRender`), `BreadcrumbPage` (`aria-current="page"`), `BreadcrumbSeparator` (`rtl:rotate-180`), `BreadcrumbEllipsis`. |
 | `bottom-navigation` | Mobile bottom tab bar (`glass`/`flat`/`docked`), `safe-area-inset-bottom`, `value`/`defaultValue` or React Router `useRender`, `activeIcon`, `dot`/`badge`, `min-h-11` (`pointer-coarse:min-h-12`). |
 | `typography` | Apple HIG roles (`large-title`–`caption`), `useRender`, `tone`, `align`, `numeric` (`tabular-nums`), `gradient`, `truncate`/`lineClamp`, plus `TypographyLead`, `TypographyBlockquote`, `TypographyList`, `TypographyCode` (`copyable`), `TypographyKbd`, `TypographyMark`. |
 | `progress` | Base UI progress, `brand` / `tinted` / `glass` / status variants, determinate & indeterminate states. |
 | `skeleton` | `glass` / `subtle` / `card` / `tinted`, `shimmer` / `pulse` / `none`, `SkeletonText` preset. |
-| `divider` | Base UI `Separator`, `horizontal` / `vertical`, `default` / `subtle` / `strong` / `dashed`, `inset` (`none`/`sm`/`md`), inline label (`textAlign`), `decorative`. |
 | `toggle` / `toggle-group` | Base UI `Toggle` & `ToggleGroup` (`default`/`glass`/`outline`/`ghost`, `sm`/`md`/`lg`, `icon`), `segmented` / `pills` / `attached` group variants, `multiple`, `data-pressed`, `triggerHaptic("selection")`. |
 | `accordion` | Base UI `Accordion` (`plain`/`card`/`glass`), `multiple`, collapsible `AccordionContent` (`--accordion-panel-height`), `CaretDownIcon` (`data-panel-open:rotate-180`), `triggerHaptic("selection")`. |
-| `number-field` | Base UI `NumberField` (`default`/`glass`/`subtle`, `sm`/`md`/`lg`), `NumberFieldScrubArea` drag-to-scrub, `NumberFieldDecrement`/`Increment` (`decrementLabel`/`incrementLabel` i18n props), `tabular-nums`, `pointer-coarse:text-base`. |
 | `button-group` | Attached or spaced horizontal/vertical `Button` groups (`rounded-s-none`/`rounded-e-none`, `-ms-px`), `ButtonGroupSeparator`, `ButtonGroupText` (`tabular-nums`). |
 | `toolbar` | Base UI `Toolbar` (`glass`/`flat`/`plain`, horizontal/vertical) with roving keyboard focus, `ToolbarGroup`, `ToolbarButton` (`active`, `triggerHaptic("selection")`), `ToolbarSeparator`, `ToolbarLink`, `ToolbarInput`. |
-| `context-menu` | Base UI `ContextMenu` (`glass`/`flat`), `ContextMenuItem`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`/`RadioItem`, `ContextMenuSub`/`SubTrigger` (`rtl:rotate-180`), `ContextMenuShortcut`. |
 | `scroll-area` | Base UI `ScrollArea` (`vertical`/`horizontal`/`both`), `overscroll-contain`, logical `end-0.5` Liquid Glass `ScrollBar` & `Thumb`. |
 | `radio-group` | Base UI `RadioGroup` & `Radio` (`default`/`glass`, `sm`/`default`), `RadioGroupCard`, `triggerHaptic("selection")`, `pointer-coarse:before:min-h-11`. |
 | `alert-dialog` | Base UI `AlertDialog` (`glass`/`flat`, `sm`/`default`), non-dismissable outside click, `AlertDialogAction`, `AlertDialogCancel`. |

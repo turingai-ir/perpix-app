@@ -5,7 +5,7 @@ import { getLoginPath } from "../model/auth-navigation";
 
 import { retryBootstrap } from "../services/session-manager";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { Heading2, Paragraph } from "@/shared/ui/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -35,7 +35,7 @@ export const AuthUnavailable: FC = () => {
       <Paragraph>
         {t("features.auth.bootstrap.unavailableDescription")}
       </Paragraph>
-      <Button onClick={retry} disabled={isRetrying}>
+      <Button variant="brand" onClick={retry} disabled={isRetrying}>
         {t("features.auth.bootstrap.retry")}
       </Button>
     </main>

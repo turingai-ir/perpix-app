@@ -1,7 +1,7 @@
 import type { FC } from "react";
 
-import { Button } from "@/shared/ui/button";
-import { ScrollArea } from "@/shared/ui/scroll-area";
+import { Button } from "@perpix/ui/components/button";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import LoadingSection from "@/shared/components/loading-section";
 import ErrorSection from "@/shared/components/error-section";
 import {
@@ -10,7 +10,7 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/shared/ui/sheet";
+} from "@perpix/ui/components/sheet";
 import { usePricing, isPurchasablePrice } from "../hooks/use-pricing";
 import PricingPlanCard from "./pricing-plan-card";
 import PricingPlanAction from "./pricing-plan-action";

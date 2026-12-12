@@ -8,7 +8,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { MediaPreviewItem } from "@/features/generation/components/media-output/media-preview-item";
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { cn } from "@/shared/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import type { SchemaAiTaskMessageResponse } from "@/shared/api";
@@ -149,7 +149,7 @@ export function ImageResultCard({
               <Button
                 type="button"
                 size="sm"
-                variant="secondary"
+                variant="tinted"
                 aria-pressed={comparedImageIds?.has(fileId) ?? false}
                 disabled={
                   disabled ||
@@ -178,7 +178,7 @@ export function ImageResultCard({
               <Button
                 type="button"
                 size="sm"
-                variant="secondary"
+                variant="tinted"
                 disabled={disabled || missingIds.has(fileId)}
                 className={cn(OVERLAY_ACTION_CLASS, "bottom-2.5")}
                 onClick={() => onUseAsReference(fileId)}
@@ -194,7 +194,7 @@ export function ImageResultCard({
         {onUseAsReference && images[0] && images.length === 1 ? (
           <Button
             type="button"
-            variant="default"
+            variant="brand"
             disabled={disabled || missingIds.has(images[0])}
             className={PRIMARY_ACTION_CLASS}
             onClick={() => onUseAsReference(images[0])}
@@ -206,7 +206,7 @@ export function ImageResultCard({
         {onToggleComparison && images[0] && images.length === 1 ? (
           <Button
             type="button"
-            variant="secondary"
+            variant="tinted"
             aria-pressed={comparedImageIds?.has(images[0]) ?? false}
             disabled={
               disabled ||

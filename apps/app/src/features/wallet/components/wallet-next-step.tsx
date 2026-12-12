@@ -4,8 +4,8 @@ import { useNavigate } from "react-router";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
-import { Button } from "@/shared/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@perpix/ui/components/alert";
+import { Button } from "@perpix/ui/components/button";
 import { useWallet } from "../hooks/wallet-queries";
 import { useWalletChargeDialog } from "../hooks/use-wallet-charge-dialog";
 
@@ -37,7 +37,7 @@ export function WalletNextStep({
       <AlertTitle>{t(`${KEY}.title`)}</AlertTitle>
       <AlertDescription>
         <p>{t(`${KEY}.description`)}</p>
-        <Button
+        <Button variant="brand"
           className="mt-3 h-11 w-full"
           onClick={() => {
             openWalletCharge();

@@ -1,10 +1,10 @@
 import type { FC, ReactNode } from "react";
 import { PlusIcon, Trash2Icon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
-import { Checkbox } from "@/shared/ui/checkbox";
+import { Button } from "@perpix/ui/components/button";
+import { Checkbox } from "@perpix/ui/components/checkbox";
 import { FormControl, FormField, FormItem, FormLabel } from "@/shared/ui/form";
-import { Textarea } from "@/shared/ui/textarea";
+import { Textarea } from "@perpix/ui/components/textarea";
 import {
   getPrimaryType,
   type JsonSchemaProperty,

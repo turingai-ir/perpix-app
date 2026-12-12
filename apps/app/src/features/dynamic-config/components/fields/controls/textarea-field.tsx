@@ -8,7 +8,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import { Textarea } from "@/shared/ui/textarea";
+import { Textarea } from "@perpix/ui/components/textarea";
 
 import type { DynamicConfigForm } from "../../../model/field-types";
 import type { FieldLayoutClasses } from "./field-layout";

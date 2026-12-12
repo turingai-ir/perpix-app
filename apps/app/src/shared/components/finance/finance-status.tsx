@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 
-import { Badge } from "@/shared/ui/badge";
+import { Badge } from "@perpix/ui/components/badge";
 import { cn } from "@/shared/lib/utils";
 
 import { FINANCE_STATUS_TONE_CLASS } from "./finance-styles";

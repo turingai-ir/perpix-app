@@ -7,7 +7,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/shared/ui/card";
+} from "@perpix/ui/components/card";
 import { Heading2, Paragraph } from "@/shared/ui/typography";
 import { AuthReaction } from "./auth-reaction";
 

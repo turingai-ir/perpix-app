@@ -13,7 +13,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/shared/ui/tooltip";
+} from "@perpix/ui/components/tooltip";
 
 interface MediaUploadPlaceholderProps {
   disabled: boolean;

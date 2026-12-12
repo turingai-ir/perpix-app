@@ -1,6 +1,6 @@
 import { CoinsIcon, WifiOffIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { GenerationRulesDialog } from "@/features/generation/components/prompt-box/generation-rules-dialog";
 import { PromptSubmitButton } from "@/features/generation/components/prompt-box/submit-button";

@@ -1,7 +1,7 @@
 import type { FC, ReactNode } from "react";
 import dayjs from "dayjs";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@perpix/ui/components/avatar";
 import { Muted } from "@/shared/ui/typography";
 
 import { useAppTranslate } from "@/shared/hooks";

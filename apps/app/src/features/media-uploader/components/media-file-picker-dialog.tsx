@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -149,7 +149,7 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
               {t("features.mediaUploader.actions.close")}
             </Button>
             {maxItems !== undefined && (
-              <Button
+              <Button variant="brand"
                 type="button"
                 disabled={disabled || isUploading || stagedIds.length === 0}
                 onClick={handleConfirm}

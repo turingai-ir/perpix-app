@@ -6,7 +6,7 @@ import { type SchemaSubscriptionPlanResponse } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
 import PricingPlanPrice from "./pricing-plan-price";
-import { Badge } from "@/shared/ui/badge";
+import { Badge } from "@perpix/ui/components/badge";
 import { cn } from "@/shared/lib/utils";
 
 type PricingPlanCardProps = {

@@ -1,4 +1,4 @@
-import { Avatar, AvatarImage } from "@/shared/ui/avatar";
+import { Avatar, AvatarImage } from "@perpix/ui/components/avatar";
 import { ChatBubble } from "@/features/generation/components/media-output/chat-bubble";
 import { GenerationFailure } from "@/features/generation/components/generation-failure";
 import { ImageGenerationPlaceholder } from "./image-generation-placeholder";

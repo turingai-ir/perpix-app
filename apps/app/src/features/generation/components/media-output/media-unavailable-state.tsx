@@ -1,7 +1,7 @@
 import { FileIcon, RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -102,7 +102,7 @@ export function MediaUnavailableState({
       {!compact && missing && onAction && actionLabel && (
         <Button
           type="button"
-          variant="secondary"
+          variant="tinted"
           className="mt-1 min-h-11"
           onClick={onAction}
         >
@@ -113,7 +113,7 @@ export function MediaUnavailableState({
         <Link
           to={actionTo}
           className={cn(
-            buttonVariants({ variant: "secondary" }),
+            buttonVariants({ variant: "tinted" }),
             "mt-1 min-h-11",
           )}
         >

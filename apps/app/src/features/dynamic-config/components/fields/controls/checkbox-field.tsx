@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { Checkbox } from "@/shared/ui/checkbox";
+import { Checkbox } from "@perpix/ui/components/checkbox";
 import {
   FormControl,
   FormDescription,

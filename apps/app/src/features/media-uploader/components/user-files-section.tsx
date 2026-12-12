@@ -1,8 +1,8 @@
 import { CircleAlertIcon, RefreshCwIcon } from "@animateicons/react/lucide";
 import type { FC } from "react";
 
-import { Button } from "@/shared/ui/button";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { Button } from "@perpix/ui/components/button";
+import { Skeleton } from "@perpix/ui/components/skeleton";
 import { useAppTranslate } from "@/shared/hooks";
 import { useInfiniteScroll } from "@/shared/hooks/use-infinite-scroll";
 import { cn } from "@/shared/lib/utils";

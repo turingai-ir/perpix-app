@@ -1,10 +1,10 @@
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 
 export function RegenerateImageDialog({
@@ -21,7 +21,7 @@ export function RegenerateImageDialog({
   const { t } = useAppTranslate();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md rounded-2xl">
+      <DialogContent closeLabel={t("common.close")} size="default">
         <DialogTitle>
           {t("pages.generation.image.chat.regenerateConfirmTitle")}
         </DialogTitle>
@@ -36,7 +36,12 @@ export function RegenerateImageDialog({
           >
             {t("common.cancel")}
           </Button>
-          <Button type="button" disabled={disabled} onClick={onConfirm}>
+          <Button
+            variant="brand"
+            type="button"
+            disabled={disabled}
+            onClick={onConfirm}
+          >
             {t("pages.generation.image.chat.regenerateConfirm")}
           </Button>
         </div>

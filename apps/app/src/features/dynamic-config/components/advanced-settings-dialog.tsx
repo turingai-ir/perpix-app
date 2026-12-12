@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { SlidersHorizontalIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -9,8 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/shared/ui/dialog";
-import { ScrollArea } from "@/shared/ui/scroll-area";
+} from "@perpix/ui/components/dialog";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -55,7 +55,10 @@ export const AdvancedPromptSettingsDialog: FC<{
         <SlidersHorizontalIcon className="h-4 w-4" />
         {label ?? t("common.advancedSettings")}
       </DialogTrigger>
-      <DialogContent className="max-h-[min(640px,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-[480px] grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
+      <DialogContent
+        closeLabel={t("common.close")}
+        className="max-h-[min(640px,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-[480px] grid-rows-[auto_minmax(0,1fr)] overflow-hidden"
+      >
         <DialogHeader>
           <DialogTitle>{label ?? t("common.advancedSettings")}</DialogTitle>
           {simple && (

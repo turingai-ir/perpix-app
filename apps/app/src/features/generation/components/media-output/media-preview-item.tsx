@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { DownloadIcon, ImageIcon as ImageIcon, VideoIcon } from "@animateicons/react/lucide";
 
-import { buttonVariants } from "@/shared/ui/button";
+import { buttonVariants } from "@perpix/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/shared/ui/dialog";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { Skeleton } from "@perpix/ui/components/skeleton";
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -185,7 +185,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
               aria-disabled={!downloadUrl || isDownloading}
               onClick={handleDownload}
               className={cn(
-                buttonVariants({ variant: "secondary", size: "lg" }),
+                buttonVariants({ variant: "tinted", size: "lg" }),
                 "h-11 px-5 text-base",
                 cn(
                   (!downloadUrl || isDownloading) &&

@@ -1,4 +1,4 @@
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { getGalleryFilters } from "../model/gallery";
@@ -21,7 +21,7 @@ export function GalleryFilterRail({
       {getGalleryFilters(t).map((filter) => (
         <Button
           key={filter.key}
-          variant={active === filter.key ? "secondary" : "ghost"}
+          variant={active === filter.key ? "tinted" : "ghost"}
           className="min-h-11 w-full min-w-0 rounded-xl px-2 transition-[color,background-color,transform] duration-140 ease-out-quint active:scale-[0.97] aria-pressed:border-primary/18 aria-pressed:bg-[color-mix(in_srgb,var(--primary)_15%,var(--card))] aria-pressed:inset-shadow-highlight motion-reduce:duration-[0.01ms]"
           aria-pressed={active === filter.key}
           onClick={() => onFilter(filter.key)}

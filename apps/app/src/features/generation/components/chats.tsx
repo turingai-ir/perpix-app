@@ -12,7 +12,7 @@ import {
 } from "@/features/generation/model/failure-details";
 import { useAppTranslate } from "@/shared/hooks";
 import { isRetryableFailure } from "@/features/generation/model/task-message-status";
-import { Avatar, AvatarImage } from "@/shared/ui/avatar";
+import { Avatar, AvatarImage } from "@perpix/ui/components/avatar";
 import { cn } from "@/shared/lib/utils";
 import {
   AiTaskRuleEnumMap,

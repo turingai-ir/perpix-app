@@ -12,7 +12,7 @@ import {
 
 import { usePricingFeature } from "@/features/pricing";
 import { useWalletChargeDialog } from "@/features/wallet";
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -120,7 +120,7 @@ const AccountWidgetPanel: FC<PanelProps> = ({ widget, onClose }) => {
             </em>
           ) : null}
         </div>
-        <Button
+        <Button variant="brand"
           type="button"
           size="lg"
           className="hover-capable:hover:brightness-110 flex-none rounded-full bg-night-foreground/12 px-4 text-sm font-extrabold text-night-foreground inset-shadow-highlight-lg data-primary:bg-linear-to-br data-primary:from-accent-orange data-primary:to-accent-gold data-primary:text-on-accent motion-reduce:transition-none"
@@ -134,7 +134,7 @@ const AccountWidgetPanel: FC<PanelProps> = ({ widget, onClose }) => {
       {widget.activity ? <ActivityBlock activity={widget.activity} /> : null}
 
       {ctaLabel ? (
-        <Button
+        <Button variant="brand"
           type="button"
           size="lg"
           className="hover-capable:hover:brightness-110 h-12 w-full justify-between rounded-xl bg-linear-to-br from-accent-violet to-accent-pink px-4 text-sm font-extrabold text-night-foreground shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_28%,transparent),0_8px_22px_rgb(143_107_242/35%)] group-data-[tone=expiring]/panel:from-accent-orange group-data-[tone=expiring]/panel:to-accent-gold group-data-[tone=expiring]/panel:text-on-accent motion-reduce:transition-none"

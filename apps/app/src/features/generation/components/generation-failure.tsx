@@ -3,7 +3,7 @@ import { CircleAlertIcon, RefreshCwIcon } from "@animateicons/react/lucide";
 
 import { TrackingCode } from "./tracking-code";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 
 interface GenerationFailureProps {
   description: string;

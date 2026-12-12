@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import type { GenerationHistoryErrorKind } from "../model/conversation";
 
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 
 interface Props {
@@ -37,7 +37,7 @@ export function GenerationHistoryError({
       </p>
       <div className="flex flex-wrap gap-3">
         {kind === "temporary" && (
-          <Button disabled={isRetrying} onClick={() => onRetry()}>
+          <Button variant="brand" disabled={isRetrying} onClick={() => onRetry()}>
             {t("pages.generation.historyError.retry")}
           </Button>
         )}

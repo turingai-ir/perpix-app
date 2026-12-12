@@ -6,7 +6,7 @@ import {
 } from "react";
 import { XIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,
   DialogContent,

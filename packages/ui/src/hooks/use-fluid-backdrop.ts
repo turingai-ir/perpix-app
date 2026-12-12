@@ -1,8 +1,14 @@
 import { useEffect, type RefObject } from "react";
 import { FLUID_FRAGMENT, FLUID_VERTEX } from "@perpix/ui/lib/fluid-shader";
 
-const RENDER_SCALE = 0.75;
-const MAX_DPR = 1.5;
+/** Phones draw at half resolution and 30 fps: the mesh is soft, so it costs a quarter of the fill rate. */
+const QUALITY = {
+  fine: { scale: 0.75, maxDpr: 1.5, frameMs: 0 },
+  coarse: { scale: 0.5, maxDpr: 1, frameMs: 1000 / 30 },
+} as const;
+
+/** `<html data-fx="lite">` (set by the app) means no live backdrop: the still mesh is used instead. */
+const isLiteTier = () => document.documentElement.dataset.fx === "lite";
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
@@ -37,12 +43,19 @@ export function useFluidBackdrop(
     const canvas = canvasRef.current;
     const host = hostRef.current;
     if (!canvas || !host) return;
+    if (isLiteTier()) {
+      onUnsupported();
+      return;
+    }
+    const quality = window.matchMedia("(pointer: coarse)").matches
+      ? QUALITY.coarse
+      : QUALITY.fine;
     const gl = canvas.getContext("webgl", {
       alpha: false,
       antialias: false,
       depth: false,
       stencil: false,
-      powerPreference: "high-performance",
+      powerPreference: "default",
     });
     const program = gl && buildProgram(gl);
     if (!gl || !program) {
@@ -82,7 +95,7 @@ export function useFluidBackdrop(
 
     const resize = () => {
       const dpr =
-        Math.min(window.devicePixelRatio || 1, MAX_DPR) * RENDER_SCALE;
+        Math.min(window.devicePixelRatio || 1, quality.maxDpr) * quality.scale;
       canvas.width = Math.max(1, Math.floor(host.clientWidth * dpr));
       canvas.height = Math.max(1, Math.floor(host.clientHeight * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -98,7 +111,13 @@ export function useFluidBackdrop(
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
 
+    let lastDraw = 0;
     const tick = (now: number) => {
+      if (now - lastDraw < quality.frameMs - 2) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      lastDraw = now;
       elapsed += Math.min((now - last) * 0.001, 0.05);
       last = now;
       const dx = target.x - current.x;
@@ -112,7 +131,7 @@ export function useFluidBackdrop(
 
     const run = () => {
       cancelAnimationFrame(frame);
-      if (motion.matches || !visible || document.hidden) return;
+      if (motion.matches || !visible || document.hidden || isLiteTier()) return;
       last = performance.now();
       frame = requestAnimationFrame(tick);
     };
@@ -139,6 +158,17 @@ export function useFluidBackdrop(
       run();
     });
     const themes = new MutationObserver(sync);
+    // The scroll monitor can drop the page to the lite tier later; stop drawing at once.
+    const tiers = new MutationObserver(() => {
+      if (!isLiteTier()) return;
+      cancelAnimationFrame(frame);
+      visible = false;
+      onUnsupported();
+    });
+    tiers.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-fx"],
+    });
     sizes.observe(host);
     seen.observe(host);
     themes.observe(document.documentElement, {
@@ -157,6 +187,7 @@ export function useFluidBackdrop(
       sizes.disconnect();
       seen.disconnect();
       themes.disconnect();
+      tiers.disconnect();
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", run);
       motion.removeEventListener("change", run);

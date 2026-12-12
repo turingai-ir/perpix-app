@@ -38,7 +38,7 @@ export const AppTopBar: FC = () => {
   return (
     <header
       data-app-top-bar
-      className="sticky top-0 z-20 flex min-h-13 items-center gap-2 border-b glass border-glass-edge-light bg-sidebar/32 bg-[radial-gradient(ellipse_at_50%_-40%,var(--ambient-brand),transparent_70%)] px-3 pt-[env(safe-area-inset-top)] inset-shadow-highlight lg:hidden"
+      className="sticky top-2 z-20 mx-3 mt-[max(0.5rem,env(safe-area-inset-top))] flex min-h-12 items-center gap-2 rounded-full glass px-2 lg:hidden"
     >
       {isTabRoot ? null : (
         <Button

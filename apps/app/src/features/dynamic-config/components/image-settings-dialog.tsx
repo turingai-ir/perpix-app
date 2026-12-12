@@ -5,7 +5,7 @@ import {
   SlidersHorizontalIcon,
   XIcon,
 } from "@animateicons/react/lucide";
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -23,7 +23,7 @@ import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { ImageSettingsFields } from "./image-settings-fields";
 import { useImageSettings } from "../hooks/use-image-settings";
 import type { DynamicConfigForm } from "../model/field-types";
-import { Badge } from "@/shared/ui/badge";
+import { Badge } from "@perpix/ui/components/badge";
 import { cn } from "@/shared/lib/utils";
 import { SETTINGS_BORDER_CLASS } from "./image-settings-styles";
 
@@ -175,7 +175,7 @@ export function ImageSettingsDialog({
               <RotateCcwIcon aria-hidden="true" />
               {t("pages.generation.image.studio.settings.reset")}
             </Button>
-            <Button
+            <Button variant="brand"
               type="button"
               disabled={disabled || validating}
               onPointerDown={(event) => event.preventDefault()}

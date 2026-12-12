@@ -1,5 +1,5 @@
 import { XIcon } from "@animateicons/react/lucide";
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { DialogDescription, DialogTitle } from "@/shared/ui/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";

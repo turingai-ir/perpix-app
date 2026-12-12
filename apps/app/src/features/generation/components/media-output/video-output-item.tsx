@@ -18,9 +18,9 @@ import {
   VideoOutputTitle,
 } from "./video-output-parts";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { Dialog, DialogTrigger } from "@/shared/ui/dialog";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { Skeleton } from "@perpix/ui/components/skeleton";
 import { MediaUnavailableState } from "./media-unavailable-state";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -107,7 +107,7 @@ export function VideoOutputItem({ fileId, index = 0 }: Props) {
               </VideoOutputHint>
             ) : null}
             <VideoOutputActions>
-              <Button
+              <Button variant="brand"
                 type="button"
                 className="min-h-11 gap-2"
                 disabled={!downloadUrl}
@@ -120,7 +120,7 @@ export function VideoOutputItem({ fileId, index = 0 }: Props) {
                 render={
                   <Button
                     type="button"
-                    variant="secondary"
+                    variant="tinted"
                     className="min-h-11 gap-2"
                     disabled={!previewUrl}
                   />

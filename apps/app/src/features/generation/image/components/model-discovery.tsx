@@ -6,7 +6,7 @@ import {
   LockKeyholeIcon,
 } from "@animateicons/react/lucide";
 import { ImageModelLogo } from "./model-logo";
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   Command,
   CommandInput,

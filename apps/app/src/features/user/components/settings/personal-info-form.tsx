@@ -9,7 +9,7 @@ import {
   UserRoundIcon,
 } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   Form,
   FormControl,
@@ -18,7 +18,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import { Input } from "@/shared/ui/input";
+import { Input } from "@perpix/ui/components/input";
 import { cn } from "@/shared/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -162,7 +162,7 @@ export const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
               <LockKeyholeIcon aria-hidden="true" className="size-4" />
               {t("pages.profile.settings.secureNote")}
             </p>
-            <Button
+            <Button variant="brand"
               type="submit"
               disabled={isPending || !form.formState.isDirty}
               className="h-11 min-w-44 gap-2 rounded-xl shadow-[0_8px_24px_-8px_var(--primary)]"

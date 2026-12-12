@@ -24,7 +24,7 @@ import { OtpField } from "./otp-field";
 import RegistrationPolicies from "./registration-policies";
 import { ResendCodeControls } from "./resend-code-controls";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { Form } from "@/shared/ui/form";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -116,7 +116,7 @@ export const ChallengeCompleteForm: FC<ChallengeCompleteFormProps> = ({
           : undefined
       }
       footer={
-        <Button type="button" variant="link" onClick={onBack}>
+        <Button type="button" variant="plain" onClick={onBack}>
           {t("features.auth.complete.back")}
         </Button>
       }

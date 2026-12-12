@@ -40,12 +40,12 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        glass: "glass",
+        glass: "glass-flat",
         subtle: "border glass-flat border-glass-edge-light/60",
         flat: "bg-foreground/6",
         ghost: "bg-transparent",
         outline: "border border-border bg-transparent",
-        tinted: "glass",
+        tinted: "glass-flat",
         underline:
           "gap-4 rounded-none border-b border-border bg-transparent p-0 data-[orientation=vertical]:gap-0 data-[orientation=vertical]:rounded-none data-[orientation=vertical]:border-s data-[orientation=vertical]:border-b-0",
         segmented: "w-full rounded-control glass-flat",

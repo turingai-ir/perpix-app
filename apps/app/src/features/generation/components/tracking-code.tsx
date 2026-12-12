@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FC } from "react";
 import { CheckIcon, CopyIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 
 /** The answer's id, for the user to give support; copied whole. */

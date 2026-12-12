@@ -1,13 +1,13 @@
 import { CircleAlertIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 import { useCallback, useRef, type FC } from "react";
 
-import { Skeleton } from "@/shared/ui/skeleton";
+import { Skeleton } from "@perpix/ui/components/skeleton";
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import {
   FileManagerUploadStatus,
   useFilePreview,
@@ -103,7 +103,10 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
             >
               <img src={previewUrl} alt="" className="size-full object-cover" />
             </DialogTrigger>
-            <DialogContent className="w-[calc(100vw-2rem)] max-w-3xl p-3 sm:p-4">
+            <DialogContent
+              closeLabel={t("common.close")}
+              className="w-[calc(100vw-2rem)] max-w-3xl p-3 sm:p-4"
+            >
               <DialogTitle className="sr-only">
                 {t(
                   presentation === "video-dock"

@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { ArrowUpIcon, LoaderCircleIcon, SparklesIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import type { DynamicConfigForm } from "@/features/dynamic-config";
 import { isGenerationPromptInvalid } from "@/features/generation/hooks/use-generation-form-submit";
 
@@ -24,7 +24,7 @@ export const PromptSubmitButton: FC<{
   return (
     <Button
       type="submit"
-      variant="default"
+      variant="brand"
       className={
         label
           ? "group h-11 w-full shrink-0 gap-2 rounded-xl px-5 font-semibold sm:w-auto sm:min-w-36"

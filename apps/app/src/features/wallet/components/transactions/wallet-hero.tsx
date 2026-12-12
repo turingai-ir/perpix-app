@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PlusIcon, WalletIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { useActiveSubscription, usePricingFeature } from "@/features/pricing";
 import { useWallet, WalletChargeFlow } from "@/features/wallet";
 import { useAppTranslate } from "@/shared/hooks";
@@ -36,7 +36,7 @@ export function WalletHero() {
           <WalletIcon aria-hidden="true" />
           <strong>{balanceLabel}</strong>
         </span>
-        <Button
+        <Button variant="brand"
           type="button"
           className="h-11 rounded-xl bg-night-foreground px-4 text-night shadow-raised hover:bg-night-foreground/90"
           disabled={!walletState.isSuccess}

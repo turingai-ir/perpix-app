@@ -3,8 +3,8 @@
 import * as React from "react";
 import { EyeIcon, EyeClosedIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { cn } from "@/shared/lib/utils";
 
 type InputProps = React.ComponentProps<typeof Input>;

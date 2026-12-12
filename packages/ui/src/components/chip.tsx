@@ -173,7 +173,7 @@ function ChipGroup({
 }
 
 const chipVariants = cva(
-  "relative inline-flex shrink-0 items-center gap-1 align-middle font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none motion-reduce:transition-none forced-colors:border forced-colors:border-[ButtonText] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 items-center gap-1 align-middle backdrop-filter-none! font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none motion-reduce:transition-none forced-colors:border forced-colors:border-[ButtonText] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

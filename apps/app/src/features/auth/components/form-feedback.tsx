@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { ArrowLeftIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 
 export const FormAlert: FC<{ message: string | null }> = ({ message }) =>
   message ? (
@@ -21,7 +21,7 @@ export const SubmitButton: FC<SubmitButtonProps> = ({
   isPending,
   lockedSeconds = 0,
 }) => (
-  <Button
+  <Button variant="brand"
     className="w-full"
     type="submit"
     disabled={isPending || lockedSeconds > 0}

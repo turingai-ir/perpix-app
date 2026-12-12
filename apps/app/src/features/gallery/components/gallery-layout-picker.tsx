@@ -1,5 +1,5 @@
 import { Grid2x2Icon, LayoutGridIcon } from "@animateicons/react/lucide";
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -14,7 +14,7 @@ export function GalleryLayoutPicker({
   return (
     <div className="flex flex-none gap-1 rounded-2xl border border-foreground/8 bg-muted/42 p-[0.2rem]">
       <Button
-        variant={compact ? "ghost" : "secondary"}
+        variant={compact ? "ghost" : "tinted"}
         className="size-11 rounded-xl"
         aria-pressed={!compact}
         aria-label={t("pages.gallery.studio.exhibition")}
@@ -23,7 +23,7 @@ export function GalleryLayoutPicker({
         <Grid2x2Icon aria-hidden="true" />
       </Button>
       <Button
-        variant={compact ? "secondary" : "ghost"}
+        variant={compact ? "tinted" : "ghost"}
         className="size-11 rounded-xl"
         aria-pressed={compact}
         aria-label={t("pages.gallery.studio.compact")}

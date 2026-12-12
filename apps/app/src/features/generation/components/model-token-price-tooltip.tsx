@@ -1,7 +1,7 @@
 import { useMemo, type FC } from "react";
 import { DollarSignIcon } from "@animateicons/react/lucide";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { useAppTranslate } from "@/shared/hooks";
 import {

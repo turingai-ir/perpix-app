@@ -4,7 +4,7 @@ import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "@/shared/lib/utils";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { XIcon } from "@animateicons/react/lucide";
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {

@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import {
   FormControl,
   FormDescription,
@@ -8,7 +8,7 @@ import {
   FormItem,
   FormMessage,
 } from "@/shared/ui/form";
-import { ScrollArea } from "@/shared/ui/scroll-area";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import type { JsonSchemaProperty } from "@/features/dynamic-config/hooks/use-dynamic-config-form.ts";
 import { cn } from "@/shared/lib/utils";
 
@@ -71,7 +71,7 @@ export const DynamicConfigSwitchField: FC<{
                       key={optionStr}
                       type="button"
                       aria-pressed={isSelected}
-                      variant={isSelected ? "secondary" : "ghost"}
+                      variant={isSelected ? "tinted" : "ghost"}
                       size="xs"
                       className={`h-7 shrink-0 rounded-md px-3 text-xs transition-[color,background-color,border-color,box-shadow,opacity,transform] ${
                         isSelected

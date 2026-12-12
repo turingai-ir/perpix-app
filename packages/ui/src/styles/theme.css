@@ -85,25 +85,22 @@
     infinite;
   @keyframes indeterminate-progress {
     0% {
-      inset-inline-start: -40%;
-      width: 40%;
+      transform: translateX(calc(var(--motion-dir) * -40%)) scaleX(0.4);
     }
     50% {
-      inset-inline-start: 25%;
-      width: 60%;
+      transform: translateX(calc(var(--motion-dir) * 25%)) scaleX(0.6);
     }
     100% {
-      inset-inline-start: 100%;
-      width: 40%;
+      transform: translateX(calc(var(--motion-dir) * 100%)) scaleX(0.4);
     }
   }
   --animate-shimmer: shimmer 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   @keyframes shimmer {
     0% {
-      inset-inline-start: -100%;
+      transform: translateX(calc(var(--motion-dir) * -100%));
     }
     100% {
-      inset-inline-start: 100%;
+      transform: translateX(calc(var(--motion-dir) * 100%));
     }
   }
 }
@@ -237,8 +234,10 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  [data-canvas-busy] & {
-    background-color: var(--liquid-fill-flat);
+  /* Busy canvas or the lite visual tier (`<html data-fx>`, set by the app): no blur layer at all. */
+  [data-canvas-busy] &,
+  [data-fx="lite"] & {
+    background-color: var(--glass-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -309,6 +308,10 @@
       saturate(var(--glass-saturate));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   }
+  [data-fx="lite"] & {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   &:hover {
     background-color: color-mix(in oklch, var(--card) 45%, transparent);
   }
@@ -322,6 +325,10 @@
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.75));
     backdrop-filter: blur(calc(var(--glass-blur) * 0.75));
+  }
+  [data-fx="lite"] & {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   &:hover {
     color: var(--foreground);
@@ -491,13 +498,11 @@
   --animate-rise: rise 320ms var(--ease-out-quint) backwards;
   --animate-message-arrival: message-arrival 500ms cubic-bezier(0.16, 1, 0.3, 1)
     both;
-  --animate-ambient-field: ambient-field 18s linear infinite alternate;
   --animate-intro-enter: intro-enter 380ms var(--ease-out-quint) both;
   --animate-portal-enter: portal-enter 360ms var(--ease-out-quint) both;
   --animate-finance-rise: finance-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-drift: drift 900ms var(--ease-out-quint) both;
   --animate-reveal: reveal 280ms ease-out both;
-  --animate-electric-flash: electric-flash 8s steps(1, end) infinite;
 
   @keyframes rise {
     from {
@@ -510,14 +515,6 @@
     from {
       opacity: 0;
       transform: translateY(0.65rem);
-    }
-  }
-
-  @keyframes ambient-field {
-    to {
-      background-position:
-        3rem 1.5rem,
-        -2rem 4rem;
     }
   }
 
@@ -555,29 +552,6 @@
     from {
       opacity: 0;
       transform: translateY(4px);
-    }
-  }
-
-  @keyframes electric-flash {
-    0%,
-    2%,
-    5%,
-    9%,
-    12%,
-    100% {
-      opacity: 0;
-    }
-    3%,
-    7%,
-    10% {
-      opacity: 0.95;
-      clip-path: inset(31% 0 49% 0);
-    }
-    4%,
-    8%,
-    11% {
-      opacity: 0.5;
-      clip-path: inset(58% 0 25% 0);
     }
   }
 
@@ -660,4 +634,23 @@
   from {
     opacity: 0;
   }
+}
+
+/*
+ * Lite tier: decorative looping art (CSS-module scenes, orbits, floats) stops after one pass so a
+ * weak phone is not repainting idle scenes. Functional loops (spinners, cursor, progress) are kept;
+ * opt another loop out with `data-keep-motion`.
+ */
+[data-fx="lite"] *:not(.animate-spin, .animate-blink-cursor, [role="progressbar"], [data-keep-motion], [data-keep-motion] *),
+[data-fx="lite"] *:not(.animate-spin, .animate-blink-cursor, [role="progressbar"], [data-keep-motion], [data-keep-motion] *)::before,
+[data-fx="lite"] *:not(.animate-spin, .animate-blink-cursor, [role="progressbar"], [data-keep-motion], [data-keep-motion] *)::after {
+  animation-iteration-count: 1 !important;
+}
+
+/* Direction sign for transform-based motion (transforms have no logical axes). */
+:root {
+  --motion-dir: 1;
+}
+[dir="rtl"] {
+  --motion-dir: -1;
 }

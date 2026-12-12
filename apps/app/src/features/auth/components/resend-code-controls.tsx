@@ -9,7 +9,7 @@ import {
   useResendChallengeMutation,
 } from "../hooks/use-auth-mutations";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { Muted } from "@/shared/ui/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -74,7 +74,7 @@ export const ResendCodeControls: FC<ResendCodeControlsProps> = ({
   return (
     <Button
       type="button"
-      variant="link"
+      variant="plain"
       disabled={isPending || lockedSeconds > 0}
       onClick={handleClick}
     >

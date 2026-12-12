@@ -9,7 +9,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import { ScrollArea } from "@/shared/ui/scroll-area";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import type { DynamicConfigForm } from "@/features/dynamic-config";
 import { ExpandedPromptEditor } from "./expanded-prompt-editor";
 

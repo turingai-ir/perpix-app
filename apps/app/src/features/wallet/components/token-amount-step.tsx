@@ -9,8 +9,8 @@ import {
 import { NumericFormat } from "react-number-format";
 import z from "zod";
 
-import { Alert, AlertDescription } from "@/shared/ui/alert";
-import { Button } from "@/shared/ui/button";
+import { Alert, AlertDescription } from "@perpix/ui/components/alert";
+import { Button } from "@perpix/ui/components/button";
 import {
   Form,
   FormControl,
@@ -19,7 +19,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import { Input } from "@/shared/ui/input";
+import { Input } from "@perpix/ui/components/input";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatLocalizedNumber } from "@/shared/utils";
@@ -155,7 +155,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
               key={amount}
               type="button"
               variant={
-                selectedAmount === String(amount) ? "secondary" : "outline"
+                selectedAmount === String(amount) ? "tinted" : "outline"
               }
               className="h-11 transition-transform duration-150 active:scale-[0.97]"
               onClick={() =>
@@ -193,7 +193,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             </div>
           </div>
         ) : null}
-        <Button
+        <Button variant="brand"
           type="submit"
           className="h-12 w-full text-sm font-semibold transition-transform duration-150 active:scale-[0.98]"
           disabled={props.isPending}

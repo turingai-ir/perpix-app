@@ -20,7 +20,7 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from "@/shared/ui/sheet";
+} from "@perpix/ui/components/sheet";
 
 const AppLayoutSidebar: FC<{
   sidebarWidth: string;
@@ -77,7 +77,7 @@ const AppLayoutSidebar: FC<{
           aria-hidden={!appLayoutState.isSidebarOpen}
           className={cn(
             SIDEBAR_SHELL_CLASS,
-            "relative z-20 flex h-full min-h-0 w-(--sidebar-width) flex-col border-e text-sidebar-foreground transition-[transform,opacity] duration-300 ease-in-out motion-reduce:transition-none",
+            "relative z-20 m-3 me-0 flex h-[calc(100%-1.5rem)] min-h-0 w-[calc(var(--sidebar-width)-0.75rem)] flex-col rounded-panel border text-sidebar-foreground transition-[transform,opacity] duration-300 ease-in-out motion-reduce:transition-none",
             appLayoutState.isSidebarOpen
               ? "translate-x-0 opacity-100"
               : "translate-x-full opacity-0",

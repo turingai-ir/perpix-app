@@ -70,6 +70,7 @@ export const DashboardPage: FC = () => {
             variant="glass"
             size="sm"
             shape="pill"
+            nativeButton={false}
             render={
               <RouterLink
                 to={APP_ROUTES_KEY.profile.walletTransactions.path}

@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { CircleAlertIcon, ImageIcon, SearchIcon } from "@animateicons/react/lucide";
-import { Button } from "@/shared/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { GalleryFileCard } from "./gallery-file-card";
 import { GalleryHeader } from "./gallery-header";
 import { GalleryToolbar } from "./gallery-toolbar";

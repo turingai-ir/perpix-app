@@ -1,7 +1,7 @@
 import { ClipboardPasteIcon, LoaderCircleIcon, UploadIcon } from "@animateicons/react/lucide";
 import type { ChangeEventHandler, FC } from "react";
 
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { cn } from "@/shared/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
