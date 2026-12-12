@@ -47,7 +47,12 @@ function ScrollArea({
           viewportClassName,
         )}
       >
-        <ScrollAreaPrimitive.Content data-slot="scroll-area-content">
+        {/* Base UI gives the content `min-width: fit-content`, so one long row would widen a vertical area and
+            push everything in it past the edge. */}
+        <ScrollAreaPrimitive.Content
+          data-slot="scroll-area-content"
+          style={scrollsSideways ? undefined : { minWidth: 0 }}
+        >
           {children}
         </ScrollAreaPrimitive.Content>
       </ScrollAreaPrimitive.Viewport>

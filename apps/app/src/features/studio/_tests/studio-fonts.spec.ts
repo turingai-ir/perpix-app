@@ -210,3 +210,22 @@ test("an export of a caption in a font the user brought is made, with the font s
   });
   expect(requests.some((url) => url.includes("export.worker"))).toBe(true);
 });
+
+for (const [device, width, height] of [
+  ["desktop", 1374, 932],
+  ["phone", 375, 667],
+] as const) {
+  test(`the style sheet is never wider than itself on a ${device}, however long the font row is`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openStyle(page);
+
+    const overflow = await page
+      .getByRole("dialog")
+      .locator("[data-slot='scroll-area-viewport']")
+      .first()
+      .evaluate((viewport) => viewport.scrollWidth - viewport.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
