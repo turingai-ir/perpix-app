@@ -36,7 +36,7 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { AppTopBar } from "./app-top-bar";
 import { useAppLayout } from "../hooks/use-app-layout";
 
-const HEADER_SURFACE_CLASS = "glass rounded-full";
+const HEADER_SURFACE_CLASS = "glass border-b border-glass-edge-light";
 
 export const AppLayout: FC = () => {
   const {
@@ -122,7 +122,7 @@ export const AppLayout: FC = () => {
           viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-20 lg:pb-0"
         >
           <header
-            className={`${HEADER_SURFACE_CLASS} sticky top-3 z-10 mx-4 mt-3 hidden min-h-14 min-w-0 items-center justify-between gap-3 px-2 lg:flex xl:mx-5`}
+            className={`${HEADER_SURFACE_CLASS} sticky top-0 z-10 hidden min-h-14 w-full min-w-0 items-center justify-between gap-3 px-4 lg:flex`}
           >
             <Button
               variant="glass"
