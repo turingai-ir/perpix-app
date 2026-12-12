@@ -26,7 +26,7 @@ const dropdownMenuVariants = cva(
   {
     variants: {
       variant: {
-        glass: "glass",
+        glass: "glass [--glass-surface:var(--glass-surface-strong)]",
         flat: "glass-flat",
       },
     },

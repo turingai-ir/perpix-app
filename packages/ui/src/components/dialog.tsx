@@ -42,7 +42,7 @@ const dialogVariants = cva(
   {
     variants: {
       variant: {
-        glass: "glass",
+        glass: "glass [--glass-surface:var(--glass-surface-strong)]",
         flat: "glass-flat",
         /** No surface of its own: the caller paints the background (immersive viewers). */
         bare: "",
