@@ -6,6 +6,7 @@ import { type SchemaSubscriptionPlanResponse } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
 import PricingPlanPrice from "./pricing-plan-price";
+import { PricingPlanStudio } from "./pricing-plan-studio";
 import { Badge } from "@perpix/ui/components/badge";
 import { cn } from "@/shared/lib/utils";
 
@@ -129,6 +130,8 @@ const PricingPlanCard: FC<PricingPlanCardProps> = ({
           ))}
         </ul>
       ) : null}
+
+      <PricingPlanStudio plan={plan} />
 
       <div className="mt-auto pt-1.5">{children}</div>
     </article>

@@ -414,6 +414,15 @@
       "recommended": "پیشنهادی",
       "perDuration": "برای {{days}} روز",
       "giftBalance": "{{amount}} توکن هدیهٔ کیف پول",
+      "studio": {
+        "title": "دسترسی به استودیو",
+        "subtitles": "زیرنویس هوشمند، با این سقف‌ها:",
+        "subtitlesUnlimited": "زیرنویس هوشمند بدون محدودیت",
+        "videoMinutes": "هر ویدیو تا {{value}} دقیقه",
+        "dailyCount": "روزی تا {{value}} زیرنویس",
+        "dailyMinutes": "روزی تا {{value}} دقیقه ویدیو",
+        "monthlyMinutes": "ماهی تا {{value}} دقیقه ویدیو"
+      },
       "upgradeTitle": "ارتقای اشتراک",
       "renewTitle": "تمدید اشتراک",
       "upgradeDescription": "بستهٔ بالاتر رو انتخاب کن تا امکانات بیشتری داشته باشی.",
