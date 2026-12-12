@@ -10,7 +10,7 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useDeleteUserFile } from "@/features/file-manager";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -75,8 +75,7 @@ export function GalleryActions({
           <Trash2Icon />
         </DialogTrigger>
         <DialogContent
-          className="glass-blur overflow-hidden rounded-3xl border border-glass-edge bg-glass-strong bg-[linear-gradient(145deg,color-mix(in_oklch,var(--night-foreground)_7%,transparent),transparent_45%)] p-5 shadow-modal inset-shadow-highlight [--glass-blur:28px] [--glass-saturate:150%]"
-          showCloseButton={false}
+          size="default"
         >
           <DialogTitle>{t("pages.gallery.delete.title")}</DialogTitle>
           <DialogDescription>

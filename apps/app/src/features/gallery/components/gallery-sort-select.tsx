@@ -4,7 +4,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui/select";
+} from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -38,8 +38,6 @@ export function GallerySortSelect({
           <SelectValue />
         </SelectTrigger>
         <SelectContent
-          alignItemWithTrigger={false}
-          align="start"
           className="min-w-(--anchor-width) rounded-2xl border border-glass-edge bg-glass-strong bg-[linear-gradient(135deg,color-mix(in_oklch,var(--night-foreground)_10%,transparent),transparent_46%)] p-[0.3rem] shadow-modal inset-shadow-highlight"
         >
           {items.map((item) => (

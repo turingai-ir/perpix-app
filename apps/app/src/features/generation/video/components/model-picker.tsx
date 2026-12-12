@@ -6,18 +6,16 @@ import {
   SearchIcon,
   XIcon,
 } from "@animateicons/react/lucide";
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 
 import { ModelIcon } from "./model-icon";
 import {
   Dialog,
   DialogClose,
   DialogDescription,
-  DialogOverlay,
-  DialogPortal,
+  DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 import type { useGenerationPromptBox } from "@/features/generation/hooks";
 import { isModelAllowed } from "@/features/generation/model/model-access";
@@ -94,11 +92,9 @@ export function VideoModelPicker({
         </span>
         <ChevronDownIcon size={18} aria-hidden="true" />
       </DialogTrigger>
-      <DialogPortal>
-        <DialogOverlay />
-        <DialogPrimitive.Popup
-          data-slot="dialog-content"
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[min(720px,86dvh)] w-[min(720px,calc(100%-32px))] max-w-180 -translate-x-1/2 -translate-y-1/2 flex-col gap-4.5 overflow-hidden rounded-3xl border border-border bg-popover bg-[radial-gradient(circle_at_85%_-10%,var(--ambient-brand),transparent_42%)] p-6.5 text-sm text-popover-foreground shadow-modal inset-shadow-highlight backdrop-blur-xl backdrop-saturate-135 outline-none max-[600px]:top-auto max-[600px]:bottom-0 max-[600px]:left-0 max-[600px]:max-h-[90dvh] max-[600px]:w-full max-[600px]:max-w-full max-[600px]:translate-x-0 max-[600px]:translate-y-0 max-[600px]:rounded-b-none max-[600px]:px-4.5 max-[600px]:pt-5 max-[600px]:pb-[max(20px,env(safe-area-inset-bottom))] [&_:is(button,input):focus-visible]:outline-2 [&_:is(button,input):focus-visible]:outline-offset-3 [&_:is(button,input):focus-visible]:outline-ring"
+      <DialogContent
+          size="full"
+          className="max-h-[min(720px,86dvh)] gap-4.5 overflow-hidden sm:max-w-180 max-[600px]:top-auto max-[600px]:bottom-0 max-[600px]:left-0 max-[600px]:max-h-[90dvh] max-[600px]:w-full max-[600px]:max-w-full max-[600px]:translate-x-0 max-[600px]:translate-y-0 max-[600px]:rounded-b-none max-[600px]:pb-[max(20px,env(safe-area-inset-bottom))]"
         >
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -114,7 +110,7 @@ export function VideoModelPicker({
               <XIcon size={20} />
             </DialogClose>
           </div>
-          <label className="flex min-h-13 items-center gap-2.5 rounded-2xl border border-border bg-background/40 px-4 text-muted-foreground inset-shadow-highlight-sm backdrop-blur-lg [&_input]:h-11.5 [&_input]:w-full [&_input]:min-w-0 [&_input]:bg-transparent [&_input]:text-base [&_input]:text-foreground">
+          <label className="flex min-h-13 items-center gap-2.5 rounded-2xl border border-border bg-background/40 px-4 text-muted-foreground inset-shadow-highlight-sm [&_input]:h-11.5 [&_input]:w-full [&_input]:min-w-0 [&_input]:bg-transparent [&_input]:text-base [&_input]:text-foreground">
             <SearchIcon size={18} aria-hidden="true" />
             <input
               type="search"
@@ -183,8 +179,7 @@ export function VideoModelPicker({
               </p>
             )}
           </div>
-        </DialogPrimitive.Popup>
-      </DialogPortal>
+        </DialogContent>
     </Dialog>
   );
 }

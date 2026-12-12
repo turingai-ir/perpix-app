@@ -9,7 +9,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 import type { ImageComparisonItem } from "./image-comparison.types";
 
@@ -81,7 +81,11 @@ export function ImageComparison({
         </div>
       </aside>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90dvh] w-[min(74rem,calc(100%-1.5rem))] max-w-296 overflow-auto rounded-2xl border border-foreground/10 bg-popover/94 shadow-modal backdrop-blur-xl backdrop-saturate-130 sm:max-h-[min(88dvh,60rem)] sm:max-w-296">
+        <DialogContent
+          size="full"
+          closeLabel={t("common.close")}
+          className="w-[min(74rem,calc(100%-1.5rem))] overflow-auto sm:max-h-[min(88dvh,60rem)] sm:max-w-296"
+        >
           <DialogHeader>
             <DialogTitle>
               {t("pages.generation.image.compare.title")}

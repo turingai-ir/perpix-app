@@ -11,7 +11,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import {
   Drawer,
   DrawerContent,
@@ -104,11 +104,10 @@ export function ImageSettingsDialog({
       </Button>
       <Content
         className={cn(
-          "flex max-h-[min(820px,calc(100dvh-48px))] w-[calc(100vw-48px)] max-w-140 flex-col gap-0 overflow-hidden rounded-3xl border-[color-mix(in_srgb,var(--foreground)_14%,var(--border))] bg-popover/94 bg-[radial-gradient(circle_at_85%_-10%,color-mix(in_srgb,var(--primary)_13%,transparent),transparent_38%)] p-0 shadow-[inset_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent),0_28px_100px_color-mix(in_oklch,var(--shadow-ink)_52%,transparent)] backdrop-blur-xl backdrop-saturate-[145%] motion-reduce:animate-none motion-reduce:transition-none",
+          "flex max-h-[min(820px,calc(100dvh-48px))] w-[calc(100vw-48px)] max-w-140 flex-col gap-0 overflow-hidden rounded-3xl border-[color-mix(in_srgb,var(--foreground)_14%,var(--border))] bg-popover/94 bg-[radial-gradient(circle_at_85%_-10%,color-mix(in_srgb,var(--primary)_13%,transparent),transparent_38%)] p-0 shadow-[inset_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent),0_28px_100px_color-mix(in_oklch,var(--shadow-ink)_52%,transparent)] motion-reduce:animate-none motion-reduce:transition-none",
           "data-[slot=drawer-content]:max-h-[90dvh] data-[slot=drawer-content]:w-full data-[slot=drawer-content]:max-w-none data-[slot=drawer-content]:rounded-t-3xl data-[slot=drawer-content]:rounded-b-none",
           "contrast-more:border-foreground",
         )}
-        {...(!mobile ? { showCloseButton: false } : {})}
         {...(mobile
           ? {
               onCloseAutoFocus: (event: Event) => {

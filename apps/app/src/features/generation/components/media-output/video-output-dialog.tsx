@@ -6,7 +6,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import {
@@ -45,8 +45,8 @@ export function VideoOutputDialog({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   return (
     <DialogContent
-      showCloseButton={false}
-      className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-5xl"
+      size="xl"
+      className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
     >
       <VideoOutputHeader className="shrink-0">
         <DialogTitle>{label}</DialogTitle>

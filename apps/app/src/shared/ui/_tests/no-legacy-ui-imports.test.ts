@@ -12,10 +12,8 @@ const LEGACY_DIR = join(SRC, "shared/ui");
  * migrate a file, then delete its entry. Never add one.
  */
 const LEGACY_ALLOWLIST: Record<string, number> = {
-  dialog: 12,
   "dropdown-menu": 1,
   popover: 7,
-  select: 4,
   typography: 8,
 };
 

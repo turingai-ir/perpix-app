@@ -35,7 +35,7 @@ function DialogOverlay({ className, ...props }: DialogOverlayProps) {
   );
 }
 
-type DialogSize = "sm" | "default" | "lg" | "xl" | "full";
+type DialogSize = "sm" | "default" | "lg" | "xl" | "full" | "screen";
 
 const dialogVariants = cva(
   "has-([data-slot=dialog-body]):overflow-hidden fixed top-1/2 left-1/2 isolate z-50 flex max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section overflow-y-auto overscroll-contain rounded-panel p-inset-lg focus-ring outline-none",
@@ -44,6 +44,8 @@ const dialogVariants = cva(
       variant: {
         glass: "glass",
         flat: "glass-flat",
+        /** No surface of its own: the caller paints the background (immersive viewers). */
+        bare: "",
       },
       size: {
         sm: "max-w-sm",
@@ -51,6 +53,8 @@ const dialogVariants = cva(
         lg: "max-w-lg",
         xl: "max-w-xl",
         full: "max-w-[calc(100vw-2rem)] sm:max-w-3xl",
+        screen:
+          "top-0 left-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none p-inset",
       },
     },
     defaultVariants: {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Dialog, DialogContent } from "@/shared/ui/dialog";
+import { Dialog, DialogContent } from "@perpix/ui/components/dialog";
 import { useFilePreview } from "@/features/file-manager";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -61,7 +61,8 @@ export function GalleryViewer({
       }}
     >
       <DialogContent
-        showCloseButton={false}
+        size="screen"
+        variant="bare"
         className={viewerClass}
         finalFocus={() => trigger ?? false}
         onKeyDown={(event) => {

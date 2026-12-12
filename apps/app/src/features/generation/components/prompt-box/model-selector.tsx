@@ -7,7 +7,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui/select";
+} from "@perpix/ui/components/select";
 import type { useModel } from "@/features/generation/hooks/use-model";
 
 import { ModelSelectItem } from "../model-select-item";

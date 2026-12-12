@@ -1,6 +1,6 @@
 import { LockIcon } from "@animateicons/react/lucide";
 
-import { SelectItem } from "@/shared/ui/select";
+import { SelectItem } from "@perpix/ui/components/select";
 import { cn } from "@/shared/lib/utils";
 import type { SchemaAiRegistryModelSummary } from "@/shared/api";
 import { isModelAllowed } from "@/features/generation/model/model-access";

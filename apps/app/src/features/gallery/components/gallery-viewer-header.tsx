@@ -1,6 +1,6 @@
 import { XIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
-import { DialogDescription, DialogTitle } from "@/shared/ui/dialog";
+import { DialogDescription, DialogTitle } from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import type { GalleryMediaType } from "../model/types";

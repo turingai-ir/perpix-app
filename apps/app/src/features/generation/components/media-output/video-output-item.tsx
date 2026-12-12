@@ -19,7 +19,7 @@ import {
 } from "./video-output-parts";
 
 import { Button } from "@perpix/ui/components/button";
-import { Dialog, DialogTrigger } from "@/shared/ui/dialog";
+import { Dialog, DialogTrigger } from "@perpix/ui/components/dialog";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { MediaUnavailableState } from "./media-unavailable-state";
 import { useAppTranslate } from "@/shared/hooks";

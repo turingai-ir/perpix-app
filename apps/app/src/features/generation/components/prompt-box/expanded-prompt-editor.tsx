@@ -10,7 +10,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
 
@@ -80,8 +80,8 @@ export function ExpandedPromptEditor({
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="flex h-[min(42rem,calc(100svh-2rem))] max-w-4xl flex-col p-5 sm:max-w-4xl"
-          showCloseButton={false}
+          size="full"
+          className="flex h-[min(42rem,calc(100svh-2rem))] max-w-4xl flex-col sm:max-w-4xl"
         >
           <DialogHeader className="relative pe-12">
             <DialogTitle>

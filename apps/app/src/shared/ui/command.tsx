@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { InputGroup, InputGroupAddon } from "@/shared/ui/input-group";
 import { SearchIcon, CheckIcon } from "@animateicons/react/lucide";
 
@@ -35,14 +35,14 @@ function CommandDialog({
   description = "Search for a command to run...",
   children,
   className,
-  showCloseButton = false,
+  closeLabel,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   children?: React.ReactNode;
   title?: string;
   description?: string;
   className?: string;
-  showCloseButton?: boolean;
+  closeLabel?: string;
 }) {
   return (
     <Dialog {...props}>
@@ -55,7 +55,7 @@ function CommandDialog({
           "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
           className,
         )}
-        showCloseButton={showCloseButton}
+        closeLabel={closeLabel}
       >
         {children}
       </DialogContent>

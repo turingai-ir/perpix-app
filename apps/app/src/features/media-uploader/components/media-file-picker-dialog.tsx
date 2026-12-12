@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { LocalUploadStatusItem } from "./local-upload-status-item";
 import { NewFileUploadCard } from "./new-file-upload-card";
 import { UserFilesSection } from "./user-files-section";
@@ -63,10 +63,10 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
       <DialogContent
         className={
           presentation === "video-dock"
-            ? "flex max-h-[min(720px,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-3xl grid-rows-none flex-col overflow-hidden border-night-foreground/15 bg-night/94 p-0 shadow-2xl backdrop-blur-2xl sm:max-w-3xl"
-            : "flex max-h-[min(720px,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-3xl grid-rows-none flex-col overflow-hidden p-0 sm:max-w-3xl"
+            ? "flex w-[calc(100vw-2rem)] max-w-3xl flex-col overflow-hidden border-night-foreground/15 p-0 sm:max-w-3xl"
+            : "flex w-[calc(100vw-2rem)] max-w-3xl flex-col overflow-hidden p-0 sm:max-w-3xl"
         }
-        showCloseButton={!isUploading}
+        closeLabel={isUploading ? undefined : t("common.close")}
         onPaste={handlePaste}
       >
         <DialogHeader className="shrink-0 border-b px-4 pt-4 pb-3">

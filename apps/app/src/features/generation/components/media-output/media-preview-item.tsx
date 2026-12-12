@@ -8,7 +8,7 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
@@ -142,8 +142,10 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
       </div>
 
       <DialogContent
-        className="inset-s-0 top-0 flex h-dvh max-h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-3 rounded-none border-0 bg-background/95 p-3 ring-0 sm:max-w-none rtl:translate-x-0"
-        showCloseButton
+        size="screen"
+        variant="bare"
+        className="flex flex-col gap-3 bg-background/95 p-3"
+        closeLabel={t("common.close")}
       >
         <DialogTitle className="sr-only">{mediaLabel}</DialogTitle>
         <DialogDescription className="sr-only">{mediaLabel}</DialogDescription>

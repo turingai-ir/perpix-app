@@ -12,7 +12,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from "@/shared/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import {
   Drawer,
   DrawerContent,
@@ -64,7 +64,6 @@ export function WalletChargeSurface({
       <Root open={open} onOpenChange={onOpenChange}>
         <Content
           className="max-h-[90dvh] overflow-hidden border-border bg-popover p-0 shadow-2xl sm:max-w-lg"
-          {...(!mobile ? { showCloseButton: false } : {})}
         >
           <Button
             type="button"
