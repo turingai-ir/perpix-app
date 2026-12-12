@@ -3,9 +3,12 @@ import { z } from "zod";
 import { apiClient } from "@/shared/api";
 
 const quotaSchema = z.object({
-  daily_limit: z.number(),
+  /** null: the plan has no daily limit, so there is nothing to count down. */
+  daily_limit: z.number().nullable(),
   used_today: z.number(),
-  remaining: z.number(),
+  remaining: z.number().nullable(),
+  /** The longest sound, in seconds, the plan allows; null when the plan puts no limit on the length. */
+  max_duration_seconds: z.number().nullable().default(null),
   /** How to tell it; the backend decides when the end is "near", so the app holds no threshold of its own. */
   status: z.enum(["OK", "LOW", "LAST", "REACHED", "NOT_INCLUDED"]),
   resets_at: z.string().nullable(),
@@ -23,6 +26,12 @@ export const getTranscriptQuota = async (signal?: AbortSignal) => {
 };
 
 const MINUTE_MS = 60_000;
+
+/** Whether a sound is longer than the plan allows; a plan with no length limit allows any. */
+export const exceedsMaxDuration = (
+  seconds: number,
+  maxSeconds: number | null | undefined,
+): boolean => maxSeconds != null && seconds > maxSeconds;
 
 /** Whole hours and minutes until a moment, rounded up to the minute so "0 minutes" is never said. */
 export const timeUntil = (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { isSameDay, timeUntil } from "./transcript-quota";
+import { exceedsMaxDuration, isSameDay, timeUntil } from "./transcript-quota";
 
 describe("timeUntil", () => {
   const now = Date.parse("2026-12-10T10:00:00Z");
@@ -33,5 +33,17 @@ describe("isSameDay", () => {
     expect(isSameDay(new Date(2026, 11, 11, 1, 0).toISOString(), now)).toBe(
       false,
     );
+  });
+});
+
+describe("exceedsMaxDuration", () => {
+  it("refuses a sound longer than the plan allows", () => {
+    expect(exceedsMaxDuration(601, 600)).toBe(true);
+    expect(exceedsMaxDuration(600, 600)).toBe(false);
+  });
+
+  it("allows any length when the plan has no limit", () => {
+    expect(exceedsMaxDuration(86_400, null)).toBe(false);
+    expect(exceedsMaxDuration(86_400, undefined)).toBe(false);
   });
 });

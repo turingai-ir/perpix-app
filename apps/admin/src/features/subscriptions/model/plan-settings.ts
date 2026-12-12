@@ -34,20 +34,32 @@ export const parseLimitField = (text: string): number | null | undefined => {
   return /^\d+$/.test(trimmed) ? Number(trimmed) : null;
 };
 
+/** A length limit is typed in minutes in the panel; the backend counts seconds. */
+const SECONDS_PER_MINUTE = 60;
+
 /**
  * The settings sent to the backend, which replaces the whole object. The plan's own settings are carried over and
- * only the studio ones are replaced, so a section this form does not know yet is never erased by saving it. A limit
- * left empty is not sent, so the backend gives it its default; the backend's schema marks every field as present, so
- * the type is told it is complete.
+ * only the studio ones are replaced, so a section this form does not know yet is never erased by saving it. A
+ * preset limit left empty is not sent, so the backend gives it its default. The two subtitle limits are different:
+ * left empty they are sent as null, which is how the backend is told "no limit". The backend's schema marks every
+ * field as present, so the type is told it is complete.
  */
 export const toPlanSettings = (
   existing: PlanSettings | undefined,
-  studio: { captionPresetLimit?: number; transcriptDailyLimit?: number },
+  studio: {
+    captionPresetLimit?: number;
+    transcriptDailyLimit?: number;
+    transcriptMaxMinutes?: number;
+  },
 ): PlanSettings =>
   ({
     ...existing,
     studio: {
       caption_preset_limit: studio.captionPresetLimit,
-      transcript_daily_limit: studio.transcriptDailyLimit,
+      transcript_daily_limit: studio.transcriptDailyLimit ?? null,
+      transcript_max_duration_seconds:
+        studio.transcriptMaxMinutes === undefined
+          ? null
+          : studio.transcriptMaxMinutes * SECONDS_PER_MINUTE,
     },
   }) as PlanSettings;

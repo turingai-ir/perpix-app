@@ -50,7 +50,7 @@ function ReachedBody({
     <>
       <Typography variant="subhead" tone="muted" className="text-balance">
         {t("features.studio.caption.quota.reachedBody", {
-          limit: formatCount(quota.daily_limit),
+          limit: formatCount(quota.daily_limit ?? 0),
         })}
       </Typography>
       <Progress aria-hidden size="xs" variant="warning" value={100} />
@@ -103,7 +103,7 @@ export function QuotaLimitView({ quota, kind }: QuotaLimitViewProps) {
             kind === "none"
               ? "features.studio.caption.quota.noneBody"
               : "features.studio.caption.quota.reachedBody",
-            { limit: formatCount(quota.daily_limit) },
+            { limit: formatCount(quota.daily_limit ?? 0) },
           )}
         </Typography>
       )}

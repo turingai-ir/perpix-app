@@ -15,6 +15,8 @@ interface QuotaNoticeProps {
  */
 export function QuotaNotice({ quota, status }: QuotaNoticeProps) {
   const { t } = useAppTranslate();
+  // A plan with no daily limit has nothing to count down, so nothing is shown.
+  if (quota.daily_limit === null || quota.remaining === null) return null;
   const params = {
     used: formatCount(quota.used_today),
     limit: formatCount(quota.daily_limit),

@@ -215,7 +215,13 @@ export function PlansListPage() {
                 })}
               </span>
               <span>
-                {faNumber(item.settings.studio?.transcript_daily_limit ?? 0)}{" "}
+                {item.settings.studio?.transcript_daily_limit === null
+                  ? t("features.subscriptions.plans.columns.unlimited", {
+                      defaultValue: "نامحدود",
+                    })
+                  : faNumber(
+                      item.settings.studio?.transcript_daily_limit ?? 0,
+                    )}{" "}
                 {t("features.subscriptions.plans.columns.studioTranscripts", {
                   defaultValue: "زیرنویس در روز",
                 })}

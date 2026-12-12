@@ -16,6 +16,7 @@ import { DictionaryPanel } from "./dictionary/dictionary-panel";
 import { useDictionary } from "./dictionary/use-dictionary";
 import { QuotaLimitView } from "./quota/quota-limit-view";
 import { QuotaNotice } from "./quota/quota-notice";
+import { exceedsMaxDuration } from "./quota/transcript-quota";
 import { useTranscriptQuota } from "./quota/use-transcript-quota";
 import { usePricingFeature } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
@@ -89,6 +90,9 @@ export function AutoCaptionPanel({
   // Words already made for this file in the design cost nothing, so a used-up day does not stop them.
   const free = knownWords(objects, video, latinWords) !== undefined;
   const blocked = !free && (status === "REACHED" || status === "NOT_INCLUDED");
+  // The plan's longest sound; a file over it is refused by the server, so it is not offered here.
+  const maxSeconds = quota?.max_duration_seconds ?? null;
+  const tooLong = !free && exceedsMaxDuration(video.mediaDuration, maxSeconds);
   const upgrade = () => {
     onOpenChange(false);
     openPricingFeature();
@@ -191,7 +195,7 @@ export function AutoCaptionPanel({
             <>
               <Button
                 variant="brand"
-                disabled={working}
+                disabled={working || tooLong}
                 loading={working}
                 onClick={() => void start()}
               >
@@ -325,6 +329,13 @@ export function AutoCaptionPanel({
                 onOpen={() => setManagingDictionary(true)}
               />
             </div>
+            {tooLong && maxSeconds !== null ? (
+              <Typography variant="footnote" tone="warning" role="alert">
+                {t("features.studio.caption.quota.tooLong", {
+                  max: formatTime(maxSeconds),
+                })}
+              </Typography>
+            ) : null}
             {quota &&
             !free &&
             (status === "OK" || status === "LOW" || status === "LAST") ? (

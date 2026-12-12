@@ -82,6 +82,14 @@ function PlanFormContent({
   const [transcriptDailyLimit, setTranscriptDailyLimit] = useState(
     String(initialPlan?.settings.studio?.transcript_daily_limit ?? ""),
   );
+  const [transcriptMaxMinutes, setTranscriptMaxMinutes] = useState(() => {
+    const seconds = (
+      initialPlan?.settings.studio as
+        | { transcript_max_duration_seconds?: number | null }
+        | undefined
+    )?.transcript_max_duration_seconds;
+    return seconds == null ? "" : String(Math.ceil(seconds / 60));
+  });
   const [isActive, setIsActive] = useState(initialPlan?.is_active ?? true);
   const [isRecommended, setIsRecommended] = useState(
     initialPlan?.is_recommended ?? false,
@@ -111,12 +119,15 @@ function PlanFormContent({
     if (parsedPresetLimit === null) return;
     const parsedTranscriptLimit = parseLimitField(transcriptDailyLimit);
     if (parsedTranscriptLimit === null) return;
+    const parsedMaxMinutes = parseLimitField(transcriptMaxMinutes);
+    if (parsedMaxMinutes === null) return;
 
     const scopes = parseScopes(scopesStr);
 
     const settings = toPlanSettings(initialPlan?.settings, {
       captionPresetLimit: parsedPresetLimit,
       transcriptDailyLimit: parsedTranscriptLimit,
+      transcriptMaxMinutes: parsedMaxMinutes,
     });
 
     const allowedModels = allowedModelsStr
@@ -400,7 +411,36 @@ function PlanFormContent({
                 "features.subscriptions.plans.settings.studio.transcriptDailyLimitHint",
                 {
                   defaultValue:
-                    "فقط تبدیل صدا به متن را محدود می‌کند و در هر ۲۴ ساعت می‌شمارد. هر درخواست جدید به مدل، حتی ناموفق، یک واحد حساب می‌شود؛ استفادهٔ دوباره از زیرنویس موجود حساب نمی‌شود. صفر یعنی ممنوع. خالی بگذارید تا مقدار پیش‌فرض سیستم اعمال شود.",
+                    "فقط تبدیل صدا به متن را محدود می‌کند و در هر ۲۴ ساعت می‌شمارد. هر درخواست جدید به مدل، حتی ناموفق، یک واحد حساب می‌شود؛ استفادهٔ دوباره از زیرنویس موجود حساب نمی‌شود. صفر یعنی ممنوع. خالی بگذارید تا نامحدود باشد.",
+                },
+              )}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.transcriptMaxMinutes",
+                {
+                  defaultValue:
+                    "حداکثر طول هر ویدیو برای زیرنویس هوشمند (دقیقه)",
+                },
+              )}
+            </label>
+            <Input
+              type="number"
+              min={1}
+              step={1}
+              value={transcriptMaxMinutes}
+              onChange={(e) => setTranscriptMaxMinutes(e.target.value)}
+              dir="ltr"
+            />
+            <p className="text-xs text-muted-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.transcriptMaxMinutesHint",
+                {
+                  defaultValue:
+                    "ویدیوی طولانی‌تر از این مقدار زیرنویس نمی‌شود و اپ آن را پیشنهاد نمی‌دهد. خالی بگذارید تا نامحدود باشد.",
                 },
               )}
             </p>
