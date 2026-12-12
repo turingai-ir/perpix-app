@@ -1,7 +1,10 @@
 import type { components } from "@/services/api/api";
 import type { CaptionPresetItem } from "../hooks/use-caption-presets";
 
-export type CaptionPreset = CaptionPresetItem;
+/** `config` is null for a preset stored in a look the backend can no longer read: it can only be deleted. */
+export type CaptionPreset = Omit<CaptionPresetItem, "config"> & {
+  config: CaptionPresetItem["config"] | null;
+};
 export type SaveCaptionPresetBody =
   components["schemas"]["SaveAdminCaptionPresetRequest"];
 
@@ -14,8 +17,9 @@ export const MAX_SORT_ORDER = 10_000;
 export type PresetConfig = SaveCaptionPresetBody["config"];
 
 /** A stored preset's look, ready to be sent back (the response type is read-only, the request type is not). */
-export const editableConfig = (config: CaptionPreset["config"]): PresetConfig =>
-  structuredClone(config) as PresetConfig;
+export const editableConfig = (
+  config: CaptionPresetItem["config"],
+): PresetConfig => structuredClone(config) as PresetConfig;
 
 export type ConfigParse =
   | { ok: true; value: PresetConfig; bytes: number }

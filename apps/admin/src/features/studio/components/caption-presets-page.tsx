@@ -37,13 +37,17 @@ export function CaptionPresetsPage() {
   const { updatePreset, deletePreset, isSaving, isDeleting } =
     useCaptionPresetActions();
 
-  const items = useMemo(() => Array.from(data?.items ?? []), [data]);
+  const items = useMemo<CaptionPreset[]>(
+    () => Array.from(data?.items ?? []),
+    [data],
+  );
   const nextSortOrder = useMemo(
     () => items.reduce((last, item) => Math.max(last, item.sort_order), -1) + 1,
     [items],
   );
 
   const handleToggleActive = async (preset: CaptionPreset) => {
+    if (!preset.config) return;
     try {
       await updatePreset({
         presetUuid: preset.uuid,
@@ -86,7 +90,16 @@ export function CaptionPresetsPage() {
         defaultValue: "نام قالب",
       }),
       cell: (item) => (
-        <span className="text-sm font-bold text-foreground">{item.name}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-bold text-foreground">{item.name}</span>
+          {!item.config && (
+            <Badge variant="muted">
+              {t("features.studio.captionPresets.unreadable", {
+                defaultValue: "قدیمی، فقط قابل حذف",
+              })}
+            </Badge>
+          )}
+        </div>
       ),
     },
     {
@@ -124,37 +137,41 @@ export function CaptionPresetsPage() {
       className: "text-center",
       cell: (item) => (
         <div className="flex items-center justify-center gap-1.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setEditing(item);
-              setIsDialogOpen(true);
-            }}
-            className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs"
-          >
-            <SquarePenIcon className="size-3.5" />
-            {t("common.edit", { defaultValue: "ویرایش" })}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={isSaving}
-            onClick={() => void handleToggleActive(item)}
-            className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
-          >
-            {item.is_active ? (
-              <>
-                <CircleXIcon className="size-3.5 text-destructive" />
-                مخفی کردن
-              </>
-            ) : (
-              <>
-                <CheckIcon className="size-3.5 text-emerald-600" />
-                نمایش
-              </>
-            )}
-          </Button>
+          {item.config && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setEditing(item);
+                  setIsDialogOpen(true);
+                }}
+                className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs"
+              >
+                <SquarePenIcon className="size-3.5" />
+                {t("common.edit", { defaultValue: "ویرایش" })}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={isSaving}
+                onClick={() => void handleToggleActive(item)}
+                className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+              >
+                {item.is_active ? (
+                  <>
+                    <CircleXIcon className="size-3.5 text-destructive" />
+                    مخفی کردن
+                  </>
+                ) : (
+                  <>
+                    <CheckIcon className="size-3.5 text-emerald-600" />
+                    نمایش
+                  </>
+                )}
+              </Button>
+            </>
+          )}
           <Button
             variant="ghost"
             size="sm"
