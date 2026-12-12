@@ -51,7 +51,7 @@ test("phone shell keeps the tab bar and runs the shared Pixi layer once", async 
     ).__fx;
     return { scenes: api.scenes, painted: api.paintedPixels() };
   });
-  expect(fx.scenes).toBeGreaterThanOrEqual(5);
+  expect(fx.scenes).toBeGreaterThanOrEqual(3);
   expect(fx.painted).toBeGreaterThan(0);
 
   await nav.getByRole("link", { name: "گالری" }).click();

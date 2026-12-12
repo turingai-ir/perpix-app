@@ -10,6 +10,9 @@ import { globalAtom } from "@/shared/state";
 
 interface AppProviderProps {}
 
+/** The browser chrome colour of each theme; a meta tag cannot read a CSS token. */
+const CHROME_COLOR = { dark: "#08090d", light: "#f5f6fb" } as const;
+
 const themeAtom = selectAtom(globalAtom, (val) => val.theme);
 
 const AppContextProvider: FC<PropsWithChildren<AppProviderProps>> = ({
@@ -22,6 +25,11 @@ const AppContextProvider: FC<PropsWithChildren<AppProviderProps>> = ({
     const root = window.document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(myTheme);
+    root.style.background = "var(--background)";
+    root.style.colorScheme = myTheme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", CHROME_COLOR[myTheme]);
   }, [myTheme]);
 
   return (

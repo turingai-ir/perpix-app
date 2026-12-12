@@ -9,7 +9,6 @@ import {
   AlertTitle,
 } from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
-import { Backdrop } from "@perpix/ui/components/backdrop";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { TooltipProvider } from "@perpix/ui/components/tooltip";
@@ -23,7 +22,6 @@ import { RouteProgress } from "@/shared/components/route-progress";
 import { PaymentRedirectPortal } from "@/features/payment";
 import { AiTaskEventsProvider } from "@/features/ai-task-events";
 
-import { ShellFx } from "./shell-fx";
 import { ShellPullRefresh } from "./shell-pull-refresh";
 import { ShellScrollRestoration } from "./shell-scroll-restoration";
 import AppLayoutSidebar from "./sidebar";
@@ -79,8 +77,6 @@ export const AppLayout: FC = () => {
 
   return (
     <TooltipProvider>
-      <Backdrop />
-      <ShellFx />
       <ShellPullRefresh />
       <ShellScrollRestoration />
       <RouteProgress />

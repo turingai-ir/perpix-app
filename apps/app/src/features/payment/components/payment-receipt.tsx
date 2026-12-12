@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from "motion/react";
 import { CheckIcon, ClockIcon, XIcon } from "@animateicons/react/lucide";
 import type { ReactNode } from "react";
+import { Card } from "@perpix/ui/components/card";
+import { Typography } from "@perpix/ui/components/typography";
 
 type PaymentReceiptProps = {
   accent: "success" | "pending" | "failed";
@@ -23,7 +25,11 @@ const styles = {
     color: "text-warning",
     surface: "bg-warning/12",
   },
-  failed: { icon: XIcon, color: "text-destructive", surface: "bg-destructive/12" },
+  failed: {
+    icon: XIcon,
+    color: "text-destructive",
+    surface: "bg-destructive/12",
+  },
 };
 
 export function PaymentReceipt(props: PaymentReceiptProps) {
@@ -32,7 +38,7 @@ export function PaymentReceipt(props: PaymentReceiptProps) {
   const Icon = stateStyle.icon;
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-8">
+    <main className="flex min-h-dvh items-center justify-center px-inset py-8">
       <motion.section
         initial={{
           opacity: 0,
@@ -50,20 +56,20 @@ export function PaymentReceipt(props: PaymentReceiptProps) {
             }}
             animate={{ opacity: 1, transform: "scale(1)" }}
             transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-            className={`flex size-20 items-center justify-center rounded-3xl ${stateStyle.surface} ${stateStyle.color}`}
+            className={`flex size-20 items-center justify-center rounded-overlay ${stateStyle.surface} ${stateStyle.color}`}
           >
             <Icon aria-hidden="true" className="size-9 stroke-[2.5]" />
           </motion.div>
         </div>
         <div className="mb-7 text-center">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
+          <Typography variant="title-1" render={<h1 />}>
             {props.title}
-          </h1>
+          </Typography>
           <p className="mx-auto mt-3 max-w-md leading-7 text-muted-foreground">
             {props.description}
           </p>
         </div>
-        <div className="mb-6 rounded-2xl border bg-card p-5 shadow-sm">
+        <Card className="mb-6 gap-0" padding="lg">
           <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-sm text-muted-foreground">
               {props.trackingLabel}
@@ -102,7 +108,7 @@ export function PaymentReceipt(props: PaymentReceiptProps) {
               </div>
             ))}
           </div>
-        </div>
+        </Card>
         <div className="space-y-2">{props.actions}</div>
       </motion.section>
     </main>

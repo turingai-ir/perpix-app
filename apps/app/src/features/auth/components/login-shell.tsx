@@ -8,7 +8,7 @@ import LoginArtwork from "./login-artwork";
 import AuthCelebration from "./auth-celebration";
 
 const PAGE_CLASS =
-  "scheme-dark flex min-h-dvh flex-col overflow-hidden bg-background bg-[radial-gradient(ellipse_44%_55%_at_72%_35%,var(--ambient-brand),transparent_82%),radial-gradient(ellipse_28%_35%_at_16%_80%,var(--ambient-media),transparent_80%)] px-[clamp(20px,5vw,80px)] pt-6 pb-5 text-foreground caret-primary max-md:px-4.5 max-md:py-4 [&_::selection]:bg-(--selection) [&_::selection]:text-(--selection-foreground)";
+  "flex min-h-dvh flex-col overflow-hidden px-[clamp(20px,5vw,80px)] pt-6 pb-5 text-foreground caret-primary max-md:px-4.5 max-md:py-4 [&_::selection]:bg-(--selection) [&_::selection]:text-(--selection-foreground)";
 
 /* Restyles the auth card/inputs/buttons rendered inside the login panel. */
 const FORMS_CLASS = [
@@ -24,7 +24,7 @@ const FORMS_CLASS = [
 ].join(" ");
 
 const FORM_SECTION_CLASS =
-  "relative isolate col-start-1 row-start-1 w-full max-w-127.5 justify-self-center overflow-hidden rounded-4xl border border-(--glass-border) bg-(--glass-surface-strong) bg-[radial-gradient(circle_at_95%_0%,var(--ambient-brand),transparent_42%)] p-[clamp(26px,3.1vw,42px)] text-foreground shadow-[0_28px_90px_color-mix(in_oklch,var(--shadow-ink)_60%,transparent),inset_0_1px_color-mix(in_oklch,var(--night-foreground)_12%,transparent),0_0_0_7px_color-mix(in_oklch,var(--night-foreground)_2%,transparent)] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-(image:--brand-gradient) before:shadow-[0_0_26px_var(--primary)] before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:bg-[radial-gradient(color-mix(in_oklch,var(--night-foreground)_7%,transparent)_0.7px,transparent_0.7px)] after:bg-size-[19px_19px] after:mask-[linear-gradient(135deg,transparent_35%,#000_100%)] after:content-[''] max-md:col-start-1 max-md:row-start-2 max-md:max-w-122.5 max-md:p-7.5 max-[390px]:p-6";
+  "relative isolate col-start-1 row-start-1 w-full max-w-127.5 justify-self-center overflow-hidden rounded-overlay glass p-[clamp(26px,3.1vw,42px)] text-foreground before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-(image:--brand-gradient) before:content-[''] max-md:col-start-1 max-md:row-start-2 max-md:max-w-122.5 max-md:p-7.5 max-[390px]:p-6";
 
 interface LoginShellProps extends PropsWithChildren {
   celebrating?: boolean;

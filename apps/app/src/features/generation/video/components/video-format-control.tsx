@@ -1,3 +1,4 @@
+import { Button } from "@perpix/ui/components/button";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -104,12 +105,13 @@ export function VideoFormatControl({
               <FormControl>
                 <PopoverTrigger
                   render={
-                    <button
+                    <Button
                       ref={field.ref}
                       type="button"
+                      variant="outline"
                       disabled={disabled}
                       data-testid={`video-${fieldName}-control`}
-                      className="hover-capable:hover:border-primary/50 hover-capable:hover:bg-accent flex min-h-11 w-full items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-start text-foreground transition-[border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none [&>span:nth-child(2)]:flex-1 [&>span:nth-child(2)]:font-semibold [&>span:nth-child(2)]:tabular-nums [&>svg:last-child]:text-muted-foreground"
+                      className="h-auto min-h-11 w-full justify-start px-3 py-1 text-start tabular-nums [&>span:nth-child(2)]:flex-1"
                       aria-label={`${label}: ${optionLabel(value)}`}
                       onBlur={field.onBlur}
                     />
@@ -123,7 +125,7 @@ export function VideoFormatControl({
               <PopoverContent
                 align="start"
                 side="top"
-                className="w-[min(300px,calc(100vw-32px))] rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-modal"
+                className="w-[min(300px,calc(100vw-32px))] p-inset-sm"
               >
                 <div className="px-0.5 pt-0.5 pb-2 text-xs font-bold text-muted-foreground">
                   {label}
@@ -134,10 +136,11 @@ export function VideoFormatControl({
                 >
                   <div className="grid grid-cols-3 gap-1.5">
                     {options.map((option) => (
-                      <button
+                      <Button
                         key={option}
                         type="button"
-                        className="hover-capable:hover:border-primary/50 hover-capable:hover:bg-accent relative grid min-h-16 cursor-pointer content-center justify-items-center gap-1.5 rounded-md border border-border bg-muted px-1 py-1.5 text-xs tabular-nums transition-[border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[selected=true]:border-primary data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground motion-reduce:transition-none [&>svg:last-child:not(:first-child)]:absolute [&>svg:last-child:not(:first-child)]:end-1.5 [&>svg:last-child:not(:first-child)]:top-1.5 [&>svg:last-child:not(:first-child)]:text-primary"
+                        variant={option === value ? "tinted" : "outline"}
+                        className="h-auto min-h-16 flex-col gap-1 px-1 py-2 text-footnote tabular-nums pointer-coarse:h-auto"
                         data-selected={option === value}
                         aria-pressed={option === value}
                         onClick={() => {
@@ -148,9 +151,12 @@ export function VideoFormatControl({
                         {icon(option)}
                         <span dir="ltr">{optionLabel(option)}</span>
                         {option === value && (
-                          <CheckIcon size={14} aria-hidden="true" />
+                          <CheckIcon
+                            className="absolute end-1 top-1"
+                            aria-hidden="true"
+                          />
                         )}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </ScrollArea>

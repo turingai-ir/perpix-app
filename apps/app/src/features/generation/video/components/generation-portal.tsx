@@ -10,7 +10,7 @@ export function VideoGenerationPortal({
 
   return (
     <section
-      className="relative w-full min-w-0 animate-portal-enter overflow-hidden rounded-xl border border-border bg-background shadow-modal inset-shadow-highlight-sm motion-reduce:animate-none sm:rounded-2xl"
+      className="relative w-full min-w-0 animate-portal-enter overflow-hidden rounded-card glass-flat motion-reduce:animate-none sm:rounded-overlay"
       data-video-generation-portal
       aria-label={t("pages.generation.video.generationLoading.content")}
     >

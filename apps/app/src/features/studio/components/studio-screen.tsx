@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import { Backdrop } from "@perpix/ui/components/backdrop";
-import { FluidBackdrop } from "@perpix/ui/components/fluid-backdrop";
 import { Typography } from "@perpix/ui/components/typography";
 import { cn } from "@perpix/ui/lib/utils";
 import { useViewportBreakpoint } from "@/shared/hooks";
@@ -31,7 +29,7 @@ interface StudioScreenProps {
 }
 
 /**
- * A studio page: floating glass bars over a colourful backdrop, and solid content that scrolls
+ * A studio page: floating glass bars over the app backdrop, and solid content that scrolls
  * under them edge to edge.
  */
 export function StudioScreen({
@@ -63,8 +61,6 @@ export function StudioScreen({
       style={typing ? { height: keyboard.height } : undefined}
       className="relative isolate flex h-dvh flex-col"
     >
-      <Backdrop />
-      <FluidBackdrop className="pointer-events-none absolute inset-0 -z-10 h-full in-data-canvas-busy:hidden" />
       <header
         hidden={typing}
         className="absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg"

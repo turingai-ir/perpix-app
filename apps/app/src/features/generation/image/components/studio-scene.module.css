@@ -5,10 +5,6 @@
   inset: 0;
   min-height: 100%;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 72% 20%, var(--ambient-brand), transparent 44%),
-    radial-gradient(ellipse at 16% 68%, var(--ambient-media), transparent 42%),
-    var(--background);
   pointer-events: none;
 }
 
@@ -21,24 +17,6 @@
 
 .networkCamera canvas {
   mix-blend-mode: screen;
-}
-
-.networkVignette {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      ellipse at 50% 45%,
-      transparent 8%,
-      rgb(0 0 0 / 18%) 52%,
-      rgb(0 0 0 / 64%) 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgb(0 0 0 / 42%),
-      transparent 17% 72%,
-      rgb(0 0 0 / 62%)
-    );
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -57,27 +35,13 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background:
-    radial-gradient(
-      ellipse at 50% 28%,
-      color-mix(in srgb, var(--primary) 13%, transparent),
-      transparent 24%
-    ),
-    radial-gradient(ellipse at 12% 58%, rgb(17 142 255 / 7%), transparent 28%),
-    #000;
+  mask-image: radial-gradient(
+    ellipse 80% 70% at 50% 34%,
+    #000 30%,
+    transparent 94%
+  );
   isolation: isolate;
   perspective: 600px;
-}
-
-.neuralStage::after {
-  position: absolute;
-  z-index: 10;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(to bottom, #000 0%, transparent 18% 76%, #000 100%),
-    radial-gradient(ellipse at 50% 34%, transparent 22%, #000 94%);
-  content: "";
 }
 
 .vaults i {
@@ -122,9 +86,9 @@
   width: 4px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: white;
+  background: var(--primary);
   box-shadow:
-    0 0 0.45rem white,
+    0 0 0.45rem var(--primary),
     0 0 1.25rem var(--primary);
   animation: nodeFire 2.4s ease-in-out infinite;
   animation-delay: calc(var(--node) * -0.2s);

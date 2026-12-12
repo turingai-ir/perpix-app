@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
+import { Button } from "@perpix/ui/components/button";
+import { Card } from "@perpix/ui/components/card";
+import { Input } from "@perpix/ui/components/input";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -105,22 +108,20 @@ export function VideoModelPicker({
             </DialogDescription>
           </div>
           <DialogClose
-            className="grid size-11 min-w-11 cursor-pointer place-items-center rounded-full border border-border bg-muted"
+            render={<Button variant="glass" size="icon-lg" shape="pill" />}
             aria-label={t("common.close")}
           >
-            <XIcon size={20} />
+            <XIcon aria-hidden="true" />
           </DialogClose>
         </div>
-        <label className="flex min-h-13 items-center gap-2.5 rounded-2xl border border-border bg-background/40 px-4 text-muted-foreground inset-shadow-highlight-sm [&_input]:h-11.5 [&_input]:w-full [&_input]:min-w-0 [&_input]:bg-transparent [&_input]:text-base [&_input]:text-foreground">
-          <SearchIcon size={18} aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label={t("pages.generation.video.studio.modelSearch")}
-            placeholder={t("pages.generation.video.studio.modelSearch")}
-          />
-        </label>
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          aria-label={t("pages.generation.video.studio.modelSearch")}
+          placeholder={t("pages.generation.video.studio.modelSearch")}
+          startIcon={<SearchIcon size={18} aria-hidden="true" />}
+        />
         <ScrollArea
           className="max-h-[min(58dvh,500px)] min-h-0"
           viewportClassName="max-h-[inherit]"
@@ -129,10 +130,12 @@ export function VideoModelPicker({
             {matches.map((item) => {
               const modelName = item.display_name || item.name;
               return (
-                <button
-                  type="button"
+                <Card
+                  render={<button type="button" />}
+                  interactive
+                  selected={item.uuid === model.currentModel}
                   key={item.uuid}
-                  className="hover-capable:hover:-translate-y-0.5 hover-capable:hover:border-primary/30 hover-capable:hover:bg-accent/60 relative grid min-h-37 w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-3.5 rounded-2xl border border-border bg-card p-4 text-start transition-[translate,scale,border-color,background-color,box-shadow] duration-150 ease-out-quint active:scale-[0.96] aria-pressed:border-primary/50 aria-pressed:bg-accent motion-reduce:transition-none max-[720px]:min-h-30"
+                  className="grid min-h-37 w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 text-start max-[720px]:min-h-30"
                   aria-label={modelName}
                   aria-pressed={item.uuid === model.currentModel}
                   onClick={() => {
@@ -172,7 +175,7 @@ export function VideoModelPicker({
                       <CheckIcon size={15} aria-hidden="true" />
                     </span>
                   )}
-                </button>
+                </Card>
               );
             })}
             {!matches.length && (

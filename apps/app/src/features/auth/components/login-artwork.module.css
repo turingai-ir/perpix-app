@@ -41,6 +41,16 @@
     logoReveal 1.8s cubic-bezier(0.22, 1, 0.36, 1) both,
     logoFloat 8s 1.8s ease-in-out infinite;
 }
+/* The logo file has a black plate that `screen` only hides on dark: mask it out on the light theme. */
+:global(.light) .heroLogo {
+  mix-blend-mode: normal;
+  mask-image:
+    url("/android-chrome-512x512.png"),
+    radial-gradient(ellipse at 50% 44%, #000 28%, transparent 69%);
+  mask-mode: luminance, alpha;
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+}
 .orbit {
   position: absolute;
   width: 84%;

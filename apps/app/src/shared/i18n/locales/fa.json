@@ -1789,6 +1789,12 @@
     "profile": {
       "navigationLabel": "بخش‌های پروفایل",
       "pageTitle": "حساب من",
+      "appearance": {
+        "title": "ظاهر برنامه",
+        "description": "تم تیره یا روشن رو انتخاب کن؛ روی همین دستگاه می‌مونه.",
+        "dark": "تیره",
+        "light": "روشن"
+      },
       "finance": {
         "eyebrow": "حساب و پرداخت‌های تو",
         "paymentsTitle": "همهٔ پرداخت‌هات یه‌جا",

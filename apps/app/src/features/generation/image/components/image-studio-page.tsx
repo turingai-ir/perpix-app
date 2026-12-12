@@ -3,7 +3,6 @@ import { useParams } from "react-router";
 import { SparklesIcon } from "@animateicons/react/lucide";
 import StudioLogo from "./studio-logo";
 import { NeuralNetworkBackground } from "./neural-network-background";
-import { cn } from "@/shared/lib/utils";
 import {
   STUDIO_CONTENT_CLASS,
   STUDIO_DOCK_CLASS,
@@ -112,14 +111,7 @@ const GenerationImageSession: FC = () => {
               </div>
             ) : null}
 
-            <div
-              data-generation-composer
-              className={cn(
-                STUDIO_DOCK_CLASS,
-                !shouldShowIntro &&
-                  "bg-linear-to-t from-background via-background/95 to-transparent max-sm:bg-none",
-              )}
-            >
+            <div data-generation-composer className={STUDIO_DOCK_CLASS}>
               <ImageComparison
                 disabled={isBusy}
                 items={comparisonItems}

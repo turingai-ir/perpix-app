@@ -2,8 +2,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* No body background: it would paint over the app backdrop (a `-z-10` layer). The page colour comes
+     from the backdrop itself, and `<html>` carries the pre-CSS colour from index.html. */
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
   }
   ::selection {
     background: var(--selection);

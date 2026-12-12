@@ -73,9 +73,10 @@ export const GenerationPromptBox: FC<GenerationPromptBoxProps> = ({
   return (
     <Card
       data-generation-composer-card
+      variant={primaryActionLabel ? "glass" : "flat"}
       className={
         primaryActionLabel
-          ? "w-full min-w-0 rounded-3xl border border-night-foreground/10 bg-night/88 p-4 shadow-modal ring-1 ring-night-foreground/5 backdrop-blur-2xl supports-[backdrop-filter]:bg-night/72 sm:p-5"
+          ? "w-full min-w-0 rounded-overlay sm:p-inset-lg"
           : "w-full min-w-0 overflow-hidden px-2"
       }
     >

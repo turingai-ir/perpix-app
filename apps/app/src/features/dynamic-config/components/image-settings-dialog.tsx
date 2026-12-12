@@ -14,11 +14,11 @@ import {
   DialogTitle,
 } from "@perpix/ui/components/dialog";
 import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerTitle,
-} from "@/shared/ui/drawer";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@perpix/ui/components/sheet";
 import { useAppTranslate } from "@/shared/hooks";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { ImageSettingsFields } from "./image-settings-fields";
@@ -46,10 +46,10 @@ export function ImageSettingsDialog({
   const [validating, setValidating] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const settings = useImageSettings(dynamicForm, fieldNames);
-  const Root = mobile ? Drawer : Dialog;
-  const Content = mobile ? DrawerContent : DialogContent;
-  const Title = mobile ? DrawerTitle : DialogTitle;
-  const Description = mobile ? DrawerDescription : DialogDescription;
+  const Root = mobile ? Sheet : Dialog;
+  const Content = mobile ? SheetContent : DialogContent;
+  const Title = mobile ? SheetTitle : DialogTitle;
+  const Description = mobile ? SheetDescription : DialogDescription;
   const title = t("pages.generation.image.studio.optionalSettings");
   const confirm = async () => {
     setValidating(true);
@@ -74,11 +74,7 @@ export function ImageSettingsDialog({
   if (!settings.visible.length) return null;
 
   return (
-    <Root
-      open={open}
-      onOpenChange={setOpen}
-      {...(mobile ? { autoFocus: true } : {})}
-    >
+    <Root open={open} onOpenChange={setOpen}>
       <Button
         ref={triggerRef}
         type="button"
@@ -104,19 +100,8 @@ export function ImageSettingsDialog({
         )}
       </Button>
       <Content
-        className={cn(
-          "flex max-h-[min(820px,calc(100dvh-48px))] w-[calc(100vw-48px)] max-w-140 flex-col gap-0 overflow-hidden rounded-3xl border-[color-mix(in_srgb,var(--foreground)_14%,var(--border))] bg-popover/94 bg-[radial-gradient(circle_at_85%_-10%,color-mix(in_srgb,var(--primary)_13%,transparent),transparent_38%)] p-0 shadow-[inset_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent),0_28px_100px_color-mix(in_oklch,var(--shadow-ink)_52%,transparent)] motion-reduce:animate-none motion-reduce:transition-none",
-          "data-[slot=drawer-content]:max-h-[90dvh] data-[slot=drawer-content]:w-full data-[slot=drawer-content]:max-w-none data-[slot=drawer-content]:rounded-t-3xl data-[slot=drawer-content]:rounded-b-none",
-          "contrast-more:border-foreground",
-        )}
-        {...(mobile
-          ? {
-              onCloseAutoFocus: (event: Event) => {
-                event.preventDefault();
-                triggerRef.current?.focus();
-              },
-            }
-          : { finalFocus: triggerRef })}
+        className="flex max-h-[min(820px,calc(100dvh-48px))] w-[calc(100vw-48px)] max-w-140 flex-col gap-0 overflow-hidden p-0 max-md:w-full max-md:max-w-none"
+        finalFocus={triggerRef}
       >
         <header
           className={cn(
@@ -166,7 +151,7 @@ export function ImageSettingsDialog({
             />
           </div>
         </ScrollArea>
-        <footer className="flex-none border-t border-[color-mix(in_srgb,var(--foreground)_14%,var(--border))] bg-[color-mix(in_srgb,var(--muted)_42%,var(--popover))] px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] shadow-overlay contrast-more:border-foreground md:px-6 md:pt-4 md:pb-5">
+        <footer className="flex-none border-t border-border px-5 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] contrast-more:border-foreground md:px-6 md:pt-4 md:pb-5">
           <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
             {t("pages.generation.image.studio.settings.liveHint")}
           </p>

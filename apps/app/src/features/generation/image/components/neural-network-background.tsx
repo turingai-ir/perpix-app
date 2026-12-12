@@ -44,7 +44,6 @@ export function NeuralNetworkBackground() {
           />
         ) : null}
       </motion.div>
-      <span className={styles.networkVignette} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useAtomValue } from "jotai";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
   CircleCheckIcon,
@@ -10,6 +11,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { cn } from "@/shared/lib/utils";
+import { globalAtom } from "@/shared/state";
 
 const Toaster = ({
   className,
@@ -17,10 +19,11 @@ const Toaster = ({
   toastOptions,
   ...props
 }: ToasterProps) => {
+  const theme = useAtomValue(globalAtom).theme;
+
   return (
     <Sonner
-      // Follows the device through `prefers-color-scheme`.
-      theme="system"
+      theme={theme}
       className={cn("toaster group", className)}
       icons={{
         success: <CircleCheckIcon className="size-4" />,

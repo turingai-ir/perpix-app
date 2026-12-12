@@ -21,6 +21,17 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#08090d" />
+    <script>
+      // The saved theme, before the first paint (same key and shape as `globalAtom`).
+      try {
+        if (
+          JSON.parse(localStorage.getItem("global-state")).theme === "light"
+        ) {
+          document.documentElement.classList.replace("dark", "light");
+          document.documentElement.style.background = "#f5f6fb";
+        }
+      } catch {}
+    </script>
     <meta
       name="description"
       content="با پرپیکس ایده‌ات رو به عکس یا ویدیو تبدیل کن. مدل موردنظرت رو انتخاب کن و ساختش رو شروع کن."

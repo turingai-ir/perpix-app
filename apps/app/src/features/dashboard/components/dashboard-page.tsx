@@ -3,7 +3,6 @@ import { Link as RouterLink } from "react-router";
 import { CoinsIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
-import { FluidBackdrop } from "@perpix/ui/components/fluid-backdrop";
 import {
   Tabs,
   TabsContent,
@@ -51,7 +50,6 @@ export const DashboardPage: FC = () => {
       className="relative isolate min-h-full w-full overflow-clip text-foreground"
       data-dashboard-page
     >
-      <FluidBackdrop className="pointer-events-none fixed inset-0 z-0 h-dvh" />
       <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-block px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-6 sm:gap-section sm:px-5 sm:py-6">
         {/* Greeting: large title + one line of context, token balance on the side */}
         <header className="flex items-end justify-between gap-3 pt-2">

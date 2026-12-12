@@ -15,11 +15,11 @@ import {
   DialogTitle,
 } from "@perpix/ui/components/dialog";
 import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerTitle,
-} from "@/shared/ui/drawer";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@perpix/ui/components/sheet";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 
 const WalletChargeMobileContext = createContext(false);
@@ -31,13 +31,13 @@ type WalletChargeTextProps = Pick<
 
 export function WalletChargeTitle(props: WalletChargeTextProps) {
   const mobile = useContext(WalletChargeMobileContext);
-  return mobile ? <DrawerTitle {...props} /> : <DialogTitle {...props} />;
+  return mobile ? <SheetTitle {...props} /> : <DialogTitle {...props} />;
 }
 
 export function WalletChargeDescription(props: WalletChargeTextProps) {
   const mobile = useContext(WalletChargeMobileContext);
   return mobile ? (
-    <DrawerDescription {...props} />
+    <SheetDescription {...props} />
   ) : (
     <DialogDescription {...props} />
   );
@@ -57,13 +57,13 @@ export function WalletChargeSurface({
   onOpenChange,
 }: WalletChargeSurfaceProps) {
   const mobile = useIsMobile();
-  const Root = mobile ? Drawer : Dialog;
-  const Content = mobile ? DrawerContent : DialogContent;
+  const Root = mobile ? Sheet : Dialog;
+  const Content = mobile ? SheetContent : DialogContent;
 
   return (
     <WalletChargeMobileContext value={mobile}>
       <Root open={open} onOpenChange={onOpenChange}>
-        <Content className="flex max-h-[90dvh] flex-col overflow-hidden border-border bg-popover p-0 shadow-2xl sm:max-w-lg">
+        <Content className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
           <Button
             type="button"
             size="icon"
