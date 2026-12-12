@@ -38,7 +38,7 @@ export function SmartHighlightSection({
   return (
     <section
       aria-label={t("features.studio.caption.highlight.title")}
-      className="flex flex-col gap-block rounded-card border border-border/50 bg-muted/40 p-inset"
+      className="flex flex-col gap-block rounded-card glass-flat p-inset"
     >
       <div>
         <h3 className="text-subhead font-medium">

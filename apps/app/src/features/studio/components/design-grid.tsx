@@ -59,7 +59,7 @@ function SkeletonCards({
       {Array.from({ length: count }, (_, index) => (
         <li
           key={index}
-          className="flex items-center gap-block rounded-card bg-card p-inset-sm shadow-raised md:flex-col md:items-stretch md:gap-group"
+          className="flex items-center gap-block rounded-card glass-flat p-inset-sm md:flex-col md:items-stretch md:gap-group"
         >
           <Skeleton
             variant="subtle"

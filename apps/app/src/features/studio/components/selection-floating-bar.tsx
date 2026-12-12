@@ -51,7 +51,7 @@ export function SelectionFloatingBar({
 
   return (
     <div
-      className="rounded-pill border-border-hairline pointer-events-auto absolute z-20 flex -translate-x-1/2 items-center gap-0.5 border bg-background/90 px-1.5 py-1 shadow-popover backdrop-blur-md"
+      className="pointer-events-auto absolute z-20 flex -translate-x-1/2 items-center gap-1 rounded-full glass px-2 py-1"
       style={{
         left: Math.min(
           Math.max(box.x * scale, 72),

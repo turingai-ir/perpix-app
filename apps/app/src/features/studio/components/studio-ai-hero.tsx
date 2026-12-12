@@ -43,7 +43,7 @@ export function StudioAiHero({ onCreate }: StudioAiHeroProps) {
       >
         <div className="flex flex-col items-center gap-block">
           <Badge variant="brand" size="default" className="gap-1.5">
-            <SparklesIcon className="size-3.5" aria-hidden />
+            <SparklesIcon className="size-4" aria-hidden />
             {t("features.studio.list.aiBadge")}
           </Badge>
           <div className="flex flex-col items-center gap-group">
@@ -74,7 +74,7 @@ export function StudioAiHero({ onCreate }: StudioAiHeroProps) {
           {CAPABILITIES.map(({ key, Icon }) => (
             <li
               key={key}
-              className="flex flex-col gap-1 rounded-card border border-border/50 bg-background/50 p-3 sm:gap-group sm:p-inset"
+              className="flex flex-col gap-1 rounded-card glass-flat p-3 sm:gap-group sm:p-inset"
             >
               <div className="flex size-8 items-center justify-center rounded-control bg-primary/10 text-primary">
                 <Icon className="size-4" aria-hidden />

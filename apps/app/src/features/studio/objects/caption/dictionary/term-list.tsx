@@ -34,13 +34,13 @@ export function TermList({ terms, limit }: TermListProps) {
         <Typography
           variant="subhead"
           tone="muted"
-          className="rounded-card bg-muted/50 p-inset text-balance"
+          className="rounded-card glass-flat p-inset text-balance"
         >
           {t("features.studio.caption.dictionary.empty")}
         </Typography>
       ) : (
         <ul
-          className="divide-y divide-border/50 overflow-hidden rounded-card border border-border/50"
+          className="divide-y divide-border/50 overflow-hidden rounded-card glass-flat"
           data-testid="dictionary-terms"
         >
           {terms.map((term) => (
@@ -59,7 +59,7 @@ export function TermList({ terms, limit }: TermListProps) {
                       {term.variants.join("، ")}
                     </Typography>
                     <ArrowLeftIcon
-                      className="size-3.5 text-muted-foreground ltr:rotate-180"
+                      className="size-4 text-muted-foreground ltr:rotate-180"
                       aria-hidden
                     />
                   </>

@@ -44,7 +44,7 @@ export function TermForm() {
 
   return (
     <form
-      className="flex flex-col gap-block rounded-card border border-border/50 p-inset"
+      className="flex flex-col gap-block rounded-card glass-flat p-inset"
       onSubmit={(event) => {
         event.preventDefault();
         void add();

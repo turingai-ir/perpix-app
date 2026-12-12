@@ -222,7 +222,7 @@ export function AutoCaptionPanel({
           />
         ) : (
           <div className="flex flex-col gap-block">
-            <div className="flex items-center gap-2.5 rounded-card border border-border/50 bg-muted/50 px-inset py-2.5 max-sm:hidden">
+            <div className="flex items-center gap-2.5 rounded-card glass-flat px-inset py-2.5 max-sm:hidden">
               <Badge variant="brand" size="sm" className="shrink-0 gap-1">
                 {working ? (
                   <span
@@ -293,7 +293,7 @@ export function AutoCaptionPanel({
                 ))}
               </ToggleGroup>
             </div>
-            <div className="divide-y divide-border/50 overflow-hidden rounded-card border border-border/50">
+            <div className="divide-y divide-border/50 overflow-hidden rounded-card glass-flat">
               <label
                 htmlFor={latinWordsId}
                 className="flex cursor-pointer items-center justify-between gap-group p-inset"

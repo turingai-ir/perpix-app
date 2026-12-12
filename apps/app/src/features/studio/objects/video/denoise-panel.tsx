@@ -108,7 +108,7 @@ export function DenoisePanel({
           </div>
         ) : null}
         {state === "off" ? (
-          <ul className="flex flex-col gap-2.5 rounded-card border border-border/50 bg-muted/40 p-inset">
+          <ul className="flex flex-col gap-2.5 rounded-card glass-flat p-inset">
             {POINTS.map((point) => (
               <li key={point} className="flex items-start gap-2">
                 <span

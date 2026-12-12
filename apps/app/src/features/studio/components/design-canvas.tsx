@@ -271,7 +271,7 @@ export function DesignCanvas({
                 variant="glass"
                 shape="pill"
                 aria-label={t("features.studio.timeline.play")}
-                className="pointer-events-auto size-12 bg-background/60 text-foreground shadow-popover backdrop-blur-sm hover:bg-background/80"
+                className="pointer-events-auto size-12"
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={(event) => {
                   event.stopPropagation();

@@ -87,7 +87,7 @@ export function VideoStartPicker({
 
     return (
       <div
-        className="flex items-center gap-3 rounded-card border border-border bg-card p-3"
+        className="flex items-center gap-3 rounded-card glass-flat p-3"
         data-testid="create-video-preview"
       >
         <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-control bg-muted">

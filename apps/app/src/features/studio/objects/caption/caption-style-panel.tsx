@@ -254,7 +254,7 @@ export function CaptionStylePanel({
           </div>
         ) : null}
         <SmartHighlightSection object={object} onChange={onChange} />
-        <div className="divide-y divide-border/50 rounded-card border border-border/50 bg-muted/40">
+        <div className="divide-y divide-border/50 rounded-card glass-flat">
           <section
             aria-label={t("features.studio.caption.position")}
             className="flex flex-wrap items-center justify-between gap-group p-inset"
