@@ -1,0 +1,153 @@
+[
+  {
+    "op": "push",
+    "x": 540,
+    "y": 1221.6888888888889,
+    "scaleX": 0.972611453125,
+    "scaleY": 0.972611453125,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 0.8174096875000001
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": -99.55555555555556,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -343.5376196967231,
+      "y": -448,
+      "width": 687.0752393934462,
+      "height": 696.8888888888889
+    }
+  },
+  {
+    "op": "push",
+    "x": -165.7598419189453,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "امروز",
+    "font": "700 142.22222222222223px Digi Aladin",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": {
+      "kind": "linear",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": 142.22222222222223
+      },
+      "stops": [
+        [0, "#ffb3e1"],
+        [1, "#9fa8ff"]
+      ]
+    },
+    "shadow": {
+      "color": "#3b1d8f",
+      "blur": 21.333333333333332,
+      "offsetX": 0,
+      "offsetY": 8.88888888888889
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 99.55555555555556,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -481.8675604926215,
+      "y": -448,
+      "width": 963.735120985243,
+      "height": 696.8888888888889
+    }
+  },
+  {
+    "op": "push",
+    "x": -304.08978271484375,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "می‌خواهیم",
+    "font": "700 142.22222222222223px Digi Aladin",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": {
+      "kind": "linear",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": 142.22222222222223
+      },
+      "stops": [
+        [0, "#ffb3e1"],
+        [1, "#9fa8ff"]
+      ]
+    },
+    "shadow": {
+      "color": "#3b1d8f",
+      "blur": 21.333333333333332,
+      "offsetX": 0,
+      "offsetY": 8.88888888888889
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  }
+]

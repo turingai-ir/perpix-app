@@ -1,0 +1,135 @@
+[
+  {
+    "op": "push",
+    "x": 534.5847788942223,
+    "y": 1216.711111111111,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": -0.019452627080871976,
+    "opacity": 0.9071322600000002
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": -102.04444444444444,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -333.29430304633246,
+      "y": -454.75555555555553,
+      "width": 666.5886060926649,
+      "height": 705.4222222222222
+    }
+  },
+  {
+    "op": "push",
+    "x": -155.5165252685547,
+    "y": -72.88888888888889
+  },
+  {
+    "op": "text",
+    "text": "امروز",
+    "font": "900 145.77777777777777px Dastkhat",
+    "lineHeight": 145.77777777777777,
+    "direction": "rtl",
+    "fill": "#ffffff",
+    "stroke": {
+      "color": "#2a0b66",
+      "width": 19.555555555555554,
+      "join": "round"
+    },
+    "shadow": {
+      "color": "#7b2cff",
+      "blur": 24.888888888888886,
+      "offsetX": 0,
+      "offsetY": 12.444444444444443
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 102.04444444444444,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -508.455084906684,
+      "y": -454.75555555555553,
+      "width": 1016.910169813368,
+      "height": 705.4222222222222
+    }
+  },
+  {
+    "op": "push",
+    "x": -330.67730712890625,
+    "y": -72.88888888888889
+  },
+  {
+    "op": "text",
+    "text": "می‌خواهیم",
+    "font": "900 145.77777777777777px Dastkhat",
+    "lineHeight": 145.77777777777777,
+    "direction": "rtl",
+    "fill": "#ffffff",
+    "stroke": {
+      "color": "#2a0b66",
+      "width": 19.555555555555554,
+      "join": "round"
+    },
+    "shadow": {
+      "color": "#7b2cff",
+      "blur": 24.888888888888886,
+      "offsetX": 0,
+      "offsetY": 12.444444444444443
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  }
+]

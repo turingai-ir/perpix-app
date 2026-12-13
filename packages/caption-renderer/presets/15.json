@@ -1,0 +1,176 @@
+{
+  "name": "گیمینگ بنفش",
+  "sort_order": 15,
+  "schema_version": 1,
+  "config": {
+    "version": 1,
+    "requires": [],
+    "base": {
+      "font": {
+        "family": "Dastkhat",
+        "size": 82,
+        "weight": 900,
+        "italic": false
+      },
+      "text": {
+        "uppercase": false,
+        "align": "center",
+        "lineHeight": 1.4,
+        "letterSpacing": 0
+      },
+      "fill": {
+        "color": "#ffffff",
+        "gradient": {
+          "enabled": false,
+          "from": "#ffffff",
+          "to": "#9ad1ff"
+        },
+        "palette": []
+      },
+      "stroke": {
+        "width": 11,
+        "color": "#2a0b66"
+      },
+      "shadow": {
+        "enabled": true,
+        "color": "#7b2cff",
+        "blur": 14,
+        "offsetX": 0,
+        "offsetY": 7,
+        "opacity": 0.9
+      }
+    },
+    "layout": {
+      "anchor": "bottom",
+      "offset": 0.26,
+      "maxWidth": 0.86,
+      "wordsPerPage": 3,
+      "pauseMs": 700,
+      "safeZone": "none"
+    },
+    "box": {
+      "enabled": false,
+      "color": "#000000",
+      "opacity": 0.6,
+      "padding": 24,
+      "radius": 20
+    },
+    "states": {
+      "upcoming": {},
+      "active": {},
+      "spoken": {}
+    },
+    "roles": {
+      "key": {
+        "color": "#3dff5a",
+        "scale": 1.35,
+        "weight": 900
+      }
+    },
+    "roleRules": [],
+    "animators": [
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 200,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "opacity": [0, 1],
+          "skewX": [-12, 0],
+          "x": [-0.4, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": ["key"],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 260,
+        "delayMs": 60,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.6, 1]
+        },
+        "jitter": {
+          "rotate": 3,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "exit",
+        "from": "page",
+        "durationMs": 100,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "linear",
+        "props": {
+          "opacity": [1, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      }
+    ],
+    "decorations": [
+      {
+        "kind": "frame",
+        "select": {
+          "roles": ["key"],
+          "states": []
+        },
+        "color": "#3dff5a",
+        "size": 5,
+        "radius": 10,
+        "reveal": "sweep",
+        "count": 6
+      }
+    ],
+    "emoji": {
+      "enabled": true,
+      "size": 0.9
+    }
+  }
+}

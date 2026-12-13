@@ -1,0 +1,177 @@
+{
+  "name": "وی‌اچ‌اس رترو",
+  "sort_order": 20,
+  "schema_version": 1,
+  "config": {
+    "version": 1,
+    "requires": [],
+    "base": {
+      "font": {
+        "family": "Dastkhat",
+        "size": 80,
+        "weight": 800,
+        "italic": false
+      },
+      "text": {
+        "uppercase": false,
+        "align": "center",
+        "lineHeight": 1.4,
+        "letterSpacing": 0
+      },
+      "fill": {
+        "color": "#f4f4ff",
+        "gradient": {
+          "enabled": false,
+          "from": "#ffffff",
+          "to": "#9ad1ff"
+        },
+        "palette": []
+      },
+      "stroke": {
+        "width": 0,
+        "color": "#000000"
+      },
+      "shadow": {
+        "enabled": true,
+        "color": "#00e5ff",
+        "blur": 0,
+        "offsetX": 6,
+        "offsetY": 0,
+        "opacity": 0.9
+      }
+    },
+    "layout": {
+      "anchor": "bottom",
+      "offset": 0.26,
+      "maxWidth": 0.86,
+      "wordsPerPage": 3,
+      "pauseMs": 700,
+      "safeZone": "none"
+    },
+    "box": {
+      "enabled": false,
+      "color": "#000000",
+      "opacity": 0.6,
+      "padding": 24,
+      "radius": 20
+    },
+    "states": {
+      "upcoming": {},
+      "active": {},
+      "spoken": {}
+    },
+    "roles": {
+      "key": {
+        "color": "#ff3df2",
+        "scale": 1.3,
+        "weight": 900
+      }
+    },
+    "roleRules": [],
+    "animators": [
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 260,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power2.out",
+        "props": {
+          "opacity": [0, 1],
+          "blur": [8, 0],
+          "skewX": [-10, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0.06,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": ["key"],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 260,
+        "delayMs": 60,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.7, 1],
+          "blur": [10, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "exit",
+        "from": "page",
+        "durationMs": 110,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "linear",
+        "props": {
+          "opacity": [1, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      }
+    ],
+    "decorations": [
+      {
+        "kind": "shine",
+        "select": {
+          "roles": ["key"],
+          "states": []
+        },
+        "color": "#ffffff",
+        "size": 12,
+        "radius": 24,
+        "reveal": "fade",
+        "count": 6
+      }
+    ],
+    "emoji": {
+      "enabled": true,
+      "size": 0.9
+    }
+  }
+}

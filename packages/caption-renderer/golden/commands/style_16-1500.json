@@ -1,0 +1,75 @@
+[
+  {
+    "op": "push",
+    "x": 540,
+    "y": 1311.2888888888888,
+    "scaleX": 0.8208210059171598,
+    "scaleY": 0.8208210059171598,
+    "rotation": -2.5117972022163992,
+    "skewX": 0,
+    "opacity": 0.40273668639053256
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -360.1099616156684,
+      "y": -475.0222222222222,
+      "width": 720.2199232313368,
+      "height": 731.0222222222221
+    }
+  },
+  {
+    "op": "push",
+    "x": -182.33218383789062,
+    "y": -78.22222222222221
+  },
+  {
+    "op": "text",
+    "text": "امروز",
+    "font": "700 156.44444444444443px Far Khodkar",
+    "lineHeight": 156.44444444444443,
+    "direction": "rtl",
+    "fill": "#ffe600",
+    "stroke": {
+      "color": "#111111",
+      "width": 19.555555555555554,
+      "join": "round"
+    },
+    "shadow": {
+      "color": "#ff2d55",
+      "blur": 0,
+      "offsetX": 14.222222222222221,
+      "offsetY": 16
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  }
+]

@@ -13,6 +13,16 @@ import p09 from "../presets/09.json";
 import p10 from "../presets/10.json";
 import p11 from "../presets/11.json";
 import p12 from "../presets/12.json";
+import p13 from "../presets/13.json";
+import p14 from "../presets/14.json";
+import p15 from "../presets/15.json";
+import p16 from "../presets/16.json";
+import p17 from "../presets/17.json";
+import p18 from "../presets/18.json";
+import p19 from "../presets/19.json";
+import p20 from "../presets/20.json";
+import p21 from "../presets/21.json";
+import p22 from "../presets/22.json";
 
 interface PresetFile {
   name: string;
@@ -25,7 +35,30 @@ export const PRESET_REFERENCES: Record<
   { title: string; template: CaptionTemplate }
 > = Object.fromEntries(
   (
-    [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10, p11, p12] as PresetFile[]
+    [
+      p01,
+      p02,
+      p03,
+      p04,
+      p05,
+      p06,
+      p07,
+      p08,
+      p09,
+      p10,
+      p11,
+      p12,
+      p13,
+      p14,
+      p15,
+      p16,
+      p17,
+      p18,
+      p19,
+      p20,
+      p21,
+      p22,
+    ] as PresetFile[]
   ).map((file, index) => [
     `style_${String(index + 1).padStart(2, "0")}`,
     { title: file.name, template: normalizeTemplate(file.config) },

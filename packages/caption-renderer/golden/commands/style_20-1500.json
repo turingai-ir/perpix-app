@@ -1,0 +1,134 @@
+[
+  {
+    "op": "push",
+    "x": 534.2495099948369,
+    "y": 1221.6888888888889,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": -0.07960901706990806,
+    "opacity": 0.5448338643604917,
+    "blur": {
+      "radius": 6.473473929095228,
+      "bounds": {
+        "x": -427.8046671549479,
+        "y": -305.77777777777777,
+        "width": 855.6093343098958,
+        "height": 611.5555555555555
+      }
+    }
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": -99.55555555555556,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -327.982428656684,
+      "y": -448,
+      "width": 655.964857313368,
+      "height": 696.8888888888889
+    }
+  },
+  {
+    "op": "push",
+    "x": -150.20465087890625,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "امروز",
+    "font": "800 142.22222222222223px Dastkhat",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": "#f4f4ff",
+    "shadow": {
+      "color": "#00e5ff",
+      "blur": 0,
+      "offsetX": 10.666666666666666,
+      "offsetY": 0
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 99.55555555555556,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -498.915778266059,
+      "y": -448,
+      "width": 997.831556532118,
+      "height": 696.8888888888889
+    }
+  },
+  {
+    "op": "push",
+    "x": -321.13800048828125,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "می‌خواهیم",
+    "font": "800 142.22222222222223px Dastkhat",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": "#f4f4ff",
+    "shadow": {
+      "color": "#00e5ff",
+      "blur": 0,
+      "offsetX": 10.666666666666666,
+      "offsetY": 0
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  }
+]

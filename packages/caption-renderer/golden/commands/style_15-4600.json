@@ -1,0 +1,122 @@
+[
+  {
+    "op": "push",
+    "x": 540,
+    "y": 1318.7555555555555,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": -174.1816702609592,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -336.07013617621527,
+      "y": -454.75555555555553,
+      "width": 672.1402723524305,
+      "height": 705.4222222222222
+    }
+  },
+  {
+    "op": "push",
+    "x": -158.2923583984375,
+    "y": -72.88888888888889
+  },
+  {
+    "op": "text",
+    "text": "ساده",
+    "font": "900 145.77777777777777px Dastkhat",
+    "lineHeight": 145.77777777777777,
+    "direction": "rtl",
+    "fill": "#ffffff",
+    "stroke": {
+      "color": "#2a0b66",
+      "width": 19.555555555555554,
+      "join": "round"
+    },
+    "shadow": {
+      "color": "#7b2cff",
+      "blur": 24.888888888888886,
+      "offsetX": 0,
+      "offsetY": 12.444444444444443
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 178.7012472873264,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -331.5505591498481,
+      "y": -454.75555555555553,
+      "width": 663.1011182996962,
+      "height": 705.4222222222222
+    }
+  },
+  {
+    "op": "push",
+    "x": -153.7727813720703,
+    "y": -72.88888888888889
+  },
+  {
+    "op": "text",
+    "text": "خیلی",
+    "font": "900 145.77777777777777px Dastkhat",
+    "lineHeight": 145.77777777777777,
+    "direction": "rtl",
+    "fill": "#ffffff",
+    "stroke": {
+      "color": "#2a0b66",
+      "width": 19.555555555555554,
+      "join": "round"
+    },
+    "shadow": {
+      "color": "#7b2cff",
+      "blur": 24.888888888888886,
+      "offsetX": 0,
+      "offsetY": 12.444444444444443
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  }
+]

@@ -1,0 +1,191 @@
+[
+  {
+    "op": "push",
+    "x": 540,
+    "y": 1321.2444444444443,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": -253.70588158501522,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -335.44754706488715,
+      "y": -448,
+      "width": 670.8950941297743,
+      "height": 696.8888888888889
+    }
+  },
+  {
+    "op": "push",
+    "x": -157.66976928710938,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "همه،",
+    "font": "900 142.22222222222223px Dastkhat",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": "#1b1b1f",
+    "stroke": {
+      "color": "#ffffff",
+      "width": 28.444444444444443,
+      "join": "round"
+    },
+    "shadow": {
+      "color": "#000000",
+      "blur": 21.333333333333332,
+      "offsetX": 0,
+      "offsetY": 10.666666666666666
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 6.45819091796875,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -240.44985877143012,
+      "y": -448,
+      "width": 480.89971754286023,
+      "height": 696.8888888888889
+    }
+  },
+  {
+    "op": "push",
+    "x": -62.672080993652344,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "به",
+    "font": "900 142.22222222222223px Dastkhat",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": "#1b1b1f",
+    "stroke": {
+      "color": "#ffffff",
+      "width": 28.444444444444443,
+      "join": "round"
+    },
+    "shadow": {
+      "color": "#000000",
+      "blur": 21.333333333333332,
+      "offsetX": 0,
+      "offsetY": 10.666666666666666
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 260.16407250298397,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -328.9893561469184,
+      "y": -448,
+      "width": 657.9787122938368,
+      "height": 696.8888888888889
+    }
+  },
+  {
+    "op": "push",
+    "x": -151.21157836914062,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "سلام",
+    "font": "900 142.22222222222223px Dastkhat",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": "#1b1b1f",
+    "stroke": {
+      "color": "#ffffff",
+      "width": 28.444444444444443,
+      "join": "round"
+    },
+    "shadow": {
+      "color": "#000000",
+      "blur": 21.333333333333332,
+      "offsetX": 0,
+      "offsetY": 10.666666666666666
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": -180.62222222222223,
+    "scaleX": 1,
+    "scaleY": 1,
+    "offsetX": 79.85321044921875,
+    "offsetY": 64,
+    "opacity": 1
+  },
+  {
+    "op": "text",
+    "text": "👋",
+    "font": "normal 128px sans-serif",
+    "lineHeight": 128,
+    "direction": "inherit",
+    "fill": "#ffffff",
+    "shadowOnStroke": true
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  }
+]

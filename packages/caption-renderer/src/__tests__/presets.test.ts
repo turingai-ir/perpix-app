@@ -1,6 +1,7 @@
 // @ts-nocheck -- reads files with Node, whose types this package does not load
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
+import { evaluate } from "../animators";
 import { normalizeTemplate } from "../normalize";
 import { CaptionRenderer } from "../renderer";
 import { SAMPLE_WORDS } from "../samples";
@@ -108,4 +109,44 @@ describe("caption presets", () => {
       },
     );
   });
+});
+
+describe("caption presets key-word motion", () => {
+  it.each(presets)("%s animates key words in and keeps their size", (_f, p) => {
+    const t = normalizeTemplate(p.config);
+    const keyAnims = t.animators.filter(
+      (a) => a.select.scope === "word" && a.select.roles.includes("key"),
+    );
+    expect(
+      keyAnims.some((a) => a.trigger === "enter" || a.trigger === "active"),
+    ).toBe(true);
+    expect(
+      keyAnims.some((a) => a.trigger === "active" && a.after === "revert"),
+    ).toBe(false);
+  });
+
+  describe.each(presets.filter(([, p]) => p.sort_order >= 13))(
+    "%s key word",
+    (_file, preset) => {
+      it("enters with an animation and then keeps a steady scale", () => {
+        const template = normalizeTemplate(preset.config);
+        const page = { startMs: 0, endMs: 3000 };
+        const unit = {
+          scope: "word" as const,
+          index: 1,
+          count: 3,
+          role: "key",
+          seedIndex: 1,
+          word: { text: "x", startMs: 600, endMs: 1200 } as never,
+        };
+        const at = (ms: number) => evaluate(template, unit, page, ms);
+        expect(at(0).scale).toBeLessThan(1);
+        const steady = at(1000).scale;
+        for (const ms of [800, 1100, 1300, 2000, 2700]) {
+          expect(at(ms).scale).toBeGreaterThanOrEqual(1);
+          expect(at(ms).scale).toBeCloseTo(steady, 5);
+        }
+      });
+    },
+  );
 });

@@ -1,0 +1,188 @@
+{
+  "name": "نئون درخشان",
+  "sort_order": 14,
+  "schema_version": 1,
+  "config": {
+    "version": 1,
+    "requires": [],
+    "base": {
+      "font": {
+        "family": "Dastkhat",
+        "size": 80,
+        "weight": 800,
+        "italic": false
+      },
+      "text": {
+        "uppercase": false,
+        "align": "center",
+        "lineHeight": 1.4,
+        "letterSpacing": 0
+      },
+      "fill": {
+        "color": "#ffffff",
+        "gradient": {
+          "enabled": false,
+          "from": "#ffffff",
+          "to": "#9ad1ff"
+        },
+        "palette": []
+      },
+      "stroke": {
+        "width": 0,
+        "color": "#000000"
+      },
+      "shadow": {
+        "enabled": true,
+        "color": "#ff2bd6",
+        "blur": 22,
+        "offsetX": 0,
+        "offsetY": 0,
+        "opacity": 0.95
+      }
+    },
+    "layout": {
+      "anchor": "middle",
+      "offset": 0.1,
+      "maxWidth": 0.86,
+      "wordsPerPage": 3,
+      "pauseMs": 700,
+      "safeZone": "none"
+    },
+    "box": {
+      "enabled": false,
+      "color": "#000000",
+      "opacity": 0.6,
+      "padding": 24,
+      "radius": 20
+    },
+    "states": {
+      "upcoming": {},
+      "active": {},
+      "spoken": {}
+    },
+    "roles": {
+      "key": {
+        "color": "#37f3ff",
+        "scale": 1.3,
+        "weight": 900
+      }
+    },
+    "roleRules": [],
+    "animators": [
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 220,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power2.out",
+        "props": {
+          "opacity": [0, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": ["key"],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 300,
+        "delayMs": 60,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.6, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": ["key"],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "active",
+        "from": "page",
+        "durationMs": 220,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power2.out",
+        "props": {
+          "glow": [0, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#37f3ff",
+        "seed": 1,
+        "after": "keep",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "exit",
+        "from": "page",
+        "durationMs": 120,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "linear",
+        "props": {
+          "opacity": [1, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      }
+    ],
+    "decorations": [],
+    "emoji": {
+      "enabled": true,
+      "size": 0.9
+    }
+  }
+}

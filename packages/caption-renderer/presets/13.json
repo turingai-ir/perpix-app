@@ -1,0 +1,176 @@
+{
+  "name": "سینمایی طلایی",
+  "sort_order": 13,
+  "schema_version": 1,
+  "config": {
+    "version": 1,
+    "requires": [],
+    "base": {
+      "font": {
+        "family": "Digi Darya",
+        "size": 70,
+        "weight": 700,
+        "italic": false
+      },
+      "text": {
+        "uppercase": false,
+        "align": "center",
+        "lineHeight": 1.4,
+        "letterSpacing": 0
+      },
+      "fill": {
+        "color": "#f6efe4",
+        "gradient": {
+          "enabled": false,
+          "from": "#ffffff",
+          "to": "#9ad1ff"
+        },
+        "palette": []
+      },
+      "stroke": {
+        "width": 0,
+        "color": "#000000"
+      },
+      "shadow": {
+        "enabled": true,
+        "color": "#000000",
+        "blur": 18,
+        "offsetX": 0,
+        "offsetY": 6,
+        "opacity": 0.7
+      }
+    },
+    "layout": {
+      "anchor": "bottom",
+      "offset": 0.2,
+      "maxWidth": 0.8,
+      "wordsPerPage": 4,
+      "pauseMs": 800,
+      "safeZone": "none"
+    },
+    "box": {
+      "enabled": false,
+      "color": "#000000",
+      "opacity": 0.6,
+      "padding": 24,
+      "radius": 20
+    },
+    "states": {
+      "upcoming": {},
+      "active": {},
+      "spoken": {}
+    },
+    "roles": {
+      "key": {
+        "color": "#f2c35b",
+        "scale": 1.28,
+        "weight": 700
+      }
+    },
+    "roleRules": [],
+    "animators": [
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 420,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power2.out",
+        "props": {
+          "opacity": [0, 1],
+          "y": [0.25, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": ["key"],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 420,
+        "delayMs": 60,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.8, 1],
+          "y": [0.3, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "exit",
+        "from": "page",
+        "durationMs": 200,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "linear",
+        "props": {
+          "opacity": [1, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      }
+    ],
+    "decorations": [
+      {
+        "kind": "shine",
+        "select": {
+          "roles": ["key"],
+          "states": []
+        },
+        "color": "#fff3c4",
+        "size": 12,
+        "radius": 24,
+        "reveal": "fade",
+        "count": 6
+      }
+    ],
+    "emoji": {
+      "enabled": true,
+      "size": 0.9
+    }
+  }
+}

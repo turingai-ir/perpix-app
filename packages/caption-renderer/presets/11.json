@@ -101,6 +101,62 @@
       },
       {
         "select": {
+          "scope": "word",
+          "roles": ["key"],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 320,
+        "delayMs": 0,
+        "staggerMs": 70,
+        "ease": "back.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.6, 1],
+          "y": [0.18, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": ["key"],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "active",
+        "from": "page",
+        "durationMs": 220,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power3.out",
+        "props": {
+          "scale": [1, 1.06]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "keep",
+        "periodMs": 1200
+      },
+      {
+        "select": {
           "scope": "page",
           "roles": [],
           "states": [],

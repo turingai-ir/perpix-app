@@ -1,0 +1,140 @@
+[
+  {
+    "op": "push",
+    "x": 540,
+    "y": 1321.2444444444443,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": -168.13666653103297,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -327.9477301703559,
+      "y": -448,
+      "width": 655.8954603407118,
+      "height": 696.8888888888889
+    }
+  },
+  {
+    "op": "push",
+    "x": -150.16995239257812,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "ساده",
+    "font": "700 142.22222222222223px Digi Aladin",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": {
+      "kind": "linear",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": 142.22222222222223
+      },
+      "stops": [
+        [0, "#ffb3e1"],
+        [1, "#9fa8ff"]
+      ]
+    },
+    "shadow": {
+      "color": "#3b1d8f",
+      "blur": 21.333333333333332,
+      "offsetX": 0,
+      "offsetY": 8.88888888888889
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 170.08106350368928,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -326.00333319769965,
+      "y": -448,
+      "width": 652.0066663953993,
+      "height": 696.8888888888889
+    }
+  },
+  {
+    "op": "push",
+    "x": -148.22555541992188,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "خیلی",
+    "font": "700 142.22222222222223px Digi Aladin",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": {
+      "kind": "linear",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": 142.22222222222223
+      },
+      "stops": [
+        [0, "#ffb3e1"],
+        [1, "#9fa8ff"]
+      ]
+    },
+    "shadow": {
+      "color": "#3b1d8f",
+      "blur": 21.333333333333332,
+      "offsetX": 0,
+      "offsetY": 8.88888888888889
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  }
+]
