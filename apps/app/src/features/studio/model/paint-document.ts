@@ -4,6 +4,7 @@ import { paintOf } from "../objects/painters";
 import { subjectLayer } from "@perpix/caption-renderer";
 import { videoFrame } from "../objects/video/video-frames";
 import { videoMatte } from "../objects/video/video-mattes";
+import { behindHoles } from "./behind-holes";
 import type { DesignDocument } from "./document";
 import { poseAt } from "./animation/pose";
 import { isVisibleAt } from "./timeline";
@@ -28,6 +29,7 @@ type PaintObject = (
  */
 function paintCutout(
   painter: Painter,
+  owner: DesignObject,
   objects: readonly DesignObject[],
   videoId: string,
   time: number,
@@ -47,7 +49,13 @@ function paintCutout(
   if (pose.scale !== 1) painter.scale(pose.scale, pose.scale);
   painter.translate(-video.width / 2, -video.height / 2);
   painter.drawImage(
-    subjectLayer(frame, matte, video.width, video.height),
+    subjectLayer(
+      frame,
+      matte,
+      video.width,
+      video.height,
+      behindHoles(owner, video, time, matte),
+    ),
     0,
     0,
     video.width,
@@ -79,6 +87,7 @@ export function paintObjects(
     if (object.behind) {
       paintCutout(
         painter,
+        object,
         objects,
         object.behind.videoId,
         time,

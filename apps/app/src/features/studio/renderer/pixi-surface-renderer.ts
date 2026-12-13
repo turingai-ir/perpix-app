@@ -339,6 +339,7 @@ export async function createPixiSurfaceRenderer(
         (id) => displayCanvas(id),
         Math.max(1, scale),
         videoChanged,
+        time,
       );
       app.renderer.render(app.stage);
     },

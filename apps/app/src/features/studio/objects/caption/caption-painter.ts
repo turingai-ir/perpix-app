@@ -101,6 +101,12 @@ export const captionActivePage = (
   };
 };
 
+/** The words of the page shown at `time`, each with its box in the object's own pixels and whether it is a key word. */
+export const captionPageWords = (object: CaptionObject, time: number) => {
+  const timeMs = (object.offset + Math.max(0, time - object.start)) * 1000;
+  return drawingOf(object).captions.pageWords(timeMs);
+};
+
 export const captionBlockBox = (
   object: CaptionObject,
   time: number,

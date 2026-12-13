@@ -52,6 +52,9 @@ export function offscreenCaptions(
     activeWord(timeMs: number): CaptionWordHit | null {
       return renderer.activeWord(timeMs, width, height);
     },
+    pageWords(timeMs: number) {
+      return renderer.pageWords(timeMs, width, height);
+    },
     activePage(timeMs: number): CaptionPageHit | null {
       return renderer.activePage(timeMs, width, height);
     },

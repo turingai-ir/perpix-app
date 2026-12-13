@@ -3,6 +3,7 @@ import { subjectLayer } from "@perpix/caption-renderer";
 
 import type { DesignObject } from "../objects/registry";
 import { videoMatte } from "../objects/video/video-mattes";
+import { behindHoles, holesKey } from "../model/behind-holes";
 
 interface PixiParts {
   Sprite: typeof Sprite;
@@ -11,6 +12,8 @@ interface PixiParts {
 }
 
 interface Layer {
+  /** The shapes the layer was last drawn with: the words in front of the subject change with the caption's page. */
+  holes: string;
   sprite: Sprite;
   source: ImageSource;
   canvas: HTMLCanvasElement;
@@ -39,7 +42,7 @@ export function createCutouts(
     const source = new parts.ImageSource({ resource: canvas });
     const sprite = new parts.Sprite(new parts.Texture({ source }));
     sprite.anchor.set(0.5);
-    const layer = { sprite, source, canvas };
+    const layer = { holes: "", sprite, source, canvas };
     layers.set(id, layer);
     return layer;
   };
@@ -64,6 +67,7 @@ export function createCutouts(
       frameOf: (videoId: string) => HTMLCanvasElement | undefined,
       scale: number,
       picturesChanged: boolean,
+      time: number,
     ) => {
       const wanted = new Set<string>();
       for (const object of objects) {
@@ -84,14 +88,26 @@ export function createCutouts(
         const show = Boolean(matte) && owner.visible && video.visible;
         layer.sprite.visible = show;
         if (!show || !matte) continue;
-        if (picturesChanged || layer.canvas.width <= 1) {
+        const holes = behindHoles(object, videoObject, time, matte);
+        const shapes = holesKey(holes);
+        if (
+          picturesChanged ||
+          layer.canvas.width <= 1 ||
+          layer.holes !== shapes
+        ) {
+          layer.holes = shapes;
           const width = Math.max(1, Math.round(videoObject.width * scale));
           const height = Math.max(1, Math.round(videoObject.height * scale));
           layer.canvas.width = width;
           layer.canvas.height = height;
+          const scaled = holes.map((corners) =>
+            corners.map(
+              ([x, y]): [number, number] => [x * scale, y * scale],
+            ),
+          );
           layer.canvas
             .getContext("2d")
-            ?.drawImage(subjectLayer(frame, matte, width, height), 0, 0);
+            ?.drawImage(subjectLayer(frame, matte, width, height, scaled), 0, 0);
           layer.source.update();
         }
         layer.sprite.position.copyFrom(video.position);

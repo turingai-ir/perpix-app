@@ -107,6 +107,28 @@ export class CaptionRenderer {
     return this.hitOf(scene, hit.positions, found >= 0 ? found : 0);
   }
 
+  /** Every word of the page shown at `timeMs`, laid out, and whether it is drawn as a key word; none when nothing is said. */
+  pageWords(
+    timeMs: number,
+    width: number,
+    height: number,
+  ): (CaptionWordHit & { key: boolean })[] {
+    const hit = this.at(timeMs, width, height);
+    if (!hit) return [];
+    const { scene } = hit.built;
+    const words: (CaptionWordHit & { key: boolean })[] = [];
+    for (let i = 0; i < scene.words.length; i++) {
+      const found = this.hitOf(scene, hit.positions, i);
+      const placed = scene.words[i];
+      if (!found || !placed) continue;
+      words.push({
+        ...found,
+        key: placed.word.emphasis === true || placed.role === "key",
+      });
+    }
+    return words;
+  }
+
   /** Returns the currently active caption page at `timeMs`, or `null` if none. */
   activePage(
     timeMs: number,
