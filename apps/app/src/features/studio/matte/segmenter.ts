@@ -1,7 +1,12 @@
 import { ImageSegmenter } from "@mediapipe/tasks-vision";
 import type { SubjectMask } from "@perpix/caption-renderer";
 
+import { guidedFilter } from "./guided-filter";
 import { refineMask } from "./refine-mask";
+
+/** How far the guided filter looks around a pixel (of the 256 pixel mask) and how strong an edge it follows. */
+const GUIDE_RADIUS = 4;
+const GUIDE_EPSILON = 0.01;
 
 /** The model reads and writes pictures of this side, whatever the video's size. */
 export const MATTE_SIZE = 256;
@@ -41,7 +46,7 @@ export const createSegmenter = async (): Promise<Segmenter> => {
   );
   // The mask has the size of what the model is given, so a big frame is shrunk first.
   const small = new OffscreenCanvas(MATTE_SIZE, MATTE_SIZE);
-  const smallCtx = small.getContext("2d", { willReadFrequently: false });
+  const smallCtx = small.getContext("2d", { willReadFrequently: true });
   const shrink = (image: Frame): OffscreenCanvas => {
     const longSide = Math.max(image.width, image.height);
     const scale = Math.min(1, MATTE_SIZE / longSide);
@@ -50,13 +55,37 @@ export const createSegmenter = async (): Promise<Segmenter> => {
     smallCtx?.drawImage(image, 0, 0, small.width, small.height);
     return small;
   };
+  // The picture the model just saw, as brightness, is what the mask's edges are pulled onto.
+  const guided = (confidence: Float32Array, width: number, height: number) => {
+    const pixels = smallCtx?.getImageData(0, 0, width, height).data;
+    if (!pixels || pixels.length !== width * height * 4) return confidence;
+    const guide = new Float32Array(width * height);
+    for (let i = 0; i < guide.length; i++) {
+      const at = i * 4;
+      guide[i] =
+        (0.299 * pixels[at] + 0.587 * pixels[at + 1] + 0.114 * pixels[at + 2]) /
+        255;
+    }
+    return guidedFilter(
+      guide,
+      confidence,
+      width,
+      height,
+      GUIDE_RADIUS,
+      GUIDE_EPSILON,
+    );
+  };
   return {
     segment: (image) => {
       const result = segmenter.segment(shrink(image));
       try {
         const mask = result.confidenceMasks?.[0];
         if (!mask) throw new Error("The segmenter returned no mask");
-        const confidence = mask.getAsFloat32Array();
+        const confidence = guided(
+          mask.getAsFloat32Array(),
+          mask.width,
+          mask.height,
+        );
         const data = new Uint8Array(confidence.length);
         for (let i = 0; i < confidence.length; i++) {
           data[i] = Math.round(Math.min(1, Math.max(0, confidence[i])) * 255);
