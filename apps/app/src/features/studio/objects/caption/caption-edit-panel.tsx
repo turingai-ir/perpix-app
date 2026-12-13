@@ -16,7 +16,7 @@ import { ResponsivePanel } from "../../components/responsive-panel";
 import { useKeyboardViewport } from "../../hooks/use-keyboard-viewport";
 import type { Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
-import type { CaptionObject } from "./caption-model";
+import type { CaptionHighlight, CaptionObject } from "./caption-model";
 import {
   nudgeWord,
   phraseRanges,
@@ -27,6 +27,7 @@ import {
   wordDesignTime,
 } from "./caption-words";
 import { wordCorrections } from "./dictionary/corrections";
+import { overlayWords } from "./highlight/overlay";
 import { downloadSrt } from "./subtitle-files";
 import { suggestTerms, type TermSuggestion } from "./dictionary/dictionary";
 import { DictionaryPanel } from "./dictionary/dictionary-panel";
@@ -65,9 +66,13 @@ interface CaptionEditPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   words: readonly CaptionWord[];
+  /** Shown with the words; the edits are made to the words themselves. */
+  highlight?: CaptionHighlight;
   caption?: Pick<CaptionObject, "start" | "duration" | "offset">;
   playhead?: Playhead;
   onChange: (words: CaptionWord[]) => void;
+  /** Puts the words back as they were made; absent when they are still so. */
+  onRestore?: () => void;
 }
 
 /**
@@ -78,9 +83,11 @@ export function CaptionEditPanel({
   open,
   onOpenChange,
   words,
+  highlight,
   caption,
   playhead,
   onChange,
+  onRestore,
 }: CaptionEditPanelProps) {
   const { t } = useAppTranslate();
   const keyboard = useKeyboardViewport();
@@ -100,7 +107,7 @@ export function CaptionEditPanel({
     latest.current = next;
     onChange(next);
   };
-  const word = words[selected];
+  const word = overlayWords(words, highlight)[selected];
 
   const seekWord = (index: number, startPlaying = false) => {
     const target = words[index];
@@ -185,7 +192,7 @@ export function CaptionEditPanel({
                   push(setWordEmphasis(latest.current, selected, emphasis))
                 }
                 onEmoji={(emoji) =>
-                  push(setWordEmoji(latest.current, selected, emoji))
+                  push(setWordEmoji(latest.current, selected, emoji ?? ""))
                 }
                 onNudge={(edge, delta) =>
                   push(nudgeWord(latest.current, selected, edge, delta))
@@ -203,6 +210,11 @@ export function CaptionEditPanel({
             >
               {t("features.studio.caption.done")}
             </Button>
+            {onRestore ? (
+              <Button variant="ghost" onClick={onRestore}>
+                {t("features.studio.caption.restoreOriginal")}
+              </Button>
+            ) : null}
             <div className="flex gap-group">
               <Button
                 variant="ghost"

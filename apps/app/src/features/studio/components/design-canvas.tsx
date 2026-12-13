@@ -51,7 +51,7 @@ export interface CaptionPageTarget {
   fontSize: number;
 }
 
-const captionPageWords = (
+const captionPage = (
   objects: DesignDocument["objects"],
   { captionId, startIndex, count }: CaptionPageTarget,
 ) => {
@@ -59,7 +59,10 @@ const captionPageWords = (
     (object): object is CaptionObject =>
       object.kind === "caption" && object.id === captionId,
   );
-  return caption?.words.slice(startIndex, startIndex + count) ?? [];
+  return {
+    words: caption?.words.slice(startIndex, startIndex + count) ?? [],
+    highlight: caption?.highlight,
+  };
 };
 
 interface DesignCanvasProps {
@@ -316,7 +319,7 @@ export function DesignCanvas({
             <CanvasCaptionWordEditor
               key={`${editingCaptionPage.captionId}-page-${editingCaptionPage.startIndex}`}
               initialText={editingCaptionPage.text}
-              words={captionPageWords(objects, editingCaptionPage)}
+              {...captionPage(objects, editingCaptionPage)}
               box={editingCaptionPage.box}
               fontSize={editingCaptionPage.fontSize}
               scale={scale}

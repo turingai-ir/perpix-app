@@ -12,10 +12,10 @@ import {
   timingAt,
   type Timing,
 } from "../model/timeline";
+import { editedWords } from "../objects/caption/caption-edits";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import {
   editPageWords,
-  withEmojiShown,
   type EmojiPicks,
 } from "../objects/caption/caption-words";
 import { withTiming, type DesignObject } from "../objects/registry";
@@ -223,11 +223,7 @@ export function useEditorActions({
       trimmed,
       emojis,
     );
-    replace({
-      ...caption,
-      words,
-      template: withEmojiShown(caption.template, words),
-    });
+    replace({ ...caption, ...editedWords(caption, words) });
   };
 
   const handleEditText = useCallback(

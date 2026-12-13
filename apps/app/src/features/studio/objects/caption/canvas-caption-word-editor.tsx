@@ -5,13 +5,16 @@ import { CheckIcon } from "@animateicons/react/lucide";
 import type { CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import type { CaptionHighlight } from "./caption-model";
 import { editPageWords, type EmojiPicks } from "./caption-words";
+import { overlayWords } from "./highlight/overlay";
 import { PageEmojiPicker } from "./page-emoji-picker";
 
 interface CanvasCaptionWordEditorProps {
   initialText: string;
   /** The words of the page being edited, as they are now. */
   words: readonly CaptionWord[];
+  highlight?: CaptionHighlight;
   box: { x: number; y: number; width: number; height: number };
   fontSize: number;
   scale: number;
@@ -28,6 +31,7 @@ interface CanvasCaptionWordEditorProps {
 export function CanvasCaptionWordEditor({
   initialText,
   words,
+  highlight,
   box,
   fontSize,
   scale,
@@ -69,7 +73,10 @@ export function CanvasCaptionWordEditor({
     Math.max(centerY, 28),
     Math.max(28, paperHeight - 28),
   );
-  const preview = editPageWords(words, 0, words.length, draft, emojis);
+  const preview = overlayWords(
+    editPageWords(words, 0, words.length, draft, emojis),
+    highlight,
+  );
   const displayFontSize = Math.min(Math.max(fontSize * scale * 0.72, 16), 24);
 
   // The wrapper is not a control: it only watches the focus and Escape of the controls inside it.
@@ -133,7 +140,7 @@ export function CanvasCaptionWordEditor({
       <PageEmojiPicker
         words={preview}
         onPick={(place, emoji) => {
-          setEmojis({ ...emojis, [place]: emoji });
+          setEmojis({ ...emojis, [place]: emoji ?? "" });
           inputRef.current?.focus();
         }}
       />

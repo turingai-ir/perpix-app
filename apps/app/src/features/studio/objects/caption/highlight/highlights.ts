@@ -16,7 +16,6 @@ const responseSchema = z.object({
 export const fetchHighlights = async (
   words: readonly CaptionWord[],
   density: HighlightDensity,
-  withEmojis: boolean,
   signal?: AbortSignal,
 ) => {
   const { data } = await apiClient.POST("/api/v1/studio/words/highlights", {
@@ -28,7 +27,7 @@ export const fetchHighlights = async (
       })),
       density,
       pause_ms: DEFAULT_PAUSE_MS,
-      emojis: withEmojis,
+      emojis: true,
     },
     signal,
   });

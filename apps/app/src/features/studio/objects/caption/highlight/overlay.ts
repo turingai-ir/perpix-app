@@ -1,0 +1,79 @@
+import {
+  NORMAL_ROLE,
+  type CaptionTemplate,
+  type CaptionWord,
+} from "@perpix/caption-renderer";
+
+import type { CaptionHighlight } from "../caption-model";
+import { withEmojiShown } from "../caption-words";
+import { withKeyRole } from "./key-words";
+
+/**
+ * The words with the highlight drawn over them; the words given are not touched. A word the user marked or gave
+ * an emoji (an empty one says "none") keeps their choice.
+ */
+export const overlayWords = (
+  words: readonly CaptionWord[],
+  highlight: CaptionHighlight | undefined,
+): readonly CaptionWord[] =>
+  highlight?.on && highlight.picks
+    ? drawnOver(words, highlight, highlight.picks)
+    : words;
+
+const drawnOver = (
+  words: readonly CaptionWord[],
+  highlight: CaptionHighlight,
+  picks: NonNullable<CaptionHighlight["picks"]>,
+): CaptionWord[] => {
+  const keys = new Set(picks.keys);
+  const emojis = new Map(highlight.emojis === false ? [] : picks.emojis);
+  return words.map((word) => {
+    let marked = word;
+    if (word.emphasis === undefined && word.role === undefined) {
+      marked = keys.has(word.startMs)
+        ? { ...word, emphasis: true }
+        : { ...word, role: NORMAL_ROLE };
+    }
+    const emoji =
+      word.emoji === undefined ? emojis.get(word.startMs) : undefined;
+    return emoji ? { ...marked, emoji } : marked;
+  });
+};
+
+interface Shown {
+  words: CaptionWord[];
+  template: CaptionTemplate;
+}
+
+interface Kept {
+  template: CaptionTemplate;
+  highlight: CaptionHighlight | undefined;
+  shown: Shown;
+}
+
+/** The renderer lays a page out again for new objects, so one answer is kept until something changes. */
+const kept = new WeakMap<CaptionWord[], Kept>();
+
+/**
+ * What is drawn for a caption: its own words and style, with the highlight over them while it is on. A style that
+ * hides emojis still shows the ones on the words, without being changed itself.
+ */
+export const shownCaption = ({
+  words,
+  template,
+  highlight,
+}: Shown & { highlight?: CaptionHighlight }): Shown => {
+  const picks = highlight?.on ? highlight.picks : undefined;
+  if (!picks && withEmojiShown(template, words) === template) {
+    return { words, template };
+  }
+  const last = kept.get(words);
+  if (last?.template === template && last.highlight === highlight) {
+    return last.shown;
+  }
+  const over = highlight && picks ? drawnOver(words, highlight, picks) : words;
+  const styled = picks ? withKeyRole(template) : template;
+  const shown = { words: over, template: withEmojiShown(styled, over) };
+  kept.set(words, { template, highlight, shown });
+  return shown;
+};

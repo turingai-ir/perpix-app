@@ -1,89 +1,106 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import type { CaptionTemplate, CaptionWord } from "@perpix/caption-renderer";
+import type { CaptionWord } from "@perpix/caption-renderer";
 import { toast } from "@perpix/ui/components/toast";
 
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionHighlight } from "../caption-model";
-import { highlightPatch, takeBackPatch } from "./apply-highlight";
 import { fetchHighlights, type HighlightDensity } from "./highlights";
-import { canUndo } from "./key-words";
+import { overlayWords } from "./overlay";
 
 interface Caption {
   words: readonly CaptionWord[];
-  template: CaptionTemplate;
   highlight?: CaptionHighlight;
 }
 
-type Patch = Partial<{
-  words: CaptionWord[];
-  template: CaptionTemplate;
-  highlight: CaptionHighlight;
-}>;
+type Patch = { highlight: CaptionHighlight };
 
-/** How many words of the caption are drawn as key words now: read from the words, so it is always true. */
+/** How many words are drawn as key words now: read from the words, so it is always true. */
 export const keyWordCount = (words: readonly CaptionWord[]) =>
   words.filter((word) => word.emphasis === true).length;
 
 /**
- * "Smart highlight" of a caption: asks the server which words are key words and puts them on the caption.
- * The amount and the undo are kept on the caption itself, so they are there after closing the panel or reloading.
+ * The switch and settings of "smart highlight". It only ever changes the caption's `highlight` layer. Turning it
+ * on or changing the amount asks the server which words to pick; turning it off or hiding emojis is instant.
  */
 export function useSmartHighlight(
   caption: Caption,
   onChange: (patch: Patch) => void,
 ) {
   const { t } = useAppTranslate();
-  const [working, setWorking] = useState(false);
+  // The amount being asked for, until the answer is on the caption.
+  const [asking, setAsking] = useState<HighlightDensity | null>(null);
   const running = useRef<AbortController | null>(null);
-  const density: HighlightDensity = caption.highlight?.density ?? "medium";
-  const withEmojis = caption.highlight?.emojis ?? true;
-  const undo = canUndo(caption.words, caption.highlight?.undo)
-    ? caption.highlight?.undo
-    : undefined;
+  const latest = useRef({ caption, onChange });
+  useEffect(() => {
+    latest.current = { caption, onChange };
+  });
+  useEffect(() => () => running.current?.abort(), []);
 
-  const setDensity = (value: HighlightDensity) =>
-    onChange({ highlight: { ...caption.highlight, density: value } });
+  const saved = caption.highlight;
+  const density: HighlightDensity = asking ?? saved?.density ?? "medium";
 
-  const setWithEmojis = (value: boolean) =>
-    onChange({ highlight: { ...caption.highlight, density, emojis: value } });
+  const patch = (change: Partial<CaptionHighlight>) => {
+    const now = latest.current;
+    now.onChange({
+      highlight: { density: "medium", ...now.caption.highlight, ...change },
+    });
+  };
 
-  const run = async () => {
+  const pick = async (amount: HighlightDensity) => {
     running.current?.abort();
     const controller = new AbortController();
     running.current = controller;
-    setWorking(true);
+    setAsking(amount);
     try {
       const picks = await fetchHighlights(
-        caption.words,
-        density,
-        withEmojis,
+        latest.current.caption.words,
+        amount,
         controller.signal,
       );
       if (controller.signal.aborted) return;
-      onChange(highlightPatch(caption, picks, density));
+      const { words } = latest.current.caption;
+      const startOf = (index: number) => words[index]?.startMs;
+      patch({
+        on: true,
+        density: amount,
+        picks: {
+          keys: picks.keyIndices.flatMap((index) => startOf(index) ?? []),
+          emojis: picks.emojis.flatMap(
+            ({ index, emoji }): [number, string][] => {
+              const start = startOf(index);
+              return start === undefined ? [] : [[start, emoji]];
+            },
+          ),
+        },
+      });
     } catch {
       if (!controller.signal.aborted) {
         toast.error(t("features.studio.caption.highlight.failed"));
       }
     } finally {
-      setWorking(false);
+      if (running.current === controller) setAsking(null);
     }
   };
 
-  const takeBack = () => {
-    if (undo) onChange(takeBackPatch(caption, undo));
+  const setOn = (on: boolean) => {
+    if (on) {
+      void pick(density);
+      return;
+    }
+    running.current?.abort();
+    setAsking(null);
+    patch({ on: false, picks: undefined });
   };
 
   return {
+    on: saved?.on === true || asking !== null,
+    setOn,
     density,
-    setDensity,
-    withEmojis,
-    setWithEmojis,
-    working,
-    run,
-    undo: takeBack,
-    canUndo: undo !== undefined,
-    count: keyWordCount(caption.words),
+    setDensity: (amount: HighlightDensity) => void pick(amount),
+    withEmojis: saved?.emojis ?? true,
+    setWithEmojis: (emojis: boolean) => patch({ emojis }),
+    working: asking !== null,
+    count: keyWordCount(overlayWords(caption.words, saved)),
   };
 }

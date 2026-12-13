@@ -12,7 +12,11 @@ import type { DesignDocument } from "../model/document";
 import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
 import { timelinePanelHeight } from "../model/timeline-layout";
 import { AutoCaptionPanel } from "../objects/caption/auto-caption-button";
-import { withEmojiShown } from "../objects/caption/caption-words";
+import {
+  canRestore,
+  editedWords,
+  restoredWords,
+} from "../objects/caption/caption-edits";
 import { CaptionEditPanel } from "../objects/caption/caption-edit-panel";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { CaptionStylePanel } from "../objects/caption/caption-style-panel";
@@ -375,14 +379,23 @@ export function DesignEditor({
             if (!open) setEditingCaptionId(null);
           }}
           words={editingCaption.words}
+          highlight={editingCaption.highlight}
           caption={editingCaption}
           playhead={playhead}
           onChange={(words) =>
             replace({
               ...editingCaption,
-              words,
-              template: withEmojiShown(editingCaption.template, words),
+              ...editedWords(editingCaption, words),
             })
+          }
+          onRestore={
+            canRestore(editingCaption)
+              ? () =>
+                  replace({
+                    ...editingCaption,
+                    ...restoredWords(editingCaption),
+                  })
+              : undefined
           }
         />
       ) : null}

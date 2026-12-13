@@ -7,7 +7,7 @@ import { BehindSubjectAction } from "../../components/behind-subject-action";
 import { DockAction } from "../../components/dock-action";
 import type { PropertiesProps } from "../base";
 import { CaptionStylePanel } from "./caption-style-panel";
-import { withEmojiShown } from "./caption-words";
+import { canRestore, editedWords, restoredWords } from "./caption-edits";
 import { CaptionEditPanel } from "./caption-edit-panel";
 import type { CaptionObject } from "./caption-model";
 
@@ -56,11 +56,10 @@ export function CaptionProperties({
         open={editing}
         onOpenChange={setEditing}
         words={object.words}
-        onChange={(words) =>
-          onChange({
-            words,
-            template: withEmojiShown(object.template, words),
-          })
+        highlight={object.highlight}
+        onChange={(words) => onChange(editedWords(object, words))}
+        onRestore={
+          canRestore(object) ? () => onChange(restoredWords(object)) : undefined
         }
       />
     </ToolbarGroup>

@@ -7,6 +7,7 @@ import {
 } from "@perpix/caption-renderer";
 import { retimeWithOffset } from "../../model/offset-clip";
 import type { Timing } from "../../model/timeline";
+import { liftHighlight } from "./highlight/baked";
 import { BASE_DEFAULTS, baseObjectSchema, type CanvasSize } from "../base";
 
 const wordSchema: z.ZodType<CaptionWord> = z.object({
@@ -19,18 +20,24 @@ const wordSchema: z.ZodType<CaptionWord> = z.object({
 });
 
 /**
- * What "smart highlight" left on a caption, kept with it so the amount chosen and the "undo" survive closing the
- * panel and reloading the page. The undo holds only the marks the run changed, never the text or the times.
+ * "Smart highlight" is a layer over a caption's words, never written into them: whether it is on, how it was set
+ * and what the server picked, by each word's start.
  */
 export const highlightSchema = z.object({
+  on: z.boolean().optional(),
   density: z.enum(["low", "medium", "high"]).default("medium"),
-  /** Whether a run also puts emojis on the words; yes when the user never chose. */
+  /** Whether emojis are drawn too; yes when the user never chose. */
   emojis: z.boolean().optional(),
-  /** `[startMs, emoji]` of each emoji a run put on a word, so the next run and the undo leave the user's own. */
+  picks: z
+    .object({
+      keys: z.array(z.number()),
+      emojis: z.array(z.tuple([z.number(), z.string()])),
+    })
+    .optional(),
+  /** Only in captions saved while a run wrote into the words; `liftHighlight` turns it into the layer. */
   autoEmojis: z.array(z.tuple([z.number(), z.string()])).optional(),
   undo: z
     .object({
-      /** `[position, emphasis, role]` of each word the run changed, as it was before. */
       words: z.array(
         z.tuple([
           z.number().int(),
@@ -38,9 +45,7 @@ export const highlightSchema = z.object({
           z.string().nullable(),
         ]),
       ),
-      /** The marks of all words as the run left them; the undo is offered only while they are still so. */
       marks: z.string(),
-      /** Whether the run gave the template a key style it did not have. */
       addedKeyRole: z.boolean(),
     })
     .optional(),
@@ -52,7 +57,7 @@ export type CaptionHighlight = z.infer<typeof highlightSchema>;
  * own time, and `offset` is where in it the clip starts, as for a video: moving or trimming the clip shows the
  * words that belong to the moment on screen.
  */
-export const captionObjectSchema = baseObjectSchema.extend({
+const captionShape = baseObjectSchema.extend({
   kind: z.literal("caption"),
   /**
    * The video these words were made from. The caption runs exactly with that clip: cutting, trimming or moving
@@ -69,12 +74,15 @@ export const captionObjectSchema = baseObjectSchema.extend({
   /** The style it was picked from, to show which one is in use; the template is what is drawn. */
   preset: z.string().optional(),
   words: z.array(wordSchema),
+  /** The words as they were before the user's first edit, to go back to. */
+  original: z.array(wordSchema).optional(),
   highlight: highlightSchema.optional(),
   /** Stored as it was saved and read through the template's own normaliser, which fills in what is missing. */
   template: z
     .unknown()
     .transform((raw): CaptionTemplate => normalizeTemplate(raw)),
 });
+export const captionObjectSchema = captionShape.transform(liftHighlight);
 export type CaptionObject = z.infer<typeof captionObjectSchema>;
 
 export const MIN_CAPTION_SIZE = 24;

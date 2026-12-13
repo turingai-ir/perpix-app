@@ -11,6 +11,7 @@ import { fontEpoch } from "../objects/caption/font-registry";
 import { displayCanvas } from "../objects/video/video-display";
 import { prepareCaptionGaps } from "../model/caption-gaps";
 import { createCutouts } from "./pixi-cutout";
+import { shownCaption } from "../objects/caption/highlight/overlay";
 
 interface ObjectEntry {
   kind: DesignObject["kind"];
@@ -26,8 +27,11 @@ interface ObjectEntry {
 }
 
 /** The parts of a caption its picture depends on, besides the time. */
-const captionLookOf = (object: DesignObject) =>
-  object.kind === "caption" ? ([object.template, object.words] as const) : null;
+const captionLookOf = (object: DesignObject) => {
+  if (object.kind !== "caption") return null;
+  const { template, words } = shownCaption(object);
+  return [template, words] as const;
+};
 
 const sameLook = (
   a: ObjectEntry["captionLook"],

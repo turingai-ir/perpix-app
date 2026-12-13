@@ -47,7 +47,7 @@ export const setWordEmphasis = (
   );
 };
 
-/** Puts an emoji over a word, or takes it off. */
+/** Puts an emoji beside a word, or takes it off; an empty one says "none", also under the highlight. */
 export const setWordEmoji = (
   words: readonly CaptionWord[],
   index: number,
@@ -56,7 +56,11 @@ export const setWordEmoji = (
   const word = words[index];
   if (!word) return [...words];
   const { emoji: _was, ...rest } = word;
-  return replaceAt(words, index, emoji ? { ...rest, emoji } : rest);
+  return replaceAt(
+    words,
+    index,
+    emoji === undefined ? rest : { ...rest, emoji },
+  );
 };
 
 /** The template, drawing emojis if a word has one: a preset may hide them, and then a chosen one shows nothing. */

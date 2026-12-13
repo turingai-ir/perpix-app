@@ -12,6 +12,7 @@ import {
 import type { CaptionObject } from "./caption-model";
 import { fontEpoch } from "./font-registry";
 import { captionPreview } from "./caption-preview";
+import { shownCaption } from "./highlight/overlay";
 import { captionGapOf } from "./caption-gap";
 
 interface Drawing {
@@ -47,7 +48,8 @@ const drawingOf = (object: CaptionObject): Drawing => {
 };
 
 const drawingFor = (object: CaptionObject): Drawing => {
-  const { words, template, width, height } = object;
+  const { words, template } = shownCaption(object);
+  const { width, height } = object;
   const kept = drawings.get(words);
   if (
     kept &&
