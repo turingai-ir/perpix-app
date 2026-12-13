@@ -7,7 +7,7 @@ export interface CaptionWord {
   emphasis?: boolean;
   /** The role this word is drawn in, set by hand or by a model; it beats the template's rules. */
   role?: string;
-  /** An emoji shown over the word while it is on screen. */
+  /** An emoji shown beside the word while it is on screen. */
   emoji?: string;
 }
 

@@ -6,6 +6,7 @@ import {
 import type { Bounds } from "./display-list";
 import {
   layoutPage,
+  SPACE_RATIO,
   pageMetrics,
   type PageGap,
   type PageLayout,
@@ -74,6 +75,8 @@ export interface SceneWord {
     size: number;
     width: number;
     height: number;
+    /** Where the emoji's middle is, from the middle of its word. */
+    restX: number;
   } | null;
   /** Where a blurred word is drawn from, in its own space. */
   bounds: Bounds;
@@ -139,6 +142,7 @@ const sceneOf = (
   const rtl = direction === "rtl";
   const hasChars = template.animators.some((x) => x.select.scope === "char");
   const margin = 60 * scale;
+  const space = fontSize * SPACE_RATIO;
 
   const words = page.words.map((word, index): SceneWord => {
     const role = roleOf(word, page, template);
@@ -215,15 +219,25 @@ const sceneOf = (
     }
 
     let emojiScene: SceneWord["emoji"] = null;
+    // The bounds reach over the emoji beside the word, so a blur does not cut it.
+    let before = 0;
+    let after = 0;
     if (emoji.enabled && word.emoji) {
       const emojiSize = fontSize * emoji.size;
       const emojiFont = `normal ${emojiSize}px sans-serif`;
+      const emojiWidth = measure(word.emoji, emojiFont, "inherit");
+      const reach = space + emojiWidth;
+      // After its word in reading order: on the left in a right-to-left page.
+      const offset = w / 2 + space + emojiWidth / 2;
+      if (rtl) before = reach;
+      else after = reach;
       emojiScene = {
         text: word.emoji,
         font: emojiFont,
         size: emojiSize,
-        width: measure(word.emoji, emojiFont, "inherit"),
+        width: emojiWidth,
         height: emojiSize,
+        restX: rtl ? -offset : offset,
       };
     }
 
@@ -249,22 +263,31 @@ const sceneOf = (
       decorations,
       emoji: emojiScene,
       bounds: {
-        x: -w / 2 - margin,
+        x: -w / 2 - margin - before,
         y: -h / 2 - margin,
-        width: w + 2 * margin,
+        width: w + before + after + 2 * margin,
         height: h + 2 * margin,
       },
     };
   });
 
+  // The room each word's emoji takes beside it in the row.
+  const extras = words.map(({ emoji: beside }) =>
+    beside ? space + beside.width : 0,
+  );
   const layout = layoutPage({
     template,
     texts: words.map(({ word }) => word.text),
-    widths: words.map(({ width: w }) => w),
+    widths: words.map(({ width: w }, i) => w + extras[i]!),
     direction,
     width,
     height,
     gap,
+  });
+
+  // From the middle of the word with its emoji to the middle of the word itself.
+  layout.words.forEach((placed, i) => {
+    placed.restX += ((rtl ? 1 : -1) * extras[i]!) / 2;
   });
 
   const bars = template.decorations

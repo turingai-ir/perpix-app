@@ -85,13 +85,16 @@ const wordCommands = (
   const { fontSize, lineHeight, scale } = scene.layout;
   const room = scene.margin + 40 * scale;
   const covered = word.width * Math.max(0, state.reveal);
+  const beside = word.emoji
+    ? Math.abs(word.emoji.restX) + word.emoji.width / 2 - word.width / 2
+    : 0;
   // Uncovers the word from its first letter; wide open when fully shown.
   const clip: Bounds =
     state.reveal >= 1
       ? {
-          x: -word.width / 2 - room,
+          x: -word.width / 2 - room - beside,
           y: -word.height / 2 - room - lineHeight,
-          width: word.width + 2 * room,
+          width: word.width + 2 * (room + beside),
           height: word.height + 2 * room + lineHeight,
         }
       : {
@@ -145,8 +148,8 @@ const wordCommands = (
     out.push(
       {
         op: "push",
-        x: 0,
-        y: -word.height / 2 - lineHeight * 0.55,
+        x: emoji.restX,
+        y: 0,
         scaleX: state.emoji.scale,
         scaleY: state.emoji.scale,
         offsetX: emoji.width / 2,
