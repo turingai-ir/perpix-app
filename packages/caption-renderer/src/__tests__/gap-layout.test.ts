@@ -70,16 +70,27 @@ describe("layoutPage with a gap", () => {
     expect(plain.centerX).toBe(540);
   });
 
-  it("puts the first words left of the gap and the rest right of it", () => {
-    const widths = [150, 150, 150, 150];
+  it("puts the first of two words left of the gap and the second right of it", () => {
+    const widths = [150, 150];
     const layout = layoutPage(input(widths, { x: 540, width: 300 }));
-    const [a, b, c, d] = spans(layout, widths);
+    const [a, b] = spans(layout, widths);
     expect(layout.gapFits).toBe(true);
     expect(layout.rows).toHaveLength(1);
-    expect(a![1]).toBeLessThanOrEqual(b![0]);
-    expect(b![1]).toBeLessThanOrEqual(-150 + 0.001);
-    expect(c![0]).toBeGreaterThanOrEqual(150 - 0.001);
-    expect(c![1]).toBeLessThanOrEqual(d![0]);
+    expect(a![1]).toBeLessThanOrEqual(-150 + 0.001);
+    expect(b![0]).toBeGreaterThanOrEqual(150 - 0.001);
+  });
+
+  it("keeps three words or more together on one side, in reading order", () => {
+    const widths = [150, 150, 150, 150];
+    const layout = layoutPage(input(widths, { x: 540, width: 300 }));
+    const all = spans(layout, widths);
+    const sides = new Set(
+      all.map(([lo]) => (lo >= 150 - 0.001 ? "right" : "left")),
+    );
+    expect(layout.gapFits).toBe(true);
+    expect(sides.size).toBe(1);
+    const rowOf = layout.words.map(({ row }) => row);
+    expect([...rowOf].sort((x, y) => x - y)).toEqual(rowOf);
   });
 
   it("puts the first words on the right in a right-to-left page", () => {

@@ -32,6 +32,8 @@ export interface PageGap {
 export const GAP_FADE = 0.05;
 /** Beside a gap the words keep this share of the frame's width, so they do not touch its edges. */
 const GAP_EDGE_ROOM = 0.92;
+/** A page with more words than this keeps them all on one side of a gap. */
+const SPLIT_MAX_WORDS = 2;
 
 export interface PageLayoutInput {
   template: CaptionTemplate;
@@ -301,8 +303,14 @@ const layoutAroundGap = (
   const gapRight = gapLeft + gap.width;
   const leftRoom = Math.max(0, gapLeft + limit / 2);
   const rightRoom = Math.max(0, limit / 2 - gapRight);
-  const firstRoom = rtl ? rightRoom : leftRoom;
-  const secondRoom = rtl ? leftRoom : rightRoom;
+  let firstRoom = rtl ? rightRoom : leftRoom;
+  let secondRoom = rtl ? leftRoom : rightRoom;
+  // Three words or more read best as one block on the side with more room: words alternating between the two
+  // sides from row to row lose their order. Two words still stand one on each side.
+  if (widths.length >= SPLIT_MAX_WORDS + 1) {
+    if (firstRoom >= secondRoom) secondRoom = 0;
+    else firstRoom = 0;
+  }
   const at = (index: number) => widths[index] ?? 0;
   const splitOf = (indices: number[]) =>
     splitAroundGap(indices.map(at), space, firstRoom, secondRoom);
