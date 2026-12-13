@@ -34,6 +34,10 @@ import { decodesInWorker, deviceTier } from "../services/engine-capability";
 import type { PreviewSession } from "../services/preview-session";
 import { VideoSession } from "../services/video-session";
 import { WorkerVideoSession } from "../services/worker-video-session";
+import {
+  NativeVideoSession,
+  wantsNativePlayback,
+} from "../services/native-video-session";
 import type { Playhead } from "./use-playhead";
 
 interface Entry {
@@ -57,6 +61,12 @@ interface Input {
   duration: number;
   /** Called whenever a video decoded a new frame so the surface repaints. */
   onFrame?: () => void;
+}
+
+/** The prototype `?native` plays through a `<video>`; otherwise a Worker decodes where Chromium allows it. */
+function pickSession() {
+  if (wantsNativePlayback()) return NativeVideoSession;
+  return decodesInWorker() ? WorkerVideoSession : VideoSession;
 }
 
 const isVideo = (object: DesignObject): object is VideoObject =>
@@ -172,7 +182,7 @@ export function useVideoPlayback({
           if (!found || cancelled || sessions.current.has(video.id)) return;
           const { file, proxy } = found;
           const canvas = displayCanvas(video.id);
-          const Session = decodesInWorker() ? WorkerVideoSession : VideoSession;
+          const Session = pickSession();
           reportTier();
           recordProxyUse(Boolean(proxy));
           const session = new Session(
