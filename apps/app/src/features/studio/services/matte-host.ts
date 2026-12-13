@@ -6,6 +6,13 @@ import {
   peekDisplayCanvas,
 } from "../objects/video/video-display";
 import { setVideoMatte } from "../objects/video/video-mattes";
+import { maskAt } from "../matte/matte-track";
+import {
+  ensureMatte,
+  isMatteBuilding,
+  matteTrack,
+  subscribeMatteBuilding,
+} from "./matte-cache";
 import type { MatteReply, MatteRequest } from "../workers/matte.worker";
 
 /**
@@ -30,9 +37,53 @@ const changed = () => {
 /** For `useSyncExternalStore`: whether any picture is being analysed right now. */
 export const subscribeMatteBusy = (listener: () => void) => {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  const stopBuilding = subscribeMatteBuilding(listener);
+  return () => {
+    listeners.delete(listener);
+    stopBuilding();
+  };
 };
-export const isMatteBusy = () => busy.size > 0;
+export const isMatteBusy = () => busy.size > 0 || isMatteBuilding();
+
+/** Where each video's file is, so its masks can be made in the background: video id to design, media and file. */
+const sources = new Map<
+  string,
+  { designId: string; mediaId: string; file: Blob }
+>();
+const latestCanvas = new Map<string, HTMLCanvasElement>();
+const latestTime = new Map<string, number>();
+
+/** The masks of a whole video are looked up by time once they are made; until then pictures are analysed live. */
+const fromTrack = (id: string, time: number): boolean => {
+  const source = sources.get(id);
+  const track = source && matteTrack(source.designId, source.mediaId);
+  if (!track) return false;
+  setVideoMatte(id, maskToImage(maskAt(track, time)));
+  return true;
+};
+
+const buildTrack = (id: string) => {
+  const source = sources.get(id);
+  if (!source || !targets.has(id)) return;
+  void ensureMatte(source.designId, source.mediaId, source.file).then(
+    (track) => {
+      if (!track || !targets.has(id)) return;
+      fromTrack(id, latestTime.get(id) ?? 0);
+      markVideoFrame();
+    },
+  );
+};
+
+/** Tells the host where video `id` is stored; if something already stands behind it, its masks are made now. */
+export const registerMatteSource = (
+  id: string,
+  designId: string,
+  mediaId: string,
+  file: Blob,
+) => {
+  sources.set(id, { designId, mediaId, file });
+  buildTrack(id);
+};
 const waiting = new Map<string, HTMLCanvasElement>();
 
 const startWorker = (): Worker => {
@@ -80,8 +131,18 @@ const run = async (id: string, canvas: HTMLCanvasElement) => {
 };
 
 /** A new picture of video `id` is on its display canvas. */
-export const onVideoFrame = (id: string, canvas: HTMLCanvasElement) => {
+export const onVideoFrame = (
+  id: string,
+  canvas: HTMLCanvasElement,
+  /** Where in the video this picture is, in seconds; with it the made masks can be used. */
+  time?: number,
+) => {
   if (!targets.has(id)) return;
+  latestCanvas.set(id, canvas);
+  if (time !== undefined) {
+    latestTime.set(id, time);
+    if (fromTrack(id, time)) return;
+  }
   if (busy.has(id)) waiting.set(id, canvas);
   else void run(id, canvas);
 };
@@ -97,7 +158,8 @@ export const setMatteTargets = (objects: readonly DesignObject[]) => {
   // A video that is paused sends no new picture, so the one on screen is analysed now.
   for (const id of added) {
     const canvas = peekDisplayCanvas(id);
-    if (canvas) onVideoFrame(id, canvas);
+    if (canvas) onVideoFrame(id, canvas, latestTime.get(id));
+    buildTrack(id);
   }
   if (next.size === 0 && worker) {
     worker.terminate();

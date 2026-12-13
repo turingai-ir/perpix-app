@@ -51,7 +51,9 @@ export async function pruneMedia(
   const now = Date.now();
   for (const kind of ["media", "proxy", "denoised"] as const) {
     for (const { name, file } of await listFiles(designId, kind)) {
-      if (inUse.has(name) || now - file.lastModified < ORPHAN_AGE) continue;
+      // A video's masks are kept as `<media id>.matte` next to its preview copy.
+      const owner = name.replace(/\.matte$/, "");
+      if (inUse.has(owner) || now - file.lastModified < ORPHAN_AGE) continue;
       await removeFile(designId, kind, name);
     }
   }

@@ -18,7 +18,7 @@ import {
 } from "../objects/video/video-display";
 import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
 import { AudioPlayback, type AudioClip } from "../services/audio-playback";
-import { onVideoFrame } from "../services/matte-host";
+import { onVideoFrame, registerMatteSource } from "../services/matte-host";
 import {
   markUnsupported,
   mediaVersion,
@@ -186,8 +186,14 @@ export function useVideoPlayback({
           const source = proxy ?? file;
           const draw = () => {
             redraw();
-            onVideoFrame(video.id, canvas);
+            const { videos: current, timed: following } = latest.current;
+            const shown = current.find((item) => item.id === video.id) ?? video;
+            const at = following
+              ? mediaTimeAt(shown, playhead.time)
+              : shown.offset;
+            onVideoFrame(video.id, canvas, at);
           };
+          registerMatteSource(video.id, designId, video.mediaId, source);
           const unsupported = () => markUnsupported(designId, video.mediaId);
           const decoded = (onError: () => void) =>
             new (DecodedSession())(
