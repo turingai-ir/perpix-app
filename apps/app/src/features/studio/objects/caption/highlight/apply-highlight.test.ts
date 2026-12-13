@@ -81,4 +81,22 @@ describe("auto emoji", () => {
 
     expect(patch.template.emoji.enabled).toBe(true);
   });
+
+  it("keeps the user's choice about auto emoji through a run and its undo", () => {
+    const words = [word("پول", 0)];
+    const patch = highlightPatch(
+      {
+        ...caption(words),
+        highlight: { density: "medium", emojis: false },
+      },
+      { keyIndices: [0], emojis: [] },
+      "medium",
+    );
+
+    expect(patch.highlight.emojis).toBe(false);
+    expect(highlightSchema.parse(patch.highlight)).toEqual(patch.highlight);
+    expect(takeBackPatch(patch, patch.highlight.undo!).highlight.emojis).toBe(
+      false,
+    );
+  });
 });

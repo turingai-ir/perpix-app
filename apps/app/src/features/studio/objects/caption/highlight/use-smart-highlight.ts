@@ -37,12 +37,16 @@ export function useSmartHighlight(
   const [working, setWorking] = useState(false);
   const running = useRef<AbortController | null>(null);
   const density: HighlightDensity = caption.highlight?.density ?? "medium";
+  const withEmojis = caption.highlight?.emojis ?? true;
   const undo = canUndo(caption.words, caption.highlight?.undo)
     ? caption.highlight?.undo
     : undefined;
 
   const setDensity = (value: HighlightDensity) =>
     onChange({ highlight: { ...caption.highlight, density: value } });
+
+  const setWithEmojis = (value: boolean) =>
+    onChange({ highlight: { ...caption.highlight, density, emojis: value } });
 
   const run = async () => {
     running.current?.abort();
@@ -53,6 +57,7 @@ export function useSmartHighlight(
       const picks = await fetchHighlights(
         caption.words,
         density,
+        withEmojis,
         controller.signal,
       );
       if (controller.signal.aborted) return;
@@ -73,6 +78,8 @@ export function useSmartHighlight(
   return {
     density,
     setDensity,
+    withEmojis,
+    setWithEmojis,
     working,
     run,
     undo: takeBack,

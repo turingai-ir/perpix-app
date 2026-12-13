@@ -24,6 +24,8 @@ const wordSchema: z.ZodType<CaptionWord> = z.object({
  */
 export const highlightSchema = z.object({
   density: z.enum(["low", "medium", "high"]).default("medium"),
+  /** Whether a run also puts emojis on the words; yes when the user never chose. */
+  emojis: z.boolean().optional(),
   /** `[startMs, emoji]` of each emoji a run put on a word, so the next run and the undo leave the user's own. */
   autoEmojis: z.array(z.tuple([z.number(), z.string()])).optional(),
   undo: z

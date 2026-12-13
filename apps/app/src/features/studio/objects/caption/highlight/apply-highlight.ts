@@ -20,6 +20,10 @@ export interface HighlightedCaption {
   highlight?: CaptionHighlight;
 }
 
+/** The user's choice about auto emoji, when they made one. */
+const emojiChoice = (highlight?: CaptionHighlight) =>
+  highlight?.emojis === undefined ? {} : { emojis: highlight.emojis };
+
 /** What one run of "smart highlight" changes on a caption, from the server's answer. */
 export const highlightPatch = (
   caption: HighlightedCaption,
@@ -33,6 +37,7 @@ export const highlightPatch = (
   const marked = applyKeyWords(cleared, picks.keyIndices);
   const { words, placed } = applyEmojis(marked, picks.emojis);
   const keyed = withKeyRole(caption.template);
+  const choice = emojiChoice(caption.highlight);
   const earlier = canUndo(caption.words, caption.highlight?.undo)
     ? caption.highlight.undo
     : undefined;
@@ -41,6 +46,7 @@ export const highlightPatch = (
     template: placed.length > 0 ? withEmojiShown(keyed, words) : keyed,
     highlight: {
       density,
+      ...choice,
       autoEmojis: placed,
       // A second run keeps the very first state to go back to, not the result of the run before.
       undo:
@@ -67,5 +73,8 @@ export const takeBackPatch = (
   template: undo.addedKeyRole
     ? withoutAddedKeyRole(caption.template)
     : caption.template,
-  highlight: { density: caption.highlight?.density ?? "medium" },
+  highlight: {
+    density: caption.highlight?.density ?? "medium",
+    ...emojiChoice(caption.highlight),
+  },
 });

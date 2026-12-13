@@ -1,4 +1,4 @@
-/** The emojis offered by hand. It holds every one the server picks by itself, and the common ones besides. */
+/** The emojis offered by hand: the common ones. The server picks its own from a much longer list. */
 export const EMOJI_CHOICES = [
   "🔥",
   "❤️",

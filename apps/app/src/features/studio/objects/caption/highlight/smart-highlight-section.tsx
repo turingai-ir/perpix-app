@@ -6,6 +6,7 @@ import type { CaptionTemplate, CaptionWord } from "@perpix/caption-renderer";
 import type { CaptionHighlight } from "../caption-model";
 
 import { useAppTranslate } from "@/shared/hooks";
+import { SwitchRow } from "../style-panel/switch-row";
 import { HIGHLIGHT_DENSITIES } from "./highlights";
 import { useSmartHighlight } from "./use-smart-highlight";
 
@@ -76,6 +77,15 @@ export function SmartHighlightSection({
             </Button>
           ))}
         </ButtonGroup>
+      </div>
+      <div className="-m-inset my-0">
+        <SwitchRow
+          label={t("features.studio.caption.highlight.autoEmoji")}
+          hint={t("features.studio.caption.highlight.autoEmojiHint")}
+          checked={highlight.withEmojis}
+          disabled={highlight.working}
+          onCheckedChange={highlight.setWithEmojis}
+        />
       </div>
       <Button
         variant="tinted"
