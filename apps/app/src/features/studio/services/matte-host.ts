@@ -1,5 +1,6 @@
 import { maskToImage, type SubjectMask } from "@perpix/caption-renderer";
 
+import { behindOf } from "../model/behind-subject";
 import type { DesignObject } from "../objects/registry";
 import {
   markVideoFrame,
@@ -157,7 +158,9 @@ export const onVideoFrame = (
 /** The videos some object stands behind; the others are not analysed, and the model is not even loaded until one is. */
 export const setMatteTargets = (objects: readonly DesignObject[]) => {
   const next = new Set(
-    objects.flatMap((object) => (object.behind ? [object.behind.videoId] : [])),
+    objects.flatMap((object) =>
+      behindOf(object) ? [behindOf(object)!.videoId] : [],
+    ),
   );
   for (const id of targets) {
     if (next.has(id)) continue;

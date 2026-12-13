@@ -1,4 +1,5 @@
 import { captionBlockBox } from "../objects/caption/caption-painter";
+import { behindOf } from "./behind-subject";
 import type { DesignObject } from "../objects/registry";
 import { trackPending } from "../objects/video/video-tracks";
 
@@ -15,8 +16,9 @@ export function pendingLift(
   objects: readonly DesignObject[],
   time: number,
 ): number {
-  if (caption.kind !== "caption" || !caption.behind) return 0;
-  const videoId = caption.behind.videoId;
+  if (caption.kind !== "caption" || !behindOf(caption)) return 0;
+  const videoId = behindOf(caption)?.videoId;
+  if (!videoId) return 0;
   if (!trackPending(videoId)) return 0;
   const video = objects.find((o) => o.id === videoId);
   const box = captionBlockBox(caption, time);

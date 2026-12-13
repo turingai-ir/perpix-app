@@ -1,5 +1,6 @@
 import type { PageGap } from "@perpix/caption-renderer";
 
+import { behindOf } from "./behind-subject";
 import { captionPageBand } from "../objects/caption/caption-painter";
 import { setCaptionGap } from "../objects/caption/caption-gap";
 import type { CaptionObject } from "../objects/caption/caption-model";
@@ -143,7 +144,7 @@ export function prepareCaptionGaps(
 ): Set<string> {
   const changed = new Set<string>();
   for (const object of objects) {
-    if (object.kind !== "caption" || !object.behind) continue;
+    if (object.kind !== "caption" || !behindOf(object)) continue;
     const caption = object;
     const video = objects.find(
       (o) => o.id === caption.behind?.videoId && o.kind === "video",

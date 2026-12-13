@@ -48,6 +48,11 @@ afterEach(() => {
   setVideoMatte("v", null);
 });
 
+vi.mock("./behind-subject", () => ({
+  BEHIND_SUBJECT_ENABLED: true,
+  behindOf: (object: { behind?: { videoId: string } }) => object.behind,
+}));
+
 describe("an object behind a video's subject", () => {
   const scene = [object("v", "video"), object("t", "text", "v")];
 

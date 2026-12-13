@@ -1,4 +1,5 @@
 import type { Painter } from "../objects/base";
+import { behindOf } from "./behind-subject";
 import type { DesignObject } from "../objects/registry";
 import { paintOf } from "../objects/painters";
 import { subjectLayer } from "@perpix/caption-renderer";
@@ -85,12 +86,12 @@ export function paintObjects(
     painter.translate(-object.width / 2, -object.height / 2);
     paintObject(painter, object, time);
     painter.restore();
-    if (object.behind) {
+    if (behindOf(object)) {
       paintCutout(
         painter,
         object,
         objects,
-        object.behind.videoId,
+        behindOf(object)?.videoId ?? "",
         time,
         duration,
         allVisible,

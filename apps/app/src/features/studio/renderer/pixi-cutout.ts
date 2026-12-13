@@ -1,4 +1,5 @@
 import type { ImageSource, Sprite, Texture } from "pixi.js";
+import { behindOf } from "../model/behind-subject";
 import { subjectLayer } from "@perpix/caption-renderer";
 
 import type { DesignObject } from "../objects/registry";
@@ -68,14 +69,13 @@ export function createCutouts(
       const wanted = new Set<string>();
       for (const object of objects) {
         // A caption leaves a gap in its words instead of being covered by the subject.
-        if (!object.behind || object.kind === "caption") continue;
+        const behindId = behindOf(object)?.videoId;
+        if (!behindId || object.kind === "caption") continue;
         const owner = spriteOf(object.id);
-        const video = spriteOf(object.behind.videoId);
-        const frame = frameOf(object.behind.videoId);
-        const matte = videoMatte(object.behind.videoId);
-        const videoObject = objects.find(
-          (o) => o.id === object.behind?.videoId,
-        );
+        const video = spriteOf(behindId);
+        const frame = frameOf(behindId);
+        const matte = videoMatte(behindId);
+        const videoObject = objects.find((o) => o.id === behindId);
         if (!owner || !video || !frame || !videoObject) continue;
         wanted.add(object.id);
         const layer = layerFor(object.id);

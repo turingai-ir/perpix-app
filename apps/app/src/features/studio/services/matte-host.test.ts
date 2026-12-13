@@ -63,6 +63,11 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
+vi.mock("../model/behind-subject", () => ({
+  BEHIND_SUBJECT_ENABLED: true,
+  behindOf: (object: { behind?: { videoId: string } }) => object.behind,
+}));
+
 describe("the matte host", () => {
   it("analyses nothing, and starts no worker, for a video no object stands behind", async () => {
     const host = await load();

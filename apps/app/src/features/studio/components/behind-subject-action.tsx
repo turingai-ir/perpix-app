@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { BEHIND_SUBJECT_ENABLED } from "../model/behind-subject";
 import { LayersIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
@@ -25,6 +26,7 @@ export function BehindSubjectAction({
   const video = objects.find((candidate) => candidate.kind === "video");
   const on = Boolean(object.behind);
   const working = useSyncExternalStore(subscribeMatteBusy, isMatteBusy);
+  if (!BEHIND_SUBJECT_ENABLED) return null;
 
   return (
     <DockAction

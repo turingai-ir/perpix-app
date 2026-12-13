@@ -1,5 +1,6 @@
 import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
+import { behindOf } from "../model/behind-subject";
 import type { DesignDocument } from "../model/document";
 import { isVisibleAt } from "../model/timeline";
 import { maskToImage } from "@perpix/caption-renderer";
@@ -31,7 +32,9 @@ export async function createFrameFeeder(
   const tracks: Track[] = [];
   // The videos some object is meant to stand behind; only they need their people found.
   const behind = new Set(
-    document.objects.flatMap((o) => (o.behind ? [o.behind.videoId] : [])),
+    document.objects.flatMap((o) =>
+      behindOf(o) ? [behindOf(o)!.videoId] : [],
+    ),
   );
   const segmenter: Segmenter | null =
     behind.size > 0 ? await createSegmenter() : null;
