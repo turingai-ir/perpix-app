@@ -1,5 +1,5 @@
 import type { Command } from "./display-list";
-import { evaluateFrame } from "./frame-state";
+import { evaluateFrame, type FrameWordInput } from "./frame-state";
 import { buildScene, type PageScene } from "./page-scene";
 import type { PageGap } from "./page-layout";
 import { sceneCommands, type WordPosition } from "./scene-commands";
@@ -39,6 +39,28 @@ export const gapMoved = (built: PageGap | null, wanted: PageGap | null) => {
   );
 };
 
+type AtResult = ReturnType<typeof sceneCommands> & { built: Built };
+
+const frameWords = new WeakMap<PageScene, FrameWordInput[]>();
+
+/** What the animators need to know of each word; it only changes with the layout, so it is made once per page. */
+const frameWordsOf = (scene: PageScene): FrameWordInput[] => {
+  let words = frameWords.get(scene);
+  if (!words) {
+    words = scene.words.map((word) => ({
+      word: word.word,
+      role: word.role,
+      roleStyle: word.roleStyle,
+      index: word.index,
+      gradient: word.gradient,
+      chars: word.split ? word.pieces.length : 0,
+      decorations: word.decorations.map(({ decoration }) => decoration),
+    }));
+    frameWords.set(scene, words);
+  }
+  return words;
+};
+
 interface Built {
   key: string;
   /** The gap it was laid out around: a page keeps it until the subject has moved a good way from it. */
@@ -56,6 +78,8 @@ export class CaptionRenderer {
   private pages: CaptionPage[] = [];
   private template: CaptionTemplate;
   private templateKey: string;
+  private templateEpoch = 0;
+  private lastAt: { key: string; built: Built; value: unknown } | null = null;
   private built: Built | null = null;
   private words: readonly CaptionWord[] = [];
   private gap: PageGap | null = null;
@@ -74,6 +98,8 @@ export class CaptionRenderer {
     if (key === this.templateKey) return;
     this.template = template;
     this.templateKey = key;
+    this.templateEpoch++;
+    this.lastAt = null;
     this.paginate();
     this.built = null;
   }
@@ -269,7 +295,7 @@ export class CaptionRenderer {
   private builtAt(timeMs: number, width: number, height: number) {
     const hit = pageAt(this.pages, timeMs);
     if (!hit) return null;
-    const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
+    const key = `${hit.index}|${width}x${height}|${this.templateEpoch}`;
     if (
       !this.built ||
       this.built.key !== key ||
@@ -296,6 +322,11 @@ export class CaptionRenderer {
     const found = this.builtAt(timeMs, width, height);
     if (!found) return null;
     const { built, page } = found;
+    const key = `${timeMs}|${width}x${height}`;
+    const last = this.lastAt;
+    if (last && last.built === built && last.key === key) {
+      return last.value as AtResult;
+    }
     const { scene } = built;
     const frame = evaluateFrame({
       template: this.template,
@@ -303,17 +334,11 @@ export class CaptionRenderer {
       timeMs,
       scale: scene.layout.scale,
       lineCount: scene.layout.rows.length,
-      words: scene.words.map((word) => ({
-        word: word.word,
-        role: word.role,
-        roleStyle: word.roleStyle,
-        index: word.index,
-        gradient: word.gradient,
-        chars: word.split ? word.pieces.length : 0,
-        decorations: word.decorations.map(({ decoration }) => decoration),
-      })),
+      words: frameWordsOf(scene),
     });
     const { commands, positions } = sceneCommands(scene, frame, timeMs);
-    return { built, commands, positions };
+    const value: AtResult = { built, commands, positions };
+    this.lastAt = { key, built, value };
+    return value;
   }
 }

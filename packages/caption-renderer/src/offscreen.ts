@@ -27,6 +27,7 @@ export function offscreenCaptions(
       : document.createElement("canvas")
   ) as HTMLCanvasElement;
   let ratio = pixelRatio;
+  let light = false;
   const resize = () => {
     canvas.width = Math.max(1, Math.round(width * ratio));
     canvas.height = Math.max(1, Math.round(height * ratio));
@@ -40,7 +41,7 @@ export function offscreenCaptions(
       if (!ctx) return canvas;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      executeCommands(ctx, renderer.commands(timeMs, width, height));
+      executeCommands(ctx, renderer.commands(timeMs, width, height), { light });
       const edges = renderer.gapEdges(timeMs, width, height);
       if (edges) fadeAroundGap(ctx, edges, height);
       return canvas;
@@ -49,6 +50,10 @@ export function offscreenCaptions(
     setPixelRatio(next: number) {
       ratio = next;
       resize();
+    },
+    /** Cheaper shadows and blur from the next `render`, for weak devices. */
+    setLight(next: boolean) {
+      light = next;
     },
     /** Keeps the words out of a strip of the frame (design pixels), with the text fading out next to it; null for none. */
     setGap(gap: PageGap | null) {

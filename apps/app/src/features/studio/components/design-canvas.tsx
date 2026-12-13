@@ -32,7 +32,8 @@ import { useThumbnailCapture } from "../hooks/use-thumbnail-capture";
 import { useVideoPlayback } from "../hooks/use-video-playback";
 import { setCaptionPreview } from "../objects/caption/caption-preview";
 import { fontEpoch, subscribeFonts } from "../objects/caption/font-registry";
-import { previewCaptionFps } from "../services/engine-capability";
+import { deviceTier, previewCaptionFps } from "../services/engine-capability";
+import { LOW_TIER_SIDE } from "../model/engine-tier";
 import { CanvasOverlay } from "./canvas-overlay";
 import {
   PlaySurface,
@@ -152,7 +153,11 @@ export function DesignCanvas({
 
   // Captions are drawn at the size they are shown at, and no more often than the playback draws them.
   useLayoutEffect(() => {
-    setCaptionPreview(previewPixelRatio, 1000 / previewCaptionFps());
+    setCaptionPreview(
+      previewPixelRatio,
+      1000 / previewCaptionFps(),
+      deviceTier().maxSide <= LOW_TIER_SIDE,
+    );
     surfaceRef.current?.repaint();
   }, [previewPixelRatio]);
 

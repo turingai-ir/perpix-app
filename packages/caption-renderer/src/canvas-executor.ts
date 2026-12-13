@@ -105,7 +105,11 @@ const toStyle = (ctx: Ctx, paint: Paint): string | CanvasGradient => {
   return gradient;
 };
 
-const drawText = (ctx: Ctx, command: Extract<Command, { op: "text" }>) => {
+const drawText = (
+  ctx: Ctx,
+  command: Extract<Command, { op: "text" }>,
+  light: boolean,
+) => {
   const { text, font, direction, lineHeight, shadow } = command;
   if (!text) return;
   ctx.font = font;
@@ -121,7 +125,7 @@ const drawText = (ctx: Ctx, command: Extract<Command, { op: "text" }>) => {
   }
   const setShadow = (on: boolean) => {
     ctx.shadowColor = on && shadow ? shadow.color : "transparent";
-    ctx.shadowBlur = on && shadow ? shadow.blur : 0;
+    ctx.shadowBlur = on && shadow ? shadow.blur * (light ? 0.5 : 1) : 0;
     ctx.shadowOffsetX = on && shadow ? shadow.offsetX : 0;
     ctx.shadowOffsetY = on && shadow ? shadow.offsetY : 0;
   };
@@ -219,6 +223,8 @@ const drawBlurred = (
 export interface ExecuteOptions {
   /** Draws the subject of the picture `source` on `ctx`, in the canvas's own pixels. Without it a `cutout` draws nothing. */
   cutout?: (ctx: Ctx, source: string) => void;
+  /** A weak phone: shadows and blur transitions are drawn at half their radius, which costs a good deal less. */
+  light?: boolean;
 }
 
 export const executeCommands = (
@@ -293,7 +299,15 @@ export const executeCommands = (
         if (entry.clipped) entry.inner.restore();
         if (entry.blur) {
           const { canvas, radius, x, y, width, height } = entry.blur;
-          drawBlurred(entry.outer, canvas, radius, x, y, width, height);
+          drawBlurred(
+            entry.outer,
+            canvas,
+            options.light ? radius / 2 : radius,
+            x,
+            y,
+            width,
+            height,
+          );
           giveCanvas(canvas, Math.round(width), Math.round(height));
         }
         entry.outer.restore();
@@ -353,7 +367,7 @@ export const executeCommands = (
         break;
       }
       case "text":
-        drawText(current, command);
+        drawText(current, command, options.light === true);
         break;
       case "cutout":
         options.cutout?.(current, command.source);

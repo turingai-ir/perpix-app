@@ -80,7 +80,8 @@ const drawingFor = (object: CaptionObject): Drawing => {
 };
 
 const imageAt = (drawing: Drawing, asked: number): CanvasImageSource => {
-  const { pixelRatio, stepMs } = captionPreview;
+  const { pixelRatio, stepMs, light } = captionPreview;
+  drawing.captions.setLight(light);
   if (drawing.pixelRatio !== pixelRatio) {
     drawing.captions.setPixelRatio(pixelRatio);
     drawing.pixelRatio = pixelRatio;
