@@ -1,0 +1,103 @@
+import { useMemo, useState } from "react";
+import { SearchIcon } from "@animateicons/react/lucide";
+
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
+import { Skeleton } from "@perpix/ui/components/skeleton";
+import { Typography } from "@perpix/ui/components/typography";
+import { useAppTranslate } from "@/shared/hooks";
+import type { CaptionObject } from "../caption-model";
+import { sampleOf, withPreset } from "../caption-style";
+import { usePresets } from "../presets/use-presets";
+import { groupPresets } from "./filter-presets";
+import { PresetCard } from "./preset-card";
+
+const SEARCH_FROM = 6;
+
+interface TemplatesTabProps {
+  object: CaptionObject;
+  onChange: (patch: Partial<CaptionObject>) => void;
+}
+
+/** The style gallery: groups of live previews of this caption's words, with a search once there are many. */
+export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
+  const { t } = useAppTranslate();
+  const presets = usePresets();
+  const [query, setQuery] = useState("");
+  const sample = useMemo(() => sampleOf(object.words), [object.words]);
+  const all = groupPresets(presets.data, "");
+  const total = all.reduce((sum, group) => sum + group.items.length, 0);
+  const groups = groupPresets(presets.data, query);
+
+  return (
+    <div className="flex flex-col gap-group" aria-busy={presets.isPending}>
+      {presets.isPending ? (
+        <Skeleton
+          className="h-36"
+          aria-label={t("features.studio.styles.loading")}
+        />
+      ) : null}
+      {presets.isError ? (
+        <output className="flex items-center gap-group">
+          <Typography variant="subhead">
+            {t("features.studio.styles.loadError")}
+          </Typography>
+          <Button variant="outline" onClick={() => void presets.refetch()}>
+            {t("features.studio.styles.retry")}
+          </Button>
+        </output>
+      ) : null}
+      {total >= SEARCH_FROM ? (
+        <Input
+          size="sm"
+          variant="glass"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t("features.studio.caption.searchStyles")}
+          aria-label={t("features.studio.caption.searchStyles")}
+          startIcon={<SearchIcon aria-hidden />}
+          clearable
+          onClear={() => setQuery("")}
+          clearLabel={t("features.studio.caption.clearSearch")}
+        />
+      ) : null}
+      {query.trim() && groups.length === 0 ? (
+        <Typography render={<output />} variant="footnote" tone="muted">
+          {t("features.studio.caption.noStylesFound")}
+        </Typography>
+      ) : null}
+      {groups.map(({ key, items }) => {
+        const title =
+          key === "system"
+            ? t("features.studio.caption.systemStyles")
+            : t("features.studio.caption.myStyles");
+        return (
+          <section
+            key={key}
+            aria-label={title}
+            className="flex flex-col gap-group"
+          >
+            <Typography render={<h3 />} variant="subhead" weight="semibold">
+              {title}
+            </Typography>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-group">
+              {items.map((preset) => {
+                const template = withPreset(object.template, preset.config);
+                return (
+                  <PresetCard
+                    key={preset.uuid}
+                    preset={preset}
+                    template={template}
+                    sample={sample}
+                    selected={object.preset === preset.uuid}
+                    onSelect={() => onChange({ preset: preset.uuid, template })}
+                  />
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
