@@ -5,6 +5,8 @@ import {
   type CaptionWordHit,
 } from "./renderer";
 export type { CaptionPageHit, CaptionWordHit };
+import { fadeAroundGap } from "./gap-fade";
+import type { PageGap } from "./page-layout";
 import type { CaptionTemplate } from "./template";
 import type { CaptionWord } from "./words";
 
@@ -39,12 +41,22 @@ export function offscreenCaptions(
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, width, height);
       executeCommands(ctx, renderer.commands(timeMs, width, height));
+      const edges = renderer.gapEdges(timeMs, width, height);
+      if (edges) fadeAroundGap(ctx, edges, height);
       return canvas;
     },
     /** Draws at another resolution from the next `render`; the layout is in design pixels and stays. */
     setPixelRatio(next: number) {
       ratio = next;
       resize();
+    },
+    /** Keeps the words out of a strip of the frame (design pixels), with the text fading out next to it; null for none. */
+    setGap(gap: PageGap | null) {
+      renderer.setGap(gap);
+    },
+    /** Which caption page `timeMs` falls on, or -1. */
+    pageIndexAt(timeMs: number) {
+      return renderer.pageIndexAt(timeMs);
     },
     wordAt(timeMs: number, x: number, y: number): CaptionWordHit | null {
       return renderer.wordAt(timeMs, width, height, x, y);

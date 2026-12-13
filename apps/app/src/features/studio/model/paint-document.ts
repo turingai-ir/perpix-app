@@ -4,7 +4,7 @@ import { paintOf } from "../objects/painters";
 import { subjectLayer } from "@perpix/caption-renderer";
 import { videoFrame } from "../objects/video/video-frames";
 import { videoMatte } from "../objects/video/video-mattes";
-import { behindHoles } from "./behind-holes";
+import { prepareCaptionGaps } from "./caption-gaps";
 import type { DesignDocument } from "./document";
 import { poseAt } from "./animation/pose";
 import { isVisibleAt } from "./timeline";
@@ -25,7 +25,8 @@ type PaintObject = (
 /**
  * Lays the people of the video `videoId` back over what is painted so far, so an object drawn just before this
  * seems to stand behind them. It follows the video's own place and pose, not the object's. Without a frame or a
- * matte (not made yet, or analysis failed) it draws nothing and the object stays in front.
+ * matte (not made yet, or analysis failed) it draws nothing and the object stays in front. A caption is not
+ * given a cutout: it leaves a gap in its words where the subject stands (see `prepareCaptionGaps`).
  */
 function paintCutout(
   painter: Painter,
@@ -36,6 +37,7 @@ function paintCutout(
   duration: number,
   allVisible: boolean,
 ): void {
+  if (owner.kind === "caption") return;
   const video = objects.find((o) => o.id === videoId && o.kind === "video");
   if (!video || (!allVisible && !isVisibleAt(video, time, duration))) return;
   const frame = videoFrame(video.id);
@@ -49,13 +51,7 @@ function paintCutout(
   if (pose.scale !== 1) painter.scale(pose.scale, pose.scale);
   painter.translate(-video.width / 2, -video.height / 2);
   painter.drawImage(
-    subjectLayer(
-      frame,
-      matte,
-      video.width,
-      video.height,
-      behindHoles(owner, video, time, matte),
-    ),
+    subjectLayer(frame, matte, video.width, video.height),
     0,
     0,
     video.width,
@@ -73,6 +69,7 @@ export function paintObjects(
   paintObject: PaintObject = paintByKind,
   allVisible = false,
 ): void {
+  prepareCaptionGaps(objects, time, duration, allVisible);
   for (const object of objects) {
     if (!allVisible && !isVisibleAt(object, time, duration)) continue;
     const pose = poseAt(object, time);

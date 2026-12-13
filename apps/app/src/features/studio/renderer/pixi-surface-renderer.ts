@@ -1,5 +1,6 @@
 import type { Application, FillGradient, ImageSource, Sprite } from "pixi.js";
 
+import { captionPreview } from "../objects/caption/caption-preview";
 import { poseAt } from "../model/animation/pose";
 import type { Background } from "../model/background";
 import type { LiveObjectOverride } from "../model/canvas-geometry";
@@ -8,6 +9,7 @@ import { paintOf } from "../objects/painters";
 import type { DesignObject } from "../objects/registry";
 import { fontEpoch } from "../objects/caption/font-registry";
 import { displayCanvas } from "../objects/video/video-display";
+import { prepareCaptionGaps } from "../model/caption-gaps";
 import { createCutouts } from "./pixi-cutout";
 
 interface ObjectEntry {
@@ -287,9 +289,17 @@ export async function createPixiSurfaceRenderer(
     },
     render: (time, playing, editingId, override, videoChanged) => {
       if (disposed) return;
+      // Captions behind a subject leave a gap where it stands; one whose gap moved is drawn again.
+      const gapped = prepareCaptionGaps(
+        currentObjects,
+        time,
+        currentDuration,
+        !currentTimed,
+      );
       for (const object of currentObjects) {
         const entry = entries.get(object.id);
         if (!entry) continue;
+        if (gapped.has(object.id)) entry.lastCaptionMs = -1;
         const visible =
           object.id !== editingId &&
           (!currentTimed || isVisibleAt(object, time, currentDuration));
@@ -299,7 +309,11 @@ export async function createPixiSurfaceRenderer(
         if (object.kind === "video") {
           if (videoChanged) syncSource(entry);
         } else if (object.kind === "caption") {
-          const timeMs = Math.round(time * 1000);
+          const asked = Math.round(time * 1000);
+          const { stepMs } = captionPreview;
+          // Same step as the caption picture itself: between steps nothing is copied or uploaded again.
+          const timeMs =
+            stepMs > 0 ? Math.floor(asked / stepMs) * stepMs : asked;
           // A font that became drawable since the picture was made: it is drawn again, at the same time.
           if (entry.fonts !== fontEpoch()) {
             entry.fonts = fontEpoch();
@@ -339,7 +353,6 @@ export async function createPixiSurfaceRenderer(
         (id) => displayCanvas(id),
         Math.max(1, scale),
         videoChanged,
-        time,
       );
       app.renderer.render(app.stage);
     },

@@ -12,6 +12,7 @@ import {
 import type { CaptionObject } from "./caption-model";
 import { fontEpoch } from "./font-registry";
 import { captionPreview } from "./caption-preview";
+import { captionGapOf } from "./caption-gap";
 
 interface Drawing {
   template: CaptionObject["template"];
@@ -21,6 +22,8 @@ interface Drawing {
   /** The fonts that were drawable when it was laid out: a font that came after makes the layout wrong. */
   fonts: number;
   captions: ReturnType<typeof offscreenCaptions>;
+  /** The gap the layout is held to, as a string: another one is a new layout and a new picture. */
+  gapKey: string;
   /** The picture of the last moment asked for: scene and hit draws, and a redraw for another object, ask again. */
   last: { timeMs: number; image: CanvasImageSource } | null;
 }
@@ -32,6 +35,18 @@ interface Drawing {
 const drawings = new WeakMap<CaptionObject["words"], Drawing>();
 
 const drawingOf = (object: CaptionObject): Drawing => {
+  const drawing = drawingFor(object);
+  const gap = captionGapOf(object.id);
+  const gapKey = gap ? `${gap.x}|${gap.width}` : "";
+  if (drawing.gapKey !== gapKey) {
+    drawing.captions.setGap(gap);
+    drawing.gapKey = gapKey;
+    drawing.last = null;
+  }
+  return drawing;
+};
+
+const drawingFor = (object: CaptionObject): Drawing => {
   const { words, template, width, height } = object;
   const kept = drawings.get(words);
   if (
@@ -57,6 +72,7 @@ const drawingOf = (object: CaptionObject): Drawing => {
       height,
       captionPreview.pixelRatio,
     ),
+    gapKey: "",
     last: null,
   };
   drawings.set(words, drawing);
@@ -101,10 +117,20 @@ export const captionActivePage = (
   };
 };
 
-/** The words of the page shown at `time`, each with its box in the object's own pixels and whether it is a key word. */
-export const captionPageWords = (object: CaptionObject, time: number) => {
+/** Which caption page is shown at `time`, and the vertical band its block fills, in the object's own pixels; null when none. */
+export const captionPageBand = (
+  object: CaptionObject,
+  time: number,
+): { page: number; top: number; bottom: number } | null => {
+  const drawing = drawingOf(object);
   const timeMs = (object.offset + Math.max(0, time - object.start)) * 1000;
-  return drawingOf(object).captions.pageWords(timeMs);
+  const box = drawing.captions.blockBox(timeMs);
+  if (!box) return null;
+  return {
+    page: drawing.captions.pageIndexAt(timeMs),
+    top: box.y,
+    bottom: box.y + box.height,
+  };
 };
 
 export const captionBlockBox = (

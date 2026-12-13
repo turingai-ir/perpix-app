@@ -59,8 +59,6 @@ export const subjectLayer = (
   mask: CanvasImageSource,
   width: number,
   height: number,
-  /** Shapes, as corner points in the picture's own pixels, the subject is taken out of: what is there stays in front of it. */
-  holes: readonly (readonly [number, number][])[] = [],
 ): CanvasImageSource => {
   const w = Math.max(1, Math.round(width));
   const h = Math.max(1, Math.round(height));
@@ -74,18 +72,6 @@ export const subjectLayer = (
   ctx.drawImage(frame, 0, 0, w, h);
   ctx.globalCompositeOperation = "destination-in";
   ctx.drawImage(mask, 0, 0, w, h);
-  if (holes.length > 0) {
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillStyle = "#000";
-    for (const corners of holes) {
-      ctx.beginPath();
-      corners.forEach(([x, y], i) =>
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y),
-      );
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
   ctx.globalCompositeOperation = "source-over";
   return scratch as CanvasImageSource;
 };

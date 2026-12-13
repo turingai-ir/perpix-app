@@ -21,6 +21,16 @@ export const pageMetrics = (template: CaptionTemplate, height: number) => {
   };
 };
 
+/** A strip of the frame the words keep out of, in frame pixels: where the subject stands. */
+export interface PageGap {
+  /** Where its middle is, from the left edge of the frame. */
+  x: number;
+  width: number;
+}
+
+/** How much of the text, next to each side of the gap, is faded out: a share of the text's extent. */
+export const GAP_FADE = 0.05;
+
 export interface PageLayoutInput {
   template: CaptionTemplate;
   /** What each word says, for putting Persian and Latin words in their visual order. */
@@ -30,6 +40,8 @@ export interface PageLayoutInput {
   direction: "ltr" | "rtl";
   width: number;
   height: number;
+  /** Leaves a strip of the frame empty: the first words go on one side of it, the rest on the other. */
+  gap?: PageGap | null;
 }
 
 export interface LaidOutRow {
@@ -59,7 +71,51 @@ export interface PageLayout {
   centerY: number;
   boxWidth: number;
   boxHeight: number;
+  /** The gap the words were laid out around (frame pixels), or null when there is none or it could not be kept. */
+  gap: PageGap | null;
+  /** How far, in pixels, the text fades out next to each side of the gap. */
+  gapFade: number;
+  /** False when a word is wider than the room on either side of the gap, so it would be drawn over it. */
+  gapFits: boolean;
 }
+
+const sideWidth = (
+  widths: readonly number[],
+  from: number,
+  to: number,
+  space: number,
+) => {
+  let sum = 0;
+  for (let i = from; i < to; i++) sum += widths[i] ?? 0;
+  return to > from ? sum + space * (to - from - 1) : 0;
+};
+
+/**
+ * How many of a row's words (in reading order) go on the first side of a gap; the rest go on the other. The
+ * split that makes the two sides most alike in width wins, among the ones that fit their room. Null when no
+ * split fits.
+ */
+export const splitAroundGap = (
+  widths: readonly number[],
+  space: number,
+  firstRoom: number,
+  secondRoom: number,
+): number | null => {
+  let best: number | null = null;
+  let bestScore = Infinity;
+  for (let k = 0; k <= widths.length; k++) {
+    const first = sideWidth(widths, 0, k, space);
+    const second = sideWidth(widths, k, widths.length, space);
+    if (first > firstRoom || second > secondRoom) continue;
+    const score = Math.abs(first - second);
+    const tie = Math.abs(score - bestScore) < 1e-9;
+    if (score < bestScore - 1e-9 || (tie && firstRoom >= secondRoom)) {
+      best = k;
+      bestScore = score;
+    }
+  }
+  return best;
+};
 
 /**
  * Where the words of a page go: pure arithmetic on the widths it is given, so a
@@ -72,6 +128,7 @@ export const layoutPage = ({
   direction,
   width,
   height,
+  gap,
 }: PageLayoutInput): PageLayout => {
   const { base, layout } = template;
   const { scale, fontSize, lineHeight, padding } = pageMetrics(
@@ -84,6 +141,24 @@ export const layoutPage = ({
   const space = fontSize * SPACE_RATIO;
   const sideRoom = layout.safeZone === "reels" ? 1 - 2 * REELS_SAFE.side : 1;
   const limit = width * Math.min(layout.maxWidth, sideRoom) - 2 * padding;
+  const metrics: Metrics = {
+    template,
+    width,
+    height,
+    scale,
+    fontSize,
+    lineHeight,
+    padding,
+    space,
+  };
+  if (gap && gap.width > 0 && widths.length > 0) {
+    return layoutAroundGap(
+      metrics,
+      { texts, widths, direction, width, height, template },
+      gap,
+      limit,
+    );
+  }
   const grouped: number[][] = [];
   let row: number[] = [];
   let rowWidth = 0;
@@ -135,6 +210,42 @@ export const layoutPage = ({
     };
   });
 
+  return finishLayout(
+    metrics,
+    rows,
+    words,
+    blockWidth,
+    blockHeight,
+    0,
+    null,
+    true,
+  );
+};
+
+interface Metrics {
+  template: CaptionTemplate;
+  width: number;
+  height: number;
+  scale: number;
+  fontSize: number;
+  lineHeight: number;
+  padding: number;
+  space: number;
+}
+
+/** Puts the block of laid-out rows on the frame, with `shiftX` the block's middle is from the frame's. */
+const finishLayout = (
+  m: Metrics,
+  rows: LaidOutRow[],
+  words: PageLayout["words"],
+  blockWidth: number,
+  blockHeight: number,
+  shiftX: number,
+  gap: PageGap | null,
+  gapFits: boolean,
+): PageLayout => {
+  const { layout } = m.template;
+  const { width, height, padding } = m;
   const edge = layout.offset * height;
   const halfBox = blockHeight / 2 + padding;
   let centerY =
@@ -151,19 +262,125 @@ export const layoutPage = ({
   }
 
   return {
-    scale,
-    fontSize,
-    lineHeight,
+    scale: m.scale,
+    fontSize: m.fontSize,
+    lineHeight: m.lineHeight,
     padding,
-    space,
+    space: m.space,
     rows,
     words,
     blockWidth,
     blockHeight,
     halfBox,
-    centerX: width / 2,
+    centerX: width / 2 + shiftX,
     centerY,
     boxWidth: blockWidth + 2 * padding,
     boxHeight: 2 * halfBox,
+    gap,
+    gapFade: gap ? Math.max(0, blockWidth - gap.width) * GAP_FADE : 0,
+    gapFits,
   };
+};
+
+/**
+ * The words laid out in rows that leave `gap` empty: in each row the first words hug the gap on the side
+ * reading starts from (the left for Latin, the right for Persian) and the rest hug it on the other side.
+ */
+const layoutAroundGap = (
+  m: Metrics,
+  input: PageLayoutInput,
+  gap: PageGap,
+  limit: number,
+): PageLayout => {
+  const { texts, widths, direction, width } = input;
+  const { space, lineHeight } = m;
+  const rtl = direction === "rtl";
+  const gapLeft = gap.x - width / 2 - gap.width / 2;
+  const gapRight = gapLeft + gap.width;
+  const leftRoom = Math.max(0, gapLeft + limit / 2);
+  const rightRoom = Math.max(0, limit / 2 - gapRight);
+  const firstRoom = rtl ? rightRoom : leftRoom;
+  const secondRoom = rtl ? leftRoom : rightRoom;
+  const at = (index: number) => widths[index] ?? 0;
+  const splitOf = (indices: number[]) =>
+    splitAroundGap(indices.map(at), space, firstRoom, secondRoom);
+
+  let fits = true;
+  const grouped: Array<{ indices: number[]; split: number }> = [];
+  let row: number[] = [];
+  const close = () => {
+    if (row.length === 0) return;
+    const split = splitOf(row) ?? (firstRoom >= secondRoom ? row.length : 0);
+    if (splitOf(row) === null) fits = false;
+    grouped.push({ indices: row, split });
+    row = [];
+  };
+  widths.forEach((_, index) => {
+    if (row.length > 0 && splitOf([...row, index]) === null) close();
+    row.push(index);
+  });
+  close();
+
+  const blockHeight = grouped.length * lineHeight;
+  const words: PageLayout["words"] = widths.map(() => ({ row: 0, restX: 0 }));
+  const absolute: number[] = widths.map(() => 0);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  const rowEnds: Array<[number, number]> = [];
+
+  grouped.forEach(({ indices, split }, rowIndex) => {
+    const first = indices.slice(0, split);
+    const second = indices.slice(split);
+    const left = rtl ? second : first;
+    const right = rtl ? first : second;
+    let rowMin = Infinity;
+    let rowMax = -Infinity;
+    const place = (side: number[], from: number) => {
+      const order = visualWordOrder(
+        side.map((index) => texts[index] ?? ""),
+        direction,
+      ).map((position) => side[position] as number);
+      let cursor = from;
+      for (const index of order) {
+        words[index] = { row: rowIndex, restX: 0 };
+        absolute[index] = cursor + at(index) / 2;
+        rowMin = Math.min(rowMin, cursor);
+        cursor += at(index) + space;
+        rowMax = Math.max(rowMax, cursor - space);
+      }
+    };
+    const leftWidth =
+      left.reduce((sum, index) => sum + at(index), 0) +
+      space * Math.max(0, left.length - 1);
+    place(left, gapLeft - leftWidth);
+    place(right, gapRight);
+    rowEnds.push([rowMin, rowMax]);
+    minX = Math.min(minX, rowMin);
+    maxX = Math.max(maxX, rowMax);
+  });
+  minX = Math.min(minX, gapLeft);
+  maxX = Math.max(maxX, gapRight);
+
+  const blockWidth = maxX - minX;
+  const mid = (minX + maxX) / 2;
+  const rows: LaidOutRow[] = grouped.map(({ indices }, rowIndex) => {
+    const order = [...indices].sort(
+      (a, b) => (absolute[a] ?? 0) - (absolute[b] ?? 0),
+    );
+    for (const index of indices) {
+      words[index] = {
+        row: rowIndex,
+        restX: (absolute[index] ?? 0) - mid,
+      };
+    }
+    const [lo, hi] = rowEnds[rowIndex] ?? [0, 0];
+    return {
+      indices,
+      order,
+      restY: -blockHeight / 2 + rowIndex * lineHeight + lineHeight / 2,
+      width: Math.max(0, hi - lo),
+    };
+  });
+
+  return finishLayout(m, rows, words, blockWidth, blockHeight, mid, gap, fits);
 };

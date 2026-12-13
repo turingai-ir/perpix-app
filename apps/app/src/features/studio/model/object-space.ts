@@ -1,0 +1,35 @@
+import type { DesignObject } from "../objects/registry";
+import { poseAt } from "./animation/pose";
+
+type Point = [number, number];
+
+/**
+ * A function that takes a point in the pixels of object `from` (its own top-left is 0, 0) to the same place in
+ * the pixels of object `to`, as both are placed and posed at `time`.
+ */
+export function objectSpaceMap(
+  from: DesignObject,
+  to: DesignObject,
+  time: number,
+): (x: number, y: number) => Point {
+  const a = poseAt(from, time);
+  const b = poseAt(to, time);
+  const fromAngle = (from.rotation * Math.PI) / 180;
+  const toAngle = (-to.rotation * Math.PI) / 180;
+  return (x, y) => {
+    const ox = (x - from.width / 2) * a.scale;
+    const oy = (y - from.height / 2) * a.scale;
+    const wx =
+      from.x + a.dx + ox * Math.cos(fromAngle) - oy * Math.sin(fromAngle);
+    const wy =
+      from.y + a.dy + ox * Math.sin(fromAngle) + oy * Math.cos(fromAngle);
+    const rx = wx - (to.x + b.dx);
+    const ry = wy - (to.y + b.dy);
+    return [
+      (rx * Math.cos(toAngle) - ry * Math.sin(toAngle)) / b.scale +
+        to.width / 2,
+      (rx * Math.sin(toAngle) + ry * Math.cos(toAngle)) / b.scale +
+        to.height / 2,
+    ];
+  };
+}

@@ -1,6 +1,7 @@
 import type { Command } from "./display-list";
 import { evaluateFrame } from "./frame-state";
 import { buildScene, type PageScene } from "./page-scene";
+import type { PageGap } from "./page-layout";
 import { sceneCommands, type WordPosition } from "./scene-commands";
 import { canvasTextMeasure, type MeasureText } from "./text-measure";
 import type { CaptionTemplate } from "./template";
@@ -26,8 +27,22 @@ export interface CaptionPageHit {
   box: { x: number; y: number; width: number; height: number };
 }
 
+/** How far a gap may drift, in pixels, before the page it was laid out for is laid out again. */
+export const GAP_HOLD = 8;
+
+/** Whether the page laid out for `built` needs laying out again for `wanted`. */
+export const gapMoved = (built: PageGap | null, wanted: PageGap | null) => {
+  if (!built || !wanted) return built !== wanted;
+  return (
+    Math.abs(built.x - wanted.x) >= GAP_HOLD ||
+    Math.abs(built.width - wanted.width) >= GAP_HOLD
+  );
+};
+
 interface Built {
   key: string;
+  /** The gap it was laid out around: a page keeps it until the subject has moved a good way from it. */
+  gap: PageGap | null;
   page: CaptionPage;
   scene: PageScene;
 }
@@ -43,6 +58,7 @@ export class CaptionRenderer {
   private templateKey: string;
   private built: Built | null = null;
   private words: readonly CaptionWord[] = [];
+  private gap: PageGap | null = null;
 
   constructor(
     template: CaptionTemplate,
@@ -67,6 +83,37 @@ export class CaptionRenderer {
     this.words = words;
     this.paginate();
     this.built = null;
+  }
+
+  /**
+   * The strip of the frame (pixels) the words keep out of, or null for none; the first words of a page go on one
+   * side of it and the rest on the other. A page keeps the gap it was laid out with until the new one is `GAP_HOLD`
+   * pixels away in its place or its width (or there was none and now is, or the other way round), so words do not
+   * shift for every pixel the subject moves.
+   */
+  setGap(gap: PageGap | null) {
+    this.gap = gap;
+  }
+
+  /** Which page `timeMs` falls on, or -1; cheap, it lays nothing out. */
+  pageIndexAt(timeMs: number): number {
+    return pageAt(this.pages, timeMs)?.index ?? -1;
+  }
+
+  /** The gap the page shown at `timeMs` is laid out around, and how far the text fades next to it; null when it has none. */
+  gapEdges(
+    timeMs: number,
+    width: number,
+    height: number,
+  ): { left: number; right: number; fade: number } | null {
+    const built = this.builtAt(timeMs, width, height)?.built;
+    const gap = built?.scene.layout.gap;
+    if (!built || !gap) return null;
+    return {
+      left: gap.x - gap.width / 2,
+      right: gap.x + gap.width / 2,
+      fade: built.scene.layout.gapFade,
+    };
   }
 
   /** The commands that draw the caption of `timeMs` on a frame `width` by `height` pixels; none when nothing is said. */
@@ -223,11 +270,23 @@ export class CaptionRenderer {
     const hit = pageAt(this.pages, timeMs);
     if (!hit) return null;
     const key = `${hit.index}|${width}x${height}|${this.templateKey}`;
-    if (!this.built || this.built.key !== key) {
+    if (
+      !this.built ||
+      this.built.key !== key ||
+      gapMoved(this.built.gap, this.gap)
+    ) {
       this.built = {
         key,
+        gap: this.gap,
         page: hit.page,
-        scene: buildScene(this.template, hit.page, width, height, this.measure),
+        scene: buildScene(
+          this.template,
+          hit.page,
+          width,
+          height,
+          this.measure,
+          this.gap,
+        ),
       };
     }
     return { built: this.built, page: hit.page };

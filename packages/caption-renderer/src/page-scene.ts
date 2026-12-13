@@ -4,7 +4,12 @@ import {
   type PreparedDecoration,
 } from "./decoration-commands";
 import type { Bounds } from "./display-list";
-import { layoutPage, pageMetrics, type PageLayout } from "./page-layout";
+import {
+  layoutPage,
+  pageMetrics,
+  type PageGap,
+  type PageLayout,
+} from "./page-layout";
 import { NORMAL_ROLE, roleOf } from "./roles";
 import type { MeasureText } from "./text-measure";
 import type { CaptionTemplate, Decoration, RoleStyle } from "./template";
@@ -85,9 +90,15 @@ export interface PageScene {
   bars: Array<{ decoration: Decoration; full: number }>;
 }
 
+/** A page too wide for the room beside a gap is set smaller by this much, up to `SHRINK_STEPS` times. */
+const SHRINK = 0.85;
+const SHRINK_STEPS = 4;
+
 /**
  * Measures every word of a page and works out where each goes, once for a
  * frame size; what moves from moment to moment is `evaluateFrame`'s business.
+ * With a `gap` the words keep out of it; a page that cannot fit beside it at
+ * any size down to about half is laid out as if there were no gap.
  */
 export const buildScene = (
   template: CaptionTemplate,
@@ -95,6 +106,31 @@ export const buildScene = (
   width: number,
   height: number,
   measure: MeasureText,
+  gap?: PageGap | null,
+): PageScene => {
+  if (!gap) return sceneOf(template, page, width, height, measure, null);
+  let current = template;
+  for (let step = 0; step <= SHRINK_STEPS; step++) {
+    const scene = sceneOf(current, page, width, height, measure, gap);
+    if (scene.layout.gapFits) return scene;
+    current = {
+      ...current,
+      base: {
+        ...current.base,
+        font: { ...current.base.font, size: current.base.font.size * SHRINK },
+      },
+    };
+  }
+  return sceneOf(template, page, width, height, measure, null);
+};
+
+const sceneOf = (
+  template: CaptionTemplate,
+  page: CaptionPage,
+  width: number,
+  height: number,
+  measure: MeasureText,
+  gap: PageGap | null,
 ): PageScene => {
   const { base, emoji } = template;
   const { scale, fontSize } = pageMetrics(template, height);
@@ -228,6 +264,7 @@ export const buildScene = (
     direction,
     width,
     height,
+    gap,
   });
 
   const bars = template.decorations
