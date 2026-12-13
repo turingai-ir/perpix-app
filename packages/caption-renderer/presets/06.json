@@ -1,0 +1,133 @@
+{
+  "name": "جعبه زیرنویس",
+  "sort_order": 6,
+  "schema_version": 1,
+  "config": {
+    "version": 1,
+    "requires": [],
+    "base": {
+      "font": {
+        "family": "Dastkhat",
+        "size": 64,
+        "weight": 800,
+        "italic": false
+      },
+      "text": {
+        "uppercase": false,
+        "align": "center",
+        "lineHeight": 1.4,
+        "letterSpacing": 0
+      },
+      "fill": {
+        "color": "#ffffff",
+        "gradient": {
+          "enabled": false,
+          "from": "#ffffff",
+          "to": "#9ad1ff"
+        },
+        "palette": []
+      },
+      "stroke": {
+        "width": 0,
+        "color": "#000000"
+      },
+      "shadow": {
+        "enabled": false,
+        "color": "#000000",
+        "blur": 0,
+        "offsetX": 0,
+        "offsetY": 0,
+        "opacity": 0
+      }
+    },
+    "layout": {
+      "anchor": "bottom",
+      "offset": 0.14,
+      "maxWidth": 0.86,
+      "wordsPerPage": 5,
+      "pauseMs": 700,
+      "safeZone": "none"
+    },
+    "box": {
+      "enabled": true,
+      "color": "#000000",
+      "opacity": 0.72,
+      "padding": 26,
+      "radius": 22
+    },
+    "states": {
+      "upcoming": {},
+      "active": {},
+      "spoken": {}
+    },
+    "roles": {
+      "key": {
+        "color": "#ffd400",
+        "scale": 1.22,
+        "weight": 900
+      }
+    },
+    "roleRules": [],
+    "animators": [
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 140,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power3.out",
+        "props": {
+          "opacity": [0, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "exit",
+        "from": "page",
+        "durationMs": 120,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "linear",
+        "props": {
+          "opacity": [1, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      }
+    ],
+    "decorations": [],
+    "emoji": {
+      "enabled": true,
+      "size": 0.9
+    }
+  }
+}

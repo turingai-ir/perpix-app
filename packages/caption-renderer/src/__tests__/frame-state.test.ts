@@ -5,7 +5,7 @@ import { REFERENCE_TEMPLATES } from "../references";
 import type { Animator, CaptionTemplate, Decoration } from "../template";
 import type { CaptionWord } from "../words";
 
-const base = REFERENCE_TEMPLATES.classic!.template;
+const base = REFERENCE_TEMPLATES.style_01!.template;
 
 const word = (text: string, startMs: number, endMs: number): CaptionWord => ({
   text,

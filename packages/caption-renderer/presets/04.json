@@ -1,0 +1,176 @@
+{
+  "name": "پیل رنگی",
+  "sort_order": 4,
+  "schema_version": 1,
+  "config": {
+    "version": 1,
+    "requires": [],
+    "base": {
+      "font": {
+        "family": "Dastkhat",
+        "size": 78,
+        "weight": 900,
+        "italic": false
+      },
+      "text": {
+        "uppercase": false,
+        "align": "center",
+        "lineHeight": 1.35,
+        "letterSpacing": 0
+      },
+      "fill": {
+        "color": "#ffffff",
+        "gradient": {
+          "enabled": false,
+          "from": "#ffffff",
+          "to": "#9ad1ff"
+        },
+        "palette": []
+      },
+      "stroke": {
+        "width": 0,
+        "color": "#000000"
+      },
+      "shadow": {
+        "enabled": true,
+        "color": "#000000",
+        "blur": 10,
+        "offsetX": 0,
+        "offsetY": 5,
+        "opacity": 0.5
+      }
+    },
+    "layout": {
+      "anchor": "bottom",
+      "offset": 0.28,
+      "maxWidth": 0.86,
+      "wordsPerPage": 3,
+      "pauseMs": 700,
+      "safeZone": "none"
+    },
+    "box": {
+      "enabled": false,
+      "color": "#000000",
+      "opacity": 0.6,
+      "padding": 24,
+      "radius": 20
+    },
+    "states": {
+      "upcoming": {
+        "opacity": 0.85
+      },
+      "active": {},
+      "spoken": {}
+    },
+    "roles": {
+      "key": {
+        "color": "#ffe14d",
+        "scale": 1.25,
+        "weight": 900
+      }
+    },
+    "roleRules": [],
+    "animators": [
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 160,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.9, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": [],
+          "states": ["active"],
+          "position": "any"
+        },
+        "trigger": "active",
+        "from": "page",
+        "durationMs": 150,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "scale": [1, 1.06]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "exit",
+        "from": "page",
+        "durationMs": 120,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "linear",
+        "props": {
+          "opacity": [1, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      }
+    ],
+    "decorations": [
+      {
+        "kind": "pill",
+        "select": {
+          "roles": [],
+          "states": ["active"]
+        },
+        "color": "#7c3aed",
+        "size": 16,
+        "radius": 26,
+        "reveal": "fade",
+        "count": 6
+      }
+    ],
+    "emoji": {
+      "enabled": true,
+      "size": 0.9
+    }
+  }
+}

@@ -1,0 +1,147 @@
+[
+  {
+    "op": "push",
+    "x": 540,
+    "y": 1190.4,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": -96.00000000000001,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -503.1895819769965,
+      "y": -458.66666666666663,
+      "width": 1006.379163953993,
+      "height": 725.3333333333333
+    }
+  },
+  {
+    "op": "push",
+    "x": -343.1895819769965,
+    "y": 3.5555555555555554,
+    "offsetX": 0,
+    "opacity": 0
+  },
+  {
+    "op": "rect",
+    "width": 686.379163953993,
+    "height": 74.66666666666666,
+    "radius": 24.888888888888886,
+    "fill": "#ffe44d"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": -325.41180419921875,
+    "y": -88.88888888888889
+  },
+  {
+    "op": "text",
+    "text": "زیرنویس",
+    "font": "900 177.77777777777777px Far Khodkar",
+    "lineHeight": 177.77777777777777,
+    "direction": "rtl",
+    "fill": "#111111",
+    "shadow": {
+      "color": "#000000",
+      "blur": 17.77777777777778,
+      "offsetX": 0,
+      "offsetY": 8.88888888888889
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 96.00000000000001,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -384.12689887152777,
+      "y": -440.8888888888889,
+      "width": 768.2537977430555,
+      "height": 689.7777777777778
+    }
+  },
+  {
+    "op": "push",
+    "x": -206.34912109375,
+    "y": -71.11111111111111
+  },
+  {
+    "op": "text",
+    "text": "بسازیم",
+    "font": "700 142.22222222222223px Far Khodkar",
+    "lineHeight": 142.22222222222223,
+    "direction": "rtl",
+    "fill": "#ffffff",
+    "stroke": {
+      "color": "#000000",
+      "width": 10.666666666666666,
+      "join": "round"
+    },
+    "shadow": {
+      "color": "#000000",
+      "blur": 17.77777777777778,
+      "offsetX": 0,
+      "offsetY": 8.88888888888889
+    },
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  }
+]

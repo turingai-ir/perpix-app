@@ -10,7 +10,7 @@ const template = (patch: {
   anchor?: "top" | "middle" | "bottom";
   box?: boolean;
 }): CaptionTemplate => {
-  const base = REFERENCE_TEMPLATES.classic!.template;
+  const base = REFERENCE_TEMPLATES.style_01!.template;
   return {
     ...base,
     base: {

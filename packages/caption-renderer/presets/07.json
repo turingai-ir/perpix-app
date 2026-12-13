@@ -1,0 +1,148 @@
+{
+  "name": "ماژیک زرد",
+  "sort_order": 7,
+  "schema_version": 1,
+  "config": {
+    "version": 1,
+    "requires": [],
+    "base": {
+      "font": {
+        "family": "Far Khodkar",
+        "size": 80,
+        "weight": 700,
+        "italic": false
+      },
+      "text": {
+        "uppercase": false,
+        "align": "center",
+        "lineHeight": 1.35,
+        "letterSpacing": 0
+      },
+      "fill": {
+        "color": "#ffffff",
+        "gradient": {
+          "enabled": false,
+          "from": "#ffffff",
+          "to": "#9ad1ff"
+        },
+        "palette": []
+      },
+      "stroke": {
+        "width": 6,
+        "color": "#000000"
+      },
+      "shadow": {
+        "enabled": true,
+        "color": "#000000",
+        "blur": 10,
+        "offsetX": 0,
+        "offsetY": 5,
+        "opacity": 0.5
+      }
+    },
+    "layout": {
+      "anchor": "bottom",
+      "offset": 0.28,
+      "maxWidth": 0.86,
+      "wordsPerPage": 3,
+      "pauseMs": 700,
+      "safeZone": "none"
+    },
+    "box": {
+      "enabled": false,
+      "color": "#000000",
+      "opacity": 0.6,
+      "padding": 24,
+      "radius": 20
+    },
+    "states": {
+      "upcoming": {},
+      "active": {},
+      "spoken": {}
+    },
+    "roles": {
+      "key": {
+        "color": "#111111",
+        "scale": 1.25,
+        "weight": 900,
+        "strokeWidth": 0
+      }
+    },
+    "roleRules": [],
+    "animators": [
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 160,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.9, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "exit",
+        "from": "page",
+        "durationMs": 120,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "linear",
+        "props": {
+          "opacity": [1, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      }
+    ],
+    "decorations": [
+      {
+        "kind": "marker",
+        "select": {
+          "roles": ["key"],
+          "states": []
+        },
+        "color": "#ffe44d",
+        "size": 0,
+        "radius": 14,
+        "reveal": "fade",
+        "count": 6
+      }
+    ],
+    "emoji": {
+      "enabled": true,
+      "size": 0.9
+    }
+  }
+}

@@ -1,0 +1,223 @@
+[
+  {
+    "op": "push",
+    "x": 540,
+    "y": 1445.6888888888889,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": -354.6617184448242,
+    "y": -205.5111111111111,
+    "opacity": 0.72
+  },
+  {
+    "op": "rect",
+    "width": 709.3234368896484,
+    "height": 411.0222222222222,
+    "radius": 39.11111111111111,
+    "fill": "#000000"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": -79.64444444444443,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": -274.2485629950629,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -211.96871100531683,
+      "y": -406.4711111111111,
+      "width": 423.93742201063367,
+      "height": 653.6533333333333
+    }
+  },
+  {
+    "op": "push",
+    "x": -34.19093322753906,
+    "y": -69.40444444444444
+  },
+  {
+    "op": "text",
+    "text": "و",
+    "font": "900 138.80888888888887px Dastkhat",
+    "lineHeight": 138.80888888888887,
+    "direction": "rtl",
+    "fill": "#ffd400",
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": -157.01333333333332,
+    "scaleX": 0.30000000000000016,
+    "scaleY": 0.30000000000000016,
+    "offsetX": 63.882568359375,
+    "offsetY": 51.199999999999996,
+    "opacity": 0
+  },
+  {
+    "op": "text",
+    "text": "🚀",
+    "font": "normal 102.39999999999999px sans-serif",
+    "lineHeight": 102.39999999999999,
+    "direction": "inherit",
+    "fill": "#ffffff",
+    "shadowOnStroke": true
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": -85.54628753662107,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -300.43134223090277,
+      "y": -393.9555555555555,
+      "width": 600.8626844618055,
+      "height": 628.6222222222221
+    }
+  },
+  {
+    "op": "push",
+    "x": -122.653564453125,
+    "y": -56.888888888888886
+  },
+  {
+    "op": "text",
+    "text": "ساده",
+    "font": "800 113.77777777777777px Dastkhat",
+    "lineHeight": 113.77777777777777,
+    "direction": "rtl",
+    "fill": "#ffffff",
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 188.70227545844182,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -297.5149985419379,
+      "y": -393.9555555555555,
+      "width": 595.0299970838759,
+      "height": 628.6222222222221
+    }
+  },
+  {
+    "op": "push",
+    "x": -119.73722076416016,
+    "y": -56.888888888888886
+  },
+  {
+    "op": "text",
+    "text": "خیلی",
+    "font": "800 113.77777777777777px Dastkhat",
+    "lineHeight": 113.77777777777777,
+    "direction": "rtl",
+    "fill": "#ffffff",
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 79.64444444444443,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1
+  },
+  {
+    "op": "push",
+    "x": 0,
+    "y": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "skewX": 0,
+    "opacity": 1,
+    "clip": {
+      "x": -307.37503729926215,
+      "y": -393.9555555555555,
+      "width": 614.7500745985243,
+      "height": 628.6222222222221
+    }
+  },
+  {
+    "op": "push",
+    "x": -129.59725952148438,
+    "y": -56.888888888888886
+  },
+  {
+    "op": "text",
+    "text": "سریع",
+    "font": "800 113.77777777777777px Dastkhat",
+    "lineHeight": 113.77777777777777,
+    "direction": "rtl",
+    "fill": "#ffffff",
+    "shadowOnStroke": false
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  },
+  {
+    "op": "pop"
+  }
+]
