@@ -6,6 +6,7 @@ import {
   replacePageWords,
   setWordText,
   wordDesignTime,
+  setWordEmoji,
 } from "./caption-words";
 
 const words = [
@@ -100,5 +101,16 @@ describe("caption words", () => {
       page[3],
       page[4],
     ]);
+  });
+});
+
+describe("a word's emoji", () => {
+  const words = [{ text: "پول", startMs: 0, endMs: 100 }];
+
+  it("is set and taken off", () => {
+    const set = setWordEmoji(words, 0, "💰");
+
+    expect(set[0]?.emoji).toBe("💰");
+    expect(setWordEmoji(set, 0, undefined)).toEqual(words);
   });
 });

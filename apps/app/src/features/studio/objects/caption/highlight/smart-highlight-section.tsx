@@ -90,7 +90,7 @@ export function SmartHighlightSection({
             : "features.studio.caption.highlight.run",
         )}
       </Button>
-      {highlight.count > 0 ? (
+      {highlight.count > 0 || highlight.canUndo ? (
         <output className="flex items-center justify-between gap-group">
           <Typography render={<span />} variant="footnote" tone="muted">
             {t("features.studio.caption.highlight.done", {

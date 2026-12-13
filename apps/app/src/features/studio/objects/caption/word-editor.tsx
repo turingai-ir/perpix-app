@@ -24,6 +24,7 @@ import { NudgeButton } from "../../components/nudge-button";
 import { usePlaying, type Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
 import { WORD_STEP_MS } from "./caption-words";
+import { EmojiPicker } from "./emoji-picker";
 
 interface TimeStepperProps {
   label: string;
@@ -103,6 +104,7 @@ interface WordEditorProps {
   onPlayFromWord?: () => void;
   onText: (text: string, index: number) => void;
   onEmphasis: (emphasis: boolean) => void;
+  onEmoji: (emoji: string | undefined) => void;
   onNudge: (edge: "start" | "end", deltaMs: number) => void;
   onRemove: () => void;
   onMove: (to: number) => void;
@@ -142,6 +144,7 @@ export function WordEditor({
   onPlayFromWord,
   onText,
   onEmphasis,
+  onEmoji,
   onNudge,
   onRemove,
   onMove,
@@ -199,6 +202,7 @@ export function WordEditor({
       >
         {t("features.studio.caption.keyWord")}
       </Button>
+      <EmojiPicker value={word.emoji} onPick={onEmoji} />
       <Accordion variant="plain" className="[html[data-keyboard]_&]:hidden">
         <AccordionItem value="timing">
           <AccordionTrigger className="px-1 py-2 text-footnote text-muted-foreground">

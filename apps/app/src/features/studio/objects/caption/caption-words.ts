@@ -1,6 +1,7 @@
 import {
   buildPages,
   NORMAL_ROLE,
+  type CaptionTemplate,
   type CaptionWord,
 } from "@perpix/caption-renderer";
 
@@ -45,6 +46,27 @@ export const setWordEmphasis = (
     emphasis ? { ...rest, emphasis: true } : { ...rest, role: NORMAL_ROLE },
   );
 };
+
+/** Puts an emoji over a word, or takes it off. */
+export const setWordEmoji = (
+  words: readonly CaptionWord[],
+  index: number,
+  emoji: string | undefined,
+): CaptionWord[] => {
+  const word = words[index];
+  if (!word) return [...words];
+  const { emoji: _was, ...rest } = word;
+  return replaceAt(words, index, emoji ? { ...rest, emoji } : rest);
+};
+
+/** The template, drawing emojis if a word has one: a preset may hide them, and then a chosen one shows nothing. */
+export const withEmojiShown = (
+  template: CaptionTemplate,
+  words: readonly CaptionWord[],
+): CaptionTemplate =>
+  template.emoji.enabled || !words.some((word) => word.emoji)
+    ? template
+    : { ...template, emoji: { ...template.emoji, enabled: true } };
 
 /** Moves the start or the end of a word by `deltaMs`; the word keeps at least `MIN_WORD_MS` and never starts before 0. */
 export const nudgeWord = (

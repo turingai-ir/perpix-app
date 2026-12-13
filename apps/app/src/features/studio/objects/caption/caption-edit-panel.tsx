@@ -21,6 +21,7 @@ import {
   nudgeWord,
   phraseRanges,
   removeWord,
+  setWordEmoji,
   setWordEmphasis,
   setWordText,
   wordDesignTime,
@@ -182,6 +183,9 @@ export function CaptionEditPanel({
                 }
                 onEmphasis={(emphasis) =>
                   push(setWordEmphasis(latest.current, selected, emphasis))
+                }
+                onEmoji={(emoji) =>
+                  push(setWordEmoji(latest.current, selected, emoji))
                 }
                 onNudge={(edge, delta) =>
                   push(nudgeWord(latest.current, selected, edge, delta))

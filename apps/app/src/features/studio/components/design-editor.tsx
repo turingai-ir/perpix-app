@@ -12,6 +12,7 @@ import type { DesignDocument } from "../model/document";
 import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
 import { timelinePanelHeight } from "../model/timeline-layout";
 import { AutoCaptionPanel } from "../objects/caption/auto-caption-button";
+import { withEmojiShown } from "../objects/caption/caption-words";
 import { CaptionEditPanel } from "../objects/caption/caption-edit-panel";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { CaptionStylePanel } from "../objects/caption/caption-style-panel";
@@ -376,7 +377,13 @@ export function DesignEditor({
           words={editingCaption.words}
           caption={editingCaption}
           playhead={playhead}
-          onChange={(words) => replace({ ...editingCaption, words })}
+          onChange={(words) =>
+            replace({
+              ...editingCaption,
+              words,
+              template: withEmojiShown(editingCaption.template, words),
+            })
+          }
         />
       ) : null}
       <MoreToolsPanel

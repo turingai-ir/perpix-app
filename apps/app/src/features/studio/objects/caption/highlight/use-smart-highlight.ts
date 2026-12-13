@@ -5,15 +5,9 @@ import { toast } from "@perpix/ui/components/toast";
 
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionHighlight } from "../caption-model";
-import { fetchKeyIndices, type HighlightDensity } from "./highlights";
-import {
-  applyKeyWords,
-  canUndo,
-  undoKeyWords,
-  undoOf,
-  withKeyRole,
-  withoutAddedKeyRole,
-} from "./key-words";
+import { highlightPatch, takeBackPatch } from "./apply-highlight";
+import { fetchHighlights, type HighlightDensity } from "./highlights";
+import { canUndo } from "./key-words";
 
 interface Caption {
   words: readonly CaptionWord[];
@@ -56,30 +50,13 @@ export function useSmartHighlight(
     running.current = controller;
     setWorking(true);
     try {
-      const keys = await fetchKeyIndices(
+      const picks = await fetchHighlights(
         caption.words,
         density,
         controller.signal,
       );
       if (controller.signal.aborted) return;
-      const words = applyKeyWords(caption.words, keys);
-      const template = withKeyRole(caption.template);
-      onChange({
-        words,
-        template,
-        highlight: {
-          density,
-          // A second run keeps the very first state to go back to, not the result of the run before.
-          undo:
-            undo === undefined
-              ? undoOf(caption.words, words, template !== caption.template)
-              : undoOf(
-                  undoKeyWords(caption.words, undo),
-                  words,
-                  undo.addedKeyRole,
-                ),
-        },
-      });
+      onChange(highlightPatch(caption, picks, density));
     } catch {
       if (!controller.signal.aborted) {
         toast.error(t("features.studio.caption.highlight.failed"));
@@ -90,14 +67,7 @@ export function useSmartHighlight(
   };
 
   const takeBack = () => {
-    if (!undo) return;
-    onChange({
-      words: undoKeyWords(caption.words, undo),
-      template: undo.addedKeyRole
-        ? withoutAddedKeyRole(caption.template)
-        : caption.template,
-      highlight: { density },
-    });
+    if (undo) onChange(takeBackPatch(caption, undo));
   };
 
   return {

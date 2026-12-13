@@ -7,10 +7,13 @@ import { apiClient } from "@/shared/api";
 export const HIGHLIGHT_DENSITIES = ["low", "medium", "high"] as const;
 export type HighlightDensity = (typeof HIGHLIGHT_DENSITIES)[number];
 
-const responseSchema = z.object({ key_indices: z.array(z.number().int()) });
+const responseSchema = z.object({
+  key_indices: z.array(z.number().int()),
+  emojis: z.array(z.object({ index: z.number().int(), emoji: z.string() })),
+});
 
-/** The positions of the words worth the key style, found by the server so every app picks the same ones. */
-export const fetchKeyIndices = async (
+/** The words worth the key style and the ones that get an emoji, found by the server so every app picks the same ones. */
+export const fetchHighlights = async (
   words: readonly CaptionWord[],
   density: HighlightDensity,
   signal?: AbortSignal,
@@ -24,8 +27,10 @@ export const fetchKeyIndices = async (
       })),
       density,
       pause_ms: DEFAULT_PAUSE_MS,
+      emojis: true,
     },
     signal,
   });
-  return responseSchema.parse(data).key_indices;
+  const { key_indices: keyIndices, emojis } = responseSchema.parse(data);
+  return { keyIndices, emojis };
 };
