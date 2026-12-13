@@ -13,7 +13,11 @@ import {
   type Timing,
 } from "../model/timeline";
 import type { CaptionObject } from "../objects/caption/caption-model";
-import { replacePageWords } from "../objects/caption/caption-words";
+import {
+  editPageWords,
+  withEmojiShown,
+  type EmojiPicks,
+} from "../objects/caption/caption-words";
 import { withTiming, type DesignObject } from "../objects/registry";
 import { createTextObject, heightFor } from "../objects/text/text-model";
 import type { VideoObject } from "../objects/video/video-model";
@@ -202,6 +206,7 @@ export function useEditorActions({
     startIndex: number,
     count: number,
     text: string,
+    emojis: EmojiPicks,
   ) => {
     setEditingCaptionPage(null);
     const trimmed = text.trim();
@@ -211,9 +216,17 @@ export function useEditorActions({
         object.kind === "caption" && object.id === captionId,
     );
     if (!caption) return;
+    const words = editPageWords(
+      caption.words,
+      startIndex,
+      count,
+      trimmed,
+      emojis,
+    );
     replace({
       ...caption,
-      words: replacePageWords(caption.words, startIndex, count, trimmed),
+      words,
+      template: withEmojiShown(caption.template, words),
     });
   };
 

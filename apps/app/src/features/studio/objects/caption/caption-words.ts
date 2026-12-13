@@ -163,3 +163,22 @@ export const replacePageWords = (
     ...words.slice(startIndex + count),
   ];
 };
+
+/** The emoji picked for words of a page, by their place in the page; `undefined` takes one off. */
+export type EmojiPicks = Readonly<Record<number, string | undefined>>;
+
+/** One page as edited on the video: its new text, then the emojis picked for the words of that text. */
+export const editPageWords = (
+  words: readonly CaptionWord[],
+  startIndex: number,
+  count: number,
+  text: string,
+  picks: EmojiPicks,
+): CaptionWord[] => {
+  const next = replacePageWords(words, startIndex, count, text);
+  const pageEnd = next.length - (words.length - startIndex - count);
+  return Object.entries(picks).reduce((done, [place, emoji]) => {
+    const index = startIndex + Number(place);
+    return index < pageEnd ? setWordEmoji(done, index, emoji) : done;
+  }, next);
+};

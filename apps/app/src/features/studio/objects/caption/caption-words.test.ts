@@ -6,6 +6,7 @@ import {
   replacePageWords,
   setWordText,
   wordDesignTime,
+  editPageWords,
   setWordEmoji,
 } from "./caption-words";
 
@@ -112,5 +113,34 @@ describe("a word's emoji", () => {
 
     expect(set[0]?.emoji).toBe("💰");
     expect(setWordEmoji(set, 0, undefined)).toEqual(words);
+  });
+});
+
+describe("editing a page on the video", () => {
+  const words = [
+    { text: "قبل", startMs: 0, endMs: 100 },
+    { text: "پول", startMs: 100, endMs: 200, emoji: "💰" },
+    { text: "داریم", startMs: 200, endMs: 300 },
+  ];
+
+  it("changes the text and the emojis picked, counted from the page's first word", () => {
+    const next = editPageWords(words, 1, 2, "پول داشتیم", {
+      0: undefined,
+      1: "🔥",
+    });
+
+    expect(next.map((word) => word.text)).toEqual(["قبل", "پول", "داشتیم"]);
+    expect(next.map((word) => word.emoji)).toEqual([
+      undefined,
+      undefined,
+      "🔥",
+    ]);
+  });
+
+  it("ignores a pick for a word the new text no longer has", () => {
+    const next = editPageWords(words, 1, 2, "پول", { 1: "🔥" });
+
+    expect(next.map((word) => word.text)).toEqual(["قبل", "پول"]);
+    expect(next.some((word) => word.emoji === "🔥")).toBe(false);
   });
 });

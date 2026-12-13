@@ -19,6 +19,7 @@ import type { DesignDocument } from "../model/document";
 import { isVisibleAt } from "../model/timeline";
 import { CanvasCaptionWordEditor } from "../objects/caption/canvas-caption-word-editor";
 import type { CaptionObject } from "../objects/caption/caption-model";
+import type { EmojiPicks } from "../objects/caption/caption-words";
 import type { DesignObject } from "../objects/registry";
 import { CanvasTextEditor } from "../objects/text/canvas-text-editor";
 import type { TextObject } from "../objects/text/text-model";
@@ -50,6 +51,17 @@ export interface CaptionPageTarget {
   fontSize: number;
 }
 
+const captionPageWords = (
+  objects: DesignDocument["objects"],
+  { captionId, startIndex, count }: CaptionPageTarget,
+) => {
+  const caption = objects.find(
+    (object): object is CaptionObject =>
+      object.kind === "caption" && object.id === captionId,
+  );
+  return caption?.words.slice(startIndex, startIndex + count) ?? [];
+};
+
 interface DesignCanvasProps {
   /** The design on the canvas: its videos' files are kept with it. */
   designId: string;
@@ -70,6 +82,7 @@ interface DesignCanvasProps {
     startIndex: number,
     count: number,
     text: string,
+    emojis: EmojiPicks,
   ) => void;
   onCancelEditCaptionPage?: () => void;
   onEditCaption?: (caption: CaptionObject) => void;
@@ -303,17 +316,19 @@ export function DesignCanvas({
             <CanvasCaptionWordEditor
               key={`${editingCaptionPage.captionId}-page-${editingCaptionPage.startIndex}`}
               initialText={editingCaptionPage.text}
+              words={captionPageWords(objects, editingCaptionPage)}
               box={editingCaptionPage.box}
               fontSize={editingCaptionPage.fontSize}
               scale={scale}
               paperWidth={paper.width}
               paperHeight={paper.height}
-              onCommit={(text) =>
+              onCommit={(text, emojis) =>
                 onCommitCaptionPage(
                   editingCaptionPage.captionId,
                   editingCaptionPage.startIndex,
                   editingCaptionPage.count,
                   text,
+                  emojis,
                 )
               }
               onCancel={onCancelEditCaptionPage}
