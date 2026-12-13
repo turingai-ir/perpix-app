@@ -23,7 +23,12 @@ import {
 } from "../model/timeline";
 import { ROW } from "../model/timeline-layout";
 import { rippleOf } from "../model/ripple";
-import { BAR_INSET, PAD, SNAP_DISTANCE, timeToX } from "../model/timeline-style";
+import {
+  BAR_INSET,
+  PAD,
+  SNAP_DISTANCE,
+  timeToX,
+} from "../model/timeline-style";
 import { withTiming, type DesignObject } from "../objects/registry";
 import { followPointer } from "./follow-pointer";
 import type { TimelineLatest } from "./timeline-latest";
@@ -174,7 +179,8 @@ export function useTimelineDrags({
         const startLeft = PAD + object.start * pps;
         const startTop = index * ROW + BAR_INSET;
         const lowest = (latest.current.objects.length - 1) * ROW + BAR_INSET;
-        const furthest = PAD + Math.max(0, MAX_DURATION - object.duration) * pps;
+        const furthest =
+          PAD + Math.max(0, MAX_DURATION - object.duration) * pps;
         let currentStart = object.start;
         let currentTop = startTop;
         let scrollOffset = 0;

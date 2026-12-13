@@ -19,12 +19,7 @@ interface Input {
 }
 
 /** How the design is drawn smaller to fit its area, and at what resolution. */
-export function useCanvasFit({
-  area,
-  width,
-  height,
-  playing = false,
-}: Input) {
+export function useCanvasFit({ area, width, height, playing = false }: Input) {
   const maxRatio =
     deviceTier().maxSide <= LOW_TIER_SIDE
       ? LOW_TIER_PIXEL_RATIO

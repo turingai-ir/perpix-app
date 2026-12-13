@@ -39,8 +39,22 @@ describe("canvas-geometry", () => {
 
   it("resizes proportionally while respecting min and max bounds", () => {
     const base = { x: 10, y: 20, width: 100, height: 50, rotation: 0 };
-    const grown = resizeFromHandle(base, "bottom-right", 100, 50, 20, 300, true);
-    expect(grown).toEqual({ x: 10, y: 20, width: 200, height: 100, rotation: 0 });
+    const grown = resizeFromHandle(
+      base,
+      "bottom-right",
+      100,
+      50,
+      20,
+      300,
+      true,
+    );
+    expect(grown).toEqual({
+      x: 10,
+      y: 20,
+      width: 200,
+      height: 100,
+      rotation: 0,
+    });
 
     const shrunk = resizeFromHandle(base, "top-left", 200, 200, 40, 300, true);
     expect(shrunk.width).toBe(40);
