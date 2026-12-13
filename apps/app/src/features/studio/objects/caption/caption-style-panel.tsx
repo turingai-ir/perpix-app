@@ -99,6 +99,8 @@ interface CaptionStylePanelProps {
   canvas?: { width: number; height: number };
   subtitle?: string;
   onEditWords?: () => void;
+  /** The video whose people the caption can stand behind; without one the switch is off and says why. */
+  videoId?: string;
   onChange: (patch: Partial<CaptionObject>) => void;
 }
 
@@ -113,9 +115,11 @@ export function CaptionStylePanel({
   canvas,
   subtitle,
   onEditWords,
+  videoId,
   onChange,
 }: CaptionStylePanelProps) {
   const { t } = useAppTranslate();
+  const behindId = useId();
   const presets = usePresets();
   const safeZoneId = useId();
   const [query, setQuery] = useState("");
@@ -359,6 +363,39 @@ export function CaptionStylePanel({
               checked={object.template.layout.safeZone === "reels"}
               onCheckedChange={(reels) =>
                 onChange({ template: withSafeZone(object.template, reels) })
+              }
+            />
+          </label>
+          <label
+            htmlFor={behindId}
+            className="flex cursor-pointer items-center justify-between gap-group p-inset"
+          >
+            <span className="min-w-0 flex-1">
+              <Typography
+                render={<span />}
+                variant="subhead"
+                weight="medium"
+                className="block"
+              >
+                {t("features.studio.behindSubject.label")}
+              </Typography>
+              <Typography
+                render={<span />}
+                variant="footnote"
+                tone="muted"
+                className="block"
+              >
+                {videoId || object.behind
+                  ? t("features.studio.behindSubject.hint")
+                  : t("features.studio.behindSubject.needsVideo")}
+              </Typography>
+            </span>
+            <Switch
+              id={behindId}
+              checked={Boolean(object.behind)}
+              disabled={!videoId && !object.behind}
+              onCheckedChange={(on) =>
+                onChange({ behind: on && videoId ? { videoId } : undefined })
               }
             />
           </label>

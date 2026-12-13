@@ -350,6 +350,9 @@ export function DesignEditor({
             if (!open) setStylingCaptionId(null);
           }}
           object={stylingCaption}
+          videoId={
+            document.objects.find((object) => object.kind === "video")?.id
+          }
           canvas={{ width: design.width, height: design.height }}
           subtitle={
             styleAfterCreated

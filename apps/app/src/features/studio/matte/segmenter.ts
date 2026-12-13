@@ -1,6 +1,8 @@
 import { ImageSegmenter } from "@mediapipe/tasks-vision";
 import type { SubjectMask } from "@perpix/caption-renderer";
 
+import { refineMask } from "./refine-mask";
+
 /** The model reads and writes pictures of this side, whatever the video's size. */
 export const MATTE_SIZE = 256;
 
@@ -59,7 +61,7 @@ export const createSegmenter = async (): Promise<Segmenter> => {
         for (let i = 0; i < confidence.length; i++) {
           data[i] = Math.round(Math.min(1, Math.max(0, confidence[i])) * 255);
         }
-        return { data, width: mask.width, height: mask.height };
+        return refineMask({ data, width: mask.width, height: mask.height });
       } finally {
         result.close();
       }

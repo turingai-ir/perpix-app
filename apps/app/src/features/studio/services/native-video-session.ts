@@ -27,7 +27,7 @@ export class NativeVideoSession implements PreviewSession {
     private readonly target: HTMLCanvasElement,
     private readonly onFrame: () => void,
     private readonly onError: () => void = () => {},
-    private readonly onEvent: (event: PlaybackEvent) => void = () => {},
+    _onEvent: (event: PlaybackEvent) => void = () => {},
   ) {
     this.url = URL.createObjectURL(file);
     const { video } = this;

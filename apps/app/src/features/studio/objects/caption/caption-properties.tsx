@@ -48,6 +48,7 @@ export function CaptionProperties({
         open={styling}
         onOpenChange={setStyling}
         object={object}
+        videoId={objects.find((candidate) => candidate.kind === "video")?.id}
         onChange={onChange}
       />
       <CaptionEditPanel
