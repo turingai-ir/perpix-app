@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { fadeStrips } from "../gap-fade";
-import { layoutPage, splitAroundGap } from "../page-layout";
+import { layoutPage, splitAroundGap, type PageGap } from "../page-layout";
 import { buildScene } from "../page-scene";
 import { REFERENCE_TEMPLATES } from "../references";
 import { gapMoved } from "../renderer";
@@ -29,7 +29,7 @@ const template = (): CaptionTemplate => {
 
 const input = (
   widths: number[],
-  gap: { x: number; width: number } | null,
+  gap: PageGap | null,
   direction: "ltr" | "rtl" = "ltr",
 ) => ({
   template: template(),
@@ -91,6 +91,22 @@ describe("layoutPage with a gap", () => {
     expect(sides.size).toBe(1);
     const rowOf = layout.words.map(({ row }) => row);
     expect([...rowOf].sort((x, y) => x - y)).toEqual(rowOf);
+  });
+
+  it("keeps the side a page was set on while the other side has little more room", () => {
+    const widths = [150, 150, 150, 150];
+    const first = layoutPage(input(widths, { x: 500, width: 300 }));
+    expect(first.gap?.prefer).toBe("right");
+    // The subject drifts, so the left side now has a bit more room; the page stays right.
+    const moved = layoutPage(
+      input(widths, { x: 580, width: 300, prefer: first.gap?.prefer }),
+    );
+    expect(moved.gap?.prefer).toBe("right");
+    // Far more room on the left: it may move.
+    const far = layoutPage(
+      input(widths, { x: 900, width: 200, prefer: "right" }),
+    );
+    expect(far.gap?.prefer).toBe("left");
   });
 
   it("puts the first words on the right in a right-to-left page", () => {
@@ -174,7 +190,7 @@ describe("buildScene with a gap", () => {
       x: 540,
       width: 200,
     });
-    expect(scene.layout.gap).toEqual({ x: 540, width: 200 });
+    expect(scene.layout.gap).toMatchObject({ x: 540, width: 200 });
   });
 
   it("sets the page smaller when it will not fit, and drops the gap when it never can", () => {

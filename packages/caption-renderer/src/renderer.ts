@@ -301,6 +301,11 @@ export class CaptionRenderer {
       this.built.key !== key ||
       gapMoved(this.built.gap, this.gap)
     ) {
+      const prefer =
+        this.built?.page === hit.page
+          ? this.built.scene.layout.gap?.prefer
+          : undefined;
+      const gap = this.gap && prefer ? { ...this.gap, prefer } : this.gap;
       this.built = {
         key,
         gap: this.gap,
@@ -311,7 +316,7 @@ export class CaptionRenderer {
           width,
           height,
           this.measure,
-          this.gap,
+          gap,
         ),
       };
     }

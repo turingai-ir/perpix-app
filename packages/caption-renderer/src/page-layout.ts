@@ -26,7 +26,12 @@ export interface PageGap {
   /** Where its middle is, from the left edge of the frame. */
   x: number;
   width: number;
+  /** The side a page of three words or more was set on, so it stays there while the gap moves. */
+  prefer?: "left" | "right";
 }
+
+/** The side a page keeps unless the other one has this many times its room. */
+const SIDE_STICK = 1.5;
 
 /** How much of the text, next to each side of the gap, is faded out: a share of the text's extent. */
 export const GAP_FADE = 0.05;
@@ -303,13 +308,22 @@ const layoutAroundGap = (
   const gapRight = gapLeft + gap.width;
   const leftRoom = Math.max(0, gapLeft + limit / 2);
   const rightRoom = Math.max(0, limit / 2 - gapRight);
+  let chosen: PageGap["prefer"];
   let firstRoom = rtl ? rightRoom : leftRoom;
   let secondRoom = rtl ? leftRoom : rightRoom;
   // Three words or more read best as one block on the side with more room: words alternating between the two
   // sides from row to row lose their order. Two words still stand one on each side.
   if (widths.length >= SPLIT_MAX_WORDS + 1) {
-    if (firstRoom >= secondRoom) secondRoom = 0;
+    const firstSide = rtl ? "right" : "left";
+    const keepFirst =
+      gap.prefer === undefined
+        ? firstRoom >= secondRoom
+        : gap.prefer === firstSide
+          ? firstRoom * SIDE_STICK >= secondRoom
+          : firstRoom > secondRoom * SIDE_STICK;
+    if (keepFirst) secondRoom = 0;
     else firstRoom = 0;
+    chosen = keepFirst === !rtl ? "left" : "right";
   }
   const at = (index: number) => widths[index] ?? 0;
   const splitOf = (indices: number[]) =>
@@ -392,5 +406,15 @@ const layoutAroundGap = (
     };
   });
 
-  return finishLayout(m, rows, words, blockWidth, blockHeight, mid, gap, fits);
+  const placed = chosen ? { ...gap, prefer: chosen } : gap;
+  return finishLayout(
+    m,
+    rows,
+    words,
+    blockWidth,
+    blockHeight,
+    mid,
+    placed,
+    fits,
+  );
 };
