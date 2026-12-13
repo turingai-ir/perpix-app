@@ -4,10 +4,10 @@ import type { PreviewSession } from "./preview-session";
 /** How far the picture may be from the clock before it is moved instead of left to catch up by playing. */
 const MAX_DRIFT = 0.25;
 
-/** Whether the page was opened with `?native`: the prototype that plays through a `<video>` element. */
+/** Playing goes through a `<video>` element unless the page was opened with `?native=0` (to compare, or to debug). */
 export const wantsNativePlayback = () =>
-  typeof window !== "undefined" &&
-  new URLSearchParams(window.location.search).has("native");
+  typeof window === "undefined" ||
+  new URLSearchParams(window.location.search).get("native") !== "0";
 
 /**
  * One video on the editor's canvas, played by a muted `<video>` element so the browser's own hardware decoder

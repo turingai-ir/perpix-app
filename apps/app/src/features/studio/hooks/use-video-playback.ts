@@ -34,6 +34,7 @@ import { decodesInWorker, deviceTier } from "../services/engine-capability";
 import type { PreviewSession } from "../services/preview-session";
 import { VideoSession } from "../services/video-session";
 import { WorkerVideoSession } from "../services/worker-video-session";
+import { FallbackVideoSession } from "../services/fallback-video-session";
 import {
   NativeVideoSession,
   wantsNativePlayback,
@@ -63,11 +64,9 @@ interface Input {
   onFrame?: () => void;
 }
 
-/** The prototype `?native` plays through a `<video>`; otherwise a Worker decodes where Chromium allows it. */
-function pickSession() {
-  if (wantsNativePlayback()) return NativeVideoSession;
-  return decodesInWorker() ? WorkerVideoSession : VideoSession;
-}
+/** The decoder-based session: a Worker where Chromium allows it, the main thread elsewhere. */
+const DecodedSession = () =>
+  decodesInWorker() ? WorkerVideoSession : VideoSession;
 
 const isVideo = (object: DesignObject): object is VideoObject =>
   object.kind === "video";
@@ -182,19 +181,37 @@ export function useVideoPlayback({
           if (!found || cancelled || sessions.current.has(video.id)) return;
           const { file, proxy } = found;
           const canvas = displayCanvas(video.id);
-          const Session = pickSession();
           reportTier();
           recordProxyUse(Boolean(proxy));
-          const session = new Session(
-            proxy ?? file,
-            canvas,
-            () => {
-              redraw();
-              onVideoFrame(video.id, canvas);
-            },
-            () => markUnsupported(designId, video.mediaId),
-            reportPlayback,
-          );
+          const source = proxy ?? file;
+          const draw = () => {
+            redraw();
+            onVideoFrame(video.id, canvas);
+          };
+          const unsupported = () => markUnsupported(designId, video.mediaId);
+          const decoded = (onError: () => void) =>
+            new (DecodedSession())(
+              source,
+              canvas,
+              draw,
+              onError,
+              reportPlayback,
+            );
+          // The browser's own player first; a file it cannot play falls back to decoding the frames ourselves.
+          const session = wantsNativePlayback()
+            ? new FallbackVideoSession(
+                (onError) =>
+                  new NativeVideoSession(
+                    source,
+                    canvas,
+                    draw,
+                    onError,
+                    reportPlayback,
+                  ),
+                decoded,
+                unsupported,
+              )
+            : decoded(unsupported);
           sessions.current.set(video.id, {
             session,
             mediaId: video.mediaId,
