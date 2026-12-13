@@ -1,5 +1,12 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { executeCommands } from "../canvas-executor";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+import { clearCanvasPool, executeCommands } from "../canvas-executor";
 import type { Command, TextLook } from "../display-list";
 
 /** A context that writes down what it is asked to do, and every value it is given. */
@@ -36,6 +43,7 @@ const look = (patch: Partial<TextLook> = {}): TextLook => ({
 });
 
 describe("executeCommands", () => {
+  beforeEach(clearCanvasPool);
   afterEach(() => vi.unstubAllGlobals());
 
   it("applies a group's transform in the order translate, rotate, skew, scale, offset", () => {

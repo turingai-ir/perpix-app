@@ -27,6 +27,26 @@ const makeCanvas = (width: number, height: number) => {
   return new OffscreenCanvas(width, height);
 };
 
+type Surface = HTMLCanvasElement | OffscreenCanvas;
+const spare: Record<string, Surface[]> = {};
+
+/** A blur group's picture is the same size every frame: the canvas of the last frame is used again, not made anew. */
+const takeCanvas = (width: number, height: number) => {
+  const reused = spare[`${width}x${height}`]?.pop();
+  return reused ?? makeCanvas(width, height);
+};
+
+/** Forgets the spare canvases (tests make their own fakes). */
+export const clearCanvasPool = () => {
+  for (const key of Object.keys(spare)) delete spare[key];
+};
+
+const giveCanvas = (canvas: Surface, width: number, height: number) => {
+  const key = `${width}x${height}`;
+  const list = (spare[key] ??= []);
+  if (list.length < 4) list.push(canvas);
+};
+
 const applyStroke = (ctx: Ctx, stroke: Stroke) => {
   if (stroke.width <= 0) return;
   if (stroke.dash?.length) ctx.setLineDash(stroke.dash);
@@ -241,7 +261,7 @@ export const executeCommands = (
           const { radius, bounds } = command.blur;
           const width = Math.max(1, bounds.width);
           const height = Math.max(1, bounds.height);
-          const canvas = makeCanvas(Math.round(width), Math.round(height));
+          const canvas = takeCanvas(Math.round(width), Math.round(height));
           const inner = canvas.getContext("2d") as Ctx;
           inner.setTransform(1, 0, 0, 1, -bounds.x, -bounds.y);
           inner.clearRect(bounds.x, bounds.y, width, height);
@@ -274,6 +294,7 @@ export const executeCommands = (
         if (entry.blur) {
           const { canvas, radius, x, y, width, height } = entry.blur;
           drawBlurred(entry.outer, canvas, radius, x, y, width, height);
+          giveCanvas(canvas, Math.round(width), Math.round(height));
         }
         entry.outer.restore();
         current = entry.outer;
