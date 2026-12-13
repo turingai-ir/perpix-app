@@ -76,7 +76,12 @@ export function CanvasOverlay({
   onEditCaptionPage,
 }: CanvasOverlayProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const clockTime = useSyncExternalStore(clock.subscribe, () => clock.time);
+  // The time only matters for a selected object that comes and goes or whose box follows the words;
+  // otherwise the overlay would render sixty times a second while playing for nothing.
+  const followsTime = selected ? timed || selected.kind === "caption" : false;
+  const clockTime = useSyncExternalStore(clock.subscribe, () =>
+    followsTime ? clock.time : 0,
+  );
 
   const {
     guides,
