@@ -122,12 +122,23 @@ export const captionActivePage = (
 export const captionPageBand = (
   object: CaptionObject,
   time: number,
-): { page: number; top: number; bottom: number } | null => {
+): {
+  page: number;
+  top: number;
+  bottom: number;
+  /** When the page starts and ends, in the design's time. */
+  from: number;
+  to: number;
+} | null => {
   const drawing = drawingOf(object);
   const timeMs = (object.offset + Math.max(0, time - object.start)) * 1000;
   const box = drawing.captions.blockBox(timeMs);
-  if (!box) return null;
+  const range = drawing.captions.pageRangeAt(timeMs);
+  if (!box || !range) return null;
+  const toDesign = (ms: number) => object.start + ms / 1000 - object.offset;
   return {
+    from: toDesign(range.startMs),
+    to: toDesign(range.endMs),
     page: drawing.captions.pageIndexAt(timeMs),
     top: box.y,
     bottom: box.y + box.height,

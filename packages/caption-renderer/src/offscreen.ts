@@ -60,6 +60,9 @@ export function offscreenCaptions(
       renderer.setGap(gap);
     },
     /** Which caption page `timeMs` falls on, or -1. */
+    pageRangeAt(timeMs: number) {
+      return renderer.pageRangeAt(timeMs);
+    },
     pageIndexAt(timeMs: number) {
       return renderer.pageIndexAt(timeMs);
     },

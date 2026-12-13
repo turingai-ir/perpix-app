@@ -64,6 +64,8 @@ export interface GapState {
   time: number;
   seen: number;
   smooth: PageGap | null;
+  /** The widest the gap has been on this page: it only grows, so the words settle and stop moving. */
+  reach: { left: number; right: number } | null;
 }
 
 export const newGapState = (): GapState => ({
@@ -71,6 +73,7 @@ export const newGapState = (): GapState => ({
   time: -Infinity,
   seen: -Infinity,
   smooth: null,
+  reach: null,
 });
 
 const snap = (gap: PageGap): PageGap => ({
@@ -103,8 +106,25 @@ export function stepGap(
   }
   state.page = page;
   state.time = time;
-  return state.smooth ? snap(state.smooth) : null;
+  if (!state.smooth) {
+    state.reach = null;
+    return null;
+  }
+  return snap(widen(state, state.smooth, continuous));
 }
+
+/** The gap at least as wide as any it has had on this page, so a subject that sways does not push the words about. */
+const widen = (state: GapState, gap: PageGap, continuous: boolean): PageGap => {
+  const left = gap.x - gap.width / 2;
+  const right = gap.x + gap.width / 2;
+  const before = continuous ? state.reach : null;
+  const reach = {
+    left: before ? Math.min(before.left, left) : left,
+    right: before ? Math.max(before.right, right) : right,
+  };
+  state.reach = reach;
+  return { x: (reach.left + reach.right) / 2, width: reach.right - reach.left };
+};
 
 const blend = (from: PageGap, to: PageGap, mix: number): PageGap => ({
   x: from.x + (to.x - from.x) * mix,

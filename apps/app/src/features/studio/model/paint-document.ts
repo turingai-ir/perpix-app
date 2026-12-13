@@ -5,6 +5,7 @@ import { subjectLayer } from "@perpix/caption-renderer";
 import { videoFrame } from "../objects/video/video-frames";
 import { videoMatte } from "../objects/video/video-mattes";
 import { prepareCaptionGaps } from "./caption-gaps";
+import { pendingLift } from "./caption-pending";
 import type { DesignDocument } from "./document";
 import { poseAt } from "./animation/pose";
 import { isVisibleAt } from "./timeline";
@@ -75,7 +76,10 @@ export function paintObjects(
     const pose = poseAt(object, time);
     painter.save();
     painter.globalAlpha = object.opacity * pose.opacity;
-    painter.translate(object.x + pose.dx, object.y + pose.dy);
+    painter.translate(
+      object.x + pose.dx,
+      object.y + pose.dy - pendingLift(object, objects, time),
+    );
     painter.rotate((object.rotation * Math.PI) / 180);
     if (pose.scale !== 1) painter.scale(pose.scale, pose.scale);
     painter.translate(-object.width / 2, -object.height / 2);

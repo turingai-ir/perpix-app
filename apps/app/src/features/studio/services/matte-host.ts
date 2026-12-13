@@ -6,6 +6,7 @@ import {
   peekDisplayCanvas,
 } from "../objects/video/video-display";
 import { setVideoMatte } from "../objects/video/video-mattes";
+import { setTrackPending, setVideoTrack } from "../objects/video/video-tracks";
 import { maskAt } from "../matte/matte-track";
 import {
   ensureMatte,
@@ -58,6 +59,7 @@ const fromTrack = (id: string, time: number): boolean => {
   const source = sources.get(id);
   const track = source && matteTrack(source.designId, source.mediaId);
   if (!track) return false;
+  setVideoTrack(id, track);
   setVideoMatte(id, maskToImage(maskAt(track, time)));
   return true;
 };
@@ -65,13 +67,18 @@ const fromTrack = (id: string, time: number): boolean => {
 const buildTrack = (id: string) => {
   const source = sources.get(id);
   if (!source || !targets.has(id)) return;
-  void ensureMatte(source.designId, source.mediaId, source.file).then(
-    (track) => {
+  setTrackPending(id, true);
+  void ensureMatte(source.designId, source.mediaId, source.file)
+    .then((track) => {
+      setTrackPending(id, false);
       if (!track || !targets.has(id)) return;
       fromTrack(id, latestTime.get(id) ?? 0);
       markVideoFrame();
-    },
-  );
+    })
+    .catch(() => {
+      setTrackPending(id, false);
+      markVideoFrame();
+    });
 };
 
 /** Tells the host where video `id` is stored; if something already stands behind it, its masks are made now. */
@@ -152,7 +159,12 @@ export const setMatteTargets = (objects: readonly DesignObject[]) => {
   const next = new Set(
     objects.flatMap((object) => (object.behind ? [object.behind.videoId] : [])),
   );
-  for (const id of targets) if (!next.has(id)) setVideoMatte(id, null);
+  for (const id of targets) {
+    if (next.has(id)) continue;
+    setVideoMatte(id, null);
+    setVideoTrack(id, null);
+    setTrackPending(id, false);
+  }
   const added = [...next].filter((id) => !targets.has(id));
   targets = next;
   // A video that is paused sends no new picture, so the one on screen is analysed now.

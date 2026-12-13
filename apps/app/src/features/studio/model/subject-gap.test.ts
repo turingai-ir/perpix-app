@@ -67,6 +67,17 @@ describe("stepGap", () => {
     expect(next!.x).toBeGreaterThan(400);
     expect(next!.x).toBeLessThan(600);
   });
+  it("only widens within a page, and starts over on the next one", () => {
+    const state = newGapState();
+    stepGap(state, gap(400), 0, 1);
+    for (let i = 1; i <= 30; i++) stepGap(state, gap(600), 0, 1 + i / 30);
+    const wide = stepGap(state, gap(600), 0, 2.1)!;
+    expect(wide.x - wide.width / 2).toBeLessThanOrEqual(300);
+    for (let i = 1; i <= 30; i++) stepGap(state, gap(400), 0, 2.1 + i / 30);
+    const back = stepGap(state, gap(400), 0, 3.2)!;
+    expect(back.width).toBeGreaterThanOrEqual(wide.width);
+    expect(stepGap(state, gap(400), 1, 3.3)).toEqual({ x: 400, width: 200 });
+  });
   it("does not change when asked again for the same time", () => {
     const state = newGapState();
     stepGap(state, gap(400), 0, 1);

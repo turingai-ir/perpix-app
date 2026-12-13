@@ -121,6 +121,12 @@ export class CaptionRenderer {
     this.gap = gap;
   }
 
+  /** When the page at `timeMs` starts and ends, in milliseconds; null when none. Lays nothing out. */
+  pageRangeAt(timeMs: number): { startMs: number; endMs: number } | null {
+    const hit = pageAt(this.pages, timeMs);
+    return hit ? { startMs: hit.page.startMs, endMs: hit.page.endMs } : null;
+  }
+
   /** Which page `timeMs` falls on, or -1; cheap, it lays nothing out. */
   pageIndexAt(timeMs: number): number {
     return pageAt(this.pages, timeMs)?.index ?? -1;
