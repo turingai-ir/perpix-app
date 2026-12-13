@@ -30,6 +30,8 @@ export interface PageGap {
 
 /** How much of the text, next to each side of the gap, is faded out: a share of the text's extent. */
 export const GAP_FADE = 0.05;
+/** Beside a gap the words keep this share of the frame's width, so they do not touch its edges. */
+const GAP_EDGE_ROOM = 0.92;
 
 export interface PageLayoutInput {
   template: CaptionTemplate;
@@ -156,7 +158,7 @@ export const layoutPage = ({
       metrics,
       { texts, widths, direction, width, height, template },
       gap,
-      limit,
+      Math.min(limit, width * GAP_EDGE_ROOM),
     );
   }
   const grouped: number[][] = [];

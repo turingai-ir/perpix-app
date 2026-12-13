@@ -100,7 +100,7 @@ describe("layoutPage with a gap", () => {
   });
 
   it("wraps into rows when the sides are too narrow for one", () => {
-    const widths = [300, 300, 300, 300];
+    const widths = [280, 280, 280, 280];
     const layout = layoutPage(input(widths, { x: 540, width: 400 }));
     expect(layout.rows.length).toBeGreaterThan(1);
     expect(layout.gapFits).toBe(true);
