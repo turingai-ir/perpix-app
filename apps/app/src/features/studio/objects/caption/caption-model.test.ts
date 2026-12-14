@@ -69,4 +69,36 @@ describe("persianPunctuation", () => {
     expect(persianPunctuation("خب,")).toBe("خب،");
     expect(persianPunctuation("right?")).toBe("right?");
   });
+
+  it.each([
+    ["خب;", "خب؛"],
+    ["سلام,چطوری?", "سلام،چطوری؟"],
+    ["«درسته»?", "«درسته»؟"],
+    ["(بله),", "(بله)،"],
+    ["واقعا?!", "واقعا؟!"],
+    ["چی?؟", "چی؟؟"],
+    ["نه...", "نه..."],
+    ["نه…", "نه…"],
+    ["سلام.", "سلام."],
+    ["", ""],
+  ])("converts %s to %s", (input, expected) => {
+    expect(persianPunctuation(input)).toBe(expected);
+  });
+
+  it.each([
+    "۱,۲۰۰",
+    "۳,۵",
+    "۱٬۲۰۰",
+    "1,200",
+    "ok,",
+    "what?",
+    "iPhone;",
+    "a,b;c?",
+  ])("leaves %s alone", (input) => {
+    expect(persianPunctuation(input)).toBe(input);
+  });
+
+  it("keeps a number's separator when a Persian mark follows it", () => {
+    expect(persianPunctuation("۱,۲۰۰,")).toBe("۱,۲۰۰،");
+  });
 });
