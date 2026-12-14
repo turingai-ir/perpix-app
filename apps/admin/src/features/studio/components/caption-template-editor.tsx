@@ -35,6 +35,7 @@ import {
   type Animator,
   type CaptionTemplate,
   type Decoration,
+  type PagingStyle,
   type PropName,
   type RoleStyle,
   type StateStyle,
@@ -343,7 +344,20 @@ function IconButton({
   );
 }
 
+const PAGING_STYLES: readonly PagingStyle[] = [
+  "count",
+  "word",
+  "short",
+  "long",
+];
+
 const NAMES = {
+  paging: {
+    count: "تعداد ثابت",
+    word: "کلمه‌به‌کلمه",
+    short: "کوتاه",
+    long: "بلند",
+  },
   anchor: { top: "بالا", middle: "وسط", bottom: "پایین" },
   align: { center: "وسط", left: "چپ", right: "راست" },
   safeZone: { none: "بدون", reels: "ریلز و تیک‌تاک" },
@@ -823,15 +837,25 @@ export function CaptionTemplateEditor({
               onChange={(v) => edit((d) => void (d.layout.maxWidth = v))}
             />
           </Field>
-          <Field label={label("wordsPerPage", "تعداد کلمه در هر نمایش")}>
-            <Slider
-              value={layout.wordsPerPage}
-              min={1}
-              max={10}
-              step={1}
-              onChange={(v) => edit((d) => void (d.layout.wordsPerPage = v))}
+          <Field label={label("paging", "شیوهٔ تقسیم کلمه‌ها")}>
+            <Choice
+              value={layout.paging}
+              options={PAGING_STYLES}
+              label={(o) => NAMES.paging[o]}
+              onChange={(v) => edit((d) => void (d.layout.paging = v))}
             />
           </Field>
+          {layout.paging === "count" && (
+            <Field label={label("wordsPerPage", "تعداد کلمه در هر نمایش")}>
+              <Slider
+                value={layout.wordsPerPage}
+                min={1}
+                max={10}
+                step={1}
+                onChange={(v) => edit((d) => void (d.layout.wordsPerPage = v))}
+              />
+            </Field>
+          )}
           <Field
             label={label("pauseMs", "مکثی که نمایش را می‌شکند (میلی‌ثانیه)")}
           >
