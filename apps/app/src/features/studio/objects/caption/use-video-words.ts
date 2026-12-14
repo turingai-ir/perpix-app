@@ -7,6 +7,7 @@ import type { VideoObject } from "../video/video-model";
 import type { SpokenWord } from "./caption-model";
 import { sourceKey } from "./known-words";
 import { transcribeFile, type SpeechLanguage } from "./transcribe";
+import { captionWordOf } from "./transcripts/transcript";
 
 export type WordsStage =
   | "idle"
@@ -79,11 +80,7 @@ export function useVideoWords(designId: string) {
         // A transcript an operator is checking takes longer; say so instead of looking stuck.
         (current) => setStage(current.in_review ? "reviewing" : "transcribing"),
       );
-      return words.map((word) => ({
-        text: word.text,
-        startMs: word.start_ms + file.shiftMs,
-        endMs: word.end_ms + file.shiftMs,
-      }));
+      return words.map((word) => captionWordOf(word, file.shiftMs));
     } finally {
       setStage("idle");
     }

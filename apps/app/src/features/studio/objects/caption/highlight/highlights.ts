@@ -20,10 +20,11 @@ export const fetchHighlights = async (
 ) => {
   const { data } = await apiClient.POST("/api/v1/studio/words/highlights", {
     body: {
-      words: words.map(({ text, startMs, endMs }) => ({
+      words: words.map(({ text, startMs, endMs, hint }) => ({
         text,
         start_ms: Math.max(0, Math.round(startMs)),
         end_ms: Math.max(0, Math.round(endMs)),
+        suggested_emoji: hint?.text === text ? hint.emoji : undefined,
       })),
       density,
       pause_ms: DEFAULT_PAUSE_MS,

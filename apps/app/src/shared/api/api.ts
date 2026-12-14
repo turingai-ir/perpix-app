@@ -746,8 +746,9 @@ export interface paths {
          *     brands and Latin terms, terms of the user's own dictionary and long content words, never the words that only
          *     hold a sentence together. The same words always give the same key words. Nothing is stored or paid for.
          *
-         *     `emojis` are the words that get an emoji over them: at most one in a sentence, picked from a fixed
-         *     table of words that name one clear thing.
+         *     `emojis` are the words that get an emoji over them: at most one in a sentence. A `suggested_emoji` wins,
+         *     on a key word first; a sentence without one is matched against a fixed table of words that name one clear
+         *     thing.
          */
         readonly post: operations["studio_highlight_words"];
         readonly delete?: never;
@@ -2526,6 +2527,11 @@ export interface components {
              * @description Where the word ends; not before it starts.
              */
             readonly end_ms: number;
+            /**
+             * Suggested Emoji
+             * @description The word's `emoji` from its transcript, while its text is unchanged.
+             */
+            readonly suggested_emoji?: string | null;
         };
         /** HighlightWordsRequest */
         readonly HighlightWordsRequest: {
@@ -3551,6 +3557,11 @@ export interface components {
             readonly end_ms: number;
             /** Speaker */
             readonly speaker: string | null;
+            /**
+             * Emoji
+             * @description An emoji suggested for the word, to send back when asking for highlights; not drawn by itself.
+             */
+            readonly emoji: string | null;
         };
         /** UserCaptionPresetsResponse */
         readonly UserCaptionPresetsResponse: {

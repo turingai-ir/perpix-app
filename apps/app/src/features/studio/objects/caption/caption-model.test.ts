@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { captionForVideo, persianPunctuation } from "./caption-model";
+import {
+  captionForVideo,
+  captionObjectSchema,
+  persianPunctuation,
+} from "./caption-model";
 
 const canvas = { width: 1080, height: 1920 };
 
@@ -24,6 +28,38 @@ describe("captionForVideo", () => {
     expect(caption.words).toEqual([
       { text: "سلام", startMs: 3000, endMs: 3400 },
     ]);
+  });
+});
+
+describe("captionObjectSchema", () => {
+  it("keeps a word's suggested emoji when a saved caption is read back", () => {
+    const hint = { text: "قهوه", emoji: "☕" };
+    const caption = captionForVideo(
+      { id: "video", kind: "video", start: 0, duration: 5, offset: 0 },
+      [{ text: "قهوه", startMs: 0, endMs: 400, hint }],
+      canvas,
+    );
+
+    expect(captionObjectSchema.parse(caption).words[0]?.hint).toEqual(hint);
+  });
+});
+
+describe("captionForVideo's suggested emojis", () => {
+  it("still belongs to a word whose punctuation was made Persian", () => {
+    const caption = captionForVideo(
+      { id: "video", kind: "video", start: 0, duration: 5, offset: 0 },
+      [
+        {
+          text: "قهوه?",
+          startMs: 0,
+          endMs: 400,
+          hint: { text: "قهوه?", emoji: "☕" },
+        },
+      ],
+      canvas,
+    );
+
+    expect(caption.words[0]?.hint).toEqual({ text: "قهوه؟", emoji: "☕" });
   });
 });
 

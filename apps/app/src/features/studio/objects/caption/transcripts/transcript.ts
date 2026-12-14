@@ -1,4 +1,7 @@
 import { z } from "zod";
+
+import type { CaptionWord } from "@perpix/caption-renderer";
+
 import type { SchemaStudioTranscriptLanguage } from "@/shared/api";
 
 const transcriptSummarySchema = z.object({
@@ -19,6 +22,18 @@ const transcriptWordSchema = z.object({
   start_ms: z.number(),
   end_ms: z.number(),
   speaker: z.string().nullable(),
+  emoji: z.string().nullish(),
+});
+
+/** A heard word as a caption word, in the video's time; `shiftMs` is where the sent audio starts in the video. */
+export const captionWordOf = (
+  word: z.infer<typeof transcriptWordSchema>,
+  shiftMs: number,
+): CaptionWord => ({
+  text: word.text,
+  startMs: word.start_ms + shiftMs,
+  endMs: word.end_ms + shiftMs,
+  ...(word.emoji ? { hint: { text: word.text, emoji: word.emoji } } : {}),
 });
 
 export const transcriptSchema = transcriptSummarySchema.extend({

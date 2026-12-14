@@ -17,6 +17,7 @@ const wordSchema: z.ZodType<CaptionWord> = z.object({
   emphasis: z.boolean().optional(),
   role: z.string().optional(),
   emoji: z.string().optional(),
+  hint: z.object({ text: z.string(), emoji: z.string() }).optional(),
 });
 
 /**
@@ -100,6 +101,7 @@ export interface SpokenWord {
   text: string;
   startMs: number;
   endMs: number;
+  hint?: CaptionWord["hint"];
 }
 
 const PERSIAN_LETTER = /[\u0600-\u06FF]/;
@@ -126,11 +128,17 @@ export const captionForVideo = (
   latinWords,
   words: spoken
     .filter((word) => word.text.trim() !== "")
-    .map(({ text, startMs, endMs }) => ({
-      text: persianPunctuation(text.trim()),
-      startMs,
-      endMs,
-    })),
+    .map(({ text, startMs, endMs, hint }) => {
+      const shown = persianPunctuation(text.trim());
+      // The hint names the text it was suggested for, so it follows the text as it is first shown.
+      const kept = hint?.text === text ? { ...hint, text: shown } : undefined;
+      return {
+        text: shown,
+        startMs,
+        endMs,
+        ...(kept ? { hint: kept } : {}),
+      };
+    }),
   ...(style ? { preset: style.uuid } : {}),
   template: normalizeTemplate(style?.config),
   x: canvas.width / 2,

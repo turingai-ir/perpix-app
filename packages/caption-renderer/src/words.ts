@@ -9,6 +9,11 @@ export interface CaptionWord {
   role?: string;
   /** An emoji shown beside the word while it is on screen. */
   emoji?: string;
+  /**
+   * The emoji suggested when the word was transcribed, with the text it was suggested for. Never drawn; it is only
+   * passed back when emojis are asked for, and means nothing once the text has changed.
+   */
+  hint?: { text: string; emoji: string };
 }
 
 /** The words that are on screen together. */
