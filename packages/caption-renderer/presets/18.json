@@ -1,5 +1,6 @@
 {
   "name": "خبر فوری",
+  "tags": ["education", "boxed"],
   "sort_order": 18,
   "schema_version": 1,
   "config": {

@@ -1,5 +1,6 @@
 {
   "name": "جعبه زیرنویس",
+  "tags": ["boxed", "minimal"],
   "sort_order": 6,
   "schema_version": 1,
   "config": {

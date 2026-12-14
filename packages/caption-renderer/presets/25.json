@@ -1,0 +1,193 @@
+{
+  "name": "غول سه‌بعدی",
+  "tags": ["hype", "playful"],
+  "sort_order": 25,
+  "schema_version": 1,
+  "config": {
+    "version": 1,
+    "requires": [],
+    "base": {
+      "font": {
+        "family": "Dastkhat",
+        "size": 92,
+        "weight": 900,
+        "italic": false
+      },
+      "text": {
+        "uppercase": false,
+        "align": "center",
+        "lineHeight": 1.35,
+        "letterSpacing": 0
+      },
+      "fill": {
+        "color": "#ffffff",
+        "gradient": {
+          "enabled": false,
+          "from": "#ffffff",
+          "to": "#9ad1ff"
+        },
+        "palette": ["#ffffff", "#ffe600", "#40e0ff"]
+      },
+      "stroke": {
+        "width": 12,
+        "color": "#000000"
+      },
+      "shadow": {
+        "enabled": true,
+        "color": "#000000",
+        "blur": 0,
+        "offsetX": 0,
+        "offsetY": 10,
+        "opacity": 1
+      }
+    },
+    "layout": {
+      "anchor": "middle",
+      "offset": 0.1,
+      "maxWidth": 0.86,
+      "wordsPerPage": 3,
+      "paging": "auto",
+      "pauseMs": 700,
+      "safeZone": "none"
+    },
+    "box": {
+      "enabled": false,
+      "color": "#000000",
+      "opacity": 0.6,
+      "padding": 24,
+      "radius": 20
+    },
+    "states": {
+      "upcoming": {},
+      "active": {},
+      "spoken": {}
+    },
+    "roles": {
+      "key": {
+        "color": "#ff3b30",
+        "scale": 1.4,
+        "weight": 900,
+        "strokeWidth": 14
+      }
+    },
+    "roleRules": [],
+    "animators": [
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 170,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power3.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [1.7, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 260,
+        "delayMs": 0,
+        "staggerMs": 70,
+        "ease": "back.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.4, 1]
+        },
+        "jitter": {
+          "rotate": 4,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 7,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": ["key"],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 340,
+        "delayMs": 0,
+        "staggerMs": 70,
+        "ease": "elastic.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.3, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "exit",
+        "from": "page",
+        "durationMs": 120,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "linear",
+        "props": {
+          "opacity": [1, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      }
+    ],
+    "decorations": [],
+    "emoji": {
+      "enabled": true,
+      "size": 1.1
+    }
+  }
+}

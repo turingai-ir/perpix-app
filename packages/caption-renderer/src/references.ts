@@ -1,4 +1,5 @@
 import { PRESET_REFERENCES } from "./preset-references";
+import type { PresetTag } from "./preset-tags";
 import type { CaptionTemplate } from "./template";
 
 interface AnimatorPreset {
@@ -229,6 +230,8 @@ export const ANIMATOR_PRESETS: Record<string, AnimatorPreset> = {
 export interface Reference {
   /** Shown in the editor's list. */
   title: string;
+  /** The categories the editor files it under. */
+  tags: PresetTag[];
   template: CaptionTemplate;
 }
 

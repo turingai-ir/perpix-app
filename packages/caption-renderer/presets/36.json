@@ -1,0 +1,179 @@
+{
+  "name": "یخی",
+  "tags": ["glow", "cinematic"],
+  "sort_order": 36,
+  "schema_version": 1,
+  "config": {
+    "version": 1,
+    "requires": [],
+    "base": {
+      "font": {
+        "family": "Dastkhat",
+        "size": 76,
+        "weight": 900,
+        "italic": false
+      },
+      "text": {
+        "uppercase": false,
+        "align": "center",
+        "lineHeight": 1.35,
+        "letterSpacing": 0
+      },
+      "fill": {
+        "color": "#e8f7ff",
+        "gradient": {
+          "enabled": true,
+          "from": "#ffffff",
+          "to": "#7fd3ff"
+        },
+        "palette": []
+      },
+      "stroke": {
+        "width": 3,
+        "color": "#0b3d5c"
+      },
+      "shadow": {
+        "enabled": true,
+        "color": "#bfeaff",
+        "blur": 22,
+        "offsetX": 0,
+        "offsetY": 0,
+        "opacity": 0.85
+      }
+    },
+    "layout": {
+      "anchor": "bottom",
+      "offset": 0.28,
+      "maxWidth": 0.86,
+      "wordsPerPage": 3,
+      "paging": "auto",
+      "pauseMs": 700,
+      "safeZone": "none"
+    },
+    "box": {
+      "enabled": false,
+      "color": "#000000",
+      "opacity": 0.6,
+      "padding": 24,
+      "radius": 20
+    },
+    "states": {
+      "upcoming": {},
+      "active": {},
+      "spoken": {}
+    },
+    "roles": {
+      "key": {
+        "color": "#00b4ff",
+        "scale": 1.3,
+        "weight": 900,
+        "strokeColor": "#ffffff"
+      }
+    },
+    "roleRules": [],
+    "animators": [
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 360,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power2.out",
+        "props": {
+          "opacity": [0, 1],
+          "blur": [16, 0],
+          "scale": [1.08, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": ["key"],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "enter",
+        "from": "page",
+        "durationMs": 360,
+        "delayMs": 0,
+        "staggerMs": 70,
+        "ease": "power2.out",
+        "props": {
+          "opacity": [0, 1],
+          "scale": [0.7, 1]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "page",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "exit",
+        "from": "page",
+        "durationMs": 120,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "linear",
+        "props": {
+          "opacity": [1, 0]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      }
+    ],
+    "decorations": [
+      {
+        "kind": "shine",
+        "select": {
+          "roles": ["key"],
+          "states": ["active"]
+        },
+        "color": "#ffffff",
+        "size": 10,
+        "radius": 14,
+        "reveal": "fade",
+        "count": 6
+      }
+    ],
+    "emoji": {
+      "enabled": true,
+      "size": 0.9
+    }
+  }
+}

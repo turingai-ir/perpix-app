@@ -5,6 +5,8 @@ import { evaluate } from "../animators";
 import { normalizeTemplate } from "../normalize";
 import { CaptionRenderer } from "../renderer";
 import { SAMPLE_WORDS } from "../samples";
+import { PRESET_TAGS } from "../preset-tags";
+import { REFERENCE_TEMPLATES } from "../references";
 import { CAPTION_CONFIG_SCHEMA_VERSION } from "../template";
 
 const DIR = new URL("../../presets/", import.meta.url);
@@ -13,6 +15,7 @@ interface PresetFile {
   name: string;
   sort_order: number;
   schema_version: number;
+  tags: string[];
   config: Record<string, unknown>;
 }
 
@@ -47,6 +50,15 @@ describe("caption presets", () => {
       decorations: unknown[];
       base: { font: { family: string } };
     };
+
+    it("is filed under one to three known categories, each once", () => {
+      expect(preset.tags.length).toBeGreaterThanOrEqual(1);
+      expect(preset.tags.length).toBeLessThanOrEqual(3);
+      expect(new Set(preset.tags).size).toBe(preset.tags.length);
+      for (const tag of preset.tags) {
+        expect(PRESET_TAGS).toContain(tag);
+      }
+    });
 
     it("has the stored envelope", () => {
       expect(typeof preset.name).toBe("string");
@@ -108,6 +120,24 @@ describe("caption presets", () => {
         expect(drawn).toBeGreaterThan(0);
       },
     );
+  });
+});
+
+describe("caption preset categories", () => {
+  it("hands each style's categories to the editor with its template", () => {
+    const byName = new Map(
+      Object.values(REFERENCE_TEMPLATES).map((ref) => [ref.title, ref.tags]),
+    );
+    for (const [, preset] of presets) {
+      expect(byName.get(preset.name)).toEqual(preset.tags);
+    }
+  });
+
+  it("fills every category with at least three styles", () => {
+    for (const tag of PRESET_TAGS) {
+      const count = presets.filter(([, p]) => p.tags.includes(tag)).length;
+      expect(count, tag).toBeGreaterThanOrEqual(3);
+    }
   });
 });
 
