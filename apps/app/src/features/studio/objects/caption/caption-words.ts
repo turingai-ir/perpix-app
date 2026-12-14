@@ -3,6 +3,7 @@ import {
   NORMAL_ROLE,
   type CaptionTemplate,
   type CaptionWord,
+  type PagingStyle,
 } from "@perpix/caption-renderer";
 
 import { retimeSlice } from "./caption-retime";
@@ -106,10 +107,10 @@ export interface PhraseRange {
 /** Cuts the words into the phrases the caption shows, in order, so a correction is made where it is read. */
 export const phraseRanges = (
   words: readonly CaptionWord[],
-  perPhrase: number,
+  paging: PagingStyle = "auto",
 ): PhraseRange[] => {
   let from = 0;
-  return buildPages(words, perPhrase).map((page) => {
+  return buildPages(words, undefined, paging).map((page) => {
     const range = { from, to: from + page.words.length };
     from = range.to;
     return range;

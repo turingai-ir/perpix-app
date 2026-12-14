@@ -956,13 +956,11 @@
         "restoreOriginal": "برگشت به متن اصلی",
         "downloadSrt": "دانلود زیرنویس (SRT)",
         "downloadFailed": "ساخت فایل زیرنویس انجام نشد؛ دوباره امتحان کنید.",
-        "wordsPerPage": "تعداد کلمه در هر زیرنویس",
         "paging": {
           "label": "نمایش کلمات",
           "word": "تک‌کلمه",
-          "short": "کوتاه",
-          "long": "بلند",
-          "count": "دلخواه"
+          "sentence": "تک‌جمله",
+          "auto": "خودکار"
         },
         "keyWord": "کلمهٔ کلیدی",
         "emoji": {

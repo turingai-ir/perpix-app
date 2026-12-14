@@ -2,25 +2,10 @@ import type { PagingStyle } from "@perpix/caption-renderer";
 import { useAppTranslate } from "@/shared/hooks";
 import { CaptionFontPicker } from "../caption-font-picker";
 import type { CaptionObject } from "../caption-model";
-import {
-  MAX_WORDS_PER_PAGE,
-  withFont,
-  withPaging,
-  withWordsPerPage,
-} from "../caption-style";
+import { withFont, withPaging } from "../caption-style";
 import { ChoiceRow } from "./choice-row";
 
-const WORDS_PER_PAGE = Array.from({ length: 6 }, (_, i) => ({
-  value: i + 1,
-  label: String(i + 1),
-}));
-
-const PAGING_STYLES: readonly PagingStyle[] = [
-  "word",
-  "short",
-  "long",
-  "count",
-];
+const PAGING_STYLES: readonly PagingStyle[] = ["word", "sentence", "auto"];
 
 interface TypographyTabProps {
   object: CaptionObject;
@@ -51,16 +36,6 @@ export function TypographyTab({ object, onChange }: TypographyTabProps) {
             onChange({ template: withPaging(template, paging) })
           }
         />
-        {template.layout.paging === "count" && (
-          <ChoiceRow
-            label={t("features.studio.caption.wordsPerPage")}
-            choices={WORDS_PER_PAGE}
-            value={Math.min(MAX_WORDS_PER_PAGE, template.layout.wordsPerPage)}
-            onChoose={(count) =>
-              onChange({ template: withWordsPerPage(template, count) })
-            }
-          />
-        )}
       </div>
     </div>
   );

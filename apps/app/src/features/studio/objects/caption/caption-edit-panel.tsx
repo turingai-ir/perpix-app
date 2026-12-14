@@ -34,8 +34,6 @@ import { DictionaryPanel } from "./dictionary/dictionary-panel";
 import { SuggestionsPanel } from "./dictionary/suggestions-panel";
 import { WordEditor } from "./word-editor";
 
-const WORDS_PER_PHRASE = 6;
-
 interface WordChipProps {
   index: number;
   text: string;
@@ -93,7 +91,7 @@ export function CaptionEditPanel({
   const keyboard = useKeyboardViewport();
   const [picked, setPicked] = useState(0);
   const selected = Math.min(picked, Math.max(0, words.length - 1));
-  const phrases = useMemo(() => phraseRanges(words, WORDS_PER_PHRASE), [words]);
+  const phrases = useMemo(() => phraseRanges(words), [words]);
   const latest = useRef(words);
   const [managing, setManaging] = useState(false);
   const [downloading, setDownloading] = useState(false);

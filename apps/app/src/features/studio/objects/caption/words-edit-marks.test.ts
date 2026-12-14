@@ -1,29 +1,6 @@
-import { normalizeTemplate } from "@perpix/caption-renderer";
 import { describe, expect, it } from "vite-plus/test";
 
-import { withWordsPerPage } from "./caption-style";
 import { setWordEmphasis } from "./caption-words";
-
-describe("words per caption", () => {
-  const template = normalizeTemplate(undefined);
-
-  it("sets how many words a caption shows together", () => {
-    expect(withWordsPerPage(template, 2).layout.wordsPerPage).toBe(2);
-  });
-
-  it("keeps the number between one and eight, as a whole number", () => {
-    expect(withWordsPerPage(template, 0).layout.wordsPerPage).toBe(1);
-    expect(withWordsPerPage(template, 99).layout.wordsPerPage).toBe(8);
-    expect(withWordsPerPage(template, 3.6).layout.wordsPerPage).toBe(4);
-  });
-
-  it("leaves the rest of the look alone", () => {
-    const next = withWordsPerPage(template, 5);
-
-    expect(next.base).toBe(template.base);
-    expect(next.layout.anchor).toBe(template.layout.anchor);
-  });
-});
 
 describe("key words", () => {
   const words = [

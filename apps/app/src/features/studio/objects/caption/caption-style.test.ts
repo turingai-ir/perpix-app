@@ -11,31 +11,24 @@ import {
 } from "./caption-style";
 
 describe("caption paging style", () => {
-  it("switches the style and makes the count follow the style", () => {
+  it("starts on the automatic rule", () => {
+    expect(normalizeTemplate(undefined).layout.paging).toBe("auto");
+  });
+
+  it("switches the style and leaves the rest of the look alone", () => {
     const base = normalizeTemplate(undefined);
-    expect(withPaging(base, "short").layout.paging).toBe("short");
-    expect(withPaging(base, "count").layout.wordsPerPage).toBe(
-      base.layout.wordsPerPage,
-    );
+    const next = withPaging(base, "sentence");
+    expect(next.layout.paging).toBe("sentence");
+    expect(next.base).toBe(base.base);
   });
 
-  it("keeps a chosen paging style when a preset is applied", () => {
-    const current = withPaging(normalizeTemplate(undefined), "long");
+  it("keeps the chosen paging style when a preset is applied", () => {
+    const current = withPaging(normalizeTemplate(undefined), "word");
     const next = withPreset(current, {
       version: 1,
-      layout: { paging: "count" },
+      layout: { paging: "auto" },
     });
-    expect(next.layout.paging).toBe("long");
-  });
-
-  it("takes the preset's own paging when the user had a plain count", () => {
-    const current = normalizeTemplate(undefined);
-    const next = withPreset(current, {
-      version: 1,
-      layout: { wordsPerPage: 2 },
-    });
-    expect(next.layout.paging).toBe("count");
-    expect(next.layout.wordsPerPage).toBe(2);
+    expect(next.layout.paging).toBe("word");
   });
 });
 

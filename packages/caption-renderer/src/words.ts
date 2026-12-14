@@ -66,11 +66,14 @@ const cutEvenly = (
   return cuts.slice(1).map((end, index) => words.slice(cuts[index], end));
 };
 
-/** How the words are grouped: by a count the user picks, or by one of three styles that decide for themselves. */
-export type PagingStyle = "count" | "word" | "short" | "long";
+/**
+ * How the words are grouped, by a rule and not by a count the user picks: `word` shows one word at a time,
+ * `sentence` one sentence, and `auto` as many whole sentences as fit in `MAX_PAGE_WORDS` words.
+ */
+export type PagingStyle = "word" | "sentence" | "auto";
 
-/** The most words a page holds in the short and long styles. */
-const STYLE_LIMIT = { short: 4, long: 10 } as const;
+/** The most words a page holds in the sentence and auto styles; a longer sentence is cut into even pages. */
+export const MAX_PAGE_WORDS = 10;
 
 /** Small words that read badly alone at the end or start of a page: joiners, prepositions and articles. */
 const SMALL_WORDS = new Set([
@@ -176,16 +179,14 @@ const stretchesJoined = (
 };
 
 /**
- * Groups the words into pages. A page never holds the end of one sentence and the start of the next (except in the
- * long style, which joins short sentences), and a long pause ends one too; a sentence longer than a page is cut into
- * pages of even size. With `count` a page holds at most `wordsPerPage`; the other styles pick for themselves:
- * `word` shows one word, `short` up to four, `long` up to ten.
+ * Groups the words into pages by a rule. A page never holds the end of one sentence and the start of the next
+ * (except in the auto style, which joins short sentences while they fit), and a long pause ends one too; a sentence
+ * longer than `MAX_PAGE_WORDS` is cut into pages of even size.
  */
 export const buildPages = (
   words: readonly CaptionWord[],
-  wordsPerPage: number,
   pauseMs: number = DEFAULT_PAUSE_MS,
-  style: PagingStyle = "count",
+  style: PagingStyle = "auto",
 ): CaptionPage[] => {
   const stretches: CaptionWord[][] = [];
   let current: CaptionWord[] = [];
@@ -202,20 +203,15 @@ export const buildPages = (
     }
   }
   if (current.length > 0) stretches.push(current);
-  const limit =
-    style === "count"
-      ? wordsPerPage
-      : style === "word"
-        ? 1
-        : STYLE_LIMIT[style];
+  const limit = style === "word" ? 1 : MAX_PAGE_WORDS;
   const joined =
-    style === "long" ? stretchesJoined(stretches, limit, pauseMs) : stretches;
+    style === "auto" ? stretchesJoined(stretches, limit, pauseMs) : stretches;
   const pages: CaptionPage[] = joined
     .flatMap((stretch) => {
       const groups = cutEvenly(stretch, limit);
-      if (style === "word") return gluedToNext(groups);
-      if (style === "count") return groups;
-      return smallWordsMovedOn(groups, limit);
+      return style === "word"
+        ? gluedToNext(groups)
+        : smallWordsMovedOn(groups, limit);
     })
     .flatMap((group) => {
       const first = group[0];

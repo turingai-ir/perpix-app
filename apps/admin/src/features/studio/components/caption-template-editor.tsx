@@ -344,19 +344,13 @@ function IconButton({
   );
 }
 
-const PAGING_STYLES: readonly PagingStyle[] = [
-  "count",
-  "word",
-  "short",
-  "long",
-];
+const PAGING_STYLES: readonly PagingStyle[] = ["word", "sentence", "auto"];
 
 const NAMES = {
   paging: {
-    count: "تعداد ثابت",
-    word: "کلمه‌به‌کلمه",
-    short: "کوتاه",
-    long: "بلند",
+    word: "تک‌کلمه",
+    sentence: "تک‌جمله",
+    auto: "خودکار (تا ۱۰ کلمه)",
   },
   anchor: { top: "بالا", middle: "وسط", bottom: "پایین" },
   align: { center: "وسط", left: "چپ", right: "راست" },
@@ -845,17 +839,6 @@ export function CaptionTemplateEditor({
               onChange={(v) => edit((d) => void (d.layout.paging = v))}
             />
           </Field>
-          {layout.paging === "count" && (
-            <Field label={label("wordsPerPage", "تعداد کلمه در هر نمایش")}>
-              <Slider
-                value={layout.wordsPerPage}
-                min={1}
-                max={10}
-                step={1}
-                onChange={(v) => edit((d) => void (d.layout.wordsPerPage = v))}
-              />
-            </Field>
-          )}
           <Field
             label={label("pauseMs", "مکثی که نمایش را می‌شکند (میلی‌ثانیه)")}
           >

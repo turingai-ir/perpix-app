@@ -12,7 +12,7 @@ export const ANCHORS = ["top", "middle", "bottom"] as const;
 export type Anchor = (typeof ANCHORS)[number];
 export const ALIGNS = ["center", "left", "right"] as const;
 export type Align = (typeof ALIGNS)[number];
-export const PAGING_STYLES = ["count", "word", "short", "long"] as const;
+export const PAGING_STYLES = ["word", "sentence", "auto"] as const;
 
 export const SAFE_ZONES = ["none", "reels"] as const;
 export type SafeZone = (typeof SAFE_ZONES)[number];
@@ -187,8 +187,9 @@ export interface CaptionTemplate {
     anchor: Anchor;
     offset: number;
     maxWidth: number;
+    /** No longer used: pages are grouped by `paging`. Kept so presets stored with it stay valid. */
     wordsPerPage: number;
-    /** `count` shows `wordsPerPage` words; the other styles choose for themselves (see `buildPages`). */
+    /** The rule that groups the words into pages (see `buildPages`); no count is picked. */
     paging: PagingStyle;
     pauseMs: number;
     safeZone: SafeZone;
@@ -272,7 +273,7 @@ export const DEFAULT_TEMPLATE: CaptionTemplate = {
     offset: 0.12,
     maxWidth: 0.86,
     wordsPerPage: 4,
-    paging: "count",
+    paging: "auto",
     pauseMs: 700,
     safeZone: "none",
   },
