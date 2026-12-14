@@ -70,7 +70,7 @@ export function AutoCaptionPanel({
 }: AutoCaptionPanelProps) {
   const { t } = useAppTranslate();
   const [language, setLanguage] = useState<SpeechLanguage>("auto");
-  const [latinWords, setLatinWords] = useState(true);
+  const [latinWords, setLatinWords] = useState(false);
   const latinWordsId = useId();
   const [smartTerms, setSmartTerms] = useState(false);
   const smartTermsId = useId();
