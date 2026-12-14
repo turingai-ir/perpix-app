@@ -7,9 +7,10 @@ import type { CaptionPreset } from "./preset";
  */
 export const BUILT_IN_PRESETS: CaptionPreset[] = Object.entries(
   REFERENCE_TEMPLATES,
-).map(([key, { title, template }], index) => ({
+).map(([key, { title, tags, template }], index) => ({
   uuid: key,
   name: title,
+  tags,
   config: template as unknown as CaptionPreset["config"],
   schema_version: 1,
   is_active: true,

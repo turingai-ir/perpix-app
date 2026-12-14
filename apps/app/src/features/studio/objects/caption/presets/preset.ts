@@ -7,6 +7,8 @@ const presetSchema = z.object({
   schema_version: z.number(),
   is_active: z.boolean(),
   sort_order: z.number(),
+  /** The categories of a designed style shipped with the app; stored presets have none. */
+  tags: z.array(z.string()).optional(),
 });
 export type CaptionPreset = z.infer<typeof presetSchema>;
 

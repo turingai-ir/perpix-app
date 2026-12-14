@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { SearchIcon } from "@animateicons/react/lucide";
 
+import type { PresetTag } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
+import { Chip, ChipGroup } from "@perpix/ui/components/chip";
 import { Input } from "@perpix/ui/components/input";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Typography } from "@perpix/ui/components/typography";
@@ -11,10 +13,12 @@ import { sampleOf, withPreset } from "../caption-style";
 import { BUILT_IN_PRESETS } from "../presets/built-in";
 import { usePresets } from "../presets/use-presets";
 import { ensureStudioFontsLoaded } from "../studio-fonts";
-import { groupPresets } from "./filter-presets";
+import { groupPresets, presetCategories } from "./filter-presets";
 import { PresetCard } from "./preset-card";
 
 const SEARCH_FROM = 6;
+/** The chip that shows every style; no category has this key. */
+const ALL = "all";
 
 const GROUP_TITLES = {
   ready: "readyStyles",
@@ -32,6 +36,7 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
   const { t } = useAppTranslate();
   const presets = usePresets();
   const [query, setQuery] = useState("");
+  const [tag, setTag] = useState<PresetTag | null>(null);
   // Some styles draw with the built-in sample fonts; a card drawn before they load would show a fallback.
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
@@ -42,7 +47,8 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
   const sample = useMemo(() => sampleOf(object.words), [object.words]);
   const all = groupPresets(presets.data, "", BUILT_IN_PRESETS);
   const total = all.reduce((sum, group) => sum + group.items.length, 0);
-  const groups = groupPresets(presets.data, query, BUILT_IN_PRESETS);
+  const groups = groupPresets(presets.data, query, BUILT_IN_PRESETS, tag);
+  const categories = presetCategories(BUILT_IN_PRESETS);
 
   return (
     <div
@@ -79,7 +85,35 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
           clearLabel={t("features.studio.caption.clearSearch")}
         />
       ) : null}
-      {query.trim() && groups.length === 0 ? (
+      {categories.length > 1 ? (
+        <ChipGroup
+          type="single"
+          scrollable
+          value={tag ?? ALL}
+          onValueChange={(value) => {
+            const next = Array.isArray(value) ? value[0] : value;
+            const picked = categories.find((c) => c.tag === next);
+            setTag(picked ? picked.tag : null);
+          }}
+          aria-label={t("features.studio.caption.categoriesLabel")}
+        >
+          <Chip value={ALL} size="sm" showCheckIcon={false} count={total}>
+            {t("features.studio.caption.categories.all")}
+          </Chip>
+          {categories.map(({ tag: key, count }) => (
+            <Chip
+              key={key}
+              value={key}
+              size="sm"
+              showCheckIcon={false}
+              count={count}
+            >
+              {t(`features.studio.caption.categories.${key}`)}
+            </Chip>
+          ))}
+        </ChipGroup>
+      ) : null}
+      {(query.trim() || tag) && groups.length === 0 ? (
         <Typography render={<output />} variant="footnote" tone="muted">
           {t("features.studio.caption.noStylesFound")}
         </Typography>
