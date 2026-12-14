@@ -273,7 +273,7 @@ export const DEFAULT_TEMPLATE: CaptionTemplate = {
     offset: 0.12,
     maxWidth: 0.86,
     wordsPerPage: 4,
-    paging: "auto",
+    paging: "sentence",
     pauseMs: 700,
     safeZone: "none",
   },

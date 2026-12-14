@@ -107,7 +107,7 @@ export interface PhraseRange {
 /** Cuts the words into the phrases the caption shows, in order, so a correction is made where it is read. */
 export const phraseRanges = (
   words: readonly CaptionWord[],
-  paging: PagingStyle = "auto",
+  paging: PagingStyle = "sentence",
 ): PhraseRange[] => {
   let from = 0;
   return buildPages(words, undefined, paging).map((page) => {

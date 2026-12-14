@@ -11,8 +11,8 @@ import {
 } from "./caption-style";
 
 describe("caption paging style", () => {
-  it("starts on the automatic rule", () => {
-    expect(normalizeTemplate(undefined).layout.paging).toBe("auto");
+  it("starts on the sentence rule", () => {
+    expect(normalizeTemplate(undefined).layout.paging).toBe("sentence");
   });
 
   it("switches the style and leaves the rest of the look alone", () => {
