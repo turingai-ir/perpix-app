@@ -89,13 +89,18 @@ export class NativeVideoSession implements PreviewSession {
     if (this.disposed) return;
     const { video } = this;
     this.seekToken++;
-    // Called on every tick of the playhead: leave a video that is in step alone.
+    // Called on every tick of the playhead: leave a video that is in step or still seeking alone.
     const inStep = Math.abs(video.currentTime - time) < MAX_DRIFT;
-    if (this.playing && inStep) return;
-    video.currentTime = time;
+    if (this.playing && (video.seeking || (inStep && !video.paused))) return;
+    if (Math.abs(video.currentTime - time) > 0.05) {
+      video.currentTime = time;
+    }
     this.playing = true;
     this.watchFrames();
-    await video.play().catch(() => this.onError());
+    await video.play().catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      this.onError();
+    });
   }
 
   release() {
