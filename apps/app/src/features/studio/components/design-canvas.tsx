@@ -20,6 +20,7 @@ import { isVisibleAt } from "../model/timeline";
 import { CanvasCaptionWordEditor } from "../objects/caption/canvas-caption-word-editor";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import type { EmojiPicks } from "../objects/caption/caption-words";
+import type { IconObject } from "../objects/icon/icon-model";
 import type { DesignObject } from "../objects/registry";
 import { CanvasTextEditor } from "../objects/text/canvas-text-editor";
 import type { TextObject } from "../objects/text/text-model";
@@ -90,6 +91,8 @@ interface DesignCanvasProps {
   onCancelEditCaptionPage?: () => void;
   onEditCaption?: (caption: CaptionObject) => void;
   onStyleCaption?: (caption: CaptionObject) => void;
+  onStyleText?: (text: TextObject) => void;
+  onColorIcon?: (icon: IconObject) => void;
   onDeleteObject?: (object: DesignObject) => void;
   onSelect: (id: string | null) => void;
   onObjectChange: (object: DesignObject) => void;
@@ -130,6 +133,8 @@ export function DesignCanvas({
   onCancelEditCaptionPage,
   onEditCaption,
   onStyleCaption,
+  onStyleText,
+  onColorIcon,
   onDeleteObject,
   onSelect,
   onObjectChange,
@@ -260,6 +265,8 @@ export function DesignCanvas({
             onObjectChange={onObjectChange}
             onLiveTransform={onLiveTransform}
             onEditText={onEditText}
+            onStyleText={onStyleText}
+            onColorIcon={onColorIcon}
             onEditCaption={onEditCaption}
             onStyleCaption={onStyleCaption}
             onDeleteObject={onDeleteObject}
@@ -278,7 +285,8 @@ export function DesignCanvas({
               </div>
             </div>
           ) : null}
-          {activeVideo &&
+          {!playhead &&
+          activeVideo &&
           videoStatus !== "missing" &&
           !playing &&
           !selected &&

@@ -32,33 +32,37 @@ export function EditorActions({
 }: EditorActionsProps) {
   const { t } = useAppTranslate();
   return (
-    <>
+    <div className="flex min-w-0 flex-1 items-center justify-between gap-1.5 sm:flex-initial sm:justify-end sm:gap-2">
       <SaveStatus status={status} onRetry={onRetry} />
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        shape="pill"
-        aria-label={t("features.studio.editor.undo")}
-        disabled={!canUndo}
-        onClick={onUndo}
-      >
-        <UndoIcon aria-hidden className="rtl:-scale-x-100" />
-      </Button>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        shape="pill"
-        aria-label={t("features.studio.editor.redo")}
-        disabled={!canRedo}
-        onClick={onRedo}
-      >
-        <RedoIcon aria-hidden className="rtl:-scale-x-100" />
-      </Button>
+      <div className="flex items-center gap-0.5 rounded-full bg-foreground/[0.06] p-0.5 ring-1 ring-foreground/[0.08]">
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          shape="pill"
+          className="text-foreground/85 hover:text-foreground"
+          aria-label={t("features.studio.editor.undo")}
+          disabled={!canUndo}
+          onClick={onUndo}
+        >
+          <UndoIcon aria-hidden className="rtl:-scale-x-100" />
+        </Button>
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          shape="pill"
+          className="text-foreground/85 hover:text-foreground"
+          aria-label={t("features.studio.editor.redo")}
+          disabled={!canRedo}
+          onClick={onRedo}
+        >
+          <RedoIcon aria-hidden className="rtl:-scale-x-100" />
+        </Button>
+      </div>
       <ExportButton
         percent={exportPercent}
         onOpen={onExport}
         onCancel={onCancelExport}
       />
-    </>
+    </div>
   );
 }

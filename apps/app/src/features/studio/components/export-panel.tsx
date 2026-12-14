@@ -125,7 +125,7 @@ export function ExportPanel({
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      detent="half"
+      detent="tall"
       title={t("features.studio.export.title")}
       description={t("features.studio.export.where")}
       closeLabel={t("features.studio.close")}

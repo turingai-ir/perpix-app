@@ -1,13 +1,13 @@
 import { COARSE_POINTER } from "./pointer";
 
-/** The height of a row on the timeline, which for a finger is also the height of its target. */
-export const ROW = COARSE_POINTER ? 52 : 44;
-export const RULER = COARSE_POINTER ? 36 : 28;
+/** The height of a row on the timeline, kept compact so the video canvas stays large on phones. */
+export const ROW = COARSE_POINTER ? 40 : 36;
+export const RULER = COARSE_POINTER ? 28 : 24;
 /** The most rows shown before the tracks scroll. */
-export const MAX_VISIBLE_ROWS = 4;
+export const MAX_VISIBLE_ROWS = 3;
 /** The panel's header height, and the padding under the tracks, in pixels. */
-const HEADER = 44;
-const FOOTER = 8;
+const HEADER = 40;
+const FOOTER = 4;
 
 /** The tracks' height for `rows` rows. */
 export const tracksHeight = (rows: number) =>

@@ -1,10 +1,10 @@
 import { COARSE_POINTER } from "./pointer";
 import { ROW } from "./timeline-layout";
 
-/** Room before the start of the design, so its first handle can be reached. */
-export const PAD = 14;
+/** Room before the start of the design, so its first handle and 0:00 label are never clipped. */
+export const PAD = 20;
 /** More room after the end, for the last label of the ruler. */
-export const PAD_END = 30;
+export const PAD_END = 36;
 export const BAR_INSET = 5;
 export const BAR_HEIGHT = ROW - 2 * BAR_INSET;
 /** The handles at a clip's ends: wide enough for a finger on a touch screen. */
@@ -19,9 +19,9 @@ export const OVERSCAN_ROWS = 2;
 // Artwork on a canvas, not UI: the colours are the same in every theme.
 /** Each kind of object has its colour on the timeline, so a glance tells a text from a video. */
 export const CLIP_COLORS: Record<string, string> = {
-  text: "#7c3aed",
-  icon: "#0f9f8f",
-  video: "#2563eb",
+  text: "rgba(124, 58, 237, 0.72)",
+  icon: "rgba(13, 148, 136, 0.72)",
+  video: "#1e293b",
 };
 export const CLIP_FALLBACK = "#475569";
 export const CLIP_OUTLINE = "#ffffff";

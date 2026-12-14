@@ -38,7 +38,7 @@ export function DesignPage() {
       render={<RouterLink to={APP_ROUTES_KEY.studio.path} />}
       variant="muted"
       aria-label={t("features.studio.back")}
-      className="shrink-0 gap-1 pe-2"
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground/85 ring-1 ring-foreground/[0.08] transition-colors hover:bg-foreground/12 hover:text-foreground active:bg-foreground/16 pointer-coarse:size-touch"
     >
       <ArrowRightIcon className="size-4 ltr:rotate-180" aria-hidden />
     </Link>

@@ -8,7 +8,9 @@ import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { captionActivePage } from "../objects/caption/caption-painter";
+import type { IconObject } from "../objects/icon/icon-model";
 import type { DesignObject } from "../objects/registry";
+import type { TextObject } from "../objects/text/text-model";
 import type { CaptionPageTarget } from "./design-canvas";
 
 /**
@@ -26,6 +28,8 @@ interface SelectionFloatingBarProps {
   paper: { width: number; height: number };
   clockTime: number;
   onEditText?: ((id: string) => void) | undefined;
+  onStyleText?: ((text: TextObject) => void) | undefined;
+  onColorIcon?: ((icon: IconObject) => void) | undefined;
   onEditCaption?: ((caption: CaptionObject) => void) | undefined;
   onEditCaptionPage?: ((hit: CaptionPageTarget) => void) | undefined;
   onStyleCaption?: ((caption: CaptionObject) => void) | undefined;
@@ -42,6 +46,8 @@ export function SelectionFloatingBar({
   paper,
   clockTime,
   onEditText,
+  onStyleText,
+  onColorIcon,
   onEditCaption,
   onEditCaptionPage,
   onStyleCaption,
@@ -109,16 +115,44 @@ export function SelectionFloatingBar({
           ) : null}
         </>
       ) : null}
-      {selected.kind === "text" && onEditText ? (
+      {selected.kind === "text" ? (
+        <>
+          {onEditText ? (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              shape="pill"
+              aria-label={t("features.studio.dock.editText")}
+              onClick={() => onEditText(selected.id)}
+            >
+              <NotebookPenIcon aria-hidden />
+            </Button>
+          ) : null}
+          {onStyleText ? (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              shape="pill"
+              aria-label={t("features.studio.textAppearance.title")}
+              onClick={() => onStyleText(selected)}
+            >
+              <PaletteIcon aria-hidden />
+            </Button>
+          ) : null}
+        </>
+      ) : null}
+      {selected.kind === "icon" && onColorIcon ? (
         <Button
           type="button"
           size="icon-sm"
           variant="ghost"
           shape="pill"
-          aria-label={t("features.studio.dock.editText")}
-          onClick={() => onEditText(selected.id)}
+          aria-label={t("features.studio.editor.color")}
+          onClick={() => onColorIcon(selected)}
         >
-          <NotebookPenIcon aria-hidden />
+          <PaletteIcon aria-hidden />
         </Button>
       ) : null}
       {onDeleteObject ? (

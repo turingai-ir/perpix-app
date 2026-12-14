@@ -23,6 +23,67 @@ const Dot = ({ color }: { color: string }) => (
   />
 );
 
+interface ColorSwatchesPanelProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  value: string;
+  onChange: (color: string) => void;
+}
+
+export function ColorSwatchesPanel({
+  open,
+  onOpenChange,
+  value,
+  onChange,
+}: ColorSwatchesPanelProps) {
+  const { t } = useAppTranslate();
+  const label = t("features.studio.editor.color");
+  const swatches = PALETTE_NAMES.map((name) => (
+    <ToolbarButton
+      key={name}
+      active={value === PALETTE[name]}
+      aria-label={t(`features.studio.colors.${name}`)}
+      onClick={() => onChange(PALETTE[name])}
+    >
+      <Dot color={PALETTE[name]} />
+    </ToolbarButton>
+  ));
+
+  return (
+    <ResponsivePanel
+      open={open}
+      onOpenChange={onOpenChange}
+      title={label}
+      closeLabel={t("features.studio.close")}
+      footer={
+        <Button variant="subtle" onClick={() => onOpenChange(false)}>
+          {t("features.studio.close")}
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-block">
+        <ToolbarGroup
+          aria-label={label}
+          className="grid grid-cols-8 justify-items-center"
+        >
+          {swatches}
+        </ToolbarGroup>
+        <label className="flex min-h-11 items-center justify-between gap-3">
+          <Typography variant="subhead">
+            {t("features.studio.background.custom")}
+          </Typography>
+          <input
+            type="color"
+            value={value}
+            className="h-10 w-16 cursor-pointer rounded-control"
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </label>
+      </div>
+    </ResponsivePanel>
+  );
+}
+
 /**
  * An object's colour. From a tablet up the palette is a row in the dock; on a phone, where the row would crowd
  * the dock, one button shows the colour and opens the palette, with a picker for any other.
@@ -55,37 +116,12 @@ export function ColorSwatches({ value, onChange }: ColorSwatchesProps) {
         <Dot color={value} />
         <span>{label}</span>
       </ToolbarButton>
-      <ResponsivePanel
+      <ColorSwatchesPanel
         open={open}
         onOpenChange={setOpen}
-        title={label}
-        closeLabel={t("features.studio.close")}
-        footer={
-          <Button variant="subtle" onClick={() => setOpen(false)}>
-            {t("features.studio.close")}
-          </Button>
-        }
-      >
-        <div className="flex flex-col gap-block">
-          <ToolbarGroup
-            aria-label={label}
-            className="grid grid-cols-8 justify-items-center"
-          >
-            {swatches}
-          </ToolbarGroup>
-          <label className="flex min-h-11 items-center justify-between gap-3">
-            <Typography variant="subhead">
-              {t("features.studio.background.custom")}
-            </Typography>
-            <input
-              type="color"
-              value={value}
-              className="h-10 w-16 cursor-pointer rounded-control"
-              onChange={(event) => onChange(event.target.value)}
-            />
-          </label>
-        </div>
-      </ResponsivePanel>
+        value={value}
+        onChange={onChange}
+      />
     </>
   );
 }

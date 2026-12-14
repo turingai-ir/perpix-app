@@ -24,6 +24,9 @@ interface TimelinePanelProps {
   onSelect: (id: string) => void;
   onChange: (object: DesignObject) => void;
   onDurationChange: (duration: number) => void;
+  onClose?: () => void;
+  /** Omits outer card glass when unified inside the bottom editor tray. */
+  embedded?: boolean;
   actions: ClipActions;
 }
 
@@ -37,6 +40,8 @@ export function TimelinePanel({
   onSelect,
   onChange,
   onDurationChange,
+  onClose,
+  embedded = false,
   actions,
 }: TimelinePanelProps) {
   const { t } = useAppTranslate();
@@ -61,12 +66,17 @@ export function TimelinePanel({
   return (
     <section
       aria-label={t("features.studio.timeline.title")}
-      className="overflow-hidden rounded-card glass"
+      className={
+        embedded ? "overflow-hidden" : "overflow-hidden rounded-card glass"
+      }
     >
       <TimelineHeader
+        playhead={playhead}
+        duration={duration}
         zoom={shownZoom}
         onZoomChange={setZoom}
         onFit={fit}
+        onClose={onClose}
         maxZoom={maxZoom}
       />
       {/* The length of the design is pulled out by its handle; this is the way to it for the keyboard. */}

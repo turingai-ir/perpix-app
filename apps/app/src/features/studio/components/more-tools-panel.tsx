@@ -46,24 +46,59 @@ function ActionTile({
   icon,
   label,
   variant = "subtle",
+  layout = "tile",
   disabled,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
   variant?: "subtle" | "tinted" | "destructive";
+  layout?: "tile" | "row";
   disabled?: boolean;
   onClick: () => void;
 }) {
+  const badgeTone =
+    variant === "tinted"
+      ? "bg-primary/20 text-primary"
+      : variant === "destructive"
+        ? "bg-destructive/15 text-destructive"
+        : "bg-foreground/[0.08] text-foreground/85";
+
+  if (layout === "row") {
+    return (
+      <Button
+        variant={variant}
+        disabled={disabled}
+        onClick={onClick}
+        className="h-auto w-full justify-start gap-3 rounded-card px-3 py-2.5 text-start"
+      >
+        <span
+          className={`flex size-8 shrink-0 items-center justify-center rounded-full ${badgeTone}`}
+        >
+          {icon}
+        </span>
+        <span className="text-footnote leading-snug font-medium whitespace-normal">
+          {label}
+        </span>
+      </Button>
+    );
+  }
+
   return (
     <Button
       variant={variant}
       disabled={disabled}
       onClick={onClick}
-      className="justify-start gap-2.5 px-3"
+      className="h-auto min-h-[4.75rem] flex-col items-center justify-center gap-2 rounded-card px-2.5 py-3 text-center"
     >
-      {icon}
-      <span className="truncate">{label}</span>
+      <span
+        className={`flex size-9 shrink-0 items-center justify-center rounded-full ${badgeTone}`}
+      >
+        {icon}
+      </span>
+      <span className="text-caption leading-snug font-medium whitespace-normal">
+        {label}
+      </span>
     </Button>
   );
 }
@@ -107,12 +142,17 @@ export function MoreToolsPanel({
         </Button>
       }
     >
-      <div className="flex flex-col gap-section">
-        <section className="flex flex-col gap-group">
-          <Typography render={<h3 />} variant="subhead" weight="semibold">
+      <div className="flex flex-col gap-5">
+        <section className="flex flex-col gap-2.5">
+          <Typography
+            render={<h3 />}
+            variant="footnote"
+            weight="semibold"
+            tone="muted"
+          >
             {t("features.studio.more.canvasSection")}
           </Typography>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <ActionTile
               icon={<VideoIcon aria-hidden />}
               label={t("features.studio.editor.addVideo")}
@@ -135,6 +175,7 @@ export function MoreToolsPanel({
             />
           </div>
           <ActionTile
+            layout="row"
             icon={<FilmIcon aria-hidden />}
             label={t(
               timelineOpen
@@ -148,11 +189,16 @@ export function MoreToolsPanel({
 
         {targetObject ? (
           <>
-            <section className="flex flex-col gap-group">
-              <Typography render={<h3 />} variant="subhead" weight="semibold">
+            <section className="flex flex-col gap-2.5">
+              <Typography
+                render={<h3 />}
+                variant="footnote"
+                weight="semibold"
+                tone="muted"
+              >
                 {t("features.studio.more.clipSection")}
               </Typography>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 [&>*:last-child:nth-child(odd)]:col-span-2">
                 <ActionTile
                   icon={<ScissorsIcon aria-hidden />}
                   label={t("features.studio.timeline.split")}
@@ -210,13 +256,19 @@ export function MoreToolsPanel({
             </section>
 
             {hasLayerActions ? (
-              <section className="flex flex-col gap-group">
-                <Typography render={<h3 />} variant="subhead" weight="semibold">
+              <section className="flex flex-col gap-2.5">
+                <Typography
+                  render={<h3 />}
+                  variant="footnote"
+                  weight="semibold"
+                  tone="muted"
+                >
                   {t("features.studio.more.layer")}
                 </Typography>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 [&>*:last-child:nth-child(odd)]:col-span-2">
                   {clipActions.canRaise ? (
                     <ActionTile
+                      layout={clipActions.canLower ? "tile" : "row"}
                       icon={<LayersIcon aria-hidden />}
                       label={t("features.studio.timeline.raise")}
                       onClick={closeThen(clipActions.raise)}
@@ -224,6 +276,7 @@ export function MoreToolsPanel({
                   ) : null}
                   {clipActions.canLower ? (
                     <ActionTile
+                      layout={clipActions.canRaise ? "tile" : "row"}
                       icon={<LayersIcon aria-hidden />}
                       label={t("features.studio.timeline.lower")}
                       onClick={closeThen(clipActions.lower)}
@@ -233,12 +286,15 @@ export function MoreToolsPanel({
               </section>
             ) : null}
 
-            <ActionTile
-              icon={<TrashIcon aria-hidden />}
-              label={t("features.studio.editor.delete")}
-              variant="destructive"
-              onClick={closeThen(onDeleteTarget)}
-            />
+            <div className="border-t border-foreground/[0.08] pt-3">
+              <ActionTile
+                layout="row"
+                icon={<TrashIcon aria-hidden />}
+                label={t("features.studio.editor.delete")}
+                variant="destructive"
+                onClick={closeThen(onDeleteTarget)}
+              />
+            </div>
           </>
         ) : null}
       </div>

@@ -19,8 +19,8 @@ interface CaptionStylePanelProps {
 }
 
 /**
- * Live caption style sheet: opens as a half-sheet on phones so the video canvas remains visible above, and
- * splits the settings into templates, typography, style, position and effects tabs.
+ * Live caption style sheet: opens as a tall sheet (90% height) on phones and splits the settings into
+ * templates, typography, style, position and effects tabs.
  */
 export function CaptionStylePanel({
   open,
@@ -37,8 +37,7 @@ export function CaptionStylePanel({
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      detent="half"
-      keepsCanvas
+      detent="tall"
       size="lg"
       title={t("features.studio.caption.styleTitle")}
       description={subtitle}

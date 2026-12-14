@@ -131,7 +131,10 @@ export function TextAppearancePanel({
             min={MIN_FONT_SIZE}
             max={MAX_FONT_SIZE}
             step={2}
-            value={Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, object.fontSize))}
+            value={Math.min(
+              MAX_FONT_SIZE,
+              Math.max(MIN_FONT_SIZE, object.fontSize),
+            )}
             onValueChange={(value) =>
               setFontSize(
                 Array.isArray(value) ? (value[0] ?? object.fontSize) : value,
@@ -263,7 +266,9 @@ export function TextAppearancePanel({
               {t("features.studio.caption.styleControls.strokeWidth")}
             </Typography>
             <Slider
-              aria-label={t("features.studio.caption.styleControls.strokeWidth")}
+              aria-label={t(
+                "features.studio.caption.styleControls.strokeWidth",
+              )}
               min={0}
               max={MAX_STROKE}
               step={1}

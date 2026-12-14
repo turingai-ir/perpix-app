@@ -54,16 +54,18 @@ export function paintClip(context: CanvasRenderingContext2D, paint: ClipPaint) {
   }
   context.restore();
 
-  context.save();
-  context.beginPath();
-  const inset = selected ? handle : 8;
-  context.rect(inset, 0, Math.max(0, width - 2 * inset), BAR_HEIGHT);
-  context.clip();
-  context.fillStyle = BAR_TEXT;
-  context.font = `500 12px ${fontFamily}`;
-  context.textBaseline = "middle";
-  context.fillText(label, inset, BAR_HEIGHT / 2);
-  context.restore();
+  if (!filmstrip?.length) {
+    context.save();
+    context.beginPath();
+    const inset = selected ? handle : 8;
+    context.rect(inset, 0, Math.max(0, width - 2 * inset), BAR_HEIGHT);
+    context.clip();
+    context.fillStyle = BAR_TEXT;
+    context.font = `500 12px ${fontFamily}`;
+    context.textBaseline = "middle";
+    context.fillText(label, inset, BAR_HEIGHT / 2);
+    context.restore();
+  }
 
   if (!selected) return;
   barPath(context, width);

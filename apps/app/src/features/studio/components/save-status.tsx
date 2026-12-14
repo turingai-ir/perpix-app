@@ -25,10 +25,15 @@ export function SaveStatus({ status, onRetry }: SaveStatusProps) {
 
   return (
     <div className="flex shrink-0 items-center gap-1" data-save-status={status}>
-      {/* On a phone a quiet state is an icon, leaving the bar's room to the title; a problem is always spelled out. */}
+      {/* On a phone a quiet state is an icon, leaving the bar's room to the actions; a problem is always spelled out. */}
       {status === "saved" || status === "saving" ? (
         <span
-          className="px-1 text-muted-foreground sm:hidden [&_svg]:size-4"
+          title={t(MESSAGES[status])}
+          className={
+            status === "saving"
+              ? "inline-flex size-8 animate-pulse items-center justify-center rounded-full text-primary sm:hidden [&_svg]:size-4"
+              : "inline-flex size-8 items-center justify-center rounded-full text-foreground/65 sm:hidden [&_svg]:size-4"
+          }
           aria-hidden
         >
           {status === "saved" ? <CloudCheckIcon /> : <CloudUploadIcon />}

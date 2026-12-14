@@ -1,17 +1,15 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
 import {
-  ArrowRightIcon,
   CaptionsIcon,
   CirclePlusIcon,
   EllipsisIcon,
   SparklesIcon,
-  TrashIcon,
   VideoIcon,
   Volume2Icon,
   VolumeXIcon,
 } from "@animateicons/react/lucide";
 
-import { Toolbar, ToolbarSeparator } from "@perpix/ui/components/toolbar";
+import { Toolbar } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
 import { type Playhead } from "../hooks/use-playhead";
 import { resolveDockContext, type DockContext } from "../model/dock-context";
@@ -23,7 +21,6 @@ import { useMediaStatus } from "../objects/video/use-media-status";
 import { VideoRecoveryAction } from "../objects/video/video-recovery-action";
 import { DenoiseAction } from "../objects/video/denoise-action";
 import { DockAction } from "./dock-action";
-import { SelectedProperties } from "./selected-properties";
 
 interface DesignDockProps {
   designId: string;
@@ -33,9 +30,6 @@ interface DesignDockProps {
   duration: number;
   selectedId: string | null;
   playhead: Playhead;
-  moving: boolean;
-  onToggleMove: () => void;
-  onAdd: (object: DesignObject) => void;
   onSwap: (oldId: string, object: DesignObject) => void;
   onChange: (object: DesignObject) => void;
   onAddVideo: () => void;
@@ -44,8 +38,8 @@ interface DesignDockProps {
   onEditText?: (id: string) => void;
   onToggleMute: (video: VideoObject) => void;
   onOpenMore: () => void;
-  onDelete: () => void;
-  onDeselect: () => void;
+  /** Omits outer toolbar glass when unified inside the bottom editor tray. */
+  embedded?: boolean;
 }
 
 const NOOP_UNSUBSCRIBE = () => {};
@@ -105,22 +99,18 @@ export function DesignDock({
   duration,
   selectedId,
   playhead,
-  moving,
-  onToggleMove,
-  onAdd,
   onSwap,
   onChange,
   onAddVideo,
   onAutoCaption,
   onStyleCaption,
-  onEditText,
   onToggleMute,
   onOpenMore,
-  onDelete,
-  onDeselect,
+  embedded = false,
 }: DesignDockProps) {
   const { t } = useAppTranslate();
   const context = useDockContext(objects, selectedId, playhead, duration);
+  const toolbarVariant = embedded ? "plain" : "glass";
 
   const moreButton = (
     <DockAction
@@ -131,66 +121,13 @@ export function DesignDock({
     />
   );
 
-  if (context.mode === "object" && context.selected) {
-    const selected = context.selected;
-    return (
-      <Toolbar aria-label={t("features.studio.editor.selection")}>
-        <DockAction
-          icon={<ArrowRightIcon className="ltr:rotate-180" aria-hidden />}
-          label={t("features.studio.dock.backShort")}
-          aria-label={t("features.studio.dock.back")}
-          onClick={onDeselect}
-        />
-        <ToolbarSeparator />
-        <SelectedProperties
-          designId={designId}
-          canvas={canvas}
-          objects={objects}
-          selected={selected}
-          moving={moving}
-          onToggleMove={onToggleMove}
-          onAdd={onAdd}
-          onSwap={onSwap}
-          onChange={onChange}
-          onEditText={onEditText}
-        />
-        <ToolbarSeparator />
-        <DockAction
-          variant="destructive"
-          icon={<TrashIcon aria-hidden />}
-          label={t("features.studio.editor.delete")}
-          aria-label={t("features.studio.editor.delete")}
-          onClick={onDelete}
-        />
-        {moreButton}
-      </Toolbar>
-    );
-  }
-
-  if (context.mode === "video-uncaptioned" && context.activeVideo) {
-    return (
-      <UncaptionedVideoDock
-        designId={designId}
-        video={context.activeVideo}
-        canvas={canvas}
-        onSwap={onSwap}
-        onAutoCaption={onAutoCaption}
-        onAddVideo={onAddVideo}
-        onToggleMute={onToggleMute}
-        onDenoise={(patch) => onChange({ ...context.activeVideo!, ...patch })}
-        moreButton={moreButton}
-      />
-    );
-  }
-
-  if (
-    context.mode === "captioned" &&
-    context.activeVideo &&
-    context.activeCaption
-  ) {
+  if (context.activeVideo && context.activeCaption) {
     const caption = context.activeCaption;
     return (
-      <Toolbar aria-label={t("features.studio.editor.tools")}>
+      <Toolbar
+        variant={toolbarVariant}
+        aria-label={t("features.studio.editor.tools")}
+      >
         <VideoRecoveryAction
           designId={designId}
           video={context.activeVideo}
@@ -218,8 +155,28 @@ export function DesignDock({
     );
   }
 
+  if (context.activeVideo) {
+    return (
+      <UncaptionedVideoDock
+        designId={designId}
+        video={context.activeVideo}
+        canvas={canvas}
+        onSwap={onSwap}
+        onAutoCaption={onAutoCaption}
+        onAddVideo={onAddVideo}
+        onToggleMute={onToggleMute}
+        onDenoise={(patch) => onChange({ ...context.activeVideo!, ...patch })}
+        toolbarVariant={toolbarVariant}
+        moreButton={moreButton}
+      />
+    );
+  }
+
   return (
-    <Toolbar aria-label={t("features.studio.editor.tools")}>
+    <Toolbar
+      variant={toolbarVariant}
+      aria-label={t("features.studio.editor.tools")}
+    >
       <DockAction
         variant="tinted"
         icon={<VideoIcon aria-hidden />}
@@ -240,6 +197,7 @@ function UncaptionedVideoDock({
   onAddVideo,
   onToggleMute,
   onDenoise,
+  toolbarVariant = "glass",
   moreButton,
 }: {
   designId: string;
@@ -250,6 +208,7 @@ function UncaptionedVideoDock({
   onAddVideo: () => void;
   onToggleMute: (video: VideoObject) => void;
   onDenoise: (patch: { denoise: boolean }) => void;
+  toolbarVariant?: "glass" | "plain";
   moreButton: React.ReactNode;
 }) {
   const { t } = useAppTranslate();
@@ -258,7 +217,10 @@ function UncaptionedVideoDock({
   const muted = video.volume === 0;
 
   return (
-    <Toolbar aria-label={t("features.studio.editor.tools")}>
+    <Toolbar
+      variant={toolbarVariant}
+      aria-label={t("features.studio.editor.tools")}
+    >
       <VideoRecoveryAction
         designId={designId}
         video={video}

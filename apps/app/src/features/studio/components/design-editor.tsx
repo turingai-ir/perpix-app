@@ -20,10 +20,14 @@ import {
 import { CaptionEditPanel } from "../objects/caption/caption-edit-panel";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { CaptionStylePanel } from "../objects/caption/caption-style-panel";
+import type { IconObject } from "../objects/icon/icon-model";
+import { TextAppearancePanel } from "../objects/text/text-appearance-panel";
+import type { TextObject } from "../objects/text/text-model";
 import type { CaptionPageTarget } from "./design-canvas";
 import { AddObjectPanels } from "./add-object-panels";
 import { AnimationPanel } from "./animation-panel";
 import { CollapsedTransport } from "./collapsed-transport";
+import { ColorSwatchesPanel } from "./color-swatches";
 import { DesignCanvas } from "./design-canvas";
 import { DesignDock } from "./design-dock";
 import { EditorActions } from "./editor-actions";
@@ -88,6 +92,8 @@ export function DesignEditor({
   const playing = usePlaying(playhead);
   const [quickCaptionOpen, setQuickCaptionOpen] = useState(false);
   const [stylingCaptionId, setStylingCaptionId] = useState<string | null>(null);
+  const [stylingTextId, setStylingTextId] = useState<string | null>(null);
+  const [coloringIconId, setColoringIconId] = useState<string | null>(null);
   const [styleAfterCreated, setStyleAfterCreated] = useState(false);
   const [editingCaptionId, setEditingCaptionId] = useState<string | null>(null);
   const [editingCaptionPage, setEditingCaptionPage] =
@@ -148,6 +154,14 @@ export function DesignEditor({
     (object): object is CaptionObject =>
       object.kind === "caption" && object.id === editingCaptionId,
   );
+  const stylingText = document.objects.find(
+    (object): object is TextObject =>
+      object.kind === "text" && object.id === stylingTextId,
+  );
+  const coloringIcon = document.objects.find(
+    (object): object is IconObject =>
+      object.kind === "icon" && object.id === coloringIconId,
+  );
 
   const hasVideo = document.objects.some((object) => object.kind === "video");
 
@@ -178,13 +192,6 @@ export function DesignEditor({
           duration={document.duration}
           selectedId={selectedId}
           playhead={playhead}
-          moving={targetObject?.id === movingId}
-          onToggleMove={() =>
-            setMovingId((id) =>
-              id === targetObject?.id ? null : (targetObject?.id ?? null),
-            )
-          }
-          onAdd={create}
           onSwap={swap}
           onChange={replace}
           onAddVideo={() => openAddPanel("video")}
@@ -204,39 +211,38 @@ export function DesignEditor({
             replace({ ...video, volume: video.volume === 0 ? 1 : 0 })
           }
           onOpenMore={() => setMoreOpen(true)}
-          onDelete={() => removeTarget(selected)}
-          onDeselect={() => setSelectedId(null)}
+          embedded={timelineOpen}
         />
       }
       fill
+      unifiedPanel={timelineOpen}
       panel={
-        timelineOpen || document.objects.length > 0 ? (
-          <>
-            {timelineOpen ? (
-              <TimelinePanel
-                designId={design.uuid}
-                objects={clips}
-                duration={document.duration}
-                selectedId={selectedId}
-                playhead={playhead}
-                onSelect={selectFromTimeline}
-                onChange={replace}
-                onDurationChange={editing.changeDuration}
-                actions={clipActions}
-              />
-            ) : null}
-            <CollapsedTransport
-              playhead={playhead}
-              duration={document.duration}
-              timelineOpen={timelineOpen}
-              onToggleTimeline={toggleTimeline}
-            />
-          </>
+        timelineOpen ? (
+          <TimelinePanel
+            designId={design.uuid}
+            objects={clips}
+            duration={document.duration}
+            selectedId={selectedId}
+            playhead={playhead}
+            onSelect={selectFromTimeline}
+            onChange={replace}
+            onDurationChange={editing.changeDuration}
+            onClose={toggleTimeline}
+            embedded
+            actions={clipActions}
+          />
+        ) : document.objects.length > 0 ? (
+          <CollapsedTransport
+            playhead={playhead}
+            duration={document.duration}
+            timelineOpen={false}
+            onToggleTimeline={toggleTimeline}
+          />
         ) : undefined
       }
       panelHeight={
         timelineOpen
-          ? timelinePanelHeight(clips.length) + 48 + 8
+          ? timelinePanelHeight(clips.length)
           : document.objects.length > 0
             ? 48
             : 0
@@ -270,6 +276,13 @@ export function DesignEditor({
           setEditingCaptionPage(null);
           setStyleAfterCreated(false);
           setStylingCaptionId(caption.id);
+        }}
+        onStyleText={(text) => {
+          setEditingTextId(null);
+          setStylingTextId(text.id);
+        }}
+        onColorIcon={(icon) => {
+          setColoringIconId(icon.id);
         }}
         onDeleteObject={(object) => {
           setEditingCaptionPage(null);
@@ -397,6 +410,26 @@ export function DesignEditor({
                   })
               : undefined
           }
+        />
+      ) : null}
+      {stylingText ? (
+        <TextAppearancePanel
+          open
+          onOpenChange={(open) => {
+            if (!open) setStylingTextId(null);
+          }}
+          object={stylingText}
+          onChange={(patch) => replace({ ...stylingText, ...patch })}
+        />
+      ) : null}
+      {coloringIcon ? (
+        <ColorSwatchesPanel
+          open
+          onOpenChange={(open) => {
+            if (!open) setColoringIconId(null);
+          }}
+          value={coloringIcon.color}
+          onChange={(color) => replace({ ...coloringIcon, color })}
         />
       ) : null}
       <MoreToolsPanel
