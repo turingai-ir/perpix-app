@@ -27,6 +27,46 @@ describe("captionForVideo", () => {
   });
 });
 
+describe("text size", () => {
+  const video = {
+    id: "video",
+    kind: "video",
+    start: 0,
+    duration: 5,
+    offset: 0,
+  };
+  const spoken = [{ text: "قهوه", startMs: 0, endMs: 400 }];
+
+  it("starts smaller on a portrait video only", () => {
+    const portrait = captionForVideo(video, spoken, canvas);
+    const wide = captionForVideo(video, spoken, {
+      width: 1920,
+      height: 1080,
+    });
+    const square = captionForVideo(video, spoken, {
+      width: 1080,
+      height: 1080,
+    });
+
+    expect(portrait.textScale).toBe(0.75);
+    expect(wide.textScale).toBeUndefined();
+    expect(square.textScale).toBeUndefined();
+  });
+
+  it("is kept when a saved caption is read back, within its bounds", () => {
+    const caption = captionForVideo(video, spoken, canvas);
+    const { textScale: _scale, ...without } = caption;
+
+    expect(
+      captionObjectSchema.parse({ ...caption, textScale: 1.25 }).textScale,
+    ).toBe(1.25);
+    expect(captionObjectSchema.parse(without).textScale).toBeUndefined();
+    expect(
+      captionObjectSchema.safeParse({ ...caption, textScale: 3 }).success,
+    ).toBe(false);
+  });
+});
+
 describe("captionObjectSchema", () => {
   it("keeps a word's suggested emoji when a saved caption is read back", () => {
     const hint = { text: "قهوه", emoji: "☕" };

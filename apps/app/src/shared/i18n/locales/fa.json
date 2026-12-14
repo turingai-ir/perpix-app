@@ -972,13 +972,12 @@
         "tabsLabel": "بخش‌های استایل زیرنویس",
         "tabs": {
           "templates": "قالب‌ها",
-          "typography": "متن",
           "style": "استایل",
-          "position": "جایگاه",
-          "effects": "جلوه‌ها"
+          "effects": "جایگاه و جلوه‌ها"
         },
         "fontTitle": "فونت",
         "styleControls": {
+          "textSize": "اندازه",
           "textColor": "رنگ متن",
           "strokeColor": "رنگ دورخط",
           "strokeWidth": "ضخامت دورخط",

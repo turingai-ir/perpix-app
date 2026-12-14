@@ -1,9 +1,14 @@
+import type { PagingStyle } from "@perpix/caption-renderer";
 import { Slider } from "@perpix/ui/components/slider";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { CaptionFontPicker } from "../caption-font-picker";
 import type { CaptionObject } from "../caption-model";
+import { withFont, withPaging } from "../caption-style";
+import { ChoiceRow } from "./choice-row";
 import { ColorRow } from "./color-row";
 import { SwitchRow } from "./switch-row";
+import { TextSizeRow } from "./text-size-row";
 import {
   toHexColor,
   withShadow,
@@ -13,21 +18,36 @@ import {
 } from "./template-edits";
 
 const MAX_STROKE = 16;
+const PAGING_STYLES: readonly PagingStyle[] = ["word", "sentence", "auto"];
 
 interface StyleTabProps {
   object: CaptionObject;
   onChange: (patch: Partial<CaptionObject>) => void;
 }
 
-/** The few look settings that are simple on their own: text colour, outline and shadow. */
+/** Size, font, paging, text colour, outline and shadow in one scrollable tab. */
 export function StyleTab({ object, onChange }: StyleTabProps) {
   const { t } = useAppTranslate();
   const { template } = object;
   const { fill, stroke, shadow } = template.base;
   const set = (next: typeof template) => onChange({ template: next });
   return (
-    <div className="flex flex-col gap-group">
+    <div className="flex flex-col gap-block">
+      <TextSizeRow object={object} onChange={onChange} />
+      <CaptionFontPicker
+        family={template.base.font.family}
+        onSelect={(family) => set(withFont(template, family))}
+      />
       <div className="divide-y divide-border/50 rounded-card glass-flat">
+        <ChoiceRow
+          label={t("features.studio.caption.paging.label")}
+          choices={PAGING_STYLES.map((value) => ({
+            value,
+            label: t(`features.studio.caption.paging.${value}`),
+          }))}
+          value={template.layout.paging}
+          onChoose={(paging) => set(withPaging(template, paging))}
+        />
         <ColorRow
           label={t("features.studio.caption.styleControls.textColor")}
           value={toHexColor(fill.color)}

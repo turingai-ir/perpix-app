@@ -50,6 +50,7 @@ export function CanvasTextEditor({
     object.fontSize,
     object.width,
     object.weight,
+    object.fontFamily,
   );
   const inset = sideInset(object.fontSize) * scale;
   const textAlign = object.align ?? "start";
@@ -90,7 +91,9 @@ export function CanvasTextEditor({
         className="block w-full resize-none overflow-hidden border-2 border-primary bg-transparent p-0 outline-none focus-visible:ring-0"
         style={{
           height: liveHeight * scale,
-          fontFamily: `${FONT_NAME}, system-ui, sans-serif`,
+          fontFamily: object.fontFamily
+            ? `"${object.fontFamily}", system-ui, sans-serif`
+            : `${FONT_NAME}, system-ui, sans-serif`,
           fontSize: object.fontSize * scale,
           fontWeight: object.weight ?? 400,
           lineHeight: LINE_HEIGHT,

@@ -48,32 +48,51 @@ interface Shown {
 interface Kept {
   template: CaptionTemplate;
   highlight: CaptionHighlight | undefined;
+  textScale: number;
   shown: Shown;
 }
+
+const sized = (template: CaptionTemplate, scale: number): CaptionTemplate => {
+  if (scale === 1) return template;
+  const { font } = template.base;
+  return {
+    ...template,
+    base: { ...template.base, font: { ...font, size: font.size * scale } },
+  };
+};
 
 /** The renderer lays a page out again for new objects, so one answer is kept until something changes. */
 const kept = new WeakMap<CaptionWord[], Kept>();
 
 /**
- * What is drawn for a caption: its own words and style, with the highlight over them while it is on. A style that
- * hides emojis still shows the ones on the words, without being changed itself.
+ * What is drawn for a caption: its own words and style at the caption's text size, with the highlight over them
+ * while it is on. A style that hides emojis still shows the ones on the words, without being changed itself.
  */
 export const shownCaption = ({
   words,
   template,
   highlight,
-}: Shown & { highlight?: CaptionHighlight }): Shown => {
+  textScale = 1,
+}: Shown & { highlight?: CaptionHighlight; textScale?: number }): Shown => {
   const picks = highlight?.on ? highlight.picks : undefined;
-  if (!picks && withEmojiShown(template, words) === template) {
+  const asSaved = textScale === 1 && !picks;
+  if (asSaved && withEmojiShown(template, words) === template) {
     return { words, template };
   }
   const last = kept.get(words);
-  if (last?.template === template && last.highlight === highlight) {
+  if (
+    last?.template === template &&
+    last.highlight === highlight &&
+    last.textScale === textScale
+  ) {
     return last.shown;
   }
   const over = highlight && picks ? drawnOver(words, highlight, picks) : words;
   const styled = picks ? withKeyRole(template) : template;
-  const shown = { words: over, template: withEmojiShown(styled, over) };
-  kept.set(words, { template, highlight, shown });
+  const shown = {
+    words: over,
+    template: sized(withEmojiShown(styled, over), textScale),
+  };
+  kept.set(words, { template, highlight, textScale, shown });
   return shown;
 };

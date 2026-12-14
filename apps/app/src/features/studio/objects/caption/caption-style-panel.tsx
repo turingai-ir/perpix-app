@@ -37,7 +37,8 @@ export function CaptionStylePanel({
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      detent="tall"
+      detent="half"
+      keepsCanvas
       size="lg"
       title={t("features.studio.caption.styleTitle")}
       description={subtitle}

@@ -12,6 +12,23 @@ import type { TextObject } from "./text-model";
 
 /** How far a highlight reaches past the text, as a share of the font size. */
 const HIGHLIGHT_PAD = 0.25;
+const MAX_LINE_CACHE = 64;
+const lineCache = new Map<string, string[]>();
+
+const cachedWrapLines = (
+  text: string,
+  width: number,
+  font: string,
+  measure: (line: string) => number,
+): string[] => {
+  const key = `${text}\0${width}\0${font}`;
+  const hit = lineCache.get(key);
+  if (hit) return hit;
+  const lines = wrapLines(text, width, measure);
+  if (lineCache.size >= MAX_LINE_CACHE) lineCache.clear();
+  lineCache.set(key, lines);
+  return lines;
+};
 
 /** Where a line is anchored in the box and which way it runs from there, for the text's direction. */
 const anchorOf = (
@@ -46,7 +63,9 @@ export const textPainter: ObjectPainter<TextObject> = {
       );
       painter.fill();
     }
-    painter.font = fontOf(object.fontSize, object.weight);
+    const font = fontOf(object.fontSize, object.weight, object.fontFamily);
+    painter.save();
+    painter.font = font;
     painter.fillStyle = object.color;
     painter.direction = rtl ? "rtl" : "ltr";
     const { x, textAlign } = anchorOf(
@@ -57,14 +76,31 @@ export const textPainter: ObjectPainter<TextObject> = {
     );
     painter.textAlign = textAlign;
     painter.textBaseline = "middle";
-    const lines = wrapLines(
+    const lines = cachedWrapLines(
       object.text,
       lineWidth(object.width, object.fontSize),
+      font,
       (line) => painter.measureText(line).width,
     );
+    if (object.shadow) {
+      painter.shadowColor = "rgba(0, 0, 0, 0.55)";
+      painter.shadowBlur = Math.max(4, object.fontSize * 0.16);
+      painter.shadowOffsetX = 0;
+      painter.shadowOffsetY = Math.max(2, object.fontSize * 0.06);
+    }
+    const strokeWidth = object.strokeWidth ?? 0;
+    if (strokeWidth > 0) {
+      painter.strokeStyle = object.strokeColor ?? "#000000";
+      painter.lineWidth = strokeWidth * 2;
+      painter.lineJoin = "round";
+      painter.miterLimit = 2;
+    }
     const step = object.fontSize * LINE_HEIGHT;
     lines.forEach((line, index) => {
-      painter.fillText(line, x, step * (index + 0.5));
+      const y = step * (index + 0.5);
+      if (strokeWidth > 0) painter.strokeText(line, x, y);
+      painter.fillText(line, x, y);
     });
+    painter.restore();
   },
 };

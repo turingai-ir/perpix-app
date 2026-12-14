@@ -36,6 +36,8 @@ interface ResponsivePanelProps {
    * Where it is a dialog this changes nothing.
    */
   detent?: "half" | "tall";
+  /** Leaves what is behind a phone's sheet undimmed, so a change can be watched as it is made. */
+  keepsCanvas?: boolean;
   /** How wide the dialog gets from a tablet up. */
   size?: "default" | "lg";
   children?: ReactNode;
@@ -52,6 +54,7 @@ export function ResponsivePanel({
   size = "default",
   dismissible = true,
   detent,
+  keepsCanvas = false,
   children,
 }: ResponsivePanelProps) {
   const { md } = useViewportBreakpoint();
@@ -81,6 +84,7 @@ export function ResponsivePanel({
     <Sheet open={open} onOpenChange={change}>
       <SheetContent
         closeLabel={label}
+        scrim={!keepsCanvas}
         className={cn(
           "bottom-[var(--kb-inset,0px)]",
           detent === "half" &&

@@ -117,3 +117,41 @@ describe("highlight drawn over a caption", () => {
     });
   });
 });
+
+describe("text size drawn over a caption", () => {
+  const words = [word("پول", 0)];
+
+  it("changes the font size alone and leaves the saved style", () => {
+    const size = template.base.font.size;
+
+    const shown = shownCaption({ words, template, textScale: 0.5 });
+
+    expect(shown.words).toBe(words);
+    expect(shown.template.base.font.size).toBe(size * 0.5);
+    expect(shown.template.base.stroke).toEqual(template.base.stroke);
+    expect(shown.template.base.shadow).toEqual(template.base.shadow);
+    expect(template.base.font.size).toBe(size);
+  });
+
+  it("is laid out once for a size and again for another", () => {
+    const at = (textScale: number) =>
+      shownCaption({ words, template, textScale });
+
+    expect(at(0.75)).toBe(at(0.75));
+    expect(at(0.8).template).not.toBe(at(0.75).template);
+    expect(at(1).template).toBe(template);
+  });
+
+  it("applies together with the highlight", () => {
+    const shown = shownCaption({
+      words,
+      template,
+      highlight: on,
+      textScale: 1.5,
+    });
+
+    expect(shown.words[0]?.emoji).toBe("💰");
+    expect(shown.template.roles.key).toBeDefined();
+    expect(shown.template.base.font.size).toBe(template.base.font.size * 1.5);
+  });
+});

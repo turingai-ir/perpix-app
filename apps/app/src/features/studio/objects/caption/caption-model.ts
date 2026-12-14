@@ -53,6 +53,11 @@ export const highlightSchema = z.object({
 });
 export type CaptionHighlight = z.infer<typeof highlightSchema>;
 
+export const TEXT_SCALE = { min: 0.5, max: 1.5, step: 0.05 } as const;
+
+/** The styles are sized by the frame's height, which makes them too large for a tall, narrow one. */
+const PORTRAIT_TEXT_SCALE = 0.75;
+
 /**
  * The words of a video, drawn in a template over the whole canvas. Their times are in milliseconds in the video's
  * own time, and `offset` is where in it the clip starts, as for a video: moving or trimming the clip shows the
@@ -78,6 +83,8 @@ const captionShape = baseObjectSchema.extend({
   /** The words as they were before the user's first edit, to go back to. */
   original: z.array(wordSchema).optional(),
   highlight: highlightSchema.optional(),
+  /** How much larger or smaller than its style the text is drawn; absent is the style's own size. */
+  textScale: z.number().min(TEXT_SCALE.min).max(TEXT_SCALE.max).optional(),
   /** Stored as it was saved and read through the template's own normaliser, which fills in what is missing. */
   template: z
     .unknown()
@@ -127,6 +134,7 @@ export const captionForVideo = (
     })),
   ...(style ? { preset: style.uuid } : {}),
   template: normalizeTemplate(style?.config),
+  ...(canvas.height > canvas.width ? { textScale: PORTRAIT_TEXT_SCALE } : {}),
   x: canvas.width / 2,
   y: canvas.height / 2,
   width: canvas.width,

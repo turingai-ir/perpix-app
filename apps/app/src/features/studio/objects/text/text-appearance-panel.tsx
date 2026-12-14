@@ -9,10 +9,15 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import { Slider } from "@perpix/ui/components/slider";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import { PALETTE, PALETTE_NAMES } from "../../model/palette";
+import { CaptionFontPicker } from "../caption/caption-font-picker";
+import { ColorRow } from "../caption/style-panel/color-row";
+import { SwitchRow } from "../caption/style-panel/switch-row";
+import { FONT_NAME } from "./text-layout";
 import {
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
@@ -21,6 +26,7 @@ import {
 } from "./text-model";
 
 const SIZE_STEP = 1.15;
+const MAX_STROKE = 16;
 const WEIGHTS = { light: 300, regular: 400, bold: 800 } as const;
 const ALIGNS = [
   { value: "start", Icon: AlignRightIcon },
@@ -56,14 +62,20 @@ export function TextAppearancePanel({
   const weight = object.weight ?? WEIGHTS.regular;
   const align = object.align ?? "start";
 
-  const resize = (factor: number) => {
+  const setFontSize = (nextSize: number) => {
     const fontSize = Math.min(
       MAX_FONT_SIZE,
-      Math.max(MIN_FONT_SIZE, Math.round(object.fontSize * factor)),
+      Math.max(MIN_FONT_SIZE, Math.round(nextSize)),
     );
     onChange({
       fontSize,
-      height: heightFor(object.text, fontSize, object.width, object.weight),
+      height: heightFor(
+        object.text,
+        fontSize,
+        object.width,
+        object.weight,
+        object.fontFamily,
+      ),
     });
   };
 
@@ -72,6 +84,7 @@ export function TextAppearancePanel({
       open={open}
       onOpenChange={onOpenChange}
       detent="half"
+      keepsCanvas
       title={t("features.studio.textAppearance.title")}
       closeLabel={t("features.studio.close")}
       footer={
@@ -81,37 +94,67 @@ export function TextAppearancePanel({
       }
     >
       <div className="flex flex-col gap-block">
-        <div className="flex items-center justify-between gap-3">
-          <Typography variant="subhead" weight="semibold">
-            {t("features.studio.textAppearance.size")}
-          </Typography>
-          <div className="flex items-center gap-2">
-            <Button
-              size="icon-sm"
-              variant="outline"
-              aria-label={t("features.studio.editor.smallerText")}
-              onClick={() => resize(1 / SIZE_STEP)}
-            >
-              <MinusIcon aria-hidden />
-            </Button>
-            <Typography
-              render={<output />}
-              variant="subhead"
-              numeric
-              className="min-w-10 text-center"
-            >
-              {object.fontSize}
+        <div className="flex flex-col gap-group rounded-card glass-flat p-inset">
+          <div className="flex items-center justify-between gap-3">
+            <Typography variant="subhead" weight="semibold">
+              {t("features.studio.textAppearance.size")}
             </Typography>
-            <Button
-              size="icon-sm"
-              variant="outline"
-              aria-label={t("features.studio.editor.biggerText")}
-              onClick={() => resize(SIZE_STEP)}
-            >
-              <PlusIcon aria-hidden />
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                size="icon-sm"
+                variant="outline"
+                aria-label={t("features.studio.editor.smallerText")}
+                onClick={() => setFontSize(object.fontSize / SIZE_STEP)}
+              >
+                <MinusIcon aria-hidden />
+              </Button>
+              <Typography
+                render={<output />}
+                variant="subhead"
+                numeric
+                className="min-w-10 text-center"
+              >
+                {object.fontSize}
+              </Typography>
+              <Button
+                size="icon-sm"
+                variant="outline"
+                aria-label={t("features.studio.editor.biggerText")}
+                onClick={() => setFontSize(object.fontSize * SIZE_STEP)}
+              >
+                <PlusIcon aria-hidden />
+              </Button>
+            </div>
           </div>
+          <Slider
+            aria-label={t("features.studio.textAppearance.size")}
+            min={MIN_FONT_SIZE}
+            max={MAX_FONT_SIZE}
+            step={2}
+            value={Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, object.fontSize))}
+            onValueChange={(value) =>
+              setFontSize(
+                Array.isArray(value) ? (value[0] ?? object.fontSize) : value,
+              )
+            }
+          />
         </div>
+
+        <CaptionFontPicker
+          family={object.fontFamily ?? FONT_NAME}
+          onSelect={(fontFamily) =>
+            onChange({
+              fontFamily,
+              height: heightFor(
+                object.text,
+                object.fontSize,
+                object.width,
+                object.weight,
+                fontFamily,
+              ),
+            })
+          }
+        />
 
         <Section title={t("features.studio.editor.color")}>
           {PALETTE_NAMES.map((name) => (
@@ -154,6 +197,7 @@ export function TextAppearancePanel({
                     object.fontSize,
                     object.width,
                     value,
+                    object.fontFamily,
                   ),
                 })
               }
@@ -207,6 +251,37 @@ export function TextAppearancePanel({
             </Button>
           ))}
         </Section>
+
+        <div className="divide-y divide-border/50 rounded-card glass-flat">
+          <ColorRow
+            label={t("features.studio.caption.styleControls.strokeColor")}
+            value={object.strokeColor ?? "#000000"}
+            onChange={(strokeColor) => onChange({ strokeColor })}
+          />
+          <div className="flex flex-col gap-group p-inset">
+            <Typography render={<span />} variant="subhead" weight="medium">
+              {t("features.studio.caption.styleControls.strokeWidth")}
+            </Typography>
+            <Slider
+              aria-label={t("features.studio.caption.styleControls.strokeWidth")}
+              min={0}
+              max={MAX_STROKE}
+              step={1}
+              value={Math.min(MAX_STROKE, Math.round(object.strokeWidth ?? 0))}
+              onValueChange={(value) =>
+                onChange({
+                  strokeWidth: Array.isArray(value) ? (value[0] ?? 0) : value,
+                })
+              }
+            />
+          </div>
+          <SwitchRow
+            label={t("features.studio.caption.styleControls.shadow")}
+            hint={t("features.studio.caption.styleControls.shadowHint")}
+            checked={Boolean(object.shadow)}
+            onCheckedChange={(shadow) => onChange({ shadow })}
+          />
+        </div>
       </div>
     </ResponsivePanel>
   );

@@ -17,6 +17,13 @@ export const textObjectSchema = baseObjectSchema.extend({
   align: z.enum(["start", "center", "end"]).optional(),
   /** A colour behind the text, as on a caption. */
   highlight: z.string().optional(),
+  /** Optional font family override; defaults to the built-in studio font. */
+  fontFamily: z.string().optional(),
+  /** Optional outline colour and width in canvas pixels. */
+  strokeColor: z.string().optional(),
+  strokeWidth: z.number().min(0).max(24).optional(),
+  /** Soft drop shadow behind the text for legibility over bright footage. */
+  shadow: z.boolean().optional(),
 });
 export type TextObject = z.infer<typeof textObjectSchema>;
 
@@ -30,7 +37,9 @@ export const heightFor = (
   fontSize: number,
   width: number,
   weight?: number,
-): number => fitHeight(text, fontSize, width, measureIn(fontSize, weight));
+  fontFamily?: string,
+): number =>
+  fitHeight(text, fontSize, width, measureIn(fontSize, weight, fontFamily));
 
 /** A new text is half the canvas wide, in the middle of it, in a size that grows with the canvas. */
 export const createTextObject = (

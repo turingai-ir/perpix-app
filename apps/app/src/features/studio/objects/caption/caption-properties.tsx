@@ -17,6 +17,7 @@ import type { CaptionObject } from "./caption-model";
  */
 export function CaptionProperties({
   object,
+  canvas,
   objects,
   onChange,
 }: PropertiesProps<CaptionObject>) {
@@ -49,7 +50,12 @@ export function CaptionProperties({
         open={styling}
         onOpenChange={setStyling}
         object={object}
+        canvas={canvas}
         videoId={objects.find((candidate) => candidate.kind === "video")?.id}
+        onEditWords={() => {
+          setStyling(false);
+          setEditing(true);
+        }}
         onChange={onChange}
       />
       <CaptionEditPanel

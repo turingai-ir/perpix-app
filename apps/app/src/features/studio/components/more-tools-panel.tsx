@@ -18,6 +18,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import type { ClipActions } from "../hooks/use-clip-actions";
 import { canSplitAt } from "../model/clip-edits";
@@ -91,6 +92,7 @@ export function MoreToolsPanel({
   };
   const isVideo = targetObject?.kind === "video";
   const muted = isVideo && targetObject.volume === 0;
+  const hasLayerActions = clipActions.canRaise || clipActions.canLower;
 
   return (
     <ResponsivePanel
@@ -106,103 +108,10 @@ export function MoreToolsPanel({
       }
     >
       <div className="flex flex-col gap-section">
-        {targetObject ? (
-          <section className="flex flex-col gap-group">
-            <h3 className="text-subhead font-semibold">
-              {t("features.studio.more.clipSection")}
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              <ActionTile
-                icon={<ScissorsIcon aria-hidden />}
-                label={t("features.studio.timeline.split")}
-                disabled={!canSplitAt(targetObject, playheadTime)}
-                onClick={closeThen(clipActions.split)}
-              />
-              <ActionTile
-                icon={<CopyIcon aria-hidden />}
-                label={t("features.studio.timeline.duplicateShort")}
-                onClick={closeThen(clipActions.duplicate)}
-              />
-              {isVideo && clipActions.restore ? (
-                <ActionTile
-                  icon={<RotateCcwIcon aria-hidden />}
-                  label={t("features.studio.timeline.restoreShort")}
-                  onClick={closeThen(clipActions.restore)}
-                />
-              ) : null}
-              {isVideo ? (
-                <ActionTile
-                  icon={<MoveIcon aria-hidden />}
-                  label={t("features.studio.video.move")}
-                  variant={moving ? "tinted" : "subtle"}
-                  onClick={closeThen(onToggleMove)}
-                />
-              ) : null}
-              {isVideo && targetObject.hasAudio ? (
-                <ActionTile
-                  icon={
-                    muted ? (
-                      <VolumeXIcon aria-hidden />
-                    ) : (
-                      <Volume2Icon aria-hidden />
-                    )
-                  }
-                  label={t(
-                    muted
-                      ? "features.studio.video.soundOn"
-                      : "features.studio.video.mute",
-                  )}
-                  onClick={closeThen(onToggleMute)}
-                />
-              ) : null}
-              <ActionTile
-                icon={<ClockIcon aria-hidden />}
-                label={t("features.studio.more.timing")}
-                onClick={closeThen(onOpenTiming)}
-              />
-              <ActionTile
-                icon={<SparklesIcon aria-hidden />}
-                label={t("features.studio.animation.title")}
-                onClick={closeThen(onOpenAnimation)}
-              />
-              {clipActions.canRaise ? (
-                <ActionTile
-                  icon={<LayersIcon aria-hidden />}
-                  label={t("features.studio.timeline.raise")}
-                  onClick={closeThen(clipActions.raise)}
-                />
-              ) : null}
-              {clipActions.canLower ? (
-                <ActionTile
-                  icon={<LayersIcon aria-hidden />}
-                  label={t("features.studio.timeline.lower")}
-                  onClick={closeThen(clipActions.lower)}
-                />
-              ) : null}
-              <ActionTile
-                icon={<FilmIcon aria-hidden />}
-                label={t(
-                  timelineOpen
-                    ? "features.studio.timeline.close"
-                    : "features.studio.more.openTimeline",
-                )}
-                variant={timelineOpen ? "tinted" : "subtle"}
-                onClick={closeThen(onToggleTimeline)}
-              />
-              <ActionTile
-                icon={<TrashIcon aria-hidden />}
-                label={t("features.studio.editor.delete")}
-                variant="destructive"
-                onClick={closeThen(onDeleteTarget)}
-              />
-            </div>
-          </section>
-        ) : null}
-
         <section className="flex flex-col gap-group">
-          <h3 className="text-subhead font-semibold">
+          <Typography render={<h3 />} variant="subhead" weight="semibold">
             {t("features.studio.more.canvasSection")}
-          </h3>
+          </Typography>
           <div className="grid grid-cols-2 gap-2">
             <ActionTile
               icon={<VideoIcon aria-hidden />}
@@ -224,20 +133,114 @@ export function MoreToolsPanel({
               label={t("features.studio.dock.categories.background")}
               onClick={closeThen(() => onAddKind("background"))}
             />
-            {!targetObject ? (
-              <ActionTile
-                icon={<FilmIcon aria-hidden />}
-                label={t(
-                  timelineOpen
-                    ? "features.studio.timeline.close"
-                    : "features.studio.more.openTimeline",
-                )}
-                variant={timelineOpen ? "tinted" : "subtle"}
-                onClick={closeThen(onToggleTimeline)}
-              />
-            ) : null}
           </div>
+          <ActionTile
+            icon={<FilmIcon aria-hidden />}
+            label={t(
+              timelineOpen
+                ? "features.studio.timeline.close"
+                : "features.studio.more.openTimeline",
+            )}
+            variant={timelineOpen ? "tinted" : "subtle"}
+            onClick={closeThen(onToggleTimeline)}
+          />
         </section>
+
+        {targetObject ? (
+          <>
+            <section className="flex flex-col gap-group">
+              <Typography render={<h3 />} variant="subhead" weight="semibold">
+                {t("features.studio.more.clipSection")}
+              </Typography>
+              <div className="grid grid-cols-2 gap-2">
+                <ActionTile
+                  icon={<ScissorsIcon aria-hidden />}
+                  label={t("features.studio.timeline.split")}
+                  disabled={!canSplitAt(targetObject, playheadTime)}
+                  onClick={closeThen(clipActions.split)}
+                />
+                <ActionTile
+                  icon={<CopyIcon aria-hidden />}
+                  label={t("features.studio.timeline.duplicateShort")}
+                  onClick={closeThen(clipActions.duplicate)}
+                />
+                <ActionTile
+                  icon={<ClockIcon aria-hidden />}
+                  label={t("features.studio.more.timing")}
+                  onClick={closeThen(onOpenTiming)}
+                />
+                <ActionTile
+                  icon={<SparklesIcon aria-hidden />}
+                  label={t("features.studio.animation.title")}
+                  onClick={closeThen(onOpenAnimation)}
+                />
+                {isVideo ? (
+                  <ActionTile
+                    icon={<MoveIcon aria-hidden />}
+                    label={t("features.studio.video.move")}
+                    variant={moving ? "tinted" : "subtle"}
+                    onClick={closeThen(onToggleMove)}
+                  />
+                ) : null}
+                {isVideo && targetObject.hasAudio ? (
+                  <ActionTile
+                    icon={
+                      muted ? (
+                        <VolumeXIcon aria-hidden />
+                      ) : (
+                        <Volume2Icon aria-hidden />
+                      )
+                    }
+                    label={t(
+                      muted
+                        ? "features.studio.video.soundOn"
+                        : "features.studio.video.mute",
+                    )}
+                    onClick={closeThen(onToggleMute)}
+                  />
+                ) : null}
+                {isVideo && clipActions.restore ? (
+                  <ActionTile
+                    icon={<RotateCcwIcon aria-hidden />}
+                    label={t("features.studio.timeline.restoreShort")}
+                    onClick={closeThen(clipActions.restore)}
+                  />
+                ) : null}
+              </div>
+            </section>
+
+            {hasLayerActions ? (
+              <section className="flex flex-col gap-group">
+                <Typography render={<h3 />} variant="subhead" weight="semibold">
+                  {t("features.studio.more.layer")}
+                </Typography>
+                <div className="grid grid-cols-2 gap-2">
+                  {clipActions.canRaise ? (
+                    <ActionTile
+                      icon={<LayersIcon aria-hidden />}
+                      label={t("features.studio.timeline.raise")}
+                      onClick={closeThen(clipActions.raise)}
+                    />
+                  ) : null}
+                  {clipActions.canLower ? (
+                    <ActionTile
+                      icon={<LayersIcon aria-hidden />}
+                      label={t("features.studio.timeline.lower")}
+                      onClick={closeThen(clipActions.lower)}
+                    />
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
+
+            <ActionTile
+              icon={<TrashIcon aria-hidden />}
+              label={t("features.studio.editor.delete")}
+              variant="destructive"
+              onClick={closeThen(onDeleteTarget)}
+            />
+          </>
+        ) : null}
       </div>
     </ResponsivePanel>
   );

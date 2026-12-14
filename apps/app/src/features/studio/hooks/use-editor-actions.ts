@@ -186,7 +186,13 @@ export function useEditorActions({
     replace({
       ...current,
       text,
-      height: heightFor(text, current.fontSize, current.width, current.weight),
+      height: heightFor(
+        text,
+        current.fontSize,
+        current.width,
+        current.weight,
+        current.fontFamily,
+      ),
     });
   };
 
