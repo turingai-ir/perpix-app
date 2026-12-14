@@ -5,9 +5,39 @@ import {
   sampleOf,
   withAnchor,
   withFont,
+  withPaging,
   withPreset,
   withSafeZone,
 } from "./caption-style";
+
+describe("caption paging style", () => {
+  it("switches the style and makes the count follow the style", () => {
+    const base = normalizeTemplate(undefined);
+    expect(withPaging(base, "short").layout.paging).toBe("short");
+    expect(withPaging(base, "count").layout.wordsPerPage).toBe(
+      base.layout.wordsPerPage,
+    );
+  });
+
+  it("keeps a chosen paging style when a preset is applied", () => {
+    const current = withPaging(normalizeTemplate(undefined), "long");
+    const next = withPreset(current, {
+      version: 1,
+      layout: { paging: "count" },
+    });
+    expect(next.layout.paging).toBe("long");
+  });
+
+  it("takes the preset's own paging when the user had a plain count", () => {
+    const current = normalizeTemplate(undefined);
+    const next = withPreset(current, {
+      version: 1,
+      layout: { wordsPerPage: 2 },
+    });
+    expect(next.layout.paging).toBe("count");
+    expect(next.layout.wordsPerPage).toBe(2);
+  });
+});
 
 describe("caption style", () => {
   it("takes a preset's look but keeps the anchor and safe zone the user chose", () => {

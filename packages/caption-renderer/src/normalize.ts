@@ -17,6 +17,7 @@ import {
   PROPS,
   REVEALS,
   RULE_WHEN,
+  PAGING_STYLES,
   SAFE_ZONES,
   SCOPES,
   TRIGGERS,
@@ -271,6 +272,7 @@ const normalizeV3 = (raw: Raw): CaptionTemplate => {
       wordsPerPage: Math.round(
         num(layout.wordsPerPage, d.layout.wordsPerPage, 1, 12),
       ),
+      paging: pick(layout.paging, PAGING_STYLES, d.layout.paging),
       pauseMs: num(layout.pauseMs, d.layout.pauseMs, 200, 2000),
       safeZone: pick(layout.safeZone, SAFE_ZONES, d.layout.safeZone),
     },

@@ -33,6 +33,13 @@ describe("normalizeTemplate", () => {
     }
   });
 
+  it("keeps a known paging style and drops an unknown one", () => {
+    const style = (paging: unknown) =>
+      normalizeTemplate({ version: 1, layout: { paging } }).layout.paging;
+    expect(style("long")).toBe("long");
+    expect(style("everything")).toBe("count");
+  });
+
   it("clamps numbers and drops unknown kinds", () => {
     const template = normalizeTemplate({
       version: 1,
@@ -47,6 +54,7 @@ describe("normalizeTemplate", () => {
     expect(template.base.fill.color).toBe(DEFAULT_TEMPLATE.base.fill.color);
     expect(template.layout.anchor).toBe("bottom");
     expect(template.layout.wordsPerPage).toBe(12);
+    expect(template.layout.paging).toBe("count");
     const [animator] = template.animators;
     expect(animator?.trigger).toBe("enter");
     expect(animator?.ease).toBe(DEFAULT_ANIMATOR.ease);

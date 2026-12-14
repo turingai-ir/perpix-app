@@ -1,3 +1,4 @@
+import type { PagingStyle } from "./words";
 /** The version of the caption `config` this package writes; a preset stores it as `schema_version`. */
 export const CAPTION_CONFIG_SCHEMA_VERSION: 1 = 1;
 
@@ -11,6 +12,8 @@ export const ANCHORS = ["top", "middle", "bottom"] as const;
 export type Anchor = (typeof ANCHORS)[number];
 export const ALIGNS = ["center", "left", "right"] as const;
 export type Align = (typeof ALIGNS)[number];
+export const PAGING_STYLES = ["count", "word", "short", "long"] as const;
+
 export const SAFE_ZONES = ["none", "reels"] as const;
 export type SafeZone = (typeof SAFE_ZONES)[number];
 
@@ -185,6 +188,8 @@ export interface CaptionTemplate {
     offset: number;
     maxWidth: number;
     wordsPerPage: number;
+    /** `count` shows `wordsPerPage` words; the other styles choose for themselves (see `buildPages`). */
+    paging: PagingStyle;
     pauseMs: number;
     safeZone: SafeZone;
   };
@@ -267,6 +272,7 @@ export const DEFAULT_TEMPLATE: CaptionTemplate = {
     offset: 0.12,
     maxWidth: 0.86,
     wordsPerPage: 4,
+    paging: "count",
     pauseMs: 700,
     safeZone: "none",
   },

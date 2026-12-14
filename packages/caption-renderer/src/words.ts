@@ -29,9 +29,9 @@ export const DEFAULT_PAUSE_MS = 700;
 const HOLD_MS = 250;
 
 /** A word that ends with one of these closes a sentence. */
-const SENTENCE_END = /[.!?؟…؛;]["'»)\]]*$/;
+const SENTENCE_END = /[.!?؟…]["'»)\]]*$/;
 /** A word that ends with one of these is a good place to break a long sentence. */
-const SOFT_BREAK = /[,،:]["'»)\]]*$/;
+const SOFT_BREAK = /[,،:؛;]["'»)\]]*$/;
 
 /**
  * Cuts one stretch of speech into pages of at most `wordsPerPage`, of even size (nine words make 3, 3, 3 and not
@@ -66,14 +66,126 @@ const cutEvenly = (
   return cuts.slice(1).map((end, index) => words.slice(cuts[index], end));
 };
 
+/** How the words are grouped: by a count the user picks, or by one of three styles that decide for themselves. */
+export type PagingStyle = "count" | "word" | "short" | "long";
+
+/** The most words a page holds in the short and long styles. */
+const STYLE_LIMIT = { short: 4, long: 10 } as const;
+
+/** Small words that read badly alone at the end or start of a page: joiners, prepositions and articles. */
+const SMALL_WORDS = new Set([
+  "و",
+  "که",
+  "یا",
+  "اما",
+  "ولی",
+  "تا",
+  "از",
+  "به",
+  "در",
+  "با",
+  "برای",
+  "هم",
+  "این",
+  "آن",
+  "and",
+  "or",
+  "but",
+  "the",
+  "a",
+  "an",
+  "to",
+  "of",
+  "in",
+  "on",
+  "at",
+  "for",
+  "with",
+]);
+const isSmall = (word: CaptionWord) =>
+  SMALL_WORDS.has(
+    word.text
+      .trim()
+      .replace(/[.,،:!?؟…؛;"'»«()]/g, "")
+      .toLowerCase(),
+  );
+
+/** Joins a small word to the page after it, so a page does not start with one word and wait. */
+const gluedToNext = (groups: CaptionWord[][]): CaptionWord[][] => {
+  const out: CaptionWord[][] = [];
+  let carry: CaptionWord[] = [];
+  for (const group of groups) {
+    const merged = [...carry, ...group];
+    const last = merged[merged.length - 1];
+    carry = merged.length === 1 && last && isSmall(last) ? merged : [];
+    if (carry.length === 0) out.push(merged);
+  }
+  if (carry.length > 0) out.push(carry);
+  return out;
+};
+
+/** Moves a small word from the end of a page to the start of the next one. */
+const smallWordsMovedOn = (
+  groups: CaptionWord[][],
+  limit: number,
+): CaptionWord[][] => {
+  const out = groups.map((group) => [...group]);
+  for (let index = 0; index < out.length - 1; index += 1) {
+    const group = out[index];
+    const last = group?.[group.length - 1];
+    const next = out[index + 1];
+    if (
+      group &&
+      next &&
+      last &&
+      group.length > 1 &&
+      next.length < limit &&
+      isSmall(last)
+    ) {
+      group.pop();
+      next.unshift(last);
+    }
+  }
+  return out;
+};
+
+/** Joins neighbouring stretches while they fit in `limit` words and no pause lies between them. */
+const stretchesJoined = (
+  stretches: CaptionWord[][],
+  limit: number,
+  pauseMs: number,
+): CaptionWord[][] => {
+  const out: CaptionWord[][] = [];
+  for (const stretch of stretches) {
+    const previous = out[out.length - 1];
+    const lastWord = previous?.[previous.length - 1];
+    const firstWord = stretch[0];
+    if (
+      previous &&
+      lastWord &&
+      firstWord &&
+      previous.length + stretch.length <= limit &&
+      firstWord.startMs - lastWord.endMs <= pauseMs
+    ) {
+      previous.push(...stretch);
+    } else {
+      out.push([...stretch]);
+    }
+  }
+  return out;
+};
+
 /**
- * Groups the words into pages of at most `wordsPerPage`. A page never holds the end of one sentence and the start
- * of the next, and a long pause ends one too; a sentence longer than a page is cut into pages of even size.
+ * Groups the words into pages. A page never holds the end of one sentence and the start of the next (except in the
+ * long style, which joins short sentences), and a long pause ends one too; a sentence longer than a page is cut into
+ * pages of even size. With `count` a page holds at most `wordsPerPage`; the other styles pick for themselves:
+ * `word` shows one word, `short` up to four, `long` up to ten.
  */
 export const buildPages = (
   words: readonly CaptionWord[],
   wordsPerPage: number,
   pauseMs: number = DEFAULT_PAUSE_MS,
+  style: PagingStyle = "count",
 ): CaptionPage[] => {
   const stretches: CaptionWord[][] = [];
   let current: CaptionWord[] = [];
@@ -90,8 +202,21 @@ export const buildPages = (
     }
   }
   if (current.length > 0) stretches.push(current);
-  const pages: CaptionPage[] = stretches
-    .flatMap((stretch) => cutEvenly(stretch, wordsPerPage))
+  const limit =
+    style === "count"
+      ? wordsPerPage
+      : style === "word"
+        ? 1
+        : STYLE_LIMIT[style];
+  const joined =
+    style === "long" ? stretchesJoined(stretches, limit, pauseMs) : stretches;
+  const pages: CaptionPage[] = joined
+    .flatMap((stretch) => {
+      const groups = cutEvenly(stretch, limit);
+      if (style === "word") return gluedToNext(groups);
+      if (style === "count") return groups;
+      return smallWordsMovedOn(groups, limit);
+    })
     .flatMap((group) => {
       const first = group[0];
       const last = group[group.length - 1];
@@ -101,8 +226,8 @@ export const buildPages = (
     });
   return pages.map((page, index) => {
     const next = pages[index + 1];
-    const limit = next ? next.startMs : Infinity;
-    return { ...page, endMs: Math.min(page.endMs + HOLD_MS, limit) };
+    const limitMs = next ? next.startMs : Infinity;
+    return { ...page, endMs: Math.min(page.endMs + HOLD_MS, limitMs) };
   });
 };
 

@@ -45,6 +45,7 @@
       "offset": 0.2,
       "maxWidth": 0.86,
       "wordsPerPage": 4,
+      "paging": "count",
       "pauseMs": 700,
       "safeZone": "none"
     },

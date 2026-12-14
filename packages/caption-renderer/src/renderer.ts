@@ -293,8 +293,8 @@ export class CaptionRenderer {
   }
 
   private paginate() {
-    const { wordsPerPage, pauseMs } = this.template.layout;
-    this.pages = buildPages(this.words, wordsPerPage, pauseMs);
+    const { wordsPerPage, pauseMs, paging } = this.template.layout;
+    this.pages = buildPages(this.words, wordsPerPage, pauseMs, paging);
   }
 
   /** The page of `timeMs` laid out for the frame, built again only when the page or the frame changes. */

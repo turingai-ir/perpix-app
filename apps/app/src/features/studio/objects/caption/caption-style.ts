@@ -3,6 +3,7 @@ import {
   type Anchor,
   type CaptionTemplate,
   type CaptionWord,
+  type PagingStyle,
 } from "@perpix/caption-renderer";
 import { isUserFont } from "../../model/user-font";
 import { isStudioFont } from "./studio-fonts";
@@ -28,6 +29,10 @@ export const withPreset = (
       ...next.layout,
       anchor: current.layout.anchor,
       safeZone: current.layout.safeZone,
+      paging:
+        current.layout.paging === "count"
+          ? next.layout.paging
+          : current.layout.paging,
     },
   };
 };
@@ -60,6 +65,15 @@ export const withWordsPerPage = (
     ...template.layout,
     wordsPerPage: Math.min(MAX_WORDS_PER_PAGE, Math.max(1, Math.round(count))),
   },
+});
+
+/** How the words are grouped: by the count the user picks, or one of the styles that decide for themselves. */
+export const withPaging = (
+  template: CaptionTemplate,
+  paging: PagingStyle,
+): CaptionTemplate => ({
+  ...template,
+  layout: { ...template.layout, paging },
 });
 
 export const withSafeZone = (
