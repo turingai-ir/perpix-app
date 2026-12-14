@@ -12,6 +12,13 @@ export interface PlaybackStats {
   downscales: number;
   retries: number;
   failures: number;
+  /** The `<video>` element's average distance from the clock in the last window, in milliseconds. */
+  driftMs: number;
+  /** The share of frames the `<video>` element dropped in the last window, or null when not counted. */
+  dropShare: number | null;
+  stalls: number;
+  resyncs: number;
+  fallbacks: number;
   /** The video previews from the small copy rather than the original. */
   proxy: boolean | null;
   /** Average milliseconds to draw a caption picture, and to draw the canvas's main layer. */
@@ -27,6 +34,11 @@ const EMPTY: PlaybackStats = {
   downscales: 0,
   retries: 0,
   failures: 0,
+  driftMs: 0,
+  dropShare: null,
+  stalls: 0,
+  resyncs: 0,
+  fallbacks: 0,
   proxy: null,
   captionMs: 0,
   layerMs: 0,
@@ -96,10 +108,24 @@ export function recordStatsEvent(event: PlaybackEvent) {
     publish({ side: event.side, downscales: stats.downscales + 1 });
   } else if (event.type === "retry") {
     publish({ retries: stats.retries + 1 });
-  } else {
+  } else if (event.type === "failed") {
     publish({ failures: stats.failures + 1 });
+  } else if (event.type === "sync") {
+    publish({
+      driftMs: Math.round(event.drift * 1000),
+      dropShare: event.dropShare,
+    });
+  } else if (event.type === "stall") {
+    publish({ stalls: stats.stalls + 1 });
+  } else if (event.type === "resync") {
+    publish({ resyncs: stats.resyncs + 1 });
+  } else {
+    publish({ fallbacks: stats.fallbacks + 1 });
   }
 }
+
+/** The numbers as they are now, outside React. */
+export const playbackStatsNow = () => stats;
 
 export const recordProxyUse = (proxy: boolean) => publish({ proxy });
 

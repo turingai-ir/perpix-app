@@ -17,6 +17,16 @@ export function PerfOverlay() {
       stats.proxy === null ? "-" : stats.proxy ? "360p copy" : "original",
     ],
     [
+      "sync",
+      `${stats.driftMs}ms, drop ${
+        stats.dropShare === null ? "-" : `${Math.round(stats.dropShare * 100)}%`
+      }`,
+    ],
+    [
+      "stall/resync/fallback",
+      `${stats.stalls}/${stats.resyncs}/${stats.fallbacks}`,
+    ],
+    [
       "down/retry/fail",
       `${stats.downscales}/${stats.retries}/${stats.failures}`,
     ],
