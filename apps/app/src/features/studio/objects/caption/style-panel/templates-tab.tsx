@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SearchIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
@@ -10,6 +10,7 @@ import type { CaptionObject } from "../caption-model";
 import { sampleOf, withPreset } from "../caption-style";
 import { BUILT_IN_PRESETS } from "../presets/built-in";
 import { usePresets } from "../presets/use-presets";
+import { ensureStudioFontsLoaded } from "../studio-fonts";
 import { groupPresets } from "./filter-presets";
 import { PresetCard } from "./preset-card";
 
@@ -31,14 +32,24 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
   const { t } = useAppTranslate();
   const presets = usePresets();
   const [query, setQuery] = useState("");
+  // Some styles draw with the built-in sample fonts; a card drawn before they load would show a fallback.
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    void ensureStudioFontsLoaded()
+      .catch(() => undefined)
+      .then(() => setFontsReady(true));
+  }, []);
   const sample = useMemo(() => sampleOf(object.words), [object.words]);
   const all = groupPresets(presets.data, "", BUILT_IN_PRESETS);
   const total = all.reduce((sum, group) => sum + group.items.length, 0);
   const groups = groupPresets(presets.data, query, BUILT_IN_PRESETS);
 
   return (
-    <div className="flex flex-col gap-group" aria-busy={presets.isPending}>
-      {presets.isPending ? (
+    <div
+      className="flex flex-col gap-group"
+      aria-busy={presets.isPending || !fontsReady}
+    >
+      {presets.isPending || !fontsReady ? (
         <Skeleton
           className="h-36"
           aria-label={t("features.studio.styles.loading")}
@@ -73,7 +84,7 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
           {t("features.studio.caption.noStylesFound")}
         </Typography>
       ) : null}
-      {groups.map(({ key, items }) => {
+      {(fontsReady ? groups : []).map(({ key, items }) => {
         const title = t(`features.studio.caption.${GROUP_TITLES[key]}`);
         return (
           <section
