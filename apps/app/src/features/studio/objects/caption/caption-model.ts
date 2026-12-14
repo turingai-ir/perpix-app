@@ -104,25 +104,6 @@ export interface SpokenWord {
   hint?: CaptionWord["hint"];
 }
 
-const PERSIAN_LETTER = /[\u0600-\u06FF]/;
-const PERSIAN_MARKS: Record<string, string> = { "?": "؟", ",": "،", ";": "؛" };
-
-const DIGIT = /[\d\u06F0-\u06F9\u0660-\u0669]/;
-
-/**
- * Persian is written with its own question mark, comma and semicolon; the model often gives the Latin ones.
- * A comma between two digits is a number's separator (`۱,۲۰۰`), not punctuation, so it stays.
- */
-export const persianPunctuation = (text: string): string =>
-  PERSIAN_LETTER.test(text)
-    ? text.replace(/[?,;]/g, (mark, index: number) => {
-        const inNumber =
-          DIGIT.test(text[index - 1] ?? "") &&
-          DIGIT.test(text[index + 1] ?? "");
-        return inNumber ? mark : (PERSIAN_MARKS[mark] ?? mark);
-      })
-    : text;
-
 /** A caption that runs with a video clip: the same place on the timeline and the same moment of the video. */
 export const captionForVideo = (
   video: Timing & { id: string; offset: number },
@@ -138,17 +119,12 @@ export const captionForVideo = (
   latinWords,
   words: spoken
     .filter((word) => word.text.trim() !== "")
-    .map(({ text, startMs, endMs, hint }) => {
-      const shown = persianPunctuation(text.trim());
-      // The hint names the text it was suggested for, so it follows the text as it is first shown.
-      const kept = hint?.text === text ? { ...hint, text: shown } : undefined;
-      return {
-        text: shown,
-        startMs,
-        endMs,
-        ...(kept ? { hint: kept } : {}),
-      };
-    }),
+    .map(({ text, startMs, endMs, hint }) => ({
+      text: text.trim(),
+      startMs,
+      endMs,
+      ...(hint ? { hint } : {}),
+    })),
   ...(style ? { preset: style.uuid } : {}),
   template: normalizeTemplate(style?.config),
   x: canvas.width / 2,
