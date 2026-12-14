@@ -128,7 +128,7 @@ export class AudioPlayback {
   }
 
   /** Must be called in the same task as the user's tap on play, or iOS keeps the sound off. */
-  start(clips: readonly AudioClip[], time: number) {
+  start(clips: readonly AudioClip[], time: number, rate = 1) {
     this.stop();
     const audible = clips.filter(
       (clip) => clip.start + clip.duration > time && clip.volume > 0,
@@ -138,10 +138,11 @@ export class AudioPlayback {
     void context.resume().catch(() => {});
     const generation = ++this.generation;
     this.active = true;
-    this.base = context.currentTime - time;
-    const useWorklet = canUseWorklet(context);
+    this.base = context.currentTime;
+    const useWorklet = rate === 1 && canUseWorklet(context);
     this.clock = new AudioClock({
       startTime: time,
+      rate,
       graceMs: START_GRACE_MS,
       contextTime: () => context.currentTime,
       isRunning: () =>
@@ -154,7 +155,7 @@ export class AudioPlayback {
       );
       return;
     }
-    this.startFallback(context, audible, time, generation);
+    this.startFallback(context, audible, time, generation, rate);
   }
 
   private async startWorklet(
@@ -205,9 +206,10 @@ export class AudioPlayback {
     clips: readonly AudioClip[],
     time: number,
     generation: number,
+    rate = 1,
   ) {
     for (const clip of clips) {
-      void this.scheduleFallback(context, clip, time, generation).catch(
+      void this.scheduleFallback(context, clip, time, generation, rate).catch(
         () => {},
       );
     }
@@ -227,6 +229,7 @@ export class AudioPlayback {
     clip: AudioClip,
     time: number,
     generation: number,
+    rate: number,
   ) {
     const gain = context.createGain();
     gain.gain.value = clip.volume;
@@ -238,13 +241,19 @@ export class AudioPlayback {
       for await (const { buffer, timestamp, offset } of pieces) {
         if (generation !== this.generation) break;
         // `offset` into the buffer is `timestamp` in the video, which is this moment on the sound's clock.
-        const at = this.base + clip.start + (timestamp - clip.offset);
-        const skip = Math.max(0, from - timestamp, context.currentTime - at);
+        const at =
+          this.base + (clip.start + (timestamp - clip.offset) - time) / rate;
+        const skip = Math.max(
+          0,
+          from - timestamp,
+          (context.currentTime - at) * rate,
+        );
         const length =
           Math.min(buffer.duration - offset, to - timestamp) - skip;
         if (length > 0) {
           const node = context.createBufferSource();
           node.buffer = buffer;
+          node.playbackRate.value = rate;
           node.connect(gain);
           node.start(Math.max(at, context.currentTime), offset + skip, length);
           this.nodes.add(node);

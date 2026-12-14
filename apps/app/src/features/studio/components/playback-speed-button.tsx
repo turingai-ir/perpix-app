@@ -1,0 +1,24 @@
+import { Button } from "@perpix/ui/components/button";
+import { useAppTranslate } from "@/shared/hooks";
+import { usePlaybackRate, type Playhead } from "../hooks/use-playhead";
+
+/** Compact pill button cycling playback speed through 1x -> 1.25x -> 0.75x. */
+export function PlaybackSpeedButton({ playhead }: { playhead: Playhead }) {
+  const { t } = useAppTranslate();
+  const rate = usePlaybackRate(playhead);
+
+  return (
+    <Button
+      type="button"
+      size="xs"
+      variant={rate === 1 ? "ghost" : "tinted"}
+      shape="pill"
+      className="h-7 shrink-0 px-2 text-caption font-semibold tabular-nums"
+      aria-label={`${t("features.studio.timeline.speed")}: ${rate}x`}
+      title={t("features.studio.timeline.speed")}
+      onClick={playhead.cycleRate}
+    >
+      <span dir="ltr">{rate}x</span>
+    </Button>
+  );
+}

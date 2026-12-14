@@ -50,7 +50,7 @@ import {
   NativeVideoSession,
   wantsNativePlayback,
 } from "../services/native-video-session";
-import { usePlaying, type Playhead } from "./use-playhead";
+import { usePlaybackRate, usePlaying, type Playhead } from "./use-playhead";
 
 interface Entry {
   session: PreviewSession;
@@ -327,7 +327,7 @@ export function useVideoPlayback({
           void entry.session.seek(video.offset);
         } else {
           const at = mediaTimeAt(video, time);
-          if (playhead.playing) void entry.session.play(at);
+          if (playhead.playing) void entry.session.play(at, playhead.rate);
           else void entry.session.seek(at);
         }
       }
@@ -349,7 +349,7 @@ export function useVideoPlayback({
     const onState = () => {
       holdProxyWork(playhead.playing);
       if (playhead.playing) {
-        audio.start(clips(), playhead.time);
+        audio.start(clips(), playhead.time, playhead.rate);
         playhead.clock = () => audio.time();
       } else {
         audio.stop();
@@ -385,11 +385,12 @@ export function useVideoPlayback({
     show(playhead.time);
   }, [playhead, show, videos, timed, opened]);
 
-  // An edit that changes the sound (timing, file, volume) while playing starts it again from the clock.
+  // An edit that changes the sound (timing, file, volume) or speed while playing starts it again from the clock.
   const sound = audioSignature(videos);
+  const rate = usePlaybackRate(playhead);
   useEffect(() => {
     if (!playhead.playing) return;
-    audio.start(clips(), playhead.time);
+    audio.start(clips(), playhead.time, rate);
     playhead.clock = () => audio.time();
-  }, [sound, opened, soundVersion, playhead, audio, clips]);
+  }, [sound, opened, soundVersion, rate, playhead, audio, clips]);
 }

@@ -8,6 +8,7 @@ import {
   usePlaying,
   type Playhead,
 } from "../hooks/use-playhead";
+import { PlaybackSpeedButton } from "./playback-speed-button";
 import { TimeReadout } from "./time-readout";
 
 interface CollapsedTransportProps {
@@ -74,6 +75,7 @@ export function CollapsedTransport({
         duration={duration}
         className="flex-none shrink-0 ps-0 tabular-nums"
       />
+      <PlaybackSpeedButton playhead={playhead} />
       <Button
         size="icon-sm"
         variant={timelineOpen ? "tinted" : "ghost"}

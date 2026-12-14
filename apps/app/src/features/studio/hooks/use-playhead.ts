@@ -2,6 +2,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 type Listener = () => void;
 
+export const PLAYBACK_RATES = [1, 1.25, 0.75] as const;
+export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
+
 /** The most one frame moves the time, in seconds. */
 const MAX_STEP = 0.25;
 
@@ -15,6 +18,7 @@ export class Playhead {
   duration: number;
   private current = 0;
   private running = false;
+  private playbackRate: PlaybackRate = 1;
   private frame = 0;
   private last = 0;
   private readonly onTime = new Set<(time: number) => void>();
@@ -36,6 +40,21 @@ export class Playhead {
   get playing() {
     return this.running;
   }
+
+  get rate(): PlaybackRate {
+    return this.playbackRate;
+  }
+
+  setRate = (rate: PlaybackRate) => {
+    if (this.playbackRate === rate) return;
+    this.playbackRate = rate;
+    this.onState.forEach((listener) => listener());
+  };
+
+  cycleRate = () => {
+    const idx = PLAYBACK_RATES.indexOf(this.playbackRate);
+    this.setRate(PLAYBACK_RATES[(idx + 1) % PLAYBACK_RATES.length]!);
+  };
 
   /** Moves to `time`, kept within the design. */
   seek = (time: number) => {
@@ -72,7 +91,7 @@ export class Playhead {
     // A tab that was in the background comes back with a long gap; the time does not jump by it.
     const elapsed = Math.min((now - this.last) / 1000, MAX_STEP);
     this.last = now;
-    this.seek(this.clock?.() ?? this.current + elapsed);
+    this.seek(this.clock?.() ?? this.current + elapsed * this.playbackRate);
     if (this.current >= this.duration) this.pause();
     else this.frame = requestAnimationFrame(this.tick);
   };
@@ -119,4 +138,8 @@ export function usePlayheadTenths(playhead: Playhead): number {
 
 export function usePlaying(playhead: Playhead): boolean {
   return useSyncExternalStore(playhead.subscribeState, () => playhead.playing);
+}
+
+export function usePlaybackRate(playhead: Playhead): PlaybackRate {
+  return useSyncExternalStore(playhead.subscribeState, () => playhead.rate);
 }

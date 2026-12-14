@@ -139,7 +139,7 @@ export class NativeVideoSession implements PreviewSession {
   }
 
   /** Called on every tick of the playhead with the clock's time in the video: one step of following it. */
-  async play(time: number) {
+  async play(time: number, rate = 1) {
     if (this.disposed) return;
     const { video } = this;
     this.seekToken++;
@@ -170,9 +170,10 @@ export class NativeVideoSession implements PreviewSession {
         { once: true },
       );
       video.currentTime = step.to;
-      if (video.playbackRate !== 1) video.playbackRate = 1;
+      if (video.playbackRate !== rate) video.playbackRate = rate;
     } else {
-      if (video.playbackRate !== step.rate) video.playbackRate = step.rate;
+      const targetRate = step.rate * rate;
+      if (video.playbackRate !== targetRate) video.playbackRate = targetRate;
       const window = this.meter.sample(
         video.currentTime - time,
         now,

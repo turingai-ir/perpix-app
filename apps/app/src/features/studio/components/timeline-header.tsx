@@ -18,6 +18,7 @@ import {
   ZOOM_STEP,
   clampZoom,
 } from "../model/timeline-layout";
+import { PlaybackSpeedButton } from "./playback-speed-button";
 import { TimeReadout } from "./time-readout";
 
 interface TimelineHeaderProps {
@@ -97,6 +98,7 @@ export function TimelineHeader({
           duration={duration}
           className="flex-none shrink-0 ps-0 tabular-nums"
         />
+        <PlaybackSpeedButton playhead={playhead} />
       </div>
       <div className="flex min-w-0 items-center gap-1">
         <div className="hidden items-center gap-1 sm:flex">
