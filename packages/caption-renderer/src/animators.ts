@@ -242,11 +242,8 @@ export const stateProgress = (
   return clamp01((timeMs - word.startMs) / length);
 };
 
-/** The emoji over a word: it pops in as the word starts and stays with the page. */
-export const emojiState = (word: CaptionWord, timeMs: number) => {
-  const shown = clamp01((timeMs - word.startMs) / 220);
-  return {
-    opacity: clamp01(shown * 3),
-    scale: lerp(0.3, 1, ease("back.out")(shown)),
-  };
-};
+/** The emoji beside a word: visible from the start of the page alongside its word. */
+export const emojiState = (_word: CaptionWord, _timeMs: number) => ({
+  opacity: 1,
+  scale: 1,
+});

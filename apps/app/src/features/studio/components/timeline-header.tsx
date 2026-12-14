@@ -84,8 +84,9 @@ export function TimelineHeader({
       <div className="flex shrink-0 items-center gap-2">
         <Button
           size="icon-xs"
-          variant="subtle"
+          variant="ghost"
           shape="pill"
+          className="size-8"
           aria-label={key(playing ? "pause" : "play")}
           onClick={playhead.toggle}
         >
@@ -137,8 +138,8 @@ export function TimelineHeader({
             size="icon-xs"
             variant="ghost"
             shape="pill"
+            className="size-8"
             aria-label={key("toggle")}
-            aria-pressed
             onClick={onClose}
           >
             <ChevronDownIcon aria-hidden />

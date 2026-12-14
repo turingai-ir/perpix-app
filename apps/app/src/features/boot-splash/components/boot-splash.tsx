@@ -1,8 +1,8 @@
 import { useState, type FC } from "react";
 import { shouldShowSplash } from "../hooks/use-app-ready";
 import { useBootSplash, type ReadySource } from "../hooks/use-boot-splash";
-import { BootOffice } from "./boot-office";
 import { BootSplashHud } from "./boot-splash-hud";
+import { PixiBootLoader } from "./pixi-boot-loader";
 import styles from "./boot-office.module.css";
 
 export function BootSplash({ router }: { router: ReadySource }) {
@@ -21,7 +21,7 @@ const BootSplashOverlay: FC<BootSplashOverlayProps> = ({
   router,
   onVisibilityChange,
 }) => {
-  const { t, dialog, leaving, bypass, handleSkip, handleCancel } =
+  const { t, dialog, leaving, bypass, reduceMotion, handleSkip, handleCancel } =
     useBootSplash({ router, onVisibilityChange });
 
   return (
@@ -34,7 +34,7 @@ const BootSplashOverlay: FC<BootSplashOverlayProps> = ({
       aria-label={t("features.bootSplash.loading")}
       onCancel={handleCancel}
     >
-      <BootOffice />
+      <PixiBootLoader disabled={Boolean(reduceMotion)} />
       <BootSplashHud onSkip={handleSkip} skipped={bypass} />
     </dialog>
   );

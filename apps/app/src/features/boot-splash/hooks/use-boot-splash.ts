@@ -21,8 +21,7 @@ export function useBootSplash({
   const [skip, setSkip] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
   const bypass = skip || timedOut;
-  const fadeOnly = Boolean(reduceMotion) || bypass;
-  const ready = useAppReady(router, fadeOnly ? 0 : 1800, true);
+  const ready = useAppReady(router, 0, true);
   const leaving = ready || bypass;
 
   useEffect(() => {
@@ -40,15 +39,12 @@ export function useBootSplash({
   // Assets and transition events must never hold the application behind the splash.
   useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(
-      () => {
-        dialog.current?.close();
-        onVisibilityChange(false);
-      },
-      fadeOnly ? 180 : 1200,
-    );
+    const timer = window.setTimeout(() => {
+      dialog.current?.close();
+      onVisibilityChange(false);
+    }, 180);
     return () => window.clearTimeout(timer);
-  }, [leaving, fadeOnly, onVisibilityChange]);
+  }, [leaving, onVisibilityChange]);
 
   const handleSkip = () => {
     setSkip(true);
@@ -64,6 +60,7 @@ export function useBootSplash({
     dialog,
     leaving,
     bypass,
+    reduceMotion,
     handleSkip,
     handleCancel,
   };

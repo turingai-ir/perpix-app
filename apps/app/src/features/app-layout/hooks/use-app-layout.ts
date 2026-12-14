@@ -1,18 +1,35 @@
 import { useEffect, useEffectEvent, useRef } from "react";
+import { useSetAtom } from "jotai";
 import { useImmerAtom } from "jotai-immer";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { appEventBus } from "@/shared/lib/event-bus";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { globalAtom } from "@/shared/state";
+import { THEMES, type Theme } from "@/shared/utils/consts-only";
 import { useUser } from "@/features/user";
 import { appLayoutAtom } from "../model/app-layout-state";
 
+const isTheme = (value: unknown): value is Theme =>
+  value === THEMES.SYSTEM || value === THEMES.LIGHT || value === THEMES.DARK;
+
 export function useAppLayout() {
   const [appLayoutState, setAppLayoutState] = useImmerAtom(appLayoutAtom);
+  const setGlobal = useSetAtom(globalAtom);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const userState = useUser();
+
+  const savedTheme = userState.data?.user_setting?.web_app?.theme;
+  useEffect(() => {
+    if (!isTheme(savedTheme)) return;
+    setGlobal((current) =>
+      current.theme === savedTheme
+        ? current
+        : { ...current, theme: savedTheme },
+    );
+  }, [savedTheme, setGlobal]);
 
   const sidebarToggleLabel = appLayoutState.isSidebarOpen
     ? t("pages.app.layout.sidebar.toggle.close")

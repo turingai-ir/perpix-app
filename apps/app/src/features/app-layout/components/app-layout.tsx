@@ -18,7 +18,10 @@ import { APP_LAYOUT_SIDEBAR_WIDTH } from "@/shared/utils";
 import { useLocation } from "react-router";
 import { ErrorBoundary } from "@/shared/components/error-boundary";
 import { OfflineBanner } from "@/shared/components/offline-banner";
-import { RouteProgress } from "@/shared/components/route-progress";
+import {
+  RouteLoadingSkeleton,
+  usePendingRoutePath,
+} from "@/shared/components/route-loading";
 import { PaymentRedirectPortal } from "@/features/payment";
 import { AiTaskEventsProvider } from "@/features/ai-task-events";
 
@@ -35,6 +38,7 @@ export const AppLayout: FC = () => {
 
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { pathname } = useLocation();
+  const pendingPath = usePendingRoutePath();
 
   if (userState.isError) {
     return (
@@ -79,7 +83,6 @@ export const AppLayout: FC = () => {
     <TooltipProvider>
       <ShellPullRefresh />
       <ShellScrollRestoration />
-      <RouteProgress />
       <PaymentRedirectPortal />
       <AiTaskEventsProvider />
 
@@ -106,7 +109,11 @@ export const AppLayout: FC = () => {
         >
           <OfflineBanner />
           <ErrorBoundary key={pathname} inline>
-            <Outlet />
+            {pendingPath ? (
+              <RouteLoadingSkeleton pathname={pendingPath} />
+            ) : (
+              <Outlet />
+            )}
           </ErrorBoundary>
         </ScrollArea>
       </main>

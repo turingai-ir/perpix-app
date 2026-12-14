@@ -7,6 +7,11 @@ import {
   useState,
 } from "react";
 
+import {
+  BookOpenIcon,
+  DownloadIcon,
+  RotateCcwIcon,
+} from "@animateicons/react/lucide";
 import type { CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
@@ -37,6 +42,8 @@ import { WordEditor } from "./word-editor";
 interface WordChipProps {
   index: number;
   text: string;
+  emoji?: string;
+  emphasis?: boolean;
   selected: boolean;
   onPick: (index: number) => void;
 }
@@ -45,17 +52,23 @@ interface WordChipProps {
 const WordChip = memo(function WordChip({
   index,
   text,
+  emoji,
+  emphasis,
   selected,
   onPick,
 }: WordChipProps) {
   return (
     <Button
-      size="default"
+      size="sm"
       variant={selected ? "tinted" : "outline"}
+      className={
+        !selected && emphasis ? "border-primary/40 text-primary" : undefined
+      }
       aria-pressed={selected}
       onClick={() => onPick(index)}
     >
       <bdi>{text || "…"}</bdi>
+      {emoji ? <span aria-hidden>{emoji}</span> : null}
     </Button>
   );
 });
@@ -105,7 +118,11 @@ export function CaptionEditPanel({
     latest.current = next;
     onChange(next);
   };
-  const word = overlayWords(words, highlight)[selected];
+  const displayWords = useMemo(
+    () => overlayWords(words, highlight),
+    [words, highlight],
+  );
+  const word = displayWords[selected];
 
   const seekWord = (index: number, startPlaying = false) => {
     const target = words[index];
@@ -173,69 +190,87 @@ export function CaptionEditPanel({
         }
         closeLabel={t("features.studio.close")}
         footer={
-          <div className="flex w-full flex-col gap-block">
+          <div className="flex w-full flex-col gap-2.5">
             {word ? (
-              <WordEditor
-                word={word}
-                index={selected}
-                count={words.length}
-                playhead={playhead}
-                onPlayFromWord={
-                  caption ? () => seekWord(selected, true) : undefined
-                }
-                onText={(text, index) =>
-                  push(setWordText(latest.current, index, text))
-                }
-                onEmphasis={(emphasis) =>
-                  push(setWordEmphasis(latest.current, selected, emphasis))
-                }
-                onEmoji={(emoji) =>
-                  push(setWordEmoji(latest.current, selected, emoji ?? ""))
-                }
-                onNudge={(edge, delta) =>
-                  push(nudgeWord(latest.current, selected, edge, delta))
-                }
-                onRemove={() => push(removeWord(latest.current, selected))}
-                onMove={selectWord}
-              />
+              <div className="rounded-card border border-foreground/10 bg-foreground/[0.04] p-2.5">
+                <WordEditor
+                  word={word}
+                  index={selected}
+                  count={words.length}
+                  playhead={playhead}
+                  onPlayFromWord={
+                    caption ? () => seekWord(selected, true) : undefined
+                  }
+                  onText={(text, index) =>
+                    push(setWordText(latest.current, index, text))
+                  }
+                  onEmphasis={(emphasis) =>
+                    push(setWordEmphasis(latest.current, selected, emphasis))
+                  }
+                  onEmoji={(emoji) =>
+                    push(setWordEmoji(latest.current, selected, emoji ?? ""))
+                  }
+                  onNudge={(edge, delta) =>
+                    push(nudgeWord(latest.current, selected, edge, delta))
+                  }
+                  onRemove={() => push(removeWord(latest.current, selected))}
+                  onMove={selectWord}
+                />
+              </div>
             ) : null}
-            <Button
-              variant="tinted"
-              onClick={() => {
-                void offerTerms();
-                onOpenChange(false);
-              }}
-            >
-              {t("features.studio.caption.done")}
-            </Button>
-            {onRestore ? (
-              <Button variant="ghost" onClick={onRestore}>
-                {t("features.studio.caption.restoreOriginal")}
-              </Button>
-            ) : null}
-            <div className="flex gap-group">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="gap-1.5"
+                  onClick={() => setManaging(true)}
+                >
+                  <BookOpenIcon className="size-3.5" aria-hidden />
+                  {t("features.studio.caption.dictionary.open")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="gap-1.5"
+                  loading={downloading}
+                  onClick={() => void saveSubtitles()}
+                >
+                  <DownloadIcon className="size-3.5" aria-hidden />
+                  {t("features.studio.caption.downloadSrt")}
+                </Button>
+                {onRestore ? (
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={t("features.studio.caption.restoreOriginal")}
+                    title={t("features.studio.caption.restoreOriginal")}
+                    onClick={onRestore}
+                  >
+                    <RotateCcwIcon aria-hidden />
+                  </Button>
+                ) : null}
+              </div>
               <Button
-                variant="ghost"
-                className="flex-1"
-                onClick={() => setManaging(true)}
+                size="sm"
+                variant="brand"
+                onClick={() => {
+                  void offerTerms();
+                  onOpenChange(false);
+                }}
               >
-                {t("features.studio.caption.dictionary.open")}
-              </Button>
-              <Button
-                variant="ghost"
-                className="flex-1"
-                loading={downloading}
-                onClick={() => void saveSubtitles()}
-              >
-                {t("features.studio.caption.downloadSrt")}
+                {t("features.studio.caption.done")}
               </Button>
             </div>
           </div>
         }
       >
-        <ol className="flex flex-col gap-group" data-testid="caption-words">
+        <ol className="flex flex-col gap-2" data-testid="caption-words">
           {phrases.map(({ from, to }) => (
-            <li key={from} className="flex flex-col gap-1">
+            <li
+              key={from}
+              className="flex flex-col gap-1.5 rounded-card border border-foreground/8 bg-foreground/[0.03] p-2.5"
+            >
               <Typography
                 render={<span />}
                 variant="caption"
@@ -245,11 +280,13 @@ export function CaptionEditPanel({
                 {formatTime((words[from]?.startMs ?? 0) / 1000)}
               </Typography>
               <div className="flex flex-wrap gap-1.5">
-                {words.slice(from, to).map((item, offset) => (
+                {displayWords.slice(from, to).map((item, offset) => (
                   <WordChip
                     key={from + offset}
                     index={from + offset}
                     text={item.text}
+                    emoji={item.emoji}
+                    emphasis={item.emphasis}
                     selected={from + offset === selected}
                     onPick={selectWord}
                   />

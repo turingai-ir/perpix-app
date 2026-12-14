@@ -47,7 +47,7 @@ export const router = createBrowserRouter([
   {
     Component: RootLayout,
     errorElement: <RouteErrorFallback />,
-    hydrateFallbackElement: <LoadingSection />,
+    hydrateFallbackElement: <LoadingSection variant="page" />,
     children: [
       {
         path: APP_ROUTES_KEY.app.path,

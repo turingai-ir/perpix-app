@@ -16,6 +16,7 @@ import AppLayoutSidebarContent from "./content";
 import { SIDEBAR_SHELL_CLASS } from "./sidebar-styles";
 
 import { cn } from "@/shared/lib/utils";
+import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import {
@@ -78,7 +79,7 @@ const AppLayoutSidebar: FC<{
   );
 
   const walletChargeFlow = isWalletChargeOpen ? (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyModalFallback />}>
       <WalletChargeFlow
         balanceUsdmicro={balanceUsdmicro}
         open={isWalletChargeOpen}

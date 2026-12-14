@@ -51,7 +51,9 @@ export const PricingFeature: FC = () => {
           </SheetDescription>
         </SheetHeader>
 
-        {open && plansState.isLoading ? <LoadingSection /> : null}
+        {open && plansState.isLoading ? (
+          <LoadingSection variant="dialog" />
+        ) : null}
 
         {open && plansState.isError ? (
           <ErrorSection onRetry={() => plansState.refetch()} />

@@ -57,7 +57,7 @@ const GenerationImageSession: FC = () => {
       {!shouldShowIntro ? <NeuralNetworkBackground /> : null}
       {isTaskLoading ? (
         <div className="flex min-h-64 w-full items-center justify-center">
-          <LoadingSection />
+          <LoadingSection variant="studio" />
         </div>
       ) : null}
 

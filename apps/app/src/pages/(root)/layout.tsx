@@ -5,16 +5,36 @@ import { AuthUnavailable } from "@/features/auth";
 import { PaymentEventsProvider } from "@/features/payment";
 import { useRootLayout } from "@/app/hooks/use-root-layout";
 import { AppBackdrop } from "@/shared/components/app-backdrop";
+import {
+  RouteLoadingSkeleton,
+  usePendingRoutePath,
+} from "@/shared/components/route-loading";
+import { RouteProgress } from "@/shared/components/route-progress";
 
 const RootLayout: FC = () => {
   const { authStatus, pageTitle } = useRootLayout();
+  const pendingPath = usePendingRoutePath();
+  const isStandalonePending =
+    pendingPath !== null &&
+    (pendingPath.startsWith("/studio") ||
+      pendingPath.startsWith("/payment") ||
+      pendingPath.startsWith("/auth"));
 
   return (
     <>
       <title>{pageTitle}</title>
       <AppBackdrop />
+      <RouteProgress />
       <PaymentEventsProvider />
-      {authStatus === "unavailable" ? <AuthUnavailable /> : <Outlet />}
+      {authStatus === "unavailable" ? (
+        <AuthUnavailable />
+      ) : isStandalonePending ? (
+        <div className="flex h-dvh w-full items-center justify-center">
+          <RouteLoadingSkeleton pathname={pendingPath} />
+        </div>
+      ) : (
+        <Outlet />
+      )}
     </>
   );
 };

@@ -33,7 +33,7 @@ export function PaymentDetailsDialog({
           <DialogTitle>{t("pages.profile.payments.details")}</DialogTitle>
           <DialogDescription>{intentUuid}</DialogDescription>
         </DialogHeader>
-        {details.isLoading ? <LoadingSection /> : null}
+        {details.isLoading ? <LoadingSection variant="dialog" /> : null}
         {details.isError ? (
           <ErrorSection onRetry={() => void details.refetch()} />
         ) : null}

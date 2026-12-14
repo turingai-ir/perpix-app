@@ -78,7 +78,7 @@ export default function AppLayoutSidebarHistory() {
           />
         ))}
       </ul>
-      {isLoading && <LoadingSection />}
+      {isLoading && <LoadingSection variant="list" />}
       {!isLoading && !isError && !hasItems && (
         <p className="px-2 py-3 text-center text-footnote leading-loose text-muted-foreground">
           {t("pages.app.layout.sidebar.history.empty")}

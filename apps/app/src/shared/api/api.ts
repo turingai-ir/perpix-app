@@ -1801,6 +1801,14 @@ export interface components {
             readonly schema_version: number;
             /** Is Active */
             readonly is_active: boolean;
+            /** User Setting */
+            readonly user_setting?: {
+                readonly web_app?: {
+                    readonly theme?: "system" | "light" | "dark";
+                    readonly [key: string]: unknown;
+                };
+                readonly [key: string]: unknown;
+            };
             /** Sort Order */
             readonly sort_order: number;
             /** Source Preset Uuid */
@@ -1919,6 +1927,14 @@ export interface components {
              * @description The copy's name; the original's when left out.
              */
             readonly name?: string | null;
+            /** User Setting */
+            readonly user_setting?: {
+                readonly web_app?: {
+                    readonly theme?: "system" | "light" | "dark";
+                    readonly [key: string]: unknown;
+                };
+                readonly [key: string]: unknown;
+            } | null;
         };
         /**
          * CreateApiTokenRequest
@@ -2455,6 +2471,14 @@ export interface components {
             readonly balance_usdmicro: number;
             /** Is Active */
             readonly is_active: boolean;
+            /** User Setting */
+            readonly user_setting?: {
+                readonly web_app?: {
+                    readonly theme?: "system" | "light" | "dark";
+                    readonly [key: string]: unknown;
+                };
+                readonly [key: string]: unknown;
+            };
             /**
              * Created At
              * Format: date-time
@@ -3201,6 +3225,14 @@ export interface components {
             } | null;
             /** Is Active */
             readonly is_active: boolean;
+            /** User Setting */
+            readonly user_setting?: {
+                readonly web_app?: {
+                    readonly theme?: "system" | "light" | "dark";
+                    readonly [key: string]: unknown;
+                };
+                readonly [key: string]: unknown;
+            };
             /** Is Recommended */
             readonly is_recommended: boolean;
             /** Is Default */
@@ -3604,6 +3636,14 @@ export interface components {
              * @example Joan hanson
              */
             readonly name?: string | null;
+            /** User Setting */
+            readonly user_setting?: {
+                readonly web_app?: {
+                    readonly theme?: "system" | "light" | "dark";
+                    readonly [key: string]: unknown;
+                };
+                readonly [key: string]: unknown;
+            } | null;
         };
         /** UserEditInfoResponse */
         readonly UserEditInfoResponse: {
@@ -3627,6 +3667,14 @@ export interface components {
              * @default true
              */
             readonly is_active: boolean;
+            /** User Setting */
+            readonly user_setting?: {
+                readonly web_app?: {
+                    readonly theme?: "system" | "light" | "dark";
+                    readonly [key: string]: unknown;
+                };
+                readonly [key: string]: unknown;
+            };
             /**
              * Created At
              * Format: date-time
@@ -3660,6 +3708,14 @@ export interface components {
              * @default true
              */
             readonly is_active: boolean;
+            /** User Setting */
+            readonly user_setting?: {
+                readonly web_app?: {
+                    readonly theme?: "system" | "light" | "dark";
+                    readonly [key: string]: unknown;
+                };
+                readonly [key: string]: unknown;
+            };
             /**
              * Created At
              * Format: date-time

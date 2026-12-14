@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { useAtom } from "jotai";
-import { MoonIcon, SunIcon } from "@animateicons/react/lucide";
+import { MonitorIcon, MoonIcon, SunIcon } from "@animateicons/react/lucide";
 
 import {
   ToggleGroup,
@@ -10,17 +10,20 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { globalAtom } from "@/shared/state";
 import { THEMES, type Theme } from "@/shared/utils/consts-only";
+import { useEditUserInfo } from "../../hooks/user-queries";
 import { SettingsSection } from "./settings-section";
 
 const CHOICES = [
+  { theme: THEMES.SYSTEM, icon: MonitorIcon },
   { theme: THEMES.DARK, icon: MoonIcon },
   { theme: THEMES.LIGHT, icon: SunIcon },
 ];
 
-/** The light or dark theme, remembered on this device. */
+/** The system, light, or dark theme, synced to the user's account and cached on this device. */
 export const AppearanceSettings: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const [state, setState] = useAtom(globalAtom);
+  const { mutate: editUserInfo } = useEditUserInfo();
 
   return (
     <SettingsSection
@@ -34,7 +37,9 @@ export const AppearanceSettings: FC = () => {
         onValueChange={(value) => {
           // A toggle can be pressed off; one theme is always chosen, so that is ignored.
           const theme = value[0] as Theme | undefined;
-          if (theme) setState((current) => ({ ...current, theme }));
+          if (!theme || theme === state.theme) return;
+          setState((current) => ({ ...current, theme }));
+          editUserInfo({ body: { user_setting: { web_app: { theme } } } });
         }}
       >
         {CHOICES.map(({ theme, icon: Icon }) => (

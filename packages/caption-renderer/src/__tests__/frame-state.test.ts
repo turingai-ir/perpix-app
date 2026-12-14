@@ -257,10 +257,10 @@ describe("evaluateFrame extras", () => {
     expect(before.words[0]?.decorations).toEqual([{ on: false, progress: 0 }]);
   });
 
-  it("pops the emoji in as its word starts", () => {
-    const result = frame(base, 400, [input({}, 1)]);
-    expect(result.words[0]?.emoji.opacity).toBe(0);
+  it("shows the emoji from the start of the page before its word starts", () => {
+    const result = frame(base, 0, [input({}, 1)]);
+    expect(result.words[0]?.emoji).toEqual({ opacity: 1, scale: 1 });
     const later = frame(base, 700, [input({}, 1)]);
-    expect(later.words[0]?.emoji.opacity).toBe(1);
+    expect(later.words[0]?.emoji).toEqual({ opacity: 1, scale: 1 });
   });
 });

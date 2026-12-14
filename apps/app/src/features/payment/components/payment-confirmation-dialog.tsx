@@ -40,7 +40,7 @@ export function PaymentConfirmationDialog({ payment, onClose }: Props) {
             {t("pages.payment.redirect.description")}
           </DialogDescription>
         </DialogHeader>
-        {details.isLoading ? <LoadingSection /> : null}
+        {details.isLoading ? <LoadingSection variant="dialog" /> : null}
         {details.isError || (details.isSuccess && !matchesPurchase) ? (
           <ErrorSection onRetry={() => void details.refetch()} />
         ) : null}

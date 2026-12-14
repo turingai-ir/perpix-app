@@ -4,9 +4,9 @@ import { useNavigation } from "react-router";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
-const SHOW_AFTER_MS = 120;
+const SHOW_AFTER_MS = 80;
 
-/** Hairline progress at the top edge, shown only when a navigation outlasts 120ms. */
+/** Top-edge progress bar shown whenever a route transition outlasts 80ms. */
 export const RouteProgress: FC = () => {
   const navigation = useNavigation();
   const busy = navigation.state !== "idle";
@@ -29,9 +29,9 @@ export const RouteProgress: FC = () => {
       role="progressbar"
       aria-label={t("components.custom.routeProgress.label")}
       data-route-progress
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-primary/15"
+      className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-50 h-[3px] overflow-hidden bg-primary/20"
     >
-      <div className="absolute inset-y-0 animate-indeterminate-progress rounded-full bg-primary" />
+      <div className="absolute inset-y-0 animate-indeterminate-progress rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" />
     </div>
   );
 };

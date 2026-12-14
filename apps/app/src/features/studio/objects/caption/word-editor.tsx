@@ -2,20 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  ClockIcon,
   MinusIcon,
   PauseIcon,
   PlayIcon,
   PlusIcon,
+  SparklesIcon,
   TrashIcon,
+  XIcon,
 } from "@animateicons/react/lucide";
 
 import type { CaptionWord } from "@perpix/caption-renderer";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@perpix/ui/components/accordion";
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
 import { Typography } from "@perpix/ui/components/typography";
@@ -24,7 +21,7 @@ import { NudgeButton } from "../../components/nudge-button";
 import { usePlaying, type Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
 import { WORD_STEP_MS } from "./caption-words";
-import { EmojiPicker } from "./emoji-picker";
+import { EmojiStrip } from "./emoji-picker";
 
 interface TimeStepperProps {
   label: string;
@@ -135,7 +132,7 @@ function PlayWordButton({
   );
 }
 
-/** Focused word editor: prev/next navigation, text correction, audio play toggle, and collapsible timing nudges. */
+/** Focused word editor: prev/next navigation, text correction, compact toggles, and optional timing/emoji trays. */
 export function WordEditor({
   word,
   index,
@@ -151,12 +148,16 @@ export function WordEditor({
 }: WordEditorProps) {
   const { t } = useAppTranslate();
   const typed = useTypedText(index, word.text, onText);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [timingOpen, setTimingOpen] = useState(false);
+
   return (
-    <div className="flex w-full flex-col gap-group">
-      <div className="gap-tight flex items-center">
+    <div className="flex w-full flex-col gap-2">
+      <div className="flex items-center gap-1">
         <Button
-          variant="plain"
-          size="icon"
+          variant="ghost"
+          size="icon-sm"
+          shape="pill"
           disabled={index === 0}
           aria-label={t("features.studio.caption.previousWord")}
           onClick={() => onMove(index - 1)}
@@ -164,7 +165,7 @@ export function WordEditor({
           <ChevronRightIcon className="ltr:rotate-180" aria-hidden />
         </Button>
         <Input
-          className="flex-1"
+          className="h-9 flex-1"
           aria-label={t("features.studio.caption.word", {
             number: index + 1,
           })}
@@ -173,8 +174,9 @@ export function WordEditor({
           onBlur={typed.flush}
         />
         <Button
-          variant="plain"
-          size="icon"
+          variant="ghost"
+          size="icon-sm"
+          shape="pill"
           disabled={index >= count - 1}
           aria-label={t("features.studio.caption.nextWord")}
           onClick={() => onMove(index + 1)}
@@ -185,8 +187,9 @@ export function WordEditor({
           <PlayWordButton playhead={playhead} onPlayFromWord={onPlayFromWord} />
         ) : null}
         <Button
-          variant="plain"
-          size="icon"
+          variant="ghost"
+          size="icon-sm"
+          shape="pill"
           className="text-destructive"
           aria-label={t("features.studio.caption.removeWord")}
           onClick={onRemove}
@@ -194,36 +197,75 @@ export function WordEditor({
           <TrashIcon aria-hidden />
         </Button>
       </div>
-      <Button
-        variant={word.emphasis ? "tinted" : "outline"}
-        size="sm"
-        aria-pressed={word.emphasis === true}
-        onClick={() => onEmphasis(word.emphasis !== true)}
-      >
-        {t("features.studio.caption.keyWord")}
-      </Button>
-      <EmojiPicker value={word.emoji} onPick={onEmoji} />
-      <Accordion variant="plain" className="[html[data-keyboard]_&]:hidden">
-        <AccordionItem value="timing">
-          <AccordionTrigger className="px-1 py-2 text-footnote text-muted-foreground">
-            {t("features.studio.caption.exactTiming")}
-          </AccordionTrigger>
-          <AccordionContent>
-            <div className="grid grid-cols-2 gap-group pt-1 pb-2">
-              <TimeStepper
-                label={t("features.studio.caption.starts")}
-                ms={word.startMs}
-                onStep={(delta) => onNudge("start", delta)}
-              />
-              <TimeStepper
-                label={t("features.studio.caption.ends")}
-                ms={word.endMs}
-                onStep={(delta) => onNudge("end", delta)}
-              />
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+
+      <div className="flex items-center gap-1.5">
+        <Button
+          variant={word.emphasis ? "tinted" : "outline"}
+          size="sm"
+          className="flex-1 gap-1.5"
+          aria-pressed={word.emphasis === true}
+          onClick={() => onEmphasis(word.emphasis !== true)}
+        >
+          <SparklesIcon className="size-3.5" aria-hidden />
+          {t("features.studio.caption.keyWord")}
+        </Button>
+        <div className="flex flex-1 items-center gap-1">
+          <Button
+            variant={word.emoji || emojiOpen ? "tinted" : "outline"}
+            size="sm"
+            className="flex-1 gap-1.5"
+            aria-expanded={emojiOpen}
+            onClick={() => {
+              setEmojiOpen((open) => !open);
+              setTimingOpen(false);
+            }}
+          >
+            <span aria-hidden>{word.emoji ?? "😊"}</span>
+            {t("features.studio.caption.emoji.title")}
+          </Button>
+          {word.emoji ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("features.studio.caption.emoji.remove")}
+              onClick={() => onEmoji(undefined)}
+            >
+              <XIcon aria-hidden />
+            </Button>
+          ) : null}
+        </div>
+        <Button
+          variant={timingOpen ? "tinted" : "outline"}
+          size="icon-sm"
+          className="[html[data-keyboard]_&]:hidden"
+          aria-expanded={timingOpen}
+          aria-label={t("features.studio.caption.exactTiming")}
+          title={t("features.studio.caption.exactTiming")}
+          onClick={() => {
+            setTimingOpen((open) => !open);
+            setEmojiOpen(false);
+          }}
+        >
+          <ClockIcon aria-hidden />
+        </Button>
+      </div>
+
+      {emojiOpen ? <EmojiStrip value={word.emoji} onPick={onEmoji} /> : null}
+
+      {timingOpen ? (
+        <div className="grid grid-cols-2 gap-group rounded-control border border-foreground/8 bg-foreground/[0.03] p-2 [html[data-keyboard]_&]:hidden">
+          <TimeStepper
+            label={t("features.studio.caption.starts")}
+            ms={word.startMs}
+            onStep={(delta) => onNudge("start", delta)}
+          />
+          <TimeStepper
+            label={t("features.studio.caption.ends")}
+            ms={word.endMs}
+            onStep={(delta) => onNudge("end", delta)}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

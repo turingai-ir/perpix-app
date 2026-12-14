@@ -24,9 +24,14 @@
     <script>
       // The saved theme, before the first paint (same key and shape as `globalAtom`).
       try {
-        if (
-          JSON.parse(localStorage.getItem("global-state")).theme === "light"
-        ) {
+        var saved = JSON.parse(localStorage.getItem("global-state") || "{}").theme;
+        var resolved =
+          saved === "light" ||
+          ((!saved || saved === "system") &&
+            !window.matchMedia("(prefers-color-scheme: dark)").matches)
+            ? "light"
+            : "dark";
+        if (resolved === "light") {
           document.documentElement.classList.replace("dark", "light");
           document.documentElement.style.background = "#f5f6fb";
         }

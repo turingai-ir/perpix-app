@@ -70,7 +70,7 @@ export function WalletChargeFlow({
   let content = policy.isError ? (
     <ErrorSection onRetry={() => void policy.refetch()} />
   ) : (
-    <LoadingSection />
+    <LoadingSection variant="dialog" />
   );
   let stepKey = "amount";
   if (policy.data) {

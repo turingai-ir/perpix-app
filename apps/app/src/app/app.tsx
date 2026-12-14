@@ -8,6 +8,7 @@ import { router } from "@/app/router/router";
 import { Toaster as KitToaster } from "@perpix/ui/components/toast";
 import { Toaster } from "@/shared/ui/sonner";
 import { RuntimeCleanup } from "@/features/app-runtime";
+import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
 import { BootSplash } from "@/features/boot-splash";
 import { PricingFeature, pricingFeatureAtom } from "@/features/pricing";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -30,7 +31,7 @@ function App() {
           {/* The kit's own toasts (studio v2); screens still on sonner keep working until they migrate. */}
           <KitToaster />
           <RuntimeCleanup />
-          <Suspense fallback={null}>
+          <Suspense fallback={pricingOpen ? <LazyModalFallback /> : null}>
             {pricingWasOpened && <PricingFeature />}
           </Suspense>
           <RouterProvider router={router} />

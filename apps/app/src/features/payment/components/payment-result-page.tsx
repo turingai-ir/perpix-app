@@ -32,7 +32,7 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
   if (isLoading) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
-        <LoadingSection />
+        <LoadingSection variant="page" />
       </div>
     );
   }

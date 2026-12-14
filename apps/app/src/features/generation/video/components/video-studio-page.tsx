@@ -35,7 +35,7 @@ const GenerationVideoSession: FC = () => {
     <main className="relative isolate flex h-[calc(100dvh-72px)] min-h-140 w-full min-w-0 flex-col overflow-hidden overscroll-y-contain p-3 text-foreground [-webkit-tap-highlight-color:transparent] max-[950px]:h-auto max-[950px]:min-h-[calc(100dvh-72px)] max-[950px]:overflow-visible max-[950px]:p-2.5">
       {isTaskLoading ? (
         <div className="flex min-h-64 w-full items-center justify-center">
-          <LoadingSection />
+          <LoadingSection variant="studio" />
         </div>
       ) : null}
 

@@ -20,8 +20,7 @@ interface globalAtom {
 export const globalAtom = atomWithSyncStorage<globalAtom>(
   APP_KEYS.LOCAL_STORAGE.GLOBAL_JOTAI_ATOM,
   {
-    // theme: isDarkMode ? THEMES.DARK : THEMES.LIGHT,
-    theme: THEMES.DARK,
+    theme: THEMES.SYSTEM,
     language: LANGUAGES.FARSI,
   },
   createSyncJotaiStorage(),

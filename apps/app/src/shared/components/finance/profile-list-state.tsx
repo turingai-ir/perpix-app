@@ -8,7 +8,7 @@ export function ProfileListLoading() {
       role="status"
       aria-busy="true"
     >
-      <LoadingSection />
+      <LoadingSection variant="list" />
     </div>
   );
 }
