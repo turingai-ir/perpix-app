@@ -1,4 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 
 import { NativeVideoSession } from "./native-video-session";
 
@@ -15,6 +22,11 @@ interface MockVideo {
   seeking: boolean;
   currentTime: number;
   currentTimeSets: number[];
+  playbackRate: number;
+  getVideoPlaybackQuality?: () => {
+    droppedVideoFrames: number;
+    totalVideoFrames: number;
+  };
   play: ReturnType<typeof vi.fn>;
   pause: ReturnType<typeof vi.fn>;
   load: ReturnType<typeof vi.fn>;
@@ -40,6 +52,7 @@ function createMockVideo(): MockVideo {
     paused: true,
     seeking: false,
     currentTimeSets: [],
+    playbackRate: 1,
     get currentTime() {
       return _currentTime;
     },
@@ -160,5 +173,173 @@ describe("NativeVideoSession", () => {
     await session.play(2.0);
     expect(onError).not.toHaveBeenCalled();
     session.dispose();
+  });
+
+  describe("following the clock while playing", () => {
+    let now = 0;
+    const target = () =>
+      ({
+        width: 0,
+        height: 0,
+        getContext: () => ({ drawImage: vi.fn() }),
+      }) as unknown as HTMLCanvasElement;
+
+    beforeEach(() => {
+      now = 0;
+      vi.spyOn(performance, "now").mockImplementation(() => now);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("plays a little faster instead of seeking when the picture is a little behind", async () => {
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target(),
+        vi.fn(),
+      );
+      mockVideo.currentTime = 5;
+      await session.play(5);
+      mockVideo.currentTimeSets.length = 0;
+      now = 16;
+      await session.play(5.4);
+
+      expect(mockVideo.currentTimeSets).toEqual([]);
+      expect(mockVideo.playbackRate).toBeGreaterThan(1);
+      session.dispose();
+    });
+
+    it("seeks ahead of the clock when the picture is far behind, and says so", async () => {
+      const onEvent = vi.fn();
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target(),
+        vi.fn(),
+        vi.fn(),
+        onEvent,
+      );
+      mockVideo.currentTime = 5;
+      await session.play(5);
+      mockVideo.currentTimeSets.length = 0;
+      now = 16;
+      await session.play(10);
+
+      expect(mockVideo.currentTimeSets).toHaveLength(1);
+      expect(mockVideo.currentTimeSets[0]).toBeGreaterThan(10);
+      expect(mockVideo.playbackRate).toBe(1);
+      expect(onEvent).toHaveBeenCalledWith({ type: "resync" });
+      session.dispose();
+    });
+
+    it("does not seek again right after a seek landed short", async () => {
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target(),
+        vi.fn(),
+      );
+      mockVideo.currentTime = 5;
+      await session.play(5);
+      now = 16;
+      await session.play(10);
+      now = 900;
+      mockVideo.emit("seeked");
+      mockVideo.currentTimeSets.length = 0;
+      now = 916;
+      await session.play(11.5);
+
+      expect(mockVideo.currentTimeSets).toEqual([]);
+      expect(mockVideo.playbackRate).toBeGreaterThan(1);
+      session.dispose();
+    });
+
+    it("holds the picture while the clock stands still waiting for the sound", async () => {
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target(),
+        vi.fn(),
+      );
+      mockVideo.currentTime = 3;
+      await session.play(3);
+      now = 200;
+      mockVideo.currentTime = 3;
+      await session.play(3);
+
+      expect(mockVideo.pause).toHaveBeenCalled();
+      expect(mockVideo.paused).toBe(true);
+      now = 216;
+      await session.play(3.02);
+      expect(mockVideo.paused).toBe(false);
+      session.dispose();
+    });
+
+    it("reports a stall when the video waits for data while playing", async () => {
+      const onEvent = vi.fn();
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target(),
+        vi.fn(),
+        vi.fn(),
+        onEvent,
+      );
+      mockVideo.currentTime = 1;
+      await session.play(1);
+      mockVideo.emit("waiting");
+
+      expect(onEvent).toHaveBeenCalledWith({ type: "stall" });
+      session.dispose();
+    });
+
+    it("reports how far the picture was from the clock over a window, with dropped frames", async () => {
+      const onEvent = vi.fn();
+      let dropped = 0;
+      let total = 0;
+      mockVideo.getVideoPlaybackQuality = () => ({
+        droppedVideoFrames: dropped,
+        totalVideoFrames: total,
+      });
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target(),
+        vi.fn(),
+        vi.fn(),
+        onEvent,
+      );
+      mockVideo.currentTime = 1;
+      await session.play(1);
+      mockVideo.currentTime = 2.1;
+      dropped = 6;
+      total = 60;
+      now = 2000;
+      await session.play(2);
+
+      expect(onEvent).toHaveBeenCalledWith({
+        type: "sync",
+        drift: expect.any(Number),
+        dropShare: 0.1,
+      });
+      session.dispose();
+    });
+
+    it("reports handing over to the frame decoder when the browser will not play the video", async () => {
+      const onEvent = vi.fn();
+      const onError = vi.fn();
+      mockVideo.play.mockRejectedValueOnce(
+        new DOMException("blocked", "NotAllowedError"),
+      );
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target(),
+        vi.fn(),
+        onError,
+        onEvent,
+      );
+      mockVideo.currentTime = 1;
+      await session.play(1);
+
+      expect(onEvent).toHaveBeenCalledWith({ type: "fallback" });
+      expect(onError).toHaveBeenCalledTimes(1);
+      session.dispose();
+    });
   });
 });

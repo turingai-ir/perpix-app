@@ -1,8 +1,7 @@
 import type { PlaybackEvent } from "../model/playback-event";
+import { SyncMeter, type FrameQuality } from "../model/sync-meter";
+import { VideoFollower } from "../model/video-follower";
 import type { PreviewSession } from "./preview-session";
-
-/** How far the picture may be from the clock before it is moved instead of left to catch up by playing. */
-const MAX_DRIFT = 0.25;
 
 /** Playing goes through a `<video>` element unless the page was opened with `?native=0` (to compare, or to debug). */
 export const wantsNativePlayback = () =>
@@ -12,13 +11,18 @@ export const wantsNativePlayback = () =>
 /**
  * One video on the editor's canvas, played by a muted `<video>` element so the browser's own hardware decoder
  * and its frame pacing do the work. Each presented frame is copied onto `target`; stopped, a seek draws the
- * exact frame. The sound is not played from here (the copy it gets has none, and the editor mixes it itself).
+ * exact frame. The sound is not played from here (the copy it gets has none, and the editor mixes it itself);
+ * while playing, the element is kept with the editor's clock by a `VideoFollower`.
  */
 export class NativeVideoSession implements PreviewSession {
   private readonly video = document.createElement("video");
   private readonly url: string;
+  private readonly follower = new VideoFollower();
+  private readonly meter = new SyncMeter();
   private disposed = false;
   private playing = false;
+  /** Whether this run of playing has already followed the clock once; a seek after that is a resync. */
+  private following = false;
   private frameHandle = 0;
   private seekToken = 0;
 
@@ -27,7 +31,7 @@ export class NativeVideoSession implements PreviewSession {
     private readonly target: HTMLCanvasElement,
     private readonly onFrame: () => void,
     private readonly onError: () => void = () => {},
-    _onEvent: (event: PlaybackEvent) => void = () => {},
+    private readonly onEvent: (event: PlaybackEvent) => void = () => {},
   ) {
     this.url = URL.createObjectURL(file);
     const { video } = this;
@@ -35,9 +39,19 @@ export class NativeVideoSession implements PreviewSession {
     video.playsInline = true;
     video.preload = "auto";
     video.disablePictureInPicture = true;
-    video.addEventListener("error", () => this.onError());
+    video.addEventListener("error", () => this.fail());
+    video.addEventListener("waiting", () => {
+      if (this.playing && !video.seeking) this.onEvent({ type: "stall" });
+    });
     video.src = this.url;
     video.addEventListener("loadeddata", () => this.draw(), { once: true });
+  }
+
+  /** The element cannot play this file: the editor hands it to the frame decoder, which is worth knowing. */
+  private fail() {
+    if (this.disposed) return;
+    this.onEvent({ type: "fallback" });
+    this.onError();
   }
 
   private draw() {
@@ -64,9 +78,18 @@ export class NativeVideoSession implements PreviewSession {
 
   private stop() {
     this.playing = false;
+    this.following = false;
     this.video.pause();
+    this.video.playbackRate = 1;
     if (this.frameHandle) this.video.cancelVideoFrameCallback(this.frameHandle);
     this.frameHandle = 0;
+  }
+
+  private quality(): FrameQuality | null {
+    const quality = this.video.getVideoPlaybackQuality?.();
+    return quality
+      ? { dropped: quality.droppedVideoFrames, total: quality.totalVideoFrames }
+      : null;
   }
 
   async seek(time: number) {
@@ -85,21 +108,52 @@ export class NativeVideoSession implements PreviewSession {
     if (token === this.seekToken) this.draw();
   }
 
+  /** Called on every tick of the playhead with the clock's time in the video: one step of following it. */
   async play(time: number) {
     if (this.disposed) return;
     const { video } = this;
     this.seekToken++;
-    // Called on every tick of the playhead: leave a video that is in step or still seeking alone.
-    const inStep = Math.abs(video.currentTime - time) < MAX_DRIFT;
-    if (this.playing && (video.seeking || (inStep && !video.paused))) return;
-    if (Math.abs(video.currentTime - time) > 0.05) {
-      video.currentTime = time;
+    if (!this.playing) {
+      this.playing = true;
+      this.follower.reset();
+      this.meter.reset();
+      this.watchFrames();
     }
-    this.playing = true;
-    this.watchFrames();
+    const now = performance.now();
+    const step = this.follower.next(
+      time,
+      { time: video.currentTime, seeking: video.seeking },
+      now,
+    );
+    const first = !this.following;
+    this.following = true;
+    if (step.kind === "wait") return;
+    if (step.kind === "hold") {
+      if (!video.paused) video.pause();
+      return;
+    }
+    if (step.kind === "seek") {
+      if (!first) this.onEvent({ type: "resync" });
+      video.addEventListener(
+        "seeked",
+        () => this.follower.seekDone(performance.now()),
+        { once: true },
+      );
+      video.currentTime = step.to;
+      if (video.playbackRate !== 1) video.playbackRate = 1;
+    } else {
+      if (video.playbackRate !== step.rate) video.playbackRate = step.rate;
+      const window = this.meter.sample(
+        video.currentTime - time,
+        now,
+        this.quality(),
+      );
+      if (window) this.onEvent({ type: "sync", ...window });
+    }
+    if (!video.paused) return;
     await video.play().catch((error: unknown) => {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      this.onError();
+      this.fail();
     });
   }
 
