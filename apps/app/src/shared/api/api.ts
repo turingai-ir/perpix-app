@@ -2893,6 +2893,12 @@ export interface components {
              */
             readonly latin_words: boolean;
             /**
+             * Smart Terms
+             * @description Also ask a text model to repair brand and technical terms and suggest emojis. Slower and costs one more request; false uses only the built-in and personal dictionaries.
+             * @default false
+             */
+            readonly smart_terms: boolean;
+            /**
              * Replace Transcript Uuid
              * @description Rebuild only when this UUID is the current completed transcript of the file.
              */

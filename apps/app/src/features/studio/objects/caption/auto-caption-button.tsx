@@ -72,6 +72,8 @@ export function AutoCaptionPanel({
   const [language, setLanguage] = useState<SpeechLanguage>("auto");
   const [latinWords, setLatinWords] = useState(true);
   const latinWordsId = useId();
+  const [smartTerms, setSmartTerms] = useState(false);
+  const smartTermsId = useId();
   const languageLabelId = useId();
   const [working, setWorking] = useState(false);
   const running = useRef<AbortController | null>(null);
@@ -132,7 +134,7 @@ export function AutoCaptionPanel({
       // The same file heard before in this design is not paid for again.
       const words =
         knownWords(objects, video, latinWords) ??
-        (await run(video, language, latinWords, controller.signal));
+        (await run(video, language, latinWords, smartTerms, controller.signal));
       if (words.length === 0) {
         toast.warning(t("features.studio.caption.noSpeech"));
         return;
@@ -321,6 +323,35 @@ export function AutoCaptionPanel({
                   checked={latinWords}
                   disabled={working}
                   onCheckedChange={setLatinWords}
+                />
+              </label>
+              <label
+                htmlFor={smartTermsId}
+                className="flex cursor-pointer items-center justify-between gap-group p-inset"
+              >
+                <span className="min-w-0 flex-1">
+                  <Typography
+                    render={<span />}
+                    variant="subhead"
+                    weight="medium"
+                    className="block"
+                  >
+                    {t("features.studio.caption.smartTerms")}
+                  </Typography>
+                  <Typography
+                    render={<span />}
+                    variant="footnote"
+                    tone="muted"
+                    className="block"
+                  >
+                    {t("features.studio.caption.smartTermsHint")}
+                  </Typography>
+                </span>
+                <Switch
+                  id={smartTermsId}
+                  checked={smartTerms}
+                  disabled={working}
+                  onCheckedChange={setSmartTerms}
                 />
               </label>
               <DictionaryEntryRow

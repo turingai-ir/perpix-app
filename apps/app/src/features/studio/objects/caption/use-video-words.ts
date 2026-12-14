@@ -66,6 +66,7 @@ export function useVideoWords(designId: string) {
     video: VideoObject,
     language: SpeechLanguage,
     latinWords: boolean,
+    smartTerms: boolean,
     signal: AbortSignal,
   ): Promise<SpokenWord[]> => {
     try {
@@ -76,6 +77,7 @@ export function useVideoWords(designId: string) {
         file.uuid,
         language,
         latinWords,
+        smartTerms,
         signal,
         // A transcript an operator is checking takes longer; say so instead of looking stuck.
         (current) => setStage(current.in_review ? "reviewing" : "transcribing"),
