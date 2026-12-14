@@ -1,7 +1,7 @@
 import { type SchemaSubscriptionPlanResponse } from "@/shared/api";
 
 /** The model subtitles are made with; a plan without it cannot make any, whatever its limits say. */
-const SUBTITLE_MODEL = "GOOGLE_GEMINI_3_5_TRANSCRIBE";
+const SUBTITLE_MODEL = "GOOGLE_GEMINI_TRANSCRIBE_1";
 const STUDIO_SCOPES = ["studio:read", "studio:write"];
 
 export type StudioLimitKey =
