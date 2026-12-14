@@ -15,10 +15,15 @@ import {
   displayCanvas,
   markVideoFrame,
   releaseDisplayCanvas,
+  showVideoElement,
 } from "../objects/video/video-display";
 import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
 import { AudioPlayback, type AudioClip } from "../services/audio-playback";
-import { onVideoFrame, registerMatteSource } from "../services/matte-host";
+import {
+  onVideoFrame,
+  readsVideoCanvas,
+  registerMatteSource,
+} from "../services/matte-host";
 import {
   markUnsupported,
   mediaVersion,
@@ -227,6 +232,14 @@ export function useVideoPlayback({
                     draw,
                     onError,
                     reportPlayback,
+                    {
+                      // The surface uploads the element's frames itself; the canvas copy is for the masks only.
+                      onElement: (element) => {
+                        showVideoElement(video.id, element);
+                        redraw();
+                      },
+                      copyFrames: () => readsVideoCanvas(video.id),
+                    },
                   ),
                 decoded,
                 unsupported,

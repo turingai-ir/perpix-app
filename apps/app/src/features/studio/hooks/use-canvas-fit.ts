@@ -17,14 +17,15 @@ interface Input {
   area: { width: number; height: number };
   width: number;
   height: number;
-  playing?: boolean;
 }
 
 /** How the design is drawn smaller to fit its area, and at what resolution. */
-export function useCanvasFit({ area, width, height, playing = false }: Input) {
+export function useCanvasFit({ area, width, height }: Input) {
   const lowTier = deviceTier().maxSide <= LOW_TIER_SIDE;
   const maxRatio = lowTier ? LOW_TIER_PIXEL_RATIO : MAX_PIXEL_RATIO;
-  const pixelRatio = playing ? 1 : Math.min(window.devicePixelRatio, maxRatio);
+  // The same while playing: a change at play would resize the surface and redraw every text and caption at the
+  // very moment picture and sound have to start together.
+  const pixelRatio = Math.min(window.devicePixelRatio, maxRatio);
   const scale = Math.min(
     Math.max(area.width - MARGIN * 2, 0) / width,
     Math.max(area.height - MARGIN * 2, 0) / height,

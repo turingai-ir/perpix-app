@@ -342,4 +342,88 @@ describe("NativeVideoSession", () => {
       session.dispose();
     });
   });
+
+  describe("showing the element itself", () => {
+    const canvas = () => {
+      const drawImage = vi.fn();
+      const target = {
+        width: 0,
+        height: 0,
+        getContext: () => ({ drawImage }),
+      } as unknown as HTMLCanvasElement;
+      return { target, drawImage };
+    };
+
+    it("hands its element over to be shown once it has a picture", () => {
+      const onElement = vi.fn();
+      const { target } = canvas();
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target,
+        vi.fn(),
+        vi.fn(),
+        vi.fn(),
+        { onElement },
+      );
+      mockVideo.emit("loadeddata");
+
+      expect(onElement).toHaveBeenCalledWith(mockVideo);
+      session.dispose();
+    });
+
+    it("does not copy frames onto the canvas when nothing needs the copy", async () => {
+      const onFrame = vi.fn();
+      const { target, drawImage } = canvas();
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target,
+        onFrame,
+        vi.fn(),
+        vi.fn(),
+        { onElement: vi.fn(), copyFrames: () => false },
+      );
+      mockVideo.emit("loadeddata");
+      const seeking = session.seek(2);
+      mockVideo.emit("seeked");
+      await seeking;
+
+      expect(onFrame).toHaveBeenCalled();
+      expect(drawImage).not.toHaveBeenCalled();
+      session.dispose();
+    });
+
+    it("copies frames onto the canvas while something reads it", () => {
+      const { target, drawImage } = canvas();
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target,
+        vi.fn(),
+        vi.fn(),
+        vi.fn(),
+        { onElement: vi.fn(), copyFrames: () => true },
+      );
+      mockVideo.emit("loadeddata");
+
+      expect(drawImage).toHaveBeenCalledTimes(1);
+      session.dispose();
+    });
+
+    it("leaves its last picture on the canvas when it goes, then takes its element back", () => {
+      const onElement = vi.fn();
+      const { target, drawImage } = canvas();
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target,
+        vi.fn(),
+        vi.fn(),
+        vi.fn(),
+        { onElement, copyFrames: () => false },
+      );
+      mockVideo.emit("loadeddata");
+      session.dispose();
+
+      expect(drawImage).toHaveBeenCalledTimes(1);
+      expect(onElement).toHaveBeenLastCalledWith(null);
+    });
+  });
 });

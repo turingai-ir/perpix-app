@@ -138,6 +138,9 @@ const run = async (id: string, canvas: HTMLCanvasElement) => {
   }
 };
 
+/** Whether the people in video `id` are looked for, which reads its pictures from its display canvas. */
+export const readsVideoCanvas = (id: string) => targets.has(id);
+
 /** A new picture of video `id` is on its display canvas. */
 export const onVideoFrame = (
   id: string,

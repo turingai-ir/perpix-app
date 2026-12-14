@@ -5,6 +5,8 @@ import { setVideoFrame } from "./video-frames";
  * the editor's playback copies the decoded frame for the current moment onto it.
  */
 const canvases = new Map<string, HTMLCanvasElement>();
+/** The `<video>` element shown in place of the canvas, by object id, while one plays the video. */
+const elements = new Map<string, HTMLVideoElement>();
 
 export function displayCanvas(id: string): HTMLCanvasElement {
   const known = canvases.get(id);
@@ -18,11 +20,34 @@ export function displayCanvas(id: string): HTMLCanvasElement {
   return canvas;
 }
 
+/**
+ * Shows video `id` through `element` itself, so its frames go to the screen without a copy onto the canvas; null
+ * goes back to the canvas.
+ */
+export function showVideoElement(id: string, element: HTMLVideoElement | null) {
+  if (element) elements.set(id, element);
+  else elements.delete(id);
+  setVideoFrame(id, element ?? displayCanvas(id));
+}
+
+/** What video `id` is shown through now: its playing element, or else its canvas. */
+export const displaySource = (
+  id: string,
+): HTMLCanvasElement | HTMLVideoElement =>
+  elements.get(id) ?? displayCanvas(id);
+
+/** The size in pixels of what a video is shown through: an element's `width` is its layout box, not its picture. */
+export const pixelSizeOf = (source: HTMLCanvasElement | HTMLVideoElement) =>
+  "videoWidth" in source
+    ? { width: source.videoWidth, height: source.videoHeight }
+    : { width: source.width, height: source.height };
+
 /** The canvas of video `id` if one was made; unlike `displayCanvas` it makes none. */
 export const peekDisplayCanvas = (id: string) => canvases.get(id);
 
 /** Gives the canvas's memory back; Safari counts canvas memory and refuses new canvases past its limit. */
 export function releaseDisplayCanvas(id: string) {
+  elements.delete(id);
   const canvas = canvases.get(id);
   if (!canvas) return;
   canvas.width = 0;

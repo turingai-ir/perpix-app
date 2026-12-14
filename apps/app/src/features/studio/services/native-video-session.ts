@@ -8,10 +8,18 @@ export const wantsNativePlayback = () =>
   typeof window === "undefined" ||
   new URLSearchParams(window.location.search).get("native") !== "0";
 
+/** How the element is shown: handed over to the screen, and copied onto the canvas only while something reads it. */
+export interface ElementDisplay {
+  /** Called with the element once it has a picture, and with null when it goes. */
+  onElement?: (video: HTMLVideoElement | null) => void;
+  /** Whether each frame is still copied onto `target` (by default it is, as nothing else shows the element). */
+  copyFrames?: () => boolean;
+}
+
 /**
  * One video on the editor's canvas, played by a muted `<video>` element so the browser's own hardware decoder
- * and its frame pacing do the work. Each presented frame is copied onto `target`; stopped, a seek draws the
- * exact frame. The sound is not played from here (the copy it gets has none, and the editor mixes it itself);
+ * and its frame pacing do the work. The screen shows the element itself (`onElement`); `target` only gets
+ * a copy while something reads it, such as the subject masks. The sound is not played from here (the copy it gets has none, and the editor mixes it itself);
  * while playing, the element is kept with the editor's clock by a `VideoFollower`.
  */
 export class NativeVideoSession implements PreviewSession {
@@ -25,6 +33,10 @@ export class NativeVideoSession implements PreviewSession {
   private following = false;
   private frameHandle = 0;
   private seekToken = 0;
+  /** The element was handed over to be shown. */
+  private shown = false;
+  private readonly onElement: (video: HTMLVideoElement | null) => void;
+  private readonly copyFrames: () => boolean;
 
   constructor(
     file: Blob,
@@ -32,7 +44,10 @@ export class NativeVideoSession implements PreviewSession {
     private readonly onFrame: () => void,
     private readonly onError: () => void = () => {},
     private readonly onEvent: (event: PlaybackEvent) => void = () => {},
+    { onElement = () => {}, copyFrames = () => true }: ElementDisplay = {},
   ) {
+    this.onElement = onElement;
+    this.copyFrames = copyFrames;
     this.url = URL.createObjectURL(file);
     const { video } = this;
     video.muted = true;
@@ -44,7 +59,16 @@ export class NativeVideoSession implements PreviewSession {
       if (this.playing && !video.seeking) this.onEvent({ type: "stall" });
     });
     video.src = this.url;
-    video.addEventListener("loadeddata", () => this.draw(), { once: true });
+    video.addEventListener(
+      "loadeddata",
+      () => {
+        if (this.disposed) return;
+        this.shown = true;
+        this.onElement(video);
+        this.draw();
+      },
+      { once: true },
+    );
   }
 
   /** The element cannot play this file: the editor hands it to the frame decoder, which is worth knowing. */
@@ -54,13 +78,19 @@ export class NativeVideoSession implements PreviewSession {
     this.onError();
   }
 
+  /** A new frame is presented: the screen reads the element itself; the canvas gets a copy only if asked. */
   private draw() {
+    if (this.disposed || this.video.videoWidth === 0) return;
+    if (!this.shown || this.copyFrames()) this.copy();
+    this.onFrame();
+  }
+
+  private copy() {
     const { video, target } = this;
-    if (this.disposed || video.videoWidth === 0) return;
+    if (video.videoWidth === 0) return;
     if (target.width !== video.videoWidth) target.width = video.videoWidth;
     if (target.height !== video.videoHeight) target.height = video.videoHeight;
     target.getContext("2d")?.drawImage(video, 0, 0);
-    this.onFrame();
   }
 
   private watchFrames() {
@@ -164,6 +194,12 @@ export class NativeVideoSession implements PreviewSession {
   dispose() {
     this.disposed = true;
     this.stop();
+    if (this.shown) {
+      // The canvas shows the last picture until whatever comes next draws its own.
+      this.copy();
+      this.shown = false;
+      this.onElement(null);
+    }
     this.video.removeAttribute("src");
     this.video.load();
     URL.revokeObjectURL(this.url);

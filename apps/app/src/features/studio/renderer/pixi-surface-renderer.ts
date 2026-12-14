@@ -8,7 +8,11 @@ import { isVisibleAt } from "../model/timeline";
 import { paintOf } from "../objects/painters";
 import type { DesignObject } from "../objects/registry";
 import { fontEpoch } from "../objects/caption/font-registry";
-import { displayCanvas } from "../objects/video/video-display";
+import {
+  displayCanvas,
+  displaySource,
+  pixelSizeOf,
+} from "../objects/video/video-display";
 import { prepareCaptionGaps } from "../model/caption-gaps";
 import { createCutouts } from "./pixi-cutout";
 import { shownCaption } from "../objects/caption/highlight/overlay";
@@ -18,6 +22,8 @@ interface ObjectEntry {
   sprite: Sprite;
   source: ImageSource;
   canvas: HTMLCanvasElement;
+  /** What the texture is uploaded from: `canvas`, or for a video the `<video>` element that plays it. */
+  resource: HTMLCanvasElement | HTMLVideoElement;
   appearanceKey: string;
   /** What a caption's picture was made from: a new template or new words ask for a new picture. */
   captionLook: readonly [unknown, unknown] | null;
@@ -179,13 +185,15 @@ export async function createPixiSurfaceRenderer(
   };
 
   const syncSource = (entry: ObjectEntry) => {
-    if (entry.canvas.width <= 0 || entry.canvas.height <= 0) return;
+    const { width, height } = pixelSizeOf(entry.resource);
+    if (width <= 0 || height <= 0) return;
     if (
-      entry.source.pixelWidth !== entry.canvas.width ||
-      entry.source.pixelHeight !== entry.canvas.height
+      entry.source.resource !== entry.resource ||
+      entry.source.pixelWidth !== width ||
+      entry.source.pixelHeight !== height
     ) {
       entry.source.destroy();
-      entry.source = new ImageSource({ resource: entry.canvas });
+      entry.source = new ImageSource({ resource: entry.resource });
       const oldTex = entry.sprite.texture;
       entry.sprite.texture = new Texture({ source: entry.source });
       oldTex.destroy(false);
@@ -221,7 +229,9 @@ export async function createPixiSurfaceRenderer(
         if (object.kind !== "video") {
           paintOffscreenObject(objCanvas, object, 0, Math.max(1, scale));
         }
-        const source = new ImageSource({ resource: objCanvas });
+        const resource =
+          object.kind === "video" ? displaySource(object.id) : objCanvas;
+        const source = new ImageSource({ resource });
         const sprite = new Sprite(new Texture({ source }));
         sprite.anchor.set(0.5);
         entry = {
@@ -229,6 +239,7 @@ export async function createPixiSurfaceRenderer(
           sprite,
           source,
           canvas: objCanvas,
+          resource,
           appearanceKey: key,
           captionLook: captionLookOf(object),
           fonts: fontEpoch(),
@@ -311,7 +322,12 @@ export async function createPixiSurfaceRenderer(
         if (!visible) continue;
 
         if (object.kind === "video") {
-          if (videoChanged) syncSource(entry);
+          // The playing `<video>` element itself once there is one: its frame goes to the GPU with no copy first.
+          const shown = displaySource(object.id);
+          if (shown !== entry.resource) {
+            entry.resource = shown;
+            syncSource(entry);
+          } else if (videoChanged) syncSource(entry);
         } else if (object.kind === "caption") {
           const asked = Math.round(time * 1000);
           const { stepMs } = captionPreview;

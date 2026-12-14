@@ -149,7 +149,6 @@ export function DesignCanvas({
     area,
     width,
     height,
-    playing,
   });
 
   const repaintSurface = useCallback(() => {
