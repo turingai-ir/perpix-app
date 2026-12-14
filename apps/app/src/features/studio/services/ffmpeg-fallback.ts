@@ -113,6 +113,9 @@ async function encodeWavToMp3(wavBytes: Uint8Array<ArrayBuffer>): Promise<{
   }
 }
 
+/** A sound track that starts late keeps that wait as silence, so words are timed against the video. */
+const KEEP_TIMELINE = ["-af", "aresample=async=1:first_pts=0"];
+
 /**
  * Extracts 16 kHz mono MP3 audio via ffmpeg.wasm when WebCodecs and Web Audio both fail.
  * Lazy-loads the WASM core only on demand.
@@ -141,6 +144,7 @@ export async function extractAudioWithFfmpeg(
           "-i",
           inputName,
           "-vn",
+          ...KEEP_TIMELINE,
           "-ac",
           "1",
           "-ar",
@@ -173,6 +177,7 @@ export async function extractAudioWithFfmpeg(
           "-i",
           inputName,
           "-vn",
+          ...KEEP_TIMELINE,
           "-ac",
           "1",
           "-ar",

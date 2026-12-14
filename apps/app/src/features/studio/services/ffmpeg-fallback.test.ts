@@ -66,6 +66,10 @@ describe("ffmpeg-fallback", () => {
       fingerprint: "mock-fp",
       audioStartMs: 0,
     });
+    // A sound track that starts late keeps the wait as silence, so words stay on the video's time line.
+    expect(execMock.mock.lastCall?.[0]).toEqual(
+      expect.arrayContaining(["-af", "aresample=async=1:first_pts=0"]),
+    );
     if (result.ok) {
       expect(new Uint8Array(result.audio)).toEqual(
         new Uint8Array([1, 2, 3, 4]),
