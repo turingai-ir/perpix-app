@@ -200,9 +200,11 @@ export const evaluateFrame = ({
       paint: paintOf(whole),
       chars,
       decorations: placed.decorations.map((decoration) => {
-        const on = decoration.select.states.includes(
-          wordStateAt(placed.word, timeMs),
-        );
+        // No state named means every state, as in an animator's selector.
+        const { states } = decoration.select;
+        const on =
+          states.length === 0 ||
+          states.includes(wordStateAt(placed.word, timeMs));
         const sweeps =
           decoration.kind === "wipe" || decoration.kind === "shine";
         return {
