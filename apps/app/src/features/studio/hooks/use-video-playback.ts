@@ -27,7 +27,13 @@ import {
   subscribeMedia,
 } from "../services/video-media";
 import { ensureDenoised, loadDenoised } from "../services/denoise-media";
-import { ensureProxy, hasProxy, loadProxy } from "../services/proxy-media";
+import { swapsToProxy } from "../model/proxy-swap";
+import {
+  ensureProxy,
+  hasProxy,
+  holdProxyWork,
+  loadProxy,
+} from "../services/proxy-media";
 import { recordFrame, recordProxyUse } from "../services/playback-stats";
 import { reportPlayback, reportTier } from "../services/playback-telemetry";
 import { decodesInWorker, deviceTier } from "../services/engine-capability";
@@ -39,7 +45,7 @@ import {
   NativeVideoSession,
   wantsNativePlayback,
 } from "../services/native-video-session";
-import type { Playhead } from "./use-playhead";
+import { usePlaying, type Playhead } from "./use-playhead";
 
 interface Entry {
   session: PreviewSession;
@@ -93,6 +99,7 @@ export function useVideoPlayback({
   const [audio] = useState(() => new AudioPlayback());
   const media = useSyncExternalStore(subscribeMedia, mediaVersion);
   const [proxyReady, setProxyReady] = useState(0);
+  const playing = usePlaying(playhead);
   // The sound of each video that plays without its noise, by object id; the others play from their own file.
   const sounds = useRef(new Map<string, Blob>());
   const [soundVersion, setSoundVersion] = useState(0);
@@ -152,11 +159,18 @@ export function useVideoPlayback({
     let cancelled = false;
     const wanted = new Map(videos.map((video) => [video.id, video]));
     for (const [id, entry] of sessions.current) {
-      const stale = !entry.proxy && hasProxy(designId, entry.mediaId);
-      if (wanted.get(id)?.mediaId === entry.mediaId && !stale) continue;
+      const same = wanted.get(id)?.mediaId === entry.mediaId;
+      // The preview copy takes over at the next pause, never under a playing sound.
+      const stale = swapsToProxy({
+        fromProxy: entry.proxy,
+        proxyReady: hasProxy(designId, entry.mediaId),
+        playing,
+      });
+      if (same && !stale) continue;
       entry.session.dispose();
       sessions.current.delete(id);
-      releaseDisplayCanvas(id);
+      // A session made again for the copy keeps the frame on screen until its own first frame.
+      if (!same) releaseDisplayCanvas(id);
     }
     const redraw = () => {
       recordFrame();
@@ -233,7 +247,7 @@ export function useVideoPlayback({
     return () => {
       cancelled = true;
     };
-  }, [designId, videos, media, proxyReady]);
+  }, [designId, videos, media, proxyReady, playing]);
 
   useEffect(() => {
     const entries = sessions.current;
@@ -320,6 +334,7 @@ export function useVideoPlayback({
   useEffect(() => {
     // Runs in the same task as the tap on play, which iOS needs to let the sound start.
     const onState = () => {
+      holdProxyWork(playhead.playing);
       if (playhead.playing) {
         audio.start(clips(), playhead.time);
         playhead.clock = () => audio.time();
@@ -335,6 +350,7 @@ export function useVideoPlayback({
     return () => {
       stopTime();
       stopState();
+      holdProxyWork(false);
       audio.stop();
       playhead.clock = null;
     };

@@ -1,7 +1,8 @@
 import { BufferTarget, Conversion, Mp4OutputFormat, Output } from "mediabunny";
 
+import { WorkGate } from "../model/work-gate";
 import { readFile, removeFile } from "../storage/opfs";
-import { openVideo } from "./media-input";
+import { openGatedVideo } from "./gated-source";
 import { mediaKey, saveFile } from "./media-store";
 
 /** The short side of the preview copy: sharp enough for a phone's canvas, light enough for a weak phone to decode. */
@@ -18,6 +19,15 @@ const ready = new Set<string>();
 const skipped = new Set<string>();
 const building = new Map<string, Promise<boolean>>();
 let queue: Promise<unknown> = Promise.resolve();
+
+/** Held while the design plays, so making a copy never takes the decoder and the CPU from the playback. */
+const work = new WorkGate();
+
+/** Holds the making of preview copies where it is (while playing), or lets it go on. */
+export const holdProxyWork = (hold: boolean) => {
+  if (hold) work.pause();
+  else work.resume();
+};
 
 const even = (value: number) => Math.max(2, Math.round(value / 2) * 2);
 
@@ -48,7 +58,7 @@ export async function dropProxy(designId: string, mediaId: string) {
 }
 
 async function convert(original: Blob): Promise<Blob | null> {
-  const input = openVideo(original);
+  const input = openGatedVideo(original, work);
   try {
     const track = await input.getPrimaryVideoTrack();
     if (!track) return null;
@@ -102,7 +112,8 @@ async function build(
 
 /**
  * Makes the 360p preview copy of a video in the background, one at a time (two conversions would take a weak
- * phone's decoder from the playback). Resolves to whether a copy is there now. Never throws: without a copy
+ * phone's decoder from the playback), and only while the design does not play (see `holdProxyWork`).
+ * Resolves to whether a copy is there now. Never throws: without a copy
  * the editor simply previews the original.
  */
 export function ensureProxy(
