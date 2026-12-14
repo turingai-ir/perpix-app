@@ -8,11 +8,18 @@ import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionObject } from "../caption-model";
 import { sampleOf, withPreset } from "../caption-style";
+import { BUILT_IN_PRESETS } from "../presets/built-in";
 import { usePresets } from "../presets/use-presets";
 import { groupPresets } from "./filter-presets";
 import { PresetCard } from "./preset-card";
 
 const SEARCH_FROM = 6;
+
+const GROUP_TITLES = {
+  ready: "readyStyles",
+  system: "systemStyles",
+  mine: "myStyles",
+} as const;
 
 interface TemplatesTabProps {
   object: CaptionObject;
@@ -25,9 +32,9 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
   const presets = usePresets();
   const [query, setQuery] = useState("");
   const sample = useMemo(() => sampleOf(object.words), [object.words]);
-  const all = groupPresets(presets.data, "");
+  const all = groupPresets(presets.data, "", BUILT_IN_PRESETS);
   const total = all.reduce((sum, group) => sum + group.items.length, 0);
-  const groups = groupPresets(presets.data, query);
+  const groups = groupPresets(presets.data, query, BUILT_IN_PRESETS);
 
   return (
     <div className="flex flex-col gap-group" aria-busy={presets.isPending}>
@@ -67,10 +74,7 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
         </Typography>
       ) : null}
       {groups.map(({ key, items }) => {
-        const title =
-          key === "system"
-            ? t("features.studio.caption.systemStyles")
-            : t("features.studio.caption.myStyles");
+        const title = t(`features.studio.caption.${GROUP_TITLES[key]}`);
         return (
           <section
             key={key}

@@ -35,4 +35,19 @@ describe("groupPresets", () => {
     expect(groupPresets(data, "classic").map((g) => g.key)).toEqual(["system"]);
     expect(groupPresets(data, "zzz")).toEqual([]);
   });
+
+  it("puts the ready-made styles first, even before anything has loaded", () => {
+    const ready = [preset("style_01", "Ready")];
+    expect(groupPresets(undefined, "", ready).map((g) => g.key)).toEqual([
+      "ready",
+    ]);
+    expect(groupPresets(data, "", ready).map((g) => g.key)).toEqual([
+      "ready",
+      "system",
+      "mine",
+    ]);
+    expect(groupPresets(data, "ready", ready).map((g) => g.key)).toEqual([
+      "ready",
+    ]);
+  });
 });
