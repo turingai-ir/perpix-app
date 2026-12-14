@@ -177,8 +177,8 @@ const chipVariants = cva(
   {
     variants: {
       variant: {
-        glass: "glass text-foreground hover:brightness-105",
-        flat: "glass-flat text-foreground",
+        glass: "text-foreground hover:brightness-105",
+        flat: "text-foreground",
         solid: "bg-muted text-foreground hover:bg-muted/80",
         outline:
           "border border-border bg-transparent text-foreground hover:bg-foreground/6",
@@ -205,6 +205,10 @@ const chipVariants = cva(
       },
     },
     compoundVariants: [
+      // The surface is chosen here, not in `variant`: `.glass-tinted` comes before `.glass` in the stylesheet, so a
+      // chip wearing both would show plain glass. A selected chip swaps the surface instead of adding to it.
+      { variant: "glass", selected: false, className: "glass" },
+      { variant: "flat", selected: false, className: "glass-flat" },
       {
         variant: "glass",
         selected: true,
@@ -414,7 +418,12 @@ function Chip({
         disabled: isInteractive && !render ? isDisabled : undefined,
         onClick: isInteractive ? handleToggleOrClick : undefined,
         className: cn(
-          chipVariants({ variant: resolvedVariant, size, shape }),
+          chipVariants({
+            variant: resolvedVariant,
+            selected: isSelected,
+            size,
+            shape,
+          }),
           isInteractive &&
             "pressable cursor-pointer focus-ring active:scale-[0.97]",
           isDisabled && "pointer-events-none opacity-45",
