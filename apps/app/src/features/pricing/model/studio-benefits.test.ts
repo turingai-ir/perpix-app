@@ -7,7 +7,7 @@ type Plan = Parameters<typeof studioBenefits>[0];
 const plan = (studio: Record<string, number>, changes: Partial<Plan> = {}) =>
   ({
     scopes: ["studio:read", "studio:write"],
-    allowed_models: ["GOOGLE_GEMINI_TRANSCRIBE_1"],
+    allowed_models: ["GOOGLE_GEMINI_3_5_TRANSCRIBE"],
     settings: { studio },
     ...changes,
   }) as Plan;
