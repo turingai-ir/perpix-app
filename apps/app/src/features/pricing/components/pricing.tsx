@@ -2,6 +2,8 @@ import type { FC } from "react";
 
 import { Button } from "@perpix/ui/components/button";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
+import { Tabs, TabsList, TabsTrigger } from "@perpix/ui/components/tabs";
+import type { SchemaSubscriptionKind } from "@/shared/api";
 import LoadingSection from "@/shared/components/loading-section";
 import ErrorSection from "@/shared/components/error-section";
 import {
@@ -21,6 +23,8 @@ export const PricingFeature: FC = () => {
     t,
     open,
     handleOpenChange,
+    kind,
+    handleKindChange,
     closePricingFeature,
     plansState,
     plans,
@@ -50,6 +54,26 @@ export const PricingFeature: FC = () => {
             {t(headerDescription)}
           </SheetDescription>
         </SheetHeader>
+
+        <Tabs
+          value={kind}
+          onValueChange={(value) =>
+            handleKindChange(value as SchemaSubscriptionKind)
+          }
+          className="px-4 sm:px-6"
+        >
+          <TabsList
+            variant="segmented"
+            aria-label={t("features.pricing.kindsLabel")}
+          >
+            <TabsTrigger value="core">
+              {t("features.pricing.kinds.core")}
+            </TabsTrigger>
+            <TabsTrigger value="caption">
+              {t("features.pricing.kinds.caption")}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {open && plansState.isLoading ? (
           <LoadingSection variant="dialog" />

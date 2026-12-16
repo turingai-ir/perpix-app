@@ -19,7 +19,7 @@ for (const sameSession of [true, false]) {
           },
         }),
       );
-      await page.route("**/api/v1/user/subscription/active", (route) =>
+      await page.route("**/api/v1/user/subscription/active**", (route) =>
         route.fulfill({
           json: {
             plan: {

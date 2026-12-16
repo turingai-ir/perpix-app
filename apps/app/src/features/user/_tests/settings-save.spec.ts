@@ -19,7 +19,7 @@ test("saving profile information keeps the saved fields during refetch", async (
       },
     }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({
       json: {
         plan: { name: "starter", display_name: "Starter", is_default: false },

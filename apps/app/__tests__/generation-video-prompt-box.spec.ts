@@ -1776,7 +1776,7 @@ function getModelDetail() {
 async function mockNanoBananaApi(page: Page) {
   const model = getNanoBananaModelDetail();
 
-  await page.route("**/user/subscription/active", async (route) => {
+  await page.route("**/user/subscription/active**", async (route) => {
     await route.fulfill({
       contentType: "application/json",
       body: JSON.stringify({

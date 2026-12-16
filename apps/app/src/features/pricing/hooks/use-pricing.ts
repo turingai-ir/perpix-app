@@ -5,6 +5,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import type {
   SchemaSubscriptionPlanListResponse,
+  SchemaSubscriptionKind,
   SchemaSubscriptionPlanResponse,
   SchemaUserSubscriptionResponse,
 } from "@/shared/api";
@@ -152,23 +153,34 @@ export function usePricing() {
   const handleOpenChange = useCallback(
     (nextOpen: boolean) => {
       if (nextOpen) {
-        openPricingFeature({ requiredModelNames, requiredScopes });
+        openPricingFeature({ kind, requiredModelNames, requiredScopes });
         return;
       }
       closePricingFeature();
     },
     [
       closePricingFeature,
+      kind,
       openPricingFeature,
       requiredModelNames,
       requiredScopes,
     ],
   );
 
+  // Switching the plan kind drops what the old one required: those scopes belong to the other product.
+  const handleKindChange = useCallback(
+    (nextKind: SchemaSubscriptionKind) => {
+      if (nextKind !== kind) openPricingFeature({ kind: nextKind });
+    },
+    [kind, openPricingFeature],
+  );
+
   return {
     t,
     open,
     handleOpenChange,
+    kind,
+    handleKindChange,
     closePricingFeature,
     plansState,
     plans,

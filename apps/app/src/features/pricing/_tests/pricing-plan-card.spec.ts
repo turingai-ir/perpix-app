@@ -23,10 +23,10 @@ test("plan card shows description, prices and gift credit only", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.route("**/api/v1/user/subscription/plans", (route) =>
+  await page.route("**/api/v1/user/subscription/plans**", (route) =>
     route.fulfill({ json: { items: [plan] } }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({ status: 404, json: {} }),
   );
   await page.goto("/generation/image", { waitUntil: "domcontentloaded" });
@@ -69,10 +69,10 @@ test("plan card says what the studio gives and which subtitle limits it has", as
       },
     },
   };
-  await page.route("**/api/v1/user/subscription/plans", (route) =>
+  await page.route("**/api/v1/user/subscription/plans**", (route) =>
     route.fulfill({ json: { items: [studioPlan] } }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({ status: 404, json: {} }),
   );
   await page.goto("/generation/image", { waitUntil: "domcontentloaded" });

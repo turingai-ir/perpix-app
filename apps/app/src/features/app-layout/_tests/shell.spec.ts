@@ -47,7 +47,7 @@ const mockDashboardApi = async (page: Page) => {
       },
     }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({
       json: {
         uuid: "subscription-1",

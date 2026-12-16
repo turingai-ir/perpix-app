@@ -52,7 +52,7 @@ export async function mockAppShellApis(page: Page): Promise<void> {
       json: { wallet_uuid: CHALLENGE_ID, balance_usdmicro: 0, is_active: true },
     }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({
       json: {
         uuid: CHALLENGE_ID,

@@ -1746,6 +1746,12 @@ export interface components {
              * @default null
              */
             readonly required_scopes: readonly string[] | null;
+            /**
+             * Required Kind
+             * @description Subscription kind (core or caption) the user has to buy to perform the operation.
+             * @default null
+             */
+            readonly required_kind: string | null;
         };
         /** AuthStartRequest */
         readonly AuthStartRequest: {

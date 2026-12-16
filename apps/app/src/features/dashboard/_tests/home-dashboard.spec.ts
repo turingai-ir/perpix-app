@@ -47,7 +47,7 @@ const mockDashboardApi = async (page: Page) => {
       },
     }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({
       json: {
         uuid: "subscription-1",
@@ -262,7 +262,7 @@ test("turns video generation into an immersive persistent workspace", async ({
     }
     return route.fulfill({ json: [videoModel] });
   });
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({
       json: {
         uuid: "video-subscription",

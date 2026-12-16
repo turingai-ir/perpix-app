@@ -423,6 +423,11 @@
         "dailyMinutes": "روزی تا {{value}} دقیقه ویدیو",
         "monthlyMinutes": "ماهی تا {{value}} دقیقه ویدیو"
       },
+      "kindsLabel": "نوع اشتراک",
+      "kinds": {
+        "core": "تولید عکس و ویدیو",
+        "caption": "زیرنویس"
+      },
       "upgradeTitle": "ارتقای اشتراک",
       "captionTitle": "اشتراک زیرنویس",
       "captionDescription": "برای زیرنویس بیشتر، یکی از بسته‌های ماهانهٔ زیر رو انتخاب کن.",

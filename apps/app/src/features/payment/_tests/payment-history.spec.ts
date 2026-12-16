@@ -45,7 +45,7 @@ for (const taxAmount of ["2010", "0"]) {
         json: { wallet_uuid: intentUuid, balance_usdmicro: 0, is_active: true },
       });
     });
-    await page.route("**/api/v1/user/subscription/active", (route) =>
+    await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({ json: { plan: { uuid: "plan-1", is_default: false } } }),
     );
     let detailsCount = 0;

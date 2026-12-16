@@ -92,10 +92,10 @@ export async function mockShell(page: Page, options: MockOptions = {}) {
       },
     });
   });
-  await page.route("**/api/v1/user/subscription/plans", (route) =>
+  await page.route("**/api/v1/user/subscription/plans**", (route) =>
     route.fulfill({ json: { items: [FREE, BASIC, PRO, MAX] } }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({
       json: {
         uuid: "s",

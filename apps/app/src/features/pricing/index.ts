@@ -5,6 +5,7 @@ export * from "./hooks/use-pricing-feature";
 export * from "./hooks/use-pricing";
 export * from "./model/plan-tiers";
 export * from "./model/allowed-models";
+export * from "./model/upgrade-required";
 export * from "./hooks/use-plan-tiers";
 export * from "./hooks/pricing-state";
 export * from "./model/types";

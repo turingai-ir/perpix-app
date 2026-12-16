@@ -181,7 +181,7 @@ test.describe("App sidebar", () => {
   });
 
   test("loads the pricing sheet when it is first opened", async ({ page }) => {
-    await page.route("**/api/v1/user/subscription/active", (route) =>
+    await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({
         json: {
           uuid: "free-subscription",

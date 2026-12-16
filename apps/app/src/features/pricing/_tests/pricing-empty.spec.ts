@@ -37,14 +37,14 @@ for (const scenario of [
     await page.setViewportSize({ width: 375, height: 812 });
     const items = scenario === "no-plans" ? [] : [...excludedPlans];
     if (scenario === "eligible-plan") items.push(eligiblePlan);
-    await page.route("**/api/v1/user/subscription/plans", (route) =>
+    await page.route("**/api/v1/user/subscription/plans**", (route) =>
       route.fulfill({ json: { items } }),
     );
     await page.goto("/generation/image", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("combobox").filter({ hasText: "Nano Banana" }),
     ).toBeVisible();
-    await page.route("**/api/v1/user/subscription/active", (route) =>
+    await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({
         json: { plan: { ...eligiblePlan, uuid: "current-plan" } },
       }),

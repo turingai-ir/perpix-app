@@ -55,7 +55,7 @@ for (const viewport of [
         },
       }),
     );
-    await page.route("**/api/v1/user/subscription/active", (route) =>
+    await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({
         json: {
           plan: { name: "starter", display_name: "Starter", is_default: false },

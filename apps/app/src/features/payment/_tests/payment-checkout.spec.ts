@@ -33,7 +33,7 @@ for (const delayedDetails of [false, true]) {
         },
       }),
     );
-    await page.route("**/api/v1/user/subscription/active", (route) =>
+    await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({ json: { plan: { uuid: "plan-1", is_default: false } } }),
     );
     await page.route("**/api/v1/payment-events", (route) =>
@@ -163,12 +163,12 @@ for (const viewport of [
     await page.route("**/api/v1/wallet", (route) =>
       route.fulfill({ status: 503, json: { detail: "unavailable" } }),
     );
-    await page.route("**/api/v1/user/subscription/active", (route) =>
+    await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({
         json: { plan: { uuid: "default-plan", is_default: true } },
       }),
     );
-    await page.route("**/api/v1/user/subscription/plans", (route) =>
+    await page.route("**/api/v1/user/subscription/plans**", (route) =>
       route.fulfill({
         json: {
           items: [

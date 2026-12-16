@@ -118,7 +118,7 @@ test.describe("sidebar plan card", () => {
   }) => {
     const errors = trackErrors(page);
     await mockShell(page);
-    await page.route("**/api/v1/user/subscription/active", (route) =>
+    await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({ status: 500, json: { detail: "boom" } }),
     );
     await page.goto("/");

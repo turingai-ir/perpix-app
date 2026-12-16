@@ -24,7 +24,7 @@ for (const storageUnavailable of [false, true]) {
           },
         }),
       );
-      await page.route("**/api/v1/user/subscription/active", (route) =>
+      await page.route("**/api/v1/user/subscription/active**", (route) =>
         route.fulfill({
           json: {
             plan: {

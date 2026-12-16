@@ -22,7 +22,7 @@ async function setup(page: Page) {
   await page.route("**/api/v1/wallet", (route) =>
     route.fulfill({ status: 503, json: {} }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({ status: 503, json: {} }),
   );
   await page.route("**/api/v1/user/me", (route) => {

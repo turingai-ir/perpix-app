@@ -79,7 +79,7 @@ async function mockAccount(page: Page) {
       },
     }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({ json: { plan: { is_default: false } } }),
   );
 }

@@ -42,10 +42,10 @@ async function setup(
   await page.route("**/api/v1/user/me", (route) =>
     route.fulfill({ json: { uuid: "u", name: "T", email: "t@example.com" } }),
   );
-  await page.route("**/api/v1/user/subscription/plans", (route) =>
+  await page.route("**/api/v1/user/subscription/plans**", (route) =>
     route.fulfill({ json: { items: [free, pro, max] } }),
   );
-  await page.route("**/api/v1/user/subscription/active", (route) =>
+  await page.route("**/api/v1/user/subscription/active**", (route) =>
     route.fulfill({
       json: {
         uuid: "s",

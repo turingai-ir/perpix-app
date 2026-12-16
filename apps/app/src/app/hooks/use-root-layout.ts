@@ -12,7 +12,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { getViewportBreakpoints } from "@/shared/hooks/use-viewport-breakpoint";
 import { appEventBus } from "@/shared/lib/event-bus";
 import { useAuthStatus, useSessionLifecycle } from "@/features/auth";
-import { usePricingFeature } from "@/features/pricing";
+import { parseUpgradeRequired, usePricingFeature } from "@/features/pricing";
 import { useCloseSidebar } from "@/features/app-layout";
 
 const AUTH_ENDPOINT_PREFIX = "/api/v1/auth/";
@@ -68,17 +68,7 @@ export function useRootLayout() {
         error.response.status === HttpStatus.UPGRADE_REQUIRED
       ) {
         const parsedError = await error.parseJson();
-        const requiredScopes =
-          typeof parsedError === "object" &&
-          parsedError !== null &&
-          "required_scopes" in parsedError &&
-          Array.isArray(parsedError.required_scopes)
-            ? parsedError.required_scopes.filter(
-                (scope): scope is string => typeof scope === "string",
-              )
-            : [];
-
-        openPricingFeature({ requiredScopes });
+        openPricingFeature(parseUpgradeRequired(parsedError));
       }
 
       if (
