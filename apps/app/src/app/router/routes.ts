@@ -75,6 +75,12 @@ export const APP_ROUTES_KEY = {
       },
     },
   },
+  checkout: {
+    path: "/checkout",
+    meta: {
+      title: "pages.checkout.title",
+    },
+  },
   payment: {
     result: {
       path: "/payment/verify/:paymentUuid",

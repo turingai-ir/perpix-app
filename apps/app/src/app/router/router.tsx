@@ -115,6 +115,13 @@ export const router = createBrowserRouter([
             ],
           },
           {
+            path: APP_ROUTES_KEY.checkout.path,
+            lazy: lazyPage(() => import("@/pages/checkout/page")),
+            handle: {
+              title: APP_ROUTES_KEY.checkout.meta.title,
+            },
+          },
+          {
             path: APP_ROUTES_KEY.profile.root.path,
             lazy: lazyPage(() => import("@/pages/profile/layout")),
             children: [
