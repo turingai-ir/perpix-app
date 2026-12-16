@@ -69,6 +69,13 @@ function usesSoftwareRenderer(): boolean {
 
 function detectHardwareQuality(nav: NavigatorHints = navigator): VisualQuality {
   if (nav.connection?.saveData) return "lite";
+  // Phones and mobile WebViews (e.g. Capacitor) avoid WebGL backdrops and blur by default.
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia("(pointer: coarse)").matches
+  ) {
+    return "lite";
+  }
   if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return "lite";
   if (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency < 4) return "lite";
   return usesSoftwareRenderer() ? "lite" : "full";

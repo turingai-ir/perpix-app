@@ -36,6 +36,12 @@ export const APP_ROUTES_KEY = {
         title: "pages.profile.settings.title",
       },
     },
+    preferences: {
+      path: "/profile/preferences",
+      meta: {
+        title: "pages.profile.preferences.title",
+      },
+    },
     payments: {
       path: "/profile/payments",
       meta: {

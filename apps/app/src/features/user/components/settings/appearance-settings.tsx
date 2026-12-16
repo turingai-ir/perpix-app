@@ -10,7 +10,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { globalAtom } from "@/shared/state";
 import { THEMES, type Theme } from "@/shared/utils/consts-only";
-import { useEditUserInfo } from "../../hooks/user-queries";
+import { useEditUserInfo, useUser } from "../../hooks/user-queries";
 import { SettingsSection } from "./settings-section";
 
 const CHOICES = [
@@ -23,6 +23,7 @@ const CHOICES = [
 export const AppearanceSettings: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const [state, setState] = useAtom(globalAtom);
+  const { data: user } = useUser();
   const { mutate: editUserInfo } = useEditUserInfo();
 
   return (
@@ -39,7 +40,14 @@ export const AppearanceSettings: FC = () => {
           const theme = value[0] as Theme | undefined;
           if (!theme || theme === state.theme) return;
           setState((current) => ({ ...current, theme }));
-          editUserInfo({ body: { user_setting: { web_app: { theme } } } });
+          editUserInfo({
+            body: {
+              user_setting: {
+                ...user?.user_setting,
+                web_app: { ...user?.user_setting?.web_app, theme },
+              },
+            },
+          });
         }}
       >
         {CHOICES.map(({ theme, icon: Icon }) => (

@@ -3,6 +3,7 @@ import {
   CreditCardIcon,
   HistoryIcon,
   SettingsIcon,
+  UserRoundIcon,
 } from "@animateicons/react/lucide";
 import { NavLink } from "react-router";
 
@@ -15,6 +16,11 @@ const ITEMS = [
   {
     to: APP_ROUTES_KEY.profile.settings.path,
     label: "pages.profile.settings.accountDetails",
+    icon: UserRoundIcon,
+  },
+  {
+    to: APP_ROUTES_KEY.profile.preferences.path,
+    label: "pages.profile.preferences.title",
     icon: SettingsIcon,
   },
   {

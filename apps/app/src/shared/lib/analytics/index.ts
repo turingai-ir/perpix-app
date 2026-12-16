@@ -1,4 +1,4 @@
-import Clarity from "@microsoft/clarity";
+type ClarityApi = typeof import("@microsoft/clarity").default;
 
 const CLARITY_PROJECT_ID = import.meta.env.VITE_APP_CLARITY_PROJECT_ID;
 /** Development stays off unless VITE_APP_CLARITY_IN_DEV=true, to try Clarity on localhost. */
@@ -10,6 +10,7 @@ const IS_CLARITY_ENABLED =
 const MAX_UPGRADES = 3;
 
 let started = false;
+let clarityApi: ClarityApi | null = null;
 let upgrades = 0;
 const reportedErrors = new Set<string>();
 /** Latest value per tag, kept until Clarity has started. */
@@ -39,8 +40,10 @@ function initAnalytics() {
   window.addEventListener("load", () => setTimeout(start, 0), { once: true });
 }
 
-function startClarity() {
-  run(() => {
+async function startClarity() {
+  try {
+    const { default: Clarity } = await import("@microsoft/clarity");
+    clarityApi = Clarity;
     Clarity.init(CLARITY_PROJECT_ID as string);
     Clarity.setTag("release", __APP_RELEASE__);
     Clarity.setTag(
@@ -51,32 +54,38 @@ function startClarity() {
     );
     pendingTags.forEach((value, key) => Clarity.setTag(key, value));
     pendingTags.clear();
-  });
+  } catch {
+    // Analytics must never break the app.
+  }
 }
 
 /** A filter dimension in Clarity. Values must carry no user data. */
 function setAnalyticsTag(key: string, value: string) {
-  if (!started) {
+  if (!started || !clarityApi) {
     pendingTags.set(key, value);
     return;
   }
-  run(() => Clarity.setTag(key, value));
+  const api = clarityApi;
+  run(() => api.setTag(key, value));
 }
 
 /** A named moment to filter sessions by, such as a finished generation. */
 function trackEvent(name: string) {
-  run(() => Clarity.event(name));
+  if (!clarityApi) return;
+  const api = clarityApi;
+  run(() => api.event(name));
 }
 
 /** Marks the session as a failure so Clarity keeps and surfaces its recording. */
 function trackError(name: string) {
-  if (reportedErrors.has(name)) return;
+  if (reportedErrors.has(name) || !clarityApi) return;
   reportedErrors.add(name);
+  const api = clarityApi;
   run(() => {
-    Clarity.event(`error:${name}`);
+    api.event(`error:${name}`);
     if (upgrades >= MAX_UPGRADES) return;
     upgrades += 1;
-    Clarity.upgrade("error");
+    api.upgrade("error");
   });
 }
 

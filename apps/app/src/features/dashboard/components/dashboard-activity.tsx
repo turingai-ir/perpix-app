@@ -16,7 +16,7 @@ import type { SchemaAiTaskResponse } from "@/shared/api";
 import { ErrorState } from "@/shared/components/error-state";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { dayjs } from "@/shared/lib/dayjs";
+import { formatJalaliDateTime } from "@/shared/lib/date";
 import { cn } from "@/shared/lib/utils";
 import { DashboardSectionHeader } from "./dashboard-parts";
 
@@ -112,10 +112,7 @@ export function DashboardActivity({
                       : t("pages.root.dashboard.activity.image")}
                   </Typography>
                   <Typography variant="caption" tone="muted" truncate>
-                    {dayjs(task.created_at)
-                      .calendar("jalali")
-                      .locale("fa")
-                      .format("YYYY/MM/DD · HH:mm")}
+                    {formatJalaliDateTime(task.created_at, " · ")}
                   </Typography>
                 </span>
                 <Badge

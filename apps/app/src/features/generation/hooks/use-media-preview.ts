@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 
 import { isMissingFilePreview, useFilePreview } from "@/features/file-manager";
 import { useAppTranslate } from "@/shared/hooks";

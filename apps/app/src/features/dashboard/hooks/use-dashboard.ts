@@ -1,4 +1,4 @@
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { resolveAllowedModelNames } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -18,26 +18,41 @@ const subscribeOnline = (onStoreChange: () => void) => {
 const getOnline = () =>
   typeof navigator === "undefined" ? true : navigator.onLine;
 
+const EMPTY_MODELS: readonly string[] = [];
+
 export function useDashboard() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const pageRef = useRef<HTMLDivElement>(null);
   useDashboardVisualQuality(pageRef);
   const isOnline = useSyncExternalStore(subscribeOnline, getOnline, () => true);
   const account = useDashboardAccount();
-  const allowedModels =
-    resolveAllowedModelNames(
-      account.subscription,
-      account.captionSubscription,
-    ) ?? [];
+  const allowedModels = useMemo(
+    () =>
+      resolveAllowedModelNames(
+        account.subscription,
+        account.captionSubscription,
+      ) ?? EMPTY_MODELS,
+    [account.subscription, account.captionSubscription],
+  );
   const content = useDashboardContent(allowedModels);
-  const queries = [
-    account.subscriptionState,
-    account.transactionsState,
-    account.walletState,
-    content.filesState,
-    content.modelsState,
-    content.tasksState,
-  ];
+  const queries = useMemo(
+    () => [
+      account.subscriptionState,
+      account.transactionsState,
+      account.walletState,
+      content.filesState,
+      content.modelsState,
+      content.tasksState,
+    ],
+    [
+      account.subscriptionState,
+      account.transactionsState,
+      account.walletState,
+      content.filesState,
+      content.modelsState,
+      content.tasksState,
+    ],
+  );
   const hasPartialError = queries.some((state) => state.isError);
   const retryFailed = useCallback(() => {
     for (const state of queries) {

@@ -1,48 +1,68 @@
-import type { FC } from "react";
-import { Link as RouterLink } from "react-router";
-import { CoinsIcon } from "@animateicons/react/lucide";
+import { useCallback, useState, type FC } from "react";
 
-import { Button } from "@perpix/ui/components/button";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@perpix/ui/components/tabs";
-import { Typography } from "@perpix/ui/components/typography";
-import { APP_ROUTES_KEY } from "@/app/router/routes";
-import { formatTokenAmount } from "@/shared/utils";
 import { useDashboard } from "../hooks/use-dashboard";
+import { useDashboardOnboarding } from "../hooks/use-dashboard-onboarding";
 import { DashboardAccount } from "./dashboard-account";
 import { DashboardActivity } from "./dashboard-activity";
 import { DashboardCreativeCommand } from "./dashboard-creative-command";
 import { DashboardFiles } from "./dashboard-files";
+import { DashboardHeroHeader } from "./dashboard-hero-header";
 import { DashboardModels } from "./dashboard-models";
+import { DashboardOnboardingGuide } from "./dashboard-onboarding-guide";
 import { DashboardResume } from "./dashboard-resume";
 import { DashboardTransactions } from "./dashboard-transactions";
 
-type DayPart = "morning" | "afternoon" | "evening" | "night";
-
-const getDayPart = (hour: number): DayPart => {
-  if (hour >= 5 && hour < 12) return "morning";
-  if (hour >= 12 && hour < 17) return "afternoon";
-  if (hour >= 17 && hour < 21) return "evening";
-  return "night";
-};
+const EMPTY_PREVIEWS: Record<string, { preview_url?: string; download_url?: string }> = {};
+const EMPTY_TRANSACTIONS: never[] = [];
 
 export const DashboardPage: FC = () => {
-  const { t, pageRef, account, content } = useDashboard();
+  const { t, pageRef, isOnline, account, content } = useDashboard();
+  const {
+    shouldShow: showOnboarding,
+    minimized: onboardingMinimized,
+    toggleMinimized,
+    dismissOnboarding,
+  } = useDashboardOnboarding(account.user);
+  const [activeTab, setActiveTab] = useState("activity");
+  const { filesState, modelsState, tasksState } = content;
+  const { transactionsState } = account;
 
-  const displayName =
-    account.user?.name ||
-    account.user?.phone_number ||
-    t("pages.root.dashboard.welcome.defaultName");
+  const refetchFiles = useCallback(() => void filesState.refetch(), [filesState]);
+  const refetchModels = useCallback(() => void modelsState.refetch(), [modelsState]);
+  const refetchTasks = useCallback(() => void tasksState.refetch(), [tasksState]);
+  const refetchTransactions = useCallback(
+    () => void transactionsState.refetch(),
+    [transactionsState],
+  );
+
+  const isUserLoading = account.userState.isPending && !account.user;
+  const isWalletLoading = account.walletState.isPending && !account.wallet;
+  const isSubscriptionLoading =
+    account.subscriptionState.isPending && !account.subscription;
   const lastStatus =
     content.tasks[0]?.messages[content.tasks[0].messages.length - 1]
       ?.task_status;
   const isWorking = lastStatus === "PENDING" || lastStatus === "IN_PROGRESS";
-  const balance = formatTokenAmount(account.wallet?.balance_usdmicro ?? 0);
-  const dayPart = getDayPart(new Date().getHours());
+
+  const hasImageTask =
+    content.tasks.some((task) => task.task_type === "IMAGE") ||
+    content.files.some((file) => file.content_type?.startsWith("image/"));
+  const hasVideoTask =
+    content.tasks.some((task) => task.task_type === "VIDEO") ||
+    content.files.some((file) => file.content_type?.startsWith("video/"));
+  const hasStudioVisited = (() => {
+    try {
+      return window.localStorage.getItem("perpix:studio-visited") === "1";
+    } catch {
+      return false;
+    }
+  })();
 
   return (
     <div
@@ -51,44 +71,30 @@ export const DashboardPage: FC = () => {
       data-dashboard-page
     >
       <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-block px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-6 sm:gap-section sm:px-5 sm:py-6">
-        {/* Greeting: large title + one line of context, token balance on the side */}
-        <header className="flex items-end justify-between gap-3 pt-2">
-          <div className="min-w-0">
-            <Typography variant="title-1" render={<h1 />} truncate>
-              {t(`pages.root.dashboard.welcome.greeting.${dayPart}`, {
-                name: displayName,
-              })}
-            </Typography>
-            <Typography variant="subhead" tone="muted" truncate>
-              {isWorking
-                ? t("pages.root.dashboard.welcome.working")
-                : t("pages.root.dashboard.welcome.prompt")}
-            </Typography>
-          </div>
-          <Button
-            variant="glass"
-            size="sm"
-            shape="pill"
-            nativeButton={false}
-            render={
-              <RouterLink
-                to={APP_ROUTES_KEY.profile.walletTransactions.path}
-                viewTransition
-              />
-            }
-            className="shrink-0 gap-1.5"
-          >
-            <CoinsIcon className="size-4 text-primary" aria-hidden />
-            <Typography
-              render={<span />}
-              variant="footnote"
-              weight="semibold"
-              numeric
-            >
-              {t("pages.root.dashboard.tokenPill", { balance })}
-            </Typography>
-          </Button>
-        </header>
+        <DashboardHeroHeader
+          user={account.user}
+          wallet={account.wallet}
+          subscription={account.subscription}
+          captionSubscription={account.captionSubscription}
+          tasks={content.tasks}
+          files={content.files}
+          isOnline={isOnline}
+          isUserLoading={isUserLoading}
+          isWalletLoading={isWalletLoading}
+          isSubscriptionLoading={isSubscriptionLoading}
+          isWorking={isWorking}
+        />
+
+        {showOnboarding && (
+          <DashboardOnboardingGuide
+            hasImageTask={hasImageTask}
+            hasVideoTask={hasVideoTask}
+            hasStudioVisited={hasStudioVisited}
+            minimized={onboardingMinimized}
+            onToggleMinimize={toggleMinimized}
+            onDismiss={dismissOnboarding}
+          />
+        )}
 
         {/* Native 3-tile App Launchpad + PixiJS Live Stage */}
         <div data-dashboard-hero>
@@ -103,20 +109,20 @@ export const DashboardPage: FC = () => {
           files={content.files}
           isLoading={content.filesState.isPending}
           isError={content.filesState.isError}
-          onRetry={() => void content.filesState.refetch()}
-          previews={content.previewsState.data ?? {}}
+          onRetry={refetchFiles}
+          previews={content.previewsState.data ?? EMPTY_PREVIEWS}
         />
 
         {/* Featured Tools & Models Snap Carousel */}
         <DashboardModels
           isLoading={content.modelsState.isPending}
           isError={content.modelsState.isError}
-          onRetry={() => void content.modelsState.refetch()}
+          onRetry={refetchModels}
           models={content.featuredModels}
         />
 
         {/* Native Segmented Tabs for Activity, Transactions & Account */}
-        <Tabs defaultValue="activity" className="min-w-0">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="min-w-0">
           <TabsList variant="glass" className="w-full">
             <TabsTrigger
               value="activity"
@@ -138,32 +144,38 @@ export const DashboardPage: FC = () => {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="activity" className="mt-3">
-            <DashboardActivity
-              isLoading={content.tasksState.isPending}
-              isError={content.tasksState.isError}
-              onRetry={() => void content.tasksState.refetch()}
-              tasks={content.tasks}
-            />
+            {activeTab === "activity" && (
+              <DashboardActivity
+                isLoading={content.tasksState.isPending}
+                isError={content.tasksState.isError}
+                onRetry={refetchTasks}
+                tasks={content.tasks}
+              />
+            )}
           </TabsContent>
           <TabsContent value="transactions" className="mt-3">
-            <DashboardTransactions
-              isLoading={account.transactionsState.isPending}
-              isError={account.transactionsState.isError}
-              onRetry={() => void account.transactionsState.refetch()}
-              transactions={account.transactions ?? []}
-            />
+            {activeTab === "transactions" && (
+              <DashboardTransactions
+                isLoading={account.transactionsState.isPending}
+                isError={account.transactionsState.isError}
+                onRetry={refetchTransactions}
+                transactions={account.transactions ?? EMPTY_TRANSACTIONS}
+              />
+            )}
           </TabsContent>
           <TabsContent value="account" className="mt-3">
-            <DashboardAccount
-              isLoading={
-                account.walletState.isPending ||
-                account.subscriptionState.isPending
-              }
-              captionSubscription={account.captionSubscription}
-              subscription={account.subscription}
-              user={account.user}
-              wallet={account.wallet}
-            />
+            {activeTab === "account" && (
+              <DashboardAccount
+                isLoading={
+                  account.walletState.isPending ||
+                  account.subscriptionState.isPending
+                }
+                captionSubscription={account.captionSubscription}
+                subscription={account.subscription}
+                user={account.user}
+                wallet={account.wallet}
+              />
+            )}
           </TabsContent>
         </Tabs>
       </div>

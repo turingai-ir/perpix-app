@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, type FC } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 
 import { useFileManager, useFilesPreviews } from "@/features/file-manager";
 import {

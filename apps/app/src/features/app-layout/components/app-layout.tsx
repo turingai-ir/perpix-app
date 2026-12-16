@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import { useCallback, useMemo, type CSSProperties, type FC } from "react";
 import { Outlet } from "react-router";
 import { RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 
@@ -9,7 +9,6 @@ import {
   AlertTitle,
 } from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
-import { Skeleton } from "@perpix/ui/components/skeleton";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { TooltipProvider } from "@perpix/ui/components/tooltip";
 import { useAppTranslate } from "@/shared/hooks";
@@ -40,6 +39,23 @@ export const AppLayout: FC = () => {
   const { pathname } = useLocation();
   const pendingPath = usePendingRoutePath();
 
+  const mainStyle = useMemo(
+    () =>
+      ({
+        "--sidebar-width": appLayoutState.isSidebarOpen
+          ? APP_LAYOUT_SIDEBAR_WIDTH
+          : "0px",
+      }) as CSSProperties,
+    [appLayoutState.isSidebarOpen],
+  );
+
+  const setScrollAreaRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (node) scrollAreaRef.current = node;
+    },
+    [scrollAreaRef],
+  );
+
   if (userState.isError) {
     return (
       <div className="mx-auto flex h-dvh w-full max-w-md items-center justify-center px-4">
@@ -64,21 +80,6 @@ export const AppLayout: FC = () => {
     );
   }
 
-  if (userState.isLoading || !userState.data) {
-    return (
-      <div className="mx-auto flex h-dvh w-full max-w-6xl flex-col gap-5 px-3 py-4 sm:px-5 sm:py-6">
-        <Skeleton className="h-14 w-full rounded-full" />
-        <Skeleton className="h-56 w-full rounded-panel" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Skeleton className="h-44 rounded-card" />
-          <Skeleton className="h-44 rounded-card" />
-          <Skeleton className="hidden h-44 rounded-card lg:block" />
-        </div>
-        <MobileBottomNav />
-      </div>
-    );
-  }
-
   return (
     <TooltipProvider>
       <ShellPullRefresh />
@@ -88,22 +89,14 @@ export const AppLayout: FC = () => {
 
       <main
         className="grid h-dvh w-full min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden transition-[grid-template-columns] duration-300 ease-in-out lg:grid-cols-[var(--sidebar-width,0px)_minmax(0,calc(100%-var(--sidebar-width,0px)))]"
-        style={{
-          ["--sidebar-width" as any]: appLayoutState.isSidebarOpen
-            ? APP_LAYOUT_SIDEBAR_WIDTH
-            : "0px",
-        }}
+        style={mainStyle}
       >
         <AppLayoutSidebar
           sidebarWidth={APP_LAYOUT_SIDEBAR_WIDTH}
           sidebarRef={sidebarRef}
         />
         <ScrollArea
-          ref={(r) => {
-            if (r) {
-              scrollAreaRef.current = r;
-            }
-          }}
+          ref={setScrollAreaRef}
           className="relative flex h-full max-h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
           viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-20 lg:pb-0"
         >

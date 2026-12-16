@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 
 import {
   useSignOutEverywhereMutation,
@@ -40,8 +40,7 @@ export function useSignOutActions() {
       const toastId = toast.warning(
         t("features.auth.toasts.signOutUnconfirmed"),
         {
-          onDismiss: stopListening,
-          onAutoClose: stopListening,
+          onClose: stopListening,
           action: {
             label: t("features.auth.toasts.signOutRetry"),
             onClick: () => {

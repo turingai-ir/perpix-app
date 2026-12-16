@@ -1,6 +1,6 @@
 import { useMemo, type FC } from "react";
 import { Link as RouterLink, useLocation } from "react-router";
-import { useImmerAtom } from "jotai-immer";
+import { useAtom } from "jotai";
 import {
   HouseIcon,
   ImageIcon,
@@ -30,7 +30,7 @@ const MENU_VALUE = "__menu__";
 export const MobileBottomNav: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { pathname } = useLocation();
-  const [appLayoutState, setAppLayoutState] = useImmerAtom(appLayoutAtom);
+  const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
 
   const items = [
     {
@@ -99,7 +99,7 @@ export const MobileBottomNav: FC = () => {
             onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
             onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
             onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
-            render={<RouterLink to={value} viewTransition />}
+            render={<RouterLink to={value} prefetch="intent" viewTransition />}
           />
         ))}
         <BottomNavigationItem
@@ -111,9 +111,10 @@ export const MobileBottomNav: FC = () => {
           onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
           onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
           onClick={() =>
-            setAppLayoutState((draft) => {
-              draft.isSidebarOpen = !draft.isSidebarOpen;
-            })
+            setAppLayoutState((current) => ({
+              ...current,
+              isSidebarOpen: !current.isSidebarOpen,
+            }))
           }
         />
       </BottomNavigationList>

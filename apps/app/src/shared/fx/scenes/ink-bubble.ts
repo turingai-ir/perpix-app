@@ -1,5 +1,3 @@
-import { Graphics } from "pixi.js";
-
 import type { FxSceneFactory } from "../engine";
 
 /**
@@ -8,7 +6,7 @@ import type { FxSceneFactory } from "../engine";
  */
 export const inkBubbleScene =
   (getTarget: () => HTMLElement | null): FxSceneFactory =>
-  ({ stage }) => {
+  ({ stage, Graphics }) => {
     const bubble = new Graphics();
     stage.addChild(bubble);
     let x = 0;

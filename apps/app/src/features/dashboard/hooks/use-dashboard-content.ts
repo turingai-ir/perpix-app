@@ -1,11 +1,15 @@
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import {
   FILE_MANAGER_ALLOWED_CONTENT_TYPES,
   useFilesPreviews,
   useInfiniteUserFiles,
 } from "@/features/file-manager";
-import { useReactQueryApi } from "@/shared/hooks/app";
+import {
+  dashboardTasksQueryOptions,
+  modelsQueryOptions,
+} from "../model/dashboard-queries";
 import type {
   SchemaAiRegistryModelSummary,
   SchemaAiTaskResponse,
@@ -13,11 +17,8 @@ import type {
 } from "@/shared/api";
 
 export function useDashboardContent(allowedModelNames: readonly string[]) {
-  const { useQuery } = useReactQueryApi();
-  const tasksState = useQuery("get", "/api/v1/ai-task", {
-    params: { query: { offset: 0, limit: 6 } },
-  });
-  const modelsState = useQuery("get", "/api/v1/ai-registry/models", undefined);
+  const tasksState = useQuery(dashboardTasksQueryOptions());
+  const modelsState = useQuery(modelsQueryOptions());
   const filesState = useInfiniteUserFiles({
     contentTypes: FILE_MANAGER_ALLOWED_CONTENT_TYPES,
     limit: 6,
@@ -25,8 +26,11 @@ export function useDashboardContent(allowedModelNames: readonly string[]) {
   const firstFilesPage = filesState.data?.pages[0] as unknown as
     | SchemaFileManagerUserFilesResponse
     | undefined;
-  const files = firstFilesPage?.files ?? [];
-  const fileUuids = files.flatMap((file) => (file.uuid ? [file.uuid] : []));
+  const files = useMemo(() => firstFilesPage?.files ?? [], [firstFilesPage]);
+  const fileUuids = useMemo(
+    () => files.flatMap((file) => (file.uuid ? [file.uuid] : [])),
+    [files],
+  );
   const previewsState = useFilesPreviews(
     fileUuids,
     !filesState.isError,
@@ -34,10 +38,17 @@ export function useDashboardContent(allowedModelNames: readonly string[]) {
   const tasksResponse = tasksState.data as unknown as
     | { items: readonly SchemaAiTaskResponse[] }
     | undefined;
-  const tasks = Array.from(tasksResponse?.items ?? []);
-  const models = Array.from(
-    (modelsState.data as unknown as readonly SchemaAiRegistryModelSummary[]) ??
-      [],
+  const tasks = useMemo(
+    () => Array.from(tasksResponse?.items ?? []),
+    [tasksResponse],
+  );
+  const models = useMemo(
+    () =>
+      Array.from(
+        (modelsState.data as unknown as readonly SchemaAiRegistryModelSummary[]) ??
+          [],
+      ),
+    [modelsState.data],
   );
   const featuredModels = useMemo(() => {
     const usage = new Map<string, number>();

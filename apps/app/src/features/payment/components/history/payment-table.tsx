@@ -2,7 +2,7 @@ import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Button } from "@perpix/ui/components/button";
 import { getPaymentViewStatus, PaymentAmount } from "@/features/payment";
 import { useAppTranslate } from "@/shared/hooks";
-import { dayjs } from "@/shared/lib/dayjs";
+import { formatJalaliDateTime } from "@/shared/lib/date";
 import type { SchemaPaymentHistoryItemResponse } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -69,10 +69,7 @@ export function PaymentTable({ payments, onOpenDetails }: Props) {
                   })}
                 </td>
                 <td className="whitespace-nowrap">
-                  {dayjs(created_at)
-                    .calendar("jalali")
-                    .locale("fa")
-                    .format("YYYY/MM/DD HH:mm")}
+                  {formatJalaliDateTime(created_at)}
                 </td>
                 <td>
                   <Button

@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from "react";
-import dayjs from "dayjs";
+import { formatTime } from "@/shared/lib/date";
 
 import {
   Avatar,
@@ -49,7 +49,7 @@ export const ChatBubble: FC<ChatBubbleProps> = ({
         {timestamp ? (
           <div>
             <Typography variant="subhead" tone="muted">
-              {dayjs(timestamp).format("HH:mm")}
+              {formatTime(timestamp)}
             </Typography>
           </div>
         ) : null}

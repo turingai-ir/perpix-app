@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { getPromptConfigFieldNames } from "@/features/dynamic-config";
 import type { GenerationPromptBoxProps } from "@/features/generation/components/prompt-box/types";
@@ -34,6 +35,8 @@ export function useGenerationPromptBox(input: Input) {
   );
   const lastSubmissionRef = useRef<{ prompt: string } | undefined>(undefined);
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const appliedUrlPromptRef = useRef<string | null>(null);
   const { dynamicForm, model } = useGenerationDynamicForm(input);
   const { estimatedCostUsdmicro, isEstimating, needsMoreInput } =
     useEstimateTaskCost({
@@ -109,6 +112,28 @@ export function useGenerationPromptBox(input: Input) {
       shouldValidate: false,
     });
   }, [dynamicForm, input.successfulMessageClearKey]);
+
+  useEffect(() => {
+    const promptParam = searchParams.get("prompt")?.trim();
+    if (
+      !promptParam ||
+      appliedUrlPromptRef.current === promptParam ||
+      !dynamicForm.isReady ||
+      !dynamicForm.properties.prompt
+    ) {
+      return;
+    }
+
+    appliedUrlPromptRef.current = promptParam;
+    dynamicForm.setValue("prompt", promptParam, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("prompt");
+    setSearchParams(nextParams, { replace: true });
+  }, [dynamicForm, searchParams, setSearchParams]);
 
   return {
     advancedFieldNames,

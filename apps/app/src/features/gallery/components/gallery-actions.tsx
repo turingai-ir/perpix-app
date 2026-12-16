@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DownloadIcon, Trash2Icon } from "@animateicons/react/lucide";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,

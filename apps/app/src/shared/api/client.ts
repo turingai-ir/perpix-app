@@ -1,4 +1,5 @@
 import createFetch, { type Middleware } from "openapi-fetch";
+import createQueryClient from "openapi-react-query";
 
 import { appEventBus } from "../lib/event-bus";
 
@@ -28,3 +29,6 @@ const errorMiddleware: Middleware = {
 };
 
 apiClient.use(errorMiddleware);
+
+/** Shared openapi-react-query client used by both React hooks and React Router loaders. */
+export const rqClient = createQueryClient(apiClient);

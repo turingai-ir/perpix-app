@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useMatches } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 
 import {
   FetchHttpError,
@@ -72,9 +72,7 @@ export function useRootLayout() {
         error instanceof FetchHttpError &&
         error.response.status >= HttpStatus.INTERNAL_SERVER_ERROR
       ) {
-        toast.error(t("common.fetchErrors.serverError"), {
-          id: "fetch-server-error",
-        });
+        toast.error(t("common.fetchErrors.serverError"));
         return;
       }
 

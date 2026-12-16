@@ -96,7 +96,7 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
     },
     build: {
-      sourcemap: true,
+      sourcemap: "hidden",
       rolldownOptions: {
         output: {
           codeSplitting: {
@@ -120,7 +120,7 @@ export default defineConfig(({ mode }) => {
               },
               {
                 name: "framework-vendor",
-                test: /node_modules[\\/](?:@tanstack|jotai|jotai-immer|immer|dayjs|jalali-plugin-dayjs)[\\/]/,
+                test: /node_modules[\\/](?:@tanstack|jotai|immer)[\\/]/,
                 priority: 20,
               },
               {

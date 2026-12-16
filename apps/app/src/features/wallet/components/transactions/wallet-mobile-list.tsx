@@ -1,7 +1,7 @@
 import { CalendarDaysIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
-import { dayjs } from "@/shared/lib/dayjs";
+import { formatJalaliDate } from "@/shared/lib/date";
 import type { SchemaWalletTransactionResponse } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
@@ -46,10 +46,7 @@ export function WalletMobileList({
             </span>
             <span className="flex items-center gap-1">
               <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
-              {dayjs(transaction.created_at)
-                .calendar("jalali")
-                .locale("fa")
-                .format("YYYY/MM/DD")}
+              {formatJalaliDate(transaction.created_at)}
             </span>
           </div>
           <div className={FINANCE_RECORD_FOOTER_CLASS}>

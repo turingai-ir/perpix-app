@@ -15,6 +15,7 @@ import { IconTile } from "./sidebar-parts";
 
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
+import { Skeleton } from "@perpix/ui/components/skeleton";
 import { cn } from "@perpix/ui/lib/utils";
 import {
   DropdownMenu,
@@ -40,12 +41,24 @@ const MENU_ITEM_CLASS =
 const MENU_ICON_CLASS =
   "size-8 rounded-control border-transparent bg-primary/10 text-primary";
 
-type ProfileTextProps = { title: string; subtitle: string; badge?: boolean };
+type ProfileTextProps = {
+  title: string;
+  subtitle: string;
+  badge?: boolean;
+  loading?: boolean;
+};
 
-const ProfileText: FC<ProfileTextProps> = ({ title, subtitle, badge }) => (
+const ProfileText: FC<ProfileTextProps> = ({
+  title,
+  subtitle,
+  badge,
+  loading,
+}) => (
   <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-start">
     <span className="w-full truncate text-footnote font-bold">{title}</span>
-    {badge ? (
+    {loading ? (
+      <Skeleton className="mt-0.5 h-3.5 w-20 rounded-full" />
+    ) : badge ? (
       <Badge variant="tinted" size="sm" className="max-w-full">
         {subtitle}
       </Badge>
@@ -66,6 +79,7 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
 }) => {
   const {
     t,
+    isPlanLoading,
     planName,
     navigateToProfile,
     handleOpenPricing,
@@ -90,6 +104,7 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
         <ProfileText
           title={t("pages.app.layout.sidebar.user.account")}
           subtitle={planName}
+          loading={isPlanLoading}
         />
         <ChevronsUpDownIcon
           className="size-4 flex-none text-muted-foreground transition-transform duration-200 group-data-popup-open/profile:rotate-180 motion-reduce:transition-none"
@@ -112,6 +127,7 @@ const AppLayoutSidebarUserProfileMenu: FC<UserProfileMenuProps> = ({
                 title={t("pages.app.layout.sidebar.user.membership")}
                 subtitle={planName}
                 badge
+                loading={isPlanLoading}
               />
             </div>
           </DropdownMenuLabel>

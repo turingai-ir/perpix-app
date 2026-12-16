@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 
 import { useCachedUserFiles } from "@/features/file-manager";
 import { useAppTranslate } from "@/shared/hooks";

@@ -255,4 +255,69 @@
   .indicator {
     animation: none;
   }
+  .bootAurora,
+  .bootRingOuter,
+  .bootRingInner {
+    animation: none;
+  }
+}
+
+.bootLoader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.bootAurora {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 35% 40%, rgb(139 92 246 / 34%), transparent 60%),
+    radial-gradient(circle at 65% 55%, rgb(6 182 212 / 28%), transparent 60%),
+    radial-gradient(circle at 50% 70%, rgb(236 72 153 / 20%), transparent 60%);
+  filter: blur(28px);
+  animation: bootAuroraPulse 4s ease-in-out infinite alternate;
+}
+
+.bootRings {
+  position: relative;
+  width: 128px;
+  height: 128px;
+}
+
+.bootRingOuter {
+  transform-origin: 64px 64px;
+  animation: bootSpinCW 2.6s linear infinite;
+}
+
+.bootRingInner {
+  transform-origin: 64px 64px;
+  animation: bootSpinCCW 1.9s linear infinite;
+}
+
+@keyframes bootAuroraPulse {
+  from {
+    transform: scale(0.95);
+    opacity: 0.78;
+  }
+  to {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes bootSpinCW {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bootSpinCCW {
+  to {
+    transform: rotate(-360deg);
+  }
 }

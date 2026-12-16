@@ -1,7 +1,6 @@
 import { XIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
-import { useImmerAtom } from "jotai-immer";
-import { useAtomValue } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import {
   Suspense,
   useEffect,
@@ -42,7 +41,7 @@ const AppLayoutSidebar: FC<{
   sidebarRef: RefObject<HTMLElement | null>;
 }> = ({ sidebarWidth, sidebarRef }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const [appLayoutState, setAppLayoutState] = useImmerAtom(appLayoutAtom);
+  const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
   const breakpoints = useViewportBreakpoint();
   const walletState = useWallet();
   const activeSubscriptionState = useActiveSubscription();
@@ -60,18 +59,20 @@ const AppLayoutSidebar: FC<{
   const hasOverlayOpen = isPricingOpen || isWalletChargeOpen;
   useEffect(() => {
     if (breakpoints.lg || !hasOverlayOpen) return;
-    setAppLayoutState((draft) => {
-      draft.isSidebarOpen = false;
-    });
+    setAppLayoutState((current) =>
+      current.isSidebarOpen ? { ...current, isSidebarOpen: false } : current,
+    );
   }, [breakpoints.lg, hasOverlayOpen, setAppLayoutState]);
   const sidebarContent = (
     <AppLayoutSidebarContent
       balanceUsdmicro={balanceUsdmicro}
       onOpenWalletCharge={() => {
         if (!breakpoints.lg) {
-          setAppLayoutState((draft) => {
-            draft.isSidebarOpen = false;
-          });
+          setAppLayoutState((current) =>
+            current.isSidebarOpen
+              ? { ...current, isSidebarOpen: false }
+              : current,
+          );
         }
         openWalletCharge();
       }}
@@ -124,9 +125,10 @@ const AppLayoutSidebar: FC<{
       <Sheet
         open={appLayoutState.isSidebarOpen}
         onOpenChange={(open) =>
-          setAppLayoutState((draft) => {
-            draft.isSidebarOpen = open;
-          })
+          setAppLayoutState((current) => ({
+            ...current,
+            isSidebarOpen: open,
+          }))
         }
       >
         <SheetContent

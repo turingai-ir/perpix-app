@@ -1,5 +1,5 @@
 import { useId, useState, type ClipboardEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 import {
   canUseFileForGeneration,
   FileManagerUploadStatus,

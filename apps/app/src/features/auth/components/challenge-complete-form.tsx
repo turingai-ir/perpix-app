@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocation, useNavigate } from "react-router";
 
 import { getPostLoginPath } from "../model/auth-navigation";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 import type { z } from "zod";
 
 import type { AuthChallenge, ChallengePurpose } from "../model/types";

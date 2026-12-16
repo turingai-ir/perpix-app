@@ -1,5 +1,5 @@
 import type { SubmitEventHandler } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 
 import { useAppTranslate } from "@/shared/hooks";
 

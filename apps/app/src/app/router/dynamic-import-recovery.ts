@@ -30,9 +30,9 @@ export function reloadOnce(): boolean {
   }
 }
 
-export async function loadRouteModule(
-  importRouteModule: () => Promise<DefaultRouteModule>,
-): Promise<DefaultRouteModule> {
+export async function loadRouteModule<T = DefaultRouteModule>(
+  importRouteModule: () => Promise<T>,
+): Promise<T> {
   if (pendingRouteImports === 0) {
     routeImportFailed = false;
   }

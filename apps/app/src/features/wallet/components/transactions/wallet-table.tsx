@@ -1,6 +1,6 @@
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { useAppTranslate } from "@/shared/hooks";
-import { dayjs } from "@/shared/lib/dayjs";
+import { formatJalaliDateTime } from "@/shared/lib/date";
 import type { SchemaWalletTransactionResponse } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
@@ -62,10 +62,7 @@ export function WalletTable({
                   {t("common.token")}
                 </td>
                 <td className="whitespace-nowrap">
-                  {dayjs(transaction.created_at)
-                    .calendar("jalali")
-                    .locale("fa")
-                    .format("YYYY/MM/DD HH:mm")}
+                  {formatJalaliDateTime(transaction.created_at)}
                 </td>
               </tr>
             ))}

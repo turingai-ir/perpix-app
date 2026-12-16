@@ -1,5 +1,3 @@
-import { Graphics } from "pixi.js";
-
 import type { FxSceneFactory } from "../engine";
 
 export type CompanionMood = "idle" | "working";
@@ -10,7 +8,7 @@ export type CompanionMood = "idle" | "working";
  */
 export const companionScene =
   (getAnchor: () => HTMLElement | null): FxSceneFactory =>
-  ({ stage, pointer }) => {
+  ({ stage, pointer, Graphics }) => {
     const body = new Graphics();
     stage.addChild(body);
     let t = 0;

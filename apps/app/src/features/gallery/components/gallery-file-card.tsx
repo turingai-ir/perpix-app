@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { FileFacts, useVisibleFilePreview } from "@/features/file-manager";
 import { useAppTranslate } from "@/shared/hooks";
@@ -19,9 +20,14 @@ interface Props {
   file: GalleryFile;
   index: number;
   compact: boolean;
-  onOpen: (trigger: HTMLButtonElement) => void;
+  onOpen: (fileUuid: string, trigger: HTMLButtonElement) => void;
 }
-export function GalleryFileCard({ file, index, compact, onOpen }: Props) {
+export const GalleryFileCard = memo(function GalleryFileCard({
+  file,
+  index,
+  compact,
+  onOpen,
+}: Props) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { ref, visible, getFilePreviewState } = useVisibleFilePreview(
     file.uuid,
@@ -35,7 +41,7 @@ export function GalleryFileCard({ file, index, compact, onOpen }: Props) {
       <button
         type="button"
         aria-label={name}
-        onClick={(event) => onOpen(event.currentTarget)}
+        onClick={(event) => onOpen(file.uuid, event.currentTarget)}
         className={cn(
           "relative block w-full cursor-zoom-in overflow-hidden bg-[color-mix(in_srgb,var(--muted)_72%,var(--background))] bg-[radial-gradient(circle_at_50%_12%,color-mix(in_oklch,var(--night-foreground)_6%,transparent),transparent_45%)] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
           compact ? "aspect-square" : "aspect-[4/3]",
@@ -85,4 +91,4 @@ export function GalleryFileCard({ file, index, compact, onOpen }: Props) {
       </div>
     </GalleryCardShell>
   );
-}
+});

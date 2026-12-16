@@ -1,5 +1,5 @@
 import { useCallback, useContext, useMemo } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 
 import { appContext } from "./context";
 

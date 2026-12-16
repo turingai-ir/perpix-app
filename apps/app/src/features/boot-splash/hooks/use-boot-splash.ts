@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { useReducedMotion } from "motion/react";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useAppReady } from "./use-app-ready";
@@ -16,7 +15,17 @@ export function useBootSplash({
   onVisibilityChange,
 }: UseBootSplashOptions) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const reduceMotion = useReducedMotion();
+  const [reduceMotion, setReduceMotion] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReduceMotion(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   const [skip, setSkip] = useState(false);
   const [timedOut, setTimedOut] = useState(false);

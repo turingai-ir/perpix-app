@@ -248,9 +248,6 @@ importers:
       comlink:
         specifier: ^4.4.2
         version: 4.4.2
-      dayjs:
-        specifier: ^1.11.23
-        version: 1.11.23
       gsap:
         specifier: ^3.15.1
         version: 3.15.1
@@ -263,15 +260,9 @@ importers:
       input-otp:
         specifier: ^1.5.0
         version: 1.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      jalali-plugin-dayjs:
-        specifier: ^1.1.4
-        version: 1.1.4
       jotai:
         specifier: ^3.0.2
         version: 3.0.2(@types/react@19.3.3)(react@19.3.1)
-      jotai-immer:
-        specifier: ^0.4.3
-        version: 0.4.3(immer@10.1.1)(jotai@3.0.2(@types/react@19.3.3)(react@19.3.1))
       mediabunny:
         specifier: 1.66.5
         version: 1.66.5
@@ -302,9 +293,6 @@ importers:
       react-router:
         specifier: ^8.5.3
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      sonner:
-        specifier: ^2.0.8
-        version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.1

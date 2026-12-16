@@ -3,7 +3,7 @@ import { CalendarDaysIcon, ReceiptTextIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { getPaymentViewStatus, PaymentAmount } from "@/features/payment";
 import { useAppTranslate } from "@/shared/hooks";
-import { dayjs } from "@/shared/lib/dayjs";
+import { formatJalaliDate } from "@/shared/lib/date";
 import type { SchemaPaymentHistoryItemResponse } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -49,10 +49,7 @@ export function PaymentMobileList({ payments, onOpenDetails }: Props) {
             </span>
             <span className="flex items-center gap-1">
               <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
-              {dayjs(created_at)
-                .calendar("jalali")
-                .locale("fa")
-                .format("YYYY/MM/DD")}
+              {formatJalaliDate(created_at)}
             </span>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-2 border-t border-border pt-3 [&>button]:mt-1 [&>button]:min-h-11">

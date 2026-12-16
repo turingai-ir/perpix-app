@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import { useSetAtom } from "jotai";
-import { useImmerAtom } from "jotai-immer";
+import { useAtom, useSetAtom } from "jotai";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { appEventBus } from "@/shared/lib/event-bus";
@@ -14,7 +13,7 @@ const isTheme = (value: unknown): value is Theme =>
   value === THEMES.SYSTEM || value === THEMES.LIGHT || value === THEMES.DARK;
 
 export function useAppLayout() {
-  const [appLayoutState, setAppLayoutState] = useImmerAtom(appLayoutAtom);
+  const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
   const setGlobal = useSetAtom(globalAtom);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
@@ -91,9 +90,10 @@ export function useAppLayout() {
     ) {
       event.currentTarget.focus({ preventScroll: true });
     }
-    setAppLayoutState((draft) => {
-      draft.isSidebarOpen = !draft.isSidebarOpen;
-    });
+    setAppLayoutState((current) => ({
+      ...current,
+      isSidebarOpen: !current.isSidebarOpen,
+    }));
   };
 
   return {

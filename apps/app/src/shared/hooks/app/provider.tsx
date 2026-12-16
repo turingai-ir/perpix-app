@@ -1,11 +1,10 @@
 import { useEffect, useMemo, type FC, type PropsWithChildren } from "react";
-import createClient from "openapi-react-query";
 import { selectAtom } from "jotai/utils";
 import { useAtom } from "jotai";
 
 import { appContext } from "./context";
 
-import { apiClient } from "@/shared/api";
+import { rqClient } from "@/shared/api";
 import { globalAtom } from "@/shared/state";
 import type { Theme } from "@/shared/utils/consts-only";
 
@@ -37,7 +36,6 @@ const applyTheme = (resolved: "light" | "dark") => {
 const AppContextProvider: FC<PropsWithChildren<AppProviderProps>> = ({
   children,
 }) => {
-  const apiHook = useMemo(() => createClient(apiClient), []);
   const [myTheme] = useAtom(themeAtom);
 
   useEffect(() => {
@@ -49,12 +47,10 @@ const AppContextProvider: FC<PropsWithChildren<AppProviderProps>> = ({
     return () => media.removeEventListener("change", onChange);
   }, [myTheme]);
 
+  const contextValue = useMemo(() => ({ apiHook: rqClient }), []);
+
   return (
-    <appContext.Provider
-      value={{
-        apiHook,
-      }}
-    >
+    <appContext.Provider value={contextValue}>
       {children}
     </appContext.Provider>
   );

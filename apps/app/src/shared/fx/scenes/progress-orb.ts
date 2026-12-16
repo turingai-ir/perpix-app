@@ -1,11 +1,9 @@
-import { Graphics } from "pixi.js";
-
 import type { FxSceneFactory } from "../engine";
 
 /** A ring of light that circles an element (the running task's icon) while work is in progress. */
 export const progressOrbScene =
   (getAnchor: () => HTMLElement | null): FxSceneFactory =>
-  ({ stage }) => {
+  ({ stage, Graphics }) => {
     const ring = new Graphics();
     stage.addChild(ring);
     let t = 0;

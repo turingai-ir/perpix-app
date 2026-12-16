@@ -3,6 +3,7 @@ import {
   createBrowserRouter,
   redirect,
   type LoaderFunctionArgs,
+  type MiddlewareFunction,
 } from "react-router";
 
 import { APP_ROUTES_KEY } from "./routes";
@@ -14,7 +15,10 @@ import {
   bootstrapSession,
   getLoginPath,
   getPostLoginPath,
+  sessionStore,
 } from "@/features/auth";
+import { userQueryOptions } from "@/features/user/hooks/user-queries";
+import { queryClient } from "@/shared/lib/react-query";
 import LoadingSection from "@/shared/components/loading-section";
 
 import { loadRouteModule } from "./dynamic-import-recovery";
@@ -32,8 +36,28 @@ const requireSession = async ({ request }: LoaderFunctionArgs) => {
     throw redirect(getLoginPath(url.pathname + url.search + url.hash));
   }
 
+  void queryClient.prefetchQuery(userQueryOptions());
+
   return null;
 };
+
+const requireSessionMiddleware: MiddlewareFunction = async (
+  { request },
+  next,
+) => {
+  if (sessionStore.getStatus() !== "authenticated") {
+    if ((await bootstrapSession()) === "anonymous") {
+      const url = new URL(request.url);
+      throw redirect(getLoginPath(url.pathname + url.search + url.hash));
+    }
+  }
+
+  void queryClient.prefetchQuery(userQueryOptions());
+  return next();
+};
+
+const shouldRevalidateSession = () =>
+  sessionStore.getStatus() !== "authenticated";
 
 const redirectIfAuthenticated = async ({ request }: LoaderFunctionArgs) => {
   if ((await bootstrapSession()) === "authenticated") {
@@ -52,24 +76,53 @@ export const router = createBrowserRouter([
       {
         path: APP_ROUTES_KEY.app.path,
         Component: AppLayout,
-        loader: requireSession,
+        middleware: [requireSessionMiddleware],
+        shouldRevalidate: shouldRevalidateSession,
         children: [
           {
             index: true,
-            lazy: lazyPage(() => import("@/pages/(app)/page")),
+            lazy: {
+              loader: async () =>
+                (await loadRouteModule(() => import("@/pages/(app)/loader")))
+                  .loader,
+              Component: async () =>
+                (await loadRouteModule(() => import("@/pages/(app)/page")))
+                  .default,
+            },
             handle: {
               title: APP_ROUTES_KEY.app.meta.title,
             },
           },
           {
             path: APP_ROUTES_KEY.gallery.path,
-            lazy: lazyPage(() => import("@/pages/(app)/gallery/page")),
+            lazy: {
+              loader: async () =>
+                (
+                  await loadRouteModule(
+                    () => import("@/pages/(app)/gallery/loader"),
+                  )
+                ).loader,
+              Component: async () =>
+                (
+                  await loadRouteModule(
+                    () => import("@/pages/(app)/gallery/page"),
+                  )
+                ).default,
+            },
             handle: {
               title: APP_ROUTES_KEY.gallery.meta.title,
             },
           },
           {
             path: APP_ROUTES_KEY.generation.image.path,
+            lazy: {
+              loader: async () =>
+                (
+                  await loadRouteModule(
+                    () => import("@/pages/(app)/generation/models.loader"),
+                  )
+                ).loader,
+            },
             children: [
               {
                 index: true,
@@ -93,6 +146,14 @@ export const router = createBrowserRouter([
           },
           {
             path: APP_ROUTES_KEY.generation.video.path,
+            lazy: {
+              loader: async () =>
+                (
+                  await loadRouteModule(
+                    () => import("@/pages/(app)/generation/models.loader"),
+                  )
+                ).loader,
+            },
             children: [
               {
                 index: true,
@@ -134,6 +195,15 @@ export const router = createBrowserRouter([
                 lazy: lazyPage(() => import("@/pages/profile/settings/page")),
                 handle: {
                   title: APP_ROUTES_KEY.profile.settings.meta.title,
+                },
+              },
+              {
+                path: APP_ROUTES_KEY.profile.preferences.path,
+                lazy: lazyPage(
+                  () => import("@/pages/profile/preferences/page"),
+                ),
+                handle: {
+                  title: APP_ROUTES_KEY.profile.preferences.meta.title,
                 },
               },
               {

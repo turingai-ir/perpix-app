@@ -1,4 +1,8 @@
-export { useUser, useEditUserInfo } from "./hooks/user-queries";
+export {
+  useUser,
+  useEditUserInfo,
+  userQueryOptions,
+} from "./hooks/user-queries";
 export { useProfileSettings } from "./hooks/use-profile-settings";
 export { createProfileSettingsSchema } from "./model/profile-settings-schema";
 export type { ProfileSettingsFormValues } from "./model/profile-settings-schema";

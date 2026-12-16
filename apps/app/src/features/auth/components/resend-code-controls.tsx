@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 
 import type { AuthChallenge, ChallengePurpose } from "../model/types";
 import { useChallengeTimers } from "../hooks/use-challenge-timers";

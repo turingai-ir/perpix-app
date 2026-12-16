@@ -12,6 +12,8 @@ export function useSidebarUserProfile() {
   const activeSubscriptionState = useActiveSubscription();
   const { openPricingFeature } = usePricingFeature();
 
+  const isPlanLoading =
+    activeSubscriptionState.isPending && !activeSubscriptionState.data;
   const planName =
     activeSubscriptionState.data?.plan.display_name ??
     t("features.pricing.plans.free.title");
@@ -30,6 +32,7 @@ export function useSidebarUserProfile() {
 
   return {
     t,
+    isPlanLoading,
     planName,
     navigateToProfile,
     handleOpenPricing,

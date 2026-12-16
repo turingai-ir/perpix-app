@@ -1,5 +1,3 @@
-import { Container, Graphics } from "pixi.js";
-
 import type { FxSceneFactory } from "../engine";
 
 const REACH = 5;
@@ -10,7 +8,7 @@ const REACH = 5;
  */
 export const tileGlowScene =
   (getTargets: () => HTMLElement[], color = 0xa78bfa): FxSceneFactory =>
-  ({ stage, pointer }) => {
+  ({ stage, pointer, Container, Graphics }) => {
     const layer = new Container();
     stage.addChild(layer);
     const glow = new Graphics();

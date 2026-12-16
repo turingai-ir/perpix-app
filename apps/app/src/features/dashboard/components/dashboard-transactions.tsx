@@ -15,7 +15,7 @@ import type { SchemaWalletTransactionResponse } from "@/shared/api";
 import { ErrorState } from "@/shared/components/error-state";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { dayjs } from "@/shared/lib/dayjs";
+import { formatJalaliDate } from "@/shared/lib/date";
 import { formatTokenAmount } from "@/shared/utils";
 import { DashboardSectionHeader } from "./dashboard-parts";
 
@@ -104,10 +104,7 @@ export function DashboardTransactions({
                     )}
                   </Typography>
                   <Typography variant="caption" tone="muted">
-                    {dayjs(transaction.created_at)
-                      .calendar("jalali")
-                      .locale("fa")
-                      .format("YYYY/MM/DD")}
+                    {formatJalaliDate(transaction.created_at)}
                   </Typography>
                 </span>
                 <Typography

@@ -1,10 +1,8 @@
-import { Graphics } from "pixi.js";
-
 import type { FxSceneFactory } from "../engine";
 import { PULL_THRESHOLD, pullState } from "../pull-state";
 
 /** A glass orb that grows as you pull the page down and spins while it refreshes. */
-export const pullOrbScene: FxSceneFactory = ({ stage, width }) => {
+export const pullOrbScene: FxSceneFactory = ({ stage, width, Graphics }) => {
   const orb = new Graphics();
   stage.addChild(orb);
   let spin = 0;

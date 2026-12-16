@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useNavigate } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useAiTaskEvents } from "./use-ai-task-events";

@@ -1,4 +1,4 @@
-import type { Application, Container } from "pixi.js";
+import type { Application, Container, Graphics } from "pixi.js";
 
 /** Pointer state shared by every scene, fed by one listener on `window`. */
 export interface FxPointer {
@@ -14,6 +14,8 @@ export interface FxPointer {
 export interface FxHost {
   app: Application;
   stage: Container;
+  Container: typeof Container;
+  Graphics: typeof Graphics;
   pointer: FxPointer;
   width: () => number;
   height: () => number;
@@ -49,7 +51,7 @@ const setState = (state: "off" | "running" | "paused") => {
 };
 
 const boot = async (): Promise<Engine | null> => {
-  const { Application } = await import("pixi.js");
+  const { Application, Container, Graphics } = await import("pixi.js");
   const mount = document.createElement("div");
   mount.setAttribute("aria-hidden", "true");
   mount.dataset.fxLayer = "";
@@ -105,6 +107,8 @@ const boot = async (): Promise<Engine | null> => {
   const host: FxHost = {
     app,
     stage: app.stage,
+    Container,
+    Graphics,
     pointer,
     width: () => app.screen.width,
     height: () => app.screen.height,

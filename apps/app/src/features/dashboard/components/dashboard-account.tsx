@@ -13,7 +13,7 @@ import type {
 } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { dayjs } from "@/shared/lib/dayjs";
+import { formatJalaliDate } from "@/shared/lib/date";
 import { formatTokenAmount } from "@/shared/utils";
 import { DashboardAccountMetrics } from "./dashboard-account-metrics";
 import { DashboardSectionHeader } from "./dashboard-parts";
@@ -38,10 +38,7 @@ export function DashboardAccount({
   if (isLoading) return <Skeleton className="h-44 w-full rounded-card" />;
   const balance = formatTokenAmount(wallet?.balance_usdmicro ?? 0);
   const expiry = subscription?.expires_at
-    ? dayjs(subscription.expires_at)
-        .calendar("jalali")
-        .locale("fa")
-        .format("YYYY/MM/DD")
+    ? formatJalaliDate(subscription.expires_at)
     : t("pages.root.dashboard.account.noExpiry");
 
   return (

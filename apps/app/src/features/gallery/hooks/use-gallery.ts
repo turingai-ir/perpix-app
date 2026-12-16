@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useGalleryFiles } from "./use-gallery-files";
@@ -8,13 +8,14 @@ export function useGallery() {
   const { activeFilter, files, setActiveFilter, userFilesState, loadMoreRef } =
     useGalleryFiles();
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [sort, setSort] = useState("original");
   const [compact, setCompact] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
 
   const visible = useMemo(() => {
-    const query = search.trim().normalize("NFKC").toLocaleLowerCase();
+    const query = deferredSearch.trim().normalize("NFKC").toLocaleLowerCase();
     const result = files.filter((file) =>
       (file.file_name || "")
         .normalize("NFKC")
@@ -35,21 +36,24 @@ export function useGallery() {
     }
 
     return result;
-  }, [files, search, sort]);
+  }, [files, deferredSearch, sort]);
 
   const isEmpty =
     !userFilesState.isPending && !userFilesState.isError && files.length === 0;
 
   const isSearchEmpty = files.length > 0 && visible.length === 0;
 
-  const handleOpenViewer = (uuid: string, element: HTMLButtonElement) => {
-    setTrigger(element);
-    setSelected(uuid);
-  };
+  const handleOpenViewer = useCallback(
+    (uuid: string, element: HTMLButtonElement) => {
+      setTrigger(element);
+      setSelected(uuid);
+    },
+    [],
+  );
 
-  const handleCloseViewer = () => {
+  const handleCloseViewer = useCallback(() => {
     setSelected(null);
-  };
+  }, []);
 
   return {
     t,

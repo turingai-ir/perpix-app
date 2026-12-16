@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import { lazy, Suspense, type FC } from "react";
 import {
   CircleAlertIcon,
   ImageIcon,
@@ -9,7 +9,11 @@ import { GalleryFileCard } from "./gallery-file-card";
 import { GalleryHeader } from "./gallery-header";
 import { GalleryToolbar } from "./gallery-toolbar";
 import { GalleryGrid } from "./gallery-grid";
-import { GalleryViewer } from "./gallery-viewer";
+const GalleryViewer = lazy(() =>
+  import("./gallery-viewer").then((module) => ({
+    default: module.GalleryViewer,
+  })),
+);
 import { GallerySkeleton } from "./gallery-skeleton";
 import { GalleryState } from "./gallery-state";
 import { useGallery } from "../hooks/use-gallery";
@@ -98,7 +102,7 @@ export const GalleryPage: FC = () => {
             file={file}
             index={index}
             compact={compact}
-            onOpen={(element) => handleOpenViewer(file.uuid, element)}
+            onOpen={handleOpenViewer}
           />
         ))}
       </GalleryGrid>
@@ -127,13 +131,15 @@ export const GalleryPage: FC = () => {
         </p>
       ) : null}
       {selected ? (
-        <GalleryViewer
-          files={visible}
-          selected={selected}
-          onSelect={setSelected}
-          onClose={handleCloseViewer}
-          trigger={trigger}
-        />
+        <Suspense fallback={null}>
+          <GalleryViewer
+            files={visible}
+            selected={selected}
+            onSelect={setSelected}
+            onClose={handleCloseViewer}
+            trigger={trigger}
+          />
+        </Suspense>
       ) : null}
     </div>
   );

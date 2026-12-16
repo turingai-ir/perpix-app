@@ -100,6 +100,7 @@ const AppLayoutSidebarNavigation: FC = () => {
           <NavLink
             to={href}
             end={key === "home"}
+            prefetch="intent"
             data-tone={tone}
             className={NAV_LINK_CLASS}
             onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
