@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 
+import { SubscriptionNudge } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { useDesignDocument } from "../hooks/use-design-document";
 import { useEditorActions } from "../hooks/use-editor-actions";
@@ -20,6 +21,7 @@ import {
 import { CaptionEditPanel } from "../objects/caption/caption-edit-panel";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { CaptionStylePanel } from "../objects/caption/caption-style-panel";
+import { useCaptionNudge } from "../objects/caption/quota/use-caption-nudge";
 import type { IconObject } from "../objects/icon/icon-model";
 import { TextAppearancePanel } from "../objects/text/text-appearance-panel";
 import type { TextObject } from "../objects/text/text-model";
@@ -95,6 +97,7 @@ export function DesignEditor({
   const [stylingTextId, setStylingTextId] = useState<string | null>(null);
   const [coloringIconId, setColoringIconId] = useState<string | null>(null);
   const [styleAfterCreated, setStyleAfterCreated] = useState(false);
+  const captionNudge = useCaptionNudge(styleAfterCreated);
   const [editingCaptionId, setEditingCaptionId] = useState<string | null>(null);
   const [editingCaptionPage, setEditingCaptionPage] =
     useState<CaptionPageTarget | null>(null);
@@ -376,6 +379,15 @@ export function DesignEditor({
             styleAfterCreated
               ? t("features.studio.caption.styleAfterCreated")
               : undefined
+          }
+          notice={
+            styleAfterCreated ? (
+              <SubscriptionNudge
+                kind="caption"
+                message={captionNudge}
+                className="pb-3"
+              />
+            ) : null
           }
           onEditWords={() => {
             const id = stylingCaption.id;

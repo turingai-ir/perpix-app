@@ -69,7 +69,9 @@ const GenerationVideoSession: FC = () => {
               className="mt-3"
               message={
                 lastTaskStatus === "SUCCESS" && !isBusy && lockedCount
-                  ? t("common.nudgeAfterSuccess", { count: lockedCount })
+                  ? t("common.nudgeAfterSuccess", {
+                      count: lockedCount.toLocaleString("fa-IR"),
+                    })
                   : null
               }
             />
@@ -90,7 +92,9 @@ const GenerationVideoSession: FC = () => {
                 kind="core"
                 message={
                   lockedCount
-                    ? t("common.nudgeGeneration", { count: lockedCount })
+                    ? t("common.nudgeGeneration", {
+                        count: lockedCount.toLocaleString("fa-IR"),
+                      })
                     : null
                 }
               />

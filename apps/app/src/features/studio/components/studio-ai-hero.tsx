@@ -108,7 +108,7 @@ export function StudioAiSpotlight() {
     : null;
   const daily = limits?.find(({ key }) => key === "dailyCount")?.value;
   const nudge = daily
-    ? t("features.studio.list.nudge", { count: daily })
+    ? t("features.studio.list.nudge", { count: daily.toLocaleString("fa-IR") })
     : null;
 
   return (

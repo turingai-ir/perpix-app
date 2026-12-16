@@ -170,7 +170,9 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
       {isFree ? (
         <p className="m-0 text-footnote leading-relaxed text-muted-foreground">
           {lockedModels > 0
-            ? t(`${PREFIX}.freeHintLocked`, { count: lockedModels })
+            ? t(`${PREFIX}.freeHintLocked`, {
+                count: lockedModels.toLocaleString("fa-IR"),
+              })
             : t(`${PREFIX}.freeHint`)}
         </p>
       ) : null}

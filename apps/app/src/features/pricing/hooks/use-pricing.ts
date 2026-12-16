@@ -167,13 +167,13 @@ export function usePricing() {
     hasPaidPlan,
     isExpiring: tiers.isExpiring,
   });
-  let headerParams: { count: number } | undefined;
+  let headerParams: { count: string } | undefined;
   if (lockedModelCount > 0 && !hasRequirements) {
     headerKey = "coreFree";
-    headerParams = { count: lockedModelCount };
+    headerParams = { count: lockedModelCount.toLocaleString("fa-IR") };
   } else if (dailySubtitles) {
     headerKey = "captionFree";
-    headerParams = { count: dailySubtitles };
+    headerParams = { count: dailySubtitles.toLocaleString("fa-IR") };
   }
 
   const getLevel = (uuid: string) => {

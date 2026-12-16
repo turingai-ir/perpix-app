@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { NotebookPenIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
@@ -12,6 +13,8 @@ interface CaptionStylePanelProps {
   object: CaptionObject;
   canvas?: { width: number; height: number };
   subtitle?: string;
+  /** Shown above the settings, such as the pitch for a free plan right after a caption is made. */
+  notice?: ReactNode;
   onEditWords?: () => void;
   /** The video whose people the caption can stand behind; without one the switch is off and says why. */
   videoId?: string;
@@ -28,6 +31,7 @@ export function CaptionStylePanel({
   object,
   canvas,
   subtitle,
+  notice,
   onEditWords,
   videoId,
   onChange,
@@ -56,6 +60,7 @@ export function CaptionStylePanel({
         </div>
       }
     >
+      {notice}
       {open ? (
         <StyleTabs
           object={object}

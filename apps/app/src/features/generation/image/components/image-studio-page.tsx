@@ -100,7 +100,9 @@ const GenerationImageSession: FC = () => {
             className="mx-auto w-full max-w-4xl px-3 pb-2 sm:px-6"
             message={
               lastTaskStatus === "SUCCESS" && !isBusy && lockedCount
-                ? t("common.nudgeAfterSuccess", { count: lockedCount })
+                ? t("common.nudgeAfterSuccess", {
+                    count: lockedCount.toLocaleString("fa-IR"),
+                  })
                 : null
             }
           />
@@ -125,7 +127,9 @@ const GenerationImageSession: FC = () => {
                   kind="core"
                   message={
                     lockedCount
-                      ? t("common.nudgeGeneration", { count: lockedCount })
+                      ? t("common.nudgeGeneration", {
+                          count: lockedCount.toLocaleString("fa-IR"),
+                        })
                       : null
                   }
                 />
