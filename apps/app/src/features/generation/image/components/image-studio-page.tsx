@@ -17,6 +17,7 @@ import { GenerationHistoryError } from "../../components/generation-history-erro
 import { useImageStudio } from "../hooks/use-image-studio";
 import LoadingSection from "@/shared/components/loading-section";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { SubscriptionNudge } from "@/features/pricing";
 
 const GenerationImageSession: FC = () => {
   const {
@@ -108,6 +109,10 @@ const GenerationImageSession: FC = () => {
                 <p className="max-w-lg text-sm leading-7 text-muted-foreground sm:text-base">
                   {t("pages.generation.image.studio.intro")}
                 </p>
+                <SubscriptionNudge
+                  kind="core"
+                  messageKey="common.nudgeGeneration"
+                />
               </div>
             ) : null}
 

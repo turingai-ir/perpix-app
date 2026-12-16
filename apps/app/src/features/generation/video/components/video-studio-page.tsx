@@ -8,6 +8,7 @@ import { GenerationFocusState } from "../../components/generation-focus-state";
 import { useVideoStudio } from "../hooks/use-video-studio";
 import LoadingSection from "@/shared/components/loading-section";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { SubscriptionNudge } from "@/features/pricing";
 
 const GenerationVideoSession: FC = () => {
   const {
@@ -73,6 +74,10 @@ const GenerationVideoSession: FC = () => {
               <p className="max-w-147 text-subhead leading-[1.8] text-muted-foreground">
                 {t("pages.generation.video.studio.heroDescription")}
               </p>
+              <SubscriptionNudge
+                kind="core"
+                messageKey="common.nudgeGeneration"
+              />
             </div>
           ) : null}
           <div

@@ -12,3 +12,4 @@ export * from "./model/types";
 
 export const PricingFeature = lazy(() => import("./components/pricing"));
 export * from "./hooks/paid-action-guard";
+export { SubscriptionNudge } from "./components/subscription-nudge";

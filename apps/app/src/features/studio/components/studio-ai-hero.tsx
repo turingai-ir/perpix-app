@@ -9,6 +9,7 @@ import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
+import { SubscriptionNudge } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 
 interface StudioAiHeroProps {
@@ -118,6 +119,11 @@ export function StudioAiSpotlight() {
         <Typography variant="footnote" tone="muted" className="line-clamp-2">
           {t("features.studio.list.spotlightSubtitle")}
         </Typography>
+        <SubscriptionNudge
+          kind="caption"
+          messageKey="features.studio.list.nudge"
+          className="mt-1 justify-start"
+        />
       </div>
     </Card>
   );

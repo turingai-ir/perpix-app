@@ -153,6 +153,8 @@
     "tomans": "تومان",
     "upgradeRequired": "نیاز به ارتقای اشتراک",
     "unlockWithSubscription": "با اشتراک باز کن",
+    "seePlans": "مشاهدهٔ پلن‌ها",
+    "nudgeGeneration": "با اشتراک همهٔ مدل‌ها باز می‌شوند.",
     "lockedModelHint": "این مدل با اشتراک باز می‌شود",
     "uploaded": "آپلود شد",
     "uploadErrors": {
@@ -556,6 +558,7 @@
         "aiBadge": "PerPix AI",
         "heroTitle": "استودیوی هوشمند ویدیو",
         "spotlightTitle": "استودیوی هوشمند پرپیکس",
+        "nudge": "سقف زیرنویس بیشتر و ویدیوی طولانی‌تر با اشتراک زیرنویس.",
         "spotlightSubtitle": "زیرنویس هوشمند AI، حذف نویز استودیویی و خروجی سریع با کیفیت اصلی",
         "capabilities": {
           "captions": {
