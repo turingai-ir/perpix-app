@@ -198,7 +198,7 @@ export function PlansListPage() {
       {
         id: "gift",
         header: t("features.subscriptions.plans.columns.gift", {
-          defaultValue: "اعتبار هدیه",
+          defaultValue: "شارژ اولیه",
         }),
         cell: (item) =>
           item.balance_gift_amount_usdmicro ? (

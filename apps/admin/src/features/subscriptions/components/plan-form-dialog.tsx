@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroInputHint } from "@/components/custom/usdmicro-amount";
 import { parseUsdmicro } from "@/utils/usdmicro";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import {
   SUBSCRIPTION_KIND_LABELS,
   type SubscriptionKind,
@@ -288,22 +288,24 @@ function PlanFormContent({
           >
             نوع اشتراک
           </label>
-          <Select
-            id="plan-kind"
+          <SelectField
             value={kind}
             disabled={isEdit}
-            onChange={(e) => setKind(e.target.value as SubscriptionKind)}
-            aria-label="نوع اشتراک"
-          >
-            <option value="core">{SUBSCRIPTION_KIND_LABELS.core}</option>
-            <option value="caption">{SUBSCRIPTION_KIND_LABELS.caption}</option>
-          </Select>
+            onValueChange={(val) => {
+              if (val) setKind(val as SubscriptionKind);
+            }}
+            options={[
+              { value: "core", label: SUBSCRIPTION_KIND_LABELS.core },
+              { value: "caption", label: SUBSCRIPTION_KIND_LABELS.caption },
+            ]}
+            popupVariant="flat"
+          />
         </div>
 
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-foreground">
             {t("features.subscriptions.plans.fields.giftAmountUsd", {
-              defaultValue: "مبلغ هدیه کیف پول (میکرودلار)",
+              defaultValue: "مبلغ شارژ اولیهٔ کیف پول (میکرودلار)",
             })}
           </label>
           <UsdmicroInput

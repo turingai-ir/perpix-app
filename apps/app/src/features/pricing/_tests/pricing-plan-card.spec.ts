@@ -43,7 +43,7 @@ test("plan card shows description, prices and gift credit only", async ({
   await expect(card).toContainText("Card plan");
   await expect(card).toContainText("قیمت قبل از تخفیف");
   await expect(card).toContainText("قیمت با تخفیف");
-  await expect(card).toContainText("توکن هدیهٔ کیف پول");
+  await expect(card).toContainText("توکن شارژ اولیهٔ کیف پول");
   await expect(card).not.toContainText("شارژ کیف پول،");
   await expect(card).toContainText("Plan description shown on the card");
   await expect(card).not.toContainText("Feature line that must stay hidden");
