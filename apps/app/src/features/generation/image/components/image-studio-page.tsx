@@ -95,6 +95,16 @@ const GenerationImageSession: FC = () => {
             />
           </section>
 
+          <SubscriptionNudge
+            kind="core"
+            className="mx-auto w-full max-w-4xl px-3 pb-2 sm:px-6"
+            message={
+              lastTaskStatus === "SUCCESS" && !isBusy && lockedCount
+                ? t("common.nudgeAfterSuccess", { count: lockedCount })
+                : null
+            }
+          />
+
           <div className={STUDIO_CONTENT_CLASS}>
             {shouldShowIntro ? (
               <div data-generation-intro className={STUDIO_INTRO_CLASS}>

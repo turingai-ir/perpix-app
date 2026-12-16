@@ -153,6 +153,7 @@
     "tomans": "تومان",
     "upgradeRequired": "نیاز به ارتقای اشتراک",
     "unlockWithSubscription": "با اشتراک باز کن",
+    "nudgeAfterSuccess": "خوشت اومد؟ {{count}} مدل دیگه هم منتظرته؛ با اشتراک بازشون کن.",
     "seePlans": "مشاهدهٔ پلن‌ها",
     "nudgeGeneration": "{{count}} مدل دیگر هم هست که فقط با اشتراک باز می‌شود.",
     "lockedModelHint": "این مدل با اشتراک باز می‌شود",

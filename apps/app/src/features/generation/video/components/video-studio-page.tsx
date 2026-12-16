@@ -63,6 +63,16 @@ const GenerationVideoSession: FC = () => {
               onRetry={handleRetry}
               optimisticTurn={optimisticTurn}
             />
+
+            <SubscriptionNudge
+              kind="core"
+              className="mt-3"
+              message={
+                lastTaskStatus === "SUCCESS" && !isBusy && lockedCount
+                  ? t("common.nudgeAfterSuccess", { count: lockedCount })
+                  : null
+              }
+            />
           </section>
           {shouldShowIntro ? (
             <div
