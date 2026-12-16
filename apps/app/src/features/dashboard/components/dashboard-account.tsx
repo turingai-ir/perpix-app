@@ -4,6 +4,7 @@ import { ArrowUpLeftIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Skeleton } from "@perpix/ui/components/skeleton";
+import { usePricingFeature } from "@/features/pricing";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import type {
   SchemaGetWalletResponse,
@@ -18,6 +19,7 @@ import { DashboardAccountMetrics } from "./dashboard-account-metrics";
 import { DashboardSectionHeader } from "./dashboard-parts";
 
 interface DashboardAccountProps {
+  captionSubscription?: SchemaUserSubscriptionResponse;
   isLoading: boolean;
   subscription?: SchemaUserSubscriptionResponse;
   user?: SchemaUserGetInfoResponse;
@@ -25,12 +27,14 @@ interface DashboardAccountProps {
 }
 
 export function DashboardAccount({
+  captionSubscription,
   isLoading,
   subscription,
   user,
   wallet,
 }: DashboardAccountProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const { openPricingFeature } = usePricingFeature();
   if (isLoading) return <Skeleton className="h-44 w-full rounded-card" />;
   const balance = formatTokenAmount(wallet?.balance_usdmicro ?? 0);
   const expiry = subscription?.expires_at
@@ -75,6 +79,27 @@ export function DashboardAccount({
         subscription={subscription}
         user={user}
       />
+      <div className="flex items-center justify-between gap-3 rounded-card glass-flat px-inset py-2.5">
+        <div className="flex min-w-0 flex-col">
+          <small className="text-caption text-muted-foreground">
+            {t("pages.root.dashboard.account.captionPlan")}
+          </small>
+          <strong className="truncate text-subhead">
+            {captionSubscription && !captionSubscription.plan.is_default
+              ? captionSubscription.plan.display_name
+              : t("pages.root.dashboard.account.captionPlanFree")}
+          </strong>
+        </div>
+        <Button
+          size="xs"
+          shape="pill"
+          variant="tinted"
+          onClick={() => openPricingFeature({ kind: "caption" })}
+        >
+          {t("pages.root.dashboard.account.captionPlanAction")}
+          <ArrowUpLeftIcon aria-hidden />
+        </Button>
+      </div>
     </Card>
   );
 }

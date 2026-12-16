@@ -159,6 +159,7 @@ export const DashboardPage: FC = () => {
                 account.walletState.isPending ||
                 account.subscriptionState.isPending
               }
+              captionSubscription={account.captionSubscription}
               subscription={account.subscription}
               user={account.user}
               wallet={account.wallet}
