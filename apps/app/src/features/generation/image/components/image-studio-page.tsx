@@ -18,6 +18,7 @@ import { useImageStudio } from "../hooks/use-image-studio";
 import LoadingSection from "@/shared/components/loading-section";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { SubscriptionNudge } from "@/features/pricing";
+import { useLockedModelCount } from "../../hooks/use-locked-model-count";
 
 const GenerationImageSession: FC = () => {
   const {
@@ -48,6 +49,7 @@ const GenerationImageSession: FC = () => {
     successfulMessageClearKey,
     shouldShowIntro,
   } = useImageStudio();
+  const lockedCount = useLockedModelCount(["IMAGE"]);
 
   return (
     <div
@@ -111,7 +113,11 @@ const GenerationImageSession: FC = () => {
                 </p>
                 <SubscriptionNudge
                   kind="core"
-                  messageKey="common.nudgeGeneration"
+                  message={
+                    lockedCount
+                      ? t("common.nudgeGeneration", { count: lockedCount })
+                      : null
+                  }
                 />
               </div>
             ) : null}

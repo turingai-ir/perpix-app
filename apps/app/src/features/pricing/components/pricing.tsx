@@ -33,6 +33,7 @@ export const PricingFeature: FC = () => {
     isTopTier,
     headerTitle,
     headerDescription,
+    headerParams,
     getLevel,
     handlePurchasePlan,
     isPurchasePending,
@@ -48,10 +49,10 @@ export const PricingFeature: FC = () => {
       >
         <SheetHeader className="p-4 sm:p-6">
           <SheetTitle className="text-center text-2xl sm:text-4xl">
-            {t(headerTitle)}
+            {t(headerTitle, headerParams)}
           </SheetTitle>
           <SheetDescription className="text-center text-base sm:text-lg">
-            {t(headerDescription)}
+            {t(headerDescription, headerParams)}
           </SheetDescription>
         </SheetHeader>
 

@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useAtomValue } from "jotai";
 
 import { useAppTranslate } from "@/shared/hooks";
+import { useReactQueryApi } from "@/shared/hooks/app";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import type {
   SchemaSubscriptionPlanListResponse,
@@ -18,6 +19,7 @@ import {
 import { usePricingFeature } from "./use-pricing-feature";
 import { pricingFeatureAtom } from "./pricing-state";
 import { resolvePlanTiers } from "../model/plan-tiers";
+import { studioBenefits } from "../model/studio-benefits";
 
 const normalizeList = <T>(value: unknown): T[] => {
   if (!value) return [];
@@ -46,6 +48,14 @@ const HEADER_KEYS = {
   captionDefault: {
     title: "features.pricing.captionTitle",
     description: "features.pricing.captionDescription",
+  },
+  coreFree: {
+    title: "features.pricing.coreFreeTitle",
+    description: "features.pricing.coreFreeDescription",
+  },
+  captionFree: {
+    title: "features.pricing.captionFreeTitle",
+    description: "features.pricing.captionFreeDescription",
   },
   captionRenew: {
     title: "features.pricing.captionRenewTitle",
@@ -124,11 +134,47 @@ export function usePricing() {
   const hasPaidPlan = tiers.status !== "free";
   const isTopTier = hasPaidPlan && tiers.status === "top" && !hasRequirements;
   const isCaption = kind === "caption";
-  const headerKey = getHeaderKey({
+  const { useQuery } = useReactQueryApi();
+  const freeCorePlan =
+    !hasPaidPlan && !isCaption ? activeSubscriptionState.data?.plan : undefined;
+  const modelsState = useQuery(
+    "get",
+    "/api/v1/ai-registry/models",
+    { params: { query: {} } },
+    { enabled: open && !!freeCorePlan },
+  );
+  const lockedModelCount = freeCorePlan
+    ? (
+        (modelsState.data ?? []) as unknown as ReadonlyArray<{ name: string }>
+      ).filter(
+        (model) =>
+          !(freeCorePlan.allowed_models as readonly string[]).includes(
+            model.name,
+          ),
+      ).length
+    : 0;
+  const freeCaptionPlan =
+    !hasPaidPlan && isCaption ? activeSubscriptionState.data?.plan : undefined;
+  const dailySubtitles = freeCaptionPlan
+    ? studioBenefits(
+        freeCaptionPlan as unknown as SchemaSubscriptionPlanResponse,
+      )?.subtitleLimits?.find(({ key }) => key === "dailyCount")?.value
+    : undefined;
+
+  // A free user hears what their own plan is missing, in numbers; without the numbers the general text stays.
+  let headerKey = getHeaderKey({
     isCaption,
     hasPaidPlan,
     isExpiring: tiers.isExpiring,
   });
+  let headerParams: { count: number } | undefined;
+  if (lockedModelCount > 0 && !hasRequirements) {
+    headerKey = "coreFree";
+    headerParams = { count: lockedModelCount };
+  } else if (dailySubtitles) {
+    headerKey = "captionFree";
+    headerParams = { count: dailySubtitles };
+  }
 
   const getLevel = (uuid: string) => {
     const index = tiers.ladder.findIndex((item) => item.uuid === uuid);
@@ -189,6 +235,7 @@ export function usePricing() {
     isTopTier,
     headerTitle: HEADER_KEYS[headerKey].title,
     headerDescription: HEADER_KEYS[headerKey].description,
+    headerParams,
     getLevel,
     handlePurchasePlan,
     isPurchasePending: purchaseSubscriptionState.isPending,

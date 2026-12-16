@@ -9,7 +9,11 @@ import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
-import { SubscriptionNudge } from "@/features/pricing";
+import {
+  SubscriptionNudge,
+  studioBenefits,
+  useActiveSubscription,
+} from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 
 interface StudioAiHeroProps {
@@ -97,6 +101,15 @@ export function StudioAiHero({ onCreate }: StudioAiHeroProps) {
 /** Compact AI Studio banner shown above existing projects to keep the AI identity front and center. */
 export function StudioAiSpotlight() {
   const { t } = useAppTranslate();
+  const plan = useActiveSubscription(true, "caption").data?.plan;
+  const limits = plan
+    ? studioBenefits(plan as unknown as Parameters<typeof studioBenefits>[0])
+        ?.subtitleLimits
+    : null;
+  const daily = limits?.find(({ key }) => key === "dailyCount")?.value;
+  const nudge = daily
+    ? t("features.studio.list.nudge", { count: daily })
+    : null;
 
   return (
     <Card
@@ -121,7 +134,7 @@ export function StudioAiSpotlight() {
         </Typography>
         <SubscriptionNudge
           kind="caption"
-          messageKey="features.studio.list.nudge"
+          message={nudge}
           className="mt-1 justify-start"
         />
       </div>

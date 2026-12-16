@@ -23,6 +23,17 @@ describe("studioBenefits", () => {
     ).toEqual({ subtitleLimits: null });
   });
 
+  it("gives the free subtitle plan its limits although it lists no models", () => {
+    expect(
+      studioBenefits(
+        plan(
+          { transcript_daily_limit: 20 },
+          { allowed_models: [], is_default: true, kind: "caption" },
+        ),
+      ),
+    ).toEqual({ subtitleLimits: [{ key: "dailyCount", value: 20 }] });
+  });
+
   it("gives a paid plan subtitles whatever its model list says", () => {
     expect(
       studioBenefits(plan({}, { allowed_models: [], is_default: false })),

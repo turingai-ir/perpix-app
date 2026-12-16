@@ -9,6 +9,7 @@ import { useVideoStudio } from "../hooks/use-video-studio";
 import LoadingSection from "@/shared/components/loading-section";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { SubscriptionNudge } from "@/features/pricing";
+import { useLockedModelCount } from "../../hooks/use-locked-model-count";
 
 const GenerationVideoSession: FC = () => {
   const {
@@ -31,6 +32,7 @@ const GenerationVideoSession: FC = () => {
     shouldShowIntro,
     successfulMessageClearKey,
   } = useVideoStudio();
+  const lockedCount = useLockedModelCount(["VIDEO"]);
 
   return (
     <main className="relative isolate flex h-[calc(100dvh-72px)] min-h-140 w-full min-w-0 flex-col overflow-hidden overscroll-y-contain p-3 text-foreground [-webkit-tap-highlight-color:transparent] max-[950px]:h-auto max-[950px]:min-h-[calc(100dvh-72px)] max-[950px]:overflow-visible max-[950px]:p-2.5">
@@ -76,7 +78,11 @@ const GenerationVideoSession: FC = () => {
               </p>
               <SubscriptionNudge
                 kind="core"
-                messageKey="common.nudgeGeneration"
+                message={
+                  lockedCount
+                    ? t("common.nudgeGeneration", { count: lockedCount })
+                    : null
+                }
               />
             </div>
           ) : null}

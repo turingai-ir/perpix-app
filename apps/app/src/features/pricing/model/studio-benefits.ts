@@ -19,12 +19,17 @@ export interface StudioBenefits {
 export const studioBenefits = (
   plan: Pick<
     SchemaSubscriptionPlanResponse,
-    "scopes" | "allowed_models" | "settings" | "is_default"
+    "scopes" | "allowed_models" | "settings" | "is_default" | "kind"
   >,
 ): StudioBenefits | null => {
   if (!STUDIO_SCOPES.every((scope) => plan.scopes.includes(scope))) return null;
-  // A paid plan opens every model, so only the free (default) plan can lack the subtitle model.
-  if (plan.is_default && !plan.allowed_models.includes(SUBTITLE_MODEL)) {
+  // A paid plan opens every model, so only the free (default) core plan can lack the subtitle model. A subtitle plan
+  // has no model list at all: its limits are the whole story.
+  if (
+    plan.kind !== "caption" &&
+    plan.is_default &&
+    !plan.allowed_models.includes(SUBTITLE_MODEL)
+  ) {
     return { subtitleLimits: null };
   }
   const studio = plan.settings?.studio;

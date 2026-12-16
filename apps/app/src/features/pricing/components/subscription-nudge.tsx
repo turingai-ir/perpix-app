@@ -10,8 +10,8 @@ import type { SchemaSubscriptionKind } from "@/shared/api";
 
 interface SubscriptionNudgeProps {
   kind: SchemaSubscriptionKind;
-  /** i18n key of the one-line pitch */
-  messageKey: string;
+  /** The one-line pitch, already translated. Nothing is shown without it. */
+  message: string | null;
   className?: string;
 }
 
@@ -21,13 +21,13 @@ interface SubscriptionNudgeProps {
  */
 export function SubscriptionNudge({
   kind,
-  messageKey,
+  message,
   className,
 }: SubscriptionNudgeProps) {
   const { t } = useAppTranslate();
   const { openPricingFeature } = usePricingFeature();
   const subscription = useActiveSubscription(true, kind).data;
-  if (!subscription?.plan.is_default) return null;
+  if (!message || !subscription?.plan.is_default) return null;
 
   return (
     <div
@@ -37,7 +37,7 @@ export function SubscriptionNudge({
       )}
     >
       <Typography variant="footnote" tone="muted">
-        {t(messageKey)}
+        {message}
       </Typography>
       <Button
         variant="tinted"
