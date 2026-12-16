@@ -15,6 +15,7 @@ import {
   triggerChildIcons,
 } from "@perpix/ui/lib/icon-animation";
 import { usePlanTiers, usePricingFeature } from "@/features/pricing";
+import { useLockedModelCount } from "@/features/generation";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
@@ -36,6 +37,7 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { openPricingFeature } = usePricingFeature();
   const { tiers, isLoading, isError } = usePlanTiers();
+  const lockedModels = useLockedModelCount(["IMAGE", "VIDEO"]);
 
   if (isLoading) {
     return (
@@ -167,7 +169,9 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
 
       {isFree ? (
         <p className="m-0 text-footnote leading-relaxed text-muted-foreground">
-          {t(`${PREFIX}.freeHint`)}
+          {lockedModels > 0
+            ? t(`${PREFIX}.freeHintLocked`, { count: lockedModels })
+            : t(`${PREFIX}.freeHint`)}
         </p>
       ) : null}
 
