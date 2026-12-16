@@ -27,7 +27,8 @@ import {
 import { parseUsdmicro } from "@/utils/usdmicro";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { Checkbox } from "@perpix/ui/components/checkbox";
+import { SelectField } from "@perpix/ui/components/select";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -332,22 +333,27 @@ export function WalletsListPage() {
           </div>
 
           <div>
-            <Select
+            <SelectField
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              aria-label="مرتب‌سازی"
-            >
-              <option value="-created_at">
-                {t("features.finance.wallets.filters.sortNewest", {
-                  defaultValue: "جدیدترین ابتدا",
-                })}
-              </option>
-              <option value="created_at">
-                {t("features.finance.wallets.filters.sortOldest", {
-                  defaultValue: "قدیمی‌ترین ابتدا",
-                })}
-              </option>
-            </Select>
+              onValueChange={(val) => {
+                if (val) setSort(val);
+              }}
+              options={[
+                {
+                  value: "-created_at",
+                  label: t("features.finance.wallets.filters.sortNewest", {
+                    defaultValue: "جدیدترین ابتدا",
+                  }),
+                },
+                {
+                  value: "created_at",
+                  label: t("features.finance.wallets.filters.sortOldest", {
+                    defaultValue: "قدیمی‌ترین ابتدا",
+                  }),
+                },
+              ]}
+              popupVariant="flat"
+            />
           </div>
         </div>
       </div>
@@ -463,12 +469,14 @@ export function WalletsListPage() {
 
               {/* Explicit Confirmation Checkbox */}
               <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
-                <input
+                <Checkbox
                   id="confirm-charge"
-                  type="checkbox"
+                  size="sm"
                   checked={isConfirmed}
-                  onChange={(e) => setIsConfirmed(e.target.checked)}
-                  className="mt-0.5 rounded border-border"
+                  onCheckedChange={(checked) =>
+                    setIsConfirmed(Boolean(checked))
+                  }
+                  className="mt-0.5"
                   disabled={isCharging}
                 />
                 <label

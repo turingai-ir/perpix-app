@@ -30,7 +30,8 @@ import {
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { Checkbox } from "@perpix/ui/components/checkbox";
+import { SelectField } from "@perpix/ui/components/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort } from "../model/types";
@@ -186,20 +187,18 @@ export function FilesListPage() {
       {
         id: "select",
         header: (
-          <input
-            type="checkbox"
+          <Checkbox
             checked={isAllCurrentPageSelected}
-            onChange={toggleSelectAll}
-            className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
+            onCheckedChange={toggleSelectAll}
+            size="sm"
             aria-label="انتخاب همه فایل‌های این صفحه"
           />
         ),
         cell: (item) => (
-          <input
-            type="checkbox"
+          <Checkbox
             checked={selectedFileUuids.includes(item.uuid)}
-            onChange={() => toggleSelectOne(item.uuid)}
-            className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
+            onCheckedChange={() => toggleSelectOne(item.uuid)}
+            size="sm"
             aria-label={`انتخاب فایل ${item.file_name}`}
           />
         ),
@@ -442,44 +441,53 @@ export function FilesListPage() {
             </div>
 
             <div className="w-full sm:w-44">
-              <Select
+              <SelectField
                 value={
                   filters.is_public === undefined
                     ? "ALL"
                     : String(filters.is_public)
                 }
-                onChange={(e) =>
+                onValueChange={(val) =>
                   setFilter(
                     "is_public",
-                    e.target.value === "ALL"
-                      ? undefined
-                      : e.target.value === "true",
+                    !val || val === "ALL" ? undefined : val === "true",
                   )
                 }
-              >
-                <option value="ALL">
-                  {t("features.files.access.all", {
-                    defaultValue: "همه دسترسی‌ها",
-                  })}
-                </option>
-                <option value="true">عمومی (Public)</option>
-                <option value="false">خصوصی (Private)</option>
-              </Select>
+                options={[
+                  {
+                    value: "ALL",
+                    label: t("features.files.access.all", {
+                      defaultValue: "همه دسترسی‌ها",
+                    }),
+                  },
+                  { value: "true", label: "عمومی (Public)" },
+                  { value: "false", label: "خصوصی (Private)" },
+                ]}
+                popupVariant="flat"
+              />
             </div>
 
             <div className="w-full sm:w-48">
-              <Select
+              <SelectField
                 value={sort || "-created_at"}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                <option value="-created_at">
-                  {t("common.sortNewest", { defaultValue: "جدیدترین" })}
-                </option>
-                <option value="created_at">
-                  {t("common.sortOldest", { defaultValue: "قدیمی‌ترین" })}
-                </option>
-                <option value="-file_size">بزرگترین حجم</option>
-              </Select>
+                onValueChange={(val) => {
+                  if (val) setSort(val);
+                }}
+                options={[
+                  {
+                    value: "-created_at",
+                    label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                  },
+                  {
+                    value: "created_at",
+                    label: t("common.sortOldest", {
+                      defaultValue: "قدیمی‌ترین",
+                    }),
+                  },
+                  { value: "-file_size", label: "بزرگترین حجم" },
+                ]}
+                popupVariant="flat"
+              />
             </div>
 
             {hasActiveFilters && (

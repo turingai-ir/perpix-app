@@ -13,6 +13,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { Checkbox } from "@perpix/ui/components/checkbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppTranslate } from "@/hooks";
@@ -140,11 +141,10 @@ function CaptionPresetFormContent({
       <CaptionTemplateEditor template={look} onChange={setLook} />
 
       <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
-        <input
-          type="checkbox"
+        <Checkbox
+          size="sm"
           checked={isActive}
-          onChange={(e) => setIsActive(e.target.checked)}
-          className="size-4 rounded text-primary focus:ring-primary"
+          onCheckedChange={(checked) => setIsActive(Boolean(checked))}
         />
         <span>
           {t("features.studio.captionPresets.form.isActive", {

@@ -21,7 +21,7 @@ import {
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import {
   BalanceChange,
@@ -311,51 +311,58 @@ export function TransactionsListPage() {
 
           {/* Type Filter */}
           <div>
-            <Select
+            <SelectField
               value={filters.type || "all"}
-              onChange={(e) => setFilter("type", e.target.value)}
-              aria-label="فیلتر نوع تراکنش"
-            >
-              <option value="all">
-                {t("features.finance.transactions.filters.allTypes", {
-                  defaultValue: "همه انواع",
-                })}
-              </option>
-              <option value="DEPOSIT">واریز (DEPOSIT)</option>
-              <option value="WITHDRAW">برداشت (WITHDRAW)</option>
-              <option value="REFUND">استرداد (REFUND)</option>
-            </Select>
+              onValueChange={(val) => setFilter("type", val ?? "all")}
+              options={[
+                {
+                  value: "all",
+                  label: t("features.finance.transactions.filters.allTypes", {
+                    defaultValue: "همه انواع",
+                  }),
+                },
+                { value: "DEPOSIT", label: "واریز (DEPOSIT)" },
+                { value: "WITHDRAW", label: "برداشت (WITHDRAW)" },
+                { value: "REFUND", label: "استرداد (REFUND)" },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           {/* Source Filter */}
           <div>
-            <Select
+            <SelectField
               value={filters.source || "all"}
-              onChange={(e) => setFilter("source", e.target.value)}
-              aria-label="فیلتر منبع تراکنش"
-            >
-              <option value="all">
-                {t("features.finance.transactions.filters.allSources", {
-                  defaultValue: "همه منابع",
-                })}
-              </option>
-              <option value="admin">ادمین (admin)</option>
-              <option value="ai_gateway_request">درخواست Gateway</option>
-              <option value="ai_task_message">وظیفه هوش مصنوعی</option>
-              <option value="subscription">خرید اشتراک</option>
-            </Select>
+              onValueChange={(val) => setFilter("source", val ?? "all")}
+              options={[
+                {
+                  value: "all",
+                  label: t("features.finance.transactions.filters.allSources", {
+                    defaultValue: "همه منابع",
+                  }),
+                },
+                { value: "admin", label: "ادمین (admin)" },
+                { value: "ai_gateway_request", label: "درخواست Gateway" },
+                { value: "ai_task_message", label: "وظیفه هوش مصنوعی" },
+                { value: "subscription", label: "خرید اشتراک" },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           {/* Sort Filter */}
           <div>
-            <Select
+            <SelectField
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              aria-label="مرتب‌سازی"
-            >
-              <option value="-created_at">جدیدترین ابتدا</option>
-              <option value="created_at">قدیمی‌ترین ابتدا</option>
-            </Select>
+              onValueChange={(val) => {
+                if (val) setSort(val);
+              }}
+              options={[
+                { value: "-created_at", label: "جدیدترین ابتدا" },
+                { value: "created_at", label: "قدیمی‌ترین ابتدا" },
+              ]}
+              popupVariant="flat"
+            />
           </div>
         </div>
 

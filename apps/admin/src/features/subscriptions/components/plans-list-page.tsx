@@ -20,7 +20,7 @@ import {
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
 import {
@@ -372,7 +372,7 @@ export function PlansListPage() {
 
           {/* Active Filter */}
           <div>
-            <Select
+            <SelectField
               value={
                 filters.is_active === undefined
                   ? "all"
@@ -380,46 +380,42 @@ export function PlansListPage() {
                     ? "true"
                     : "false"
               }
-              onChange={(e) =>
+              onValueChange={(val) =>
                 setFilter(
                   "is_active",
-                  e.target.value === "all"
-                    ? undefined
-                    : e.target.value === "true",
+                  !val || val === "all" ? undefined : val === "true",
                 )
               }
-              aria-label="فیلتر وضعیت پلن"
-            >
-              <option value="all">همه وضعیت‌ها</option>
-              <option value="true">فقط پلن‌های فعال</option>
-              <option value="false">فقط پلن‌های غیرفعال</option>
-            </Select>
+              options={[
+                { value: "all", label: "همه وضعیت‌ها" },
+                { value: "true", label: "فقط پلن‌های فعال" },
+                { value: "false", label: "فقط پلن‌های غیرفعال" },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           <div>
-            <Select
+            <SelectField
               value={filters.kind ?? "all"}
-              onChange={(e) =>
+              onValueChange={(val) =>
                 setFilter(
                   "kind",
-                  e.target.value === "all"
-                    ? undefined
-                    : (e.target.value as SubscriptionKind),
+                  !val || val === "all" ? undefined : (val as SubscriptionKind),
                 )
               }
-              aria-label="فیلتر نوع اشتراک"
-            >
-              <option value="all">همه انواع</option>
-              <option value="core">{SUBSCRIPTION_KIND_LABELS.core}</option>
-              <option value="caption">
-                {SUBSCRIPTION_KIND_LABELS.caption}
-              </option>
-            </Select>
+              options={[
+                { value: "all", label: "همه انواع" },
+                { value: "core", label: SUBSCRIPTION_KIND_LABELS.core },
+                { value: "caption", label: SUBSCRIPTION_KIND_LABELS.caption },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           {/* Default Filter */}
           <div>
-            <Select
+            <SelectField
               value={
                 filters.is_default === undefined
                   ? "all"
@@ -427,19 +423,18 @@ export function PlansListPage() {
                     ? "true"
                     : "false"
               }
-              onChange={(e) =>
+              onValueChange={(val) =>
                 setFilter(
                   "is_default",
-                  e.target.value === "all"
-                    ? undefined
-                    : e.target.value === "true",
+                  !val || val === "all" ? undefined : val === "true",
                 )
               }
-              aria-label="فیلتر پلن پیش‌فرض"
-            >
-              <option value="all">همه پلن‌ها (عادی و پیش‌فرض)</option>
-              <option value="true">فقط پلن پیش‌فرض</option>
-            </Select>
+              options={[
+                { value: "all", label: "همه پلن‌ها (عادی و پیش‌فرض)" },
+                { value: "true", label: "فقط پلن پیش‌فرض" },
+              ]}
+              popupVariant="flat"
+            />
           </div>
         </div>
 

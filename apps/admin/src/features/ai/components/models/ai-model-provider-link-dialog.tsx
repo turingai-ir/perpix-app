@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Checkbox } from "@perpix/ui/components/checkbox";
+import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { useAiModelActions } from "../../hooks/use-ai-model-actions";
 import { servedModes } from "../../model/link-modes";
@@ -155,20 +156,20 @@ export function AiModelProviderLinkDialog({
                   همهٔ ارائه‌دهندگان موجود قبلاً به این مدل متصل شده‌اند.
                 </p>
               ) : (
-                <Select
-                  value={providerUuid}
-                  onChange={(e) => setProviderUuid(e.target.value)}
-                  required
-                >
-                  <option value="">انتخاب کنید...</option>
-                  {availableProviders.map((p) => (
-                    <option key={p.uuid} value={p.uuid}>
-                      {p.display_name
-                        ? `${p.display_name} (${p.name})`
-                        : p.name}
-                    </option>
-                  ))}
-                </Select>
+                <SelectField
+                  value={providerUuid || null}
+                  onValueChange={(val) => setProviderUuid(val ?? "")}
+                  placeholder="انتخاب کنید..."
+                  searchable
+                  searchPlaceholder="جستجوی ارائه‌دهنده..."
+                  options={availableProviders.map((p) => ({
+                    value: p.uuid,
+                    label: p.display_name
+                      ? `${p.display_name} (${p.name})`
+                      : p.name,
+                  }))}
+                  popupVariant="flat"
+                />
               )}
             </div>
           )}
@@ -189,10 +190,10 @@ export function AiModelProviderLinkDialog({
                       dir="ltr"
                       className="flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs"
                     >
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={on}
-                        onChange={() =>
+                        size="sm"
+                        onCheckedChange={() =>
                           setWorkflowModes(
                             (on
                               ? parseModes(workflowModes).filter(
@@ -239,12 +240,11 @@ export function AiModelProviderLinkDialog({
           </details>
 
           <div className="flex items-center gap-2 pt-1">
-            <input
-              type="checkbox"
+            <Checkbox
               id="link-active-toggle"
+              size="sm"
               checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-              className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
+              onCheckedChange={(checked) => setIsActive(Boolean(checked))}
             />
             <label
               htmlFor="link-active-toggle"

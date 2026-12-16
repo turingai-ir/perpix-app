@@ -18,7 +18,7 @@ import { useFinanceReports } from "../hooks/use-finance-reports";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import {
   Table,
   TableHeader,
@@ -387,17 +387,22 @@ export function ExchangeRatePage() {
 
           <div className="flex items-center gap-2">
             <CalendarIcon className="size-4 text-muted-foreground" />
-            <Select
+            <SelectField
               value={daysRange}
-              onChange={(e) => setDaysRange(e.target.value)}
-              className="w-40 text-xs"
-            >
-              <option value="1">۲۴ ساعت اخیر</option>
-              <option value="7">۷ روز گذشته</option>
-              <option value="30">۳۰ روز گذشته</option>
-              <option value="90">۹۰ روز گذشته</option>
-              <option value="all">تمام سوابق</option>
-            </Select>
+              onValueChange={(val) => {
+                if (val) setDaysRange(val);
+              }}
+              options={[
+                { value: "1", label: "۲۴ ساعت اخیر" },
+                { value: "7", label: "۷ روز گذشته" },
+                { value: "30", label: "۳۰ روز گذشته" },
+                { value: "90", label: "۹۰ روز گذشته" },
+                { value: "all", label: "تمام سوابق" },
+              ]}
+              className="w-40"
+              triggerClassName="h-8 text-xs"
+              popupVariant="flat"
+            />
           </div>
         </div>
 

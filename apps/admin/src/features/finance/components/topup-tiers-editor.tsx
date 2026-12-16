@@ -30,7 +30,7 @@ export function TopupTiersEditor({ tiers, profitPercent, onChange }: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-3 text-xs font-semibold text-muted-foreground">
+      <div className="hidden grid-cols-[1fr_1fr_1fr_auto] gap-3 text-xs font-semibold text-muted-foreground sm:grid">
         <span>
           {t("features.finance.topupPolicy.tierFrom", {
             defaultValue: "از مبلغ شارژ (میکرودلار)",
@@ -51,7 +51,7 @@ export function TopupTiersEditor({ tiers, profitPercent, onChange }: Props) {
       {tiers.map((tier, index) => (
         <div
           key={index}
-          className="grid grid-cols-[1fr_1fr_1fr_auto] items-start gap-3"
+          className="grid grid-cols-1 items-start gap-3 rounded-lg border border-border/60 p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:border-0 sm:p-0"
         >
           <div className="space-y-1">
             <UsdmicroInput

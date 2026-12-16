@@ -1,3 +1,4 @@
+import { SelectField } from "@perpix/ui/components/select";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   CopyIcon,
@@ -124,17 +125,18 @@ function Choice<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <select
+    <SelectField
       value={value}
-      onChange={(e) => onChange(e.target.value as T)}
-      className={controlClass}
-    >
-      {options.map((option) => (
-        <option key={option} value={option}>
-          {label(option)}
-        </option>
-      ))}
-    </select>
+      onValueChange={(val) => {
+        if (val) onChange(val as T);
+      }}
+      options={options.map((option) => ({
+        value: option,
+        label: label(option),
+      }))}
+      triggerClassName="h-8 text-xs"
+      popupVariant="flat"
+    />
   );
 }
 

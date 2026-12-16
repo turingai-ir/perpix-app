@@ -1,12 +1,14 @@
 import type { ComponentType } from "react";
 type LucideIcon = ComponentType<{ size?: number; className?: string; color?: string; "aria-hidden"?: boolean | "true" | "false" }>;
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { useMemo, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router";
 import {
+  ChevronDownIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   MenuIcon,
   MessageSquareTextIcon,
+  SearchIcon,
   ShieldCheckIcon,
   UsersIcon,
   CreditCardIcon,
@@ -31,6 +33,8 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { signOut } from "@/features/auth/session";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { useAppTranslate } from "@/hooks";
 import { APP_ROUTES_KEY } from "@/router/routes";
 
@@ -187,13 +191,62 @@ const navGroups: readonly NavGroup[] = [
 
 export function AdminLayout() {
   const { t } = useAppTranslate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const [navQuery, setNavQuery] = useState("");
+  const [collapsedSections, setCollapsedSections] = useState<
+    Record<string, boolean>
+  >({});
   const logout = useMutation({ mutationFn: signOut, networkMode: "always" });
+
+  const normalizedQuery = navQuery.trim().toLowerCase();
+
+  const filteredGroups = useMemo(() => {
+    if (!normalizedQuery) return navGroups;
+    return navGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => {
+          const translated = t(item.label, {
+            defaultValue: item.label,
+          }).toLowerCase();
+          return (
+            translated.includes(normalizedQuery) ||
+            item.path.toLowerCase().includes(normalizedQuery)
+          );
+        }),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [normalizedQuery, t]);
+
+  const activeItem = useMemo(() => {
+    for (const group of navGroups) {
+      for (const item of group.items) {
+        if (pathname === item.path || pathname.startsWith(`${item.path}/`)) {
+          return item;
+        }
+      }
+    }
+    return null;
+  }, [pathname]);
+
+  const toggleSection = (key: string) => {
+    setCollapsedSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   return (
     <div dir="rtl" className="min-h-svh bg-muted/30 text-foreground lg:flex">
-      <header className="flex items-center justify-between border-b border-border bg-card p-4 lg:hidden">
-        <span className="font-bold">{t("overview.brand")}</span>
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+            <ShieldCheckIcon aria-hidden="true" className="size-4" />
+          </span>
+          <span className="text-sm font-bold">
+            {activeItem
+              ? t(activeItem.label, { defaultValue: activeItem.label })
+              : t("overview.brand")}
+          </span>
+        </div>
         <Button
           variant="outline"
           size="icon"
@@ -207,9 +260,9 @@ export function AdminLayout() {
       </header>
       <aside
         id="admin-sidebar"
-        className={`top-0 flex-col border-b border-border bg-card p-5 lg:sticky lg:flex lg:h-svh lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-l ${open ? "flex" : "hidden"}`}
+        className={`top-0 flex-col border-b border-border bg-card p-4 lg:sticky lg:flex lg:h-svh lg:w-68 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-l ${open ? "flex" : "hidden"}`}
       >
-        <div className="mb-6 flex items-center gap-3">
+        <div className="mb-4 flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
             <ShieldCheckIcon aria-hidden="true" className="size-5" />
           </span>
@@ -221,31 +274,97 @@ export function AdminLayout() {
           </div>
         </div>
 
-        <nav aria-label={t("navigation.main")} className="space-y-5">
-          {navGroups.map((group, groupIdx) => (
-            <div key={groupIdx} className="space-y-1.5">
-              {group.sectionKey && (
-                <p className="px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  {t(group.sectionKey, { defaultValue: group.sectionKey })}
-                </p>
-              )}
-              <div className="space-y-1">
-                {group.items.map(({ path, label, icon: Icon }) => (
-                  <NavLink
-                    key={path}
-                    to={path}
-                    onClick={() => setOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`
-                    }
-                  >
-                    <Icon aria-hidden="true" className="size-4.5 shrink-0" />
-                    <span>{t(label, { defaultValue: label })}</span>
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          ))}
+        <div className="relative mb-4">
+          <SearchIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            value={navQuery}
+            onChange={(e) => setNavQuery(e.target.value)}
+            placeholder="جستجوی سریع بخش‌ها..."
+            aria-label="جستجوی سریع منو"
+            className="h-9 ps-9 pe-8 text-xs"
+          />
+          {navQuery && (
+            <button
+              type="button"
+              onClick={() => setNavQuery("")}
+              aria-label="پاک کردن جستجو"
+              className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+            >
+              <XIcon className="size-3.5" />
+            </button>
+          )}
+        </div>
+
+        <nav aria-label={t("navigation.main")} className="space-y-4">
+          {filteredGroups.length === 0 ? (
+            <p className="px-3 py-4 text-center text-xs text-muted-foreground">
+              بخشی با این نام پیدا نشد.
+            </p>
+          ) : (
+            filteredGroups.map((group, groupIdx) => {
+              const sectionKey = group.sectionKey ?? `group-${groupIdx}`;
+              const hasActiveItem = group.items.some(
+                (item) =>
+                  pathname === item.path ||
+                  pathname.startsWith(`${item.path}/`),
+              );
+              const isCollapsed =
+                !normalizedQuery &&
+                !hasActiveItem &&
+                Boolean(collapsedSections[sectionKey]);
+
+              return (
+                <div key={sectionKey} className="space-y-1">
+                  {group.sectionKey && (
+                    <button
+                      type="button"
+                      onClick={() => toggleSection(sectionKey)}
+                      aria-expanded={!isCollapsed}
+                      className="flex w-full items-center justify-between rounded-lg px-3 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted/60 hover:text-foreground"
+                    >
+                      <span>
+                        {t(group.sectionKey, {
+                          defaultValue: group.sectionKey,
+                        })}
+                      </span>
+                      <ChevronDownIcon
+                        aria-hidden="true"
+                        className={cn(
+                          "size-3.5 transition-transform",
+                          isCollapsed && "rotate-90",
+                        )}
+                      />
+                    </button>
+                  )}
+                  {!isCollapsed && (
+                    <div className="space-y-1">
+                      {group.items.map(({ path, label, icon: Icon }) => (
+                        <NavLink
+                          key={path}
+                          to={path}
+                          onClick={() => setOpen(false)}
+                          className={({ isActive }) =>
+                            `flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`
+                          }
+                        >
+                          <Icon
+                            aria-hidden="true"
+                            className="size-4.5 shrink-0"
+                          />
+                          <span className="truncate">
+                            {t(label, { defaultValue: label })}
+                          </span>
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
         </nav>
 
         <div className="mt-6 border-t border-border pt-4 lg:mt-auto">

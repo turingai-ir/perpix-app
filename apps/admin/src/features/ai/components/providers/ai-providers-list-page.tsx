@@ -24,7 +24,7 @@ import { CopyableUuid } from "@/components/custom/copyable-uuid";
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort } from "../../model/types";
 
@@ -238,17 +238,23 @@ export function AiProvidersListPage() {
         </div>
 
         <div className="w-full sm:w-48">
-          <Select
+          <SelectField
             value={sort || "-created_at"}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            <option value="-created_at">
-              {t("common.sortNewest", { defaultValue: "جدیدترین" })}
-            </option>
-            <option value="created_at">
-              {t("common.sortOldest", { defaultValue: "قدیمی‌ترین" })}
-            </option>
-          </Select>
+            onValueChange={(val) => {
+              if (val) setSort(val);
+            }}
+            options={[
+              {
+                value: "-created_at",
+                label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+              },
+              {
+                value: "created_at",
+                label: t("common.sortOldest", { defaultValue: "قدیمی‌ترین" }),
+              },
+            ]}
+            popupVariant="flat"
+          />
         </div>
 
         {hasActiveFilters && (

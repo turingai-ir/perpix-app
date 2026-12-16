@@ -28,7 +28,7 @@ import { SearchInput } from "@/components/custom/search-input";
 import { CopyableUuid } from "@/components/custom/copyable-uuid";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import {
   USDMICRO_UNIT_LABEL,
@@ -342,36 +342,40 @@ export function AiModelsListPage() {
         </div>
 
         <div className="w-full sm:w-48">
-          <Select
+          <SelectField
             value={(filters.model_owner as string) || "ALL"}
-            onChange={(e) =>
-              setFilter(
-                "model_owner",
-                e.target.value === "ALL" ? "" : e.target.value,
-              )
+            onValueChange={(val) =>
+              setFilter("model_owner", !val || val === "ALL" ? "" : val)
             }
-          >
-            <option value="ALL">همه مالکان (Owners)</option>
-            {aiRegistryModelOwnerEnumValues.map((owner) => (
-              <option key={owner} value={owner}>
-                {owner}
-              </option>
-            ))}
-          </Select>
+            options={[
+              { value: "ALL", label: "همه مالکان (Owners)" },
+              ...aiRegistryModelOwnerEnumValues.map((owner) => ({
+                value: owner,
+                label: owner,
+              })),
+            ]}
+            popupVariant="flat"
+          />
         </div>
 
         <div className="w-full sm:w-48">
-          <Select
+          <SelectField
             value={sort || "-created_at"}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            <option value="-created_at">
-              {t("common.sortNewest", { defaultValue: "جدیدترین" })}
-            </option>
-            <option value="created_at">
-              {t("common.sortOldest", { defaultValue: "قدیمی‌ترین" })}
-            </option>
-          </Select>
+            onValueChange={(val) => {
+              if (val) setSort(val);
+            }}
+            options={[
+              {
+                value: "-created_at",
+                label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+              },
+              {
+                value: "created_at",
+                label: t("common.sortOldest", { defaultValue: "قدیمی‌ترین" }),
+              },
+            ]}
+            popupVariant="flat"
+          />
         </div>
 
         {hasActiveFilters && (

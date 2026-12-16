@@ -2,6 +2,7 @@ import { RouterProvider } from "react-router";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { DirectionProvider } from "@perpix/ui/components/direction-provider";
 
 import { router } from "@/router";
 import { AppContextProvider } from "@/hooks";
@@ -24,10 +25,12 @@ export default function App() {
           maxAge: REACT_QUERY_CACHE_TIME,
         }}
       >
-        <AppContextProvider>
-          <RouterProvider router={router} />
-          <Toaster richColors position="top-center" dir="rtl" />
-        </AppContextProvider>
+        <DirectionProvider direction="rtl">
+          <AppContextProvider>
+            <RouterProvider router={router} />
+            <Toaster richColors position="top-center" dir="rtl" />
+          </AppContextProvider>
+        </DirectionProvider>
       </PersistQueryClientProvider>
     </ThemeProvider>
   );

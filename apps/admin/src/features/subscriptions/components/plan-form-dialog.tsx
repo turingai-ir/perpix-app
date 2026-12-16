@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroInputHint } from "@/components/custom/usdmicro-amount";
 import { parseUsdmicro } from "@/utils/usdmicro";
+import { Checkbox } from "@perpix/ui/components/checkbox";
 import { SelectField } from "@perpix/ui/components/select";
 import {
   SUBSCRIPTION_KIND_LABELS,
@@ -399,18 +400,17 @@ function PlanFormContent({
           </h4>
 
           <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
-            <input
-              type="checkbox"
+            <Checkbox
+              size="sm"
               checked={hasStudioScopes(parseScopes(scopesStr))}
-              onChange={(e) =>
+              onCheckedChange={(checked) =>
                 setScopesStr(
                   withStudioScopes(
                     parseScopes(scopesStr),
-                    e.target.checked,
+                    Boolean(checked),
                   ).join(", "),
                 )
               }
-              className="size-4 rounded text-primary focus:ring-primary"
             />
             <span>
               {t("features.subscriptions.plans.settings.studio.enabled", {
@@ -568,11 +568,10 @@ function PlanFormContent({
       <div className="space-y-2 pt-2">
         <div className="flex flex-wrap gap-4">
           <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
-            <input
-              type="checkbox"
+            <Checkbox
+              size="sm"
               checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-              className="size-4 rounded text-primary focus:ring-primary"
+              onCheckedChange={(checked) => setIsActive(Boolean(checked))}
             />
             <span>
               {t("features.subscriptions.plans.fields.isActive", {
@@ -582,11 +581,10 @@ function PlanFormContent({
           </label>
 
           <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
-            <input
-              type="checkbox"
+            <Checkbox
+              size="sm"
               checked={isRecommended}
-              onChange={(e) => setIsRecommended(e.target.checked)}
-              className="size-4 rounded text-primary focus:ring-primary"
+              onCheckedChange={(checked) => setIsRecommended(Boolean(checked))}
             />
             <span>
               {t("features.subscriptions.plans.fields.isRecommended", {
@@ -597,11 +595,10 @@ function PlanFormContent({
 
           {isEdit && (
             <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
-              <input
-                type="checkbox"
+              <Checkbox
+                size="sm"
                 checked={isDefault}
-                onChange={(e) => setIsDefault(e.target.checked)}
-                className="size-4 rounded text-primary focus:ring-primary"
+                onCheckedChange={(checked) => setIsDefault(Boolean(checked))}
               />
               <span>
                 {t("features.subscriptions.plans.fields.isDefault", {

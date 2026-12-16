@@ -27,7 +27,7 @@ import {
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -424,101 +424,105 @@ export function SubscriptionsListPage() {
 
           {/* Status Filter */}
           <div>
-            <Select
+            <SelectField
               value={filters.status || "all"}
-              onChange={(e) =>
-                setFilter(
-                  "status",
-                  e.target.value === "all" ? undefined : e.target.value,
-                )
+              onValueChange={(val) =>
+                setFilter("status", !val || val === "all" ? undefined : val)
               }
-              aria-label="فیلتر وضعیت اشتراک"
-            >
-              <option value="all">
-                {t("features.subscriptions.filters.allStatuses", {
-                  defaultValue: "همه وضعیت‌ها",
-                })}
-              </option>
-              <option value="active">
-                {t("features.subscriptions.statusLabels.active", {
-                  defaultValue: "فعال",
-                })}
-              </option>
-              <option value="expired">
-                {t("features.subscriptions.statusLabels.expired", {
-                  defaultValue: "منقضی شده",
-                })}
-              </option>
-              <option value="scheduled">
-                {t("features.subscriptions.statusLabels.scheduled", {
-                  defaultValue: "زمان‌بندی‌شده",
-                })}
-              </option>
-              <option value="replaced">
-                {t("features.subscriptions.statusLabels.replaced", {
-                  defaultValue: "جایگزین‌شده",
-                })}
-              </option>
-            </Select>
+              options={[
+                {
+                  value: "all",
+                  label: t("features.subscriptions.filters.allStatuses", {
+                    defaultValue: "همه وضعیت‌ها",
+                  }),
+                },
+                {
+                  value: "active",
+                  label: t("features.subscriptions.statusLabels.active", {
+                    defaultValue: "فعال",
+                  }),
+                },
+                {
+                  value: "expired",
+                  label: t("features.subscriptions.statusLabels.expired", {
+                    defaultValue: "منقضی شده",
+                  }),
+                },
+                {
+                  value: "scheduled",
+                  label: t("features.subscriptions.statusLabels.scheduled", {
+                    defaultValue: "زمان‌بندی‌شده",
+                  }),
+                },
+                {
+                  value: "replaced",
+                  label: t("features.subscriptions.statusLabels.replaced", {
+                    defaultValue: "جایگزین‌شده",
+                  }),
+                },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           <div>
-            <Select
+            <SelectField
               value={filters.kind ?? "all"}
-              onChange={(e) =>
+              onValueChange={(val) =>
                 setFilter(
                   "kind",
-                  e.target.value === "all"
-                    ? undefined
-                    : (e.target.value as SubscriptionKind),
+                  !val || val === "all" ? undefined : (val as SubscriptionKind),
                 )
               }
-              aria-label="فیلتر نوع اشتراک"
-            >
-              <option value="all">همه انواع</option>
-              <option value="core">{SUBSCRIPTION_KIND_LABELS.core}</option>
-              <option value="caption">
-                {SUBSCRIPTION_KIND_LABELS.caption}
-              </option>
-            </Select>
+              options={[
+                { value: "all", label: "همه انواع" },
+                { value: "core", label: SUBSCRIPTION_KIND_LABELS.core },
+                { value: "caption", label: SUBSCRIPTION_KIND_LABELS.caption },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           {/* Plan Filter */}
           <div>
-            <Select
+            <SelectField
               value={filters.plan_uuid || "all"}
-              onChange={(e) =>
-                setFilter(
-                  "plan_uuid",
-                  e.target.value === "all" ? undefined : e.target.value,
-                )
+              onValueChange={(val) =>
+                setFilter("plan_uuid", !val || val === "all" ? undefined : val)
               }
-              aria-label="فیلتر پلن"
-            >
-              <option value="all">
-                {t("features.subscriptions.filters.allPlans", {
-                  defaultValue: "همه پلن‌ها",
-                })}
-              </option>
-              {plansData?.items &&
-                Array.from(plansData.items).map((plan) => (
-                  <option key={plan.uuid} value={plan.uuid}>
-                    {plan.display_name || plan.name}
-                  </option>
-                ))}
-            </Select>
+              searchable
+              searchPlaceholder="جستجوی پلن..."
+              options={[
+                {
+                  value: "all",
+                  label: t("features.subscriptions.filters.allPlans", {
+                    defaultValue: "همه پلن‌ها",
+                  }),
+                },
+                ...(plansData?.items
+                  ? Array.from(plansData.items).map((plan) => ({
+                      value: plan.uuid,
+                      label: plan.display_name || plan.name,
+                    }))
+                  : []),
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           {/* Sort Filter */}
           <div>
-            <Select
+            <SelectField
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              aria-label="مرتب‌سازی"
-            >
-              <option value="-created_at">جدیدترین ابتدا</option>
-              <option value="created_at">قدیمی‌ترین ابتدا</option>
-            </Select>
+              onValueChange={(val) => {
+                if (val) setSort(val);
+              }}
+              options={[
+                { value: "-created_at", label: "جدیدترین ابتدا" },
+                { value: "created_at", label: "قدیمی‌ترین ابتدا" },
+              ]}
+              popupVariant="flat"
+            />
           </div>
         </div>
 
@@ -616,25 +620,25 @@ export function SubscriptionsListPage() {
                     defaultValue: "انتخاب پلن اشتراکی:",
                   })}
                 </label>
-                <Select
-                  id="activate-plan-uuid"
-                  value={activatePlanUuid}
-                  onChange={(e) => setActivatePlanUuid(e.target.value)}
-                  required
-                >
-                  <option value="">
-                    {t("features.subscriptions.activateModal.selectPlan", {
-                      defaultValue: "یک پلن را انتخاب کنید...",
-                    })}
-                  </option>
-                  {plansData?.items &&
-                    Array.from(plansData.items).map((plan) => (
-                      <option key={plan.uuid} value={plan.uuid}>
-                        {plan.display_name || plan.name} ({plan.duration_days}{" "}
-                        روز)
-                      </option>
-                    ))}
-                </Select>
+                <SelectField
+                  value={activatePlanUuid || null}
+                  onValueChange={(val) => setActivatePlanUuid(val ?? "")}
+                  placeholder={t(
+                    "features.subscriptions.activateModal.selectPlan",
+                    { defaultValue: "یک پلن را انتخاب کنید..." },
+                  )}
+                  searchable
+                  searchPlaceholder="جستجوی پلن..."
+                  options={
+                    plansData?.items
+                      ? Array.from(plansData.items).map((plan) => ({
+                          value: plan.uuid,
+                          label: `${plan.display_name || plan.name} (${plan.duration_days} روز)`,
+                        }))
+                      : []
+                  }
+                  popupVariant="flat"
+                />
               </div>
             </div>
 

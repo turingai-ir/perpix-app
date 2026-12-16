@@ -23,7 +23,7 @@ import {
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
 import { cn } from "@/lib/utils";
@@ -359,77 +359,95 @@ export function PaymentsListPage() {
 
           {/* Financial Status Filter */}
           <div>
-            <Select
+            <SelectField
               value={filters.financial_status || "all"}
-              onChange={(e) => setFilter("financial_status", e.target.value)}
-              aria-label="فیلتر وضعیت مالی"
-            >
-              <option value="all">
-                {t("features.finance.payments.filters.allStatuses", {
-                  defaultValue: "همه وضعیت‌ها",
-                })}
-              </option>
-              <option value="SUCCEEDED">
-                {t("features.finance.payments.statusLabels.SUCCEEDED", {
-                  defaultValue: "موفق",
-                })}
-              </option>
-              <option value="PENDING">
-                {t("features.finance.payments.statusLabels.PENDING", {
-                  defaultValue: "در انتظار",
-                })}
-              </option>
-              <option value="CLOSED">
-                {t("features.finance.payments.statusLabels.CLOSED", {
-                  defaultValue: "بسته شده",
-                })}
-              </option>
-            </Select>
+              onValueChange={(val) =>
+                setFilter("financial_status", val ?? "all")
+              }
+              options={[
+                {
+                  value: "all",
+                  label: t("features.finance.payments.filters.allStatuses", {
+                    defaultValue: "همه وضعیت‌ها",
+                  }),
+                },
+                {
+                  value: "SUCCEEDED",
+                  label: t("features.finance.payments.statusLabels.SUCCEEDED", {
+                    defaultValue: "موفق",
+                  }),
+                },
+                {
+                  value: "PENDING",
+                  label: t("features.finance.payments.statusLabels.PENDING", {
+                    defaultValue: "در انتظار",
+                  }),
+                },
+                {
+                  value: "CLOSED",
+                  label: t("features.finance.payments.statusLabels.CLOSED", {
+                    defaultValue: "بسته شده",
+                  }),
+                },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           {/* Target Type Filter */}
           <div>
-            <Select
+            <SelectField
               value={filters.target_type || "all"}
-              onChange={(e) => setFilter("target_type", e.target.value)}
-              aria-label="فیلتر نوع پرداخت"
-            >
-              <option value="all">
-                {t("features.finance.payments.filters.allTypes", {
-                  defaultValue: "همه انواع",
-                })}
-              </option>
-              <option value="wallet_topup">
-                {t("features.finance.payments.targetLabels.wallet_topup", {
-                  defaultValue: "شارژ کیف پول",
-                })}
-              </option>
-              <option value="subscription">
-                {t("features.finance.payments.targetLabels.subscription", {
-                  defaultValue: "اشتراک",
-                })}
-              </option>
-            </Select>
+              onValueChange={(val) => setFilter("target_type", val ?? "all")}
+              options={[
+                {
+                  value: "all",
+                  label: t("features.finance.payments.filters.allTypes", {
+                    defaultValue: "همه انواع",
+                  }),
+                },
+                {
+                  value: "wallet_topup",
+                  label: t(
+                    "features.finance.payments.targetLabels.wallet_topup",
+                    { defaultValue: "شارژ کیف پول" },
+                  ),
+                },
+                {
+                  value: "subscription",
+                  label: t(
+                    "features.finance.payments.targetLabels.subscription",
+                    { defaultValue: "اشتراک" },
+                  ),
+                },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           {/* Sort Filter */}
           <div>
-            <Select
+            <SelectField
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              aria-label="مرتب‌سازی"
-            >
-              <option value="-created_at">
-                {t("features.finance.payments.filters.sortNewest", {
-                  defaultValue: "جدیدترین ابتدا",
-                })}
-              </option>
-              <option value="created_at">
-                {t("features.finance.payments.filters.sortOldest", {
-                  defaultValue: "قدیمی‌ترین ابتدا",
-                })}
-              </option>
-            </Select>
+              onValueChange={(val) => {
+                if (val) setSort(val);
+              }}
+              options={[
+                {
+                  value: "-created_at",
+                  label: t("features.finance.payments.filters.sortNewest", {
+                    defaultValue: "جدیدترین ابتدا",
+                  }),
+                },
+                {
+                  value: "created_at",
+                  label: t("features.finance.payments.filters.sortOldest", {
+                    defaultValue: "قدیمی‌ترین ابتدا",
+                  }),
+                },
+              ]}
+              popupVariant="flat"
+            />
           </div>
         </div>
 

@@ -35,6 +35,7 @@ import {
 } from "@/components/custom/data-table";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@perpix/ui/components/checkbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -484,12 +485,14 @@ export function WalletDetailPage() {
 
               {/* Explicit Confirmation Checkbox */}
               <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
-                <input
+                <Checkbox
                   id="confirm-charge-detail"
-                  type="checkbox"
+                  size="sm"
                   checked={isConfirmed}
-                  onChange={(e) => setIsConfirmed(e.target.checked)}
-                  className="mt-0.5 rounded border-border"
+                  onCheckedChange={(checked) =>
+                    setIsConfirmed(Boolean(checked))
+                  }
+                  className="mt-0.5"
                   disabled={isCharging}
                 />
                 <label

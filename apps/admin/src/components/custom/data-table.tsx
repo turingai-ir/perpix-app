@@ -8,7 +8,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -230,21 +230,21 @@ export function DataTable<T>({
                       defaultValue: "تعداد در صفحه:",
                     })}
                   </span>
-                  <Select
-                    value={pagination.limit}
-                    onChange={(e) =>
-                      pagination.onLimitChange?.(Number(e.target.value))
-                    }
-                    className="h-7 w-18 px-2 py-0 text-xs"
-                  >
-                    {(pagination.limitOptions || [10, 20, 50, 100]).map(
-                      (size) => (
-                        <option key={size} value={size}>
-                          {faNumber(size)}
-                        </option>
-                      ),
+                  <SelectField
+                    value={String(pagination.limit)}
+                    onValueChange={(val) => {
+                      if (val) pagination.onLimitChange?.(Number(val));
+                    }}
+                    options={(pagination.limitOptions || [10, 20, 50, 100]).map(
+                      (size) => ({
+                        value: String(size),
+                        label: faNumber(size),
+                      }),
                     )}
-                  </Select>
+                    className="w-20"
+                    triggerClassName="h-7 px-2 text-xs"
+                    popupVariant="flat"
+                  />
                 </div>
               )}
             </div>

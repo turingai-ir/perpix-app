@@ -24,7 +24,7 @@ import {
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -275,34 +275,45 @@ export function AiTasksListPage() {
             </div>
 
             <div className="w-full sm:w-44">
-              <Select
+              <SelectField
                 value={(filters.task_type as string) || "ALL"}
-                onChange={(e) => setFilter("task_type", e.target.value)}
-              >
-                <option value="ALL">
-                  {t("features.ai.tasks.types.all", {
-                    defaultValue: "همه انواع وظایف",
-                  })}
-                </option>
-                <option value="TEXT">متن (TEXT)</option>
-                <option value="IMAGE">تصویر (IMAGE)</option>
-                <option value="AUDIO">صدا (AUDIO)</option>
-                <option value="VIDEO">ویدیو (VIDEO)</option>
-              </Select>
+                onValueChange={(val) => setFilter("task_type", val ?? "ALL")}
+                options={[
+                  {
+                    value: "ALL",
+                    label: t("features.ai.tasks.types.all", {
+                      defaultValue: "همه انواع وظایف",
+                    }),
+                  },
+                  { value: "TEXT", label: "متن (TEXT)" },
+                  { value: "IMAGE", label: "تصویر (IMAGE)" },
+                  { value: "AUDIO", label: "صدا (AUDIO)" },
+                  { value: "VIDEO", label: "ویدیو (VIDEO)" },
+                ]}
+                popupVariant="flat"
+              />
             </div>
 
             <div className="w-full sm:w-48">
-              <Select
+              <SelectField
                 value={sort || "-created_at"}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                <option value="-created_at">
-                  {t("common.sortNewest", { defaultValue: "جدیدترین" })}
-                </option>
-                <option value="created_at">
-                  {t("common.sortOldest", { defaultValue: "قدیمی‌ترین" })}
-                </option>
-              </Select>
+                onValueChange={(val) => {
+                  if (val) setSort(val);
+                }}
+                options={[
+                  {
+                    value: "-created_at",
+                    label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                  },
+                  {
+                    value: "created_at",
+                    label: t("common.sortOldest", {
+                      defaultValue: "قدیمی‌ترین",
+                    }),
+                  },
+                ]}
+                popupVariant="flat"
+              />
             </div>
 
             {hasActiveFilters && (

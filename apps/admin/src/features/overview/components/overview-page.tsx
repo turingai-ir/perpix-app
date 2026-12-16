@@ -13,6 +13,7 @@ import { Link } from "react-router";
 import { useOverview } from "../hooks/use-overview";
 import { ReportPanel } from "./report-panel";
 import { useAppTranslate } from "@/hooks";
+import { SelectField } from "@perpix/ui/components/select";
 import { Button } from "@/components/ui/button";
 
 const number = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
@@ -101,18 +102,19 @@ export function OverviewPage() {
             <label htmlFor="period" className="sr-only">
               {t("overview.period")}
             </label>
-            <select
-              id="period"
-              value={data.days}
-              onChange={(event) => data.setDays(Number(event.target.value))}
-              className="h-10 rounded-lg border border-border bg-card px-3 text-sm"
-            >
-              {[7, 30, 90].map((days) => (
-                <option key={days} value={days}>
-                  {t("overview.days", { count: days })}
-                </option>
-              ))}
-            </select>
+            <SelectField
+              value={String(data.days)}
+              onValueChange={(val) => {
+                if (val) data.setDays(Number(val));
+              }}
+              options={[7, 30, 90].map((days) => ({
+                value: String(days),
+                label: t("overview.days", { count: days }),
+              }))}
+              className="w-36"
+              triggerClassName="h-10"
+              popupVariant="flat"
+            />
             <Button
               variant="outline"
               className="h-10"

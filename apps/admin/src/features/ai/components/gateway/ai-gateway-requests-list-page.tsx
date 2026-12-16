@@ -20,7 +20,7 @@ import {
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
@@ -60,7 +60,7 @@ export function AiGatewayRequestsListPage() {
       search,
       userUuid: (filters.user_uuid as string) || undefined,
       status: (filters.status as GenerationStatusEnum | "ALL") || "ALL",
-      openOnly: filters.open_only === "true",
+      openOnly: filters.open_only === true || filters.open_only === "true",
     });
 
   const {
@@ -189,6 +189,7 @@ export function AiGatewayRequestsListPage() {
     search ||
     filters.user_uuid ||
     (filters.status && filters.status !== "ALL") ||
+    filters.open_only === true ||
     filters.open_only === "true" ||
     sort !== "-created_at",
   );
@@ -265,47 +266,62 @@ export function AiGatewayRequestsListPage() {
             </div>
 
             <div className="w-full sm:w-44">
-              <Select
+              <SelectField
                 value={(filters.status as string) || "ALL"}
-                onChange={(e) => setFilter("status", e.target.value)}
-              >
-                <option value="ALL">
-                  {t("features.ai.gateway.statuses.all", {
-                    defaultValue: "همه وضعیت‌ها",
-                  })}
-                </option>
-                {Object.entries(GENERATION_STATUS_LABELS).map(
-                  ([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
+                onValueChange={(val) => setFilter("status", val ?? "ALL")}
+                options={[
+                  {
+                    value: "ALL",
+                    label: t("features.ai.gateway.statuses.all", {
+                      defaultValue: "همه وضعیت‌ها",
+                    }),
+                  },
+                  ...Object.entries(GENERATION_STATUS_LABELS).map(
+                    ([value, label]) => ({ value, label }),
                   ),
-                )}
-              </Select>
+                ]}
+                popupVariant="flat"
+              />
             </div>
 
             <div className="w-full sm:w-44">
-              <Select
-                value={(filters.open_only as string) || "false"}
-                onChange={(e) => setFilter("open_only", e.target.value)}
-              >
-                <option value="false">همه درخواست‌ها</option>
-                <option value="true">فقط باز (در جریان)</option>
-              </Select>
+              <SelectField
+                value={
+                  filters.open_only === true || filters.open_only === "true"
+                    ? "true"
+                    : "false"
+                }
+                onValueChange={(val) =>
+                  setFilter("open_only", val === "true" ? "true" : undefined)
+                }
+                options={[
+                  { value: "false", label: "همه درخواست‌ها" },
+                  { value: "true", label: "فقط باز (در جریان)" },
+                ]}
+                popupVariant="flat"
+              />
             </div>
 
             <div className="w-full sm:w-48">
-              <Select
+              <SelectField
                 value={sort || "-created_at"}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                <option value="-created_at">
-                  {t("common.sortNewest", { defaultValue: "جدیدترین" })}
-                </option>
-                <option value="created_at">
-                  {t("common.sortOldest", { defaultValue: "قدیمی‌ترین" })}
-                </option>
-              </Select>
+                onValueChange={(val) => {
+                  if (val) setSort(val);
+                }}
+                options={[
+                  {
+                    value: "-created_at",
+                    label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                  },
+                  {
+                    value: "created_at",
+                    label: t("common.sortOldest", {
+                      defaultValue: "قدیمی‌ترین",
+                    }),
+                  },
+                ]}
+                popupVariant="flat"
+              />
             </div>
 
             {hasActiveFilters && (

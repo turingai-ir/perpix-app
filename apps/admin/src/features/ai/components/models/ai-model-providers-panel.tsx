@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowDownIcon,
-  ArrowUpIcon,
   LayersIcon,
   PencilIcon,
   PlugIcon,
   CirclePlusIcon,
   PowerIcon,
+  RotateCcwIcon,
+  CheckIcon,
 } from "@animateicons/react/lucide";
+import { SortableOrderList } from "@/components/custom/sortable-order-list";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,8 +49,8 @@ export function AiModelProvidersPanel({
   const { updateProviderLink, reorderProviders, isReorderingProviders } =
     useAiModelActions();
 
-  // Order shown while a reorder request is in flight (optimistic).
-  const [pendingOrder, setPendingOrder] = useState<string[] | null>(null);
+  // Draft order while the admin rearranges providers before saving.
+  const [draftOrder, setDraftOrder] = useState<string[] | null>(null);
   const [dialog, setDialog] = useState<{
     key: string;
     link: AiRegistryModelProviderLinkDetail | null;
@@ -67,29 +68,27 @@ export function AiModelProvidersPanel({
   );
 
   const orderedLinks = useMemo(() => {
-    if (!pendingOrder) return sortedLinks;
+    if (!draftOrder) return sortedLinks;
     const byUuid = new Map(sortedLinks.map((l) => [l.provider_uuid, l]));
-    return pendingOrder.flatMap((uuid) => byUuid.get(uuid) ?? []);
-  }, [pendingOrder, sortedLinks]);
+    return draftOrder.flatMap((uuid) => byUuid.get(uuid) ?? []);
+  }, [draftOrder, sortedLinks]);
 
   const orderedUuids = orderedLinks.map((l) => l.provider_uuid);
   const linkedUuids = new Set(orderedUuids);
   const availableProviders = providers.filter((p) => !linkedUuids.has(p.uuid));
+  const hasOrderChanges =
+    draftOrder !== null &&
+    draftOrder.join(",") !==
+      sortedLinks.map((l) => l.provider_uuid).join(",");
 
-  const move = async (index: number, delta: -1 | 1) => {
-    const target = index + delta;
-    if (target < 0 || target >= orderedUuids.length) return;
-
-    const next = [...orderedUuids];
-    [next[index], next[target]] = [next[target], next[index]];
-    setPendingOrder(next);
+  const saveOrder = async () => {
+    if (!hasOrderChanges || !draftOrder) return;
     try {
-      await reorderProviders(modelUuid, next);
+      await reorderProviders(modelUuid, draftOrder);
+      setDraftOrder(null);
       onChanged();
     } catch {
       // toast handled in hook
-    } finally {
-      setPendingOrder(null);
     }
   };
 
@@ -125,14 +124,40 @@ export function AiModelProvidersPanel({
             رد می‌شود.
           </p>
         </div>
-        <Button
-          size="sm"
-          className="gap-1.5"
-          onClick={() => setDialog({ key: "add", link: null })}
-        >
-          <CirclePlusIcon className="size-3.5" />
-          افزودن ارائه‌دهنده
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {hasOrderChanges && (
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                disabled={isReorderingProviders}
+                onClick={() => setDraftOrder(null)}
+              >
+                <RotateCcwIcon className="size-3.5" />
+                لغو تغییر ترتیب
+              </Button>
+              <Button
+                size="sm"
+                className="gap-1.5"
+                disabled={isReorderingProviders}
+                onClick={() => void saveOrder()}
+              >
+                <CheckIcon className="size-3.5" />
+                {isReorderingProviders ? "در حال ذخیره..." : "ذخیره اولویت‌ها"}
+              </Button>
+            </>
+          )}
+          <Button
+            size="sm"
+            variant={hasOrderChanges ? "outline" : "default"}
+            className="gap-1.5"
+            onClick={() => setDialog({ key: "add", link: null })}
+          >
+            <CirclePlusIcon className="size-3.5" />
+            افزودن ارائه‌دهنده
+          </Button>
+        </div>
       </CardHeader>
 
       <CardContent>
@@ -142,19 +167,18 @@ export function AiModelProvidersPanel({
             این مدل هنوز به هیچ ارائه‌دهنده‌ای متصل نیست.
           </div>
         ) : (
-          <ol className="space-y-2">
-            {orderedLinks.map((link, index) => {
+          <SortableOrderList
+            items={orderedLinks}
+            keyExtractor={(link) => link.provider_uuid}
+            disabled={isReorderingProviders}
+            onChange={(next) =>
+              setDraftOrder(next.map((link) => link.provider_uuid))
+            }
+            renderItem={(link, index) => {
               const provider = providerByUuid.get(link.provider_uuid);
               const isToggling = togglingUuid === link.provider_uuid;
               return (
-                <li
-                  key={link.provider_uuid}
-                  className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3"
-                >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground">
-                    {index + 1}
-                  </span>
-
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-foreground">
@@ -177,7 +201,7 @@ export function AiModelProvidersPanel({
                         )}
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                      <span dir="ltr">priority: {link.priority}</span>
+                      <span>اولویت: {(index + 1).toLocaleString("fa-IR")}</span>
                       {Array.from(link.workflow_modes ?? []).map((mode) => (
                         <Badge
                           key={mode}
@@ -203,27 +227,6 @@ export function AiModelProvidersPanel({
 
                   <div className="flex items-center gap-1">
                     <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="انتقال به بالا"
-                      disabled={index === 0 || isReorderingProviders}
-                      onClick={() => void move(index, -1)}
-                    >
-                      <ArrowUpIcon className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="انتقال به پایین"
-                      disabled={
-                        index === orderedLinks.length - 1 ||
-                        isReorderingProviders
-                      }
-                      onClick={() => void move(index, 1)}
-                    >
-                      <ArrowDownIcon className="size-4" />
-                    </Button>
-                    <Button
                       variant="outline"
                       size="sm"
                       className="gap-1"
@@ -245,10 +248,10 @@ export function AiModelProvidersPanel({
                       {link.is_active ? "غیرفعال‌سازی" : "فعال‌سازی"}
                     </Button>
                   </div>
-                </li>
+                </div>
               );
-            })}
-          </ol>
+            }}
+          />
         )}
       </CardContent>
 

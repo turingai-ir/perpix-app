@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowDownIcon, ArrowUpIcon, ListOrderedIcon } from "@animateicons/react/lucide";
+import { ListOrderedIcon } from "@animateicons/react/lucide";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
+import { SortableOrderList } from "@/components/custom/sortable-order-list";
 import { useAppTranslate } from "@/hooks";
 import {
   useAiModelsList,
@@ -64,18 +65,14 @@ export function AiModelsOrderDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <Select
+        <SelectField
           value={outputType}
-          onChange={(e) =>
-            setOutputType(e.target.value as AiRegistryModelSupportedTypesEnum)
-          }
-        >
-          {OUTPUT_TYPES.map((type) => (
-            <option key={type.value} value={type.value}>
-              {type.label}
-            </option>
-          ))}
-        </Select>
+          onValueChange={(val) => {
+            if (val) setOutputType(val as AiRegistryModelSupportedTypesEnum);
+          }}
+          options={OUTPUT_TYPES}
+          popupVariant="flat"
+        />
 
         {open && (
           <OrderList
@@ -120,14 +117,6 @@ function OrderList({
   const [moved, setMoved] = useState<AiModelsRowItem[] | null>(null);
   const rows = moved ?? ordered;
 
-  const move = (index: number, delta: -1 | 1) => {
-    const target = index + delta;
-    if (target < 0 || target >= rows.length) return;
-    const next = [...rows];
-    [next[index], next[target]] = [next[target], next[index]];
-    setMoved(next);
-  };
-
   const save = async () => {
     if (!moved) return;
     try {
@@ -153,51 +142,26 @@ function OrderList({
 
   return (
     <>
-      {rows.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          مدلی از این نوع وجود ندارد.
-        </p>
-      ) : (
-        <ol className="space-y-2">
-          {rows.map((model, index) => (
-            <li
-              key={model.uuid}
-              className="flex items-center gap-3 rounded-lg border bg-card p-2.5"
-            >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground">
-                {(index + 1).toLocaleString("fa-IR")}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-semibold text-foreground">
-                  {model.display_name || model.name}
-                </div>
-                <code className="font-mono text-[11px] text-muted-foreground">
-                  {model.name}
-                </code>
+      <SortableOrderList
+        items={rows}
+        keyExtractor={(model) => model.uuid}
+        disabled={isReorderingModels}
+        emptyMessage="مدلی از این نوع وجود ندارد."
+        onChange={(next) => setMoved(next)}
+        renderItem={(model) => (
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold text-foreground">
+                {model.display_name || model.name}
               </div>
-              {!model.is_active && <Badge variant="muted">غیرفعال</Badge>}
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="انتقال به بالا"
-                disabled={index === 0 || isReorderingModels}
-                onClick={() => move(index, -1)}
-              >
-                <ArrowUpIcon className="size-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="انتقال به پایین"
-                disabled={index === rows.length - 1 || isReorderingModels}
-                onClick={() => move(index, 1)}
-              >
-                <ArrowDownIcon className="size-4" />
-              </Button>
-            </li>
-          ))}
-        </ol>
-      )}
+              <code className="font-mono text-[11px] text-muted-foreground">
+                {model.name}
+              </code>
+            </div>
+            {!model.is_active && <Badge variant="muted">غیرفعال</Badge>}
+          </div>
+        )}
+      />
 
       <DialogFooter className="gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onClose}>

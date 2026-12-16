@@ -9,7 +9,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Checkbox } from "@perpix/ui/components/checkbox";
+import { SelectField } from "@perpix/ui/components/select";
 import { useAiModelActions } from "../../hooks/use-ai-model-actions";
 import { useAiModelDetail } from "../../hooks/use-ai-model-detail";
 import { parseJsonObject, stringifyJsonObject } from "../../model/json-object";
@@ -214,18 +215,17 @@ function AiModelFormContent({
               defaultValue: "شرکت صاحب امتیاز",
             })}
           </label>
-          <Select
+          <SelectField
             value={modelOwner}
-            onChange={(e) =>
-              setModelOwner(e.target.value as AiRegistryModelOwnerEnum)
-            }
-          >
-            {MODEL_OWNERS.map((owner) => (
-              <option key={owner} value={owner}>
-                {owner}
-              </option>
-            ))}
-          </Select>
+            onValueChange={(val) => {
+              if (val) setModelOwner(val as AiRegistryModelOwnerEnum);
+            }}
+            options={MODEL_OWNERS.map((owner) => ({
+              value: owner,
+              label: owner,
+            }))}
+            popupVariant="flat"
+          />
         </div>
 
         <div>
@@ -310,12 +310,11 @@ function AiModelFormContent({
       </div>
 
       <div className="flex items-center gap-2 pt-2">
-        <input
-          type="checkbox"
+        <Checkbox
           id="model-active-toggle"
+          size="sm"
           checked={isActive}
-          onChange={(e) => setIsActive(e.target.checked)}
-          className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
+          onCheckedChange={(checked) => setIsActive(Boolean(checked))}
         />
         <label
           htmlFor="model-active-toggle"

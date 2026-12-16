@@ -23,7 +23,7 @@ import {
 import { SearchInput } from "@/components/custom/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
 import type { UserRole, AdminSort } from "../model/types";
@@ -349,73 +349,95 @@ export function UsersListPage() {
 
           {/* Role Filter */}
           <div>
-            <Select
+            <SelectField
               value={filters.role || "all"}
-              onChange={(e) => setFilter("role", e.target.value)}
-              aria-label="فیلتر نقش"
-            >
-              <option value="all">
-                {t("features.users.filters.allRoles", {
-                  defaultValue: "همه نقش‌ها",
-                })}
-              </option>
-              <option value="user">
-                {t("features.users.roles.user", { defaultValue: "کاربر عادی" })}
-              </option>
-              <option value="admin">
-                {t("features.users.roles.admin", { defaultValue: "مدیر" })}
-              </option>
-              <option value="superadmin">
-                {t("features.users.roles.superadmin", {
-                  defaultValue: "مدیر ارشد",
-                })}
-              </option>
-            </Select>
+              onValueChange={(val) => setFilter("role", val ?? "all")}
+              options={[
+                {
+                  value: "all",
+                  label: t("features.users.filters.allRoles", {
+                    defaultValue: "همه نقش‌ها",
+                  }),
+                },
+                {
+                  value: "user",
+                  label: t("features.users.roles.user", {
+                    defaultValue: "کاربر عادی",
+                  }),
+                },
+                {
+                  value: "admin",
+                  label: t("features.users.roles.admin", {
+                    defaultValue: "مدیر",
+                  }),
+                },
+                {
+                  value: "superadmin",
+                  label: t("features.users.roles.superadmin", {
+                    defaultValue: "مدیر ارشد",
+                  }),
+                },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           {/* Status Filter */}
           <div>
-            <Select
+            <SelectField
               value={
                 filters.is_active === undefined
                   ? "all"
                   : String(filters.is_active)
               }
-              onChange={(e) => setFilter("is_active", e.target.value)}
-              aria-label="فیلتر وضعیت"
-            >
-              <option value="all">
-                {t("features.users.filters.allStatuses", {
-                  defaultValue: "همه وضعیت‌ها",
-                })}
-              </option>
-              <option value="true">
-                {t("features.users.statuses.active", { defaultValue: "فعال" })}
-              </option>
-              <option value="false">
-                {t("features.users.statuses.banned", { defaultValue: "مسدود" })}
-              </option>
-            </Select>
+              onValueChange={(val) => setFilter("is_active", val ?? "all")}
+              options={[
+                {
+                  value: "all",
+                  label: t("features.users.filters.allStatuses", {
+                    defaultValue: "همه وضعیت‌ها",
+                  }),
+                },
+                {
+                  value: "true",
+                  label: t("features.users.statuses.active", {
+                    defaultValue: "فعال",
+                  }),
+                },
+                {
+                  value: "false",
+                  label: t("features.users.statuses.banned", {
+                    defaultValue: "مسدود",
+                  }),
+                },
+              ]}
+              popupVariant="flat"
+            />
           </div>
 
           {/* Sort Filter */}
           <div>
-            <Select
+            <SelectField
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              aria-label="مرتب‌سازی"
-            >
-              <option value="-created_at">
-                {t("features.users.filters.sortNewest", {
-                  defaultValue: "جدیدترین ابتدا",
-                })}
-              </option>
-              <option value="created_at">
-                {t("features.users.filters.sortOldest", {
-                  defaultValue: "قدیمی‌ترین ابتدا",
-                })}
-              </option>
-            </Select>
+              onValueChange={(val) => {
+                if (val) setSort(val);
+              }}
+              options={[
+                {
+                  value: "-created_at",
+                  label: t("features.users.filters.sortNewest", {
+                    defaultValue: "جدیدترین ابتدا",
+                  }),
+                },
+                {
+                  value: "created_at",
+                  label: t("features.users.filters.sortOldest", {
+                    defaultValue: "قدیمی‌ترین ابتدا",
+                  }),
+                },
+              ]}
+              popupVariant="flat"
+            />
           </div>
         </div>
 

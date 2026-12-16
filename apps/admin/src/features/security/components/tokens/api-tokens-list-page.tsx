@@ -24,7 +24,7 @@ import { SearchInput } from "@/components/custom/search-input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort, SecurityStatusEnum } from "../../model/types";
@@ -307,33 +307,44 @@ export function ApiTokensListPage() {
             </div>
 
             <div className="w-full sm:w-44">
-              <Select
+              <SelectField
                 value={(filters.status as string) || "all"}
-                onChange={(e) => setFilter("status", e.target.value)}
-              >
-                <option value="all">
-                  {t("features.security.status.all", {
-                    defaultValue: "همه وضعیت‌ها",
-                  })}
-                </option>
-                <option value="active">فعال (Active)</option>
-                <option value="revoked">لغو شده (Revoked)</option>
-                <option value="expired">منقضی شده (Expired)</option>
-              </Select>
+                onValueChange={(val) => setFilter("status", val ?? "all")}
+                options={[
+                  {
+                    value: "all",
+                    label: t("features.security.status.all", {
+                      defaultValue: "همه وضعیت‌ها",
+                    }),
+                  },
+                  { value: "active", label: "فعال (Active)" },
+                  { value: "revoked", label: "لغو شده (Revoked)" },
+                  { value: "expired", label: "منقضی شده (Expired)" },
+                ]}
+                popupVariant="flat"
+              />
             </div>
 
             <div className="w-full sm:w-48">
-              <Select
+              <SelectField
                 value={sort || "-created_at"}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                <option value="-created_at">
-                  {t("common.sortNewest", { defaultValue: "جدیدترین" })}
-                </option>
-                <option value="created_at">
-                  {t("common.sortOldest", { defaultValue: "قدیمی‌ترین" })}
-                </option>
-              </Select>
+                onValueChange={(val) => {
+                  if (val) setSort(val);
+                }}
+                options={[
+                  {
+                    value: "-created_at",
+                    label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                  },
+                  {
+                    value: "created_at",
+                    label: t("common.sortOldest", {
+                      defaultValue: "قدیمی‌ترین",
+                    }),
+                  },
+                ]}
+                popupVariant="flat"
+              />
             </div>
 
             {hasActiveFilters && (

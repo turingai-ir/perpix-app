@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { SelectField } from "@perpix/ui/components/select";
 import { useAiProviderActions } from "../../hooks/use-ai-provider-actions";
 import { useAiProviderDetail } from "../../hooks/use-ai-provider-detail";
 import { parseJsonObject, stringifyJsonObject } from "../../model/json-object";
@@ -276,19 +276,18 @@ function AiProviderFormContent({
               defaultValue: "نوع سرویس‌دهنده",
             })}
           </label>
-          <Select
+          <SelectField
             value={name}
-            onChange={(e) =>
-              setName(e.target.value as AiRegistryProviderNameEnum)
-            }
+            onValueChange={(val) => {
+              if (val) setName(val as AiRegistryProviderNameEnum);
+            }}
             disabled={isEditing}
-          >
-            {PROVIDER_NAMES.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </Select>
+            options={PROVIDER_NAMES.map((p) => ({
+              value: p,
+              label: p,
+            }))}
+            popupVariant="flat"
+          />
         </div>
 
         <div>

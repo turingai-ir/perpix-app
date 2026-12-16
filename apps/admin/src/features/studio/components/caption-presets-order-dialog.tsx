@@ -1,9 +1,6 @@
 import { useState } from "react";
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  ListOrderedIcon,
-} from "@animateicons/react/lucide";
+import { ListOrderedIcon } from "@animateicons/react/lucide";
+import { SortableOrderList } from "@/components/custom/sortable-order-list";
 import {
   Dialog,
   DialogContent,
@@ -62,15 +59,6 @@ function OrderList({
   const [rows, setRows] = useState<readonly CaptionPreset[]>(presets);
   const [changed, setChanged] = useState(false);
 
-  const move = (index: number, delta: -1 | 1) => {
-    const target = index + delta;
-    if (target < 0 || target >= rows.length) return;
-    const next = [...rows];
-    [next[index], next[target]] = [next[target], next[index]];
-    setRows(next);
-    setChanged(true);
-  };
-
   const save = async () => {
     try {
       await reorderPresets(rows.map((preset) => preset.uuid));
@@ -82,40 +70,23 @@ function OrderList({
 
   return (
     <>
-      <ol className="space-y-2">
-        {rows.map((preset, index) => (
-          <li
-            key={preset.uuid}
-            className="flex items-center gap-3 rounded-lg border bg-card p-2.5"
-          >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground">
-              {(index + 1).toLocaleString("fa-IR")}
-            </span>
+      <SortableOrderList
+        items={rows}
+        keyExtractor={(preset) => preset.uuid}
+        disabled={isReordering}
+        onChange={(next) => {
+          setRows(next);
+          setChanged(true);
+        }}
+        renderItem={(preset) => (
+          <div className="flex items-center justify-between gap-2">
             <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
               {preset.name}
             </span>
             {!preset.is_active && <Badge variant="muted">مخفی</Badge>}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="انتقال به بالا"
-              disabled={index === 0 || isReordering}
-              onClick={() => move(index, -1)}
-            >
-              <ArrowUpIcon className="size-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="انتقال به پایین"
-              disabled={index === rows.length - 1 || isReordering}
-              onClick={() => move(index, 1)}
-            >
-              <ArrowDownIcon className="size-4" />
-            </Button>
-          </li>
-        ))}
-      </ol>
+          </div>
+        )}
+      />
       <DialogFooter className="gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onClose}>
           {t("common.cancel", { defaultValue: "انصراف" })}
