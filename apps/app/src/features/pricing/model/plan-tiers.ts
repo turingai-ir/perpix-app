@@ -118,7 +118,11 @@ export function resolvePlanTiers(
     remainingRatio: getRemainingRatio(daysLeft, plan.duration_days),
     isExpiring,
     // A subtitle plan continues from the day it ends, so it can be renewed at any time without losing days.
-    canRenew: isExpiring || kind === "caption",
+    // A free or withdrawn plan (like the copy the kind split made) is never offered again.
+    canRenew:
+      (isExpiring || kind === "caption") &&
+      plan.is_active !== false &&
+      currentRank > 0,
   };
 }
 
