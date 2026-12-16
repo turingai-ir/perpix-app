@@ -1,5 +1,12 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, generatePath } from "react-router";
+import {
+  ActiveEntityFilterBanner,
+  DateRangeFilter,
+} from "@/components/custom/entity-link";
+import { APP_ROUTES_KEY } from "@/router/routes";
+import { useAiModelsList } from "../../hooks/use-ai-models-list";
+import { useAiProvidersList } from "../../hooks/use-ai-providers-list";
 import {
   CpuIcon,
   ExternalLinkIcon,
@@ -52,6 +59,12 @@ export function AiGatewayRequestsListPage() {
     defaultSort: "-created_at",
   });
 
+  const { models: availableModels } = useAiModelsList({ page: 1, limit: 100 });
+  const { providers: availableProviders } = useAiProvidersList({
+    page: 1,
+    limit: 100,
+  });
+
   const { requests, totalCount, isLoading, error, refetch } =
     useAiGatewayRequestsList({
       page,
@@ -59,6 +72,10 @@ export function AiGatewayRequestsListPage() {
       sort: (sort as AdminSort) || "-created_at",
       search,
       userUuid: (filters.user_uuid as string) || undefined,
+      modelUuid: (filters.model_uuid as string) || undefined,
+      providerUuid: (filters.provider_uuid as string) || undefined,
+      createdFrom: (filters.created_from as string) || undefined,
+      createdTo: (filters.created_to as string) || undefined,
       status: (filters.status as GenerationStatusEnum | "ALL") || "ALL",
       openOnly: filters.open_only === true || filters.open_only === "true",
     });
@@ -304,6 +321,47 @@ export function AiGatewayRequestsListPage() {
 
             <div className="w-full sm:w-48">
               <SelectField
+                value={(filters.model_uuid as string) || "ALL"}
+                onValueChange={(val) =>
+                  setFilter("model_uuid", !val || val === "ALL" ? undefined : val)
+                }
+                searchable
+                searchPlaceholder="جستجوی مدل..."
+                options={[
+                  { value: "ALL", label: "همه مدل‌ها" },
+                  ...availableModels.map((m) => ({
+                    value: m.uuid,
+                    label: m.display_name || m.name,
+                  })),
+                ]}
+                popupVariant="flat"
+              />
+            </div>
+
+            <div className="w-full sm:w-48">
+              <SelectField
+                value={(filters.provider_uuid as string) || "ALL"}
+                onValueChange={(val) =>
+                  setFilter(
+                    "provider_uuid",
+                    !val || val === "ALL" ? undefined : val,
+                  )
+                }
+                searchable
+                searchPlaceholder="جستجوی ارائه‌دهنده..."
+                options={[
+                  { value: "ALL", label: "همه ارائه‌دهندگان" },
+                  ...availableProviders.map((p) => ({
+                    value: p.uuid,
+                    label: p.display_name || p.name,
+                  })),
+                ]}
+                popupVariant="flat"
+              />
+            </div>
+
+            <div className="w-full sm:w-48">
+              <SelectField
                 value={sort || "-created_at"}
                 onValueChange={(val) => {
                   if (val) setSort(val);
@@ -336,6 +394,26 @@ export function AiGatewayRequestsListPage() {
               </Button>
             )}
           </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <DateRangeFilter
+              from={filters.created_from as string | undefined}
+              to={filters.created_to as string | undefined}
+              onFromChange={(val) => setFilter("created_from", val)}
+              onToChange={(val) => setFilter("created_to", val)}
+            />
+          </div>
+
+          {typeof filters.user_uuid === "string" && filters.user_uuid && (
+            <ActiveEntityFilterBanner
+              entityLabel="کاربر"
+              value={filters.user_uuid}
+              detailHref={generatePath(APP_ROUTES_KEY.users.detail.path, {
+                userUuid: filters.user_uuid,
+              })}
+              onClear={() => setFilter("user_uuid", undefined)}
+            />
+          )}
 
           {/* Table */}
           <DataTable<AiGatewayRequestsRowItem>

@@ -37,7 +37,11 @@ import {
   tokenHint,
 } from "@/utils/usdmicro";
 import { aiRegistryModelOwnerEnumValues } from "@/services/api/api";
-import type { AdminSort, AiRegistryModelOwnerEnum } from "../../model/types";
+import type {
+  AdminSort,
+  AiRegistryModelOwnerEnum,
+  AiRegistryModelSupportedTypesEnum,
+} from "../../model/types";
 
 const modelDetailPath = (modelUuid: string) =>
   generatePath(APP_ROUTES_KEY.ai.modelDetail.path, { modelUuid });
@@ -73,6 +77,14 @@ export function AiModelsListPage() {
     limit,
     sort: (sort as AdminSort) || "-created_at",
     search,
+    isActive:
+      filters.is_active === true || filters.is_active === "true"
+        ? true
+        : filters.is_active === false || filters.is_active === "false"
+          ? false
+          : undefined,
+    outputType:
+      (filters.output_type as AiRegistryModelSupportedTypesEnum) || undefined,
     modelOwner:
       (filters.model_owner as AiRegistryModelOwnerEnum | "ALL") || "ALL",
   });
@@ -353,6 +365,45 @@ export function AiModelsListPage() {
                 value: owner,
                 label: owner,
               })),
+            ]}
+            popupVariant="flat"
+          />
+        </div>
+
+        <div className="w-full sm:w-44">
+          <SelectField
+            value={
+              filters.is_active === undefined
+                ? "ALL"
+                : String(filters.is_active)
+            }
+            onValueChange={(val) =>
+              setFilter(
+                "is_active",
+                !val || val === "ALL" ? undefined : val === "true",
+              )
+            }
+            options={[
+              { value: "ALL", label: "همه وضعیت‌ها" },
+              { value: "true", label: "فقط مدل‌های فعال" },
+              { value: "false", label: "فقط مدل‌های غیرفعال" },
+            ]}
+            popupVariant="flat"
+          />
+        </div>
+
+        <div className="w-full sm:w-44">
+          <SelectField
+            value={(filters.output_type as string) || "ALL"}
+            onValueChange={(val) =>
+              setFilter("output_type", !val || val === "ALL" ? "" : val)
+            }
+            options={[
+              { value: "ALL", label: "همه نوع خروجی‌ها" },
+              { value: "VIDEO", label: "ویدیو (VIDEO)" },
+              { value: "IMAGE", label: "تصویر (IMAGE)" },
+              { value: "AUDIO", label: "صدا (AUDIO)" },
+              { value: "TEXT", label: "متن (TEXT)" },
             ]}
             popupVariant="flat"
           />

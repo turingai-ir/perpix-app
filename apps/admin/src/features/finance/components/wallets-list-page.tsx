@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, generatePath } from "react-router";
+import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
+import { APP_ROUTES_KEY } from "@/router/routes";
 import {
   WalletIcon,
   CopyIcon,
@@ -74,11 +76,15 @@ export function WalletsListPage() {
     offset,
     sort,
     search,
+    filters,
     setPage,
     setLimit,
     setSort,
     setSearch,
-  } = useTableQuery({
+    setFilter,
+  } = useTableQuery<{
+    user_uuid?: string;
+  }>({
     defaultLimit: 20,
     defaultSort: "-created_at",
   });
@@ -88,9 +94,9 @@ export function WalletsListPage() {
       offset,
       limit,
       sort: sort as AdminSort,
-      user_uuid: search || undefined,
+      user_uuid: filters.user_uuid || search || undefined,
     }),
-    [offset, limit, sort, search],
+    [offset, limit, sort, search, filters.user_uuid],
   );
 
   const { data, isPending, isError, error, refetch } =
@@ -356,6 +362,17 @@ export function WalletsListPage() {
             />
           </div>
         </div>
+
+        {filters.user_uuid && (
+          <ActiveEntityFilterBanner
+            entityLabel="کاربر"
+            value={filters.user_uuid}
+            detailHref={generatePath(APP_ROUTES_KEY.users.detail.path, {
+              userUuid: filters.user_uuid,
+            })}
+            onClear={() => setFilter("user_uuid", undefined)}
+          />
+        )}
       </div>
 
       {/* Wallets Table */}

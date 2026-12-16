@@ -27,6 +27,12 @@ import {
   BalanceChange,
   UsdmicroAmount,
 } from "@/components/custom/usdmicro-amount";
+import { generatePath } from "react-router";
+import {
+  ActiveEntityFilterBanner,
+  DateRangeFilter,
+} from "@/components/custom/entity-link";
+import { APP_ROUTES_KEY } from "@/router/routes";
 import type {
   AdminSort,
   WalletTransactionTypeEnum,
@@ -67,6 +73,10 @@ export function TransactionsListPage() {
     type?: WalletTransactionTypeEnum;
     source?: WalletOperationSourceEnum;
     direction?: "credit" | "debit";
+    user_uuid?: string;
+    wallet_uuid?: string;
+    created_from?: string;
+    created_to?: string;
   }>({
     defaultLimit: 20,
     defaultSort: "-created_at",
@@ -81,6 +91,10 @@ export function TransactionsListPage() {
       type: filters.type,
       source: filters.source,
       direction: filters.direction,
+      user_uuid: filters.user_uuid,
+      wallet_uuid: filters.wallet_uuid,
+      created_from: filters.created_from,
+      created_to: filters.created_to,
     }),
     [offset, limit, sort, search, filters],
   );
@@ -99,6 +113,10 @@ export function TransactionsListPage() {
     filters.type ||
     filters.source ||
     filters.direction ||
+    filters.user_uuid ||
+    filters.wallet_uuid ||
+    filters.created_from ||
+    filters.created_to ||
     sort !== "-created_at",
   );
 
@@ -350,6 +368,20 @@ export function TransactionsListPage() {
             />
           </div>
 
+          {/* Direction Filter */}
+          <div>
+            <SelectField
+              value={filters.direction || "all"}
+              onValueChange={(val) => setFilter("direction", val ?? "all")}
+              options={[
+                { value: "all", label: "همه جهات (بدهکار/بستانکار)" },
+                { value: "credit", label: "افزایش موجودی (Credit)" },
+                { value: "debit", label: "کاهش موجودی (Debit)" },
+              ]}
+              popupVariant="flat"
+            />
+          </div>
+
           {/* Sort Filter */}
           <div>
             <SelectField
@@ -365,6 +397,35 @@ export function TransactionsListPage() {
             />
           </div>
         </div>
+
+        <DateRangeFilter
+          from={filters.created_from}
+          to={filters.created_to}
+          onFromChange={(val) => setFilter("created_from", val)}
+          onToChange={(val) => setFilter("created_to", val)}
+        />
+
+        {filters.user_uuid && (
+          <ActiveEntityFilterBanner
+            entityLabel="کاربر"
+            value={filters.user_uuid}
+            detailHref={generatePath(APP_ROUTES_KEY.users.detail.path, {
+              userUuid: filters.user_uuid,
+            })}
+            onClear={() => setFilter("user_uuid", undefined)}
+          />
+        )}
+
+        {filters.wallet_uuid && (
+          <ActiveEntityFilterBanner
+            entityLabel="کیف پول"
+            value={filters.wallet_uuid}
+            detailHref={generatePath(APP_ROUTES_KEY.finance.wallets.detail.path, {
+              walletUuid: filters.wallet_uuid,
+            })}
+            onClear={() => setFilter("wallet_uuid", undefined)}
+          />
+        )}
 
         {/* Active Filters Clear Button */}
         {hasActiveFilters && (

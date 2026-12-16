@@ -9,3 +9,4 @@ export * from "./copyable-uuid";
 export * from "./usdmicro-amount";
 export * from "./usdmicro-input";
 export * from "./sortable-order-list";
+export * from "./entity-link";

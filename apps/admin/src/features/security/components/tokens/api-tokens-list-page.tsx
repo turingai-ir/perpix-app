@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, generatePath } from "react-router";
+import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
+import { APP_ROUTES_KEY } from "@/router/routes";
 import {
   KeyRoundIcon,
   RotateCcwIcon,
@@ -359,6 +361,17 @@ export function ApiTokensListPage() {
               </Button>
             )}
           </div>
+
+          {typeof filters.user_uuid === "string" && filters.user_uuid && (
+            <ActiveEntityFilterBanner
+              entityLabel="کاربر"
+              value={filters.user_uuid}
+              detailHref={generatePath(APP_ROUTES_KEY.users.detail.path, {
+                userUuid: filters.user_uuid,
+              })}
+              onClear={() => setFilter("user_uuid", undefined)}
+            />
+          )}
 
           {/* Table */}
           <DataTable<TokensRowItem>

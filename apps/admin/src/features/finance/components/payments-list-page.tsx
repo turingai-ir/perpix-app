@@ -27,9 +27,16 @@ import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
 import { cn } from "@/lib/utils";
+import {
+  ActiveEntityFilterBanner,
+  DateRangeFilter,
+} from "@/components/custom/entity-link";
+import { APP_ROUTES_KEY } from "@/router/routes";
+import { generatePath } from "react-router";
 import type {
   AdminSort,
   FinancialStatusEnum,
+  FulfillmentStatusEnum,
   PaymentTargetTypeEnum,
 } from "../model/types";
 
@@ -67,8 +74,11 @@ export function PaymentsListPage() {
     resetFilters,
   } = useTableQuery<{
     financial_status?: FinancialStatusEnum;
+    fulfillment_status?: FulfillmentStatusEnum;
     target_type?: PaymentTargetTypeEnum;
     user_uuid?: string;
+    created_from?: string;
+    created_to?: string;
   }>({
     defaultLimit: 20,
     defaultSort: "-created_at",
@@ -81,8 +91,11 @@ export function PaymentsListPage() {
       sort: sort as AdminSort,
       tracking_code: search || undefined,
       financial_status: filters.financial_status,
+      fulfillment_status: filters.fulfillment_status,
       target_type: filters.target_type,
       user_uuid: filters.user_uuid,
+      created_from: filters.created_from,
+      created_to: filters.created_to,
     }),
     [offset, limit, sort, search, filters],
   );
@@ -99,8 +112,11 @@ export function PaymentsListPage() {
   const hasActiveFilters = Boolean(
     search ||
     filters.financial_status ||
+    filters.fulfillment_status ||
     filters.target_type ||
     filters.user_uuid ||
+    filters.created_from ||
+    filters.created_to ||
     sort !== "-created_at",
   );
 
@@ -425,6 +441,24 @@ export function PaymentsListPage() {
             />
           </div>
 
+          {/* Fulfillment Status Filter */}
+          <div>
+            <SelectField
+              value={filters.fulfillment_status || "all"}
+              onValueChange={(val) =>
+                setFilter("fulfillment_status", val ?? "all")
+              }
+              options={[
+                { value: "all", label: "همه وضعیت‌های تحویل" },
+                { value: "SUCCEEDED", label: "تحویل موفق" },
+                { value: "PENDING", label: "در حال تحویل" },
+                { value: "NOT_READY", label: "آماده نیست" },
+                { value: "NEEDS_REVIEW", label: "نیازمند بررسی" },
+              ]}
+              popupVariant="flat"
+            />
+          </div>
+
           {/* Sort Filter */}
           <div>
             <SelectField
@@ -450,6 +484,24 @@ export function PaymentsListPage() {
             />
           </div>
         </div>
+
+        <DateRangeFilter
+          from={filters.created_from}
+          to={filters.created_to}
+          onFromChange={(val) => setFilter("created_from", val)}
+          onToChange={(val) => setFilter("created_to", val)}
+        />
+
+        {filters.user_uuid && (
+          <ActiveEntityFilterBanner
+            entityLabel="کاربر"
+            value={filters.user_uuid}
+            detailHref={generatePath(APP_ROUTES_KEY.users.detail.path, {
+              userUuid: filters.user_uuid,
+            })}
+            onClear={() => setFilter("user_uuid", undefined)}
+          />
+        )}
 
         {/* Active Filters Clear Button */}
         {hasActiveFilters && (

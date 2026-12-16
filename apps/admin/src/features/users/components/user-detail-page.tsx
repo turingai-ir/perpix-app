@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useParams, useNavigate, Link } from "react-router";
 import {
   UserIcon,
   PhoneIcon,
@@ -19,7 +19,15 @@ import {
   Trash2Icon,
   KeyRoundIcon,
   LaptopIcon,
+  CreditCardIcon,
+  ArrowLeftRightIcon,
+  SparklesIcon,
+  FilesIcon,
+  BotIcon,
+  CpuIcon,
+  ArrowUpLeftIcon,
 } from "@animateicons/react/lucide";
+import { APP_ROUTES_KEY } from "@/router/routes";
 import { useUserDetail } from "../hooks/use-user-detail";
 import { useUserSessions } from "../hooks/use-user-sessions";
 import { useUserActions } from "../hooks/use-user-actions";
@@ -607,6 +615,73 @@ export function UserDetailPage() {
                     {formatDate(user.updated_at)}
                   </p>
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Related Sections Quick Links */}
+          <Card>
+            <CardHeader className="border-b border-border/60 pb-4">
+              <CardTitle className="text-base font-semibold">
+                دسترسی سریع به سوابق و بخش‌های مرتبط کاربر
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4">
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  {
+                    label: "پرداخت‌ها",
+                    to: `${APP_ROUTES_KEY.finance.payments.list.path}?user_uuid=${user.user_uuid}`,
+                    icon: CreditCardIcon,
+                  },
+                  {
+                    label: "تراکنش‌های کیف پول",
+                    to: `${APP_ROUTES_KEY.finance.transactions.path}?user_uuid=${user.user_uuid}`,
+                    icon: ArrowLeftRightIcon,
+                  },
+                  {
+                    label: "کیف پول‌ها",
+                    to: `${APP_ROUTES_KEY.finance.wallets.list.path}?user_uuid=${user.user_uuid}`,
+                    icon: WalletIcon,
+                  },
+                  {
+                    label: "اشتراک‌ها",
+                    to: `${APP_ROUTES_KEY.subscriptions.list.path}?user_uuid=${user.user_uuid}`,
+                    icon: SparklesIcon,
+                  },
+                  {
+                    label: "فایل‌ها",
+                    to: `${APP_ROUTES_KEY.files.list.path}?user_uuid=${user.user_uuid}`,
+                    icon: FilesIcon,
+                  },
+                  {
+                    label: "وظایف هوش مصنوعی",
+                    to: `${APP_ROUTES_KEY.ai.tasks.list.path}?user_uuid=${user.user_uuid}`,
+                    icon: BotIcon,
+                  },
+                  {
+                    label: "درخواست‌های Gateway",
+                    to: `${APP_ROUTES_KEY.ai.gateway.list.path}?user_uuid=${user.user_uuid}`,
+                    icon: CpuIcon,
+                  },
+                  {
+                    label: "توکن‌های API",
+                    to: `${APP_ROUTES_KEY.security.tokens.path}?user_uuid=${user.user_uuid}`,
+                    icon: KeyRoundIcon,
+                  },
+                ].map(({ label, to, icon: Icon }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Icon className="size-4 text-muted-foreground" />
+                      {label}
+                    </span>
+                    <ArrowUpLeftIcon className="size-3.5 text-muted-foreground" />
+                  </Link>
+                ))}
               </div>
             </CardContent>
           </Card>
