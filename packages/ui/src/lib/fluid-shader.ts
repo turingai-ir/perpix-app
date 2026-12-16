@@ -80,8 +80,8 @@ void main() {
   lightCol = mix(lightCol, vec3(0.94, 0.96, 0.99), centerSoft * 0.20);
 
   // Calmer pigment: the page sits on top of this, so both themes keep only part of the colour.
-  darkCol = mix(vec3(0.028, 0.034, 0.07), darkCol, 0.46);
-  lightCol = mix(vec3(0.935, 0.95, 0.98), lightCol, 0.42);
+  darkCol = mix(vec3(0.06, 0.07, 0.125), darkCol, 0.46);
+  lightCol = mix(vec3(0.87, 0.885, 0.935), lightCol, 0.42);
 
   vec3 col = mix(darkCol, lightCol, u_theme);
   col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.014;

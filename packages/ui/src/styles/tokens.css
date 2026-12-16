@@ -37,7 +37,7 @@
   --night-foreground: oklch(0.985 0.004 295);
 
   /* Surfaces: light = white cards on a tinted page (Apple grouped-background model). */
-  --background: var(--neutral-2);
+  --background: oklch(0.945 0.011 290);
   --foreground: var(--neutral-12);
   --card: var(--neutral-1);
   --card-foreground: var(--foreground);
@@ -174,7 +174,7 @@
 
 .dark {
   /* Dark surfaces step up with elevation: background < card < popover. */
-  --background: var(--neutral-1);
+  --background: oklch(0.18 0.02 285);
   --card: var(--neutral-2);
   --popover: var(--neutral-3);
   --muted: var(--neutral-4);
