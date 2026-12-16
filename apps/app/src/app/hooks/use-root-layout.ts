@@ -22,6 +22,17 @@ import { useCloseSidebar } from "@/features/app-layout";
 const AUTH_ENDPOINT_PREFIX = "/api/v1/auth/";
 const AUTH_ENDPOINTS_WITH_OWN_ERRORS = "api-tokens";
 
+/**
+ * Reading the plan of a user who has none answers 426. That is state, not a blocked action: opening the plans for it
+ * would throw them at the user on load and again after every refetch, however often they close them.
+ */
+const isActiveSubscriptionRead = (error: FetchHttpError): boolean => {
+  const url =
+    typeof error.request === "string" ? error.request : error.request.url;
+  const { pathname } = new URL(url, window.location.origin);
+  return pathname.endsWith("/user/subscription/active");
+};
+
 const isAuthEndpointError = (error: unknown): boolean => {
   if (!(error instanceof FetchHttpError)) return false;
   const url =
@@ -69,7 +80,8 @@ export function useRootLayout() {
 
       if (
         error instanceof FetchHttpError &&
-        error.response.status === HttpStatus.UPGRADE_REQUIRED
+        error.response.status === HttpStatus.UPGRADE_REQUIRED &&
+        !isActiveSubscriptionRead(error)
       ) {
         const parsedError = await error.parseJson();
         openPricingFeature(parseUpgradeRequired(parsedError));

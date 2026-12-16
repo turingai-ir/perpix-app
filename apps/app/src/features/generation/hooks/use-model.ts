@@ -8,6 +8,8 @@ import {
 } from "./selected-model-atom";
 
 import { useReactQueryApi } from "@/shared/hooks/app";
+import { HttpStatus } from "@/shared/utils";
+import { FetchHttpError } from "@/shared/utils/custom-fetch/fetch-errors";
 import {
   resolveAllowedModelNames,
   useActiveSubscription,
@@ -20,6 +22,8 @@ import type {
   AiRegistryModelSupportedTypesEnumValue,
   SchemaAiRegistryModelSummary,
 } from "@/shared/api";
+
+const NO_MODELS: readonly string[] = [];
 
 export const useModel = (
   supportedOutputs: Array<AiRegistryModelSupportedTypesEnumValue>,
@@ -42,10 +46,17 @@ export const useModel = (
   const currentSelectedModel =
     explicitModel ?? initialModelUuid ?? selectedModel ?? undefined;
   const captionSubscriptionState = useActiveSubscription(true, "caption");
-  const allowedModelNames = resolveAllowedModelNames(
-    activeSubscriptionState.data,
-    captionSubscriptionState.data,
-  );
+  // 426 is the backend's answer for a user with no plan at all (not even a default one). That is not a failed
+  // request: every model is locked and the studio offers the plans, instead of a dead generate button.
+  const hasNoPlan =
+    activeSubscriptionState.error instanceof FetchHttpError &&
+    activeSubscriptionState.error.response.status ===
+      HttpStatus.UPGRADE_REQUIRED;
+  const caption = captionSubscriptionState.data;
+  const allowedModelNames =
+    hasNoPlan && (!caption || caption.is_default_plan)
+      ? NO_MODELS
+      : resolveAllowedModelNames(activeSubscriptionState.data, caption);
 
   const modelsListState = useQuery("get", "/api/v1/ai-registry/models", {
     params: {
@@ -86,7 +97,10 @@ export const useModel = (
     setSelectedModel(modelUuid);
   };
   return {
-    activeSubscriptionState,
+    activeSubscriptionState: {
+      ...activeSubscriptionState,
+      isError: activeSubscriptionState.isError && !hasNoPlan,
+    },
     allowedModelNames,
     currentModel,
     isCurrentModelAllowed,

@@ -2086,3 +2086,39 @@ async function mockDurationSchema(
     }),
   );
 }
+
+for (const studio of ["video", "image"]) {
+  test(`a user without any plan is offered the plans in the ${studio} studio`, async ({
+    page,
+  }) => {
+    await page.route("**/user/subscription/active**", (route) =>
+      route.fulfill({
+        status: 426,
+        json: {
+          status_code: 1204,
+          detail: "subscription required",
+          required_kind: "core",
+          required_scopes: [],
+        },
+      }),
+    );
+    test.setTimeout(60_000);
+    let generations = 0;
+    page.on("request", (request) => {
+      if (request.url().includes("/ai-task/generate")) generations += 1;
+    });
+    await page.goto(`/generation/${studio}`);
+
+    const unlock = page
+      .locator('button[type="submit"]')
+      .filter({ hasText: "با اشتراک باز کن" });
+    await expect(unlock).toBeEnabled({ timeout: 30_000 });
+    // Only the button opens the plans: the refused subscription read must not throw them at the user.
+    const plans = page.getByRole("dialog");
+    await expect(plans).toHaveCount(0);
+
+    await unlock.click();
+    await expect(plans).toBeVisible();
+    expect(generations).toBe(0);
+  });
+}
