@@ -8,6 +8,7 @@ import type { GenerationPromptBoxProps } from "@/features/generation/components/
 import type { useModel } from "@/features/generation/hooks/use-model";
 import { showDynamicFormErrorsToast } from "@/features/generation/components/dynamic-form-errors-toast";
 import { handleGenerationApplicationError } from "@/features/generation/services/handle-generation-application-error";
+import { usePricingFeature } from "@/features/pricing";
 import { useWallet, useWalletChargeDialog } from "@/features/wallet";
 import { getGenerationErrorMessageKey } from "@/features/generation/model/generation-error-codes";
 import {
@@ -76,6 +77,8 @@ export function useGenerationFormSubmit({
   const { t } = useAppTranslate();
   const walletState = useWallet();
   const { openWalletCharge } = useWalletChargeDialog();
+  const { openPricingFeature } = usePricingFeature();
+  const isModelLocked = !model.isCurrentModelAllowed;
   const isPromptFieldVisible =
     Boolean(dynamicForm.properties.prompt) &&
     dynamicForm.isFieldVisible("prompt");
@@ -90,7 +93,6 @@ export function useGenerationFormSubmit({
   const isSubmitDisabled =
     isFormBusy ||
     isUploadingMedia ||
-    !model.isCurrentModelAllowed ||
     model.modelState.isError ||
     model.modelsListState.isError ||
     model.activeSubscriptionState.isError;
@@ -105,7 +107,22 @@ export function useGenerationFormSubmit({
       prompt: dynamicForm.getValues("prompt"),
     });
 
-    if (isSubmitDisabled || isPromptInvalid) {
+    if (isSubmitDisabled) {
+      event.preventDefault();
+      return;
+    }
+    if (isModelLocked) {
+      // A locked model is an invitation, not a dead end: show the plans that
+      // unlock it.
+      event.preventDefault();
+      const modelName = model.modelState.data?.name;
+      openPricingFeature({
+        kind: "core",
+        requiredModelNames: modelName ? [modelName] : [],
+      });
+      return;
+    }
+    if (isPromptInvalid) {
       event.preventDefault();
       return;
     }
@@ -163,6 +180,7 @@ export function useGenerationFormSubmit({
   return {
     handleFormSubmit,
     isFormBusy,
+    isModelLocked,
     isPromptFieldVisible,
     isSubmitDisabled,
   };

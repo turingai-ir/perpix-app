@@ -346,7 +346,7 @@ export function AutoCaptionPanel({
             {quota &&
             !free &&
             (status === "OK" || status === "LOW" || status === "LAST") ? (
-              <QuotaNotice quota={quota} status={status} />
+              <QuotaNotice quota={quota} status={status} onUpgrade={upgrade} />
             ) : null}
           </div>
         )}

@@ -55,7 +55,7 @@ export function VideoStudioFooter({
     status = t("pages.generation.video.studio.loading");
   if (model.modelsListState.isSuccess && !model.modelsListState.data.length)
     status = t("pages.generation.video.studio.noModels");
-  if (!model.isCurrentModelAllowed) status = t("common.upgradeRequired");
+  if (!model.isCurrentModelAllowed) status = t("common.lockedModelHint");
   if (studio.isUploadingMedia)
     status = t("pages.generation.video.studio.uploading");
   if (isLoading) status = t("pages.generation.video.generationLoading.content");
@@ -118,6 +118,7 @@ export function VideoStudioFooter({
           disabled={studio.isSubmitDisabled || offline || failed}
           promptRequired={studio.isPromptFieldVisible}
           label={t("pages.generation.video.studio.generate")}
+          locked={!model.isCurrentModelAllowed}
         />
       </div>
     </footer>

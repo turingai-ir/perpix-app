@@ -131,6 +131,7 @@ export function ImagePromptActions({
         isLoading={isLoading}
         promptRequired={promptRequired}
         label={primaryActionLabel}
+        locked={!model.isCurrentModelAllowed}
       />
     </div>
   );

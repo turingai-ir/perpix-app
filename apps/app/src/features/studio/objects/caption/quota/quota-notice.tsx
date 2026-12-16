@@ -1,3 +1,4 @@
+import { Button } from "@perpix/ui/components/button";
 import { Progress } from "@perpix/ui/components/progress";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
@@ -7,13 +8,14 @@ import type { QuotaStatus, TranscriptQuota } from "./transcript-quota";
 interface QuotaNoticeProps {
   quota: TranscriptQuota;
   status: Extract<QuotaStatus, "OK" | "LOW" | "LAST">;
+  onUpgrade?: () => void;
 }
 
 /**
  * "3 of 20 today", shown before the user asks so a limit never comes as a surprise. It turns to a warning as the
  * end gets near, in words and not in colour alone, and on the last one says what counts so it is not wasted.
  */
-export function QuotaNotice({ quota, status }: QuotaNoticeProps) {
+export function QuotaNotice({ quota, status, onUpgrade }: QuotaNoticeProps) {
   const { t } = useAppTranslate();
   // A plan with no daily limit has nothing to count down, so nothing is shown.
   if (quota.daily_limit === null || quota.remaining === null) return null;
@@ -54,6 +56,16 @@ export function QuotaNotice({ quota, status }: QuotaNoticeProps) {
         <Typography variant="caption" tone="muted">
           {t("features.studio.caption.quota.lastHint")}
         </Typography>
+      ) : null}
+      {onUpgrade ? (
+        <Button
+          variant="tinted"
+          size="sm"
+          className="self-start"
+          onClick={onUpgrade}
+        >
+          {t("features.studio.caption.quota.unlockMore")}
+        </Button>
       ) : null}
     </div>
   );

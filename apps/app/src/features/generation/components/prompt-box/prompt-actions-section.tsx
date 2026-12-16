@@ -65,6 +65,7 @@ export const PromptActionsSection: FC<PromptActionsSectionProps> = (props) => {
           isLoading={isLoading}
           promptRequired={promptRequired}
           label={primaryActionLabel}
+          locked={!model.isCurrentModelAllowed}
         />
       </div>
       <div className="flex w-full min-w-0 flex-wrap items-end gap-2">
