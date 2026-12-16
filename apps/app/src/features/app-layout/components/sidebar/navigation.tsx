@@ -112,7 +112,7 @@ const AppLayoutSidebarNavigation: FC = () => {
             <span className="truncate text-subhead font-semibold">{label}</span>
             {badge ? (
               <Badge
-                variant={key === "studio" ? "brand" : "tinted"}
+                variant={key === "studio" ? "brand" : "outline"}
                 size="sm"
                 className={cn(
                   "ms-auto",

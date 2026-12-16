@@ -263,7 +263,8 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  [data-canvas-busy] & {
+  [data-canvas-busy] &,
+  [data-fx="lite"] & {
     background-color: var(--glass-tint, var(--liquid-tint));
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
