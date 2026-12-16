@@ -40,7 +40,12 @@ import {
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
-import type { AdminSort, SubscriptionStatus } from "../model/types";
+import {
+  SUBSCRIPTION_KIND_LABELS,
+  type AdminSort,
+  type SubscriptionKind,
+  type SubscriptionStatus,
+} from "../model/types";
 
 const formatDate = (isoString?: string | null) => {
   if (!isoString) return "—";
@@ -85,6 +90,7 @@ export function SubscriptionsListPage() {
     status?: SubscriptionStatus;
     plan_uuid?: string;
     user_uuid?: string;
+    kind?: SubscriptionKind;
   }>({
     defaultLimit: 20,
     defaultSort: "-created_at",
@@ -99,6 +105,7 @@ export function SubscriptionsListPage() {
       status: filters.status,
       plan_uuid: filters.plan_uuid,
       user_uuid: filters.user_uuid,
+      kind: filters.kind,
     }),
     [offset, limit, sort, search, filters],
   );
@@ -125,6 +132,7 @@ export function SubscriptionsListPage() {
     filters.status ||
     filters.plan_uuid ||
     filters.user_uuid ||
+    filters.kind ||
     sort !== "-created_at",
   );
 
@@ -151,6 +159,7 @@ export function SubscriptionsListPage() {
     try {
       await deactivateSubscription({
         user_uuid: deactivatingSub.user_uuid,
+        kind: deactivatingSub.kind,
       });
       setDeactivatingSub(null);
       void refetch();
@@ -265,6 +274,9 @@ export function SubscriptionsListPage() {
           <div className="space-y-0.5">
             <span className="block text-xs font-semibold text-foreground">
               {item.plan_name || "بدون نام"}
+            </span>
+            <span className="block text-[10px] text-muted-foreground">
+              {SUBSCRIPTION_KIND_LABELS[item.kind]}
             </span>
             <span className="font-mono text-[10px] text-muted-foreground">
               {item.plan_uuid.slice(0, 8)}…
@@ -446,6 +458,27 @@ export function SubscriptionsListPage() {
                 {t("features.subscriptions.statusLabels.replaced", {
                   defaultValue: "جایگزین‌شده",
                 })}
+              </option>
+            </Select>
+          </div>
+
+          <div>
+            <Select
+              value={filters.kind ?? "all"}
+              onChange={(e) =>
+                setFilter(
+                  "kind",
+                  e.target.value === "all"
+                    ? undefined
+                    : (e.target.value as SubscriptionKind),
+                )
+              }
+              aria-label="فیلتر نوع اشتراک"
+            >
+              <option value="all">همه انواع</option>
+              <option value="core">{SUBSCRIPTION_KIND_LABELS.core}</option>
+              <option value="caption">
+                {SUBSCRIPTION_KIND_LABELS.caption}
               </option>
             </Select>
           </div>

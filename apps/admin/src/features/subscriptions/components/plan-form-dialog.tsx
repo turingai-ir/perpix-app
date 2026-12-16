@@ -14,6 +14,11 @@ import { Input } from "@/components/ui/input";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroInputHint } from "@/components/custom/usdmicro-amount";
 import { parseUsdmicro } from "@/utils/usdmicro";
+import { Select } from "@/components/ui/select";
+import {
+  SUBSCRIPTION_KIND_LABELS,
+  type SubscriptionKind,
+} from "../model/types";
 import type { PlansRowItem } from "../hooks/use-plans-list";
 import {
   hasStudioScopes,
@@ -43,6 +48,9 @@ function PlanFormContent({
   const { t } = useAppTranslate();
   const isEdit = Boolean(initialPlan);
 
+  const [kind, setKind] = useState<SubscriptionKind>(
+    initialPlan?.kind ?? "core",
+  );
   const [name, setName] = useState(initialPlan?.name ?? "");
   const [displayName, setDisplayName] = useState(
     initialPlan?.display_name ?? "",
@@ -119,7 +127,9 @@ function PlanFormContent({
 
     const parsedBaseMicro = parseUsdmicro(basePriceUsdmicro || "0");
     const parsedDiscMicro = parseUsdmicro(discountedPriceUsdmicro || "0");
-    const parsedGiftMicro = parseUsdmicro(giftAmountUsdmicro || "0");
+    const parsedGiftMicro = parseUsdmicro(
+      kind === "core" ? giftAmountUsdmicro || "0" : "0",
+    );
     if (
       parsedBaseMicro === null ||
       parsedDiscMicro === null ||
@@ -175,6 +185,7 @@ function PlanFormContent({
         });
       } else {
         await createPlan({
+          kind,
           name: name.trim(),
           display_name: displayName.trim() || undefined,
           description: description.trim() || undefined,
@@ -271,6 +282,25 @@ function PlanFormContent({
         </div>
 
         <div className="space-y-1.5">
+          <label
+            htmlFor="plan-kind"
+            className="text-xs font-semibold text-foreground"
+          >
+            نوع اشتراک
+          </label>
+          <Select
+            id="plan-kind"
+            value={kind}
+            disabled={isEdit}
+            onChange={(e) => setKind(e.target.value as SubscriptionKind)}
+            aria-label="نوع اشتراک"
+          >
+            <option value="core">{SUBSCRIPTION_KIND_LABELS.core}</option>
+            <option value="caption">{SUBSCRIPTION_KIND_LABELS.caption}</option>
+          </Select>
+        </div>
+
+        <div className="space-y-1.5">
           <label className="text-xs font-semibold text-foreground">
             {t("features.subscriptions.plans.fields.giftAmountUsd", {
               defaultValue: "مبلغ هدیه کیف پول (میکرودلار)",
@@ -326,21 +356,23 @@ function PlanFormContent({
         />
       </div>
 
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-foreground">
-          {t("features.subscriptions.plans.fields.allowedModels", {
-            defaultValue: "مدل‌های مجاز (با کاما جدا کنید)",
-          })}
-        </label>
-        <textarea
-          className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-          rows={3}
-          value={allowedModelsStr}
-          onChange={(e) => setAllowedModelsStr(e.target.value)}
-          placeholder="gpt-4o, claude-3-5-sonnet"
-          dir="ltr"
-        />
-      </div>
+      {isDefault && kind === "core" && (
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-foreground">
+            {t("features.subscriptions.plans.fields.allowedModels", {
+              defaultValue: "مدل‌های مجاز کاربر رایگان (با کاما جدا کنید)",
+            })}
+          </label>
+          <textarea
+            className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            rows={3}
+            value={allowedModelsStr}
+            onChange={(e) => setAllowedModelsStr(e.target.value)}
+            placeholder="gpt-4o, claude-3-5-sonnet"
+            dir="ltr"
+          />
+        </div>
+      )}
 
       <section className="space-y-3 rounded-lg border border-border p-3">
         <div>

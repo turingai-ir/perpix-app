@@ -3184,8 +3184,18 @@ export interface components {
             /** Total Count */
             readonly total_count: number;
         };
+        /**
+         * SubscriptionKind
+         * @description The product a subscription is for; a user holds at most one live subscription of each kind.
+         *
+         *     `core` is the content-generation plan (images and videos, the wallet gift). `caption` is the monthly,
+         *     renewable subtitle plan: it is bought and renewed on its own, so neither can replace the other.
+         * @enum {string}
+         */
+        readonly SubscriptionKind: "core" | "caption";
         /** SubscriptionPlanResponse */
         readonly SubscriptionPlanResponse: {
+            readonly kind: components["schemas"]["SubscriptionKind"];
             /**
              * @description Currency of the converted *_irr prices.
              * @default IRR
@@ -3729,22 +3739,21 @@ export interface components {
         };
         /** UserSubscriptionResponse */
         readonly UserSubscriptionResponse: {
-            /**
-             * Uuid
-             * Format: uuid
-             */
-            readonly uuid: string;
+            /** Uuid */
+            readonly uuid: string | null;
             readonly plan: components["schemas"]["SubscriptionPlanResponse"];
             /**
              * Started At
              * Format: date-time
              */
             readonly started_at: string;
+            /** Expires At */
+            readonly expires_at: string | null;
             /**
-             * Expires At
-             * Format: date-time
+             * Is Default Plan
+             * @default false
              */
-            readonly expires_at: string;
+            readonly is_default_plan: boolean;
         };
         /** ValidationError */
         readonly ValidationError: {
@@ -4009,6 +4018,7 @@ export type SchemaStudioTranscriptLanguage = components['schemas']['StudioTransc
 export type SchemaStudioTranscriptQuotaStatus = components['schemas']['StudioTranscriptQuotaStatus'];
 export type SchemaStudioTranscriptStatus = components['schemas']['StudioTranscriptStatus'];
 export type SchemaSubscriptionPlanListResponse = components['schemas']['SubscriptionPlanListResponse'];
+export type SchemaSubscriptionKind = components['schemas']['SubscriptionKind'];
 export type SchemaSubscriptionPlanResponse = components['schemas']['SubscriptionPlanResponse'];
 export type SchemaSubscriptionPurchaseRequest = components['schemas']['SubscriptionPurchaseRequest'];
 export type SchemaSubtitleFilesRequest = components['schemas']['SubtitleFilesRequest'];
@@ -5006,7 +5016,9 @@ export interface operations {
     };
     readonly user_get_subscription_plans: {
         readonly parameters: {
-            readonly query?: never;
+            readonly query?: {
+                readonly kind?: components["schemas"]["SubscriptionKind"];
+            };
             readonly header?: never;
             readonly path?: never;
             readonly cookie?: never;
@@ -5035,7 +5047,9 @@ export interface operations {
     };
     readonly user_get_active_subscription: {
         readonly parameters: {
-            readonly query?: never;
+            readonly query?: {
+                readonly kind?: components["schemas"]["SubscriptionKind"];
+            };
             readonly header?: never;
             readonly path?: never;
             readonly cookie?: never;
@@ -7987,6 +8001,7 @@ export const studioTranscriptStatusValues: ReadonlyArray<FlattenedDeepRequired<c
 export const supportedCurrencyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupportedCurrency"]> = ["IRR"];
 export const textAlignValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Text"]["align"]> = ["center", "left", "right"];
 export const transcriptExportFormatValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TranscriptExportFormat"]> = ["srt", "vtt"];
+export const subscriptionKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SubscriptionKind"]> = ["core", "caption"];
 export const walletOperationSourceEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WalletOperationSourceEnum"]> = ["admin", "ai_gateway_request", "ai_task_message", "subscription"];
 export const walletTransactionTypeEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WalletTransactionTypeEnum"]> = ["DEPOSIT", "WITHDRAW", "REFUND"];
 export const wordStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WordState"]> = ["upcoming", "active", "spoken"];
@@ -8268,3 +8283,10 @@ export const WordStateMap = {
 } as const;
 export type WordStateKey = keyof typeof WordStateMap;
 export type WordStateValue = (typeof WordStateMap)[WordStateKey];
+
+export const SubscriptionKindMap = {
+  "core": "core",
+  "caption": "caption",
+} as const;
+export type SubscriptionKindKey = keyof typeof SubscriptionKindMap;
+export type SubscriptionKindValue = (typeof SubscriptionKindMap)[SubscriptionKindKey];

@@ -2768,6 +2768,11 @@ export interface components {
      * @description Request payload for creating a subscription plan.
      */
     readonly CreateSubscriptionPlanRequest: {
+      /**
+       * @description The product the plan is for. It is fixed when the plan is created.
+       * @default core
+       */
+      readonly kind: components["schemas"]["SubscriptionKind"];
       /** Name */
       readonly name: string;
       /** Display Name */
@@ -2874,6 +2879,8 @@ export interface components {
        * Format: uuid
        */
       readonly user_uuid: string;
+      /** @default core */
+      readonly kind: components["schemas"]["SubscriptionKind"];
     };
     /** Decoration */
     readonly Decoration: {
@@ -3392,6 +3399,11 @@ export interface components {
     };
     /** PlansRow */
     readonly PlansRow: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      readonly kind: "core" | "caption";
       /** Description */
       readonly description: string | null;
       /** Scopes */
@@ -3677,6 +3689,15 @@ export interface components {
        */
       readonly transcript_max_duration_seconds: number | null;
     };
+    /**
+     * SubscriptionKind
+     * @description The product a subscription is for; a user holds at most one live subscription of each kind.
+     *
+     *     `core` is the content-generation plan (images and videos, the wallet gift). `caption` is the monthly,
+     *     renewable subtitle plan: it is bought and renewed on its own, so neither can replace the other.
+     * @enum {string}
+     */
+    readonly SubscriptionKind: "core" | "caption";
     /** SubscriptionOperationRow */
     readonly SubscriptionOperationRow: {
       /** Operation */
@@ -3716,6 +3737,7 @@ export interface components {
        * Format: uuid
        */
       readonly uuid: string;
+      readonly kind: components["schemas"]["SubscriptionKind"];
       /** Name */
       readonly name: string;
       /** Display Name */
@@ -3767,6 +3789,11 @@ export interface components {
        * Format: uuid
        */
       readonly uuid: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      readonly kind: "core" | "caption";
       /**
        * User Uuid
        * Format: uuid
@@ -3967,22 +3994,21 @@ export interface components {
     };
     /** UserSubscriptionResponse */
     readonly UserSubscriptionResponse: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
+      /** Uuid */
+      readonly uuid: string | null;
       readonly plan: components["schemas"]["SubscriptionPlanResponse"];
       /**
        * Started At
        * Format: date-time
        */
       readonly started_at: string;
+      /** Expires At */
+      readonly expires_at: string | null;
       /**
-       * Expires At
-       * Format: date-time
+       * Is Default Plan
+       * @default false
        */
-      readonly expires_at: string;
+      readonly is_default_plan: boolean;
     };
     /** UsersRow */
     readonly UsersRow: {
@@ -4586,6 +4612,7 @@ export type SchemaStatesOutput = components["schemas"]["States-Output"];
 export type SchemaStroke = components["schemas"]["Stroke"];
 export type SchemaStudioPlanSettings =
   components["schemas"]["StudioPlanSettings"];
+export type SchemaSubscriptionKind = components["schemas"]["SubscriptionKind"];
 export type SchemaSubscriptionOperationRow =
   components["schemas"]["SubscriptionOperationRow"];
 export type SchemaSubscriptionPlanResponse =
@@ -5481,6 +5508,7 @@ export interface operations {
         readonly user_uuid?: string | null;
         readonly search?: string | null;
         readonly plan_uuid?: string | null;
+        readonly kind?: components["schemas"]["SubscriptionKind"] | null;
         readonly status?:
           | ("active" | "expired" | "replaced" | "scheduled")
           | null;
@@ -5539,6 +5567,7 @@ export interface operations {
         readonly user_uuid?: string | null;
         readonly search?: string | null;
         readonly plan_uuid?: string | null;
+        readonly kind?: components["schemas"]["SubscriptionKind"] | null;
         readonly status?:
           | ("active" | "expired" | "replaced" | "scheduled")
           | null;
@@ -5597,6 +5626,7 @@ export interface operations {
         readonly user_uuid?: string | null;
         readonly search?: string | null;
         readonly plan_uuid?: string | null;
+        readonly kind?: components["schemas"]["SubscriptionKind"] | null;
         readonly status?:
           | ("active" | "expired" | "replaced" | "scheduled")
           | null;
@@ -5653,6 +5683,7 @@ export interface operations {
         readonly search?: string | null;
         readonly is_active?: boolean | null;
         readonly is_default?: boolean | null;
+        readonly kind?: components["schemas"]["SubscriptionKind"] | null;
       };
       readonly header?: never;
       readonly path?: never;
@@ -9683,6 +9714,9 @@ export const paymentFinancialStatusValues: ReadonlyArray<
 export const paymentFulfillmentStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PaymentFulfillmentStatus"]
 > = ["NOT_READY", "PENDING", "SUCCEEDED", "NEEDS_REVIEW"];
+export const plansRowKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PlansRow"]["kind"]
+> = ["core", "caption"];
 export const roleRuleWhenValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["RoleRule"]["when"]
 > = ["number", "longest", "last"];
@@ -9692,6 +9726,12 @@ export const selectorScopeValues: ReadonlyArray<
 export const selectorPositionValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Selector"]["position"]
 > = ["any", "first", "last", "odd", "even"];
+export const subscriptionKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SubscriptionKind"]
+> = ["core", "caption"];
+export const subscriptionsRowKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SubscriptionsRow"]["kind"]
+> = ["core", "caption"];
 export const supportedCurrencyValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SupportedCurrency"]
 > = ["IRR"];
@@ -9982,6 +10022,14 @@ export type PaymentFulfillmentStatusKey =
   keyof typeof PaymentFulfillmentStatusMap;
 export type PaymentFulfillmentStatusValue =
   (typeof PaymentFulfillmentStatusMap)[PaymentFulfillmentStatusKey];
+
+export const SubscriptionKindMap = {
+  core: "core",
+  caption: "caption",
+} as const;
+export type SubscriptionKindKey = keyof typeof SubscriptionKindMap;
+export type SubscriptionKindValue =
+  (typeof SubscriptionKindMap)[SubscriptionKindKey];
 
 export const SupportedCurrencyMap = {
   IRR: "IRR",

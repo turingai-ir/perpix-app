@@ -1,4 +1,5 @@
 import type {
+  SchemaSubscriptionKind,
   SchemaSubscriptionPlanResponse,
   SchemaUserSubscriptionResponse,
 } from "@/shared/api";
@@ -63,11 +64,17 @@ export function resolvePlanTiers(
   plans: readonly SchemaSubscriptionPlanResponse[],
   subscription: SchemaUserSubscriptionResponse | null | undefined,
   now: number = Date.now(),
+  kind: SchemaSubscriptionKind = "core",
 ): PlanTiers {
   const sellable = getSellablePlans(plans);
   const plan = subscription?.plan ?? null;
 
-  if (!subscription || !plan || plan.is_default === true) {
+  if (
+    !subscription ||
+    !plan ||
+    subscription.is_default_plan ||
+    plan.is_default === true
+  ) {
     return {
       status: "free",
       currentPlan: plan,
@@ -90,7 +97,9 @@ export function resolvePlanTiers(
   const higher = upgrades.filter(
     (candidate) => getPlanRank(candidate) > currentRank,
   );
-  const daysLeft = getDaysLeft(subscription.expires_at, now);
+  const daysLeft = subscription.expires_at
+    ? getDaysLeft(subscription.expires_at, now)
+    : null;
   const isExpiring = daysLeft !== null && daysLeft <= EXPIRING_SOON_DAYS;
   const status: PlanTierStatus = higher.length > 0 ? "upgradable" : "top";
 
@@ -108,7 +117,8 @@ export function resolvePlanTiers(
     expiresAt: subscription.expires_at,
     remainingRatio: getRemainingRatio(daysLeft, plan.duration_days),
     isExpiring,
-    canRenew: isExpiring,
+    // A subtitle plan continues from the day it ends, so it can be renewed at any time without losing days.
+    canRenew: isExpiring || kind === "caption",
   };
 }
 

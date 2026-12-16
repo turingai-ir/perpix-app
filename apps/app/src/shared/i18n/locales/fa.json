@@ -424,6 +424,10 @@
         "monthlyMinutes": "ماهی تا {{value}} دقیقه ویدیو"
       },
       "upgradeTitle": "ارتقای اشتراک",
+      "captionTitle": "اشتراک زیرنویس",
+      "captionDescription": "برای زیرنویس بیشتر، یکی از بسته‌های ماهانهٔ زیر رو انتخاب کن.",
+      "captionRenewTitle": "تمدید اشتراک زیرنویس",
+      "captionRenewDescription": "هر وقت بخوای تمدیدش کن؛ روزهای باقی‌مونده از دست نمی‌رن.",
       "renewTitle": "تمدید اشتراک",
       "upgradeDescription": "بستهٔ بالاتر رو انتخاب کن تا امکانات بیشتری داشته باشی.",
       "renewDescription": "اشتراکت داره تموم می‌شه؛ برای ادامه تمدیدش کن.",

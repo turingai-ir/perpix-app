@@ -99,7 +99,7 @@ export function AutoCaptionPanel({
     !free && quota ? minutesShortfall(video.mediaDuration, quota) : null;
   const upgrade = () => {
     onOpenChange(false);
-    openPricingFeature();
+    openPricingFeature({ kind: "caption" });
   };
 
   /**

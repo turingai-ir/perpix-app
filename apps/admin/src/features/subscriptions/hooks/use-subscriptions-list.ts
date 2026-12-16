@@ -22,6 +22,7 @@ export function useSubscriptionsList(params: SubscriptionsFilterParams) {
           search: params.search || undefined,
           plan_uuid: params.plan_uuid || undefined,
           status: params.status || undefined,
+          kind: params.kind || undefined,
         },
       },
     },

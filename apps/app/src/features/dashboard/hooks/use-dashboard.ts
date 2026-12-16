@@ -1,4 +1,5 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
+import { resolveAllowedModelNames } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useDashboardAccount } from "./use-dashboard-account";
@@ -23,7 +24,11 @@ export function useDashboard() {
   useDashboardVisualQuality(pageRef);
   const isOnline = useSyncExternalStore(subscribeOnline, getOnline, () => true);
   const account = useDashboardAccount();
-  const allowedModels = account.subscription?.plan.allowed_models ?? [];
+  const allowedModels =
+    resolveAllowedModelNames(
+      account.subscription,
+      account.captionSubscription,
+    ) ?? [];
   const content = useDashboardContent(allowedModels);
   const queries = [
     account.subscriptionState,

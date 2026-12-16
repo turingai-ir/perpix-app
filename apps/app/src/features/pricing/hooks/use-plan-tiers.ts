@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { useActiveSubscription, useSubscriptionPlans } from "./pricing-queries";
 import type {
+  SchemaSubscriptionKind,
   SchemaSubscriptionPlanResponse,
   SchemaUserSubscriptionResponse,
 } from "@/shared/api";
@@ -13,9 +14,12 @@ interface PlanTiersState {
   isError: boolean;
 }
 
-export const usePlanTiers = (enabled = true): PlanTiersState => {
-  const plansState = useSubscriptionPlans(enabled);
-  const activeState = useActiveSubscription(enabled);
+export const usePlanTiers = (
+  enabled = true,
+  kind: SchemaSubscriptionKind = "core",
+): PlanTiersState => {
+  const plansState = useSubscriptionPlans(enabled, kind);
+  const activeState = useActiveSubscription(enabled, kind);
 
   // Query data is typed as a deep mapped type; narrow it to the schema types.
   const items = plansState.data?.items as
@@ -27,8 +31,11 @@ export const usePlanTiers = (enabled = true): PlanTiersState => {
   const isReady = plansState.isSuccess && activeState.isSuccess;
 
   const tiers = useMemo(
-    () => (isReady ? resolvePlanTiers(items ?? [], subscription) : null),
-    [isReady, items, subscription],
+    () =>
+      isReady
+        ? resolvePlanTiers(items ?? [], subscription, Date.now(), kind)
+        : null,
+    [isReady, items, subscription, kind],
   );
 
   return {

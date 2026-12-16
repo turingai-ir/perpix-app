@@ -19,6 +19,7 @@ export function usePlansList(params: PlansFilterParams = {}) {
           search: params.search || undefined,
           is_active: params.is_active ?? undefined,
           is_default: params.is_default ?? undefined,
+          kind: params.kind || undefined,
         },
       },
     },

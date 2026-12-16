@@ -61,6 +61,7 @@ export function SubscriptionDetailPage() {
     try {
       await deactivateSubscription({
         user_uuid: subscription.user_uuid,
+        kind: subscription.kind,
       });
       setIsDeactivateOpen(false);
       void refetch();

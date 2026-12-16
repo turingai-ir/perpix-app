@@ -17,6 +17,7 @@ export function usePricingFeature(): PricingFeatureApi {
     (options?: OpenPricingFeatureOptions) => {
       setPricingFeature({
         open: true,
+        kind: options?.kind ?? "core",
         requiredModelNames: options?.requiredModelNames ?? [],
         requiredScopes: options?.requiredScopes ?? [],
       });

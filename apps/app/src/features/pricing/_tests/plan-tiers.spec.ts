@@ -101,4 +101,25 @@ test.describe("resolvePlanTiers", () => {
       tiers.ladder.every((plan) => getPlanAccess(plan, tiers) === "buy"),
     ).toBe(true);
   });
+
+  test("a user on the default plan without a subscription of their own is free", () => {
+    const implicit = {
+      uuid: null,
+      plan: pro,
+      started_at: new Date(now).toISOString(),
+      expires_at: null,
+      is_default_plan: true,
+    } as never;
+    const tiers = resolvePlanTiers(plans, implicit, now);
+    expect(tiers.status).toBe("free");
+    expect(tiers.daysLeft).toBeNull();
+    expect(tiers.expiresAt).toBeNull();
+  });
+
+  test("a subtitle plan may be renewed any time, a content plan only in the last days", () => {
+    const caption = resolvePlanTiers(plans, subscribe(pro, 20), now, "caption");
+    expect(getPlanAccess(pro, caption)).toBe("renew");
+    const core = resolvePlanTiers(plans, subscribe(pro, 20), now, "core");
+    expect(getPlanAccess(pro, core)).toBe("current");
+  });
 });

@@ -17,10 +17,16 @@ describe("studioBenefits", () => {
     expect(studioBenefits(plan({}, { scopes: ["studio:read"] }))).toBeNull();
   });
 
-  it("offers the studio without subtitles when the model is not in the plan", () => {
-    expect(studioBenefits(plan({}, { allowed_models: [] }))).toEqual({
-      subtitleLimits: null,
-    });
+  it("offers the studio without subtitles when the free plan lacks the model", () => {
+    expect(
+      studioBenefits(plan({}, { allowed_models: [], is_default: true })),
+    ).toEqual({ subtitleLimits: null });
+  });
+
+  it("gives a paid plan subtitles whatever its model list says", () => {
+    expect(
+      studioBenefits(plan({}, { allowed_models: [], is_default: false })),
+    ).toEqual({ subtitleLimits: [] });
   });
 
   it("lists only the limits that are set, the video length in minutes", () => {

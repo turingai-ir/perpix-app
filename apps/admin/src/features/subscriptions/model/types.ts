@@ -32,6 +32,13 @@ export type SubscriptionStatus =
   | "replaced"
   | "scheduled";
 
+export type SubscriptionKind = "core" | "caption";
+
+export const SUBSCRIPTION_KIND_LABELS: Record<SubscriptionKind, string> = {
+  core: "تولید محتوا",
+  caption: "زیرنویس",
+};
+
 export interface SubscriptionsFilterParams {
   offset?: number;
   limit?: number;
@@ -45,6 +52,7 @@ export interface SubscriptionsFilterParams {
   search?: string | null;
   plan_uuid?: string | null;
   status?: SubscriptionStatus | null;
+  kind?: SubscriptionKind | null;
 }
 
 export interface PlansFilterParams {
@@ -57,6 +65,7 @@ export interface PlansFilterParams {
   search?: string | null;
   is_active?: boolean | null;
   is_default?: boolean | null;
+  kind?: SubscriptionKind | null;
 }
 
 export interface OperationsFilterParams {

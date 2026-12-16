@@ -42,16 +42,38 @@ const HEADER_KEYS = {
     title: "features.pricing.renewTitle",
     description: "features.pricing.renewDescription",
   },
+  captionDefault: {
+    title: "features.pricing.captionTitle",
+    description: "features.pricing.captionDescription",
+  },
+  captionRenew: {
+    title: "features.pricing.captionRenewTitle",
+    description: "features.pricing.captionRenewDescription",
+  },
 } as const;
+
+const getHeaderKey = ({
+  isCaption,
+  hasPaidPlan,
+  isExpiring,
+}: {
+  isCaption: boolean;
+  hasPaidPlan: boolean;
+  isExpiring: boolean;
+}): keyof typeof HEADER_KEYS => {
+  if (isCaption) return hasPaidPlan ? "captionRenew" : "captionDefault";
+  if (!hasPaidPlan) return "default";
+  return isExpiring ? "renew" : "upgrade";
+};
 
 export function usePricing() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const { open, requiredModelNames, requiredScopes } =
+  const { open, kind, requiredModelNames, requiredScopes } =
     useAtomValue(pricingFeatureAtom);
   const { openPricingFeature, closePricingFeature } = usePricingFeature();
 
-  const plansState = useSubscriptionPlans(open);
-  const activeSubscriptionState = useActiveSubscription(open);
+  const plansState = useSubscriptionPlans(open, kind);
+  const activeSubscriptionState = useActiveSubscription(open, kind);
   const purchaseSubscriptionState = usePurchaseSubscription();
   const { openPaymentUrl } = usePaymentRedirect();
 
@@ -70,8 +92,10 @@ export function usePricing() {
         activeSubscriptionState.data as
           | SchemaUserSubscriptionResponse
           | undefined,
+        Date.now(),
+        kind,
       ),
-    [activeSubscriptionState.data, planItems],
+    [activeSubscriptionState.data, kind, planItems],
   );
 
   const hasRequirements =
@@ -87,7 +111,9 @@ export function usePricing() {
     return candidates.filter(
       (plan) =>
         requiredScopes.every((scope) => plan.scopes.includes(scope)) &&
-        (!requiredModelNames.length ||
+        // A paid plan opens every model; only the free plan lists them.
+        (!plan.is_default ||
+          !requiredModelNames.length ||
           requiredModelNames.some((modelName) =>
             plan.allowed_models.includes(modelName),
           )),
@@ -96,11 +122,12 @@ export function usePricing() {
 
   const hasPaidPlan = tiers.status !== "free";
   const isTopTier = hasPaidPlan && tiers.status === "top" && !hasRequirements;
-  const headerKey: keyof typeof HEADER_KEYS = !hasPaidPlan
-    ? "default"
-    : tiers.isExpiring
-      ? "renew"
-      : "upgrade";
+  const isCaption = kind === "caption";
+  const headerKey = getHeaderKey({
+    isCaption,
+    hasPaidPlan,
+    isExpiring: tiers.isExpiring,
+  });
 
   const getLevel = (uuid: string) => {
     const index = tiers.ladder.findIndex((item) => item.uuid === uuid);

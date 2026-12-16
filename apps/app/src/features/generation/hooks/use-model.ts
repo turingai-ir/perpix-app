@@ -8,7 +8,10 @@ import {
 } from "./selected-model-atom";
 
 import { useReactQueryApi } from "@/shared/hooks/app";
-import { useActiveSubscription } from "@/features/pricing";
+import {
+  resolveAllowedModelNames,
+  useActiveSubscription,
+} from "@/features/pricing";
 import {
   getDefaultAccessibleModel,
   isModelAllowed,
@@ -38,8 +41,11 @@ export const useModel = (
   }, [initialModelUuid]);
   const currentSelectedModel =
     explicitModel ?? initialModelUuid ?? selectedModel ?? undefined;
-  const allowedModelNames = activeSubscriptionState.data?.plan
-    .allowed_models as readonly string[] | undefined;
+  const captionSubscriptionState = useActiveSubscription(true, "caption");
+  const allowedModelNames = resolveAllowedModelNames(
+    activeSubscriptionState.data,
+    captionSubscriptionState.data,
+  );
 
   const modelsListState = useQuery("get", "/api/v1/ai-registry/models", {
     params: {

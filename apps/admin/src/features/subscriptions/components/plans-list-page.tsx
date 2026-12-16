@@ -23,7 +23,11 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
-import type { AdminSort } from "../model/types";
+import {
+  SUBSCRIPTION_KIND_LABELS,
+  type AdminSort,
+  type SubscriptionKind,
+} from "../model/types";
 import { hasStudioScopes } from "../model/plan-settings";
 
 const faNumber = (val: number) => new Intl.NumberFormat("fa-IR").format(val);
@@ -49,6 +53,7 @@ export function PlansListPage() {
   } = useTableQuery<{
     is_active?: boolean;
     is_default?: boolean;
+    kind?: SubscriptionKind;
   }>({
     defaultLimit: 20,
     defaultSort: "-created_at",
@@ -62,6 +67,7 @@ export function PlansListPage() {
       search: search || undefined,
       is_active: filters.is_active,
       is_default: filters.is_default,
+      kind: filters.kind,
     }),
     [offset, limit, sort, search, filters],
   );
@@ -74,6 +80,7 @@ export function PlansListPage() {
     search ||
     filters.is_active !== undefined ||
     filters.is_default !== undefined ||
+    filters.kind !== undefined ||
     sort !== "-created_at",
   );
 
@@ -131,6 +138,9 @@ export function PlansListPage() {
                   })}
                 </Badge>
               )}
+              <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+                {SUBSCRIPTION_KIND_LABELS[item.kind]}
+              </Badge>
               {item.is_default && (
                 <Badge
                   variant="outline"
@@ -383,6 +393,27 @@ export function PlansListPage() {
               <option value="all">همه وضعیت‌ها</option>
               <option value="true">فقط پلن‌های فعال</option>
               <option value="false">فقط پلن‌های غیرفعال</option>
+            </Select>
+          </div>
+
+          <div>
+            <Select
+              value={filters.kind ?? "all"}
+              onChange={(e) =>
+                setFilter(
+                  "kind",
+                  e.target.value === "all"
+                    ? undefined
+                    : (e.target.value as SubscriptionKind),
+                )
+              }
+              aria-label="فیلتر نوع اشتراک"
+            >
+              <option value="all">همه انواع</option>
+              <option value="core">{SUBSCRIPTION_KIND_LABELS.core}</option>
+              <option value="caption">
+                {SUBSCRIPTION_KIND_LABELS.caption}
+              </option>
             </Select>
           </div>
 

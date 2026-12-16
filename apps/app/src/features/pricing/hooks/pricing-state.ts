@@ -4,6 +4,7 @@ import type { PricingFeatureState } from "../model/types";
 
 export const initialPricingFeatureState: PricingFeatureState = {
   open: false,
+  kind: "core",
   requiredModelNames: [],
   requiredScopes: [],
 };

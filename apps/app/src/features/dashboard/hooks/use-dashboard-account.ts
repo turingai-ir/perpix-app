@@ -12,10 +12,14 @@ export function useDashboardAccount() {
   const userState = useUser();
   const walletState = useWallet();
   const subscriptionState = useActiveSubscription();
+  const captionSubscriptionState = useActiveSubscription(true, "caption");
   const transactionsState = useWalletTransactions({ limit: 3 });
 
   return {
     subscription: subscriptionState.data as unknown as
+      | SchemaUserSubscriptionResponse
+      | undefined,
+    captionSubscription: captionSubscriptionState.data as unknown as
       | SchemaUserSubscriptionResponse
       | undefined,
     subscriptionState,
