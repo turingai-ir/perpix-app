@@ -12,7 +12,11 @@ import { useAppTranslate } from "@/shared/hooks";
 import { getViewportBreakpoints } from "@/shared/hooks/use-viewport-breakpoint";
 import { appEventBus } from "@/shared/lib/event-bus";
 import { useAuthStatus, useSessionLifecycle } from "@/features/auth";
-import { parseUpgradeRequired, usePricingFeature } from "@/features/pricing";
+import {
+  isCaptionLimitError,
+  parseUpgradeRequired,
+  usePricingFeature,
+} from "@/features/pricing";
 import { useCloseSidebar } from "@/features/app-layout";
 
 const AUTH_ENDPOINT_PREFIX = "/api/v1/auth/";
@@ -119,7 +123,9 @@ export function useRootLayout() {
         if (error.response.status === HttpStatus.TOO_MANY_REQUESTS) {
           try {
             const parseError = await error.response.clone().json();
-            if (typeof parseError?.detail === "string") {
+            if (isCaptionLimitError(parseError)) {
+              openPricingFeature({ kind: "caption" });
+            } else if (typeof parseError?.detail === "string") {
               toast.error(parseError.detail);
             }
           } catch {

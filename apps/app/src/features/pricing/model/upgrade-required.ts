@@ -19,3 +19,13 @@ export const parseUpgradeRequired = (
     requiredScopes: scopes,
   };
 };
+
+/** Studio transcript limits (daily count, monthly minutes) arrive as 429s; only a caption plan lifts them. */
+const CAPTION_LIMIT_ERROR_CODES: readonly number[] = [1908, 1915];
+
+export const isCaptionLimitError = (body: unknown): boolean =>
+  typeof body === "object" &&
+  body !== null &&
+  CAPTION_LIMIT_ERROR_CODES.includes(
+    (body as Record<string, unknown>).status_code as number,
+  );
