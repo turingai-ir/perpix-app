@@ -20,7 +20,11 @@ import { QuotaLimitView } from "./quota/quota-limit-view";
 import { QuotaNotice } from "./quota/quota-notice";
 import { exceedsMaxDuration, minutesShortfall } from "./quota/transcript-quota";
 import { useTranscriptQuota } from "./quota/use-transcript-quota";
-import { usePricingFeature } from "@/features/pricing";
+import {
+  studioBenefits,
+  useActiveSubscription,
+  usePricingFeature,
+} from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { HttpStatus } from "@/shared/utils";
 import {
@@ -89,6 +93,12 @@ export function AutoCaptionPanel({
   const { quota, refresh } = useTranscriptQuota(open);
   const { openPricingFeature } = usePricingFeature();
   const status = quota?.status;
+  const plan = useActiveSubscription(open, "caption").data?.plan;
+  const dailyLimit = plan?.is_default
+    ? studioBenefits(
+        plan as unknown as Parameters<typeof studioBenefits>[0],
+      )?.subtitleLimits?.find(({ key }) => key === "dailyCount")?.value
+    : undefined;
   // Words already made for this file in the design cost nothing, so a used-up day does not stop them.
   const free = knownWords(objects, video, latinWords) !== undefined;
   const blocked = !free && status === "REACHED";
@@ -140,7 +150,20 @@ export function AutoCaptionPanel({
       const first = presets.data?.system.find((preset) => preset.is_active);
       const caption = captionForVideo(video, words, canvas, first, latinWords);
       onAdd(caption);
-      toast.success(t("features.studio.caption.created"));
+      toast.success(
+        t("features.studio.caption.created"),
+        dailyLimit
+          ? {
+              description: t("features.studio.caption.createdNudge", {
+                count: dailyLimit,
+              }),
+              action: {
+                label: t("common.seePlans"),
+                onClick: () => openPricingFeature({ kind: "caption" }),
+              },
+            }
+          : undefined,
+      );
       onOpenChange(false);
       onCreated?.(caption.id);
     } catch (error) {
