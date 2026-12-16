@@ -1004,3 +1004,27 @@ test("reduced-motion keeps the pending image formed without animation", async ({
     )
     .toBe(true);
 });
+
+test("resizing the studio does not freeze the animated background", async ({
+  imageConversationApi,
+  page,
+}) => {
+  await page.route("**/ai-task/estimate", (route) =>
+    route.fulfill({ json: { cost_usdmicro: 1 } }),
+  );
+  imageConversationApi.setTaskMessages(conversationMessages({ prompt }));
+  await page.goto(`/generation/image/${taskUuid}`);
+  const result = page.locator("article").filter({ hasText: labels.result });
+  await expect(result).toBeVisible();
+
+  for (const width of [1100, 900, 1200]) {
+    await page.setViewportSize({ width, height: 800 });
+    // Long enough for the renderer to be rebuilt at the new size.
+    await new Promise((resolve) => setTimeout(resolve, 800));
+  }
+  const responded = await Promise.race([
+    page.evaluate(() => true),
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 5000)),
+  ]);
+  expect(responded, "the main thread must still answer").toBe(true);
+});

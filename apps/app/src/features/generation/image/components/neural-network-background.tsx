@@ -8,11 +8,11 @@ import styles from "./studio-scene.module.css";
 
 export function NeuralNetworkBackground() {
   const { containerRef, width, height } = useNeuralCanvasSize();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasHostRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const active = useAnimationVisibility(containerRef);
 
-  useNeuralAnimation(canvasRef, width, height, active, reducedMotion);
+  useNeuralAnimation(canvasHostRef, width, height, active, reducedMotion);
 
   return (
     <div
@@ -23,6 +23,7 @@ export function NeuralNetworkBackground() {
       data-paused={!active || !!reducedMotion}
     >
       <motion.div
+        ref={canvasHostRef}
         className={styles.networkCamera}
         animate={
           reducedMotion
@@ -34,16 +35,7 @@ export function NeuralNetworkBackground() {
               }
         }
         transition={{ duration: 18, ease: "easeInOut", repeat: Infinity }}
-      >
-        {width > 0 && height > 0 ? (
-          <canvas
-            ref={canvasRef}
-            width={width}
-            height={height}
-            className="pointer-events-none block size-full"
-          />
-        ) : null}
-      </motion.div>
+      />
     </div>
   );
 }

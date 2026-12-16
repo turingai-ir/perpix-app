@@ -16,7 +16,7 @@ const getNodeColor = (index: number) => {
  * Renders and animates the neural network background on a GPU-backed PixiJS v8 canvas.
  */
 export function useNeuralAnimation(
-  canvasRef: RefObject<HTMLCanvasElement | null>,
+  hostRef: RefObject<HTMLElement | null>,
   width: number,
   height: number,
   active: boolean,
@@ -29,8 +29,14 @@ export function useNeuralAnimation(
   }, [active, reducedMotion]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !width || !height) return;
+    const host = hostRef.current;
+    if (!host || !width || !height) return;
+
+    // A new canvas each run: `app.destroy` loses the canvas's WebGL context, and PixiJS loops forever
+    // when it is initialised on a lost one.
+    const canvas = document.createElement("canvas");
+    canvas.className = "pointer-events-none block size-full";
+    host.append(canvas);
 
     let cancelled = false;
     let rafId = 0;
@@ -160,6 +166,7 @@ export function useNeuralAnimation(
       cancelled = true;
       cancelAnimationFrame(rafId);
       disposePixi?.();
+      canvas.remove();
     };
-  }, [canvasRef, width, height, reducedMotion]);
+  }, [hostRef, width, height, reducedMotion]);
 }
