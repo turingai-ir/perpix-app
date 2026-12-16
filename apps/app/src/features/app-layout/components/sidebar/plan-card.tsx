@@ -199,6 +199,17 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
           <ArrowUpLeftIcon aria-hidden="true" />
         </Button>
       ) : null}
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => openPricingFeature({ kind: "caption" })}
+        className="w-full justify-between"
+      >
+        <span>{t(`${PREFIX}.captionPlans`)}</span>
+        <ArrowUpLeftIcon aria-hidden="true" />
+      </Button>
     </Card>
   );
 };
