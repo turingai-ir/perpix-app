@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { formFromPricing, pricingFromForm } from "./llm-pricing";
+
+const rates = {
+  input: 800_000,
+  output: 4_000_000,
+  cache_read: 40_000,
+  cache_creation: 1_000_000,
+};
+const stored = {
+  upstream_model: "claude-sonnet-5-5",
+  protocol: "anthropic_messages",
+  upstream: rates,
+  customer: rates,
+} as Parameters<typeof formFromPricing>[0];
+
+describe("LLM link pricing form", () => {
+  const form = formFromPricing(stored);
+
+  it("shows dollars per 1M tokens and saves back the same micro-dollars", () => {
+    expect(form.upstream.input).toBe("0.8");
+    expect(form.upstream.cache_read).toBe("0.04");
+    expect(pricingFromForm(form)).toEqual(stored);
+  });
+
+  it("detects a sale price that differs from the cost", () => {
+    const marked = formFromPricing({
+      ...stored!,
+      customer: { ...rates, input: 1_200_000 },
+    });
+    expect(marked.sameAsCost).toBe(false);
+    expect(form.sameAsCost).toBe(true);
+  });
+
+  it("charges the cost when the sale price follows it", () => {
+    const edited = { ...form, upstream: { ...form.upstream, input: "1" } };
+    expect(pricingFromForm(edited)).toMatchObject({
+      customer: { input: 1_000_000 },
+    });
+  });
+
+  it("refuses selling below cost", () => {
+    const below = {
+      ...form,
+      sameAsCost: false,
+      customer: { ...form.customer, output: "1" },
+    };
+    expect(typeof pricingFromForm(below)).toBe("string");
+  });
+
+  it("requires both cache prices for Anthropic", () => {
+    const missing = { ...form, upstream: { ...form.upstream, cache_read: "" } };
+    expect(typeof pricingFromForm(missing)).toBe("string");
+  });
+
+  it("requires the upstream model name and positive prices", () => {
+    expect(typeof pricingFromForm(formFromPricing(null))).toBe("string");
+    expect(
+      typeof pricingFromForm({
+        ...form,
+        upstream: { ...form.upstream, input: "abc" },
+      }),
+    ).toBe("string");
+  });
+});

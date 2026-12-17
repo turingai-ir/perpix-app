@@ -1365,6 +1365,45 @@ export interface paths {
     readonly patch: operations["admin_ai_registry_update_provider_link"];
     readonly trace?: never;
   };
+  readonly "/api/admin/v1/llm-gateway/models/{ai_model_id}/links": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_id: string;
+      };
+      readonly cookie?: never;
+    };
+    /** The LLM prices of every provider link of a model; null where a link has none */
+    readonly get: operations["admin_llm_gateway_list_link_pricing_route"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/llm-gateway/links/{link_id}/pricing": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly link_id: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /** Set the per-1M-token customer and upstream prices that make a registry link an LLM target */
+    readonly put: operations["admin_llm_gateway_set_link_pricing_route"];
+    readonly post?: never;
+    /** Withdraw a registry link from the LLM gateway */
+    readonly delete: operations["admin_llm_gateway_clear_link_pricing_route"];
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/v1/auth/login": {
     readonly parameters: {
       readonly query?: never;
@@ -1648,6 +1687,39 @@ export interface components {
        * Format: uuid
        */
       readonly plan_uuid: string;
+    };
+    /**
+     * AdminCaptionPresetResponse
+     * @description A preset as the admin lists it: one the template cannot read is still listed, so that it can be deleted.
+     */
+    readonly AdminCaptionPresetResponse: {
+      /**
+       * Uuid
+       * Format: uuid
+       */
+      readonly uuid: string;
+      /** Name */
+      readonly name: string;
+      /** @description Null when the stored look is not a valid template; such a preset can only be deleted. */
+      readonly config: components["schemas"]["CaptionTemplate-Output"] | null;
+      /** Schema Version */
+      readonly schema_version: number;
+      /** Is Active */
+      readonly is_active: boolean;
+      /** Sort Order */
+      readonly sort_order: number;
+      /** Source Preset Uuid */
+      readonly source_preset_uuid: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      readonly created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      readonly updated_at: string;
     };
     /** AdminIdentityResponse */
     readonly AdminIdentityResponse: {
@@ -2083,7 +2155,8 @@ export interface components {
       | "SOURCE_FUL"
       | "VIDU"
       | "IDEOGRAM"
-      | "X_AI";
+      | "X_AI"
+      | "ANTHROPIC";
     /** AiRegistryModelProviderLinkCreateRequest */
     readonly AiRegistryModelProviderLinkCreateRequest: {
       /**
@@ -2575,7 +2648,8 @@ export interface components {
       | 1911
       | 1912
       | 1913
-      | 1914;
+      | 1914
+      | 1915;
     /** ApplicationErrorResponse */
     readonly ApplicationErrorResponse: {
       /**
@@ -2600,6 +2674,11 @@ export interface components {
        * @description Subscription scopes required to perform the operation.
        */
       readonly required_scopes?: readonly string[] | null;
+      /**
+       * Required Kind
+       * @description Subscription kind (core or caption) the user has to buy to perform the operation.
+       */
+      readonly required_kind?: string | null;
     };
     /** AuditRow */
     readonly AuditRow: {
@@ -2654,7 +2733,7 @@ export interface components {
     /** CaptionPresetListResponse */
     readonly CaptionPresetListResponse: {
       /** Items */
-      readonly items: readonly components["schemas"]["CaptionPresetResponse"][];
+      readonly items: readonly components["schemas"]["AdminCaptionPresetResponse"][];
     };
     /** CaptionPresetOrderRequest */
     readonly CaptionPresetOrderRequest: {
@@ -3256,6 +3335,12 @@ export interface components {
       readonly maxWidth: number;
       /** Wordsperpage */
       readonly wordsPerPage: number;
+      /**
+       * Paging
+       * @default auto
+       * @enum {string}
+       */
+      readonly paging: "word" | "sentence" | "auto";
       /** Pausems */
       readonly pauseMs: number;
       /**
@@ -3264,6 +3349,35 @@ export interface components {
        */
       readonly safeZone: "none" | "reels";
     };
+    /** LinkPricingEntrySchema */
+    readonly LinkPricingEntrySchema: {
+      /** Link Id */
+      readonly link_id: number;
+      /** Ai Provider Id */
+      readonly ai_provider_id: number;
+      readonly pricing: components["schemas"]["LinkPricingSchema"] | null;
+    };
+    /** LinkPricingSchema */
+    readonly LinkPricingSchema: {
+      /** Upstream Model */
+      readonly upstream_model: string;
+      readonly protocol: components["schemas"]["LlmProtocolEnum"];
+      readonly customer: components["schemas"]["TokenRatesSchema"];
+      readonly upstream: components["schemas"]["TokenRatesSchema"];
+    };
+    /** LlmErrorResponse */
+    readonly LlmErrorResponse: {
+      /** Code */
+      readonly code: string;
+      /** Detail */
+      readonly detail: string;
+    };
+    /**
+     * LlmProtocolEnum
+     * @description Wire format the Go gateway speaks to the upstream for one target.
+     * @enum {string}
+     */
+    readonly LlmProtocolEnum: "openai_chat" | "anthropic_messages";
     /** MessageRow */
     readonly MessageRow: {
       /**
@@ -3672,22 +3786,34 @@ export interface components {
     readonly StudioPlanSettings: {
       /**
        * Caption Preset Limit
-       * @description How many caption presets of their own a user on this plan can keep.
+       * @description How many caption presets of their own a user on this plan can keep; 0 means no limit of the plan's own (nobody keeps more than 100).
        * @default 0
        */
       readonly caption_preset_limit: number;
       /**
        * Transcript Daily Limit
-       * @description How many new subtitle transcripts a user on this plan can start in 24 hours; 0 allows none and null (set on purpose) means no limit. A plan saved before this setting existed keeps the default. Every attempt that reaches the model counts, a failed one too; a transcript that is reused does not.
+       * @description How many new subtitle transcripts a user on this plan can start in 24 hours; 0 means no limit. Every attempt that reaches the model counts, a failed one too; a transcript that is reused does not.
        * @default 20
        */
-      readonly transcript_daily_limit: number | null;
+      readonly transcript_daily_limit: number;
       /**
        * Transcript Max Duration Seconds
-       * @description How long, in seconds, the sound of one video or audio file may be for a user on this plan to ask for its subtitles. A longer file is refused, and the app does not offer it. Null (set on purpose) means no limit on the length.
+       * @description How long, in seconds, the sound of one video or audio file may be for a user on this plan to ask for its subtitles; 0 means no limit. A longer file is refused, and the app does not offer it.
        * @default 600
        */
-      readonly transcript_max_duration_seconds: number | null;
+      readonly transcript_max_duration_seconds: number;
+      /**
+       * Transcript Daily Minutes Limit
+       * @description How many minutes of sound a user on this plan can ask subtitles for in 24 hours, all files together; 0 means no limit. Like the count, a failed attempt uses its minutes too; a reused transcript does not.
+       * @default 0
+       */
+      readonly transcript_daily_minutes_limit: number;
+      /**
+       * Transcript Monthly Minutes Limit
+       * @description How many minutes of sound a user on this plan can ask subtitles for in 30 days, all files together; 0 means no limit.
+       * @default 0
+       */
+      readonly transcript_monthly_minutes_limit: number;
     };
     /**
      * SubscriptionKind
@@ -3875,6 +4001,20 @@ export interface components {
       readonly lineHeight: number;
       /** Letterspacing */
       readonly letterSpacing: number;
+    };
+    /**
+     * TokenRatesSchema
+     * @description usdmicro per 1M tokens; a null cache rate bills cache tokens at the input rate.
+     */
+    readonly TokenRatesSchema: {
+      /** Input */
+      readonly input: number;
+      /** Output */
+      readonly output: number;
+      /** Cache Read */
+      readonly cache_read?: number | null;
+      /** Cache Creation */
+      readonly cache_creation?: number | null;
     };
     /** TokensRow */
     readonly TokensRow: {
@@ -4069,6 +4209,7 @@ export interface components {
       | "admin"
       | "ai_gateway_request"
       | "ai_task_message"
+      | "llm_gateway_request"
       | "subscription";
     /** WalletTransactionResponse */
     readonly WalletTransactionResponse: {
@@ -4178,6 +4319,13 @@ export interface components {
       readonly expires_at: string;
       /** Revoked At */
       readonly revoked_at: string | null;
+      /** Spend Limit Usdmicro */
+      readonly spend_limit_usdmicro?: number | null;
+      /**
+       * Spent Usdmicro
+       * @default 0
+       */
+      readonly spent_usdmicro: number;
     };
     /** AuthStartRequest */
     readonly AuthStartRequest: {
@@ -4229,6 +4377,8 @@ export interface components {
        * @default 30
        */
       readonly expires_in_days: number;
+      /** Spend Limit Usdmicro */
+      readonly spend_limit_usdmicro?: number | null;
     };
     /** CreatedApiTokenResponse */
     readonly CreatedApiTokenResponse: {
@@ -4253,6 +4403,13 @@ export interface components {
       readonly expires_at: string;
       /** Revoked At */
       readonly revoked_at: string | null;
+      /** Spend Limit Usdmicro */
+      readonly spend_limit_usdmicro?: number | null;
+      /**
+       * Spent Usdmicro
+       * @default 0
+       */
+      readonly spent_usdmicro: number;
       /** Token */
       readonly token: string;
       /**
@@ -4295,7 +4452,8 @@ export interface components {
       | "ai_task:read"
       | "ai_task:write"
       | "file_manager:read"
-      | "file_manager:write";
+      | "file_manager:write"
+      | "llm_gateway:write";
     /**
      * PasswordChangeRequest
      * @example {
@@ -4425,6 +4583,8 @@ export interface components {
 }
 export type SchemaActivateUserSubscriptionRequest =
   components["schemas"]["ActivateUserSubscriptionRequest"];
+export type SchemaAdminCaptionPresetResponse =
+  components["schemas"]["AdminCaptionPresetResponse"];
 export type SchemaAdminIdentityResponse =
   components["schemas"]["AdminIdentityResponse"];
 export type SchemaAdminPageAdminReportBucket =
@@ -4585,6 +4745,12 @@ export type SchemaHttpValidationError =
   components["schemas"]["HTTPValidationError"];
 export type SchemaJitter = components["schemas"]["Jitter"];
 export type SchemaLayout = components["schemas"]["Layout"];
+export type SchemaLinkPricingEntrySchema =
+  components["schemas"]["LinkPricingEntrySchema"];
+export type SchemaLinkPricingSchema =
+  components["schemas"]["LinkPricingSchema"];
+export type SchemaLlmErrorResponse = components["schemas"]["LlmErrorResponse"];
+export type SchemaLlmProtocolEnum = components["schemas"]["LlmProtocolEnum"];
 export type SchemaMessageRow = components["schemas"]["MessageRow"];
 export type SchemaModelsRow = components["schemas"]["ModelsRow"];
 export type SchemaPaymentFinancialStatus =
@@ -4624,6 +4790,7 @@ export type SchemaSupportedCurrency =
   components["schemas"]["SupportedCurrency"];
 export type SchemaTasksRow = components["schemas"]["TasksRow"];
 export type SchemaText = components["schemas"]["Text"];
+export type SchemaTokenRatesSchema = components["schemas"]["TokenRatesSchema"];
 export type SchemaTokensRow = components["schemas"]["TokensRow"];
 export type SchemaTopupTierSchema = components["schemas"]["TopupTierSchema"];
 export type SchemaTransactionsRow = components["schemas"]["TransactionsRow"];
@@ -8835,6 +9002,117 @@ export interface operations {
       };
     };
   };
+  readonly admin_llm_gateway_list_link_pricing_route: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_id: number;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": readonly components["schemas"]["LinkPricingEntrySchema"][];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly admin_llm_gateway_set_link_pricing_route: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly link_id: number;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["LinkPricingSchema"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LlmErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Content */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LlmErrorResponse"];
+        };
+      };
+    };
+  };
+  readonly admin_llm_gateway_clear_link_pricing_route: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly link_id: number;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LlmErrorResponse"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   readonly auth_login: {
     readonly parameters: {
       readonly query?: never;
@@ -9598,6 +9876,7 @@ export const aiRegistryModelOwnerEnumValues: ReadonlyArray<
   "VIDU",
   "IDEOGRAM",
   "X_AI",
+  "ANTHROPIC",
 ];
 export const aiRegistryModelSupportedTypesEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AiRegistryModelSupportedTypesEnum"]
@@ -9647,7 +9926,7 @@ export const applicationErrorCodeValues: ReadonlyArray<
   1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506,
   1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802,
   1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816,
-  1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914,
+  1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914, 1915,
 ];
 export const currencyUnitEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CurrencyUnitEnum"]
@@ -9705,9 +9984,15 @@ export const generationStatusEnumValues: ReadonlyArray<
 export const layoutAnchorValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Layout"]["anchor"]
 > = ["top", "middle", "bottom"];
+export const layoutPagingValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Layout"]["paging"]
+> = ["word", "sentence", "auto"];
 export const layoutSafeZoneValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Layout"]["safeZone"]
 > = ["none", "reels"];
+export const llmProtocolEnumValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["LlmProtocolEnum"]
+> = ["openai_chat", "anthropic_messages"];
 export const paymentFinancialStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PaymentFinancialStatus"]
 > = ["PENDING", "SUCCEEDED", "CLOSED"];
@@ -9740,7 +10025,13 @@ export const textAlignValues: ReadonlyArray<
 > = ["center", "left", "right"];
 export const walletOperationSourceEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WalletOperationSourceEnum"]
-> = ["admin", "ai_gateway_request", "ai_task_message", "subscription"];
+> = [
+  "admin",
+  "ai_gateway_request",
+  "ai_task_message",
+  "llm_gateway_request",
+  "subscription",
+];
 export const walletTransactionTypeEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["WalletTransactionTypeEnum"]
 > = ["DEPOSIT", "WITHDRAW", "REFUND"];
@@ -9755,6 +10046,7 @@ export const machineScopeValues: ReadonlyArray<
   "ai_task:write",
   "file_manager:read",
   "file_manager:write",
+  "llm_gateway:write",
 ];
 export const passwordStepResponseNext_stepValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PasswordStepResponse"]["next_step"]
@@ -9790,6 +10082,7 @@ export const AiRegistryModelOwnerEnumMap = {
   VIDU: "VIDU",
   IDEOGRAM: "IDEOGRAM",
   X_AI: "X_AI",
+  ANTHROPIC: "ANTHROPIC",
 } as const;
 export type AiRegistryModelOwnerEnumKey =
   keyof typeof AiRegistryModelOwnerEnumMap;
@@ -9938,6 +10231,7 @@ export const ApplicationErrorCodeMap = {
   1912: 1912,
   1913: 1913,
   1914: 1914,
+  1915: 1915,
 } as const;
 export type ApplicationErrorCodeKey = keyof typeof ApplicationErrorCodeMap;
 export type ApplicationErrorCodeValue =
@@ -10003,6 +10297,14 @@ export type GenerationStatusEnumKey = keyof typeof GenerationStatusEnumMap;
 export type GenerationStatusEnumValue =
   (typeof GenerationStatusEnumMap)[GenerationStatusEnumKey];
 
+export const LlmProtocolEnumMap = {
+  openai_chat: "openai_chat",
+  anthropic_messages: "anthropic_messages",
+} as const;
+export type LlmProtocolEnumKey = keyof typeof LlmProtocolEnumMap;
+export type LlmProtocolEnumValue =
+  (typeof LlmProtocolEnumMap)[LlmProtocolEnumKey];
+
 export const PaymentFinancialStatusMap = {
   PENDING: "PENDING",
   SUCCEEDED: "SUCCEEDED",
@@ -10042,6 +10344,7 @@ export const WalletOperationSourceEnumMap = {
   admin: "admin",
   ai_gateway_request: "ai_gateway_request",
   ai_task_message: "ai_task_message",
+  llm_gateway_request: "llm_gateway_request",
   subscription: "subscription",
 } as const;
 export type WalletOperationSourceEnumKey =
@@ -10073,6 +10376,7 @@ export const MachineScopeMap = {
   "ai_task:write": "ai_task:write",
   "file_manager:read": "file_manager:read",
   "file_manager:write": "file_manager:write",
+  "llm_gateway:write": "llm_gateway:write",
 } as const;
 export type MachineScopeKey = keyof typeof MachineScopeMap;
 export type MachineScopeValue = (typeof MachineScopeMap)[MachineScopeKey];

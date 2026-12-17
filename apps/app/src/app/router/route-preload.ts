@@ -90,7 +90,9 @@ export function preloadRoute(pathname: string): void {
 
 /** Warms core tabs & modals on idle, then heavy studio editor chunks on fast connections. */
 export function scheduleIdleRoutePreload(): void {
-  if (idleScheduled || typeof window === "undefined") return;
+  if (import.meta.env.DEV || idleScheduled || typeof window === "undefined") {
+    return;
+  }
   const connection = (navigator as Navigator & { connection?: NetworkInfo })
     .connection;
   if (connection?.saveData) return;

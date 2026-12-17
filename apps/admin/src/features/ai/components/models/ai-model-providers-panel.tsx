@@ -20,6 +20,7 @@ import type {
 } from "../../model/types";
 import { switchedOffModes } from "../../model/link-modes";
 import { AiModelProviderLinkDialog } from "./ai-model-provider-link-dialog";
+import { AiLinkLlmPricingDialog } from "./ai-link-llm-pricing-dialog";
 
 interface AiModelProvidersPanelProps {
   modelUuid: string;
@@ -56,6 +57,10 @@ export function AiModelProvidersPanel({
     link: AiRegistryModelProviderLinkDetail | null;
   } | null>(null);
   const [togglingUuid, setTogglingUuid] = useState<string | null>(null);
+  const [pricingFor, setPricingFor] = useState<{
+    aiModelId: number;
+    aiProviderId: number;
+  } | null>(null);
 
   const providerByUuid = useMemo(
     () => new Map(providers.map((p) => [p.uuid, p])),
@@ -237,6 +242,20 @@ export function AiModelProvidersPanel({
                       <PencilIcon className="size-3.5" />
                       ویرایش
                     </Button>
+                    {link.ai_model_id != null && link.ai_provider_id != null && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setPricingFor({
+                            aiModelId: link.ai_model_id!,
+                            aiProviderId: link.ai_provider_id!,
+                          })
+                        }
+                      >
+                        قیمت LLM
+                      </Button>
+                    )}
                     <Button
                       variant={link.is_active ? "ghost" : "outline"}
                       size="sm"
@@ -254,6 +273,13 @@ export function AiModelProvidersPanel({
           />
         )}
       </CardContent>
+
+      {pricingFor && (
+        <AiLinkLlmPricingDialog
+          {...pricingFor}
+          onClose={() => setPricingFor(null)}
+        />
+      )}
 
       {dialog && (
         <AiModelProviderLinkDialog
