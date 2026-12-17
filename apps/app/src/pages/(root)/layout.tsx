@@ -16,7 +16,7 @@ const RootLayout: FC = () => {
   const pendingPath = usePendingRoutePath();
   const isStandalonePending =
     pendingPath !== null &&
-    (pendingPath.startsWith("/studio") ||
+    (pendingPath.startsWith("/studio/") ||
       pendingPath.startsWith("/payment") ||
       pendingPath.startsWith("/auth"));
 

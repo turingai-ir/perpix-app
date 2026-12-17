@@ -236,6 +236,11 @@ export const router = createBrowserRouter([
               },
             ],
           },
+          {
+            path: APP_ROUTES_KEY.studio.path,
+            lazy: lazyPage(() => import("@/pages/studio/page")),
+            handle: { title: APP_ROUTES_KEY.studio.meta.title },
+          },
         ],
       },
       {
@@ -244,12 +249,6 @@ export const router = createBrowserRouter([
         handle: {
           title: APP_ROUTES_KEY.designPreview.meta.title,
         },
-      },
-      {
-        path: APP_ROUTES_KEY.studio.path,
-        lazy: lazyPage(() => import("@/pages/studio/page")),
-        loader: requireSession,
-        handle: { title: APP_ROUTES_KEY.studio.meta.title },
       },
       {
         path: APP_ROUTES_KEY.studio.design.path,

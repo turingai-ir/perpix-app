@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link as RouterLink, useNavigate } from "react-router";
-import { HouseIcon, SparklesIcon } from "@animateicons/react/lucide";
+import { useNavigate } from "react-router";
+import { SparklesIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
-import { Link } from "@perpix/ui/components/link";
-import { APP_ROUTES_KEY, studioDesignPath } from "@/app/router/routes";
+import { Typography } from "@perpix/ui/components/typography";
+import { studioDesignPath } from "@/app/router/routes";
 import { useAppTranslate, useInfiniteScroll } from "@/shared/hooks";
 import {
   useCreateVideoDesign,
@@ -19,7 +19,6 @@ import { DeleteDesignPanel } from "./delete-design-panel";
 import { DesignGrid, DesignGridSkeleton } from "./design-grid";
 import { DesignsError } from "./designs-error";
 import { StudioAiHero, StudioAiSpotlight } from "./studio-ai-hero";
-import { StudioScreen } from "./studio-screen";
 
 /** Studio v2's home: the user's designs, newest change first. */
 export function StudioHome() {
@@ -69,43 +68,21 @@ export function StudioHome() {
   const ctaVariant = isEmpty ? "tinted" : "brand";
 
   return (
-    <StudioScreen
-      title={t("features.studio.list.title")}
-      leading={
-        <Link
-          href={APP_ROUTES_KEY.app.path}
-          render={<RouterLink to={APP_ROUTES_KEY.app.path} />}
-          variant="muted"
-          aria-label={t("features.studio.list.home")}
-          className="shrink-0 gap-1 pe-2"
-        >
-          <HouseIcon className="size-4" aria-hidden />
-        </Link>
-      }
-      action={
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-8 sm:gap-5 sm:px-5 sm:py-6">
+      <div className="flex items-center justify-between gap-3">
+        <Typography variant="title-2" render={<h1 />}>
+          {t("features.studio.list.title")}
+        </Typography>
         <Button
           variant={ctaVariant}
           shape="pill"
           size="sm"
-          className="max-md:hidden"
           onClick={startCreate}
         >
           <SparklesIcon aria-hidden />
           {label}
         </Button>
-      }
-      footer={
-        <Button
-          variant={ctaVariant}
-          shape="pill"
-          className="w-full md:hidden"
-          onClick={startCreate}
-        >
-          <SparklesIcon aria-hidden />
-          {label}
-        </Button>
-      }
-    >
+      </div>
       {designs.isPending ? <DesignGridSkeleton /> : null}
       {designs.isError ? (
         <DesignsError onRetry={() => void designs.refetch()} />
@@ -141,6 +118,6 @@ export function StudioHome() {
           remove.mutate(design.uuid);
         }}
       />
-    </StudioScreen>
+    </div>
   );
 }

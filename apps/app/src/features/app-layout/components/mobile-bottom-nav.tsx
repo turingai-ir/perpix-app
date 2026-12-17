@@ -82,12 +82,12 @@ export const MobileBottomNav: FC = () => {
   return (
     <BottomNavigation
       value={active}
-      variant="glass"
+      variant="docked"
       position="fixed"
       size="sm"
       showLabels="always"
       aria-label={t("pages.app.layout.mobileNav.label")}
-      className="mb-[env(safe-area-inset-bottom)] max-w-lg lg:hidden"
+      className="lg:hidden"
     >
       <BottomNavigationList>
         {items.map(({ value, label, Icon, badge }) => (
