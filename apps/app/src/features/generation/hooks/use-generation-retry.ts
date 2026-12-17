@@ -34,7 +34,7 @@ export function useGenerationRetry({
 
       let model: unknown;
       try {
-        model = await queryClient.fetchQuery(
+        model = await queryClient.query(
           queryOptions("get", "/api/v1/ai-registry/models/{ai_model_uuid}", {
             params: { path: { ai_model_uuid: aiModelUuid } },
           }),

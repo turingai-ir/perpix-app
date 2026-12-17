@@ -9,7 +9,7 @@ import {
  * component chunk without blocking navigation.
  */
 export function loader() {
-  void queryClient.prefetchQuery(modelsQueryOptions());
-  void queryClient.prefetchQuery(dashboardTasksQueryOptions());
+  void queryClient.query(modelsQueryOptions()).catch(() => undefined);
+  void queryClient.query(dashboardTasksQueryOptions()).catch(() => undefined);
   return null;
 }

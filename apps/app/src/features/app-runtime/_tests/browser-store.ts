@@ -24,7 +24,7 @@ export async function exerciseDisconnectedRequests() {
     mutations = 0;
   try {
     const query = queryClient
-      .fetchQuery({
+      .query({
         queryKey: ["disconnected-test"],
         retry: false,
         queryFn: () => {

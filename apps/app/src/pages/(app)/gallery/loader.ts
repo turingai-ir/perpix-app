@@ -7,11 +7,13 @@ import { galleryContentTypes } from "@/features/gallery/model/gallery";
 
 /** Prefetches the initial gallery page in parallel with the Gallery UI chunk. */
 export function loader() {
-  void queryClient.prefetchInfiniteQuery(
-    userFilesInfiniteQueryOptions({
-      contentTypes: galleryContentTypes.all,
-      limit: userFilesPageLimit,
-    }),
-  );
+  void queryClient
+    .infiniteQuery(
+      userFilesInfiniteQueryOptions({
+        contentTypes: galleryContentTypes.all,
+        limit: userFilesPageLimit,
+      }),
+    )
+    .catch(() => undefined);
   return null;
 }

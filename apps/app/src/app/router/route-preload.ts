@@ -19,20 +19,22 @@ const preloadChunk = (key: string, load: () => Promise<unknown>) => {
 const ROUTE_PRELOADERS: Record<string, () => void> = {
   [APP_ROUTES_KEY.app.path]: () => {
     preloadChunk(APP_ROUTES_KEY.app.path, () => import("@/pages/(app)/page"));
-    void queryClient.prefetchQuery(modelsQueryOptions());
-    void queryClient.prefetchQuery(dashboardTasksQueryOptions());
+    void queryClient.query(modelsQueryOptions()).catch(() => undefined);
+    void queryClient
+      .query(dashboardTasksQueryOptions())
+      .catch(() => undefined);
   },
   [APP_ROUTES_KEY.generation.image.path]: () => {
     preloadChunk(APP_ROUTES_KEY.generation.image.path, () =>
       import("@/pages/(app)/generation/image/page"),
     );
-    void queryClient.prefetchQuery(modelsQueryOptions());
+    void queryClient.query(modelsQueryOptions()).catch(() => undefined);
   },
   [APP_ROUTES_KEY.generation.video.path]: () => {
     preloadChunk(APP_ROUTES_KEY.generation.video.path, () =>
       import("@/pages/(app)/generation/video/page"),
     );
-    void queryClient.prefetchQuery(modelsQueryOptions());
+    void queryClient.query(modelsQueryOptions()).catch(() => undefined);
   },
   [APP_ROUTES_KEY.gallery.path]: () => {
     preloadChunk(APP_ROUTES_KEY.gallery.path, () =>

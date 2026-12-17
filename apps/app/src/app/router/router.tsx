@@ -39,7 +39,7 @@ const requireSession = async ({ request }: LoaderFunctionArgs) => {
     throw redirect(getLoginPath(url.pathname + url.search + url.hash));
   }
 
-  void queryClient.prefetchQuery(userQueryOptions());
+  void queryClient.query(userQueryOptions()).catch(() => undefined);
 
   return null;
 };
@@ -58,7 +58,7 @@ const requireSessionMiddleware: MiddlewareFunction = async (
     }
   }
 
-  void queryClient.prefetchQuery(userQueryOptions());
+  void queryClient.query(userQueryOptions()).catch(() => undefined);
   return next();
 };
 
