@@ -1,0 +1,35 @@
+#!/usr/bin/env sh
+set -eu
+
+# Skip during merge conflict resolution commits.
+if [ -f "$(git rev-parse --git-path MERGE_HEAD)" ]; then
+  exit 0
+fi
+
+# Only bump when staged changes touch apps/app/.
+if git diff --cached --quiet -- apps/app/; then
+  exit 0
+fi
+
+# Do not double-bump if version in apps/app/package.json was already changed in this commit.
+if git diff --cached -U0 -- apps/app/package.json | grep -q '^[+-][[:space:]]*"version":'; then
+  exit 0
+fi
+
+node -e '
+const fs = require("node:fs");
+const path = "apps/app/package.json";
+const raw = fs.readFileSync(path, "utf8");
+const updated = raw.replace(
+  /^(\s*"version":\s*")(\d+)\.(\d+)\.(\d+)(")/m,
+  (_, prefix, major, minor, patch, suffix) =>
+    `${prefix}${major}.${minor}.${Number(patch) + 1}${suffix}`,
+);
+if (updated === raw) {
+  console.error("pre-commit: could not find semver version in apps/app/package.json");
+  process.exit(1);
+}
+fs.writeFileSync(path, updated, "utf8");
+'
+
+git add apps/app/package.json
