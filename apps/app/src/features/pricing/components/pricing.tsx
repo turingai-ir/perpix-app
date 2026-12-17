@@ -47,11 +47,11 @@ export const PricingFeature: FC = () => {
         closeLabel={t("common.close")}
         className="flex !h-dvh w-full flex-col overflow-hidden"
       >
-        <SheetHeader className="p-4 sm:p-6">
-          <SheetTitle className="text-center text-2xl sm:text-4xl">
+        <SheetHeader className="px-4 pt-4 pb-2 sm:px-6 sm:pt-5 sm:pb-3">
+          <SheetTitle className="text-center text-xl sm:text-3xl">
             {t(headerTitle, headerParams)}
           </SheetTitle>
-          <SheetDescription className="text-center text-base sm:text-lg">
+          <SheetDescription className="text-center text-sm sm:text-base">
             {t(headerDescription, headerParams)}
           </SheetDescription>
         </SheetHeader>
@@ -61,7 +61,7 @@ export const PricingFeature: FC = () => {
           onValueChange={(value) =>
             handleKindChange(value as SchemaSubscriptionKind)
           }
-          className="px-4 sm:px-6"
+          className="px-4 pb-2 sm:px-6"
         >
           <TabsList
             variant="segmented"
@@ -74,11 +74,6 @@ export const PricingFeature: FC = () => {
               {t("features.pricing.kinds.core")}
             </TabsTrigger>
           </TabsList>
-          <p className="mt-2.5 text-center text-caption text-muted-foreground">
-            {kind === "caption"
-              ? "مخصوص زیرنویس خودکار فارسی، تایپوگرافی متحرک و ادیت ویدیو در استودیو (جدا از اشتراک تولید عکس و ویدیو)."
-              : "مخصوص باز کردن مدل‌های حرفه‌ای ساخت عکس و ویدیوی هوش مصنوعی (جدا از اشتراک زیرنویس استودیو)."}
-          </p>
         </Tabs>
 
         {open && plansState.isLoading ? (

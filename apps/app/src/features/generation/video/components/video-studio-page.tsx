@@ -8,8 +8,6 @@ import { GenerationFocusState } from "../../components/generation-focus-state";
 import { useVideoStudio } from "../hooks/use-video-studio";
 import LoadingSection from "@/shared/components/loading-section";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
-import { SubscriptionNudge } from "@/features/pricing";
-import { useLockedModelCount } from "../../hooks/use-locked-model-count";
 
 const GenerationVideoSession: FC = () => {
   const {
@@ -32,7 +30,6 @@ const GenerationVideoSession: FC = () => {
     shouldShowIntro,
     successfulMessageClearKey,
   } = useVideoStudio();
-  const lockedCount = useLockedModelCount(["VIDEO"]);
 
   return (
     <main className="relative isolate flex h-[calc(100dvh-72px)] min-h-140 w-full min-w-0 flex-col overflow-hidden overscroll-y-contain p-3 text-foreground [-webkit-tap-highlight-color:transparent] max-[950px]:h-auto max-[950px]:min-h-[calc(100dvh-72px)] max-[950px]:overflow-visible max-[950px]:p-2.5">
@@ -63,18 +60,6 @@ const GenerationVideoSession: FC = () => {
               onRetry={handleRetry}
               optimisticTurn={optimisticTurn}
             />
-
-            <SubscriptionNudge
-              kind="core"
-              className="mt-3"
-              message={
-                lastTaskStatus === "SUCCESS" && !isBusy && lockedCount
-                  ? t("common.nudgeAfterSuccess", {
-                      count: lockedCount.toLocaleString("fa-IR"),
-                    })
-                  : null
-              }
-            />
           </section>
           {shouldShowIntro ? (
             <div
@@ -88,16 +73,6 @@ const GenerationVideoSession: FC = () => {
               <p className="max-w-147 text-subhead leading-[1.8] text-muted-foreground">
                 {t("pages.generation.video.studio.heroDescription")}
               </p>
-              <SubscriptionNudge
-                kind="core"
-                message={
-                  lockedCount
-                    ? t("common.nudgeGeneration", {
-                        count: lockedCount.toLocaleString("fa-IR"),
-                      })
-                    : null
-                }
-              />
             </div>
           ) : null}
           <div

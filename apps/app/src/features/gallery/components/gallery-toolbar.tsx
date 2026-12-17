@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { SearchIcon } from "@animateicons/react/lucide";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import type { GalleryFilter } from "../model/types";
@@ -20,37 +23,42 @@ interface Props {
 
 export function GalleryToolbar(props: Props) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const showSearch = searchOpen || props.search.length > 0;
+
   return (
     <section
-      className="glass-blur group/toolbar sticky top-10 z-20 mt-4 mb-6 flex flex-col gap-3 rounded-3xl border border-glass-edge bg-glass-strong bg-[linear-gradient(135deg,color-mix(in_oklch,var(--night-foreground)_7%,transparent),transparent_42%)] p-3 shadow-modal inset-shadow-highlight contrast-more:border-foreground/44 max-md:top-9 max-md:mt-3 max-md:mb-4 max-md:rounded-2xl max-md:p-2.5 [&_button]:touch-manipulation"
+      className="glass-blur sticky top-10 z-20 mt-4 mb-6 flex flex-col gap-2.5 rounded-3xl border border-glass-edge bg-glass-strong p-2.5 shadow-modal inset-shadow-highlight contrast-more:border-foreground/44 max-md:top-9 max-md:mt-3 max-md:mb-4 max-md:rounded-2xl max-md:p-2 [&_button]:touch-manipulation"
       aria-label={t("pages.gallery.title")}
     >
-      <div className="flex min-w-0 items-center justify-between gap-3 max-md:flex-col-reverse max-md:items-stretch">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <GalleryFilterRail
           active={props.activeFilter}
           onFilter={props.onFilter}
         />
-        <p
-          className="min-h-8 flex-none rounded-full border border-foreground/8 bg-background/32 px-[0.7rem] py-[0.35rem] text-xs text-foreground/62 tabular-nums max-md:self-start"
-          role="status"
-        >
-          {t("pages.gallery.studio.loaded", { count: props.count })}
-        </p>
+        <div className="ms-auto flex shrink-0 items-center gap-1.5">
+          <Button
+            type="button"
+            variant={showSearch ? "tinted" : "ghost"}
+            size="icon-sm"
+            shape="pill"
+            aria-label={t("pages.gallery.studio.searchPlaceholder")}
+            aria-expanded={showSearch}
+            onClick={() => setSearchOpen((prev) => !prev)}
+          >
+            <SearchIcon className="size-4" aria-hidden />
+          </Button>
+          <GallerySortSelect value={props.sort} onChange={props.onSort} />
+          <GalleryLayoutPicker
+            compact={props.compact}
+            onChange={props.onCompact}
+          />
+        </div>
       </div>
-      <div className="flex min-w-0 items-center gap-3 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto]">
+
+      {showSearch && (
         <GallerySearchField value={props.search} onChange={props.onSearch} />
-        <GallerySortSelect value={props.sort} onChange={props.onSort} />
-        <GalleryLayoutPicker
-          compact={props.compact}
-          onChange={props.onCompact}
-        />
-      </div>
-      <p
-        id="gallery-search-hint"
-        className="max-h-0 overflow-hidden text-xs leading-normal text-muted-foreground opacity-0 transition-[max-height,opacity] duration-180 group-focus-within/toolbar:max-h-8 group-focus-within/toolbar:opacity-100 max-md:hidden"
-      >
-        {t("pages.gallery.studio.searchHint")}
-      </p>
+      )}
     </section>
   );
 }

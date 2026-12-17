@@ -81,12 +81,9 @@ export const DashboardPage: FC = () => {
           />
         )}
 
-        {/* Avoid stacking two 3-button launchpads when the onboarding guide is expanded. */}
-        {(!showOnboarding || onboardingMinimized) && (
-          <div data-dashboard-hero>
-            <DashboardCreativeCommand mood={isWorking ? "working" : "idle"} />
-          </div>
-        )}
+        <div data-dashboard-hero>
+          <DashboardCreativeCommand mood={isWorking ? "working" : "idle"} />
+        </div>
 
         {/* Active / Latest Task Resume Pill */}
         <DashboardResume task={content.tasks[0]} />

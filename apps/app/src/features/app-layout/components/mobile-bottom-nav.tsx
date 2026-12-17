@@ -53,7 +53,6 @@ export const MobileBottomNav: FC = () => {
       value: APP_ROUTES_KEY.studio.path,
       label: t("pages.app.layout.mobileNav.studio"),
       Icon: WandSparklesIcon,
-      badge: t("pages.app.layout.sidebar.menu.studio.badge"),
     },
   ];
 
@@ -90,13 +89,12 @@ export const MobileBottomNav: FC = () => {
       className="lg:hidden"
     >
       <BottomNavigationList>
-        {items.map(({ value, label, Icon, badge }) => (
+        {items.map(({ value, label, Icon }) => (
           <BottomNavigationItem
             key={value}
             value={value}
             icon={<Icon aria-hidden />}
             label={label}
-            badge={badge}
             onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
             onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
             onPointerDown={(e) => {

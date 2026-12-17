@@ -21,6 +21,7 @@ import { Button } from "@perpix/ui/components/button";
 export default function AppLayoutSidebarHistory() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const [animateEntry, setAnimateEntry] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const { aiTasksListStatus, historyItems, taskType } = useSidebarHistory();
   const {
     hasNextPage,
@@ -31,6 +32,7 @@ export default function AppLayoutSidebarHistory() {
     fetchNextPage,
   } = aiTasksListStatus;
   const hasItems = historyItems.length > 0;
+  const visibleItems = expanded ? historyItems : historyItems.slice(0, 5);
   const amount = formatLocalizedNumber({ value: AI_TASKS_PAGE_SIZE });
   const total = formatLocalizedNumber({ value: historyItems.length });
   let buttonLabel = t("pages.app.layout.sidebar.history.loadMore", { amount });
@@ -70,7 +72,7 @@ export default function AppLayoutSidebarHistory() {
         data-entry-motion={animateEntry}
         aria-busy={isLoading || isFetchingNextPage}
       >
-        {historyItems.map((item) => (
+        {visibleItems.map((item) => (
           <HistoryItem
             key={item.uuid}
             item={item}
@@ -78,6 +80,17 @@ export default function AppLayoutSidebarHistory() {
           />
         ))}
       </ul>
+      {!expanded && historyItems.length > 5 && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="mt-1 w-full text-caption text-muted-foreground"
+          onClick={() => setExpanded(true)}
+        >
+          مشاهده همه ({historyItems.length})
+        </Button>
+      )}
       {isLoading && <LoadingSection variant="list" />}
       {!isLoading && !isError && !hasItems && (
         <p className="px-2 py-3 text-center text-footnote leading-loose text-muted-foreground">
