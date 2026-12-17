@@ -2,7 +2,9 @@ import { XIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { useAtom, useAtomValue } from "jotai";
 import {
+  memo,
   Suspense,
+  useCallback,
   useEffect,
   type CSSProperties,
   type FC,
@@ -63,20 +65,17 @@ const AppLayoutSidebar: FC<{
       current.isSidebarOpen ? { ...current, isSidebarOpen: false } : current,
     );
   }, [breakpoints.lg, hasOverlayOpen, setAppLayoutState]);
+  const handleOpenWalletCharge = useCallback(() => {
+    if (!breakpoints.lg) {
+      setAppLayoutState((current) =>
+        current.isSidebarOpen ? { ...current, isSidebarOpen: false } : current,
+      );
+    }
+    openWalletCharge();
+  }, [breakpoints.lg, openWalletCharge, setAppLayoutState]);
+
   const sidebarContent = (
-    <AppLayoutSidebarContent
-      balanceUsdmicro={balanceUsdmicro}
-      onOpenWalletCharge={() => {
-        if (!breakpoints.lg) {
-          setAppLayoutState((current) =>
-            current.isSidebarOpen
-              ? { ...current, isSidebarOpen: false }
-              : current,
-          );
-        }
-        openWalletCharge();
-      }}
-    />
+    <AppLayoutSidebarContent onOpenWalletCharge={handleOpenWalletCharge} />
   );
 
   const walletChargeFlow = isWalletChargeOpen ? (
@@ -163,4 +162,4 @@ const AppLayoutSidebar: FC<{
   );
 };
 
-export default AppLayoutSidebar;
+export default memo(AppLayoutSidebar);

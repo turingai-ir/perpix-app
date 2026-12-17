@@ -1,4 +1,4 @@
-import { type FC } from "react";
+import { memo, type FC } from "react";
 
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import AppLayoutSidebarPlanCard from "./plan-card";
@@ -10,12 +10,10 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
 type AppLayoutSidebarContentProps = {
-  balanceUsdmicro: number;
   onOpenWalletCharge: () => void;
 };
 
 const AppLayoutSidebarContent: FC<AppLayoutSidebarContentProps> = ({
-  balanceUsdmicro,
   onOpenWalletCharge,
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -41,14 +39,11 @@ const AppLayoutSidebarContent: FC<AppLayoutSidebarContentProps> = ({
         </ScrollArea>
       </nav>
       <div className="flex flex-none flex-col gap-2 border-t border-glass-edge-light pt-3">
-        <AppLayoutSidebarPlanCard
-          balanceUsdmicro={balanceUsdmicro}
-          onOpenWalletCharge={onOpenWalletCharge}
-        />
+        <AppLayoutSidebarPlanCard onOpenWalletCharge={onOpenWalletCharge} />
         <AppLayoutSidebarUserMenu />
       </div>
     </div>
   );
 };
 
-export default AppLayoutSidebarContent;
+export default memo(AppLayoutSidebarContent);

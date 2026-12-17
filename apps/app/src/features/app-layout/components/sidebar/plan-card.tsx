@@ -1,4 +1,4 @@
-import { type FC } from "react";
+import { memo, type FC } from "react";
 import {
   ArrowUpLeftIcon,
   CirclePlusIcon,
@@ -15,6 +15,7 @@ import {
   triggerChildIcons,
 } from "@perpix/ui/lib/icon-animation";
 import { usePlanTiers, usePricingFeature } from "@/features/pricing";
+import { useWallet } from "@/features/wallet";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
@@ -24,17 +25,17 @@ type PlanCardTone = "free" | "active" | "expiring" | "top";
 const PREFIX = "pages.app.layout.sidebar.user.plan";
 
 type AppLayoutSidebarPlanCardProps = {
-  balanceUsdmicro: number;
   onOpenWalletCharge: () => void;
 };
 
 /** One account card: token balance with top-up, then the plan with its time left. */
 const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
-  balanceUsdmicro,
   onOpenWalletCharge,
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { openPricingFeature } = usePricingFeature();
+  const walletState = useWallet();
+  const balanceUsdmicro = walletState.data?.balance_usdmicro ?? 0;
   const { tiers, isLoading, isError } = usePlanTiers();
 
   if (isLoading) {
@@ -209,4 +210,4 @@ function resolveTone(
   return status === "top" ? "top" : "active";
 }
 
-export default AppLayoutSidebarPlanCard;
+export default memo(AppLayoutSidebarPlanCard);

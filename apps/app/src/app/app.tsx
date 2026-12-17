@@ -16,26 +16,30 @@ import "@/app/private-data";
 import "./styles/globals.css";
 import "./styles/tailwind.css";
 
-function App() {
+function PricingFeatureHost() {
   const { open: pricingOpen } = useAtomValue(pricingFeatureAtom);
   const [pricingWasOpened, setPricingWasOpened] = useState(false);
 
   if (pricingOpen && !pricingWasOpened) setPricingWasOpened(true);
 
   return (
-    <>
-      <DirectionProvider direction="rtl">
-        <QueryClientProvider client={queryClient}>
-          <KitToaster />
-          <RuntimeCleanup />
-          <Suspense fallback={pricingOpen ? <LazyModalFallback /> : null}>
-            {pricingWasOpened && <PricingFeature />}
-          </Suspense>
-          <RouterProvider router={router} />
-          <BootSplash router={router} />
-        </QueryClientProvider>
-      </DirectionProvider>
-    </>
+    <Suspense fallback={pricingOpen ? <LazyModalFallback /> : null}>
+      {pricingWasOpened && <PricingFeature />}
+    </Suspense>
+  );
+}
+
+function App() {
+  return (
+    <DirectionProvider direction="rtl">
+      <QueryClientProvider client={queryClient}>
+        <KitToaster />
+        <RuntimeCleanup />
+        <PricingFeatureHost />
+        <RouterProvider router={router} />
+        <BootSplash router={router} />
+      </QueryClientProvider>
+    </DirectionProvider>
   );
 }
 

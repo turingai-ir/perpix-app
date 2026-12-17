@@ -32,13 +32,26 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { MobileBackButton } from "./mobile-back-button";
 import { useAppLayout } from "../hooks/use-app-layout";
 
+const AppLayoutOutlet: FC = () => {
+  const { pathname } = useLocation();
+  const pendingPath = usePendingRoutePath();
+
+  return (
+    <ErrorBoundary key={pathname} inline>
+      {pendingPath ? (
+        <RouteLoadingSkeleton pathname={pendingPath} />
+      ) : (
+        <Outlet />
+      )}
+    </ErrorBoundary>
+  );
+};
+
 export const AppLayout: FC = () => {
   const { appLayoutState, scrollAreaRef, sidebarRef, userState } =
     useAppLayout();
 
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const { pathname } = useLocation();
-  const pendingPath = usePendingRoutePath();
 
   useEffect(() => {
     scheduleIdleRoutePreload();
@@ -106,13 +119,7 @@ export const AppLayout: FC = () => {
           viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-20 lg:pb-0"
         >
           <OfflineBanner />
-          <ErrorBoundary key={pathname} inline>
-            {pendingPath ? (
-              <RouteLoadingSkeleton pathname={pendingPath} />
-            ) : (
-              <Outlet />
-            )}
-          </ErrorBoundary>
+          <AppLayoutOutlet />
         </ScrollArea>
       </main>
       <MobileBackButton />

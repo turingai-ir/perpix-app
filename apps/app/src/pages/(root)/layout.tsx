@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import { memo, type FC } from "react";
 import { Outlet } from "react-router";
 
 import { AuthUnavailable } from "@/features/auth";
@@ -11,7 +11,10 @@ import {
 } from "@/shared/components/route-loading";
 import { RouteProgress } from "@/shared/components/route-progress";
 
-const RootLayout: FC = () => {
+const StaticAppBackdrop = memo(AppBackdrop);
+const StaticPaymentEventsProvider = memo(PaymentEventsProvider);
+
+const RootOutletBody: FC = () => {
   const { authStatus, pageTitle } = useRootLayout();
   const pendingPath = usePendingRoutePath();
   const isStandalonePending =
@@ -23,9 +26,6 @@ const RootLayout: FC = () => {
   return (
     <>
       <title>{pageTitle}</title>
-      <AppBackdrop />
-      <RouteProgress />
-      <PaymentEventsProvider />
       {authStatus === "unavailable" ? (
         <AuthUnavailable />
       ) : isStandalonePending ? (
@@ -38,5 +38,14 @@ const RootLayout: FC = () => {
     </>
   );
 };
+
+const RootLayout: FC = () => (
+  <>
+    <StaticAppBackdrop />
+    <RouteProgress />
+    <StaticPaymentEventsProvider />
+    <RootOutletBody />
+  </>
+);
 
 export default RootLayout;

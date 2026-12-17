@@ -1,4 +1,4 @@
-import { type ComponentType, type FC } from "react";
+import { memo, useMemo, type ComponentType, type FC } from "react";
 import { NavLink } from "react-router";
 import {
   HouseIcon,
@@ -47,46 +47,49 @@ const NAV_ICON_CLASS =
 const AppLayoutSidebarNavigation: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
-  const menuItems: SidebarMenuItem[] = [
-    {
-      key: "home",
-      label: t("pages.app.layout.sidebar.menu.home.label"),
-      href: APP_ROUTES_KEY.app.path,
-      Icon: HouseIcon,
-      tone: "neutral",
-    },
-    {
-      key: "image-generations",
-      label: t("pages.app.layout.sidebar.menu.imageGeneration.label"),
-      href: APP_ROUTES_KEY.generation.image.path,
-      Icon: ImageIcon,
-      tone: "image",
-      badge: t("pages.app.layout.sidebar.menu.imageGeneration.badge"),
-    },
-    {
-      key: "video-generation",
-      label: t("pages.app.layout.sidebar.menu.videoGeneration.label"),
-      href: APP_ROUTES_KEY.generation.video.path,
-      Icon: VideoIcon,
-      tone: "video",
-      badge: t("pages.app.layout.sidebar.menu.videoGeneration.badge"),
-    },
-    {
-      key: "studio",
-      label: t("pages.app.layout.sidebar.menu.studio.label"),
-      href: APP_ROUTES_KEY.studio.path,
-      Icon: WandSparklesIcon,
-      tone: "video",
-      badge: t("pages.app.layout.sidebar.menu.studio.badge"),
-    },
-    {
-      key: "gallery",
-      label: t("pages.app.layout.sidebar.menu.gallery.label"),
-      href: APP_ROUTES_KEY.gallery.path,
-      Icon: LayoutGridIcon,
-      tone: "neutral",
-    },
-  ];
+  const menuItems: SidebarMenuItem[] = useMemo(
+    () => [
+      {
+        key: "home",
+        label: t("pages.app.layout.sidebar.menu.home.label"),
+        href: APP_ROUTES_KEY.app.path,
+        Icon: HouseIcon,
+        tone: "neutral",
+      },
+      {
+        key: "image-generations",
+        label: t("pages.app.layout.sidebar.menu.imageGeneration.label"),
+        href: APP_ROUTES_KEY.generation.image.path,
+        Icon: ImageIcon,
+        tone: "image",
+        badge: t("pages.app.layout.sidebar.menu.imageGeneration.badge"),
+      },
+      {
+        key: "video-generation",
+        label: t("pages.app.layout.sidebar.menu.videoGeneration.label"),
+        href: APP_ROUTES_KEY.generation.video.path,
+        Icon: VideoIcon,
+        tone: "video",
+        badge: t("pages.app.layout.sidebar.menu.videoGeneration.badge"),
+      },
+      {
+        key: "studio",
+        label: t("pages.app.layout.sidebar.menu.studio.label"),
+        href: APP_ROUTES_KEY.studio.path,
+        Icon: WandSparklesIcon,
+        tone: "video",
+        badge: t("pages.app.layout.sidebar.menu.studio.badge"),
+      },
+      {
+        key: "gallery",
+        label: t("pages.app.layout.sidebar.menu.gallery.label"),
+        href: APP_ROUTES_KEY.gallery.path,
+        Icon: LayoutGridIcon,
+        tone: "neutral",
+      },
+    ],
+    [t],
+  );
 
   return (
     <ul className="m-0 flex min-w-0 list-none flex-col gap-1.5 p-0">
@@ -141,4 +144,4 @@ const AppLayoutSidebarNavigation: FC = () => {
   );
 };
 
-export default AppLayoutSidebarNavigation;
+export default memo(AppLayoutSidebarNavigation);

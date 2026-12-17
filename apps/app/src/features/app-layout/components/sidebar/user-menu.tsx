@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FC } from "react";
+import { memo, useEffect, useRef, type FC } from "react";
 
 import AppLayoutSidebarUserActions from "./user-actions";
 import AppLayoutSidebarUserProfileMenu from "./user-profile-menu";
@@ -43,4 +43,4 @@ const AppLayoutSidebarUserMenu: FC = () => {
   );
 };
 
-export default AppLayoutSidebarUserMenu;
+export default memo(AppLayoutSidebarUserMenu);
