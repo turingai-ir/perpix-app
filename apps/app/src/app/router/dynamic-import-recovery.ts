@@ -1,28 +1,50 @@
 import type { ComponentType } from "react";
 
+import { isAppUpdateAvailable } from "./version-check";
+
 type DefaultRouteModule = { default: ComponentType };
 
 const reloadStorageKey = "perpix:dynamic-import-reload";
+const reloadCooldownMs = 30_000;
 const dynamicImportFailurePattern =
-  /Failed to fetch|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i;
-let pendingRouteImports = 0;
-let routeImportFailed = false;
+  /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|Failed to load module script|Strict MIME type checking|Expected a JavaScript-or-Wasm module script|ChunkLoadError|Loading (?:CSS )?chunk|Load failed/i;
 
-function shouldReloadForDynamicImportFailure(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return false;
+export function isChunkLoadError(error: unknown): boolean {
+  if (error instanceof Error) {
+    return (
+      error.name === "ChunkLoadError" ||
+      dynamicImportFailurePattern.test(error.message)
+    );
   }
+  if (typeof error === "string") {
+    return dynamicImportFailurePattern.test(error);
+  }
+  return false;
+}
 
-  return dynamicImportFailurePattern.test(error.message);
+export function forceReloadApp(): void {
+  try {
+    window.sessionStorage.setItem(reloadStorageKey, String(Date.now()));
+  } catch {
+    // Ignore storage errors in restricted WebViews.
+  }
+  window.location.reload();
 }
 
 export function reloadOnce(): boolean {
   try {
-    if (window.sessionStorage.getItem(reloadStorageKey)) {
+    const previous = window.sessionStorage.getItem(reloadStorageKey);
+    const previousAt = previous ? Number(previous) : 0;
+    if (
+      previous === "true" ||
+      (Number.isFinite(previousAt) &&
+        previousAt > 0 &&
+        Date.now() - previousAt < reloadCooldownMs)
+    ) {
       return false;
     }
 
-    window.sessionStorage.setItem(reloadStorageKey, "true");
+    window.sessionStorage.setItem(reloadStorageKey, String(Date.now()));
     window.location.reload();
     return true;
   } catch {
@@ -33,32 +55,22 @@ export function reloadOnce(): boolean {
 export async function loadRouteModule<T = DefaultRouteModule>(
   importRouteModule: () => Promise<T>,
 ): Promise<T> {
-  if (pendingRouteImports === 0) {
-    routeImportFailed = false;
+  // If a newer deployment was already detected, reload cleanly before fetching stale chunks.
+  if (isAppUpdateAvailable() && reloadOnce()) {
+    return new Promise<never>(() => undefined);
   }
-  pendingRouteImports += 1;
 
   try {
     return await importRouteModule();
   } catch (error) {
-    routeImportFailed = true;
-    if (shouldReloadForDynamicImportFailure(error) && reloadOnce()) {
+    if (isChunkLoadError(error) && reloadOnce()) {
       return new Promise<never>(() => undefined);
     }
 
     throw error;
-  } finally {
-    pendingRouteImports -= 1;
-    // Nested routes load together; a successful layout must not erase a child's failure.
-    if (pendingRouteImports === 0 && !routeImportFailed) {
-      try {
-        window.sessionStorage.removeItem(reloadStorageKey);
-      } catch {
-        // Storage restrictions must not prevent a successfully loaded route.
-      }
-    }
   }
 }
+
 
 /**
  * Vite reports a failed preload of any dynamic import (a `lazy()` component, not only a route) with this event.

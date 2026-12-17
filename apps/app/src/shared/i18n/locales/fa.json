@@ -208,7 +208,12 @@
   "components": {
     "custom": {
       "errorBoundary": {
-        "fallbackMessage": "صفحه درست باز نشد. یه بار تازه‌سازی کن."
+        "fallbackMessage": "صفحه درست باز نشد. یه بار تازه‌سازی کن.",
+        "updateTitle": "نسخه جدید پرپیکس منتشر شده",
+        "updateDescription": "برای ادامه بدون خطا، برنامه رو به‌روزرسانی کن.",
+        "reloadAction": "به‌روزرسانی برنامه",
+        "updateToastTitle": "نسخه جدید آماده است",
+        "updateToastAction": "به‌روزرسانی"
       },
       "errorSection": {
         "description": "مشکلی پیش اومد. دوباره امتحان کن.",

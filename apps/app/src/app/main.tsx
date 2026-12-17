@@ -6,12 +6,14 @@ import App from "./app.tsx";
 import { initAppAnalytics } from "./init-analytics";
 import { router } from "./router/router";
 import { recoverFromPreloadErrors } from "./router/dynamic-import-recovery";
+import { startVersionCheck } from "./router/version-check";
 import { ErrorBoundary } from "@/shared/components/error-boundary";
 import AppContextProvider from "@/shared/hooks/app/provider";
 import { jotaiStore } from "@/shared/lib/jotai-store";
 import { initVisualQuality } from "@/shared/lib/visual-quality";
 
 recoverFromPreloadErrors();
+startVersionCheck();
 initVisualQuality();
 initAppAnalytics(router);
 

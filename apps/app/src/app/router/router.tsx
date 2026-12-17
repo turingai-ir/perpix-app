@@ -31,7 +31,10 @@ const lazyPage =
   });
 
 const requireSession = async ({ request }: LoaderFunctionArgs) => {
-  if ((await bootstrapSession()) === "anonymous") {
+  const status = sessionStore.getStatus();
+  const resolved =
+    status === "initializing" ? await bootstrapSession() : status;
+  if (resolved === "anonymous") {
     const url = new URL(request.url);
     throw redirect(getLoginPath(url.pathname + url.search + url.hash));
   }
@@ -45,8 +48,11 @@ const requireSessionMiddleware: MiddlewareFunction = async (
   { request },
   next,
 ) => {
-  if (sessionStore.getStatus() !== "authenticated") {
-    if ((await bootstrapSession()) === "anonymous") {
+  const status = sessionStore.getStatus();
+  if (status !== "authenticated") {
+    const resolved =
+      status === "initializing" ? await bootstrapSession() : status;
+    if (resolved === "anonymous") {
       const url = new URL(request.url);
       throw redirect(getLoginPath(url.pathname + url.search + url.hash));
     }
@@ -60,7 +66,13 @@ const shouldRevalidateSession = () =>
   sessionStore.getStatus() !== "authenticated";
 
 const redirectIfAuthenticated = async ({ request }: LoaderFunctionArgs) => {
-  if ((await bootstrapSession()) === "authenticated") {
+  const status = sessionStore.getStatus();
+  if (status === "anonymous") {
+    return null;
+  }
+  const resolved =
+    status === "initializing" ? await bootstrapSession() : status;
+  if (resolved === "authenticated") {
     throw redirect(getPostLoginPath(new URL(request.url).search));
   }
 

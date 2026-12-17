@@ -1,5 +1,10 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
+import {
+  forceReloadApp,
+  isChunkLoadError,
+  reloadOnce,
+} from "@/app/router/dynamic-import-recovery";
 import { useAppTranslate } from "@/shared/hooks";
 import { captureError } from "@/shared/lib/observability";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -13,43 +18,79 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   hasError: boolean;
+  isChunkError: boolean;
 }
 
 class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = {
     hasError: false,
+    isChunkError: false,
   };
 
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return {
+      hasError: true,
+      isChunkError: isChunkLoadError(error),
+    };
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    if (isChunkLoadError(error)) {
+      reloadOnce();
+    }
     captureError(error, errorInfo.componentStack ?? undefined);
   }
 
   render() {
     if (this.state.hasError) {
       if (this.props.inline) {
-        return (
-          <ErrorState onRetry={() => this.setState({ hasError: false })} />
+        return this.state.isChunkError ? (
+          <ChunkUpdateFallback />
+        ) : (
+          <ErrorState
+            onRetry={() =>
+              this.setState({ hasError: false, isChunkError: false })
+            }
+          />
         );
       }
-      return <ErrorFallbackPage />;
+      return <ErrorFallbackPage isChunkError={this.state.isChunkError} />;
     }
 
     return this.props.children;
   }
 }
 
-function ErrorFallbackPage() {
+function ChunkUpdateFallback() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-background px-4 text-center text-foreground">
-      <p className="text-base leading-7 font-medium sm:text-lg">
-        {t("components.custom.errorBoundary.fallbackMessage")}
-      </p>
+    <ErrorState
+      title={t("components.custom.errorBoundary.updateTitle")}
+      description={t("components.custom.errorBoundary.updateDescription")}
+      onRetry={forceReloadApp}
+    />
+  );
+}
+
+function ErrorFallbackPage({ isChunkError = false }: { isChunkError?: boolean }) {
+  const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+
+  return (
+    <main className="flex min-h-svh items-center justify-center bg-background px-4 text-foreground">
+      <ErrorState
+        title={
+          isChunkError
+            ? t("components.custom.errorBoundary.updateTitle")
+            : undefined
+        }
+        description={
+          isChunkError
+            ? t("components.custom.errorBoundary.updateDescription")
+            : t("components.custom.errorBoundary.fallbackMessage")
+        }
+        onRetry={forceReloadApp}
+      />
     </main>
   );
 }

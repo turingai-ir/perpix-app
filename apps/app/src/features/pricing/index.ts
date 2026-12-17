@@ -1,4 +1,5 @@
 import { lazy } from "react";
+import { loadRouteModule } from "@/app/router/dynamic-import-recovery";
 
 export * from "./hooks/pricing-queries";
 export * from "./hooks/use-pricing-feature";
@@ -11,6 +12,8 @@ export * from "./hooks/use-plan-tiers";
 export * from "./hooks/pricing-state";
 export * from "./model/types";
 
-export const PricingFeature = lazy(() => import("./components/pricing"));
+export const PricingFeature = lazy(() =>
+  loadRouteModule(() => import("./components/pricing")),
+);
 export * from "./hooks/paid-action-guard";
 export { SubscriptionNudge } from "./components/subscription-nudge";

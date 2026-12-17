@@ -15,7 +15,48 @@ const packageJson = JSON.parse(
   version: string;
 };
 const appRelease = `${packageJson.name}@${packageJson.version}`;
+const appBuildId = `${packageJson.version}-${Date.now().toString(36)}`;
 const devAppOrigin = "http://localhost:5173";
+
+function versionManifestPlugin(version: string) {
+  const payload = JSON.stringify({ version });
+  return {
+    name: "perpix-version-manifest",
+    configureServer(server: {
+      middlewares: {
+        use: (
+          path: string,
+          handler: (
+            req: unknown,
+            res: {
+              setHeader: (name: string, value: string) => void;
+              end: (body: string) => void;
+            },
+          ) => void,
+        ) => void;
+      };
+    }) {
+      server.middlewares.use("/version.json", (_req, res) => {
+        res.setHeader("Content-Type", "application/json");
+        res.setHeader("Cache-Control", "no-store");
+        res.end(payload);
+      });
+    },
+    generateBundle(this: {
+      emitFile: (file: {
+        type: "asset";
+        fileName: string;
+        source: string;
+      }) => void;
+    }) {
+      this.emitFile({
+        type: "asset",
+        fileName: "version.json",
+        source: payload,
+      });
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const frontendQa = process.env.PERPIX_FRONTEND_QA === "1";
@@ -34,8 +75,13 @@ export default defineConfig(({ mode }) => {
     assetsInclude: ["**/*.wasm", "**/*.tflite"],
     define: {
       __APP_RELEASE__: JSON.stringify(appRelease),
+      __APP_BUILD_ID__: JSON.stringify(appBuildId),
     },
-    plugins: [perpixI18n(), ...(frontendQa ? [frontendQaGuard()] : [])],
+    plugins: [
+      perpixI18n(),
+      versionManifestPlugin(appBuildId),
+      ...(frontendQa ? [frontendQaGuard()] : []),
+    ],
     server: {
       host: true,
       port: 5173,

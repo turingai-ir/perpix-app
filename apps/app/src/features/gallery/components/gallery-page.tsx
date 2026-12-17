@@ -5,14 +5,17 @@ import {
   SearchIcon,
 } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
+import { loadRouteModule } from "@/app/router/dynamic-import-recovery";
 import { GalleryFileCard } from "./gallery-file-card";
 import { GalleryHeader } from "./gallery-header";
 import { GalleryToolbar } from "./gallery-toolbar";
 import { GalleryGrid } from "./gallery-grid";
 const GalleryViewer = lazy(() =>
-  import("./gallery-viewer").then((module) => ({
-    default: module.GalleryViewer,
-  })),
+  loadRouteModule(() =>
+    import("./gallery-viewer").then((module) => ({
+      default: module.GalleryViewer,
+    })),
+  ),
 );
 import { GallerySkeleton } from "./gallery-skeleton";
 import { GalleryState } from "./gallery-state";
