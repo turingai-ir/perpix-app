@@ -50,6 +50,20 @@ export function useDashboardContent(allowedModelNames: readonly string[]) {
       ),
     [modelsState.data],
   );
+  const allowedSet = useMemo(
+    () => new Set(allowedModelNames),
+    [allowedModelNames],
+  );
+
+  const lockedModelNames = useMemo(() => {
+    if (!allowedSet.size) return new Set<string>();
+    return new Set(
+      models
+        .filter((model) => !allowedSet.has(model.name))
+        .map((model) => model.name),
+    );
+  }, [allowedSet, models]);
+
   const featuredModels = useMemo(() => {
     const usage = new Map<string, number>();
     tasks.forEach((task) =>
@@ -62,19 +76,23 @@ export function useDashboardContent(allowedModelNames: readonly string[]) {
         }
       }),
     );
-    const accessibleModels = allowedModelNames.length
-      ? models.filter((model) => allowedModelNames.includes(model.name))
-      : models;
-    return [...accessibleModels]
-      .sort(
-        (first, second) =>
-          (usage.get(second.uuid) ?? 0) - (usage.get(first.uuid) ?? 0),
-      )
-      .slice(0, 4);
-  }, [allowedModelNames, models, tasks]);
+    const byUsage = [...models].sort(
+      (first, second) =>
+        (usage.get(second.uuid) ?? 0) - (usage.get(first.uuid) ?? 0),
+    );
+    if (!allowedSet.size) return byUsage.slice(0, 4);
+
+    const unlocked = byUsage.filter((m) => allowedSet.has(m.name));
+    const locked = byUsage.filter((m) => !allowedSet.has(m.name));
+    // Show unlocked models first, plus up to 2 locked Pro models so free users see what Pro unlocks.
+    const pickedLocked = locked.slice(0, 2);
+    const pickedUnlocked = unlocked.slice(0, 4 - pickedLocked.length);
+    return [...pickedUnlocked, ...pickedLocked].slice(0, 4);
+  }, [allowedSet, models, tasks]);
 
   return {
     featuredModels,
+    lockedModelNames,
     files,
     filesState,
     modelsState,

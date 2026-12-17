@@ -70,7 +70,7 @@ export const DashboardPage: FC = () => {
       className="relative isolate min-h-full w-full overflow-clip text-foreground"
       data-dashboard-page
     >
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-block px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-6 sm:gap-section sm:px-5 sm:py-6">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-8 sm:gap-5 sm:px-5 sm:py-6">
         <DashboardHeroHeader
           user={account.user}
           wallet={account.wallet}
@@ -96,22 +96,29 @@ export const DashboardPage: FC = () => {
           />
         )}
 
-        {/* Native 3-tile App Launchpad + PixiJS Live Stage */}
-        <div data-dashboard-hero>
-          <DashboardCreativeCommand mood={isWorking ? "working" : "idle"} />
-        </div>
+        {/* Avoid stacking two 3-button launchpads when the onboarding guide is expanded. */}
+        {(!showOnboarding || onboardingMinimized) && (
+          <div data-dashboard-hero>
+            <DashboardCreativeCommand mood={isWorking ? "working" : "idle"} />
+          </div>
+        )}
 
         {/* Active / Latest Task Resume Pill */}
         <DashboardResume task={content.tasks[0]} />
 
-        {/* Recent Creations Snap Carousel */}
-        <DashboardFiles
-          files={content.files}
-          isLoading={content.filesState.isPending}
-          isError={content.filesState.isError}
-          onRetry={refetchFiles}
-          previews={content.previewsState.data ?? EMPTY_PREVIEWS}
-        />
+        {/* Hide the empty "Recent Creations" box while the new-user guide is active. */}
+        {(!showOnboarding ||
+          content.files.length > 0 ||
+          content.filesState.isPending ||
+          content.filesState.isError) && (
+          <DashboardFiles
+            files={content.files}
+            isLoading={content.filesState.isPending}
+            isError={content.filesState.isError}
+            onRetry={refetchFiles}
+            previews={content.previewsState.data ?? EMPTY_PREVIEWS}
+          />
+        )}
 
         {/* Featured Tools & Models Snap Carousel */}
         <DashboardModels
@@ -119,6 +126,7 @@ export const DashboardPage: FC = () => {
           isError={content.modelsState.isError}
           onRetry={refetchModels}
           models={content.featuredModels}
+          lockedModelNames={content.lockedModelNames}
         />
 
         {/* Native Segmented Tabs for Activity, Transactions & Account */}

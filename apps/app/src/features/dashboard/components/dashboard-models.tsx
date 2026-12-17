@@ -4,14 +4,17 @@ import {
   ArrowUpLeftIcon,
   AudioLinesIcon,
   ImageIcon,
+  LockIcon,
   TypeIcon,
   VideoIcon,
 } from "@animateicons/react/lucide";
 
+import { Badge } from "@perpix/ui/components/badge";
 import { Card } from "@perpix/ui/components/card";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { usePricingFeature } from "@/features/pricing";
 import type { SchemaAiRegistryModelSummary } from "@/shared/api";
 import { ErrorState } from "@/shared/components/error-state";
 import { useAppTranslate } from "@/shared/hooks";
@@ -24,6 +27,7 @@ interface DashboardModelsProps {
   isError?: boolean;
   onRetry?: () => void;
   models: SchemaAiRegistryModelSummary[];
+  lockedModelNames?: ReadonlySet<string>;
 }
 
 const outputIcon = {
@@ -38,8 +42,10 @@ export function DashboardModels({
   isError = false,
   onRetry,
   models,
+  lockedModelNames,
 }: DashboardModelsProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const { openPricingFeature } = usePricingFeature();
 
   if (isLoading) {
     return (
@@ -83,14 +89,24 @@ export function DashboardModels({
                   ? APP_ROUTES_KEY.generation.video.path
                   : APP_ROUTES_KEY.generation.image.path;
               const minimumCost = formatTokenAmount(model.min_cost ?? 0);
+              const isLocked = Boolean(lockedModelNames?.has(model.name));
               return (
                 <Card
                   key={model.uuid}
                   variant="flat"
                   padding="sm"
                   interactive
-                  render={<RouterLink to={path} viewTransition />}
-                  className="w-56 shrink-0 snap-start flex-row items-center gap-3 sm:w-full"
+                  render={
+                    isLocked ? (
+                      <button
+                        type="button"
+                        onClick={() => openPricingFeature()}
+                      />
+                    ) : (
+                      <RouterLink to={path} viewTransition />
+                    )
+                  }
+                  className="w-56 shrink-0 snap-start flex-row items-center gap-3 text-start sm:w-full"
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-control bg-muted">
                     {model.icon_url ? (
@@ -123,10 +139,17 @@ export function DashboardModels({
                       })}
                     </Typography>
                   </span>
-                  <ArrowUpLeftIcon
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  {isLocked ? (
+                    <Badge variant="tinted" size="sm" className="shrink-0 gap-1">
+                      <LockIcon className="size-3" aria-hidden />
+                      پرو
+                    </Badge>
+                  ) : (
+                    <ArrowUpLeftIcon
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  )}
                 </Card>
               );
             })}

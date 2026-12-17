@@ -45,11 +45,11 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  const recommendedStation: StationId = !hasImageTask
-    ? "image"
-    : !hasVideoTask
-      ? "video"
-      : "studio";
+  const recommendedStation: StationId = !hasStudioVisited
+    ? "studio"
+    : !hasImageTask
+      ? "image"
+      : "video";
 
   const [selectedStation, setSelectedStation] = useState<StationId | null>(
     null,
@@ -61,25 +61,25 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
 
   const stations = [
     {
-      id: "image" as const,
+      id: "studio" as const,
       step: 1,
+      title: "استودیو و زیرنویس",
+      done: hasStudioVisited,
+      Icon: WandSparklesIcon,
+    },
+    {
+      id: "image" as const,
+      step: 2,
       title: "ساخت تصویر",
       done: hasImageTask,
       Icon: ImageIcon,
     },
     {
       id: "video" as const,
-      step: 2,
+      step: 3,
       title: "ساخت ویدیو",
       done: hasVideoTask,
       Icon: VideoIcon,
-    },
-    {
-      id: "studio" as const,
-      step: 3,
-      title: "استودیو و زیرنویس",
-      done: hasStudioVisited,
-      Icon: WandSparklesIcon,
     },
   ];
 
@@ -247,7 +247,7 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <Typography variant="footnote" weight="bold" truncate>
-                قدم اول: {imageSpark.title}
+                قدم دوم: {imageSpark.title}
               </Typography>
               <p className="text-caption text-muted-foreground">
                 {imageSpark.tip}
@@ -303,7 +303,7 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <Typography variant="footnote" weight="bold" truncate>
-                قدم دوم: {videoSpark.title}
+                قدم سوم: {videoSpark.title}
               </Typography>
               <p className="text-caption text-muted-foreground">
                 {videoSpark.tip}
@@ -362,7 +362,7 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
                 ویژه ریلز و تولید محتوا
               </Badge>
               <Typography variant="footnote" weight="bold">
-                قدم سوم: ویدیوت رو توی استودیو با زیرنویس خودکار حرفه‌ای کن
+                قدم اول: ویدیوت رو توی استودیو با زیرنویس خودکار حرفه‌ای کن
               </Typography>
             </div>
 

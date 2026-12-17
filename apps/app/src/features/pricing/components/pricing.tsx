@@ -67,13 +67,18 @@ export const PricingFeature: FC = () => {
             variant="segmented"
             aria-label={t("features.pricing.kindsLabel")}
           >
-            <TabsTrigger value="core">
-              {t("features.pricing.kinds.core")}
-            </TabsTrigger>
             <TabsTrigger value="caption">
               {t("features.pricing.kinds.caption")}
             </TabsTrigger>
+            <TabsTrigger value="core">
+              {t("features.pricing.kinds.core")}
+            </TabsTrigger>
           </TabsList>
+          <p className="mt-2.5 text-center text-caption text-muted-foreground">
+            {kind === "caption"
+              ? "مخصوص زیرنویس خودکار فارسی، تایپوگرافی متحرک و ادیت ویدیو در استودیو (جدا از اشتراک تولید عکس و ویدیو)."
+              : "مخصوص باز کردن مدل‌های حرفه‌ای ساخت عکس و ویدیوی هوش مصنوعی (جدا از اشتراک زیرنویس استودیو)."}
+          </p>
         </Tabs>
 
         {open && plansState.isLoading ? (

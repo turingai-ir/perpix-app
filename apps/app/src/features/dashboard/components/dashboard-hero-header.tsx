@@ -162,16 +162,16 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        {!isSubscriptionLoading && !isPaidPlan && (
+        {!isSubscriptionLoading && !hasCaptionPlan && (
           <Button
             variant="brand"
             size="sm"
             shape="pill"
-            onClick={() => openPricingFeature()}
+            onClick={() => openPricingFeature({ kind: "caption" })}
             className="gap-1.5"
           >
             <SparklesIcon className="size-3.5" aria-hidden />
-            <span>{t("pages.root.dashboard.welcome.upgradeCta")}</span>
+            <span>اشتراک زیرنویس و استودیو</span>
           </Button>
         )}
 

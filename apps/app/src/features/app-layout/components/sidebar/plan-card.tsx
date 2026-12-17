@@ -3,6 +3,7 @@ import {
   ArrowUpLeftIcon,
   CirclePlusIcon,
   CrownIcon,
+  LockIcon,
   SparklesIcon,
 } from "@animateicons/react/lucide";
 import { Badge } from "@perpix/ui/components/badge";
@@ -168,13 +169,28 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
       </div>
 
       {isFree ? (
-        <p className="m-0 text-footnote leading-relaxed text-muted-foreground">
-          {lockedModels > 0
-            ? t(`${PREFIX}.freeHintLocked`, {
-                count: lockedModels.toLocaleString("fa-IR"),
-              })
-            : t(`${PREFIX}.freeHint`)}
-        </p>
+        <div className="space-y-2">
+          <p className="m-0 text-footnote leading-relaxed text-muted-foreground">
+            {lockedModels > 0
+              ? t(`${PREFIX}.freeHintLocked`, {
+                  count: lockedModels.toLocaleString("fa-IR"),
+                })
+              : t(`${PREFIX}.freeHint`)}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {["زیرنویس خودکار فارسی", "تایپوگرافی متحرک", "مدل‌های 4K"].map(
+              (perk) => (
+                <span
+                  key={perk}
+                  className="inline-flex items-center gap-1 rounded-full border border-foreground/10 bg-background/50 px-2 py-0.5 text-caption text-muted-foreground"
+                >
+                  <LockIcon className="size-2.5" aria-hidden />
+                  {perk}
+                </span>
+              ),
+            )}
+          </div>
+        </div>
       ) : null}
 
       {!isFree && remainingRatio !== null ? (
@@ -193,29 +209,29 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
         </p>
       ) : null}
 
+      <Button
+        type="button"
+        variant="brand"
+        size="default"
+        onClick={() => openPricingFeature({ kind: "caption" })}
+        className="w-full justify-between"
+      >
+        <span>{t(`${PREFIX}.captionPlans`)}</span>
+        <SparklesIcon aria-hidden="true" />
+      </Button>
+
       {ctaLabel ? (
         <Button
           type="button"
-          variant={isFree || tone === "expiring" ? "brand" : "tinted"}
-          size="default"
-          onClick={() => openPricingFeature()}
+          variant={tone === "expiring" ? "brand" : "outline"}
+          size="sm"
+          onClick={() => openPricingFeature({ kind: "core" })}
           className="w-full justify-between"
         >
           <span>{ctaLabel}</span>
           <ArrowUpLeftIcon aria-hidden="true" />
         </Button>
       ) : null}
-
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => openPricingFeature({ kind: "caption" })}
-        className="w-full justify-between"
-      >
-        <span>{t(`${PREFIX}.captionPlans`)}</span>
-        <ArrowUpLeftIcon aria-hidden="true" />
-      </Button>
     </Card>
   );
 };
