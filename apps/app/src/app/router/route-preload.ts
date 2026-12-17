@@ -6,7 +6,7 @@ import {
   modelsQueryOptions,
 } from "@/features/dashboard/model/dashboard-queries";
 
-type NetworkInfo = { saveData?: boolean };
+type NetworkInfo = { saveData?: boolean; effectiveType?: string };
 
 const warmed = new Set<string>();
 let idleScheduled = false;
@@ -44,7 +44,10 @@ const ROUTE_PRELOADERS: Record<string, () => void> = {
   },
   [APP_ROUTES_KEY.gallery.path]: () => {
     preloadChunk(APP_ROUTES_KEY.gallery.path, () =>
-      import("@/pages/(app)/gallery/page"),
+      Promise.all([
+        import("@/pages/(app)/gallery/page"),
+        import("@/features/gallery/components/gallery-viewer"),
+      ]),
     );
   },
   [APP_ROUTES_KEY.profile.root.path]: () => {
@@ -52,6 +55,8 @@ const ROUTE_PRELOADERS: Record<string, () => void> = {
       Promise.all([
         import("@/pages/profile/layout"),
         import("@/pages/profile/settings/page"),
+        import("@/pages/profile/payments/page"),
+        import("@/pages/profile/wallet-transactions/page"),
       ]),
     );
   },
@@ -61,6 +66,17 @@ const ROUTE_PRELOADERS: Record<string, () => void> = {
     );
   },
 };
+
+function preloadLazyModals(): void {
+  if (warmed.has("modals")) return;
+  warmed.add("modals");
+  preloadChunk("modals", () =>
+    Promise.all([
+      import("@/features/pricing/components/pricing"),
+      import("@/features/wallet/components/wallet-charge-flow"),
+    ]),
+  );
+}
 
 /** Preloads a route's JS chunk and initial query data once (safe to call on pointerDown/focus). */
 export function preloadRoute(pathname: string): void {
@@ -72,7 +88,7 @@ export function preloadRoute(pathname: string): void {
   ROUTE_PRELOADERS[key]?.();
 }
 
-/** Warms core tab chunks in the background once the main thread is idle. */
+/** Warms core tabs & modals on idle, then heavy studio editor chunks on fast connections. */
 export function scheduleIdleRoutePreload(): void {
   if (idleScheduled || typeof window === "undefined") return;
   const connection = (navigator as Navigator & { connection?: NetworkInfo })
@@ -80,16 +96,29 @@ export function scheduleIdleRoutePreload(): void {
   if (connection?.saveData) return;
 
   idleScheduled = true;
-  const warm = () => {
+  const warmTier1 = () => {
     preloadRoute(APP_ROUTES_KEY.generation.image.path);
     preloadRoute(APP_ROUTES_KEY.generation.video.path);
     preloadRoute(APP_ROUTES_KEY.gallery.path);
     preloadRoute(APP_ROUTES_KEY.profile.root.path);
+    preloadRoute(APP_ROUTES_KEY.studio.path);
+    preloadLazyModals();
+
+    const isFastNetwork =
+      !connection?.effectiveType || connection.effectiveType === "4g";
+    if (isFastNetwork && !warmed.has("studio-editor")) {
+      globalThis.setTimeout(() => {
+        warmed.add("studio-editor");
+        preloadChunk("studio-editor", () =>
+          import("@/pages/studio/design/page"),
+        );
+      }, 4000);
+    }
   };
 
   if (typeof window.requestIdleCallback === "function") {
-    window.requestIdleCallback(warm, { timeout: 2500 });
+    window.requestIdleCallback(warmTier1, { timeout: 2500 });
   } else {
-    globalThis.setTimeout(warm, 1200);
+    globalThis.setTimeout(warmTier1, 1200);
   }
 }

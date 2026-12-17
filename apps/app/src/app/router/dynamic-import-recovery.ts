@@ -9,10 +9,12 @@ const reloadCooldownMs = 10 * 60_000;
 const dynamicImportFailurePattern =
   /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|Failed to load module script|Strict MIME type checking|Expected a JavaScript-or-Wasm module script|ChunkLoadError|Loading (?:CSS )?chunk|Load failed/i;
 
-let suppressPreloadReload = false;
+let backgroundPreloadCount = 0;
 
 export function setBackgroundPreloading(active: boolean): void {
-  suppressPreloadReload = active;
+  backgroundPreloadCount = active
+    ? backgroundPreloadCount + 1
+    : Math.max(0, backgroundPreloadCount - 1);
 }
 
 export function isChunkLoadError(error: unknown): boolean {
@@ -96,7 +98,7 @@ export async function loadRouteModule<T = DefaultRouteModule>(
  */
 export function recoverFromPreloadErrors() {
   window.addEventListener("vite:preloadError", (event) => {
-    if (suppressPreloadReload) {
+    if (backgroundPreloadCount > 0) {
       event.preventDefault();
       return;
     }
