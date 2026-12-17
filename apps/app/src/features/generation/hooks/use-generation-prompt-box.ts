@@ -37,6 +37,8 @@ export function useGenerationPromptBox(input: Input) {
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const appliedUrlPromptRef = useRef<string | null>(null);
+  const restoredDraftRef = useRef(false);
+  const draftKey = `perpix:prompt-draft:${input.supportedOutputs[0] ?? "IMAGE"}`;
   const { dynamicForm, model } = useGenerationDynamicForm(input);
   const { estimatedCostUsdmicro, isEstimating, needsMoreInput } =
     useEstimateTaskCost({
@@ -111,7 +113,63 @@ export function useGenerationPromptBox(input: Input) {
       shouldTouch: false,
       shouldValidate: false,
     });
-  }, [dynamicForm, input.successfulMessageClearKey]);
+    try {
+      window.sessionStorage.removeItem(draftKey);
+    } catch {
+      // Ignore storage errors in restricted WebViews.
+    }
+  }, [draftKey, dynamicForm, input.successfulMessageClearKey]);
+
+  useEffect(() => {
+    if (
+      restoredDraftRef.current ||
+      !dynamicForm.isReady ||
+      !dynamicForm.properties.prompt ||
+      searchParams.get("prompt")?.trim() ||
+      input.composerIntent
+    ) {
+      return;
+    }
+    restoredDraftRef.current = true;
+    const current = String(dynamicForm.getValues("prompt") ?? "").trim();
+    if (current) return;
+    try {
+      const saved = window.sessionStorage.getItem(draftKey);
+      if (saved) {
+        dynamicForm.setValue("prompt", saved, {
+          shouldDirty: false,
+          shouldTouch: false,
+          shouldValidate: false,
+        });
+      }
+    } catch {
+      // Ignore storage errors.
+    }
+  }, [
+    draftKey,
+    dynamicForm,
+    dynamicForm.isReady,
+    dynamicForm.properties.prompt,
+    input.composerIntent,
+    searchParams,
+  ]);
+
+  useEffect(() => {
+    const subscription = dynamicForm.watch((values, { name }) => {
+      if (name !== undefined && name !== "prompt") return;
+      try {
+        const text = typeof values.prompt === "string" ? values.prompt : "";
+        if (text.trim()) {
+          window.sessionStorage.setItem(draftKey, text);
+        } else {
+          window.sessionStorage.removeItem(draftKey);
+        }
+      } catch {
+        // Ignore storage errors.
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [draftKey, dynamicForm]);
 
   useEffect(() => {
     const promptParam = searchParams.get("prompt")?.trim();

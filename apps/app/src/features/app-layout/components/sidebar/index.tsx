@@ -19,6 +19,7 @@ import { SIDEBAR_SHELL_CLASS } from "./sidebar-styles";
 import { cn } from "@/shared/lib/utils";
 import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { useBackDismiss } from "@/shared/hooks/use-back-dismiss";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import {
   pricingFeatureAtom,
@@ -56,6 +57,14 @@ const AppLayoutSidebar: FC<{
   } = useWalletChargeDialog();
   const isPricingOpen = useAtomValue(pricingFeatureAtom).open;
   const balanceUsdmicro = walletState.data?.balance_usdmicro ?? 0;
+
+  const closeMobileSidebar = useCallback(() => {
+    setAppLayoutState((current) =>
+      current.isSidebarOpen ? { ...current, isSidebarOpen: false } : current,
+    );
+  }, [setAppLayoutState]);
+
+  useBackDismiss(!breakpoints.lg && appLayoutState.isSidebarOpen, closeMobileSidebar);
 
   // The menu Sheet and a dialog are both modal; never let them stack on small screens.
   const hasOverlayOpen = isPricingOpen || isWalletChargeOpen;

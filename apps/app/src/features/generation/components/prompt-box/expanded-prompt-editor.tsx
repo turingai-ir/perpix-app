@@ -57,6 +57,13 @@ export function ExpandedPromptEditor({
           disabled={disabled}
           aria-label={textareaProps["aria-label"] ?? textareaLabel}
           onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            textareaProps.onKeyDown?.(event);
+            if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
           className={cn(
             "block min-h-14 w-full resize-none overflow-hidden border-none bg-transparent px-1 py-2 text-base leading-7 wrap-anywhere outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
             className,

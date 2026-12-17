@@ -1,7 +1,27 @@
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useAppTranslate } from "@/shared/hooks";
+import { useBackDismiss } from "@/shared/hooks/use-back-dismiss";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useGalleryFiles } from "./use-gallery-files";
+
+const SORT_KEY = "perpix:gallery-sort";
+const COMPACT_KEY = "perpix:gallery-compact";
+
+function readSort(): string {
+  try {
+    return window.sessionStorage.getItem(SORT_KEY) || "original";
+  } catch {
+    return "original";
+  }
+}
+
+function readCompact(): boolean {
+  try {
+    return window.sessionStorage.getItem(COMPACT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function useGallery() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -9,10 +29,28 @@ export function useGallery() {
     useGalleryFiles();
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
-  const [sort, setSort] = useState("original");
-  const [compact, setCompact] = useState(false);
+  const [sort, setSortState] = useState(readSort);
+  const [compact, setCompactState] = useState(readCompact);
   const [selected, setSelected] = useState<string | null>(null);
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
+
+  const setSort = useCallback((value: string) => {
+    setSortState(value);
+    try {
+      window.sessionStorage.setItem(SORT_KEY, value);
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
+
+  const setCompact = useCallback((value: boolean) => {
+    setCompactState(value);
+    try {
+      window.sessionStorage.setItem(COMPACT_KEY, value ? "1" : "0");
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
 
   const visible = useMemo(() => {
     const query = deferredSearch.trim().normalize("NFKC").toLocaleLowerCase();
@@ -54,6 +92,8 @@ export function useGallery() {
   const handleCloseViewer = useCallback(() => {
     setSelected(null);
   }, []);
+
+  useBackDismiss(selected !== null, handleCloseViewer);
 
   return {
     t,

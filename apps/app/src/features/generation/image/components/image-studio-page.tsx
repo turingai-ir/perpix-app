@@ -12,6 +12,7 @@ import {
 
 import { GenerationImageChats, GenerationImagePromptBox } from "./index";
 import { GenerationFocusState } from "../../components/generation-focus-state";
+import { QuickPromptChips } from "../../components/quick-prompt-chips";
 import { ImageComparison } from "./image-comparison";
 import { GenerationHistoryError } from "../../components/generation-history-error";
 import { useImageStudio } from "../hooks/use-image-studio";
@@ -111,6 +112,7 @@ const GenerationImageSession: FC = () => {
                 <p className="max-w-lg text-sm leading-7 text-muted-foreground sm:text-base">
                   {t("pages.generation.image.studio.intro")}
                 </p>
+                <QuickPromptChips media="IMAGE" />
                 <SubscriptionNudge
                   kind="core"
                   message={

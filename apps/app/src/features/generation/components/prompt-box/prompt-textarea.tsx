@@ -69,6 +69,12 @@ export const PromptTextarea: FC<{
                 disabled={disabled}
                 className="block min-h-28 w-full resize-y rounded-xl border border-border bg-muted/20 px-3 py-2.5 text-base leading-7 wrap-anywhere outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder={placeholder}
+                onKeyDown={(event) => {
+                  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+                    event.preventDefault();
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }}
               />
             </FormControl>
             <FormMessage />

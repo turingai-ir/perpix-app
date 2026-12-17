@@ -8,6 +8,7 @@ import {
 
 import { useAppTranslate } from "@/shared/hooks";
 import { Button } from "@perpix/ui/components/button";
+import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import type { DynamicConfigForm } from "@/features/dynamic-config";
 import { isGenerationPromptInvalid } from "@/features/generation/hooks/use-generation-form-submit";
 
@@ -40,6 +41,7 @@ export const PromptSubmitButton: FC<{
       }
       disabled={disabled || (!locked && isPromptInvalid)}
       aria-label={locked && !label ? t("common.unlockWithSubscription") : undefined}
+      onClick={() => triggerHaptic("medium")}
     >
       {label ? (
         <span>{locked ? t("common.unlockWithSubscription") : label}</span>

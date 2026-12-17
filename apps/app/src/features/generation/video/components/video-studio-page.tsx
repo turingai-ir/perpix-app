@@ -5,6 +5,7 @@ import { GenerationVideoChats, GenerationVideoPromptBox } from "./index";
 import { VideoBrandCinema } from "./brand-cinema";
 import { GenerationHistoryError } from "../../components/generation-history-error";
 import { GenerationFocusState } from "../../components/generation-focus-state";
+import { QuickPromptChips } from "../../components/quick-prompt-chips";
 import { useVideoStudio } from "../hooks/use-video-studio";
 import LoadingSection from "@/shared/components/loading-section";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
@@ -73,6 +74,7 @@ const GenerationVideoSession: FC = () => {
               <p className="max-w-147 text-subhead leading-[1.8] text-muted-foreground">
                 {t("pages.generation.video.studio.heroDescription")}
               </p>
+              <QuickPromptChips media="VIDEO" />
             </div>
           ) : null}
           <div
