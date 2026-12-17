@@ -92,36 +92,22 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
     captionSubscription,
   });
 
-  let subtitle = t("pages.root.dashboard.welcome.freePrompt");
-  if (isWorking) {
-    subtitle = t("pages.root.dashboard.welcome.working");
-  } else if (isPaidPlan) {
-    subtitle = isExpiringSoon
-      ? t("pages.root.dashboard.welcome.expiringSoon", {
-          days: daysRemaining,
-        })
-      : t("pages.root.dashboard.welcome.proPrompt");
-  } else if (!isWalletLoading && balanceUsdmicro <= 0) {
-    subtitle = t("pages.root.dashboard.welcome.emptyBalancePrompt");
-  }
-
   return (
     <header className="glass-flat flex flex-col gap-3 rounded-card border border-foreground/10 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           {isUserLoading ? (
-            <Skeleton className="h-6 w-36 rounded-lg" />
+            <Skeleton className="h-6 w-32 rounded-lg" />
           ) : (
-            <Typography variant="title-2" render={<h1 />} truncate>
-              {t(`pages.root.dashboard.welcome.smartTitle.${titleKey}`, {
+            <Typography variant="title-2" render={<h1 />}>
+              {t("pages.root.dashboard.welcome.greeting", {
                 name: displayName,
-                days: daysRemaining ?? 0,
               })}
             </Typography>
           )}
 
           {isSubscriptionLoading ? (
-            <Skeleton className="h-5 w-20 rounded-full" />
+            <Skeleton className="h-5 w-16 rounded-full" />
           ) : isPaidPlan ? (
             <Badge variant="tinted" size="sm" className="gap-1">
               <CrownIcon className="size-3" aria-hidden />
@@ -145,9 +131,11 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Typography variant="footnote" tone="muted" truncate>
-            {subtitle}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Typography variant="footnote" tone="muted">
+            {t(`pages.root.dashboard.welcome.smartTitle.${titleKey}`, {
+              days: daysRemaining ?? 0,
+            })}
           </Typography>
           {isPaidPlan && isExpiringSoon && (
             <button
@@ -171,7 +159,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
             className="gap-1.5"
           >
             <SparklesIcon className="size-3.5" aria-hidden />
-            <span>اشتراک زیرنویس و استودیو</span>
+            <span>اشتراک زیرنویس</span>
           </Button>
         )}
 
