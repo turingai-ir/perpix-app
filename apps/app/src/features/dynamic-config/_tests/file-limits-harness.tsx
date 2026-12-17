@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 
 import { queryClient } from "@/shared/lib/react-query";
-import { Toaster } from "@/shared/ui/sonner";
+import { Toaster } from "@perpix/ui/components/toast";
 
 import { DynamicConfigFileField } from "../components/file-upload/file-field";
 import { useDynamicConfigForm } from "../hooks/use-dynamic-config-form";

@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { countBlurLayers } from "./support/perf-probe";
-import { readFileSync } from "node:fs";
 import {
   mockAuthenticatedSession,
 } from "../../../../__tests__/support/auth-session";

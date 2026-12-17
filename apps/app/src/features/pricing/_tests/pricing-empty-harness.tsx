@@ -10,6 +10,7 @@ export function mount() {
   const store = createStore();
   store.set(pricingFeatureAtom, {
     open: true,
+    kind: "all",
     requiredModelNames: ["required-model"],
     requiredScopes: ["ai_task:write"],
   });
