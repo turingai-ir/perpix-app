@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type CSSProperties, type FC } from "react";
+import { useCallback, useEffect, useMemo, type CSSProperties, type FC } from "react";
 import { Outlet } from "react-router";
 import { RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 
@@ -21,6 +21,7 @@ import {
   RouteLoadingSkeleton,
   usePendingRoutePath,
 } from "@/shared/components/route-loading";
+import { scheduleIdleRoutePreload } from "@/app/router/route-preload";
 import { PaymentRedirectPortal } from "@/features/payment";
 import { AiTaskEventsProvider } from "@/features/ai-task-events";
 
@@ -38,6 +39,10 @@ export const AppLayout: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { pathname } = useLocation();
   const pendingPath = usePendingRoutePath();
+
+  useEffect(() => {
+    scheduleIdleRoutePreload();
+  }, []);
 
   const mainStyle = useMemo(
     () =>

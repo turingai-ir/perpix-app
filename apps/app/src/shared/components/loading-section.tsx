@@ -32,19 +32,27 @@ const LoadingSection: FC<LoadingSectionProps> = ({
         aria-busy="true"
         data-loading-section
         className={cn(
-          "mx-auto flex w-full max-w-6xl flex-col gap-5 px-3 py-4 sm:px-5 sm:py-6",
+          "mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-5 sm:py-6",
           className,
         )}
       >
         <div className="flex items-center justify-between gap-3">
-          <Skeleton className="h-8 w-44 rounded-full" />
-          <Skeleton className="h-9 w-28 rounded-full" />
+          <div className="flex flex-col gap-1.5">
+            <Skeleton className="h-6 w-40 rounded-full" />
+            <Skeleton className="h-4 w-56 rounded-full" />
+          </div>
+          <Skeleton className="h-9 w-24 rounded-full" />
         </div>
-        <Skeleton className="h-44 w-full rounded-panel" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Skeleton className="h-40 rounded-card" />
-          <Skeleton className="h-40 rounded-card" />
-          <Skeleton className="hidden h-40 rounded-card lg:block" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Skeleton className="h-18 rounded-panel" />
+          <Skeleton className="h-18 rounded-panel" />
+          <Skeleton className="h-18 rounded-panel" />
+        </div>
+        <Skeleton className="h-10 w-full rounded-full" />
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-32 rounded-card" />
+          <Skeleton className="h-32 rounded-card" />
+          <Skeleton className="hidden h-32 rounded-card lg:block" />
         </div>
       </div>
     );

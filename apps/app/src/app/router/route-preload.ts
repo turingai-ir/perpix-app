@@ -1,0 +1,69 @@
+import { APP_ROUTES_KEY } from "./routes";
+import { queryClient } from "@/shared/lib/react-query";
+import {
+  dashboardTasksQueryOptions,
+  modelsQueryOptions,
+} from "@/features/dashboard/model/dashboard-queries";
+
+type NetworkInfo = { saveData?: boolean };
+
+const warmed = new Set<string>();
+let idleScheduled = false;
+
+const ROUTE_PRELOADERS: Record<string, () => void> = {
+  [APP_ROUTES_KEY.app.path]: () => {
+    void import("@/pages/(app)/page");
+    void queryClient.prefetchQuery(modelsQueryOptions());
+    void queryClient.prefetchQuery(dashboardTasksQueryOptions());
+  },
+  [APP_ROUTES_KEY.generation.image.path]: () => {
+    void import("@/pages/(app)/generation/image/page");
+    void queryClient.prefetchQuery(modelsQueryOptions());
+  },
+  [APP_ROUTES_KEY.generation.video.path]: () => {
+    void import("@/pages/(app)/generation/video/page");
+    void queryClient.prefetchQuery(modelsQueryOptions());
+  },
+  [APP_ROUTES_KEY.gallery.path]: () => {
+    void import("@/pages/(app)/gallery/page");
+  },
+  [APP_ROUTES_KEY.profile.root.path]: () => {
+    void import("@/pages/profile/layout");
+    void import("@/pages/profile/settings/page");
+  },
+  [APP_ROUTES_KEY.studio.path]: () => {
+    void import("@/pages/studio/page");
+  },
+};
+
+/** Preloads a route's JS chunk and initial query data once (safe to call on pointerDown/focus). */
+export function preloadRoute(pathname: string): void {
+  const key = Object.keys(ROUTE_PRELOADERS).find((route) =>
+    route === "/" ? pathname === "/" : pathname.startsWith(route),
+  );
+  if (!key || warmed.has(key)) return;
+  warmed.add(key);
+  ROUTE_PRELOADERS[key]?.();
+}
+
+/** Warms core tab chunks in the background once the main thread is idle. */
+export function scheduleIdleRoutePreload(): void {
+  if (idleScheduled || typeof window === "undefined") return;
+  const connection = (navigator as Navigator & { connection?: NetworkInfo })
+    .connection;
+  if (connection?.saveData) return;
+
+  idleScheduled = true;
+  const warm = () => {
+    preloadRoute(APP_ROUTES_KEY.generation.image.path);
+    preloadRoute(APP_ROUTES_KEY.generation.video.path);
+    preloadRoute(APP_ROUTES_KEY.gallery.path);
+    preloadRoute(APP_ROUTES_KEY.profile.root.path);
+  };
+
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(warm, { timeout: 2500 });
+  } else {
+    globalThis.setTimeout(warm, 1200);
+  }
+}

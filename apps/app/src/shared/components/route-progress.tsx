@@ -4,9 +4,9 @@ import { useNavigation } from "react-router";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
-const SHOW_AFTER_MS = 80;
+const SHOW_AFTER_MS = 180;
 
-/** Top-edge progress bar shown whenever a route transition outlasts 80ms. */
+/** Top-edge progress bar shown whenever a route transition outlasts 180ms. */
 export const RouteProgress: FC = () => {
   const navigation = useNavigation();
   const busy = navigation.state !== "idle";

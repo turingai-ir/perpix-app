@@ -45,6 +45,39 @@ const isAuthEndpointError = (error: unknown): boolean => {
   );
 };
 
+const HAS_PERSIAN_RE = /[\u0600-\u06FF]/;
+const TOAST_COOLDOWN_MS = 4000;
+const recentToasts = new Map<string, number>();
+
+function toastErrorOnce(key: string, message: string) {
+  const now = Date.now();
+  const prev = recentToasts.get(key) ?? 0;
+  if (now - prev < TOAST_COOLDOWN_MS) return;
+  recentToasts.set(key, now);
+  toast.error(message);
+}
+
+function humanizeApiDetail(detail: unknown, fallback: string): string {
+  if (typeof detail === "string") {
+    const trimmed = detail.trim();
+    return trimmed && HAS_PERSIAN_RE.test(trimmed) ? trimmed : fallback;
+  }
+  if (Array.isArray(detail)) {
+    for (const item of detail) {
+      if (
+        item &&
+        typeof item === "object" &&
+        "msg" in item &&
+        typeof item.msg === "string" &&
+        HAS_PERSIAN_RE.test(item.msg)
+      ) {
+        return item.msg.trim();
+      }
+    }
+  }
+  return fallback;
+}
+
 export function useRootLayout() {
   const { t } = useAppTranslate();
   const authStatus = useAuthStatus();
@@ -60,7 +93,7 @@ export function useRootLayout() {
         error instanceof FetchNetworkError ||
         error instanceof FetchTimeoutError
       ) {
-        toast.error(t("common.fetchErrors.network"));
+        toastErrorOnce("network", t("common.fetchErrors.network"));
         return;
       }
 
@@ -72,7 +105,7 @@ export function useRootLayout() {
         error instanceof FetchHttpError &&
         error.response.status >= HttpStatus.INTERNAL_SERVER_ERROR
       ) {
-        toast.error(t("common.fetchErrors.serverError"));
+        toastErrorOnce("server", t("common.fetchErrors.serverError"));
         return;
       }
 
@@ -90,53 +123,46 @@ export function useRootLayout() {
         typeof error.request !== "string" &&
         error.request.method.toLowerCase() !== "get"
       ) {
-        if (error.response.status === HttpStatus.UNPROCESSABLE_ENTITY) {
+        const fallback = t("common.fetchErrors.serverError");
+        if (
+          error.response.status === HttpStatus.UNPROCESSABLE_ENTITY ||
+          error.response.status === HttpStatus.BAD_REQUEST
+        ) {
           try {
-            const parseError = await error.response.clone().json();
-            if (typeof parseError?.detail === "string") {
-              toast.error(parseError.detail);
-            } else if (parseError?.detail && Array.isArray(parseError.detail)) {
-              const messages: string[] = [];
-              parseError.detail.forEach((i: any) => {
-                if (i?.msg && typeof i?.msg === "string") {
-                  messages.push(i.msg);
-                }
-              });
-              toast.error(messages.join("\n"));
-            }
+            const parseError = (await error.response.clone().json()) as {
+              detail?: unknown;
+            };
+            toast.error(humanizeApiDetail(parseError?.detail, fallback));
           } catch {
-            /* empty */
-          }
-        }
-        if (error.response.status === HttpStatus.BAD_REQUEST) {
-          try {
-            const parseError = await error.response.clone().json();
-            if (typeof parseError?.detail === "string") {
-              toast.error(parseError.detail);
-            }
-          } catch {
-            /* empty */
+            toast.error(fallback);
           }
         }
         if (error.response.status === HttpStatus.FORBIDDEN) {
-          let message = t("common.fetchErrors.forbidden");
+          const forbiddenFallback = t("common.fetchErrors.forbidden");
+          let message = forbiddenFallback;
           try {
-            const parseError = await error.response.clone().json();
-            if (typeof parseError?.detail === "string") {
-              message = parseError.detail;
-            }
+            const parseError = (await error.response.clone().json()) as {
+              detail?: unknown;
+            };
+            message = humanizeApiDetail(parseError?.detail, forbiddenFallback);
           } catch {
             /* empty */
           }
-          toast.error(message);
+          toastErrorOnce("forbidden", message);
         }
         if (error.response.status === HttpStatus.TOO_MANY_REQUESTS) {
           try {
             const parseError = await error.response.clone().json();
             if (isCaptionLimitError(parseError)) {
               openPricingFeature({ kind: "caption" });
-            } else if (typeof parseError?.detail === "string") {
-              toast.error(parseError.detail);
+            } else {
+              const detail =
+                parseError &&
+                typeof parseError === "object" &&
+                "detail" in parseError
+                  ? (parseError as { detail?: unknown }).detail
+                  : undefined;
+              toast.error(humanizeApiDetail(detail, fallback));
             }
           } catch {
             /* empty */

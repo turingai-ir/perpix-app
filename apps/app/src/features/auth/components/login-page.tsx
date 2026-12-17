@@ -7,7 +7,7 @@ export const LoginPage: FC = () => {
   const [celebrating, setCelebrating] = useState(false);
   const onAuthenticated = async () => {
     setCelebrating(true);
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 5000));
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 600));
   };
 
   return (

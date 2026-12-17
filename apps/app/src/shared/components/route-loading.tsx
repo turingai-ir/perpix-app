@@ -3,7 +3,7 @@ import { useLocation, useNavigation } from "react-router";
 
 import LoadingSection, { type LoadingSectionVariant } from "./loading-section";
 
-const SHOW_AFTER_MS = 90;
+const SHOW_AFTER_MS = 400;
 
 export function routeLoadingVariant(pathname: string): LoadingSectionVariant {
   if (pathname.startsWith("/gallery")) return "gallery";

@@ -2,10 +2,8 @@ import { useReactQueryApi } from "@/shared/hooks/app";
 import { rqClient } from "@/shared/api";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-export const userQueryOptions = () => ({
-  ...rqClient.queryOptions("get", "/api/v1/user/me", undefined),
-  meta: { bootBlocking: true },
-});
+export const userQueryOptions = () =>
+  rqClient.queryOptions("get", "/api/v1/user/me", undefined);
 
 export const useUser = () => {
   return useQuery(userQueryOptions());

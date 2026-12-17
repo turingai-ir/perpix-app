@@ -19,6 +19,7 @@ import {
   triggerChildIcons,
 } from "@perpix/ui/lib/icon-animation";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { preloadRoute } from "@/app/router/route-preload";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useFxScene } from "@/shared/fx/use-fx-scene";
@@ -98,7 +99,10 @@ export const MobileBottomNav: FC = () => {
             badge={badge}
             onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
             onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
+            onPointerDown={(e) => {
+              pulseChildIcons(e.currentTarget);
+              preloadRoute(value);
+            }}
             render={<RouterLink to={value} prefetch="intent" viewTransition />}
           />
         ))}

@@ -16,6 +16,7 @@ import { IconTile } from "./sidebar-parts";
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { preloadRoute } from "@/app/router/route-preload";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
 type SidebarMenuItem = {
@@ -101,11 +102,18 @@ const AppLayoutSidebarNavigation: FC = () => {
             to={href}
             end={key === "home"}
             prefetch="intent"
+            viewTransition
             data-tone={tone}
             className={NAV_LINK_CLASS}
-            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+            onMouseEnter={(e) => {
+              triggerChildIcons(e.currentTarget, true);
+              preloadRoute(href);
+            }}
             onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
+            onPointerDown={(e) => {
+              pulseChildIcons(e.currentTarget);
+              preloadRoute(href);
+            }}
           >
             <IconTile className={NAV_ICON_CLASS}>
               <Icon aria-hidden className="size-4.5" />
