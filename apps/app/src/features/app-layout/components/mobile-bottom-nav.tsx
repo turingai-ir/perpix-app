@@ -83,7 +83,7 @@ export const MobileBottomNav: FC = () => {
       value={active}
       variant="docked"
       position="fixed"
-      size="sm"
+      size="lg"
       showLabels="always"
       aria-label={t("pages.app.layout.mobileNav.label")}
       className="lg:hidden"
