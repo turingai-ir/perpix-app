@@ -5,9 +5,15 @@ import { isAppUpdateAvailable } from "./version-check";
 type DefaultRouteModule = { default: ComponentType };
 
 const reloadStorageKey = "perpix:dynamic-import-reload";
-const reloadCooldownMs = 30_000;
+const reloadCooldownMs = 10 * 60_000;
 const dynamicImportFailurePattern =
   /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|Failed to load module script|Strict MIME type checking|Expected a JavaScript-or-Wasm module script|ChunkLoadError|Loading (?:CSS )?chunk|Load failed/i;
+
+let suppressPreloadReload = false;
+
+export function setBackgroundPreloading(active: boolean): void {
+  suppressPreloadReload = active;
+}
 
 export function isChunkLoadError(error: unknown): boolean {
   if (error instanceof Error) {
@@ -22,29 +28,42 @@ export function isChunkLoadError(error: unknown): boolean {
   return false;
 }
 
-export function forceReloadApp(): void {
+function getBuildId(): string {
+  return typeof __APP_BUILD_ID__ === "string" ? __APP_BUILD_ID__ : "dev";
+}
+
+function markReloadAttempt(): void {
   try {
-    window.sessionStorage.setItem(reloadStorageKey, String(Date.now()));
+    window.sessionStorage.setItem(
+      reloadStorageKey,
+      `${getBuildId()}|${Date.now()}`,
+    );
   } catch {
     // Ignore storage errors in restricted WebViews.
   }
+}
+
+export function forceReloadApp(): void {
+  markReloadAttempt();
   window.location.reload();
 }
 
 export function reloadOnce(): boolean {
   try {
     const previous = window.sessionStorage.getItem(reloadStorageKey);
-    const previousAt = previous ? Number(previous) : 0;
-    if (
-      previous === "true" ||
-      (Number.isFinite(previousAt) &&
-        previousAt > 0 &&
-        Date.now() - previousAt < reloadCooldownMs)
-    ) {
-      return false;
+    if (previous) {
+      const [prevBuildId, prevTsRaw] = previous.split("|");
+      const prevTs = Number(prevTsRaw);
+      // Never auto-reload more than once from the same build ID in a tab session.
+      if (prevBuildId === getBuildId()) {
+        return false;
+      }
+      if (Number.isFinite(prevTs) && Date.now() - prevTs < reloadCooldownMs) {
+        return false;
+      }
     }
 
-    window.sessionStorage.setItem(reloadStorageKey, String(Date.now()));
+    markReloadAttempt();
     window.location.reload();
     return true;
   } catch {
@@ -55,7 +74,7 @@ export function reloadOnce(): boolean {
 export async function loadRouteModule<T = DefaultRouteModule>(
   importRouteModule: () => Promise<T>,
 ): Promise<T> {
-  // If a newer deployment was already detected, reload cleanly before fetching stale chunks.
+  // If a newer deployment was already detected, reload cleanly once before fetching stale chunks.
   if (isAppUpdateAvailable() && reloadOnce()) {
     return new Promise<never>(() => undefined);
   }
@@ -71,13 +90,16 @@ export async function loadRouteModule<T = DefaultRouteModule>(
   }
 }
 
-
 /**
  * Vite reports a failed preload of any dynamic import (a `lazy()` component, not only a route) with this event.
- * After a deployment the open page still asks for files of the build before, so it is reloaded once to get the new one.
+ * Background idle preloads never trigger a page reload; only user-initiated navigations/actions do.
  */
 export function recoverFromPreloadErrors() {
   window.addEventListener("vite:preloadError", (event) => {
+    if (suppressPreloadReload) {
+      event.preventDefault();
+      return;
+    }
     if (reloadOnce()) event.preventDefault();
   });
 }

@@ -8,7 +8,6 @@ import { router } from "@/app/router/router";
 import { Toaster as KitToaster } from "@perpix/ui/components/toast";
 import { RuntimeCleanup } from "@/features/app-runtime";
 import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
-import { BootSplash } from "@/features/boot-splash";
 import { PricingFeature, pricingFeatureAtom } from "@/features/pricing";
 import { QueryClientProvider } from "@tanstack/react-query";
 
@@ -37,7 +36,6 @@ function App() {
         <RuntimeCleanup />
         <PricingFeatureHost />
         <RouterProvider router={router} />
-        <BootSplash router={router} />
       </QueryClientProvider>
     </DirectionProvider>
   );

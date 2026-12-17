@@ -19,7 +19,6 @@ import {
 } from "@/features/auth";
 import { userQueryOptions } from "@/features/user/hooks/user-queries";
 import { queryClient } from "@/shared/lib/react-query";
-import LoadingSection from "@/shared/components/loading-section";
 
 import { loadRouteModule } from "./dynamic-import-recovery";
 
@@ -83,7 +82,7 @@ export const router = createBrowserRouter([
   {
     Component: RootLayout,
     errorElement: <RouteErrorFallback />,
-    hydrateFallbackElement: <LoadingSection variant="page" />,
+    hydrateFallbackElement: null,
     children: [
       {
         path: APP_ROUTES_KEY.app.path,

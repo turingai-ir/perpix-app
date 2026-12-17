@@ -1,4 +1,5 @@
 import { APP_ROUTES_KEY } from "./routes";
+import { setBackgroundPreloading } from "./dynamic-import-recovery";
 import { queryClient } from "@/shared/lib/react-query";
 import {
   dashboardTasksQueryOptions,
@@ -11,9 +12,14 @@ const warmed = new Set<string>();
 let idleScheduled = false;
 
 const preloadChunk = (key: string, load: () => Promise<unknown>) => {
-  void load().catch(() => {
-    warmed.delete(key);
-  });
+  setBackgroundPreloading(true);
+  void load()
+    .catch(() => {
+      warmed.delete(key);
+    })
+    .finally(() => {
+      setBackgroundPreloading(false);
+    });
 };
 
 const ROUTE_PRELOADERS: Record<string, () => void> = {
