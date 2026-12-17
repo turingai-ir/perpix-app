@@ -15,7 +15,7 @@ const packageJson = JSON.parse(
   version: string;
 };
 const appRelease = `${packageJson.name}@${packageJson.version}`;
-const appBuildId = `${packageJson.version}-${Date.now().toString(36)}`;
+const appBuildId = packageJson.version;
 const devAppOrigin = "http://localhost:5173";
 
 function versionManifestPlugin(version: string) {
