@@ -10,29 +10,47 @@ type NetworkInfo = { saveData?: boolean };
 const warmed = new Set<string>();
 let idleScheduled = false;
 
+const preloadChunk = (key: string, load: () => Promise<unknown>) => {
+  void load().catch(() => {
+    warmed.delete(key);
+  });
+};
+
 const ROUTE_PRELOADERS: Record<string, () => void> = {
   [APP_ROUTES_KEY.app.path]: () => {
-    void import("@/pages/(app)/page");
+    preloadChunk(APP_ROUTES_KEY.app.path, () => import("@/pages/(app)/page"));
     void queryClient.prefetchQuery(modelsQueryOptions());
     void queryClient.prefetchQuery(dashboardTasksQueryOptions());
   },
   [APP_ROUTES_KEY.generation.image.path]: () => {
-    void import("@/pages/(app)/generation/image/page");
+    preloadChunk(APP_ROUTES_KEY.generation.image.path, () =>
+      import("@/pages/(app)/generation/image/page"),
+    );
     void queryClient.prefetchQuery(modelsQueryOptions());
   },
   [APP_ROUTES_KEY.generation.video.path]: () => {
-    void import("@/pages/(app)/generation/video/page");
+    preloadChunk(APP_ROUTES_KEY.generation.video.path, () =>
+      import("@/pages/(app)/generation/video/page"),
+    );
     void queryClient.prefetchQuery(modelsQueryOptions());
   },
   [APP_ROUTES_KEY.gallery.path]: () => {
-    void import("@/pages/(app)/gallery/page");
+    preloadChunk(APP_ROUTES_KEY.gallery.path, () =>
+      import("@/pages/(app)/gallery/page"),
+    );
   },
   [APP_ROUTES_KEY.profile.root.path]: () => {
-    void import("@/pages/profile/layout");
-    void import("@/pages/profile/settings/page");
+    preloadChunk(APP_ROUTES_KEY.profile.root.path, () =>
+      Promise.all([
+        import("@/pages/profile/layout"),
+        import("@/pages/profile/settings/page"),
+      ]),
+    );
   },
   [APP_ROUTES_KEY.studio.path]: () => {
-    void import("@/pages/studio/page");
+    preloadChunk(APP_ROUTES_KEY.studio.path, () =>
+      import("@/pages/studio/page"),
+    );
   },
 };
 
