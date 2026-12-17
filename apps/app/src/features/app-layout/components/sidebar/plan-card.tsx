@@ -3,7 +3,6 @@ import {
   ArrowUpLeftIcon,
   CirclePlusIcon,
   CrownIcon,
-  LockIcon,
   SparklesIcon,
 } from "@animateicons/react/lucide";
 import { Badge } from "@perpix/ui/components/badge";
@@ -16,7 +15,6 @@ import {
   triggerChildIcons,
 } from "@perpix/ui/lib/icon-animation";
 import { usePlanTiers, usePricingFeature } from "@/features/pricing";
-import { useLockedModelCount } from "@/features/generation";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
@@ -38,7 +36,6 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { openPricingFeature } = usePricingFeature();
   const { tiers, isLoading, isError } = usePlanTiers();
-  const lockedModels = useLockedModelCount(["IMAGE", "VIDEO"]);
 
   if (isLoading) {
     return (
@@ -168,31 +165,6 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
         ) : null}
       </div>
 
-      {isFree ? (
-        <div className="space-y-2">
-          <p className="m-0 text-footnote leading-relaxed text-muted-foreground">
-            {lockedModels > 0
-              ? t(`${PREFIX}.freeHintLocked`, {
-                  count: lockedModels.toLocaleString("fa-IR"),
-                })
-              : t(`${PREFIX}.freeHint`)}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {["زیرنویس خودکار فارسی", "تایپوگرافی متحرک", "مدل‌های 4K"].map(
-              (perk) => (
-                <span
-                  key={perk}
-                  className="inline-flex items-center gap-1 rounded-full border border-foreground/10 bg-background/50 px-2 py-0.5 text-caption text-muted-foreground"
-                >
-                  <LockIcon className="size-2.5" aria-hidden />
-                  {perk}
-                </span>
-              ),
-            )}
-          </div>
-        </div>
-      ) : null}
-
       {!isFree && remainingRatio !== null ? (
         <Progress
           value={ratioPercent}
@@ -203,16 +175,10 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
         />
       ) : null}
 
-      {!isFree && !ctaLabel ? (
-        <p className="m-0 text-footnote leading-relaxed text-muted-foreground">
-          {t(`${PREFIX}.topHint`)}
-        </p>
-      ) : null}
-
       <Button
         type="button"
         variant="brand"
-        size="default"
+        size="sm"
         onClick={() => openPricingFeature({ kind: "caption" })}
         className="w-full justify-between"
       >
@@ -221,16 +187,14 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
       </Button>
 
       {ctaLabel ? (
-        <Button
+        <button
           type="button"
-          variant={tone === "expiring" ? "brand" : "outline"}
-          size="sm"
           onClick={() => openPricingFeature({ kind: "core" })}
-          className="w-full justify-between"
+          className="flex w-full cursor-pointer items-center justify-between px-1 text-caption font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <span>{ctaLabel}</span>
-          <ArrowUpLeftIcon aria-hidden="true" />
-        </Button>
+          <ArrowUpLeftIcon className="size-3.5" aria-hidden="true" />
+        </button>
       ) : null}
     </Card>
   );

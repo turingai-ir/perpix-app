@@ -75,21 +75,14 @@ export function StudioAiHero({ onCreate }: StudioAiHeroProps) {
           </Button>
         </div>
 
-        <ul className="grid w-full list-none grid-cols-1 gap-block p-0 text-start sm:grid-cols-3">
+        <ul className="flex flex-wrap items-center justify-center gap-2 list-none p-0">
           {CAPABILITIES.map(({ key, Icon }) => (
             <li
               key={key}
-              className="flex flex-col gap-1 rounded-card glass-flat p-3 sm:gap-group sm:p-inset"
+              className="inline-flex items-center gap-1.5 rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1.5 text-caption font-medium text-muted-foreground"
             >
-              <div className="flex size-8 items-center justify-center rounded-control bg-primary/10 text-primary">
-                <Icon className="size-4" aria-hidden />
-              </div>
-              <Typography variant="subhead" weight="semibold">
-                {t(`features.studio.list.capabilities.${key}.title`)}
-              </Typography>
-              <Typography variant="footnote" tone="muted">
-                {t(`features.studio.list.capabilities.${key}.description`)}
-              </Typography>
+              <Icon className="size-3.5 text-primary" aria-hidden />
+              <span>{t(`features.studio.list.capabilities.${key}.title`)}</span>
             </li>
           ))}
         </ul>

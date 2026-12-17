@@ -1,14 +1,7 @@
-import { useCallback, useState, type FC } from "react";
+import { useCallback, type FC } from "react";
 
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@perpix/ui/components/tabs";
 import { useDashboard } from "../hooks/use-dashboard";
 import { useDashboardOnboarding } from "../hooks/use-dashboard-onboarding";
-import { DashboardAccount } from "./dashboard-account";
 import { DashboardActivity } from "./dashboard-activity";
 import { DashboardCreativeCommand } from "./dashboard-creative-command";
 import { DashboardFiles } from "./dashboard-files";
@@ -16,30 +9,22 @@ import { DashboardHeroHeader } from "./dashboard-hero-header";
 import { DashboardModels } from "./dashboard-models";
 import { DashboardOnboardingGuide } from "./dashboard-onboarding-guide";
 import { DashboardResume } from "./dashboard-resume";
-import { DashboardTransactions } from "./dashboard-transactions";
 
 const EMPTY_PREVIEWS: Record<string, { preview_url?: string; download_url?: string }> = {};
-const EMPTY_TRANSACTIONS: never[] = [];
 
 export const DashboardPage: FC = () => {
-  const { t, pageRef, isOnline, account, content } = useDashboard();
+  const { pageRef, isOnline, account, content } = useDashboard();
   const {
     shouldShow: showOnboarding,
     minimized: onboardingMinimized,
     toggleMinimized,
     dismissOnboarding,
   } = useDashboardOnboarding(account.user);
-  const [activeTab, setActiveTab] = useState("activity");
   const { filesState, modelsState, tasksState } = content;
-  const { transactionsState } = account;
 
   const refetchFiles = useCallback(() => void filesState.refetch(), [filesState]);
   const refetchModels = useCallback(() => void modelsState.refetch(), [modelsState]);
   const refetchTasks = useCallback(() => void tasksState.refetch(), [tasksState]);
-  const refetchTransactions = useCallback(
-    () => void transactionsState.refetch(),
-    [transactionsState],
-  );
 
   const isUserLoading = account.userState.isPending && !account.user;
   const isWalletLoading = account.walletState.isPending && !account.wallet;
@@ -106,9 +91,8 @@ export const DashboardPage: FC = () => {
         {/* Active / Latest Task Resume Pill */}
         <DashboardResume task={content.tasks[0]} />
 
-        {/* Hide the empty "Recent Creations" box while the new-user guide is active. */}
-        {(!showOnboarding ||
-          content.files.length > 0 ||
+        {/* Recent Creations — only shown when the user has files or is loading/errored. */}
+        {(content.files.length > 0 ||
           content.filesState.isPending ||
           content.filesState.isError) && (
           <DashboardFiles
@@ -129,63 +113,17 @@ export const DashboardPage: FC = () => {
           lockedModelNames={content.lockedModelNames}
         />
 
-        {/* Native Segmented Tabs for Activity, Transactions & Account */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="min-w-0">
-          <TabsList variant="glass" className="w-full">
-            <TabsTrigger
-              value="activity"
-              className="min-w-0 flex-1 px-2 sm:px-4"
-            >
-              {t("pages.root.dashboard.activity.title")}
-            </TabsTrigger>
-            <TabsTrigger
-              value="transactions"
-              className="min-w-0 flex-1 px-2 sm:px-4"
-            >
-              {t("pages.root.dashboard.transactions.title")}
-            </TabsTrigger>
-            <TabsTrigger
-              value="account"
-              className="min-w-0 flex-1 px-2 sm:px-4"
-            >
-              {t("pages.root.dashboard.account.title")}
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="activity" className="mt-3">
-            {activeTab === "activity" && (
-              <DashboardActivity
-                isLoading={content.tasksState.isPending}
-                isError={content.tasksState.isError}
-                onRetry={refetchTasks}
-                tasks={content.tasks}
-              />
-            )}
-          </TabsContent>
-          <TabsContent value="transactions" className="mt-3">
-            {activeTab === "transactions" && (
-              <DashboardTransactions
-                isLoading={account.transactionsState.isPending}
-                isError={account.transactionsState.isError}
-                onRetry={refetchTransactions}
-                transactions={account.transactions ?? EMPTY_TRANSACTIONS}
-              />
-            )}
-          </TabsContent>
-          <TabsContent value="account" className="mt-3">
-            {activeTab === "account" && (
-              <DashboardAccount
-                isLoading={
-                  account.walletState.isPending ||
-                  account.subscriptionState.isPending
-                }
-                captionSubscription={account.captionSubscription}
-                subscription={account.subscription}
-                user={account.user}
-                wallet={account.wallet}
-              />
-            )}
-          </TabsContent>
-        </Tabs>
+        {/* Recent Activity — shown only when tasks exist or are loading/errored. */}
+        {(content.tasks.length > 0 ||
+          content.tasksState.isPending ||
+          content.tasksState.isError) && (
+          <DashboardActivity
+            isLoading={content.tasksState.isPending}
+            isError={content.tasksState.isError}
+            onRetry={refetchTasks}
+            tasks={content.tasks}
+          />
+        )}
       </div>
     </div>
   );
