@@ -1,4 +1,4 @@
-import Ajv from "ajv";
+import Ajv, { type ValidateFunction } from "ajv";
 
 import type { JsonSchemaProperty } from "@/features/dynamic-config/model";
 
@@ -8,15 +8,24 @@ type DurationProperty = JsonSchemaProperty & {
 };
 type DurationValue = string | number;
 
+const durationAjv = new Ajv({ strict: false, validateFormats: false });
+const validatorCache = new WeakMap<object, ValidateFunction>();
+
+const getDurationValidator = (property: DurationProperty): ValidateFunction => {
+  const cached = validatorCache.get(property);
+  if (cached) return cached;
+  const compiled = durationAjv.compile(property);
+  validatorCache.set(property, compiled);
+  return compiled;
+};
+
 export function getDurationOptions(property: DurationProperty) {
   const candidates = collectValues(property);
   if (!candidates?.length) return null;
 
   // Validate the complete property, not just a union branch or enum: bounds,
   // multiples and intersecting constraints still apply to every slider stop.
-  const validate = new Ajv({ strict: false, validateFormats: false }).compile(
-    property,
-  );
+  const validate = getDurationValidator(property);
   const values = [...new Set(candidates)].filter((value) => validate(value));
   if (!values.length) return null;
   const numericRange =

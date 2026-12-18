@@ -1,3 +1,5 @@
+import { convertImageInWorker } from "@/shared/lib/worker/media-utility-client";
+
 export function getClipboardImage(data: DataTransfer): File | null {
   return (
     Array.from(data.files).find((file) => file.type.startsWith("image/")) ??
@@ -31,24 +33,5 @@ export async function toClipboardImageFile(
 }
 
 async function convertClipboardImage(blob: Blob, outputType: string) {
-  const image = await createImageBitmap(blob);
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = image.width;
-    canvas.height = image.height;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Canvas is unavailable");
-    context.drawImage(image, 0, 0);
-    return await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (converted) =>
-          converted
-            ? resolve(converted)
-            : reject(new Error("Image conversion failed")),
-        outputType,
-      );
-    });
-  } finally {
-    image.close();
-  }
+  return convertImageInWorker(blob, outputType);
 }

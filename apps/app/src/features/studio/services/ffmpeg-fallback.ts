@@ -6,7 +6,7 @@ import {
 } from "mediabunny";
 import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
-import { fingerprintVideo } from "./fingerprint-video";
+import { computeBlobFingerprint as fingerprintVideo } from "@/shared/lib/worker/media-utility-client";
 import type { LocalAudioResult } from "./local-audio";
 import type { ProbedVideo } from "./video-probe";
 
