@@ -76,7 +76,7 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
       aria-label={t("pages.root.dashboard.onboarding.ariaLabel")}
       className="glass-flat flex flex-col gap-3 rounded-card border border-primary/20 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3"
     >
-      <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start">
+      <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-start">
         <div className="flex min-w-0 items-center gap-2">
           <span
             aria-hidden="true"
@@ -84,11 +84,20 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
           >
             <SparklesIcon className="size-4" />
           </span>
-          <div className="flex min-w-0 items-center gap-2">
-            <Typography variant="footnote" weight="bold" render={<h2 />}>
+          <div className="flex shrink-0 items-center gap-2">
+            <Typography
+              variant="footnote"
+              weight="bold"
+              render={<h2 />}
+              className="whitespace-nowrap"
+            >
               {t("pages.root.dashboard.onboarding.title")}
             </Typography>
-            <Badge variant="tinted" size="sm" className="tabular-nums">
+            <Badge
+              variant="tinted"
+              size="sm"
+              className="shrink-0 tabular-nums whitespace-nowrap"
+            >
               {completedCount}/{stations.length}
             </Badge>
           </div>
@@ -121,7 +130,7 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
       </div>
 
       {!minimized && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           {stations.map(({ id, title, path, done, Icon }) => (
             <Chip
               key={id}

@@ -77,7 +77,7 @@ export function DashboardCreationStations({
         aria-hidden="true"
         data-companion-anchor
         data-mood={mood}
-        className="pointer-events-none absolute end-5 -top-7 size-12"
+        className="pointer-events-none absolute end-5 -top-9 size-8"
       />
       <div className="relative z-1 grid grid-cols-3 gap-2.5 sm:gap-block">
         {STATIONS.map(({ mode, Icon, titleKey, hintKey }) => (

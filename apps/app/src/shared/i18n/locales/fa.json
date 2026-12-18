@@ -2156,18 +2156,6 @@
           "video": "ساخت ویدیو",
           "viewAll": "دیدن همه"
         },
-        "onboarding": {
-          "ariaLabel": "مسیر شروع پرپیکس",
-          "title": "شروع سریع",
-          "dismiss": "بستن راهنما",
-          "toggle": "نمایش یا جمع کردن راهنما",
-          "startNext": "شروع {{station}}",
-          "stations": {
-            "studio": "استودیو",
-            "image": "تصویر",
-            "video": "ویدیو"
-          }
-        },
         "welcome": {
           "defaultName": "رفیق",
           "eyebrow": "اینجا استودیوی توئه",
@@ -2227,6 +2215,16 @@
           }
         },
         "onboarding": {
+          "ariaLabel": "مسیر شروع پرپیکس",
+          "title": "شروع سریع",
+          "dismiss": "بستن راهنما",
+          "toggle": "نمایش یا جمع کردن راهنما",
+          "startNext": "شروع {{station}}",
+          "stations": {
+            "studio": "استودیو",
+            "image": "تصویر",
+            "video": "ویدیو"
+          },
           "botName": "دستیار پرپیکس",
           "stepIndicator": "قدم {{current}} از {{total}}",
           "skip": "رد کردن",
