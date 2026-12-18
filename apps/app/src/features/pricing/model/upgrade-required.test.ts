@@ -11,6 +11,44 @@ describe("parseUpgradeRequired", () => {
     ).toEqual({ kind: "caption", requiredScopes: ["studio:read"] });
   });
 
+  it("infers subtitle plans from studio/caption scopes or context when required_kind is omitted", () => {
+    expect(
+      parseUpgradeRequired({
+        required_scopes: ["studio:read"],
+      }),
+    ).toEqual({ kind: "caption", requiredScopes: ["studio:read"] });
+
+    expect(
+      parseUpgradeRequired(
+        {
+          required_scopes: ["some:scope"],
+        },
+        { defaultKind: "caption" },
+      ),
+    ).toEqual({ kind: "caption", requiredScopes: ["some:scope"] });
+
+    expect(
+      parseUpgradeRequired({
+        detail: {
+          required_kind: "caption",
+          required_scopes: ["caption:export"],
+        },
+      }),
+    ).toEqual({ kind: "caption", requiredScopes: ["caption:export"] });
+  });
+
+  it("keeps explicit core kind even in caption context", () => {
+    expect(
+      parseUpgradeRequired(
+        { required_kind: "core" },
+        { defaultKind: "caption" },
+      ),
+    ).toEqual({
+      kind: "core",
+      requiredScopes: [],
+    });
+  });
+
   it("falls back to the content plans for anything else", () => {
     expect(parseUpgradeRequired({ required_kind: "core" })).toEqual({
       kind: "core",

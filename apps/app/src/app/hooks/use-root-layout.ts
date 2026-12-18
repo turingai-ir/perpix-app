@@ -115,7 +115,16 @@ export function useRootLayout() {
         !isActiveSubscriptionRead(error)
       ) {
         const parsedError = await error.parseJson();
-        openPricingFeature(parseUpgradeRequired(parsedError));
+        const requestUrl =
+          typeof error.request === "string" ? error.request : error.request.url;
+        const isStudioContext =
+          window.location.pathname.startsWith("/studio") ||
+          /\/(studio|caption|transcript)/i.test(requestUrl);
+        openPricingFeature(
+          parseUpgradeRequired(parsedError, {
+            defaultKind: isStudioContext ? "caption" : "core",
+          }),
+        );
       }
 
       if (
