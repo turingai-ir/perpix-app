@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from "react";
-import { CheckIcon } from "@animateicons/react/lucide";
+import { CheckIcon, Trash2Icon } from "@animateicons/react/lucide";
 
 import { CaptionPreview } from "@perpix/caption-renderer/react";
+import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
@@ -19,6 +20,8 @@ interface PresetCardProps {
   durationMs: number;
   selected: boolean;
   onSelect: () => void;
+  onDelete?: () => void;
+  deleteLabel?: string;
 }
 
 /** One style: a looping preview of the caption's own words in it, its name, and a check when it is the one in use. */
@@ -28,6 +31,8 @@ export function PresetCard({
   durationMs,
   selected,
   onSelect,
+  onDelete,
+  deleteLabel,
 }: PresetCardProps) {
   const { t } = useAppTranslate();
   const itemRef = useRef<HTMLLIElement>(null);
@@ -38,7 +43,7 @@ export function PresetCard({
   );
   const timeMs = usePreviewTime(itemRef, sample.timeMs, durationMs, hovered);
   return (
-    <li ref={itemRef}>
+    <li ref={itemRef} className="relative">
       <Card
         variant="subtle"
         padding="sm"
@@ -89,6 +94,19 @@ export function PresetCard({
           {preset.name}
         </Typography>
       </Card>
+      {onDelete ? (
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="outline"
+          shape="pill"
+          aria-label={deleteLabel}
+          onClick={onDelete}
+          className="absolute start-2 top-2 size-7"
+        >
+          <Trash2Icon className="size-3.5" aria-hidden />
+        </Button>
+      ) : null}
     </li>
   );
 }

@@ -48,7 +48,7 @@ describe("text size", () => {
       height: 1080,
     });
 
-    expect(portrait.textScale).toBe(0.75);
+    expect(portrait.textScale).toBe(0.5);
     expect(wide.textScale).toBeUndefined();
     expect(square.textScale).toBeUndefined();
   });
@@ -57,6 +57,9 @@ describe("text size", () => {
     const caption = captionForVideo(video, spoken, canvas);
     const { textScale: _scale, ...without } = caption;
 
+    expect(
+      captionObjectSchema.parse({ ...caption, textScale: 0.25 }).textScale,
+    ).toBe(0.25);
     expect(
       captionObjectSchema.parse({ ...caption, textScale: 1.25 }).textScale,
     ).toBe(1.25);

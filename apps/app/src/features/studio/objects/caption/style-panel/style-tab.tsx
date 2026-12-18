@@ -11,6 +11,9 @@ import { SwitchRow } from "./switch-row";
 import { TextSizeRow } from "./text-size-row";
 import {
   toHexColor,
+  withActiveColor,
+  withKeyScale,
+  withPreviousColor,
   withShadow,
   withStrokeColor,
   withStrokeWidth,
@@ -84,6 +87,44 @@ export function StyleTab({ object, onChange }: StyleTabProps) {
           checked={shadow.enabled}
           onCheckedChange={(on) => set(withShadow(template, on))}
         />
+      </div>
+      <div className="divide-y divide-border/50 rounded-card glass-flat">
+        <ColorRow
+          label={t("features.studio.caption.styleControls.activeColor")}
+          value={toHexColor(
+            template.states.active.color ?? fill.color,
+            "#ffd400",
+          )}
+          onChange={(color) => set(withActiveColor(template, color))}
+        />
+        <ColorRow
+          label={t("features.studio.caption.styleControls.previousColor")}
+          value={toHexColor(
+            template.states.previous?.color ?? fill.color,
+            "#ffffff",
+          )}
+          onChange={(color) => set(withPreviousColor(template, color))}
+        />
+        <div className="flex flex-col gap-group p-inset">
+          <Typography render={<span />} variant="subhead" weight="medium">
+            {t("features.studio.caption.styleControls.keyScale")}
+          </Typography>
+          <Slider
+            aria-label={t("features.studio.caption.styleControls.keyScale")}
+            min={1}
+            max={1.6}
+            step={0.05}
+            value={Math.min(1.6, Math.max(1, template.roles.key?.scale ?? 1.2))}
+            onValueChange={(value) =>
+              set(
+                withKeyScale(
+                  template,
+                  Array.isArray(value) ? (value[0] ?? 1.2) : value,
+                ),
+              )
+            }
+          />
+        </div>
       </div>
       <Typography variant="footnote" tone="muted">
         {t("features.studio.caption.styleControls.presetHint")}

@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { SearchIcon } from "@animateicons/react/lucide";
+import { BookmarkPlusIcon, SearchIcon } from "@animateicons/react/lucide";
 
 import { sampleDurationMs, type PresetTag } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
 import { Chip, ChipGroup } from "@perpix/ui/components/chip";
 import { Input } from "@perpix/ui/components/input";
 import { Skeleton } from "@perpix/ui/components/skeleton";
+import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
+import type { SchemaCaptionTemplateInput } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionObject } from "../caption-model";
 import { sampleOf, withPreset } from "../caption-style";
 import { BUILT_IN_PRESETS } from "../presets/built-in";
-import { usePresets } from "../presets/use-presets";
+import { usePresetActions, usePresets } from "../presets/use-presets";
 import { ensureStudioFontsLoaded } from "../studio-fonts";
 import { groupPresets, presetCategories } from "./filter-presets";
 import { PresetCard } from "./preset-card";
@@ -35,7 +37,9 @@ interface TemplatesTabProps {
 export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
   const { t } = useAppTranslate();
   const presets = usePresets();
+  const presetActions = usePresetActions();
   const [query, setQuery] = useState("");
+  const [presetName, setPresetName] = useState("");
   const [tag, setTag] = useState<PresetTag | null>(null);
   // Some styles draw with the built-in sample fonts; a card drawn before they load would show a fallback.
   const [fontsReady, setFontsReady] = useState(false);
@@ -54,11 +58,65 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
   const groups = groupPresets(presets.data, query, BUILT_IN_PRESETS, tag);
   const categories = presetCategories(BUILT_IN_PRESETS);
 
+  const saveCurrentStyle = async () => {
+    const name = presetName.trim();
+    if (!name) return;
+    try {
+      const saved = await presetActions.save.mutateAsync({
+        name,
+        config: object.template as unknown as SchemaCaptionTemplateInput,
+      });
+      setPresetName("");
+      if (saved) onChange({ preset: saved.uuid });
+      toast.success(t("features.studio.caption.presetSaved"));
+    } catch {
+      toast.error(t("features.studio.caption.presetSaveFailed"));
+    }
+  };
+
+  const removePreset = async (uuid: string) => {
+    try {
+      await presetActions.remove.mutateAsync(uuid);
+      if (object.preset === uuid) onChange({ preset: undefined });
+      toast.success(t("features.studio.caption.presetDeleted"));
+    } catch {
+      toast.error(t("features.studio.caption.presetDeleteFailed"));
+    }
+  };
+
   return (
     <div
       className="flex flex-col gap-group"
       aria-busy={presets.isPending || !fontsReady}
     >
+      <form
+        className="flex items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void saveCurrentStyle();
+        }}
+      >
+        <Input
+          size="sm"
+          variant="glass"
+          maxLength={64}
+          value={presetName}
+          onChange={(event) => setPresetName(event.target.value)}
+          placeholder={t("features.studio.caption.savePresetPlaceholder")}
+          aria-label={t("features.studio.caption.savePresetPlaceholder")}
+        />
+        <Button
+          type="submit"
+          size="sm"
+          variant="outline"
+          disabled={!presetName.trim()}
+          loading={presetActions.save.isPending}
+          className="shrink-0 gap-1.5"
+        >
+          <BookmarkPlusIcon className="size-3.5" aria-hidden />
+          {t("features.studio.caption.savePresetAction")}
+        </Button>
+      </form>
       {presets.isPending || !fontsReady ? (
         <Skeleton
           className="h-36"
@@ -146,6 +204,18 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
                       preset: preset.uuid,
                       template: withPreset(object.template, preset.config),
                     })
+                  }
+                  onDelete={
+                    key === "mine"
+                      ? () => void removePreset(preset.uuid)
+                      : undefined
+                  }
+                  deleteLabel={
+                    key === "mine"
+                      ? t("features.studio.caption.deletePreset", {
+                          name: preset.name,
+                        })
+                      : undefined
                   }
                 />
               ))}

@@ -189,4 +189,17 @@ describe("layoutPage", () => {
     expect(layout.centerX).toBeCloseTo(1920 / 2, 5);
     expect(layout.centerY).toBeGreaterThan(1080 * 0.7);
   });
+
+  it("rebalances wrapped lines to avoid a lonely single-word last line", () => {
+    const base = template({ maxWidth: 0.5 });
+    const layout = layoutPage({
+      template: base,
+      texts: ["one", "two", "three", "four", "five"],
+      widths: [100, 100, 100, 100, 100],
+      direction: "ltr",
+      width: 1000,
+      height: 1080,
+    });
+    expect(layout.rows.map((r) => r.indices.length)).toEqual([3, 2]);
+  });
 });

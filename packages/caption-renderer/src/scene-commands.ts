@@ -2,6 +2,7 @@ import type { Transform } from "./animators";
 import type { Bounds, Command, Paint } from "./display-list";
 import type { FrameState, TextPaint } from "./frame-state";
 import type { PageScene, SceneWord } from "./page-scene";
+import { rowSlidingCommands } from "./sliding-highlight";
 
 /** Where a word's middle is once the page, its line and the word itself have moved. */
 export interface WordPosition {
@@ -77,6 +78,8 @@ const textCommand = (
 const wordCommands = (
   scene: PageScene,
   word: SceneWord,
+  wordIndex: number,
+  handledSliding: ReadonlySet<string>,
   state: FrameState["words"][number],
   restX: number,
   timeMs: number,
@@ -110,6 +113,7 @@ const wordCommands = (
   const drawDecorations = (layer: "behind" | "above") => {
     word.decorations.forEach(({ prepared }, i) => {
       if (prepared.layer !== layer) return;
+      if (handledSliding.has(`${wordIndex}:${i}`)) return;
       const { on, progress, exit } = state.decorations[i]!;
       if (!on && exit > 0) {
         out.push(
@@ -261,6 +265,7 @@ export const sceneCommands = (
         },
       }),
     );
+    const handledSliding = rowSlidingCommands(scene, frame, row.indices, out);
     for (const wordIndex of row.order) {
       const word = scene.words[wordIndex]!;
       const state = frame.words[wordIndex]!;
@@ -279,7 +284,16 @@ export const sceneCommands = (
           lineTransform.y * fontSize +
           state.wrap.y * fontSize,
       };
-      wordCommands(scene, word, state, restX, timeMs, out);
+      wordCommands(
+        scene,
+        word,
+        wordIndex,
+        handledSliding,
+        state,
+        restX,
+        timeMs,
+        out,
+      );
     }
     out.push({ op: "pop" });
   });

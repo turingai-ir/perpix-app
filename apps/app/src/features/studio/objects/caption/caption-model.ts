@@ -53,10 +53,10 @@ export const highlightSchema = z.object({
 });
 export type CaptionHighlight = z.infer<typeof highlightSchema>;
 
-export const TEXT_SCALE = { min: 0.5, max: 1.5, step: 0.05 } as const;
+export const TEXT_SCALE = { min: 0.25, max: 1.5, step: 0.05 } as const;
 
 /** The styles are sized by the frame's height, which makes them too large for a tall, narrow one. */
-const PORTRAIT_TEXT_SCALE = 0.75;
+const PORTRAIT_TEXT_SCALE = 0.5;
 
 /**
  * The words of a video, drawn in a template over the whole canvas. Their times are in milliseconds in the video's

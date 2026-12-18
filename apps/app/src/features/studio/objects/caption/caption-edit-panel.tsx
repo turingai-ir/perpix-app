@@ -11,9 +11,12 @@ import {
   BookOpenIcon,
   DownloadIcon,
   RotateCcwIcon,
+  SearchIcon,
+  SparklesIcon,
 } from "@animateicons/react/lucide";
 import type { CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
@@ -33,6 +36,7 @@ import {
 } from "./caption-words";
 import { wordCorrections } from "./dictionary/corrections";
 import { overlayWords } from "./highlight/overlay";
+import { cleanCaptionWords, normalizeSearch } from "./persian-cleanup";
 import { downloadSrt } from "./subtitle-files";
 import { suggestTerms, type TermSuggestion } from "./dictionary/dictionary";
 import { DictionaryPanel } from "./dictionary/dictionary-panel";
@@ -103,6 +107,7 @@ export function CaptionEditPanel({
   const { t } = useAppTranslate();
   const keyboard = useKeyboardViewport();
   const [picked, setPicked] = useState(0);
+  const [query, setQuery] = useState("");
   const selected = Math.min(picked, Math.max(0, words.length - 1));
   const phrases = useMemo(() => phraseRanges(words), [words]);
   const latest = useRef(words);
@@ -122,6 +127,15 @@ export function CaptionEditPanel({
     () => overlayWords(words, highlight),
     [words, highlight],
   );
+  const needle = normalizeSearch(query);
+  const visiblePhrases = useMemo(() => {
+    if (!needle) return phrases;
+    return phrases.filter(({ from, to }) =>
+      displayWords
+        .slice(from, to)
+        .some((item) => normalizeSearch(item.text).includes(needle)),
+    );
+  }, [phrases, displayWords, needle]);
   const word = displayWords[selected];
 
   const seekWord = (index: number, startPlaying = false) => {
@@ -144,6 +158,20 @@ export function CaptionEditPanel({
   useEffect(() => {
     if (open) opened.current = latest.current.map((item) => item.text);
   }, [open]);
+
+  const cleanText = () => {
+    const { words: next, changed } = cleanCaptionWords(latest.current);
+    if (changed === 0) {
+      toast.info(t("features.studio.caption.cleanupNone"));
+      return;
+    }
+    push(next);
+    toast.success(
+      t("features.studio.caption.cleanupDone", {
+        count: changed.toLocaleString("fa-IR"),
+      }),
+    );
+  };
 
   const saveSubtitles = async () => {
     setDownloading(true);
@@ -233,6 +261,15 @@ export function CaptionEditPanel({
                   size="sm"
                   variant="ghost"
                   className="gap-1.5"
+                  onClick={cleanText}
+                >
+                  <SparklesIcon className="size-3.5" aria-hidden />
+                  {t("features.studio.caption.cleanupAction")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="gap-1.5"
                   loading={downloading}
                   onClick={() => void saveSubtitles()}
                 >
@@ -265,8 +302,29 @@ export function CaptionEditPanel({
           </div>
         }
       >
+        {words.length > 0 ? (
+          <div className="mb-3">
+            <Input
+              size="sm"
+              variant="glass"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("features.studio.caption.searchWords")}
+              aria-label={t("features.studio.caption.searchWords")}
+              startIcon={<SearchIcon aria-hidden />}
+              clearable
+              onClear={() => setQuery("")}
+              clearLabel={t("features.studio.caption.clearSearch")}
+            />
+          </div>
+        ) : null}
+        {needle && visiblePhrases.length === 0 ? (
+          <Typography render={<output />} variant="footnote" tone="muted">
+            {t("features.studio.caption.noWordsFound")}
+          </Typography>
+        ) : null}
         <ol className="flex flex-col gap-2" data-testid="caption-words">
-          {phrases.map(({ from, to }) => (
+          {visiblePhrases.map(({ from, to }) => (
             <li
               key={from}
               className="flex flex-col gap-1.5 rounded-card border border-foreground/8 bg-foreground/[0.03] p-2.5"

@@ -3,6 +3,9 @@ import { normalizeTemplate } from "@perpix/caption-renderer";
 
 import {
   toHexColor,
+  withActiveColor,
+  withKeyScale,
+  withPreviousColor,
   withShadow,
   withStrokeWidth,
   withTextColor,
@@ -36,5 +39,18 @@ describe("template edits", () => {
     const base = normalizeTemplate(undefined);
     expect(withStrokeWidth(base, -3).base.stroke.width).toBe(0);
     expect(withShadow(base, true).base.shadow.enabled).toBe(true);
+  });
+
+  it("updates active/previous colours and clamps key word scale", () => {
+    const base = normalizeTemplate(undefined);
+    expect(withActiveColor(base, "#00ff00").states.active.color).toBe(
+      "#00ff00",
+    );
+    expect(withPreviousColor(base, "#cccccc").states.previous?.color).toBe(
+      "#cccccc",
+    );
+    expect(withKeyScale(base, 0.5).roles.key?.scale).toBe(1);
+    expect(withKeyScale(base, 1.35).roles.key?.scale).toBe(1.35);
+    expect(withKeyScale(base, 2.5).roles.key?.scale).toBe(1.6);
   });
 });

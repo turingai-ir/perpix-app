@@ -24,11 +24,11 @@ const range = (html: string) =>
   html.match(/<input[^>]*type="range"[^>]*>/)?.[0];
 
 describe("caption text size row", () => {
-  it("is a named slider from half to one and a half", () => {
+  it("is a named slider from a quarter to one and a half", () => {
     const html = render(0.75);
 
     expect(html).toContain("features.studio.caption.styleControls.textSize");
-    expect(range(html)).toContain('min="50"');
+    expect(range(html)).toContain('min="25"');
     expect(range(html)).toContain('max="150"');
     expect(range(html)).toContain('value="75"');
     expect(html).toContain(

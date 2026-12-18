@@ -194,6 +194,25 @@ export const layoutPage = ({
   const widthOf = (indices: number[]) =>
     indices.reduce((sum, index) => sum + (widths[index] ?? 0), 0) +
     space * Math.max(0, indices.length - 1);
+
+  // Rebalance wrapped rows from bottom up so short orphan last lines pull words down cleanly.
+  for (let i = grouped.length - 1; i > 0; i -= 1) {
+    const prev = grouped[i - 1]!;
+    const curr = grouped[i]!;
+    while (prev.length > 1) {
+      const candidate = prev[prev.length - 1]!;
+      const nextCurr = [candidate, ...curr];
+      const nextPrev = prev.slice(0, -1);
+      const currW = widthOf(curr);
+      const prevW = widthOf(prev);
+      const nextCurrW = widthOf(nextCurr);
+      const nextPrevW = widthOf(nextPrev);
+      if (nextCurrW > limit) break;
+      if (Math.abs(nextPrevW - nextCurrW) >= Math.abs(prevW - currW)) break;
+      prev.pop();
+      curr.unshift(candidate);
+    }
+  }
   const blockWidth = Math.max(...grouped.map(widthOf), 0);
   const blockHeight = grouped.length * lineHeight;
 
