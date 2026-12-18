@@ -6,7 +6,7 @@ import {
   clearPendingUploads,
   clearUploadSession,
 } from "@/features/file-manager";
-import { clearPersistedQueryCache } from "@/shared/lib/query-persistence";
+import { clearUserAppStorage } from "@/shared/lib/app-storage";
 import { purgeStudioData } from "@/features/studio/session";
 
 /**
@@ -17,7 +17,7 @@ import { purgeStudioData } from "@/features/studio/session";
 onSessionEnded((reason) => {
   void queryClient.cancelQueries();
   queryClient.clear();
-  void clearPersistedQueryCache();
+  void clearUserAppStorage();
   clearPaymentSession();
   clearUploadSession();
   clearPendingUploads();

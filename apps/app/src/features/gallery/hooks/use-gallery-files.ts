@@ -6,18 +6,13 @@ import {
 } from "@/features/file-manager";
 import { useInfiniteScroll } from "@/shared/hooks/use-infinite-scroll";
 
+import { getPref, setPref } from "@/shared/lib/app-storage";
 import { galleryContentTypes, getGalleryFiles } from "../model/gallery";
 import type { GalleryFilter } from "../model/types";
 
-const FILTER_KEY = "perpix:gallery-filter";
-
 function readFilter(): GalleryFilter {
-  try {
-    const val = window.sessionStorage.getItem(FILTER_KEY);
-    if (val === "all" || val === "image" || val === "video") return val;
-  } catch {
-    // Ignore storage errors.
-  }
+  const val = getPref<string>("gallery:filter", "all");
+  if (val === "all" || val === "image" || val === "video") return val;
   return "all";
 }
 
@@ -26,11 +21,7 @@ export const useGalleryFiles = () => {
     useState<GalleryFilter>(readFilter);
   const setActiveFilter = (next: GalleryFilter) => {
     setActiveFilterState(next);
-    try {
-      window.sessionStorage.setItem(FILTER_KEY, next);
-    } catch {
-      // Ignore storage errors.
-    }
+    setPref("gallery:filter", next);
   };
   const userFilesState = useInfiniteUserFiles({
     contentTypes: galleryContentTypes[activeFilter],

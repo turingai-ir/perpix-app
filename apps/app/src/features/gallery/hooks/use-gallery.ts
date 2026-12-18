@@ -2,25 +2,15 @@ import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useAppTranslate } from "@/shared/hooks";
 import { useBackDismiss } from "@/shared/hooks/use-back-dismiss";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { getPref, setPref } from "@/shared/lib/app-storage";
 import { useGalleryFiles } from "./use-gallery-files";
 
-const SORT_KEY = "perpix:gallery-sort";
-const COMPACT_KEY = "perpix:gallery-compact";
-
 function readSort(): string {
-  try {
-    return window.sessionStorage.getItem(SORT_KEY) || "original";
-  } catch {
-    return "original";
-  }
+  return getPref("gallery:sort", "original") || "original";
 }
 
 function readCompact(): boolean {
-  try {
-    return window.sessionStorage.getItem(COMPACT_KEY) === "1";
-  } catch {
-    return false;
-  }
+  return getPref("gallery:compact", false);
 }
 
 export function useGallery() {
@@ -36,20 +26,12 @@ export function useGallery() {
 
   const setSort = useCallback((value: string) => {
     setSortState(value);
-    try {
-      window.sessionStorage.setItem(SORT_KEY, value);
-    } catch {
-      // Ignore storage errors.
-    }
+    setPref("gallery:sort", value);
   }, []);
 
   const setCompact = useCallback((value: boolean) => {
     setCompactState(value);
-    try {
-      window.sessionStorage.setItem(COMPACT_KEY, value ? "1" : "0");
-    } catch {
-      // Ignore storage errors.
-    }
+    setPref("gallery:compact", value);
   }, []);
 
   const visible = useMemo(() => {

@@ -1,25 +1,16 @@
+import { getPref, setPref } from "@/shared/lib/app-storage";
 import {
   DEFAULT_EXPORT_QUALITY,
   isExportQuality,
   type ExportQuality,
 } from "../model/export-quality";
 
-const KEY = "studio-v2:export-quality";
-
-/** The quality the user chose last on this device. */
+/** The quality the user chose last on this device (unified versioned IndexedDB storage). */
 export const storedExportQuality = (): ExportQuality => {
-  try {
-    const stored = localStorage.getItem(KEY);
-    return isExportQuality(stored) ? stored : DEFAULT_EXPORT_QUALITY;
-  } catch {
-    return DEFAULT_EXPORT_QUALITY;
-  }
+  const stored = getPref<string>("studio:export-quality", DEFAULT_EXPORT_QUALITY);
+  return isExportQuality(stored) ? stored : DEFAULT_EXPORT_QUALITY;
 };
 
 export const rememberExportQuality = (quality: ExportQuality) => {
-  try {
-    localStorage.setItem(KEY, quality);
-  } catch {
-    // Storage is not available: the choice lasts until the page is left.
-  }
+  setPref("studio:export-quality", quality);
 };
