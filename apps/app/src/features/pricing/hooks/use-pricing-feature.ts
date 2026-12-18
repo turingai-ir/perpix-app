@@ -15,9 +15,12 @@ export function usePricingFeature(): PricingFeatureApi {
 
   const openPricingFeature = useCallback(
     (options?: OpenPricingFeatureOptions) => {
+      const inStudio =
+        typeof window !== "undefined" &&
+        window.location.pathname.startsWith("/studio");
       setPricingFeature({
         open: true,
-        kind: options?.kind ?? "core",
+        kind: options?.kind ?? (inStudio ? "caption" : "core"),
         requiredModelNames: options?.requiredModelNames ?? [],
         requiredScopes: options?.requiredScopes ?? [],
       });

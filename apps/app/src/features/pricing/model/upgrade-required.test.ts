@@ -37,6 +37,18 @@ describe("parseUpgradeRequired", () => {
     ).toEqual({ kind: "caption", requiredScopes: ["caption:export"] });
   });
 
+  it("prefers caption when required_scopes are studio/caption scopes even if required_kind is core", () => {
+    expect(
+      parseUpgradeRequired({
+        required_kind: "core",
+        required_scopes: ["studio:read"],
+      }),
+    ).toEqual({
+      kind: "caption",
+      requiredScopes: ["studio:read"],
+    });
+  });
+
   it("keeps explicit core kind even in caption context", () => {
     expect(
       parseUpgradeRequired(

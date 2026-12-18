@@ -30,12 +30,10 @@ export const parseUpgradeRequired = (
     : [];
 
   let kind: "core" | "caption";
-  if (record.required_kind === "caption") {
+  if (record.required_kind === "caption" || scopes.some(isCaptionScope)) {
     kind = "caption";
   } else if (record.required_kind === "core") {
     kind = "core";
-  } else if (scopes.some(isCaptionScope)) {
-    kind = "caption";
   } else {
     kind = context?.defaultKind ?? "core";
   }
