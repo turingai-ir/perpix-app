@@ -5,7 +5,7 @@ import { Typography } from "@perpix/ui/components/typography";
 interface ChoiceRowProps<T extends string | number> {
   label: string;
   choices: readonly { value: T; label: string }[];
-  value: T;
+  value?: T;
   onChoose: (value: T) => void;
 }
 
@@ -24,11 +24,12 @@ export function ChoiceRow<T extends string | number>({
       <Typography render={<h3 />} variant="subhead" weight="medium">
         {label}
       </Typography>
-      <ButtonGroup variant="outline" aria-label={label}>
+      <ButtonGroup variant="outline" className="min-w-44" aria-label={label}>
         {choices.map((choice) => (
           <Button
             key={choice.value}
             size="sm"
+            className="flex-1"
             variant={choice.value === value ? "tinted" : "plain"}
             aria-pressed={choice.value === value}
             onClick={() => onChoose(choice.value)}

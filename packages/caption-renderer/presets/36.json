@@ -1,6 +1,9 @@
 {
   "name": "یخی",
-  "tags": ["glow", "cinematic"],
+  "tags": [
+    "glow",
+    "cinematic"
+  ],
   "sort_order": 36,
   "schema_version": 1,
   "config": {
@@ -86,9 +89,18 @@
         "staggerMs": 0,
         "ease": "power2.out",
         "props": {
-          "opacity": [0, 1],
-          "blur": [16, 0],
-          "scale": [1.08, 1]
+          "opacity": [
+            0,
+            1
+          ],
+          "blur": [
+            16,
+            0
+          ],
+          "scale": [
+            1.08,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -104,7 +116,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -112,11 +126,13 @@
         "from": "page",
         "durationMs": 360,
         "delayMs": 0,
-        "staggerMs": 70,
+        "staggerMs": 0,
         "ease": "power2.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.7, 1]
+          "scale": [
+            0.7,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -125,6 +141,36 @@
           "scale": 0
         },
         "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "active",
+        "from": "page",
+        "durationMs": 220,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power3.out",
+        "props": {
+          "glow": [
+            0,
+            0.65
+          ]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#7fd3ff",
         "seed": 1,
         "after": "revert",
         "periodMs": 1200
@@ -143,7 +189,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -161,8 +210,12 @@
       {
         "kind": "shine",
         "select": {
-          "roles": ["key"],
-          "states": ["active"]
+          "roles": [
+            "key"
+          ],
+          "states": [
+            "active"
+          ]
         },
         "color": "#ffffff",
         "size": 10,

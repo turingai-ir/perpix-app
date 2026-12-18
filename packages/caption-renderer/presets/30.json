@@ -1,6 +1,9 @@
 {
   "name": "دایره دست‌کشیده",
-  "tags": ["education", "playful"],
+  "tags": [
+    "education",
+    "playful"
+  ],
   "sort_order": 30,
   "schema_version": 1,
   "config": {
@@ -85,8 +88,14 @@
         "staggerMs": 0,
         "ease": "power3.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.92, 1]
+          "opacity": [
+            0,
+            1
+          ],
+          "scale": [
+            0.92,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -102,7 +111,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -110,11 +121,43 @@
         "from": "page",
         "durationMs": 300,
         "delayMs": 0,
-        "staggerMs": 70,
+        "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.6, 1]
+          "scale": [
+            0.6,
+            1
+          ]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "active",
+        "from": "page",
+        "durationMs": 180,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "y": [
+            0,
+            -0.04
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -141,7 +184,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -159,8 +205,10 @@
       {
         "kind": "circle",
         "select": {
-          "roles": ["key"],
-          "states": ["active", "spoken"]
+          "roles": [
+            "key"
+          ],
+          "states": []
         },
         "color": "#ff3b30",
         "size": 6,

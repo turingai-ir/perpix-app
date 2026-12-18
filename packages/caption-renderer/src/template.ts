@@ -117,7 +117,7 @@ export interface Animator {
 
 export interface Decoration {
   kind: DecorationKind;
-  /** Empty roles mean every role; empty states mean every state (the decoration shows once its word is said). */
+  /** Empty roles mean every role; empty states mean every state (visible from the start of the page). */
   select: { roles: string[]; states: WordStateName[] };
   color: string;
   /** Thickness of an underline or marker, or the padding of a pill, in px for a 1080-high frame. */
@@ -202,7 +202,7 @@ export interface CaptionTemplate {
     padding: number;
     radius: number;
   };
-  states: Record<WordStateName, StateStyle>;
+  states: Record<WordStateName, StateStyle> & { previous?: StateStyle };
   roles: Record<string, RoleStyle>;
   roleRules: RoleRule[];
   animators: Animator[];

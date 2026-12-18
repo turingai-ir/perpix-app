@@ -1,6 +1,8 @@
 {
   "name": "نئون درخشان",
-  "tags": ["glow"],
+  "tags": [
+    "glow"
+  ],
   "sort_order": 14,
   "schema_version": 1,
   "config": {
@@ -85,7 +87,10 @@
         "staggerMs": 0,
         "ease": "power2.out",
         "props": {
-          "opacity": [0, 1]
+          "opacity": [
+            0,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -101,7 +106,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -112,8 +119,10 @@
         "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.6, 1]
+          "scale": [
+            0.6,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -129,7 +138,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -140,7 +151,10 @@
         "staggerMs": 0,
         "ease": "power2.out",
         "props": {
-          "glow": [0, 1]
+          "glow": [
+            0,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -167,7 +181,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,

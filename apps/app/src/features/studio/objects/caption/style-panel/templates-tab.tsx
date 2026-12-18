@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { SearchIcon } from "@animateicons/react/lucide";
 
-import type { PresetTag } from "@perpix/caption-renderer";
+import { sampleDurationMs, type PresetTag } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
 import { Chip, ChipGroup } from "@perpix/ui/components/chip";
 import { Input } from "@perpix/ui/components/input";
@@ -45,6 +45,10 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
       .then(() => setFontsReady(true));
   }, []);
   const sample = useMemo(() => sampleOf(object.words), [object.words]);
+  const durationMs = useMemo(
+    () => sampleDurationMs(sample.words),
+    [sample.words],
+  );
   const all = groupPresets(presets.data, "", BUILT_IN_PRESETS);
   const total = all.reduce((sum, group) => sum + group.items.length, 0);
   const groups = groupPresets(presets.data, query, BUILT_IN_PRESETS, tag);
@@ -130,19 +134,21 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
               {title}
             </Typography>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-group">
-              {items.map((preset) => {
-                const template = withPreset(object.template, preset.config);
-                return (
-                  <PresetCard
-                    key={preset.uuid}
-                    preset={preset}
-                    template={template}
-                    sample={sample}
-                    selected={object.preset === preset.uuid}
-                    onSelect={() => onChange({ preset: preset.uuid, template })}
-                  />
-                );
-              })}
+              {items.map((preset) => (
+                <PresetCard
+                  key={preset.uuid}
+                  preset={preset}
+                  sample={sample}
+                  durationMs={durationMs}
+                  selected={object.preset === preset.uuid}
+                  onSelect={() =>
+                    onChange({
+                      preset: preset.uuid,
+                      template: withPreset(object.template, preset.config),
+                    })
+                  }
+                />
+              ))}
             </ul>
           </section>
         );

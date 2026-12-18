@@ -80,7 +80,7 @@ export function AutoCaptionPanel({
   useEffect(() => () => running.current?.abort(), []);
 
   const { run, stage } = useVideoWords(designId);
-  const presets = usePresets();
+  const presets = usePresets(open);
   const isLocal = video.source.kind === "local";
 
   const dictionary = useDictionary(open);

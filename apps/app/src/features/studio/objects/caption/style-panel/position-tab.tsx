@@ -13,10 +13,21 @@ interface PositionTabProps {
   onChange: (patch: Partial<CaptionObject>) => void;
 }
 
+/** Tolerance in canvas pixels before treating a caption as manually moved off its anchor. */
+const DRAG_TOLERANCE = 4;
+
 /** Where the caption sits, and whether it stays clear of the social apps' buttons. */
 export function PositionTab({ object, canvas, onChange }: PositionTabProps) {
   const { t } = useAppTranslate();
   const { template } = object;
+  const centered = canvas
+    ? { x: canvas.width / 2, y: canvas.height / 2 }
+    : undefined;
+  const moved = Boolean(
+    centered &&
+    (Math.abs(object.x - centered.x) > DRAG_TOLERANCE ||
+      Math.abs(object.y - centered.y) > DRAG_TOLERANCE),
+  );
   const choices = ANCHORS.map((anchor) => ({
     value: anchor,
     label: t(`features.studio.caption.anchors.${anchor}`),
@@ -26,11 +37,11 @@ export function PositionTab({ object, canvas, onChange }: PositionTabProps) {
       <ChoiceRow
         label={t("features.studio.caption.position")}
         choices={choices}
-        value={template.layout.anchor}
+        value={moved ? undefined : template.layout.anchor}
         onChoose={(anchor) =>
           onChange({
             template: withAnchor(template, anchor),
-            ...(canvas ? { x: canvas.width / 2, y: canvas.height / 2 } : {}),
+            ...centered,
           })
         }
       />
@@ -39,7 +50,10 @@ export function PositionTab({ object, canvas, onChange }: PositionTabProps) {
         hint={t("features.studio.caption.safeZoneHint")}
         checked={template.layout.safeZone === "reels"}
         onCheckedChange={(reels) =>
-          onChange({ template: withSafeZone(template, reels) })
+          onChange({
+            template: withSafeZone(template, reels),
+            ...centered,
+          })
         }
       />
     </div>

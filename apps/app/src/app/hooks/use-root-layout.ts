@@ -23,14 +23,23 @@ const AUTH_ENDPOINT_PREFIX = "/api/v1/auth/";
 const AUTH_ENDPOINTS_WITH_OWN_ERRORS = "api-tokens";
 
 /**
- * Reading the plan of a user who has none answers 426. That is state, not a blocked action: opening the plans for it
- * would throw them at the user on load and again after every refetch, however often they close them.
+ * Reading the plan of a user who has none answers 426, and listing caption presets already falls back to the
+ * built-in gallery with an inline retry. Neither is a blocked user action: opening the plans for them would
+ * throw the sheet over the editor on load and again after every refetch, however often the user closes it.
  */
-const isActiveSubscriptionRead = (error: FetchHttpError): boolean => {
+const isSilentUpgradeRead = (error: FetchHttpError): boolean => {
+  const method =
+    typeof error.request === "string"
+      ? "get"
+      : error.request.method.toLowerCase();
+  if (method !== "get") return false;
   const url =
     typeof error.request === "string" ? error.request : error.request.url;
   const { pathname } = new URL(url, window.location.origin);
-  return pathname.endsWith("/user/subscription/active");
+  return (
+    pathname.endsWith("/user/subscription/active") ||
+    pathname.endsWith("/studio/caption-presets")
+  );
 };
 
 const isAuthEndpointError = (error: unknown): boolean => {
@@ -105,6 +114,26 @@ export function useRootLayout() {
         error instanceof FetchHttpError &&
         error.response.status >= HttpStatus.INTERNAL_SERVER_ERROR
       ) {
+        const isNonGet =
+          typeof error.request !== "string" &&
+          error.request.method.toLowerCase() !== "get";
+        // An unavailable service on a mutation carries a message written for the user (say, a model not switched on).
+        if (
+          isNonGet &&
+          error.response.status === HttpStatus.SERVICE_UNAVAILABLE
+        ) {
+          let message = t("common.fetchErrors.serverError");
+          try {
+            const parseError = await error.response.clone().json();
+            if (typeof parseError?.detail === "string") {
+              message = parseError.detail;
+            }
+          } catch {
+            /* empty */
+          }
+          toast.error(message);
+          return;
+        }
         toastErrorOnce("server", t("common.fetchErrors.serverError"));
         return;
       }
@@ -112,7 +141,7 @@ export function useRootLayout() {
       if (
         error instanceof FetchHttpError &&
         error.response.status === HttpStatus.UPGRADE_REQUIRED &&
-        !isActiveSubscriptionRead(error)
+        !isSilentUpgradeRead(error)
       ) {
         const parsedError = await error.parseJson();
         const requestUrl =
@@ -176,22 +205,6 @@ export function useRootLayout() {
           } catch {
             /* empty */
           }
-        }
-        if (error.response.status === HttpStatus.INTERNAL_SERVER_ERROR) {
-          toast.error(t("common.fetchErrors.serverError"));
-        }
-        // An unavailable service carries a message written for the user (say, a model not switched on).
-        if (error.response.status === HttpStatus.SERVICE_UNAVAILABLE) {
-          let message = t("common.fetchErrors.serverError");
-          try {
-            const parseError = await error.response.clone().json();
-            if (typeof parseError?.detail === "string") {
-              message = parseError.detail;
-            }
-          } catch {
-            /* empty */
-          }
-          toast.error(message);
         }
       }
     };

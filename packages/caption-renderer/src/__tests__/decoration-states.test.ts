@@ -38,8 +38,8 @@ describe("a decoration's states", () => {
     expect(decorationAt(everyState, 1000).on).toBe(true);
   });
 
-  it("is uncovered once its word is said, and stays", () => {
-    expect(decorationAt(everyState, 100).progress).toBe(0);
+  it("is visible from the start of the page and stays when no state is named", () => {
+    expect(decorationAt(everyState, 100).progress).toBe(1);
     expect(decorationAt(everyState, 1000).progress).toBe(1);
   });
 

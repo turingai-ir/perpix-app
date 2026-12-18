@@ -1,6 +1,8 @@
 {
   "name": "آب‌نبات",
-  "tags": ["playful"],
+  "tags": [
+    "playful"
+  ],
   "sort_order": 44,
   "schema_version": 1,
   "config": {
@@ -26,7 +28,12 @@
           "from": "#ffffff",
           "to": "#9ad1ff"
         },
-        "palette": ["#ff8fc7", "#8fd3ff", "#ffe27a", "#a8f0a0"]
+        "palette": [
+          "#ff8fc7",
+          "#8fd3ff",
+          "#ffe27a",
+          "#a8f0a0"
+        ]
       },
       "stroke": {
         "width": 10,
@@ -85,7 +92,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [0, 1]
+          "opacity": [
+            0,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -112,8 +122,14 @@
         "staggerMs": 60,
         "ease": "bounce.out",
         "props": {
-          "opacity": [0, 1],
-          "y": [-1.2, 0]
+          "opacity": [
+            0,
+            1
+          ],
+          "y": [
+            -1.2,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -129,7 +145,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -137,11 +155,43 @@
         "from": "page",
         "durationMs": 300,
         "delayMs": 0,
-        "staggerMs": 70,
+        "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.5, 1]
+          "scale": [
+            0.5,
+            1
+          ]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "active",
+        "from": "page",
+        "durationMs": 200,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "back.out",
+        "props": {
+          "y": [
+            0,
+            -0.06
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -168,7 +218,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,

@@ -9,7 +9,12 @@ import {
 } from "./animators";
 import { mixColors } from "./colors";
 import { NORMAL_ROLE } from "./roles";
-import type { CaptionTemplate, Decoration, RoleStyle } from "./template";
+import type {
+  CaptionTemplate,
+  Decoration,
+  RoleStyle,
+  StateStyle,
+} from "./template";
 import type { CaptionPage, CaptionWord } from "./words";
 
 /** What the renderer knows of a word once the page is laid out. */
@@ -61,7 +66,7 @@ export interface WordFrame {
   paint: TextPaint;
   chars: Array<{ letter: Transform; paint: TextPaint }>;
   /** One per decoration of the word. */
-  decorations: Array<{ on: boolean; progress: number }>;
+  decorations: Array<{ on: boolean; progress: number; exit: number }>;
   emoji: { opacity: number; scale: number };
 }
 
@@ -74,6 +79,11 @@ export interface FrameState {
 }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
+/** Short blend when crossing upcoming -> active -> spoken so highlights never snap in a single frame. */
+const STATE_FADE_MS = 90;
+/** Smooth fade-out when a state-gated decoration (pill, underline, wipe, etc.) leaves active. */
+const DECORATION_EXIT_MS = 160;
 
 /**
  * What a caption looks like at one moment, as numbers: where each part has
@@ -114,6 +124,30 @@ export const evaluateFrame = ({
     ),
   );
 
+  const hasPreviousStyle =
+    states.previous !== undefined && Object.keys(states.previous).length > 0;
+  let activeIndex = -1;
+  let lastSpokenIndex = -1;
+  let activeStartMs = Number.NEGATIVE_INFINITY;
+  for (const placed of words) {
+    const s = wordStateAt(placed.word, timeMs);
+    if (s === "active") {
+      activeIndex = placed.index;
+      activeStartMs = placed.word.startMs;
+    } else if (s === "spoken" && placed.index > lastSpokenIndex) {
+      lastSpokenIndex = placed.index;
+    }
+  }
+  let previousIndex = -1;
+  if (hasPreviousStyle) {
+    previousIndex = activeIndex !== -1 ? activeIndex - 1 : lastSpokenIndex;
+  }
+  const justLeftPreviousIndex =
+    hasPreviousStyle && activeIndex !== -1 ? activeIndex - 2 : -1;
+  const previousWordStyle: StateStyle | undefined = hasPreviousStyle
+    ? { ...states.spoken, ...states.previous }
+    : undefined;
+
   const frameWords = words.map((placed): WordFrame => {
     const unit: Unit = {
       scope: "word",
@@ -123,7 +157,29 @@ export const evaluateFrame = ({
       word: placed.word,
       seedIndex: placed.index,
     };
-    const state = states[wordStateAt(placed.word, timeMs)];
+    const stateName = wordStateAt(placed.word, timeMs);
+    let state: StateStyle = states[stateName];
+    let previousState: StateStyle = state;
+    let transitionStart = Number.NEGATIVE_INFINITY;
+    if (placed.index === previousIndex && previousWordStyle) {
+      state = previousWordStyle;
+      previousState = states.active;
+      transitionStart = placed.word.endMs;
+    } else if (placed.index === justLeftPreviousIndex && previousWordStyle) {
+      state = states.spoken;
+      previousState = previousWordStyle;
+      transitionStart = activeStartMs;
+    } else if (stateName === "active") {
+      previousState = states.upcoming;
+      transitionStart = placed.word.startMs;
+    } else if (stateName === "spoken") {
+      previousState = states.active;
+      transitionStart = placed.word.endMs;
+    }
+    const stateBlend =
+      stateName === "upcoming"
+        ? 1
+        : clamp01((timeMs - transitionStart) / STATE_FADE_MS);
     const motion = evaluate(template, unit, page, timeMs);
     // A word with letters that are not animated separately gets the letter
     // animators as a whole, so a template still plays on Persian words.
@@ -141,14 +197,38 @@ export const evaluateFrame = ({
         : motion;
 
     const palette = base.fill.palette;
-    const colored =
-      state.color ??
+    const roleOrPalette =
       placed.roleStyle.color ??
       (palette.length > 0 ? palette[placed.index % palette.length] : undefined);
+    const colored = state.color ?? roleOrPalette;
+    const prevColored = previousState.color ?? roleOrPalette;
     const gradient = placed.gradient && colored === undefined;
-    const rest = colored ?? base.fill.color;
-    const stroke =
+    const targetFill = colored ?? base.fill.color;
+    const prevFill = prevColored ?? base.fill.color;
+    const rest =
+      stateBlend < 1 && prevFill !== targetFill
+        ? mixColors(prevFill, targetFill, stateBlend)
+        : targetFill;
+    const targetStroke =
       state.strokeColor ?? placed.roleStyle.strokeColor ?? base.stroke.color;
+    const prevStroke =
+      previousState.strokeColor ??
+      placed.roleStyle.strokeColor ??
+      base.stroke.color;
+    const stroke =
+      stateBlend < 1 && prevStroke !== targetStroke
+        ? mixColors(prevStroke, targetStroke, stateBlend)
+        : targetStroke;
+    const stateScale = lerp(
+      previousState.scale ?? 1,
+      state.scale ?? 1,
+      stateBlend,
+    );
+    const stateOpacity = lerp(
+      previousState.opacity ?? 1,
+      state.opacity ?? 1,
+      stateBlend,
+    );
     const paintOf = (tr: Transform): TextPaint => ({
       fill: tr.tint > 0 ? mixColors(rest, tr.tintColor, tr.tint) : rest,
       gradient: gradient && tr.tint === 0,
@@ -193,26 +273,36 @@ export const evaluateFrame = ({
     return {
       wrap: {
         ...whole,
-        scale: whole.scale * (state.scale ?? 1),
-        opacity: whole.opacity * (state.opacity ?? 1),
+        scale: whole.scale * stateScale,
+        opacity: whole.opacity * stateOpacity,
       },
       reveal: whole.reveal,
       paint: paintOf(whole),
       chars,
       decorations: placed.decorations.map((decoration) => {
         // No state named means every state, as in an animator's selector.
-        const { states } = decoration.select;
-        const on =
-          states.length === 0 ||
-          states.includes(wordStateAt(placed.word, timeMs));
+        const { states: wanted } = decoration.select;
+        const on = wanted.length === 0 || wanted.includes(stateName);
         const sweeps =
           decoration.kind === "wipe" || decoration.kind === "shine";
-        return {
-          on,
-          progress: on
-            ? stateProgress(placed.word, timeMs, sweeps ? "wipe" : "quick")
-            : 0,
-        };
+        const justLeftActive =
+          !on &&
+          stateName === "spoken" &&
+          wanted.includes("active") &&
+          decoration.kind !== "shine";
+        const exit = justLeftActive
+          ? clamp01(1 - (timeMs - placed.word.endMs) / DECORATION_EXIT_MS)
+          : 0;
+        // Role-only (no state named) non-sweeping decorations stay visible from the start of the page,
+        // entering together with their word instead of waiting for word.startMs.
+        const alwaysShown = wanted.length === 0 && !sweeps;
+        let progress = 0;
+        if (on) {
+          progress = alwaysShown
+            ? 1
+            : stateProgress(placed.word, timeMs, sweeps ? "wipe" : "quick");
+        }
+        return { on, progress, exit };
       }),
       emoji: emojiState(placed.word, timeMs),
     };

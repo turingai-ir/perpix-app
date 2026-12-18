@@ -13,6 +13,8 @@ const ease = (name: EaseName) => EASINGS[name];
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const lerp = (from: number, to: number, progress: number) =>
   from + (to - from) * progress;
+/** Smooth fade-out for active-only loop animators after a word finishes speaking. */
+const LOOP_EXIT_MS = 90;
 
 /** A number in [-1, 1] that depends only on the seed and the index. */
 export const seeded = (seed: number, index: number, salt = 0): number => {
@@ -190,27 +192,42 @@ export const evaluate = (
       unit.scope !== "char"
     )
       continue;
-    // The state the selector asks about is the word's, not the animator's own.
+    // For active-only loops, keep running a short fade-out after the word ends instead of snapping to zero.
+    const isActiveLoop =
+      animator.trigger === "loop" &&
+      unit.word !== undefined &&
+      animator.select.states.length === 1 &&
+      animator.select.states[0] === "active";
     const select =
-      animator.trigger === "active"
+      animator.trigger === "active" || isActiveLoop
         ? { ...animator.select, states: [] }
         : animator.select;
     if (!matches(select, unit, timeMs)) continue;
+    let activeLoopWeight = 1;
+    if (isActiveLoop && unit.word) {
+      if (timeMs < unit.word.startMs) continue;
+      if (timeMs >= unit.word.endMs) {
+        const tail = 1 - (timeMs - unit.word.endMs) / LOOP_EXIT_MS;
+        if (tail <= 0) continue;
+        activeLoopWeight = tail;
+      }
+    }
     const step = progressOf(animator, unit, page, timeMs);
     if (!step) continue;
     const eased = ease(animator.ease)(step.progress);
     const { props, jitter, seed } = animator;
-    const at = (range: [number, number]) => lerp(range[0], range[1], eased);
-    if (props.opacity) result.opacity *= at(props.opacity);
-    if (props.scale) result.scale *= at(props.scale);
-    if (props.scaleX) result.scaleX *= at(props.scaleX);
-    if (props.scaleY) result.scaleY *= at(props.scaleY);
+    const at = (range: [number, number], neutral = 0) =>
+      lerp(neutral, lerp(range[0], range[1], eased), activeLoopWeight);
+    if (props.opacity) result.opacity *= at(props.opacity, 1);
+    if (props.scale) result.scale *= at(props.scale, 1);
+    if (props.scaleX) result.scaleX *= at(props.scaleX, 1);
+    if (props.scaleY) result.scaleY *= at(props.scaleY, 1);
     if (props.x) result.x += at(props.x);
     if (props.y) result.y += at(props.y);
     if (props.rotate) result.rotate += at(props.rotate);
     if (props.skewX) result.skewX += at(props.skewX);
     if (props.blur) result.blur += at(props.blur);
-    if (props.reveal) result.reveal *= at(props.reveal);
+    if (props.reveal) result.reveal *= at(props.reveal, 1);
     if (props.glow) result.glow += at(props.glow);
     if (props.tint) {
       const amount = at(props.tint);

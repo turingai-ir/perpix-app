@@ -29,7 +29,7 @@ export function SmartHighlightSection({
   return (
     <section
       aria-label={t("features.studio.caption.highlight.title")}
-      className="flex flex-col rounded-card glass-flat"
+      className="flex flex-col divide-y divide-border/50 rounded-card glass-flat"
     >
       <SwitchRow
         label={t("features.studio.caption.highlight.title")}
@@ -40,7 +40,7 @@ export function SmartHighlightSection({
       />
       {highlight.on ? (
         <>
-          <div className="flex items-center justify-between gap-group px-inset">
+          <div className="flex flex-wrap items-center justify-between gap-group p-inset">
             <span className="text-subhead">
               {t("features.studio.caption.highlight.amount")}
             </span>

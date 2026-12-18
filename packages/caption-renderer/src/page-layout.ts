@@ -6,7 +6,14 @@ export const REFERENCE_HEIGHT = 1080;
 export const SPACE_RATIO = 0.28;
 
 /** Free space on a 9:16 frame that social apps cover with their own buttons and text. */
-export const REELS_SAFE = { top: 0.14, bottom: 0.35, side: 0.06 };
+export const REELS_SAFE = {
+  top: 0.14,
+  bottom: 0.35,
+  /** Left margin (and base side margin). */
+  side: 0.06,
+  /** Right margin clearing Instagram Reels / TikTok like, comment, share, and profile buttons. */
+  right: 0.16,
+};
 
 /** The sizes a page is laid out with, for a frame `height` pixels high. */
 export const pageMetrics = (template: CaptionTemplate, height: number) => {
@@ -148,7 +155,8 @@ export const layoutPage = ({
 
   // Greedy line breaking on the measured widths.
   const space = fontSize * SPACE_RATIO;
-  const sideRoom = layout.safeZone === "reels" ? 1 - 2 * REELS_SAFE.side : 1;
+  const reels = layout.safeZone === "reels" && height > width;
+  const sideRoom = reels ? 1 - REELS_SAFE.side - REELS_SAFE.right : 1;
   const limit = width * Math.min(layout.maxWidth, sideRoom) - 2 * padding;
   const metrics: Metrics = {
     template,
@@ -263,12 +271,15 @@ const finishLayout = (
       : layout.anchor === "bottom"
         ? height - edge - halfBox
         : height / 2;
-  if (layout.safeZone === "reels") {
+  const reels = layout.safeZone === "reels" && height > width;
+  if (reels) {
     const low = height * REELS_SAFE.top + halfBox;
     const high = height * (1 - REELS_SAFE.bottom) - halfBox;
     centerY =
       high >= low ? Math.min(high, Math.max(low, centerY)) : (low + high) / 2;
   }
+  const safeShiftX =
+    reels && !gap ? ((REELS_SAFE.side - REELS_SAFE.right) / 2) * width : 0;
 
   return {
     scale: m.scale,
@@ -281,7 +292,7 @@ const finishLayout = (
     blockWidth,
     blockHeight,
     halfBox,
-    centerX: width / 2 + shiftX,
+    centerX: width / 2 + shiftX + safeShiftX,
     centerY,
     boxWidth: blockWidth + 2 * padding,
     boxHeight: 2 * halfBox,

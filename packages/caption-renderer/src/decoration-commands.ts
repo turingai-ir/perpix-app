@@ -157,10 +157,23 @@ export const prepareDecoration = (
       const clear = withAlpha(color, 0);
       return {
         layer: "above",
-        draw: (on, progress) => {
+        draw: (on, progress, timeMs) => {
+          let sweep = progress;
+          let visible = on && progress < 1;
+          // Repeat a gentle glint every 2.2s while visible so shine presets stay alive.
+          if (on && progress >= 1) {
+            const since = timeMs - g.startMs;
+            if (since >= 2200) {
+              const phase = (since - 2200) % 2200;
+              if (phase < 650) {
+                sweep = phase / 650;
+                visible = true;
+              }
+            }
+          }
           const start = rtl
-            ? w - progress * (w + band)
-            : -band + progress * (w + band);
+            ? w - sweep * (w + band)
+            : -band + sweep * (w + band);
           const fill: Paint = {
             kind: "linear",
             from: { x: start, y: 0 },
@@ -176,7 +189,7 @@ export const prepareDecoration = (
               op: "push",
               x: -w / 2,
               y: -h / 2,
-              opacity: on && progress < 1 ? 1 : 0,
+              opacity: visible ? 1 : 0,
             },
             { op: "text", ...g.text, fill, shadowOnStroke: false },
             { op: "pop" },
@@ -324,7 +337,9 @@ export const prepareDecoration = (
         layer: "above",
         draw: (on, _progress, timeMs) =>
           stars.flatMap((star, i): Command[] => {
-            const life = clamp01((timeMs - g.startMs - i * 45) / 650);
+            const elapsed = timeMs - g.startMs - i * 45;
+            const cycle = elapsed < 650 ? elapsed : (elapsed - 650) % 1100;
+            const life = clamp01(cycle / 650);
             const grow = Math.sin(Math.PI * life);
             return [
               {

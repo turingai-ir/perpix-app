@@ -288,6 +288,9 @@ const normalizeV3 = (raw: Raw): CaptionTemplate => {
         "states" in raw ? stateStyle(states.upcoming) : d.states.upcoming,
       active: "states" in raw ? stateStyle(states.active) : d.states.active,
       spoken: "states" in raw ? stateStyle(states.spoken) : d.states.spoken,
+      ...("previous" in states && states.previous != null
+        ? { previous: stateStyle(states.previous) }
+        : {}),
     },
     roles,
     roleRules,

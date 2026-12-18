@@ -68,20 +68,39 @@ export const withSafeZone = (
   layout: { ...template.layout, safeZone: reels ? "reels" : "none" },
 });
 
-/** A few of the caption's own words, from 0, and a moment in which the second is being said: what a style card shows. */
+/** A preset framed for its gallery card: its own look, font, and paging, centered without safe-zone offset. */
+export const previewTemplate = (config: unknown): CaptionTemplate => {
+  const next = normalizeTemplate(config);
+  return {
+    ...next,
+    layout: { ...next.layout, anchor: "middle", safeZone: "none" },
+  };
+};
+
+/** Fixed word length for style cards so every enter/active animation and quick decoration has settled by midpoint. */
+const SAMPLE_WORD_MS = 600;
+
+/**
+ * A few of the caption's own words spaced evenly from 0, with one word marked
+ * as key (unless already tagged) and `timeMs` halfway through it so role-based
+ * colors, decorations, and active/upcoming/spoken states are all visible.
+ */
 export const sampleOf = (
   words: readonly CaptionWord[],
 ): { words: CaptionWord[]; timeMs: number } => {
   const first = words.slice(0, 4);
-  const origin = first[0]?.startMs ?? 0;
-  const shifted = first.map((word) => ({
+  if (first.length === 0) return { words: [], timeMs: 0 };
+  const hasKey = first.some((word) => word.role || word.emphasis);
+  const focus = Math.min(1, first.length - 1);
+  const timed = first.map((word, index) => ({
     ...word,
-    startMs: word.startMs - origin,
-    endMs: word.endMs - origin,
+    startMs: index * SAMPLE_WORD_MS,
+    endMs: (index + 1) * SAMPLE_WORD_MS,
+    ...(hasKey || index !== focus ? {} : { emphasis: true }),
   }));
-  const second = shifted[1] ?? shifted[0];
+  const current = timed[focus];
   return {
-    words: shifted,
-    timeMs: second ? (second.startMs + second.endMs) / 2 : 0,
+    words: timed,
+    timeMs: current ? (current.startMs + current.endMs) / 2 : 0,
   };
 };

@@ -250,11 +250,72 @@ describe("evaluateFrame extras", () => {
     const wipe: Decoration = { ...pill, kind: "wipe" };
     const result = frame(base, 500, [input({ decorations: [pill, wipe] }, 1)]);
     expect(result.words[0]?.decorations).toEqual([
-      { on: true, progress: 100 / 120 },
-      { on: true, progress: 0.25 },
+      { on: true, progress: 100 / 120, exit: 0 },
+      { on: true, progress: 0.25, exit: 0 },
     ]);
     const before = frame(base, 100, [input({ decorations: [pill] }, 1)]);
-    expect(before.words[0]?.decorations).toEqual([{ on: false, progress: 0 }]);
+    expect(before.words[0]?.decorations).toEqual([
+      { on: false, progress: 0, exit: 0 },
+    ]);
+    const leaving = frame(base, 880, [input({ decorations: [pill] }, 1)]);
+    expect(leaving.words[0]?.decorations[0]).toMatchObject({
+      on: false,
+      progress: 0,
+    });
+    expect(leaving.words[0]?.decorations[0]?.exit).toBeCloseTo(0.5);
+  });
+
+  it("blends state colour and opacity smoothly instead of snapping in one frame", () => {
+    const template: CaptionTemplate = {
+      ...base,
+      states: {
+        upcoming: { opacity: 0.4 },
+        active: { color: "#ff0000", opacity: 1 },
+        spoken: { opacity: 0.8 },
+      },
+    };
+    const mid = frame(template, 445);
+    expect(mid.words[1]?.paint.fill).toBe(
+      mixColors(base.base.fill.color, "#ff0000", 0.5),
+    );
+    expect(mid.words[1]?.wrap.opacity).toBeCloseTo(0.7);
+  });
+
+  it("styles only the immediately preceding spoken word with states.previous", () => {
+    const template: CaptionTemplate = {
+      ...base,
+      states: {
+        upcoming: { opacity: 0.4 },
+        active: { color: "#ffd400", opacity: 1 },
+        previous: { color: "#ffe57a", opacity: 0.9 },
+        spoken: { opacity: 0.6 },
+      },
+    };
+    const result = frame(template, 1000);
+    // index 0 is older spoken, index 1 is immediately previous, index 2 is active
+    expect(result.words[0]?.paint.fill).toBe(base.base.fill.color);
+    expect(result.words[0]?.wrap.opacity).toBeCloseTo(0.6);
+    expect(result.words[1]?.paint.fill).toBe("#ffe57a");
+    expect(result.words[1]?.wrap.opacity).toBeCloseTo(0.9);
+    expect(result.words[2]?.paint.fill).toBe("#ffd400");
+    expect(result.words[2]?.wrap.opacity).toBeCloseTo(1);
+  });
+
+  it("blends a word smoothly from previous to spoken when active moves ahead", () => {
+    const template: CaptionTemplate = {
+      ...base,
+      states: {
+        upcoming: { opacity: 0.4 },
+        active: { color: "#ffd400", opacity: 1 },
+        previous: { color: "#ffe57a", opacity: 0.9 },
+        spoken: { opacity: 0.5 },
+      },
+    };
+    const mid = frame(template, 845);
+    expect(mid.words[0]?.paint.fill).toBe(
+      mixColors("#ffe57a", base.base.fill.color, 0.5),
+    );
+    expect(mid.words[0]?.wrap.opacity).toBeCloseTo(0.7);
   });
 
   it("shows the emoji from the start of the page before its word starts", () => {

@@ -1,6 +1,9 @@
 {
   "name": "گلیچ دیجیتال",
-  "tags": ["retro", "hype"],
+  "tags": [
+    "retro",
+    "hype"
+  ],
   "sort_order": 41,
   "schema_version": 1,
   "config": {
@@ -86,9 +89,18 @@
         "staggerMs": 0,
         "ease": "expo.out",
         "props": {
-          "opacity": [0, 1],
-          "skewX": [-30, 0],
-          "x": [0.6, 0]
+          "opacity": [
+            0,
+            1
+          ],
+          "skewX": [
+            -30,
+            0
+          ],
+          "x": [
+            0.6,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -104,7 +116,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -112,11 +126,13 @@
         "from": "page",
         "durationMs": 220,
         "delayMs": 0,
-        "staggerMs": 70,
+        "staggerMs": 0,
         "ease": "expo.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.6, 1]
+          "scale": [
+            0.6,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -132,8 +148,12 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
-          "states": ["active"],
+          "roles": [
+            "key"
+          ],
+          "states": [
+            "active"
+          ],
           "position": "any"
         },
         "trigger": "loop",
@@ -143,7 +163,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "x": [-0.03, 0.03]
+          "x": [
+            -0.03,
+            0.03
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -170,7 +193,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,

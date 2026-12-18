@@ -42,6 +42,7 @@ import {
   type LiveObjectOverride,
   type PlaySurfaceHandle,
 } from "./play-surface";
+import { SafeZoneOverlay } from "./safe-zone-overlay";
 
 export interface CaptionPageTarget {
   captionId: string;
@@ -104,6 +105,8 @@ interface DesignCanvasProps {
   clock: Playhead;
   /** How long the design runs, in seconds. */
   duration: number;
+  /** Shows the Instagram Reels / TikTok safe-zone frame over portrait videos while styling captions. */
+  showSafeZone?: boolean;
   /** Shown centered over an empty canvas so first-time users know adding a video starts the flow. */
   emptyAction?: {
     title: string;
@@ -143,6 +146,7 @@ export function DesignCanvas({
   playhead,
   clock,
   duration,
+  showSafeZone = false,
   emptyAction,
 }: DesignCanvasProps) {
   const { t } = useAppTranslate();
@@ -272,6 +276,7 @@ export function DesignCanvas({
             onDeleteObject={onDeleteObject}
             onEditCaptionPage={onEditCaptionPage}
           />
+          {showSafeZone && height > width ? <SafeZoneOverlay /> : null}
           {activeVideo && videoStatus === "missing" ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
               <div className="flex max-w-xs flex-col items-center gap-2 rounded-card glass px-4 py-3 text-center shadow-popover">

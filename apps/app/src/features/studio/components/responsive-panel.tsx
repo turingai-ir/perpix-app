@@ -40,10 +40,12 @@ interface ResponsivePanelProps {
   keepsCanvas?: boolean;
   /** How wide the dialog gets from a tablet up. */
   size?: "default" | "lg";
+  /** "side" docks the desktop dialog beside the canvas so live edits stay visible. */
+  placement?: "center" | "side";
   children?: ReactNode;
 }
 
-/** A bottom sheet on a phone, where the thumb is; a centred dialog from a tablet up. */
+/** A bottom sheet on a phone, where the thumb is; a centred or side-docked dialog from a tablet up. */
 export function ResponsivePanel({
   open,
   onOpenChange,
@@ -52,6 +54,7 @@ export function ResponsivePanel({
   closeLabel,
   footer,
   size = "default",
+  placement = "center",
   dismissible = true,
   detent,
   keepsCanvas = false,
@@ -64,9 +67,19 @@ export function ResponsivePanel({
   };
 
   if (md) {
+    const docked = placement === "side";
     return (
-      <Dialog open={open} onOpenChange={change}>
-        <DialogContent closeLabel={label} size={size}>
+      <Dialog open={open} onOpenChange={change} modal={!docked}>
+        <DialogContent
+          closeLabel={label}
+          size={size}
+          scrim={!docked && !keepsCanvas}
+          className={
+            docked
+              ? "top-4 bottom-4 left-auto right-auto start-4 h-auto max-h-[calc(100dvh-2rem)] w-[min(25rem,calc(100vw-2rem))] max-w-none translate-x-0 translate-y-0"
+              : undefined
+          }
+        >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description ? (

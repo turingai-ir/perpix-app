@@ -72,6 +72,8 @@ type DialogContentProps = DialogPrimitive.Popup.Props &
     closeLabel?: string;
     /** Max-width size profile for the modal. Defaults to "sm". */
     size?: DialogSize;
+    /** Whether to dim the background behind the dialog. Defaults to true. */
+    scrim?: boolean;
   };
 
 function DialogContent({
@@ -80,6 +82,7 @@ function DialogContent({
   closeLabel,
   variant = "glass",
   size = "sm",
+  scrim = true,
   ...props
 }: DialogContentProps) {
   const resolvedVariant = variant ?? "glass";
@@ -87,7 +90,7 @@ function DialogContent({
 
   return (
     <DialogPrimitive.Portal>
-      <DialogOverlay />
+      {scrim ? <DialogOverlay /> : null}
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         data-variant={resolvedVariant}

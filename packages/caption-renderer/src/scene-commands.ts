@@ -110,7 +110,15 @@ const wordCommands = (
   const drawDecorations = (layer: "behind" | "above") => {
     word.decorations.forEach(({ prepared }, i) => {
       if (prepared.layer !== layer) return;
-      const { on, progress } = state.decorations[i]!;
+      const { on, progress, exit } = state.decorations[i]!;
+      if (!on && exit > 0) {
+        out.push(
+          { op: "push", opacity: exit },
+          ...prepared.draw(true, 1, timeMs),
+          { op: "pop" },
+        );
+        return;
+      }
       out.push(...prepared.draw(on, progress, timeMs));
     });
   };

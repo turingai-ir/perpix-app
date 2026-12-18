@@ -168,5 +168,25 @@ describe("layoutPage", () => {
     const halfBox = (100 * 1.2 * scale) / 2;
     // The bottom 35% is covered by the app's own controls.
     expect(layout.centerY).toBeCloseTo(1920 * 0.65 - halfBox, 5);
+    // Right edge holds Reels/TikTok buttons (16%), left edge is 6%, shifting center left by 5%.
+    expect(layout.centerX).toBeCloseTo(1080 * 0.45, 5);
+  });
+
+  it("does not apply portrait reels safe margins on landscape frames", () => {
+    const base = template({ anchor: "bottom" });
+    const reels: CaptionTemplate = {
+      ...base,
+      layout: { ...base.layout, safeZone: "reels", offset: 0.1 },
+    };
+    const layout = layoutPage({
+      template: reels,
+      texts: ["a"],
+      widths: [100],
+      direction: "ltr",
+      width: 1920,
+      height: 1080,
+    });
+    expect(layout.centerX).toBeCloseTo(1920 / 2, 5);
+    expect(layout.centerY).toBeGreaterThan(1080 * 0.7);
   });
 });

@@ -1,6 +1,8 @@
 {
   "name": "پیل رنگی",
-  "tags": ["karaoke"],
+  "tags": [
+    "karaoke"
+  ],
   "sort_order": 4,
   "schema_version": 1,
   "config": {
@@ -16,7 +18,7 @@
       "text": {
         "uppercase": false,
         "align": "center",
-        "lineHeight": 1.35,
+        "lineHeight": 1.5,
         "letterSpacing": 0
       },
       "fill": {
@@ -62,7 +64,11 @@
         "opacity": 0.85
       },
       "active": {},
-      "spoken": {}
+      "spoken": {},
+      "previous": {
+        "color": "#d8b4fe",
+        "opacity": 0.92
+      }
     },
     "roles": {
       "key": {
@@ -87,8 +93,14 @@
         "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.9, 1]
+          "opacity": [
+            0,
+            1
+          ],
+          "scale": [
+            0.9,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -105,7 +117,9 @@
         "select": {
           "scope": "word",
           "roles": [],
-          "states": ["active"],
+          "states": [
+            "active"
+          ],
           "position": "any"
         },
         "trigger": "active",
@@ -115,7 +129,10 @@
         "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "scale": [1, 1.06]
+          "scale": [
+            1,
+            1.06
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -131,7 +148,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -139,12 +158,17 @@
         "from": "page",
         "durationMs": 320,
         "delayMs": 0,
-        "staggerMs": 70,
+        "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.6, 1],
-          "y": [0.18, 0]
+          "scale": [
+            0.6,
+            1
+          ],
+          "y": [
+            0.18,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -155,33 +179,6 @@
         "tint": "#ffffff",
         "seed": 1,
         "after": "revert",
-        "periodMs": 1200
-      },
-      {
-        "select": {
-          "scope": "word",
-          "roles": ["key"],
-          "states": [],
-          "position": "any"
-        },
-        "trigger": "active",
-        "from": "page",
-        "durationMs": 220,
-        "delayMs": 0,
-        "staggerMs": 0,
-        "ease": "power3.out",
-        "props": {
-          "scale": [1, 1.06]
-        },
-        "jitter": {
-          "rotate": 0,
-          "x": 0,
-          "y": 0,
-          "scale": 0
-        },
-        "tint": "#ffffff",
-        "seed": 1,
-        "after": "keep",
         "periodMs": 1200
       },
       {
@@ -198,7 +195,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -217,7 +217,9 @@
         "kind": "pill",
         "select": {
           "roles": [],
-          "states": ["active"]
+          "states": [
+            "active"
+          ]
         },
         "color": "#7c3aed",
         "size": 16,

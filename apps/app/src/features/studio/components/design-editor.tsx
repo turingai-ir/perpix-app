@@ -302,6 +302,9 @@ export function DesignEditor({
         playhead={hasVideo || timelineOpen || playing ? playhead : null}
         clock={playhead}
         duration={document.duration}
+        showSafeZone={Boolean(
+          stylingCaption && stylingCaption.template.layout.safeZone === "reels",
+        )}
         emptyAction={{
           title: t("features.studio.editor.emptyStartTitle"),
           actionLabel: t("features.studio.editor.emptyStartAction"),

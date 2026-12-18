@@ -1,6 +1,9 @@
 {
   "name": "کاراوکه",
-  "tags": ["karaoke", "music"],
+  "tags": [
+    "karaoke",
+    "music"
+  ],
   "sort_order": 3,
   "schema_version": 1,
   "config": {
@@ -66,6 +69,10 @@
       },
       "spoken": {
         "opacity": 0.85
+      },
+      "previous": {
+        "color": "#ffe57a",
+        "opacity": 0.9
       }
     },
     "roles": {
@@ -91,7 +98,10 @@
         "staggerMs": 0,
         "ease": "power3.out",
         "props": {
-          "opacity": [0, 1]
+          "opacity": [
+            0,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -107,7 +117,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -115,12 +127,17 @@
         "from": "page",
         "durationMs": 320,
         "delayMs": 0,
-        "staggerMs": 70,
+        "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.6, 1],
-          "y": [0.18, 0]
+          "scale": [
+            0.6,
+            1
+          ],
+          "y": [
+            0.18,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -136,7 +153,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -147,7 +166,10 @@
         "staggerMs": 0,
         "ease": "power3.out",
         "props": {
-          "scale": [1, 1.06]
+          "scale": [
+            1,
+            1.06
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -174,7 +196,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,

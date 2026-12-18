@@ -1,6 +1,10 @@
 {
   "name": "لیریک موزیک",
-  "tags": ["music", "karaoke", "glow"],
+  "tags": [
+    "music",
+    "karaoke",
+    "glow"
+  ],
   "sort_order": 28,
   "schema_version": 1,
   "config": {
@@ -62,7 +66,11 @@
         "opacity": 0.4
       },
       "active": {},
-      "spoken": {}
+      "spoken": {},
+      "previous": {
+        "color": "#e9d5ff",
+        "opacity": 0.85
+      }
     },
     "roles": {
       "key": {
@@ -87,8 +95,14 @@
         "staggerMs": 0,
         "ease": "power2.out",
         "props": {
-          "opacity": [0, 1],
-          "blur": [12, 0]
+          "opacity": [
+            0,
+            1
+          ],
+          "blur": [
+            12,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -104,7 +118,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -112,11 +128,13 @@
         "from": "page",
         "durationMs": 300,
         "delayMs": 0,
-        "staggerMs": 70,
+        "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.6, 1]
+          "scale": [
+            0.6,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -133,7 +151,9 @@
         "select": {
           "scope": "word",
           "roles": [],
-          "states": ["active"],
+          "states": [
+            "active"
+          ],
           "position": "any"
         },
         "trigger": "loop",
@@ -143,7 +163,10 @@
         "staggerMs": 0,
         "ease": "sine.inOut",
         "props": {
-          "glow": [0.3, 1]
+          "glow": [
+            0.3,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -170,7 +193,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -189,7 +215,9 @@
         "kind": "wipe",
         "select": {
           "roles": [],
-          "states": ["active"]
+          "states": [
+            "active"
+          ]
         },
         "color": "#c084fc",
         "size": 10,

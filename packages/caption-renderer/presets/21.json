@@ -1,6 +1,9 @@
 {
   "name": "شیشه‌ای مات",
-  "tags": ["boxed", "minimal"],
+  "tags": [
+    "boxed",
+    "minimal"
+  ],
   "sort_order": 21,
   "schema_version": 1,
   "config": {
@@ -85,9 +88,18 @@
         "staggerMs": 0,
         "ease": "power3.out",
         "props": {
-          "opacity": [0, 1],
-          "y": [0.3, 0],
-          "blur": [6, 0]
+          "opacity": [
+            0,
+            1
+          ],
+          "y": [
+            0.3,
+            0
+          ],
+          "blur": [
+            6,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -103,7 +115,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -114,9 +128,14 @@
         "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.7, 1],
-          "blur": [6, 0]
+          "scale": [
+            0.7,
+            1
+          ],
+          "blur": [
+            6,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -125,6 +144,36 @@
           "scale": 0
         },
         "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "active",
+        "from": "page",
+        "durationMs": 240,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power3.out",
+        "props": {
+          "glow": [
+            0,
+            0.5
+          ]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#e8f0ff",
         "seed": 1,
         "after": "revert",
         "periodMs": 1200
@@ -143,7 +192,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -161,7 +213,9 @@
       {
         "kind": "shine",
         "select": {
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": []
         },
         "color": "#ffffff",

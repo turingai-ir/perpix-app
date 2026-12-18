@@ -1,6 +1,9 @@
 {
   "name": "کاراوکه کلاسیک",
-  "tags": ["karaoke", "music"],
+  "tags": [
+    "karaoke",
+    "music"
+  ],
   "sort_order": 39,
   "schema_version": 1,
   "config": {
@@ -60,7 +63,11 @@
     "states": {
       "upcoming": {},
       "active": {},
-      "spoken": {}
+      "spoken": {},
+      "previous": {
+        "color": "#ffb3ee",
+        "opacity": 0.9
+      }
     },
     "roles": {
       "key": {
@@ -85,7 +92,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [0, 1]
+          "opacity": [
+            0,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -101,7 +111,9 @@
       {
         "select": {
           "scope": "word",
-          "roles": ["key"],
+          "roles": [
+            "key"
+          ],
           "states": [],
           "position": "any"
         },
@@ -109,11 +121,13 @@
         "from": "page",
         "durationMs": 260,
         "delayMs": 0,
-        "staggerMs": 70,
+        "staggerMs": 0,
         "ease": "back.out",
         "props": {
-          "opacity": [0, 1],
-          "scale": [0.7, 1]
+          "scale": [
+            0.7,
+            1
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -122,6 +136,36 @@
           "scale": 0
         },
         "tint": "#ffffff",
+        "seed": 1,
+        "after": "revert",
+        "periodMs": 1200
+      },
+      {
+        "select": {
+          "scope": "word",
+          "roles": [],
+          "states": [],
+          "position": "any"
+        },
+        "trigger": "active",
+        "from": "page",
+        "durationMs": 200,
+        "delayMs": 0,
+        "staggerMs": 0,
+        "ease": "power3.out",
+        "props": {
+          "glow": [
+            0,
+            0.5
+          ]
+        },
+        "jitter": {
+          "rotate": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 0
+        },
+        "tint": "#ff4fd8",
         "seed": 1,
         "after": "revert",
         "periodMs": 1200
@@ -140,7 +184,10 @@
         "staggerMs": 0,
         "ease": "linear",
         "props": {
-          "opacity": [1, 0]
+          "opacity": [
+            1,
+            0
+          ]
         },
         "jitter": {
           "rotate": 0,
@@ -159,7 +206,10 @@
         "kind": "wipe",
         "select": {
           "roles": [],
-          "states": ["active", "spoken"]
+          "states": [
+            "active",
+            "spoken"
+          ]
         },
         "color": "#00e5ff",
         "size": 10,

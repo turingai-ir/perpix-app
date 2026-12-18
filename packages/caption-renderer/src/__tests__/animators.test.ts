@@ -167,6 +167,19 @@ describe("evaluate", () => {
     expect(evaluate(t, wordUnit(1), page, 0).y).not.toBeCloseTo(a);
   });
 
+  it("fades out an active-only loop smoothly after the word ends", () => {
+    const t = only({
+      select: { scope: "word", states: ["active"] },
+      trigger: "loop",
+      periodMs: 400,
+      ease: "linear",
+      props: { glow: [1, 1] },
+    });
+    expect(evaluate(t, wordUnit(0), page, 200).glow).toBeCloseTo(1);
+    expect(evaluate(t, wordUnit(0), page, 445).glow).toBeCloseTo(0.5);
+    expect(evaluate(t, wordUnit(0), page, 500).glow).toBe(0);
+  });
+
   it("jitter is the same every time and differs per word", () => {
     const t = only({
       select: { scope: "word" },
