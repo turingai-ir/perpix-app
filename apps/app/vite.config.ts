@@ -86,6 +86,11 @@ export default defineConfig(({ mode }) => {
       host: true,
       port: 5173,
       strictPort: true,
+      // Enables crossOriginIsolated / SharedArrayBuffer for testing multi-threaded WASM while allowing credentialless third-party embeds.
+      headers: {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "credentialless",
+      },
       proxy: frontendQa
         ? undefined
         : {
@@ -140,6 +145,10 @@ export default defineConfig(({ mode }) => {
       host: "localhost",
       port: 5173,
       strictPort: true,
+      headers: {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "credentialless",
+      },
     },
     build: {
       sourcemap: "hidden",

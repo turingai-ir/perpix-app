@@ -1,6 +1,19 @@
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { describe, test } from "vite-plus/test";
-import { chromium } from "../../../node_modules/.pnpm/@playwright+test@1.64.1/node_modules/@playwright/test/index.mjs";
+
+const requireFromApp = createRequire(
+  new URL("../../../apps/app/package.json", import.meta.url),
+);
+
+async function loadChromium() {
+  try {
+    const pw = requireFromApp("@playwright/test");
+    return pw.chromium ?? null;
+  } catch {
+    return null;
+  }
+}
 
 describe("Browser Multi-Device & Theme Render Audit", () => {
   const VIEWPORTS = [
@@ -12,7 +25,12 @@ describe("Browser Multi-Device & Theme Render Audit", () => {
   const THEMES = ["light", "dark"];
   const DIRECTIONS = ["rtl", "ltr"];
 
-  test("Renders Liquid Glass components without horizontal overflow or runtime errors", async () => {
+  test("Renders Liquid Glass components without horizontal overflow or runtime errors", async (ctx) => {
+    const chromium = await loadChromium();
+    if (!chromium) {
+      ctx.skip("Playwright is not resolvable from the workspace.");
+      return;
+    }
     const browser = await chromium.launch();
 
     for (const vp of VIEWPORTS) {
