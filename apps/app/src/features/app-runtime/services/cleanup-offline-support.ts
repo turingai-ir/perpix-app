@@ -1,4 +1,5 @@
 import { del, keys } from "idb-keyval";
+import { isNativeCapacitor } from "@/shared/lib/platform";
 
 const ASSET_CACHE_PREFIX = "perpix-assets-";
 const ASSET_SW_PATH = "/sw.js";
@@ -19,10 +20,13 @@ async function removeLegacyOfflineData() {
 
 async function removeLegacyWorkers() {
   if (!("serviceWorker" in navigator)) return;
+  const native = isNativeCapacitor();
   const registrations = await navigator.serviceWorker.getRegistrations();
   await Promise.all(
     registrations
       .filter((registration) => {
+        // Native Capacitor WebViews serve assets from disk; never leave any SW registered there.
+        if (native) return true;
         const scriptUrl =
           registration.active?.scriptURL ??
           registration.waiting?.scriptURL ??
