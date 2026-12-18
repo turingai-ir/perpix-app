@@ -93,7 +93,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
   });
 
   return (
-    <header className="glass-flat flex flex-col gap-3 rounded-card border border-foreground/10 p-4 pe-14 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:pe-14 sm:py-4 lg:pe-5">
+    <header className="glass-flat flex flex-col gap-3 rounded-card border border-foreground/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           {isUserLoading ? (
