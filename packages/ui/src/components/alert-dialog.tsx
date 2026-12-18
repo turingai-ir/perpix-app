@@ -43,7 +43,8 @@ const alertDialogVariants = cva(
   {
     variants: {
       variant: {
-        glass: "glass [--glass-surface:var(--glass-surface-strong)]",
+        glass:
+          "glass [--glass-surface:var(--glass-surface-strong)] [--liquid-fill:color-mix(in_oklch,var(--card)_86%,transparent)]",
         flat: "glass-flat",
       },
       size: {

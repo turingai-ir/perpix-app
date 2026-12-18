@@ -4,7 +4,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const switchVariants = cva(
-  "peer relative inline-flex shrink-0 pressable cursor-pointer items-center rounded-full border p-0 align-middle focus-ring transition-[background-color,border-color,opacity,transform] duration-(--duration-press) ease-(--ease-spring) disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none forced-colors:border-[ButtonText] pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:shadow-raised forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight] data-disabled:cursor-not-allowed data-disabled:opacity-55",
+  "peer relative inline-flex shrink-0 pressable cursor-pointer items-center rounded-full border p-0 align-middle focus-ring transition-[background-color,border-color,opacity,transform] duration-(--duration-press) ease-(--ease-spring) disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none forced-colors:border-[ButtonText] pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch pointer-coarse:before:content-[''] data-checked:border-primary data-checked:bg-primary data-checked:shadow-raised forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight] data-disabled:cursor-not-allowed data-disabled:opacity-60",
   {
     variants: {
       variant: {

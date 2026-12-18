@@ -23,7 +23,7 @@ const cardVariants = cva(
         lg: "p-inset-lg",
       },
       interactive: {
-        true: "pressable cursor-pointer focus-ring select-none hover-capable:hover:shadow-overlay data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 pointer-coarse:min-h-touch",
+        true: "pressable cursor-pointer focus-ring select-none hover-capable:hover:shadow-overlay data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-60 pointer-coarse:min-h-touch",
         false: "",
       },
       selected: {
