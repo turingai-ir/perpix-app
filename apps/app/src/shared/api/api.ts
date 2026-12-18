@@ -1370,6 +1370,23 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/llm-gateway/keys/usage": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** Today's and this month's spending of your API keys (keys that spent nothing are left out) */
+        readonly get: operations["llm_gateway_key_usage"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1713,6 +1730,17 @@ export interface components {
             readonly expires_at: string;
             /** Revoked At */
             readonly revoked_at: string | null;
+            /** Spend Limit Usdmicro */
+            readonly spend_limit_usdmicro?: number | null;
+            /**
+             * Spent Usdmicro
+             * @default 0
+             */
+            readonly spent_usdmicro: number;
+            /** Daily Limit Usdmicro */
+            readonly daily_limit_usdmicro?: number | null;
+            /** Monthly Limit Usdmicro */
+            readonly monthly_limit_usdmicro?: number | null;
         };
         /**
          * ApplicationErrorCode
@@ -1963,6 +1991,12 @@ export interface components {
              * @default 30
              */
             readonly expires_in_days: number;
+            /** Spend Limit Usdmicro */
+            readonly spend_limit_usdmicro?: number | null;
+            /** Daily Limit Usdmicro */
+            readonly daily_limit_usdmicro?: number | null;
+            /** Monthly Limit Usdmicro */
+            readonly monthly_limit_usdmicro?: number | null;
         };
         /** CreateDesignRequest */
         readonly CreateDesignRequest: {
@@ -2002,6 +2036,17 @@ export interface components {
             readonly expires_at: string;
             /** Revoked At */
             readonly revoked_at: string | null;
+            /** Spend Limit Usdmicro */
+            readonly spend_limit_usdmicro?: number | null;
+            /**
+             * Spent Usdmicro
+             * @default 0
+             */
+            readonly spent_usdmicro: number;
+            /** Daily Limit Usdmicro */
+            readonly daily_limit_usdmicro?: number | null;
+            /** Monthly Limit Usdmicro */
+            readonly monthly_limit_usdmicro?: number | null;
             /** Token */
             readonly token: string;
             /**
@@ -2664,7 +2709,19 @@ export interface components {
          * MachineScope
          * @enum {string}
          */
-        readonly MachineScope: "ai_registry:read" | "ai_task:read" | "ai_task:write" | "file_manager:read" | "file_manager:write";
+        /** LlmKeyUsageSchema */
+        readonly LlmKeyUsageSchema: {
+            /**
+             * Token Uuid
+             * Format: uuid
+             */
+            readonly token_uuid: string;
+            /** Today Usdmicro */
+            readonly today_usdmicro: number;
+            /** Month Usdmicro */
+            readonly month_usdmicro: number;
+        };
+        readonly MachineScope: "ai_registry:read" | "ai_task:read" | "ai_task:write" | "file_manager:read" | "file_manager:write" | "llm_gateway:write";
         /**
          * PasswordChangeRequest
          * @example {
@@ -3986,6 +4043,7 @@ export type SchemaImportDictionaryRequest = components['schemas']['ImportDiction
 export type SchemaJitter = components['schemas']['Jitter'];
 export type SchemaLayout = components['schemas']['Layout'];
 export type SchemaLoginRequest = components['schemas']['LoginRequest'];
+export type SchemaLlmKeyUsageSchema = components['schemas']['LlmKeyUsageSchema'];
 export type SchemaMachineScope = components['schemas']['MachineScope'];
 export type SchemaPasswordChangeRequest = components['schemas']['PasswordChangeRequest'];
 export type SchemaPasswordResetChallengeRequest = components['schemas']['PasswordResetChallengeRequest'];
@@ -7965,6 +8023,26 @@ export interface operations {
             };
         };
     };
+    readonly llm_gateway_key_usage: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": readonly components["schemas"]["LlmKeyUsageSchema"][];
+                };
+            };
+        };
+    };
 }
 type FlattenedDeepRequired<T> = {
     [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
@@ -7992,7 +8070,7 @@ export const generationFailureReasonEnumValues: ReadonlyArray<FlattenedDeepRequi
 export const highlightDensityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HighlightDensity"]> = ["low", "medium", "high"];
 export const layoutAnchorValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["anchor"]> = ["top", "middle", "bottom"];
 export const layoutSafeZoneValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["safeZone"]> = ["none", "reels"];
-export const machineScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MachineScope"]> = ["ai_registry:read", "ai_task:read", "ai_task:write", "file_manager:read", "file_manager:write"];
+export const machineScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MachineScope"]> = ["ai_registry:read", "ai_task:read", "ai_task:write", "file_manager:read", "file_manager:write", "llm_gateway:write"];
 export const passwordStepResponseNext_stepValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PasswordStepResponse"]["next_step"]> = ["password"];
 export const paymentExecutionStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentExecutionStatus"]> = ["PENDING", "SUCCEEDED", "FAILED", "EXPIRED"];
 export const paymentFinancialStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentFinancialStatus"]> = ["PENDING", "SUCCEEDED", "CLOSED"];
@@ -8197,6 +8275,7 @@ export const MachineScopeMap = {
   "ai_task:write": "ai_task:write",
   "file_manager:read": "file_manager:read",
   "file_manager:write": "file_manager:write",
+  "llm_gateway:write": "llm_gateway:write",
 } as const;
 export type MachineScopeKey = keyof typeof MachineScopeMap;
 export type MachineScopeValue = (typeof MachineScopeMap)[MachineScopeKey];

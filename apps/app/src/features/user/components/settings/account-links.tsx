@@ -3,6 +3,7 @@ import {
   ChevronLeftIcon,
   CreditCardIcon,
   HistoryIcon,
+  KeyIcon,
 } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 
@@ -14,7 +15,7 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 const ROW_CLASS =
   "focus-ring flex min-h-touch items-center gap-3 rounded-control px-3 py-2 text-subhead font-semibold text-foreground transition-colors duration-(--duration-press) hover:bg-muted/60 motion-reduce:transition-none";
 
-/** Shortcuts to the payment and wallet history pages. */
+/** Shortcuts to the wallet history, payments and API keys pages. */
 export const AccountLinks: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const links = [
@@ -27,6 +28,11 @@ export const AccountLinks: FC = () => {
       to: APP_ROUTES_KEY.profile.payments.path,
       label: t("pages.profile.settings.paymentHistory"),
       icon: CreditCardIcon,
+    },
+    {
+      to: APP_ROUTES_KEY.profile.apiKeys.path,
+      label: t("pages.profile.apiKeys.title"),
+      icon: KeyIcon,
     },
   ];
 

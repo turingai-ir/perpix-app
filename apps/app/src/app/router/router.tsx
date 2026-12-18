@@ -225,6 +225,11 @@ export const router = createBrowserRouter([
                 },
               },
               {
+                path: APP_ROUTES_KEY.profile.apiKeys.path,
+                lazy: lazyPage(() => import("@/pages/profile/api-keys/page")),
+                handle: { title: APP_ROUTES_KEY.profile.apiKeys.meta.title },
+              },
+              {
                 path: APP_ROUTES_KEY.profile.walletTransactions.path,
                 lazy: lazyPage(
                   () => import("@/pages/profile/wallet-transactions/page"),
