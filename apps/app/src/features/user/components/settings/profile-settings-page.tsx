@@ -3,9 +3,7 @@ import type { FC } from "react";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { useProfileSettings } from "../../hooks/use-profile-settings";
-import { AccountLinks } from "./account-links";
 import { AppearanceSettings } from "./appearance-settings";
-import { OnboardingResetSettings } from "./onboarding-reset-settings";
 import { PasswordSecurity } from "./password-security";
 import { PersonalInfoForm } from "./personal-info-form";
 import { ProfileHeader } from "./profile-header";
@@ -42,9 +40,7 @@ export const ProfileSettingsPage: FC = () => {
           <PasswordSecurity />
         </div>
         <div className="flex min-w-0 flex-col gap-5">
-          <AccountLinks />
           <AppearanceSettings />
-          <OnboardingResetSettings />
         </div>
       </div>
     </div>

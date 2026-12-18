@@ -36,7 +36,7 @@ const ITEMS = [
 ];
 
 const LINK_CLASS =
-  "focus-ring flex min-h-touch shrink-0 items-center gap-2 rounded-control px-4 text-subhead font-semibold text-muted-foreground transition-colors duration-(--duration-press) hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-raised motion-reduce:transition-none";
+  "focus-ring flex min-h-touch shrink-0 items-center gap-2 rounded-control px-4 text-subhead font-semibold text-muted-foreground transition-colors duration-(--duration-press) hover-capable:hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-raised motion-reduce:transition-none";
 
 /** Section switcher for the three profile routes. */
 export const ProfileTabs: FC = () => {
