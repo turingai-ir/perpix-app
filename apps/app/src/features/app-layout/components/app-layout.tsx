@@ -30,6 +30,7 @@ import { ShellScrollRestoration } from "./shell-scroll-restoration";
 import AppLayoutSidebar from "./sidebar";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { MobileBackButton } from "./mobile-back-button";
+import { MobileAccountButton } from "./mobile-account-button";
 import { useAppLayout } from "../hooks/use-app-layout";
 
 const AppLayoutOutlet: FC = () => {
@@ -123,6 +124,7 @@ export const AppLayout: FC = () => {
         </ScrollArea>
       </main>
       <MobileBackButton />
+      <MobileAccountButton />
       <MobileBottomNav />
     </TooltipProvider>
   );

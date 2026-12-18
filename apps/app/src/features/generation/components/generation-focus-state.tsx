@@ -1,8 +1,8 @@
 import {
   CheckIcon,
   ClapperboardIcon,
+  ClockIcon,
   LoaderCircleIcon,
-  LockKeyholeIcon,
   SparklesIcon,
 } from "@animateicons/react/lucide";
 
@@ -49,8 +49,8 @@ export function GenerationFocusState({
         <strong className="block text-sm leading-relaxed text-foreground">
           {t(`${translationKey}.${phase}`)}
         </strong>
-        <span className="mt-1 flex items-baseline gap-1.5 text-xs leading-[1.8] text-muted-foreground [&_svg]:mt-1 [&_svg]:size-3.5 [&_svg]:flex-none [&_svg]:self-start">
-          <LockKeyholeIcon aria-hidden="true" />
+        <span className="mt-1 flex items-baseline gap-2 text-footnote leading-relaxed text-muted-foreground [&_svg]:mt-1 [&_svg]:size-4 [&_svg]:flex-none [&_svg]:self-start">
+          <ClockIcon aria-hidden="true" />
           {t(`${translationKey}.lockedHint`)}
         </span>
       </div>

@@ -4,7 +4,6 @@ import {
   WandSparklesIcon,
 } from "@animateicons/react/lucide";
 
-import { Badge } from "@perpix/ui/components/badge";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
 import {
@@ -94,23 +93,8 @@ export function DashboardCreationStations({
             onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
             onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
             onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
-            className="relative w-full min-w-0 items-center justify-center gap-1.5 py-3.5 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-inset sm:py-4 sm:text-start"
+            className="relative w-full min-w-0 items-center justify-center gap-2 py-4 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-inset sm:py-4 sm:text-start"
           >
-            <Badge
-              variant="tinted"
-              size="xs"
-              className={cn(
-                "absolute start-1.5 top-1.5 sm:static sm:order-last sm:ms-auto",
-                mode === "image" &&
-                  "border-(--image-accent)/30 bg-(--image-accent-soft) text-(--image-accent)",
-                mode === "video" &&
-                  "border-(--video-accent)/30 bg-(--video-accent-soft) text-(--video-accent)",
-                mode === "studio" &&
-                  "border-primary/30 bg-primary/12 text-primary",
-              )}
-            >
-              AI
-            </Badge>
             <span
               className={cn(
                 "grid size-11 shrink-0 place-items-center rounded-card [&_svg]:size-5",
