@@ -11,6 +11,11 @@ import { ErrorBoundary } from "@/shared/components/error-boundary";
 import AppContextProvider from "@/shared/hooks/app/provider";
 import { jotaiStore } from "@/shared/lib/jotai-store";
 import { initVisualQuality } from "@/shared/lib/visual-quality";
+import { queryClient } from "@/shared/lib/react-query";
+import {
+  hydrateQueryCache,
+  startQueryCachePersistence,
+} from "@/shared/lib/query-persistence";
 import { registerAssetServiceWorker } from "@/features/app-runtime/services/register-asset-sw";
 
 recoverFromPreloadErrors();
@@ -18,6 +23,8 @@ startVersionCheck();
 initVisualQuality();
 initAppAnalytics(router);
 registerAssetServiceWorker();
+void hydrateQueryCache(queryClient);
+startQueryCachePersistence(queryClient);
 
 const container = document.getElementById("root");
 
