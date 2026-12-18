@@ -31,7 +31,13 @@ describe("Browser Multi-Device & Theme Render Audit", () => {
       ctx.skip("Playwright is not resolvable from the workspace.");
       return;
     }
-    const browser = await chromium.launch();
+    let browser;
+    try {
+      browser = await chromium.launch();
+    } catch {
+      ctx.skip("Playwright Chromium browser is not installed.");
+      return;
+    }
 
     for (const vp of VIEWPORTS) {
       for (const theme of THEMES) {
