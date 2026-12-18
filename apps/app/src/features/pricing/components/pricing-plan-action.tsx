@@ -50,9 +50,9 @@ const PricingPlanAction: FC<PricingPlanActionProps> = ({
     return (
       <div
         role="status"
-        className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-accent-sky/40 bg-accent-sky/15 px-4 text-sm font-bold text-accent-sky"
+        className="flex min-h-touch items-center justify-center gap-2 rounded-control border border-primary/35 bg-primary/10 px-4 text-subhead font-bold text-foreground"
       >
-        <CircleCheckIcon className="size-4" aria-hidden="true" />
+        <CircleCheckIcon className="size-4 text-primary" aria-hidden="true" />
         {t("features.pricing.yourPlan")}
       </div>
     );

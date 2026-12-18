@@ -47,7 +47,7 @@ const PricingPlanPrice: FC<PricingPlanPriceProps> = ({
   const hasDiscount = discountedPriceIrr < basePriceIrr;
 
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl bg-night/22 p-4 shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--night-foreground)_7%,transparent)]">
+    <div className="flex flex-col gap-2 rounded-card border border-border bg-foreground/5 p-4">
       <div className="flex flex-wrap items-baseline gap-2">
         <strong className="text-3xl leading-tight font-extrabold tracking-tight whitespace-nowrap">
           <span className="sr-only">
@@ -77,7 +77,7 @@ const PricingPlanPrice: FC<PricingPlanPriceProps> = ({
             <PaymentAmount amount={basePriceIrr} currency={currency} />
           </s>
           {discountPercent !== null ? (
-            <span className="rounded-full bg-accent-emerald/16 px-2 py-0.5 text-xs font-bold text-accent-emerald">
+            <span className="rounded-full border border-success/30 bg-success/15 px-2 py-1 text-caption font-bold text-foreground">
               {t("features.pricing.discountPercent", {
                 percent: discountPercent,
               })}
