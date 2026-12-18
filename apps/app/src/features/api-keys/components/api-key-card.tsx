@@ -15,7 +15,7 @@ function Spend({
   limit,
 }: {
   label: string;
-  spent: number;
+  spent: number | null;
   limit?: number | null;
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -25,13 +25,13 @@ function Spend({
         {label}
       </Typography>
       <Typography variant="subhead">
-        {formatTokenAmount(spent)}
+        {spent === null ? "—" : formatTokenAmount(spent)}
         {" / "}
         {limit
           ? formatTokenAmount(limit)
           : t("pages.profile.apiKeys.unlimited")}
       </Typography>
-      {limit ? (
+      {limit && spent !== null ? (
         <Progress
           aria-label={label}
           size="sm"

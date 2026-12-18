@@ -63,4 +63,19 @@ describe("LLM link pricing form", () => {
       }),
     ).toBe("string");
   });
+
+  it("reads Persian and Arabic digits and either decimal mark", () => {
+    const priced = (input: string) =>
+      pricingFromForm({ ...form, upstream: { ...form.upstream, input } });
+    for (const text of ["0,8", "۰٫۸", "٠٫٨", "۰.8"]) {
+      expect(priced(text)).toMatchObject({ upstream: { input: 800_000 } });
+    }
+  });
+
+  it("refuses text that could mean another number", () => {
+    for (const input of ["1,000", "1.2.3", "1e3", "-1"]) {
+      const edited = { ...form, upstream: { ...form.upstream, input } };
+      expect(typeof pricingFromForm(edited)).toBe("string");
+    }
+  });
 });

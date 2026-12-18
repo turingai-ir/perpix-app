@@ -14,6 +14,11 @@ import { Input } from "@perpix/ui/components/input";
 import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { HttpStatus } from "@/shared/utils";
+import {
+  FetchHttpError,
+  FetchNetworkError,
+} from "@/shared/utils/custom-fetch/fetch-errors";
 import type { NewApiKey } from "../hooks/use-api-keys";
 import { parseLimit } from "../model/limits";
 
@@ -21,6 +26,18 @@ interface Props {
   isCreating: boolean;
   createKey: (key: NewApiKey) => Promise<string>;
   onClose: () => void;
+}
+
+/** The inline message for a failed create; none when offline (a toast already says so). */
+function createErrorKey(error: unknown) {
+  if (error instanceof FetchNetworkError || !navigator.onLine) return null;
+  const status =
+    error instanceof FetchHttpError ? error.response.status : undefined;
+  if (status === HttpStatus.CONFLICT)
+    return "pages.profile.apiKeys.createFailedCap";
+  if (status === HttpStatus.UPGRADE_REQUIRED)
+    return "pages.profile.apiKeys.createFailedPlan";
+  return "pages.profile.apiKeys.createFailed";
 }
 
 /** Name and limits first; then the new key, which can only be copied now. */
@@ -33,7 +50,8 @@ export const CreateApiKeyDialog: FC<Props> = ({
   const [name, setName] = useState("");
   const [daily, setDaily] = useState("");
   const [monthly, setMonthly] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [errorKey, setErrorKey] =
+    useState<ReturnType<typeof createErrorKey>>(null);
   const [secret, setSecret] = useState<string | null>(null);
 
   const dailyLimit = parseLimit(daily);
@@ -45,13 +63,13 @@ export const CreateApiKeyDialog: FC<Props> = ({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!canSubmit) return;
-    setFailed(false);
+    setErrorKey(null);
     try {
       setSecret(
         await createKey({ name: name.trim(), dailyLimit, monthlyLimit }),
       );
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setErrorKey(createErrorKey(error));
     }
   };
 
@@ -64,9 +82,17 @@ export const CreateApiKeyDialog: FC<Props> = ({
     }
   };
 
+  // The key is shown once: only "done" closes it, and a pending create cannot be left.
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent closeLabel={t("pages.profile.apiKeys.close")}>
+    <Dialog
+      open
+      onOpenChange={(open) => !open && !isCreating && !secret && onClose()}
+    >
+      <DialogContent
+        closeLabel={
+          isCreating || secret ? undefined : t("pages.profile.apiKeys.close")
+        }
+      >
         <DialogHeader>
           <DialogTitle>
             {secret
@@ -124,9 +150,9 @@ export const CreateApiKeyDialog: FC<Props> = ({
                 errorText={monthlyLimit === null ? invalid : undefined}
                 onChange={(e) => setMonthly(e.target.value)}
               />
-              {failed && (
+              {errorKey && (
                 <p role="alert" className="text-footnote text-destructive">
-                  {t("pages.profile.apiKeys.createFailed")}
+                  {t(errorKey)}
                 </p>
               )}
             </DialogBody>

@@ -1,4 +1,5 @@
 import type { components } from "@/services/api/api";
+import { persianNumbersToEnglish } from "@/utils/number";
 
 export type LlmLinkPricing = components["schemas"]["LinkPricingSchema"];
 type Rates = LlmLinkPricing["customer"];
@@ -35,7 +36,9 @@ const ratesToForm = (rates: Rates): RatesForm => {
   return form;
 };
 
-export function formFromPricing(pricing: LlmLinkPricing | null): LlmPricingForm {
+export function formFromPricing(
+  pricing: LlmLinkPricing | null,
+): LlmPricingForm {
   if (!pricing) {
     return {
       upstreamModel: "",
@@ -56,9 +59,17 @@ export function formFromPricing(pricing: LlmLinkPricing | null): LlmPricingForm 
   };
 }
 
+/** A typed decimal in any digits, with ".", "٫" or "," as the separator; NaN if unclear. */
+function parseDecimal(text: string): number {
+  let value = persianNumbersToEnglish(text.trim()).replace(/٬/g, "");
+  // "1,000" may mean a thousand, so it is refused rather than read as 1.
+  if (!/^[1-9]\d*,\d{3}$/.test(value)) value = value.replace(/[,٫]/, ".");
+  return /^(\d+(\.\d*)?|\.\d+)$/.test(value) ? Number(value) : Number.NaN;
+}
+
 function parseRates(form: RatesForm): Rates | string {
   const parse = (text: string) =>
-    text.trim() === "" ? null : Math.round(Number(text) * USDMICRO);
+    text.trim() === "" ? null : Math.round(parseDecimal(text) * USDMICRO);
   const input = parse(form.input);
   const output = parse(form.output);
   const cache_read = parse(form.cache_read);

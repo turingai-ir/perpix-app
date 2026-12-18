@@ -1,6 +1,8 @@
 import { type FC, useState } from "react";
 
 import { Button } from "@perpix/ui/components/button";
+import { toast } from "@perpix/ui/components/toast";
+import { Typography } from "@perpix/ui/components/typography";
 import {
   FINANCE_PAGE_CLASS,
   FinancePageHeader,
@@ -10,6 +12,8 @@ import {
 } from "@/shared/components/finance";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { HttpStatus } from "@/shared/utils";
+import { FetchHttpError } from "@/shared/utils/custom-fetch/fetch-errors";
 import { type ApiKeyItem, useApiKeys } from "../hooks/use-api-keys";
 import { ApiKeyCard } from "./api-key-card";
 import { CreateApiKeyDialog } from "./create-api-key-dialog";
@@ -26,8 +30,16 @@ export const ApiKeysPage: FC = () => {
     try {
       await keys.revokeKey(revoking.uuid);
       setRevoking(null);
-    } catch {
-      // the global API error handler shows the message
+    } catch (error) {
+      // Other failures are reported by the global API error handler.
+      if (
+        error instanceof FetchHttpError &&
+        error.response.status === HttpStatus.NOT_FOUND
+      ) {
+        toast.error(t("pages.profile.apiKeys.revokeMissing"));
+        setRevoking(null);
+        keys.refresh();
+      }
     }
   };
 
@@ -51,6 +63,16 @@ export const ApiKeysPage: FC = () => {
           {t("pages.profile.apiKeys.create")}
         </Button>
       </FinancePageHeader>
+      {keys.isUsageError && keys.items.length > 0 && (
+        <div role="alert" className="flex items-center justify-between gap-3">
+          <Typography variant="footnote" tone="muted">
+            {t("pages.profile.apiKeys.usageFailed")}
+          </Typography>
+          <Button variant="ghost" size="sm" onClick={keys.retryUsage}>
+            {t("pages.profile.apiKeys.retryUsage")}
+          </Button>
+        </div>
+      )}
       <div className="flex flex-col gap-3">{list()}</div>
       {creating && (
         <CreateApiKeyDialog

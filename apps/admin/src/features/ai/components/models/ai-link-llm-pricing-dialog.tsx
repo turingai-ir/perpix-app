@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -74,6 +76,7 @@ function PricingFields({
         <span>نام مدل نزد ارائه‌دهنده</span>
         <Input
           dir="ltr"
+          maxLength={128}
           placeholder="claude-sonnet-5-5"
           value={form.upstreamModel}
           onChange={(e) => onChange({ ...form, upstreamModel: e.target.value })}
@@ -126,8 +129,9 @@ export function AiLinkLlmPricingDialog({
   aiProviderId,
   onClose,
 }: AiLinkLlmPricingDialogProps) {
-  const { form, setForm, hasPricing, failed, pending, save, remove } =
+  const { form, setForm, hasPricing, loadError, pending, save, remove } =
     useLinkLlmPricing(aiModelId, aiProviderId, onClose);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -138,18 +142,24 @@ export function AiLinkLlmPricingDialog({
             فقط برای مدل‌های متنی که از طریق API فروخته می‌شوند.
           </DialogDescription>
         </DialogHeader>
-        {failed && (
+        {loadError && (
           <p role="alert" className="text-sm text-destructive">
-            قیمت این اتصال خوانده نشد. پنجره را ببندید و دوباره تلاش کنید.
+            {loadError === "forbidden"
+              ? "شما اجازهٔ دیدن و تغییر قیمت‌ها را ندارید. این بخش فقط برای مدیر ارشد است."
+              : "قیمت این اتصال خوانده نشد. پنجره را ببندید و دوباره تلاش کنید."}
           </p>
         )}
-        {!failed && !form && (
+        {!loadError && !form && (
           <p className="text-sm text-muted-foreground">در حال بارگذاری...</p>
         )}
         {form && <PricingFields form={form} onChange={setForm} />}
         <DialogFooter className="gap-2 pt-4">
           {hasPricing && (
-            <Button variant="outline" disabled={pending} onClick={remove}>
+            <Button
+              variant="outline"
+              disabled={pending}
+              onClick={() => setConfirmingRemove(true)}
+            >
               حذف قیمت
             </Button>
           )}
@@ -158,6 +168,15 @@ export function AiLinkLlmPricingDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
+      <ConfirmDialog
+        open={confirmingRemove}
+        onOpenChange={setConfirmingRemove}
+        title="حذف قیمت LLM"
+        description="با حذف قیمت، این اتصال دیگر از طریق API فروخته نمی‌شود."
+        variant="destructive"
+        isLoading={pending}
+        onConfirm={remove}
+      />
     </Dialog>
   );
 }
