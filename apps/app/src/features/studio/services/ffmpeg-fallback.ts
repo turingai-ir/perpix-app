@@ -1,12 +1,8 @@
-import {
-  AudioBufferSource,
-  BufferTarget,
-  Mp3OutputFormat,
-  Output,
-} from "mediabunny";
-import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
-import { computeBlobFingerprint as fingerprintVideo } from "@/shared/lib/worker/media-utility-client";
+import {
+  computeBlobFingerprint as fingerprintVideo,
+  encodeWavToMp3InWorker,
+} from "@/shared/lib/worker/media-utility-client";
 import type { LocalAudioResult } from "./local-audio";
 import type { ProbedVideo } from "./video-probe";
 
@@ -88,29 +84,7 @@ async function encodeWavToMp3(wavBytes: Uint8Array<ArrayBuffer>): Promise<{
   audio: ArrayBuffer;
   tooLong: boolean;
 } | null> {
-  if (typeof AudioContext === "undefined") return null;
-  const context = new AudioContext({ sampleRate: 16_000 });
-  try {
-    const decoded = await context.decodeAudioData(wavBytes.buffer.slice(0));
-    if (decoded.duration >= MAX_AUDIO_SECONDS) {
-      return { audio: new ArrayBuffer(0), tooLong: true };
-    }
-    registerMp3Encoder();
-    const target = new BufferTarget();
-    const output = new Output({ format: new Mp3OutputFormat(), target });
-    const source = new AudioBufferSource({ codec: "mp3", bitrate: 32_000 });
-    output.addAudioTrack(source);
-    await output.start();
-    await source.add(decoded);
-    source.close();
-    await output.finalize();
-    if (!target.buffer?.byteLength) return null;
-    return { audio: target.buffer, tooLong: false };
-  } catch {
-    return null;
-  } finally {
-    await context.close().catch(() => {});
-  }
+  return encodeWavToMp3InWorker(wavBytes);
 }
 
 /** A sound track that starts late keeps that wait as silence, so words are timed against the video. */

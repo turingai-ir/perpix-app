@@ -1,4 +1,5 @@
 import type { FxSceneFactory } from "../engine";
+import { createRectCache } from "../rect-cache";
 
 export type CompanionMood = "idle" | "working";
 
@@ -17,6 +18,7 @@ export const companionScene =
     let nextBlink = 120;
     let lookX = 0;
     let lookY = 0;
+    const rects = createRectCache();
 
     return {
       update(dt) {
@@ -25,7 +27,7 @@ export const companionScene =
           body.visible = false;
           return;
         }
-        const rect = el.getBoundingClientRect();
+        const rect = rects.get(el).rect;
         if (rect.bottom < 0 || rect.top > innerHeight || rect.width === 0) {
           body.visible = false;
           return;
@@ -89,6 +91,7 @@ export const companionScene =
         }
       },
       destroy() {
+        rects.destroy();
         body.destroy();
       },
     };

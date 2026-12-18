@@ -1,3 +1,4 @@
+import { transfer } from "comlink";
 import { createWorkerPort, type WorkerPort } from "./create-worker-port";
 import type { MediaUtilityWorkerApi } from "./media-utility.worker";
 
@@ -110,5 +111,16 @@ export function convertImageInWorker(
   return runInWorker(
     (workerPort) => workerPort.api.convertImage(blob, outputType),
     () => fallbackConvertImage(blob, outputType),
+  );
+}
+
+/** Encodes WAV bytes to 16kHz mono MP3 inside the shared media worker (lazy-loads mediabunny). */
+export function encodeWavToMp3InWorker(
+  wavBytes: Uint8Array<ArrayBuffer>,
+): Promise<{ audio: ArrayBuffer; tooLong: boolean } | null> {
+  const copy = wavBytes.slice().buffer;
+  return runInWorker(
+    (workerPort) => workerPort.api.encodeWavToMp3(transfer(copy, [copy])),
+    async () => null,
   );
 }

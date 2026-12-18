@@ -1,4 +1,5 @@
 import type { FxSceneFactory } from "../engine";
+import { createRectCache } from "../rect-cache";
 
 /**
  * A liquid glass bubble that slides under the active tab with a spring and stretches with its
@@ -15,6 +16,7 @@ export const inkBubbleScene =
     let h = 0;
     let vx = 0;
     let ready = false;
+    const rects = createRectCache();
 
     return {
       update(dt) {
@@ -23,7 +25,7 @@ export const inkBubbleScene =
           bubble.visible = false;
           return;
         }
-        const r = el.getBoundingClientRect();
+        const r = rects.get(el).rect;
         if (r.width === 0) return;
         if (!ready) {
           x = r.left;
@@ -49,6 +51,7 @@ export const inkBubbleScene =
           .stroke({ color: 0xffffff, width: 1, alpha: 0.28 });
       },
       destroy() {
+        rects.destroy();
         bubble.destroy();
       },
     };

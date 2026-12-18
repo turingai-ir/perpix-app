@@ -1,4 +1,5 @@
 import type { FxSceneFactory } from "../engine";
+import { createRectCache } from "../rect-cache";
 
 const REACH = 5;
 
@@ -23,24 +24,30 @@ export const tileGlowScene =
     let gx = 0;
     let gy = 0;
     let swell = 1;
+    const rects = createRectCache();
 
     return {
       update(dt) {
-        const hit = getTargets().find((el) => {
-          const r = el.getBoundingClientRect();
-          return (
+        let hit: HTMLElement | undefined;
+        let hitMetrics: ReturnType<typeof rects.get> | undefined;
+        for (const el of getTargets()) {
+          const metrics = rects.get(el, false);
+          const r = metrics.rect;
+          if (
             pointer.x >= r.left &&
             pointer.x <= r.right &&
             pointer.y >= r.top &&
             pointer.y <= r.bottom
-          );
-        });
+          ) {
+            hit = el;
+            hitMetrics = metrics;
+            break;
+          }
+        }
         const wanted = hit ? 1 : 0;
         strength += (wanted - strength) * Math.min(0.2 * dt, 1);
-        if (hit) {
-          const r = hit.getBoundingClientRect();
-          const radius =
-            parseFloat(getComputedStyle(hit).borderTopLeftRadius) || 20;
+        if (hit && hitMetrics) {
+          const { rect: r, radius } = rects.get(hit, true);
           mask
             .clear()
             .roundRect(r.left, r.top, r.width, r.height, radius)
@@ -55,6 +62,7 @@ export const tileGlowScene =
         glow.alpha = strength;
       },
       destroy() {
+        rects.destroy();
         layer.destroy({ children: true });
       },
     };

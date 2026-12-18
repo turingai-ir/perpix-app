@@ -1,4 +1,5 @@
 import type { FxSceneFactory } from "../engine";
+import { createRectCache } from "../rect-cache";
 
 /** A ring of light that circles an element (the running task's icon) while work is in progress. */
 export const progressOrbScene =
@@ -7,11 +8,12 @@ export const progressOrbScene =
     const ring = new Graphics();
     stage.addChild(ring);
     let t = 0;
+    const rects = createRectCache();
 
     return {
       update(dt) {
         const el = getAnchor();
-        const rect = el?.getBoundingClientRect();
+        const rect = el ? rects.get(el).rect : undefined;
         if (
           !rect ||
           rect.width === 0 ||
@@ -39,6 +41,7 @@ export const progressOrbScene =
           .fill({ color: 0x38bdf8, alpha: 0.95 });
       },
       destroy() {
+        rects.destroy();
         ring.destroy();
       },
     };
