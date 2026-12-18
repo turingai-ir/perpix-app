@@ -90,7 +90,7 @@ function DropdownMenuContent({
 }
 
 const dropdownMenuItemVariants = cva(
-  "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 text-body transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none active:scale-[0.98] motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 text-body focus-ring transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none active:scale-[0.98] motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {

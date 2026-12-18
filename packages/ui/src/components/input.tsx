@@ -187,7 +187,7 @@ function Input({
               triggerHaptic("selection");
               onClear?.();
             }}
-            className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+            className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none hover-capable:hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
           >
             <CircleXIcon aria-hidden="true" className="size-5" />
           </button>
@@ -200,7 +200,7 @@ function Input({
               triggerHaptic("selection");
               setShowPassword((prev) => !prev);
             }}
-            className="absolute end-3 flex pressable items-center justify-center rounded-full text-muted-foreground focus-ring transition-colors outline-none hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+            className="absolute end-3 flex pressable items-center justify-center rounded-full text-muted-foreground focus-ring transition-colors outline-none hover-capable:hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
           >
             {showPassword ? (
               <EyeOffIcon aria-hidden="true" className="size-4" />

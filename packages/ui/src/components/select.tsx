@@ -47,7 +47,7 @@ const selectTriggerVariants = cva(
     variants: {
       variant: {
         default:
-          "border-foreground/20 bg-card/80 shadow-raised hover:border-foreground/30",
+          "border-foreground/20 bg-card/80 shadow-raised hover-capable:hover:border-foreground/30",
         glass: "glass border-glass-edge-light",
       },
     },
@@ -138,7 +138,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "relative isolate flex max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop flex-col overflow-hidden overscroll-contain rounded-card glass p-1 shadow-modal outline-none",
+            "relative isolate flex max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop flex-col overflow-hidden overscroll-contain rounded-card glass p-1 shadow-modal focus-ring outline-none",
             className,
           )}
           {...props}
@@ -162,7 +162,7 @@ function SelectItem({ className, children, ...props }: SelectItemProps) {
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex min-h-9 w-full cursor-default items-center rounded-control ps-3 pe-8 text-body transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none active:scale-[0.98] active:bg-primary/15 data-highlighted:bg-primary/10 data-highlighted:text-primary motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-selected:font-semibold data-disabled:pointer-events-none data-disabled:opacity-50",
+        "relative flex min-h-9 w-full cursor-default items-center rounded-control ps-3 pe-8 text-body focus-ring transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none active:scale-[0.98] active:bg-primary/15 data-highlighted:bg-primary/10 data-highlighted:text-primary motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-selected:font-semibold data-disabled:pointer-events-none data-disabled:opacity-60",
         className,
       )}
       {...props}

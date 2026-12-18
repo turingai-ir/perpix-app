@@ -110,7 +110,7 @@ function AccordionTrigger({
           onPointerCancel?.(event);
         }}
         className={cn(
-          "group/accordion-trigger flex min-h-10 flex-1 cursor-default items-center justify-between gap-3 px-4 py-3 text-start text-subhead font-semibold text-foreground focus-ring transition-colors duration-(--duration-tap) outline-none select-none hover:bg-foreground/4 motion-reduce:transition-none pointer-coarse:min-h-touch-lg data-disabled:pointer-events-none data-disabled:opacity-45",
+          "group/accordion-trigger flex min-h-10 flex-1 cursor-default items-center justify-between gap-3 px-4 py-3 text-start text-subhead font-semibold text-foreground focus-ring transition-colors duration-(--duration-tap) outline-none select-none hover-capable:hover:bg-foreground/4 motion-reduce:transition-none pointer-coarse:min-h-touch-lg data-disabled:pointer-events-none data-disabled:opacity-60",
           className,
         )}
         {...props}

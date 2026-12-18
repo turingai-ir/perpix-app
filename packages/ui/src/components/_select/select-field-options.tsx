@@ -47,7 +47,7 @@ export function SelectFieldOptions<TValue extends string>({
             type="button"
             data-slot="select-field-select-all"
             onClick={onToggleSelectAll}
-            className="mb-1 flex min-h-9 w-full cursor-default items-center gap-2 rounded-control border-b border-foreground/10 px-3 pb-2 text-start text-subhead font-medium text-foreground focus-ring transition-colors hover:bg-primary/10 pointer-coarse:min-h-touch"
+            className="mb-1 flex min-h-9 w-full cursor-default items-center gap-2 rounded-control border-b border-foreground/10 px-3 pb-2 text-start text-subhead font-medium text-foreground focus-ring transition-colors hover-capable:hover:bg-primary/10 pointer-coarse:min-h-touch"
           >
             <Checkbox
               checked={allSelected}
@@ -89,7 +89,7 @@ export function SelectFieldOptions<TValue extends string>({
                   disabled={option.disabled}
                   data-slot="select-field-option"
                   className={cn(
-                    "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 py-1 text-body text-foreground transition-colors duration-(--duration-tap) outline-none select-none data-highlighted:bg-primary/10 data-highlighted:text-primary motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-45",
+                    "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 py-1 text-body text-foreground focus-ring transition-colors duration-(--duration-tap) outline-none select-none data-highlighted:bg-primary/10 data-highlighted:text-primary motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-60",
                     !multiple && "pe-8",
                   )}
                 >

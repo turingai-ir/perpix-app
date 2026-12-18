@@ -179,7 +179,7 @@ function ToastViewport({
       className={cn(
         "group/toast-viewport has-([[data-slot=toast]]:pointer-events-auto) pointer-events-none fixed bottom-0 z-100 flex w-full flex-col-reverse gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:end-0 sm:max-w-md",
         stacked
-          ? "h-20 focus-within:h-auto hover:h-auto data-expanded:h-auto"
+          ? "h-20 focus-within:h-auto hover-capable:hover:h-auto data-expanded:h-auto"
           : "max-h-dvh",
         className,
       )}
@@ -189,7 +189,7 @@ function ToastViewport({
 }
 
 const toastVariants = cva(
-  "group/toast pointer-events-auto relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-card glass p-inset-sm text-foreground shadow-modal transition-[transform,opacity] duration-(--duration-enter) ease-(--ease-spring) outline-none data-ending-style:translate-y-4 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:translate-y-4 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-[opacity] motion-reduce:duration-(--duration-exit)",
+  "group/toast pointer-events-auto relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-card glass p-inset-sm text-foreground shadow-modal focus-ring transition-[transform,opacity] duration-(--duration-enter) ease-(--ease-spring) outline-none data-ending-style:translate-y-4 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:translate-y-4 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-[opacity] motion-reduce:duration-(--duration-exit)",
   {
     variants: {
       variant: {
@@ -296,7 +296,7 @@ function ToastClose({
         onClick?.(e);
       }}
       className={cn(
-        "relative shrink-0 pressable rounded-control p-1 text-muted-foreground focus-ring transition-colors hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch",
+        "relative shrink-0 pressable rounded-control p-1 text-muted-foreground focus-ring transition-colors hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch",
         className,
       )}
       {...props}

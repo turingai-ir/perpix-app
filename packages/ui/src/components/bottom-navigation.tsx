@@ -317,7 +317,7 @@ function BottomNavigationList({
 }
 
 const bottomNavigationItemVariants = cva(
-  "group/nav-item relative z-10 flex min-w-0 flex-1 pressable cursor-default flex-col items-center justify-center rounded-full font-medium text-muted-foreground focus-ring transition-[color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none hover:text-foreground data-[active=true]:font-semibold data-[active=true]:text-primary data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45 motion-reduce:transition-none dark:data-[active=true]:text-foreground forced-colors:data-[active=true]:text-[HighlightText] pointer-coarse:min-h-touch [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/nav-item relative z-10 flex min-w-0 flex-1 pressable cursor-default flex-col items-center justify-center rounded-full font-medium text-muted-foreground focus-ring transition-[color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none hover-capable:hover:text-foreground data-[active=true]:font-semibold data-[active=true]:text-primary data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-60 motion-reduce:transition-none dark:data-[active=true]:text-foreground forced-colors:data-[active=true]:text-[HighlightText] pointer-coarse:min-h-touch [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       size: {

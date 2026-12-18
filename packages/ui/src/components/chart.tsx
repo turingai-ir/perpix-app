@@ -610,7 +610,7 @@ function ChartLegend({
             aria-pressed={!item.hidden}
             onClick={handleClick}
             className={cn(
-              "relative inline-flex pressable items-center gap-1 rounded-control px-2 py-1 text-footnote font-medium text-foreground focus-ring transition-[opacity,background-color] duration-(--duration-press) ease-(--ease-spring) hover:bg-muted/60 motion-reduce:transition-none pointer-coarse:min-h-touch",
+              "relative inline-flex pressable items-center gap-1 rounded-control px-2 py-1 text-footnote font-medium text-foreground focus-ring transition-[opacity,background-color] duration-(--duration-press) ease-(--ease-spring) hover-capable:hover:bg-muted/60 motion-reduce:transition-none pointer-coarse:min-h-touch",
               item.hidden && "text-muted-foreground line-through opacity-50",
             )}
           >

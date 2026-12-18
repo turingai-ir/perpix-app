@@ -177,11 +177,11 @@ const chipVariants = cva(
   {
     variants: {
       variant: {
-        glass: "text-foreground hover:brightness-105",
+        glass: "text-foreground hover-capable:hover:brightness-105",
         flat: "text-foreground",
-        solid: "bg-muted text-foreground hover:bg-muted/80",
+        solid: "bg-muted text-foreground hover-capable:hover:bg-muted/80",
         outline:
-          "border border-border bg-transparent text-foreground hover:bg-foreground/6",
+          "border border-border bg-transparent text-foreground hover-capable:hover:bg-foreground/6",
         tinted: "glass-tinted text-night-foreground",
         info: "border border-info/25 bg-info/12 text-info",
         success: "glass-tinted text-night-foreground glass-tint-success",
@@ -222,7 +222,7 @@ const chipVariants = cva(
       {
         variant: "solid",
         selected: true,
-        className: "bg-primary text-primary-foreground hover:bg-primary/90",
+        className: "bg-primary text-primary-foreground hover-capable:hover:bg-primary/90",
       },
       {
         variant: "outline",
@@ -426,7 +426,7 @@ function Chip({
           }),
           isInteractive &&
             "pressable cursor-pointer focus-ring active:scale-[0.97]",
-          isDisabled && "pointer-events-none opacity-45",
+          isDisabled && "pointer-events-none opacity-60",
           className,
         ),
         children: (
@@ -459,7 +459,7 @@ function Chip({
             shape,
           }),
           "pe-1",
-          isDisabled && "pointer-events-none opacity-45",
+          isDisabled && "pointer-events-none opacity-60",
           className,
         )}
       >
@@ -490,7 +490,7 @@ function Chip({
           disabled={isDisabled}
           aria-label={deleteLabel}
           onClick={handleDelete}
-          className="relative inline-flex size-6 shrink-0 pressable items-center justify-center rounded-full opacity-75 focus-ring transition-opacity duration-(--duration-tap) hover:bg-foreground/12 hover:opacity-100 motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+          className="relative inline-flex size-6 shrink-0 pressable items-center justify-center rounded-full opacity-75 focus-ring transition-opacity duration-(--duration-tap) hover-capable:hover:bg-foreground/12 hover-capable:hover:opacity-100 motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </button>

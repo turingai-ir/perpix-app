@@ -1,4 +1,6 @@
 /* Maps tokens to Tailwind utilities (@theme) and shared variants. */
+@custom-variant hover-capable (@media (hover: hover) and (pointer: fine));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

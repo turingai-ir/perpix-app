@@ -225,8 +225,8 @@ function TableRow({
       className={cn(
         "transition-colors duration-(--duration-tap) motion-reduce:transition-none forced-colors:border-b forced-colors:border-[ButtonText]",
         isFocusableInteractive &&
-          "cursor-pointer focus-ring outline-none hover:bg-muted/30 active:bg-muted/50",
-        selected && "bg-primary/10 hover:bg-primary/15",
+          "cursor-pointer focus-ring outline-none hover-capable:hover:bg-muted/30 active:bg-muted/50",
+        selected && "bg-primary/10 hover-capable:hover:bg-primary/15",
         disabled && "pointer-events-none opacity-55",
         className,
       )}
@@ -301,7 +301,7 @@ function TableHead({
             onSort?.();
           }}
           className={cn(
-            "inline-flex w-full pressable items-center gap-1 rounded-control font-semibold text-inherit focus-ring transition-colors duration-(--duration-tap) outline-none hover:text-foreground motion-reduce:transition-none pointer-coarse:min-h-touch",
+            "inline-flex w-full pressable items-center gap-1 rounded-control font-semibold text-inherit focus-ring transition-colors duration-(--duration-tap) outline-none hover-capable:hover:text-foreground motion-reduce:transition-none pointer-coarse:min-h-touch",
             resolvedAlign === "center" && "justify-center",
             resolvedAlign === "end" && "justify-end",
           )}

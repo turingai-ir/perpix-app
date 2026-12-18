@@ -11,7 +11,7 @@ import { cn } from "@perpix/ui/lib/utils";
 type SheetSide = "bottom" | "top" | "inline-start" | "inline-end";
 
 const sheetVariants = cva(
-  "has-([data-slot=sheet-body]):overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-3 overflow-y-auto overscroll-contain p-inset outline-none sm:gap-block sm:p-inset-lg",
+  "has-([data-slot=sheet-body]):overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-3 overflow-y-auto overscroll-contain p-inset focus-ring outline-none sm:gap-block sm:p-inset-lg",
   {
     variants: {
       variant: {

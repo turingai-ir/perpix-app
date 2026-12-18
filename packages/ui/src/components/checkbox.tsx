@@ -10,7 +10,7 @@ const checkboxVariants = cva(
     variants: {
       variant: {
         default:
-          "border-foreground/45 bg-foreground/10 hover:border-foreground/60",
+          "border-foreground/45 bg-foreground/10 hover-capable:hover:border-foreground/60",
         glass: "glass-flat border-glass-edge-light",
       },
       size: {

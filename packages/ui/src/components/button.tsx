@@ -35,19 +35,19 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        glass: "glass hover:brightness-105 active:brightness-95",
-        tinted: "glass-tinted hover:brightness-110 active:brightness-95",
-        brand: "glass-brand hover:brightness-110 active:brightness-95",
+        glass: "glass hover-capable:hover:brightness-105 active:brightness-95",
+        tinted: "glass-tinted hover-capable:hover:brightness-110 active:brightness-95",
+        brand: "glass-brand hover-capable:hover:brightness-110 active:brightness-95",
         success:
-          "glass-tinted glass-tint-success hover:brightness-110 active:brightness-95",
+          "glass-tinted glass-tint-success hover-capable:hover:brightness-110 active:brightness-95",
         destructive:
-          "glass-tinted glass-tint-destructive hover:brightness-110 active:brightness-95",
+          "glass-tinted glass-tint-destructive hover-capable:hover:brightness-110 active:brightness-95",
         outline: "glass-outline active:brightness-95",
         subtle: "glass-subtle active:brightness-95",
         ghost:
-          "text-muted-foreground hover:bg-foreground/8 hover:text-foreground active:bg-foreground/12 aria-pressed:bg-primary/14 aria-pressed:text-primary",
+          "text-muted-foreground hover-capable:hover:bg-foreground/8 hover-capable:hover:text-foreground active:bg-foreground/12 aria-pressed:bg-primary/14 aria-pressed:text-primary",
         plain:
-          "text-primary hover:bg-foreground/6 active:bg-foreground/10 forced-colors:text-[ButtonText]",
+          "text-primary hover-capable:hover:bg-foreground/6 active:bg-foreground/10 forced-colors:text-[ButtonText]",
       },
       shape: {
         rounded: "rounded-control",

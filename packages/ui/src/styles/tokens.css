@@ -21,7 +21,8 @@
   --ambient-brand: color-mix(in srgb, var(--violet-brand) 14%, transparent);
   --ambient-media: color-mix(in srgb, var(--cyan-brand) 9%, transparent);
 
-  /* Accents for always-dark glass surfaces (account widget); same in both themes. */
+  /* Accents for ALWAYS-DARK glass surfaces (account widget, overlays over media).
+   * Do NOT use as foreground/background text pairs on Light Mode cards — use semantic tokens (primary, success, info, warning, destructive) instead. */
   --accent-violet: oklch(0.65 0.18 290);
   --accent-pink: oklch(0.79 0.13 330);
   --accent-gold: oklch(0.85 0.12 85);
@@ -86,7 +87,7 @@
      small fixed blur, a hairline edge, a lit top line and a soft shadow. Never animated. `flat` is the same look with
      no blur (cheap, for content); it stays translucent so the Backdrop shows through. */
   --liquid-fill: color-mix(in oklch, var(--card) 60%, transparent);
-  --liquid-fill-flat: color-mix(in oklch, var(--card) 66%, transparent);
+  --liquid-fill-flat: color-mix(in oklch, var(--card) 88%, transparent);
   --glass-blur: 20px;
   /* Light-catching edge (white hairline) and a gentle backdrop saturation lift. */
   --glass-saturate: 135%;

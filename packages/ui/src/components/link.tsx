@@ -13,20 +13,20 @@ const linkVariants = cva(
     variants: {
       variant: {
         default:
-          "text-primary hover:text-primary/85 active:opacity-80 forced-colors:text-[LinkText]",
+          "text-primary hover-capable:hover:text-primary/85 active:opacity-80 forced-colors:text-[LinkText]",
         muted:
-          "text-muted-foreground hover:text-foreground active:opacity-80 forced-colors:text-[LinkText]",
+          "text-muted-foreground hover-capable:hover:text-foreground active:opacity-80 forced-colors:text-[LinkText]",
         foreground:
-          "text-foreground hover:text-primary active:opacity-80 forced-colors:text-[LinkText]",
+          "text-foreground hover-capable:hover:text-primary active:opacity-80 forced-colors:text-[LinkText]",
         destructive:
-          "text-destructive hover:text-destructive/85 active:opacity-80 forced-colors:text-[LinkText]",
+          "text-destructive hover-capable:hover:text-destructive/85 active:opacity-80 forced-colors:text-[LinkText]",
         plain:
-          "text-inherit hover:opacity-80 active:opacity-65 forced-colors:text-[LinkText]",
+          "text-inherit hover-capable:hover:opacity-80 active:opacity-65 forced-colors:text-[LinkText]",
         glass:
-          "pressable glass-subtle px-3 py-1 text-foreground hover:bg-foreground/10 forced-colors:border forced-colors:border-[LinkText] forced-colors:text-[LinkText] pointer-coarse:min-h-touch",
+          "pressable glass-subtle px-3 py-1 text-foreground hover-capable:hover:bg-foreground/10 forced-colors:border forced-colors:border-[LinkText] forced-colors:text-[LinkText] pointer-coarse:min-h-touch",
       },
       underline: {
-        hover: "no-underline underline-offset-4 hover:underline",
+        hover: "no-underline underline-offset-4 hover-capable:hover:underline",
         always: "underline underline-offset-4",
         none: "no-underline",
       },
@@ -121,7 +121,7 @@ function Link({
         ...iconAnimationProps(disabled),
         className: cn(
           linkVariants({ variant: resolvedVariant, underline, size }),
-          disabled && "pointer-events-none opacity-45",
+          disabled && "pointer-events-none opacity-60",
           className,
         ),
         children: (

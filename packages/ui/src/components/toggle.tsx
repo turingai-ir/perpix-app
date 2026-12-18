@@ -9,13 +9,13 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-muted/65 text-muted-foreground hover:bg-muted hover:text-foreground data-pressed:bg-primary/14 data-pressed:text-primary",
+          "bg-muted/65 text-muted-foreground hover-capable:hover:bg-muted hover-capable:hover:text-foreground data-pressed:bg-primary/14 data-pressed:text-primary",
         outline:
-          "border border-border bg-transparent text-muted-foreground hover:bg-foreground/6 hover:text-foreground data-pressed:border-primary/40 data-pressed:bg-primary/12 data-pressed:text-primary",
+          "border border-border bg-transparent text-muted-foreground hover-capable:hover:bg-foreground/6 hover-capable:hover:text-foreground data-pressed:border-primary/40 data-pressed:bg-primary/12 data-pressed:text-primary",
         glass:
-          "glass text-foreground hover:brightness-105 data-pressed:glass-tinted data-pressed:text-night-foreground",
+          "glass text-foreground hover-capable:hover:brightness-105 data-pressed:glass-tinted data-pressed:text-night-foreground",
         plain:
-          "bg-transparent text-muted-foreground hover:bg-foreground/6 hover:text-foreground data-pressed:bg-primary/12 data-pressed:text-primary",
+          "bg-transparent text-muted-foreground hover-capable:hover:bg-foreground/6 hover-capable:hover:text-foreground data-pressed:bg-primary/12 data-pressed:text-primary",
       },
       size: {
         xs: "h-7 px-2 text-caption [&_svg:not([class*='size-'])]:size-4",

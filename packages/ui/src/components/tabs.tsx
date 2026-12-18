@@ -40,8 +40,8 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        glass: "glass-flat",
-        subtle: "border glass-flat border-glass-edge-light/60",
+        glass: "border border-border/50 bg-foreground/8",
+        subtle: "border border-glass-edge-light/60 bg-foreground/6",
         flat: "bg-foreground/6",
         ghost: "bg-transparent",
         outline: "border border-border bg-transparent",
@@ -90,10 +90,10 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         glass:
-          "rounded-full border border-glass-edge-light bg-foreground/14 shadow-raised",
+          "rounded-full border border-glass-edge-light bg-card shadow-raised",
         subtle:
-          "rounded-full border border-glass-edge-light bg-foreground/14 shadow-raised",
-        flat: "rounded-full bg-foreground/14",
+          "rounded-full border border-glass-edge-light bg-card shadow-raised",
+        flat: "rounded-full border border-glass-edge-light/60 bg-card shadow-raised",
         ghost: "rounded-full bg-foreground/8",
         outline: "rounded-full border border-foreground/25 bg-transparent",
         tinted: "rounded-full bg-primary shadow-raised",
@@ -123,7 +123,7 @@ const tabsIndicatorVariants = cva(
 );
 
 const tabsTriggerVariants = cva(
-  "relative z-10 inline-flex shrink-0 pressable scroll-snap-center items-center justify-center gap-2 border border-transparent font-medium whitespace-nowrap text-muted-foreground focus-ring transition-colors duration-(--duration-press) outline-none group-data-[dragging]/tabs-list:cursor-grabbing group-data-[orientation=vertical]/tabs-list:justify-start hover:text-foreground group-data-[dragging]/tabs-list:active:scale-100 disabled:pointer-events-none disabled:opacity-45 data-disabled:pointer-events-none data-disabled:opacity-45 data-active:font-semibold data-active:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "relative z-10 inline-flex shrink-0 pressable scroll-snap-center items-center justify-center gap-2 border border-transparent font-medium whitespace-nowrap text-muted-foreground focus-ring transition-colors duration-(--duration-press) outline-none group-data-[dragging]/tabs-list:cursor-grabbing group-data-[orientation=vertical]/tabs-list:justify-start hover-capable:hover:text-foreground group-data-[dragging]/tabs-list:active:scale-100 disabled:pointer-events-none disabled:opacity-60 data-disabled:pointer-events-none data-disabled:opacity-60 data-active:font-semibold data-active:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -296,7 +296,7 @@ function TabsList({
             type="button"
             aria-label={previousLabel}
             onClick={scrollStart}
-            className="absolute start-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
+            className="absolute start-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover-capable:hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
           >
             <ChevronLeftIcon
               aria-hidden="true"
@@ -355,7 +355,7 @@ function TabsList({
             type="button"
             aria-label={nextLabel}
             onClick={scrollEnd}
-            className="absolute end-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
+            className="absolute end-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover-capable:hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
           >
             <ChevronRightIcon
               aria-hidden="true"

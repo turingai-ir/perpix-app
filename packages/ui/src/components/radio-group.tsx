@@ -48,7 +48,7 @@ const radioItemVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-foreground/30 bg-card/85 hover:border-foreground/45",
+        default: "border-foreground/30 bg-card/85 hover-capable:hover:border-foreground/45",
         glass: "glass-flat border-glass-edge-light",
       },
       size: {
@@ -113,7 +113,7 @@ function RadioGroupCard({ className, ...props }: RadioGroupCardProps) {
     <label
       data-slot="radio-group-card"
       className={cn(
-        "flex min-h-10 cursor-pointer items-start gap-3 rounded-control glass-subtle p-3 transition-[background-color,border-color] duration-(--duration-tap) select-none hover:bg-foreground/4 has-data-checked:border-primary/50 has-data-checked:bg-primary/8 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-55 motion-reduce:transition-none",
+        "flex min-h-10 cursor-pointer items-start gap-3 rounded-control glass-subtle p-3 transition-[background-color,border-color] duration-(--duration-tap) select-none hover-capable:hover:bg-foreground/4 has-data-checked:border-primary/50 has-data-checked:bg-primary/8 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-55 motion-reduce:transition-none",
         className,
       )}
       {...props}

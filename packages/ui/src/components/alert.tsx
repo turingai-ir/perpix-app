@@ -161,7 +161,7 @@ function Alert({
           data-slot="alert-close"
           aria-label={closeLabel}
           onClick={handleDismiss}
-          className="relative -m-1 flex size-7 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors duration-(--duration-tap) hover:bg-foreground/8 hover:text-foreground motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+          className="relative -m-1 flex size-7 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors duration-(--duration-tap) hover-capable:hover:bg-foreground/8 hover-capable:hover:text-foreground motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </button>
