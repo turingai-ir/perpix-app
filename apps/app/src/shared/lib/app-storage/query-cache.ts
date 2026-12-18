@@ -1,17 +1,16 @@
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import {
-  APP_STORAGE_SCHEMA_VERSION,
   BLOCKED_QUERY_KEY_RE,
-  prefixKey,
   QUERY_CACHE_MAX_AGE_MS,
+  QUERY_CACHE_VERSION,
   QUERY_WRITE_DEBOUNCE_MS,
 } from "./schema";
 import {
-  clearNamespace,
-  deleteEntry,
-  listEntries,
-  makeEnvelope,
-  writeEnvelope,
+  clearAllRecords,
+  deleteRecord,
+  listRecords,
+  queryCacheStore,
+  writeRecord,
 } from "./store";
 
 interface PersistedQueryPayload {
@@ -58,17 +57,21 @@ function scheduleWrite(queryHash: string, payload: PersistedQueryPayload): void 
 
   const timer = setTimeout(() => {
     pendingWrites.delete(queryHash);
-    void writeEnvelope(
-      prefixKey("query", queryHash),
-      makeEnvelope("query", payload, payload.dataUpdatedAt),
+    void writeRecord(
+      queryCacheStore,
+      queryHash,
+      QUERY_CACHE_VERSION,
+      payload,
+      payload.dataUpdatedAt,
     );
   }, QUERY_WRITE_DEBOUNCE_MS);
   pendingWrites.set(queryHash, timer);
 }
 
 /**
- * Restores valid, non-expired `query:*` entries from the unified IndexedDB store
- * into TanStack Query (stale-while-revalidate).
+ * Restores valid, non-expired responses from the dedicated `perpix-query-cache` store.
+ * Any record whose version does not match `QUERY_CACHE_VERSION` (buster) or exceeds
+ * `QUERY_CACHE_MAX_AGE_MS` is dropped automatically instead of migrated.
  */
 export async function hydrateQueryCache(
   queryClient: QueryClient,
@@ -78,23 +81,22 @@ export async function hydrateQueryCache(
   let restored = 0;
 
   try {
-    const all = await listEntries();
-    const expiredKeys: string[] = [];
+    const all = await listRecords<PersistedQueryPayload>(queryCacheStore);
+    const staleKeys: string[] = [];
 
-    for (const [fullKey, envelope] of all) {
-      if (!fullKey.startsWith("query:")) continue;
-      const payload = envelope?.value as PersistedQueryPayload | undefined;
+    for (const [key, record] of all) {
+      const payload = record?.value;
 
       if (
-        !envelope ||
-        envelope.version !== APP_STORAGE_SCHEMA_VERSION ||
+        !record ||
+        record.version !== QUERY_CACHE_VERSION ||
         !payload ||
         typeof payload.dataUpdatedAt !== "number" ||
         now - payload.dataUpdatedAt > QUERY_CACHE_MAX_AGE_MS ||
         !Array.isArray(payload.queryKey) ||
         !isPersistableQueryKey(payload.queryKey)
       ) {
-        expiredKeys.push(fullKey);
+        staleKeys.push(key);
         continue;
       }
 
@@ -113,8 +115,10 @@ export async function hydrateQueryCache(
       restored += 1;
     }
 
-    if (expiredKeys.length > 0) {
-      await Promise.allSettled(expiredKeys.map((key) => deleteEntry(key)));
+    if (staleKeys.length > 0) {
+      await Promise.allSettled(
+        staleKeys.map((key) => deleteRecord(queryCacheStore, key)),
+      );
     }
   } finally {
     isHydrating = false;
@@ -123,7 +127,7 @@ export async function hydrateQueryCache(
   return restored;
 }
 
-/** Subscribes to TanStack Query updates and writes allowed queries into the unified store. */
+/** Subscribes to TanStack Query updates and writes each allowed query independently. */
 export function startQueryCachePersistence(
   queryClient: QueryClient,
 ): () => void {
@@ -148,8 +152,8 @@ export function startQueryCachePersistence(
   };
 }
 
-/** Clears every persisted `query:*` entry (called on logout / account switch). */
+/** Wipes the entire dedicated `perpix-query-cache` store (called on logout / account switch). */
 export async function clearPersistedQueryCache(): Promise<void> {
   cancelPendingWrites();
-  await clearNamespace("query");
+  await clearAllRecords(queryCacheStore);
 }

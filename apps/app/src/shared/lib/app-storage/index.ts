@@ -1,9 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { APP_STORAGE_SCHEMA_VERSION } from "./schema";
+import { QUERY_CACHE_VERSION } from "./schema";
 import {
-  clearStoreCompletely,
-  listEntries,
-  migrateAppStorage,
+  clearAllRecords,
+  listRecords,
+  prefsStore,
+  queryCacheStore,
 } from "./store";
 import { hydratePreferences } from "./preferences";
 import {
@@ -13,17 +14,20 @@ import {
 } from "./query-cache";
 
 export {
-  APP_STORAGE_DB_NAME,
-  APP_STORAGE_SCHEMA_VERSION,
   BLOCKED_QUERY_KEY_RE,
+  PREF_DEFINITIONS,
+  PREFS_DB_NAME,
+  QUERY_CACHE_DB_NAME,
+  QUERY_CACHE_VERSION,
   type AppPrefKey,
-  type StorageEnvelope,
-  type StorageNamespace,
+  type PrefDefinition,
+  type VersionedRecord,
 } from "./schema";
 export {
   getPref,
   hydratePreferences,
   removePref,
+  resolveVersionedPref,
   setPref,
   subscribePref,
 } from "./preferences";
@@ -35,17 +39,15 @@ export {
 } from "./query-cache";
 
 /**
- * Single startup entry point:
- * 1. Runs schema migration (purges stale queries on version bump)
- * 2. Hydrates device preferences & cached API queries from IndexedDB
- * 3. Starts debounced TanStack Query persistence
+ * Startup initializer for both isolated IndexedDB stores:
+ *  - `perpix-prefs` (per-key versioning & lazy migration)
+ *  - `perpix-query-cache` (global version buster & TTL)
  */
 export async function initAppStorage(
   queryClient: QueryClient,
 ): Promise<() => void> {
   const stop = startQueryCachePersistence(queryClient);
   try {
-    await migrateAppStorage();
     await Promise.all([hydratePreferences(), hydrateQueryCache(queryClient)]);
   } catch {
     // Never block or crash app startup if IndexedDB is restricted.
@@ -53,34 +55,32 @@ export async function initAppStorage(
   return stop;
 }
 
-/** Clears user-scoped data (`query:*`) on logout/account switch while keeping device preferences. */
+/** Clears user-scoped query cache on logout/account switch while keeping device preferences. */
 export async function clearUserAppStorage(): Promise<void> {
   await clearPersistedQueryCache();
 }
 
-/** Wipes the entire unified IndexedDB store (queries + preferences + meta). */
+/** Wipes both isolated IndexedDB stores (queries and preferences). */
 export async function clearAllAppStorage(): Promise<void> {
-  await clearStoreCompletely();
+  await Promise.all([
+    clearPersistedQueryCache(),
+    clearAllRecords(prefsStore),
+  ]);
 }
 
-/** Diagnostic snapshot of the unified store for debugging or future storage UI. */
+/** Diagnostic snapshot of both isolated IndexedDB stores. */
 export async function getAppStorageStats(): Promise<{
-  schemaVersion: number;
+  queryCacheVersion: number;
   queries: number;
   preferences: number;
-  total: number;
 }> {
-  const all = await listEntries();
-  let queries = 0;
-  let preferences = 0;
-  for (const [key] of all) {
-    if (key.startsWith("query:")) queries += 1;
-    else if (key.startsWith("pref:")) preferences += 1;
-  }
+  const [queries, preferences] = await Promise.all([
+    listRecords(queryCacheStore),
+    listRecords(prefsStore),
+  ]);
   return {
-    schemaVersion: APP_STORAGE_SCHEMA_VERSION,
-    queries,
-    preferences,
-    total: all.length,
+    queryCacheVersion: QUERY_CACHE_VERSION,
+    queries: queries.length,
+    preferences: preferences.length,
   };
 }

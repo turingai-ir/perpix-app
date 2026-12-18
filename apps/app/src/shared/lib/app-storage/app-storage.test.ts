@@ -1,18 +1,68 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  APP_STORAGE_SCHEMA_VERSION,
+  PREF_DEFINITIONS,
+  PREFS_DB_NAME,
+  QUERY_CACHE_DB_NAME,
+  QUERY_CACHE_VERSION,
   getPref,
   isPersistableQueryKey,
   removePref,
+  resolveVersionedPref,
   setPref,
 } from "./index";
-import { prefixKey } from "./schema";
-import { makeEnvelope } from "./store";
 
-describe("app-storage", () => {
-  it("exposes a positive integer schema version", () => {
-    expect(Number.isInteger(APP_STORAGE_SCHEMA_VERSION)).toBe(true);
-    expect(APP_STORAGE_SCHEMA_VERSION).toBeGreaterThan(0);
+describe("app-storage (isolated stores + per-key versioning)", () => {
+  it("uses separate IndexedDB databases for queries and preferences", () => {
+    expect(QUERY_CACHE_DB_NAME).not.toBe(PREFS_DB_NAME);
+    expect(Number.isInteger(QUERY_CACHE_VERSION)).toBe(true);
+    expect(QUERY_CACHE_VERSION).toBeGreaterThan(0);
+  });
+
+  it("defines independent integer versions per preference key", () => {
+    for (const def of Object.values(PREF_DEFINITIONS)) {
+      expect(def.key.length).toBeGreaterThan(0);
+      expect(Number.isInteger(def.version)).toBe(true);
+      expect(def.version).toBeGreaterThan(0);
+    }
+  });
+
+  it("lazily migrates outdated preference versions and falls back to default without migrate", () => {
+    const defWithMigrate = {
+      key: "test:pref",
+      version: 2,
+      defaultValue: { mode: "auto" },
+      migrate: (oldVal: unknown, oldVersion: number) =>
+        oldVersion === 1 && typeof oldVal === "string"
+          ? { mode: oldVal }
+          : undefined,
+    };
+
+    expect(
+      resolveVersionedPref(
+        { version: 1, updatedAt: 1, value: "compact" },
+        defWithMigrate,
+      ),
+    ).toEqual({ value: { mode: "compact" }, needsWrite: true });
+
+    expect(
+      resolveVersionedPref(
+        { version: 2, updatedAt: 1, value: { mode: "full" } },
+        defWithMigrate,
+      ),
+    ).toEqual({ value: { mode: "full" }, needsWrite: false });
+
+    const defNoMigrate = {
+      key: "test:simple",
+      version: 3,
+      defaultValue: "original",
+    };
+
+    expect(
+      resolveVersionedPref(
+        { version: 1, updatedAt: 1, value: "legacy" },
+        defNoMigrate,
+      ),
+    ).toEqual({ value: "original", needsWrite: true });
   });
 
   it("reads and writes preferences synchronously via the in-memory mirror", () => {
@@ -29,13 +79,6 @@ describe("app-storage", () => {
     expect(isPersistableQueryKey(["get", "/api/v1/api-keys"])).toBe(false);
     expect(isPersistableQueryKey(["get", "/api/v1/payment/verify/1"])).toBe(
       false,
-    );
-  });
-
-  it("creates versioned envelopes with namespace prefixes", () => {
-    expect(prefixKey("pref", "gallery:sort")).toBe("pref:gallery:sort");
-    expect(makeEnvelope("query", { ok: true }).version).toBe(
-      APP_STORAGE_SCHEMA_VERSION,
     );
   });
 });

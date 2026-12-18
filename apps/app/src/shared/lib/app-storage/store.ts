@@ -1,135 +1,76 @@
 import { clear, createStore, del, entries, get, set } from "idb-keyval";
 import {
-  APP_STORAGE_DB_NAME,
-  APP_STORAGE_SCHEMA_VERSION,
-  APP_STORAGE_STORE_NAME,
-  META_VERSION_KEY,
-  type StorageEnvelope,
-  type StorageNamespace,
+  PREFS_DB_NAME,
+  PREFS_STORE_NAME,
+  QUERY_CACHE_DB_NAME,
+  QUERY_CACHE_STORE_NAME,
+  type VersionedRecord,
 } from "./schema";
 
-export const appStorageStore =
+export const prefsStore =
   typeof indexedDB !== "undefined"
-    ? createStore(APP_STORAGE_DB_NAME, APP_STORAGE_STORE_NAME)
+    ? createStore(PREFS_DB_NAME, PREFS_STORE_NAME)
     : null;
 
-export function makeEnvelope<T>(
-  namespace: StorageNamespace,
-  value: T,
-  updatedAt = Date.now(),
-): StorageEnvelope<T> {
-  return {
-    version: APP_STORAGE_SCHEMA_VERSION,
-    namespace,
-    updatedAt,
-    value,
-  };
-}
+export const queryCacheStore =
+  typeof indexedDB !== "undefined"
+    ? createStore(QUERY_CACHE_DB_NAME, QUERY_CACHE_STORE_NAME)
+    : null;
 
-export async function readEnvelope<T>(
-  fullKey: string,
-): Promise<StorageEnvelope<T> | undefined> {
-  if (!appStorageStore) return undefined;
+export type StoreHandle = ReturnType<typeof createStore> | null;
+
+export async function readRecord<T>(
+  store: StoreHandle,
+  key: string,
+): Promise<VersionedRecord<T> | undefined> {
+  if (!store) return undefined;
   try {
-    return await get<StorageEnvelope<T>>(fullKey, appStorageStore);
+    return await get<VersionedRecord<T>>(key, store);
   } catch {
     return undefined;
   }
 }
 
-export async function writeEnvelope<T>(
-  fullKey: string,
-  envelope: StorageEnvelope<T>,
+export async function writeRecord<T>(
+  store: StoreHandle,
+  key: string,
+  version: number,
+  value: T,
+  updatedAt = Date.now(),
 ): Promise<void> {
-  if (!appStorageStore) return;
+  if (!store) return;
   try {
-    await set(fullKey, envelope, appStorageStore);
+    await set(key, { version, updatedAt, value } satisfies VersionedRecord<T>, store);
   } catch {
     // Ignore quota or private-mode IndexedDB errors.
   }
 }
 
-export async function deleteEntry(fullKey: string): Promise<void> {
-  if (!appStorageStore) return;
+export async function deleteRecord(store: StoreHandle, key: string): Promise<void> {
+  if (!store) return;
   try {
-    await del(fullKey, appStorageStore);
+    await del(key, store);
   } catch {
     // Ignore storage errors.
   }
 }
 
-export async function listEntries(): Promise<[string, StorageEnvelope][]> {
-  if (!appStorageStore) return [];
+export async function listRecords<T = unknown>(
+  store: StoreHandle,
+): Promise<[string, VersionedRecord<T>][]> {
+  if (!store) return [];
   try {
-    return await entries<string, StorageEnvelope>(appStorageStore);
+    return await entries<string, VersionedRecord<T>>(store);
   } catch {
     return [];
   }
 }
 
-export async function clearNamespace(
-  namespace: StorageNamespace,
-): Promise<number> {
-  if (!appStorageStore) return 0;
-  const prefix = `${namespace}:`;
-  const all = await listEntries();
-  const targets = all.filter(([key]) => key.startsWith(prefix));
-  await Promise.allSettled(targets.map(([key]) => deleteEntry(key)));
-  return targets.length;
-}
-
-export async function clearStoreCompletely(): Promise<void> {
-  if (!appStorageStore) return;
+export async function clearAllRecords(store: StoreHandle): Promise<void> {
+  if (!store) return;
   try {
-    await clear(appStorageStore);
+    await clear(store);
   } catch {
     // Ignore storage errors.
   }
-}
-
-/**
- * Ensures the unified IndexedDB store matches `APP_STORAGE_SCHEMA_VERSION`.
- * On version mismatch, stale `query:*` entries are purged cleanly while compatible
- * preference entries remain intact (no IndexedDB `onupgradeneeded` multi-tab deadlocks).
- */
-export async function migrateAppStorage(): Promise<{
-  previousVersion: number | null;
-  currentVersion: number;
-  migrated: boolean;
-}> {
-  if (!appStorageStore) {
-    return {
-      previousVersion: null,
-      currentVersion: APP_STORAGE_SCHEMA_VERSION,
-      migrated: false,
-    };
-  }
-
-  const versionMeta = await readEnvelope<number>(META_VERSION_KEY);
-  const previousVersion =
-    versionMeta && typeof versionMeta.value === "number"
-      ? versionMeta.value
-      : null;
-
-  if (previousVersion === APP_STORAGE_SCHEMA_VERSION) {
-    return {
-      previousVersion,
-      currentVersion: APP_STORAGE_SCHEMA_VERSION,
-      migrated: false,
-    };
-  }
-
-  // Schema changed (or first run): drop stale cached API responses.
-  await clearNamespace("query");
-
-  await writeEnvelope(
-    META_VERSION_KEY,
-    makeEnvelope("meta", APP_STORAGE_SCHEMA_VERSION),
-  );
-
-  return {
-    previousVersion,
-    currentVersion: APP_STORAGE_SCHEMA_VERSION,
-    migrated: true,
-  };
 }
