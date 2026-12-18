@@ -1,5 +1,10 @@
 import type { ComponentType } from "react";
-type LucideIcon = ComponentType<{ size?: number; className?: string; color?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+type LucideIcon = ComponentType<{
+  size?: number;
+  className?: string;
+  color?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}>;
 import { useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import {
@@ -134,6 +139,11 @@ const navGroups: readonly NavGroup[] = [
         path: APP_ROUTES_KEY.ai.providers.path,
         label: "features.ai.providers.menuTitle",
         icon: ServerIcon,
+      },
+      {
+        path: APP_ROUTES_KEY.ai.llmUsage.path,
+        label: "features.ai.llmUsage.menuTitle",
+        icon: HistoryIcon,
       },
     ],
   },

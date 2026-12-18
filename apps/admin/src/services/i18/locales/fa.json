@@ -829,6 +829,9 @@
           "status": "وضعیت"
         }
       },
+      "llmUsage": {
+        "menuTitle": "مصرف API"
+      },
       "providers": {
         "menuTitle": "ارائه‌دهندگان",
         "pageTitle": "ارائه‌دهندگان هوش مصنوعی (AI Providers)",

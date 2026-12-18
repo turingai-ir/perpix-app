@@ -1671,6 +1671,23 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/admin/v1/llm-gateway/usage": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** What was sold and what it cost, by model, provider and user */
+    readonly get: operations["admin_llm_gateway_usage_report_route"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4573,6 +4590,56 @@ export interface components {
        * @enum {string}
        */
       readonly next_step: "registration";
+    };
+    /** LlmModelUsageSchema */
+    readonly LlmModelUsageSchema: {
+      /** Model Name */
+      readonly model_name: string;
+      /** Requests */
+      readonly requests: number;
+      /** Unanswered */
+      readonly unanswered: number;
+      /** Input Tokens */
+      readonly input_tokens: number;
+      /** Output Tokens */
+      readonly output_tokens: number;
+      /** Charged Usdmicro */
+      readonly charged_usdmicro: number;
+      /** Upstream Cost Usdmicro */
+      readonly upstream_cost_usdmicro: number;
+      /** Loss Usdmicro */
+      readonly loss_usdmicro: number;
+    };
+    /** LlmProviderUsageSchema */
+    readonly LlmProviderUsageSchema: {
+      /** Provider Name */
+      readonly provider_name: string | null;
+      /** Requests */
+      readonly requests: number;
+      /** Charged Usdmicro */
+      readonly charged_usdmicro: number;
+      /** Upstream Cost Usdmicro */
+      readonly upstream_cost_usdmicro: number;
+    };
+    /** LlmUsageReportSchema */
+    readonly LlmUsageReportSchema: {
+      /** Days */
+      readonly days: number;
+      /** Models */
+      readonly models: readonly components["schemas"]["LlmModelUsageSchema"][];
+      /** Providers */
+      readonly providers: readonly components["schemas"]["LlmProviderUsageSchema"][];
+      /** Top Users */
+      readonly top_users: readonly components["schemas"]["LlmUserUsageSchema"][];
+    };
+    /** LlmUserUsageSchema */
+    readonly LlmUserUsageSchema: {
+      /** User Id */
+      readonly user_id: number;
+      /** Requests */
+      readonly requests: number;
+      /** Charged Usdmicro */
+      readonly charged_usdmicro: number;
     };
   };
   responses: never;
@@ -9783,6 +9850,37 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly admin_llm_gateway_usage_report_route: {
+    readonly parameters: {
+      readonly query?: {
+        readonly days?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LlmUsageReportSchema"];
+        };
       };
       /** @description Validation Error */
       readonly 422: {

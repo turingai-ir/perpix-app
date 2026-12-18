@@ -31,6 +31,7 @@ import {
   AiModelsListPage,
   AiModelDetailPage,
   AiProvidersListPage,
+  AiLlmUsagePage,
 } from "@/features/ai";
 import { FilesListPage, FileDetailPage } from "@/features/files";
 import {
@@ -166,6 +167,11 @@ export const router = createBrowserRouter([
             path: APP_ROUTES_KEY.ai.modelDetail.path,
             element: <AiModelDetailPage />,
             handle: { title: APP_ROUTES_KEY.ai.modelDetail.meta.title },
+          },
+          {
+            path: APP_ROUTES_KEY.ai.llmUsage.path,
+            element: <AiLlmUsagePage />,
+            handle: { title: APP_ROUTES_KEY.ai.llmUsage.meta.title },
           },
           {
             path: APP_ROUTES_KEY.ai.providers.path,
