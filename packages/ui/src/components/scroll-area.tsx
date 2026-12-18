@@ -10,6 +10,12 @@ type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
   viewportClassName?: string;
   /** The scrolling element, for code that has to measure or drive it (a virtualised list). */
   viewportRef?: Ref<HTMLDivElement>;
+  /**
+   * Controls whether scrolling chains to parent containers at boundaries.
+   * Defaults to `"auto"` so nested lists and horizontal carousels always let the parent scroll.
+   * Pass `"contain"` on top-level app shells or isolated overlays.
+   */
+  overscroll?: "auto" | "contain";
 };
 
 /**
@@ -21,12 +27,19 @@ function ScrollArea({
   viewportClassName,
   viewportRef,
   orientation = "vertical",
+  overscroll = "auto",
   children,
   ...props
 }: ScrollAreaProps) {
   const fade = useScrollEdgeFade<HTMLDivElement>();
   const scrollsSideways =
     orientation === "horizontal" || orientation === "both";
+  const overscrollClass =
+    overscroll === "contain"
+      ? "overscroll-contain"
+      : orientation === "horizontal"
+        ? "overscroll-x-contain overscroll-y-auto"
+        : "overscroll-auto";
 
   return (
     <ScrollAreaPrimitive.Root
@@ -43,7 +56,8 @@ function ScrollArea({
         style={scrollsSideways ? fade.style : undefined}
         data-slot="scroll-area-viewport"
         className={cn(
-          "size-full overscroll-contain rounded-[inherit] focus-ring",
+          "size-full rounded-[inherit] focus-ring",
+          overscrollClass,
           viewportClassName,
         )}
       >
