@@ -12,6 +12,15 @@ import {
 } from "@animateicons/react/lucide";
 
 import { ModelIcon } from "./model-icon";
+import { useIsMobile } from "@/shared/hooks/use-mobile";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@perpix/ui/components/sheet";
 import {
   Dialog,
   DialogClose,
@@ -52,8 +61,15 @@ export function VideoModelPicker({
   disabled: boolean;
 }) {
   const { t } = useAppTranslate();
+  const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const Root = isMobile ? Sheet : Dialog;
+  const Trigger = isMobile ? SheetTrigger : DialogTrigger;
+  const Content = isMobile ? SheetContent : DialogContent;
+  const Title = isMobile ? SheetTitle : DialogTitle;
+  const Description = isMobile ? SheetDescription : DialogDescription;
+  const Close = isMobile ? SheetClose : DialogClose;
   const models = model.modelsListState.data ?? [];
   const current = models.find((item) => item.uuid === model.currentModel);
   const name =
@@ -64,14 +80,14 @@ export function VideoModelPicker({
       .includes(query.trim().toLocaleLowerCase()),
   );
   return (
-    <Dialog
+    <Root
       open={open}
       onOpenChange={(value) => {
         setOpen(value);
         if (!value) setQuery("");
       }}
     >
-      <DialogTrigger
+      <Trigger
         type="button"
         disabled={disabled}
         className="hover-capable:hover:bg-accent flex min-h-18 w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-muted px-3.5 py-3 text-start transition-[background-color,border-color] duration-150 disabled:cursor-wait disabled:opacity-55 motion-reduce:transition-none [&>svg:last-child]:ms-auto [&>svg:last-child]:flex-none"
@@ -95,24 +111,28 @@ export function VideoModelPicker({
           </strong>
         </span>
         <ChevronDownIcon size={18} aria-hidden="true" />
-      </DialogTrigger>
-      <DialogContent
-        size="full"
-        className="max-h-[min(720px,86dvh)] gap-4.5 overflow-hidden max-[600px]:top-auto max-[600px]:bottom-0 max-[600px]:left-0 max-[600px]:max-h-[90dvh] max-[600px]:w-full max-[600px]:max-w-full max-[600px]:translate-x-0 max-[600px]:translate-y-0 max-[600px]:rounded-b-none max-[600px]:pb-[max(20px,env(safe-area-inset-bottom))] sm:max-w-180"
+      </Trigger>
+      <Content
+        className={
+          isMobile
+            ? "flex max-h-[90dvh] flex-col gap-4 overflow-hidden pb-[max(20px,env(safe-area-inset-bottom))]"
+            : "max-h-[min(720px,86dvh)] gap-4 overflow-hidden sm:max-w-180"
+        }
+        {...(isMobile ? { side: "bottom" as const } : { size: "full" as const })}
       >
         <div className="flex items-center justify-between gap-3">
           <div>
-            <DialogTitle>{t("common.chooseModel")}</DialogTitle>
-            <DialogDescription className="mt-1 leading-relaxed text-muted-foreground">
+            <Title>{t("common.chooseModel")}</Title>
+            <Description className="mt-1 leading-relaxed text-muted-foreground">
               {t("pages.generation.video.studio.modelHint")}
-            </DialogDescription>
+            </Description>
           </div>
-          <DialogClose
+          <Close
             render={<Button variant="glass" size="icon-lg" shape="pill" />}
             aria-label={t("common.close")}
           >
             <XIcon aria-hidden="true" />
-          </DialogClose>
+          </Close>
         </div>
         <Input
           type="search"
@@ -188,7 +208,7 @@ export function VideoModelPicker({
             )}
           </div>
         </ScrollArea>
-      </DialogContent>
-    </Dialog>
+      </Content>
+    </Root>
   );
 }

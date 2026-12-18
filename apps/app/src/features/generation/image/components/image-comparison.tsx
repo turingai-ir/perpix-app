@@ -41,7 +41,7 @@ export function ImageComparison({
   return (
     <>
       <aside
-        className="mx-auto mb-2.5 grid min-h-15 w-[calc(100%-1rem)] animate-card-arrival grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-foreground/9 bg-card/90 p-3 shadow-overlay inset-shadow-highlight-sm backdrop-blur-lg backdrop-saturate-125 supports-[not(backdrop-filter:blur(1px))]:bg-card motion-reduce:animate-none contrast-more:border-foreground/30 min-[641px]:flex min-[641px]:items-center min-[641px]:gap-2.5 min-[641px]:rounded-2xl min-[641px]:px-2.5 min-[641px]:py-2"
+        className="glass-flat mx-auto mb-2.5 grid min-h-15 w-[calc(100%-1rem)] animate-card-arrival grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-3 rounded-card border border-border p-3 shadow-raised motion-reduce:animate-none contrast-more:border-foreground/30 min-[641px]:flex min-[641px]:items-center min-[641px]:gap-2.5 min-[641px]:px-2.5 min-[641px]:py-2"
         aria-live="polite"
       >
         <span className="grid size-11 flex-none place-items-center rounded-xl bg-primary/15 text-primary min-[641px]:size-9 min-[641px]:rounded-xl [&_svg]:size-4.5 min-[641px]:[&_svg]:size-4">

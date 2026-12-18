@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { useNavigate } from "react-router";
 import {
+  ChevronDownIcon,
   CircleCheckIcon,
   ImageIcon,
   SparklesIcon,
@@ -11,8 +12,11 @@ import {
 
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
+import { Chip } from "@perpix/ui/components/chip";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { useAppTranslate } from "@/shared/hooks";
+import { APP_I18_KEYS } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import type { StationId } from "../model/onboarding-content";
 
@@ -29,28 +33,31 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
   hasImageTask,
   hasVideoTask,
   hasStudioVisited,
+  minimized,
+  onToggleMinimize,
   onDismiss,
 }) => {
+  const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const navigate = useNavigate();
 
   const stations = [
     {
       id: "studio" as const,
-      title: "استودیو",
+      title: t("pages.root.dashboard.onboarding.stations.studio"),
       path: APP_ROUTES_KEY.studio.path,
       done: hasStudioVisited,
       Icon: WandSparklesIcon,
     },
     {
       id: "image" as const,
-      title: "تصویر",
+      title: t("pages.root.dashboard.onboarding.stations.image"),
       path: APP_ROUTES_KEY.generation.image.path,
       done: hasImageTask,
       Icon: ImageIcon,
     },
     {
       id: "video" as const,
-      title: "ویدیو",
+      title: t("pages.root.dashboard.onboarding.stations.video"),
       path: APP_ROUTES_KEY.generation.video.path,
       done: hasVideoTask,
       Icon: VideoIcon,
@@ -62,12 +69,11 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
     id: StationId;
     title: string;
     path: string;
-  } =
-    stations.find((s) => !s.done) ?? stations[0]!;
+  } = stations.find((s) => !s.done) ?? stations[0]!;
 
   return (
     <section
-      aria-label="مسیر شروع پرپیکس"
+      aria-label={t("pages.root.dashboard.onboarding.ariaLabel")}
       className="glass-flat flex flex-col gap-3 rounded-card border border-primary/20 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3"
     >
       <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start">
@@ -80,68 +86,126 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
           </span>
           <div className="flex min-w-0 items-center gap-2">
             <Typography variant="footnote" weight="bold" render={<h2 />}>
-              شروع سریع
+              {t("pages.root.dashboard.onboarding.title")}
             </Typography>
             <Badge variant="tinted" size="sm" className="tabular-nums">
               {completedCount}/{stations.length}
             </Badge>
           </div>
         </div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="بستن راهنما"
-          className="sm:hidden"
-          onClick={onDismiss}
-        >
-          <XIcon className="size-4" aria-hidden />
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5">
-        {stations.map(({ id, title, path, done, Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => void navigate(path, { viewTransition: true })}
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption font-medium transition-colors",
-              done
-                ? "border-primary/30 bg-primary/10 text-primary"
-                : "border-foreground/10 bg-background/60 text-muted-foreground hover:text-foreground",
-            )}
+        <div className="flex items-center gap-1 sm:hidden">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-expanded={!minimized}
+            aria-label={t("pages.root.dashboard.onboarding.toggle")}
+            onClick={onToggleMinimize}
           >
-            {done ? (
-              <CircleCheckIcon className="size-3.5 text-primary" aria-hidden />
-            ) : (
-              <Icon className="size-3.5" aria-hidden />
-            )}
-            <span>{title}</span>
-          </button>
-        ))}
-
-        <Button
-          variant="brand"
-          size="sm"
-          shape="pill"
-          onClick={() =>
-            void navigate(nextStation.path, { viewTransition: true })
-          }
-          className="ms-auto sm:ms-1"
-        >
-          شروع {nextStation.title}
-        </Button>
-
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="بستن راهنما"
-          className="hidden sm:inline-flex"
-          onClick={onDismiss}
-        >
-          <XIcon className="size-4" aria-hidden />
-        </Button>
+            <ChevronDownIcon
+              className={cn(
+                "size-4 transition-transform duration-200",
+                minimized && "-rotate-90 rtl:rotate-90",
+              )}
+              aria-hidden
+            />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("pages.root.dashboard.onboarding.dismiss")}
+            onClick={onDismiss}
+          >
+            <XIcon className="size-4" aria-hidden />
+          </Button>
+        </div>
       </div>
+
+      {!minimized && (
+        <div className="flex flex-wrap items-center gap-2">
+          {stations.map(({ id, title, path, done, Icon }) => (
+            <Chip
+              key={id}
+              type="button"
+              size="sm"
+              shape="pill"
+              variant={done ? "tinted" : id === nextStation.id ? "outline" : "flat"}
+              showCheckIcon={false}
+              icon={
+                done ? (
+                  <CircleCheckIcon className="size-3 text-primary" aria-hidden />
+                ) : (
+                  <Icon className="size-3" aria-hidden />
+                )
+              }
+              onClick={() => void navigate(path, { viewTransition: true })}
+              className={cn(
+                id === nextStation.id && !done && "border-primary/40 text-foreground",
+              )}
+            >
+              {title}
+            </Chip>
+          ))}
+
+          <Button
+            variant="tinted"
+            size="sm"
+            shape="pill"
+            onClick={() =>
+              void navigate(nextStation.path, { viewTransition: true })
+            }
+            className="ms-auto sm:ms-1"
+          >
+            {t("pages.root.dashboard.onboarding.startNext", {
+              station: nextStation.title,
+            })}
+          </Button>
+
+          <div className="hidden items-center gap-1 sm:flex">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-expanded={!minimized}
+              aria-label={t("pages.root.dashboard.onboarding.toggle")}
+              onClick={onToggleMinimize}
+            >
+              <ChevronDownIcon className="size-4" aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("pages.root.dashboard.onboarding.dismiss")}
+              onClick={onDismiss}
+            >
+              <XIcon className="size-4" aria-hidden />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {minimized && (
+        <div className="hidden items-center gap-1 sm:flex">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-expanded={false}
+            aria-label={t("pages.root.dashboard.onboarding.toggle")}
+            onClick={onToggleMinimize}
+          >
+            <ChevronDownIcon
+              className="size-4 -rotate-90 rtl:rotate-90"
+              aria-hidden
+            />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("pages.root.dashboard.onboarding.dismiss")}
+            onClick={onDismiss}
+          >
+            <XIcon className="size-4" aria-hidden />
+          </Button>
+        </div>
+      )}
     </section>
   );
 };

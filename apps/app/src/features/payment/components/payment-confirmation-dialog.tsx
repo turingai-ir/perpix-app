@@ -34,7 +34,7 @@ export function PaymentConfirmationDialog({ payment, onClose }: Props) {
       }}
     >
       <DialogContent closeLabel={t("common.close")} className="sm:max-w-md">
-        <DialogHeader className="text-right!">
+        <DialogHeader className="text-start">
           <DialogTitle>{t("pages.payment.redirect.title")}</DialogTitle>
           <DialogDescription>
             {t("pages.payment.redirect.description")}

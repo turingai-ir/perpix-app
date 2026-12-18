@@ -116,7 +116,7 @@ export const AppLayout: FC = () => {
         <ScrollArea
           ref={setScrollAreaRef}
           className="relative flex h-full max-h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
-          viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-20 lg:pb-0"
+          viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0"
         >
           <OfflineBanner />
           <AppLayoutOutlet />

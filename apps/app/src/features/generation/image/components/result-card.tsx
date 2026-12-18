@@ -158,7 +158,7 @@ export function ImageResultCard({
                 }
                 className={cn(
                   OVERLAY_ACTION_CLASS,
-                  "hover-capable:hover:bg-night/90 top-2.5 border-night-foreground/12 bg-night/78 backdrop-blur-[14px] backdrop-saturate-125 supports-[not(backdrop-filter:blur(1px))]:bg-card",
+                  "hover-capable:hover:bg-night/90 top-2.5 border-night-foreground/12 bg-night/80",
                 )}
                 onClick={() => onToggleComparison(getComparisonItem(fileId))}
               >

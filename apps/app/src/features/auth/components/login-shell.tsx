@@ -111,7 +111,7 @@ export default function LoginShell({
             >
               ✳
             </span>
-            <p className="m-0 text-right text-xs leading-loose text-muted-foreground">
+            <p className="m-0 text-start text-xs leading-loose text-muted-foreground">
               {t("pages.auth.login.visual.note")}
             </p>
           </div>

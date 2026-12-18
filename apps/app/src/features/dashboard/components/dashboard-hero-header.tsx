@@ -93,7 +93,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
   });
 
   return (
-    <header className="glass-flat flex flex-col gap-3 rounded-card border border-foreground/10 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4">
+    <header className="glass-flat flex flex-col gap-3 rounded-card border border-foreground/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           {isUserLoading ? (
@@ -124,7 +124,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
               to={APP_ROUTES_KEY.profile.settings.path}
               prefetch="intent"
               viewTransition
-              className="text-caption font-medium text-primary hover:underline"
+              className="focus-ring pressable inline-flex min-h-touch items-center rounded-control px-1 text-caption font-medium text-primary hover-capable:hover:underline"
             >
               {t("pages.root.dashboard.welcome.completeName")}
             </RouterLink>
@@ -141,7 +141,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
             <button
               type="button"
               onClick={() => openPricingFeature()}
-              className="cursor-pointer text-caption font-semibold text-primary hover:underline"
+              className="focus-ring pressable inline-flex min-h-touch cursor-pointer items-center rounded-control px-1 text-caption font-semibold text-primary hover-capable:hover:underline"
             >
               {t("pages.root.dashboard.welcome.renewCta")}
             </button>
@@ -152,14 +152,14 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         {!isSubscriptionLoading && !hasCaptionPlan && (
           <Button
-            variant="brand"
+            variant="subtle"
             size="sm"
             shape="pill"
             onClick={() => openPricingFeature({ kind: "caption" })}
-            className="gap-1.5"
+            className="gap-2"
           >
-            <SparklesIcon className="size-3.5" aria-hidden />
-            <span>اشتراک زیرنویس</span>
+            <SparklesIcon className="size-4 text-primary" aria-hidden />
+            <span>{t("pages.root.dashboard.welcome.captionPlanCta")}</span>
           </Button>
         )}
 
@@ -175,11 +175,11 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
               viewTransition
             />
           }
-          className="shrink-0 gap-1.5"
+          className="shrink-0 gap-2"
         >
           <CoinsIcon className="size-4 text-primary" aria-hidden />
           {isWalletLoading ? (
-            <Skeleton className="h-3.5 w-14 rounded-full" />
+            <Skeleton className="h-4 w-14 rounded-full" />
           ) : (
             <Typography
               render={<span />}

@@ -1,11 +1,11 @@
 /* Tailwind class strings shared by the dashboard sections. */
 
-/** Frosted glass; falls back to a solid surface on low-end/low-transparency setups. */
+/** Flat content-layer glass surface (no GPU blur; keeps dashboard within the mobile blur budget). */
 const GLASS_CLASS =
-  "glass-blur [--glass-blur:24px] [--glass-saturate:145%] border border-(--glass-border) bg-(--glass-surface) shadow-[inset_0_1px_rgb(255_255_255/11%),inset_0_-1px_rgb(255_255_255/2%),0_24px_64px_-42px_rgb(0_0_0/82%)] in-data-[fx=lite]:bg-(--glass-surface-strong) in-data-[fx=lite]:backdrop-filter-none! contrast-more:border-foreground/34";
+  "glass-flat border border-border bg-card shadow-raised contrast-more:border-foreground/34";
 
 const GLASS_SHINE_CLASS =
-  "before:pointer-events-none before:absolute before:top-0 before:left-[8%] before:h-px before:w-[58%] before:bg-linear-to-r before:from-transparent before:via-white/22 before:to-transparent before:content-['']";
+  "before:pointer-events-none before:absolute before:top-0 before:start-[8%] before:h-px before:w-[58%] before:bg-linear-to-r before:from-transparent before:via-foreground/12 before:to-transparent before:content-['']";
 
 export const DASHBOARD_PAGE_CLASS =
   "relative isolate min-h-full w-full overflow-hidden bg-background bg-[radial-gradient(circle_at_78%_-8%,var(--ambient-brand),transparent_30rem),radial-gradient(circle_at_8%_42%,var(--ambient-media),transparent_28rem)] text-foreground [-webkit-tap-highlight-color:transparent]";
@@ -26,7 +26,7 @@ export const DASHBOARD_GRID_LAYOUT_CLASS =
 
 export const GLASS_PANEL_CLASS = `${GLASS_CLASS} ${GLASS_SHINE_CLASS} relative overflow-hidden rounded-[1.75rem] bg-[linear-gradient(145deg,rgb(255_255_255/6%),transparent_38%)] p-4 sm:p-5`;
 export const CONTENT_WELL_CLASS = `${GLASS_CLASS} min-w-0 rounded-[1.75rem] bg-[linear-gradient(145deg,rgb(255_255_255/6%),transparent_38%)] p-4 *:not-first:mt-8 sm:p-5`;
-export const RESUME_CARD_CLASS = `${GLASS_CLASS} ${GLASS_SHINE_CLASS} group relative flex min-h-20 items-center gap-4 overflow-hidden rounded-[1.25rem] bg-[linear-gradient(145deg,rgb(255_255_255/6%),transparent_38%)] p-3 transition-[transform,border-color,background-color] duration-200 ease-out-quint after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-[28%] after:bg-[radial-gradient(circle_at_left,rgb(217_70_239/12%),transparent_70%)] after:content-[''] hover-capable:hover:-translate-y-0.5 hover-capable:hover:border-(--image-accent)/26 sm:p-4 motion-reduce:transition-none motion-reduce:hover:translate-y-0`;
+export const RESUME_CARD_CLASS = `${GLASS_CLASS} ${GLASS_SHINE_CLASS} group relative flex min-h-20 items-center gap-4 overflow-hidden rounded-[1.25rem] p-3 transition-[transform,border-color,background-color] duration-200 ease-out-quint after:pointer-events-none after:absolute after:inset-y-0 after:start-0 after:w-[28%] after:bg-[radial-gradient(circle_at_center,rgb(217_70_239/12%),transparent_70%)] after:content-[''] hover-capable:hover:-translate-y-0.5 hover-capable:hover:border-(--image-accent)/26 sm:p-4 motion-reduce:transition-none motion-reduce:hover:translate-y-0`;
 
 export const SECTION_LINK_CLASS =
   "inline-flex min-h-11 flex-none items-center gap-1 rounded-full border border-foreground/7 bg-foreground/3 px-3 text-xs text-muted-foreground transition-[color,border-color,background-color] duration-150 hover-capable:hover:border-foreground/14 hover-capable:hover:bg-foreground/6 hover-capable:hover:text-foreground motion-reduce:transition-none";

@@ -58,14 +58,12 @@ export const MobileBottomNav: FC = () => {
 
   const active = appLayoutState.isSidebarOpen
     ? MENU_VALUE
-    : pathname.startsWith(APP_ROUTES_KEY.gallery.path)
-      ? MENU_VALUE
-      : (items.find(
-          (item) =>
-            item.value === pathname ||
-            (item.value !== APP_ROUTES_KEY.app.path &&
-              pathname.startsWith(item.value)),
-        )?.value ?? MENU_VALUE);
+    : (items.find(
+        (item) =>
+          item.value === pathname ||
+          (item.value !== APP_ROUTES_KEY.app.path &&
+            pathname.startsWith(item.value)),
+      )?.value ?? "");
 
   const ink = useMemo(
     () =>

@@ -15,7 +15,7 @@ import type { useGenerationPromptBox } from "@/features/generation/hooks";
 import { formatLocalizedNumber } from "@/shared/utils";
 
 const REFERENCE_GROUP_CLASS =
-  "group/ref relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-3 overflow-hidden rounded-2xl border border-border bg-card bg-[radial-gradient(circle_at_86%_0%,color-mix(in_srgb,var(--primary)_16%,transparent),transparent_40%)] p-3.5 inset-shadow-highlight shadow-overlay backdrop-blur-xl backdrop-saturate-140 not-supports-[backdrop-filter:blur(1px)]:bg-card";
+  "glass-flat group/ref relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-3 overflow-hidden rounded-card border border-border bg-card bg-[radial-gradient(circle_at_86%_0%,color-mix(in_srgb,var(--primary)_14%,transparent),transparent_40%)] p-4 shadow-raised";
 
 const REFERENCE_FILES_CLASS = [
   "col-span-full min-w-0 [&_[data-media-upload-presentation=video-dock]]:w-full",

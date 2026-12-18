@@ -2,7 +2,7 @@
 <html dir="rtl" lang="fa" class="dark" style="background: #08090d">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
     <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
@@ -20,7 +20,16 @@
     <meta name="apple-mobile-web-app-title" content="PerPix" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="theme-color" content="#08090d" />
+    <meta
+      name="theme-color"
+      content="#08090d"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content="#f5f6fb"
+      media="(prefers-color-scheme: light)"
+    />
     <script>
       // The saved theme, before the first paint (same key and shape as `globalAtom`).
       try {
@@ -31,10 +40,18 @@
             !window.matchMedia("(prefers-color-scheme: dark)").matches)
             ? "light"
             : "dark";
+        var color = resolved === "light" ? "#f5f6fb" : "#08090d";
+        document.documentElement.style.colorScheme = resolved;
         if (resolved === "light") {
           document.documentElement.classList.replace("dark", "light");
-          document.documentElement.style.background = "#f5f6fb";
+          document.documentElement.style.background = color;
         }
+        var themeMetas = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < themeMetas.length; i++) {
+          themeMetas[i].setAttribute("content", color);
+        }
+        var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (schemeMeta) schemeMeta.setAttribute("content", resolved);
       } catch {}
     </script>
     <meta

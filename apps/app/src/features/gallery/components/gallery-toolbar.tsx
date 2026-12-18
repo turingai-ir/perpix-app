@@ -28,7 +28,7 @@ export function GalleryToolbar(props: Props) {
 
   return (
     <section
-      className="glass-blur sticky top-10 z-20 mt-4 mb-6 flex flex-col gap-2.5 rounded-3xl border border-glass-edge bg-glass-strong p-2.5 shadow-modal inset-shadow-highlight contrast-more:border-foreground/44 max-md:top-9 max-md:mt-3 max-md:mb-4 max-md:rounded-2xl max-md:p-2 [&_button]:touch-manipulation"
+      className="glass sticky top-10 z-20 mt-4 mb-6 flex flex-col gap-2.5 rounded-3xl p-2.5 max-md:top-9 max-md:mt-3 max-md:mb-4 max-md:rounded-2xl max-md:p-2 [&_button]:touch-manipulation"
       aria-label={t("pages.gallery.title")}
     >
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
