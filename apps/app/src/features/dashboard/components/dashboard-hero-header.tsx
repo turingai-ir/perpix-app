@@ -1,13 +1,8 @@
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
-import {
-  CoinsIcon,
-  CrownIcon,
-  SparklesIcon,
-} from "@animateicons/react/lucide";
+import { CrownIcon } from "@animateicons/react/lucide";
 
 import { Badge } from "@perpix/ui/components/badge";
-import { Button } from "@perpix/ui/components/button";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
@@ -21,7 +16,6 @@ import type {
 } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { formatTokenAmount } from "@/shared/utils";
 import { resolveSmartTitleKey } from "../model/dashboard-hero-copy";
 
 const getRemainingDays = (expiresAt?: string | null): number | null => {
@@ -73,7 +67,6 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
     captionSubscription && !captionSubscription.plan.is_default,
   );
   const balanceUsdmicro = wallet?.balance_usdmicro ?? 0;
-  const balance = formatTokenAmount(balanceUsdmicro);
   const daysRemaining = isPaidPlan
     ? getRemainingDays(subscription?.expires_at)
     : null;
@@ -93,104 +86,54 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
   });
 
   return (
-    <header className="glass-flat flex flex-col gap-3 rounded-card border border-foreground/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4">
-      <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          {isUserLoading ? (
-            <Skeleton className="h-6 w-32 rounded-lg" />
-          ) : (
-            <Typography variant="title-2" render={<h1 />}>
-              {t("pages.root.dashboard.welcome.greeting", {
-                name: displayName,
-              })}
-            </Typography>
-          )}
-
-          {isSubscriptionLoading ? (
-            <Skeleton className="h-5 w-16 rounded-full" />
-          ) : isPaidPlan ? (
-            <Badge variant="tinted" size="sm" className="gap-1">
-              <CrownIcon className="size-3" aria-hidden />
-              {subscription?.plan.display_name}
-            </Badge>
-          ) : (
-            <Badge variant="outline" size="sm" className="text-muted-foreground">
-              {t("pages.root.dashboard.welcome.freeBadge")}
-            </Badge>
-          )}
-
-          {!isUserLoading && !hasName && (
-            <RouterLink
-              to={APP_ROUTES_KEY.profile.settings.path}
-              prefetch="intent"
-              viewTransition
-              className="focus-ring pressable inline-flex min-h-touch items-center rounded-control px-1 text-caption font-medium text-primary hover-capable:hover:underline"
-            >
-              {t("pages.root.dashboard.welcome.completeName")}
-            </RouterLink>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Typography variant="footnote" tone="muted">
-            {t(`pages.root.dashboard.welcome.smartTitle.${titleKey}`, {
-              days: daysRemaining ?? 0,
+    <header className="flex flex-col gap-1 px-1">
+      <div className="flex flex-wrap items-center gap-2">
+        {isUserLoading ? (
+          <Skeleton className="h-7 w-36 rounded-lg" />
+        ) : (
+          <Typography variant="large-title" render={<h1 />}>
+            {t("pages.root.dashboard.welcome.greeting", {
+              name: displayName,
             })}
           </Typography>
-          {isPaidPlan && isExpiringSoon && (
-            <button
-              type="button"
-              onClick={() => openPricingFeature()}
-              className="focus-ring pressable inline-flex min-h-touch cursor-pointer items-center rounded-control px-1 text-caption font-semibold text-primary hover-capable:hover:underline"
-            >
-              {t("pages.root.dashboard.welcome.renewCta")}
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
-        {!isSubscriptionLoading && !hasCaptionPlan && (
-          <Button
-            variant="subtle"
-            size="sm"
-            shape="pill"
-            onClick={() => openPricingFeature({ kind: "caption" })}
-            className="gap-2"
-          >
-            <SparklesIcon className="size-4 text-primary" aria-hidden />
-            <span>{t("pages.root.dashboard.welcome.captionPlanCta")}</span>
-          </Button>
         )}
 
-        <Button
-          variant="glass"
-          size="sm"
-          shape="pill"
-          nativeButton={false}
-          render={
-            <RouterLink
-              to={APP_ROUTES_KEY.profile.walletTransactions.path}
-              prefetch="intent"
-              viewTransition
-            />
-          }
-          className="shrink-0 gap-2"
-        >
-          <CoinsIcon className="size-4 text-primary" aria-hidden />
-          {isWalletLoading ? (
-            <Skeleton className="h-4 w-14 rounded-full" />
-          ) : (
-            <Typography
-              render={<span />}
-              variant="footnote"
-              weight="semibold"
-              numeric
-            >
-              {t("pages.root.dashboard.tokenPill", { balance })}
-            </Typography>
-          )}
-        </Button>
+        {isSubscriptionLoading ? (
+          <Skeleton className="h-5 w-16 rounded-full" />
+        ) : isPaidPlan ? (
+          <Badge variant="tinted" size="sm" className="gap-1">
+            <CrownIcon className="size-3" aria-hidden />
+            {subscription?.plan.display_name}
+          </Badge>
+        ) : null}
+
+        {!isUserLoading && !hasName && (
+          <RouterLink
+            to={APP_ROUTES_KEY.profile.settings.path}
+            prefetch="intent"
+            viewTransition
+            className="focus-ring pressable inline-flex min-h-touch items-center rounded-control px-1 text-caption font-medium text-primary hover-capable:hover:underline"
+          >
+            {t("pages.root.dashboard.welcome.completeName")}
+          </RouterLink>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Typography variant="subhead" tone="muted">
+          {t(`pages.root.dashboard.welcome.smartTitle.${titleKey}`, {
+            days: daysRemaining ?? 0,
+          })}
+        </Typography>
+        {isPaidPlan && isExpiringSoon && (
+          <button
+            type="button"
+            onClick={() => openPricingFeature()}
+            className="focus-ring pressable inline-flex min-h-touch cursor-pointer items-center rounded-control px-1 text-caption font-semibold text-primary hover-capable:hover:underline"
+          >
+            {t("pages.root.dashboard.welcome.renewCta")}
+          </button>
+        )}
       </div>
     </header>
   );
