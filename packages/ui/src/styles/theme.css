@@ -201,7 +201,7 @@
 @utility glass-flat {
   background-color: var(--liquid-fill-flat);
   border: 1px solid var(--glass-edge-light);
-  box-shadow: var(--glass-shine), var(--glass-shadow);
+  box-shadow: var(--glass-shine), var(--glass-flat-shadow);
   color: var(--foreground);
   /* Secondary text on translucent glass sits closer to the foreground so it keeps 4.5:1 over
      saturated backdrops. */
@@ -223,6 +223,7 @@
 }
 @utility glass {
   @apply glass-flat;
+  box-shadow: var(--glass-shine), var(--glass-shadow);
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     background-color: var(--liquid-fill);
     -webkit-backdrop-filter: blur(var(--glass-blur))

@@ -119,8 +119,11 @@
   --glass-border: color-mix(in oklch, var(--neutral-9) 36%, transparent);
   --glass-highlight: oklch(1 0 0 / 80%);
   --glass-shadow:
-    0 20px 48px -12px color-mix(in oklch, var(--shadow-ink) 25%, transparent),
-    0 2px 6px -1px color-mix(in oklch, var(--shadow-ink) 12%, transparent);
+    0 16px 36px -10px color-mix(in oklch, var(--shadow-ink) 18%, transparent),
+    0 2px 6px -1px color-mix(in oklch, var(--shadow-ink) 9%, transparent);
+  --glass-flat-shadow:
+    0 1px 2px color-mix(in oklch, var(--shadow-ink) 6%, transparent),
+    0 6px 18px -6px color-mix(in oklch, var(--shadow-ink) 10%, transparent);
   --selection: var(--violet-5);
   --selection-foreground: var(--violet-12);
 
@@ -194,7 +197,9 @@
   --glass-border: color-mix(in oklch, var(--neutral-12) 12%, transparent);
   --glass-highlight: oklch(0.94 0.02 295 / 12%);
   --glass-shadow:
-    0 24px 56px -16px oklch(0 0 0 / 65%), 0 2px 8px -1px oklch(0 0 0 / 40%);
+    0 18px 40px -12px oklch(0 0 0 / 48%), 0 2px 8px -2px oklch(0 0 0 / 28%);
+  --glass-flat-shadow:
+    0 1px 2px oklch(0 0 0 / 28%), 0 8px 20px -8px oklch(0 0 0 / 32%);
   --liquid-fill: color-mix(in oklch, var(--card) 66%, transparent);
   --liquid-fill-flat: color-mix(in oklch, var(--card) 72%, transparent);
   --glass-saturate: 130%;
