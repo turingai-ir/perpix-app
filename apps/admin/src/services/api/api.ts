@@ -1404,6 +1404,23 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/admin/v1/llm-gateway/usage": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** What was sold and what it cost, by model, provider and user */
+    readonly get: operations["admin_llm_gateway_usage_report_route"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/v1/auth/login": {
     readonly parameters: {
       readonly query?: never;
@@ -1666,23 +1683,6 @@ export interface paths {
     readonly post?: never;
     /** Revoke your token; repeat revocation is idempotent */
     readonly delete: operations["auth_revoke_api_token"];
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/llm-gateway/usage": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** What was sold and what it cost, by model, provider and user */
-    readonly get: operations["admin_llm_gateway_usage_report_route"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
     readonly patch?: never;
@@ -2165,6 +2165,7 @@ export interface components {
       | "IMAGINE_ART"
       | "LIGHT_TICKS"
       | "MID_JOURNEY"
+      | "META"
       | "MINI_MAX"
       | "PIX_VERSE"
       | "PRUNA_AI"
@@ -3389,12 +3390,62 @@ export interface components {
       /** Detail */
       readonly detail: string;
     };
+    /** LlmModelUsageSchema */
+    readonly LlmModelUsageSchema: {
+      /** Model Name */
+      readonly model_name: string;
+      /** Requests */
+      readonly requests: number;
+      /** Unanswered */
+      readonly unanswered: number;
+      /** Input Tokens */
+      readonly input_tokens: number;
+      /** Output Tokens */
+      readonly output_tokens: number;
+      /** Charged Usdmicro */
+      readonly charged_usdmicro: number;
+      /** Upstream Cost Usdmicro */
+      readonly upstream_cost_usdmicro: number;
+      /** Loss Usdmicro */
+      readonly loss_usdmicro: number;
+    };
     /**
      * LlmProtocolEnum
      * @description Wire format the Go gateway speaks to the upstream for one target.
      * @enum {string}
      */
     readonly LlmProtocolEnum: "openai_chat" | "anthropic_messages";
+    /** LlmProviderUsageSchema */
+    readonly LlmProviderUsageSchema: {
+      /** Provider Name */
+      readonly provider_name: string | null;
+      /** Requests */
+      readonly requests: number;
+      /** Charged Usdmicro */
+      readonly charged_usdmicro: number;
+      /** Upstream Cost Usdmicro */
+      readonly upstream_cost_usdmicro: number;
+    };
+    /** LlmUsageReportSchema */
+    readonly LlmUsageReportSchema: {
+      /** Days */
+      readonly days: number;
+      /** Models */
+      readonly models: readonly components["schemas"]["LlmModelUsageSchema"][];
+      /** Providers */
+      readonly providers: readonly components["schemas"]["LlmProviderUsageSchema"][];
+      /** Top Users */
+      readonly top_users: readonly components["schemas"]["LlmUserUsageSchema"][];
+    };
+    /** LlmUserUsageSchema */
+    readonly LlmUserUsageSchema: {
+      /** User Id */
+      readonly user_id: number;
+      /** Requests */
+      readonly requests: number;
+      /** Charged Usdmicro */
+      readonly charged_usdmicro: number;
+    };
     /** MessageRow */
     readonly MessageRow: {
       /**
@@ -3771,20 +3822,15 @@ export interface components {
       /** Strokecolor */
       readonly strokeColor?: string | null;
     };
-    readonly "StateStyle-Output": {
-      readonly [key: string]: unknown;
-    };
     /** States */
     readonly "States-Input": {
       readonly upcoming: components["schemas"]["StateStyle-Input"];
       readonly active: components["schemas"]["StateStyle-Input"];
       readonly spoken: components["schemas"]["StateStyle-Input"];
+      readonly previous?: components["schemas"]["StateStyle-Input"] | null;
     };
-    /** States */
     readonly "States-Output": {
-      readonly upcoming: components["schemas"]["StateStyle-Output"];
-      readonly active: components["schemas"]["StateStyle-Output"];
-      readonly spoken: components["schemas"]["StateStyle-Output"];
+      readonly [key: string]: unknown;
     };
     /** Stroke */
     readonly Stroke: {
@@ -4343,6 +4389,10 @@ export interface components {
        * @default 0
        */
       readonly spent_usdmicro: number;
+      /** Daily Limit Usdmicro */
+      readonly daily_limit_usdmicro?: number | null;
+      /** Monthly Limit Usdmicro */
+      readonly monthly_limit_usdmicro?: number | null;
     };
     /** AuthStartRequest */
     readonly AuthStartRequest: {
@@ -4396,6 +4446,10 @@ export interface components {
       readonly expires_in_days: number;
       /** Spend Limit Usdmicro */
       readonly spend_limit_usdmicro?: number | null;
+      /** Daily Limit Usdmicro */
+      readonly daily_limit_usdmicro?: number | null;
+      /** Monthly Limit Usdmicro */
+      readonly monthly_limit_usdmicro?: number | null;
     };
     /** CreatedApiTokenResponse */
     readonly CreatedApiTokenResponse: {
@@ -4427,6 +4481,10 @@ export interface components {
        * @default 0
        */
       readonly spent_usdmicro: number;
+      /** Daily Limit Usdmicro */
+      readonly daily_limit_usdmicro?: number | null;
+      /** Monthly Limit Usdmicro */
+      readonly monthly_limit_usdmicro?: number | null;
       /** Token */
       readonly token: string;
       /**
@@ -4590,56 +4648,6 @@ export interface components {
        * @enum {string}
        */
       readonly next_step: "registration";
-    };
-    /** LlmModelUsageSchema */
-    readonly LlmModelUsageSchema: {
-      /** Model Name */
-      readonly model_name: string;
-      /** Requests */
-      readonly requests: number;
-      /** Unanswered */
-      readonly unanswered: number;
-      /** Input Tokens */
-      readonly input_tokens: number;
-      /** Output Tokens */
-      readonly output_tokens: number;
-      /** Charged Usdmicro */
-      readonly charged_usdmicro: number;
-      /** Upstream Cost Usdmicro */
-      readonly upstream_cost_usdmicro: number;
-      /** Loss Usdmicro */
-      readonly loss_usdmicro: number;
-    };
-    /** LlmProviderUsageSchema */
-    readonly LlmProviderUsageSchema: {
-      /** Provider Name */
-      readonly provider_name: string | null;
-      /** Requests */
-      readonly requests: number;
-      /** Charged Usdmicro */
-      readonly charged_usdmicro: number;
-      /** Upstream Cost Usdmicro */
-      readonly upstream_cost_usdmicro: number;
-    };
-    /** LlmUsageReportSchema */
-    readonly LlmUsageReportSchema: {
-      /** Days */
-      readonly days: number;
-      /** Models */
-      readonly models: readonly components["schemas"]["LlmModelUsageSchema"][];
-      /** Providers */
-      readonly providers: readonly components["schemas"]["LlmProviderUsageSchema"][];
-      /** Top Users */
-      readonly top_users: readonly components["schemas"]["LlmUserUsageSchema"][];
-    };
-    /** LlmUserUsageSchema */
-    readonly LlmUserUsageSchema: {
-      /** User Id */
-      readonly user_id: number;
-      /** Requests */
-      readonly requests: number;
-      /** Charged Usdmicro */
-      readonly charged_usdmicro: number;
     };
   };
   responses: never;
@@ -4817,7 +4825,15 @@ export type SchemaLinkPricingEntrySchema =
 export type SchemaLinkPricingSchema =
   components["schemas"]["LinkPricingSchema"];
 export type SchemaLlmErrorResponse = components["schemas"]["LlmErrorResponse"];
+export type SchemaLlmModelUsageSchema =
+  components["schemas"]["LlmModelUsageSchema"];
 export type SchemaLlmProtocolEnum = components["schemas"]["LlmProtocolEnum"];
+export type SchemaLlmProviderUsageSchema =
+  components["schemas"]["LlmProviderUsageSchema"];
+export type SchemaLlmUsageReportSchema =
+  components["schemas"]["LlmUsageReportSchema"];
+export type SchemaLlmUserUsageSchema =
+  components["schemas"]["LlmUserUsageSchema"];
 export type SchemaMessageRow = components["schemas"]["MessageRow"];
 export type SchemaModelsRow = components["schemas"]["ModelsRow"];
 export type SchemaPaymentFinancialStatus =
@@ -4839,7 +4855,6 @@ export type SchemaShadow = components["schemas"]["Shadow"];
 export type SchemaSmsTestRequest = components["schemas"]["SmsTestRequest"];
 export type SchemaSmsTestResponse = components["schemas"]["SmsTestResponse"];
 export type SchemaStateStyleInput = components["schemas"]["StateStyle-Input"];
-export type SchemaStateStyleOutput = components["schemas"]["StateStyle-Output"];
 export type SchemaStatesInput = components["schemas"]["States-Input"];
 export type SchemaStatesOutput = components["schemas"]["States-Output"];
 export type SchemaStroke = components["schemas"]["Stroke"];
@@ -9180,6 +9195,37 @@ export interface operations {
       };
     };
   };
+  readonly admin_llm_gateway_usage_report_route: {
+    readonly parameters: {
+      readonly query?: {
+        readonly days?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LlmUsageReportSchema"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   readonly auth_login: {
     readonly parameters: {
       readonly query?: never;
@@ -9862,37 +9908,6 @@ export interface operations {
       };
     };
   };
-  readonly admin_llm_gateway_usage_report_route: {
-    readonly parameters: {
-      readonly query?: {
-        readonly days?: number;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["LlmUsageReportSchema"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
 }
 type FlattenedDeepRequired<T> = {
   [K in keyof T]-?: FlattenedDeepRequired<
@@ -9966,6 +9981,7 @@ export const aiRegistryModelOwnerEnumValues: ReadonlyArray<
   "IMAGINE_ART",
   "LIGHT_TICKS",
   "MID_JOURNEY",
+  "META",
   "MINI_MAX",
   "PIX_VERSE",
   "PRUNA_AI",
@@ -10172,6 +10188,7 @@ export const AiRegistryModelOwnerEnumMap = {
   IMAGINE_ART: "IMAGINE_ART",
   LIGHT_TICKS: "LIGHT_TICKS",
   MID_JOURNEY: "MID_JOURNEY",
+  META: "META",
   MINI_MAX: "MINI_MAX",
   PIX_VERSE: "PIX_VERSE",
   PRUNA_AI: "PRUNA_AI",

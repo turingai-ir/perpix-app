@@ -744,7 +744,8 @@ export interface paths {
          *
          *     One or two words in a sentence at most, never two side by side, and a small share of all the words: numbers,
          *     brands and Latin terms, terms of the user's own dictionary and long content words, never the words that only
-         *     hold a sentence together. The same words always give the same key words. Nothing is stored or paid for.
+         *     hold a sentence together. The same words always give the same key words. The answer is kept for the words, the
+         *     density and the user's terms, so asking again returns it as it was. Nothing is paid for.
          *
          *     `emojis` are the words that get an emoji over them: at most one in a sentence. A `suggested_emoji` wins,
          *     on a key word first; a sentence without one is matched against a fixed table of words that name one clear
@@ -1428,10 +1429,86 @@ export interface components {
             } | null;
         };
         /**
+         * AiRegistryModelDetail
+         * @description Full detail of a registered AI model including execution modes and input schema.
+         */
+        readonly AiRegistryModelDetail: {
+            /**
+             * Uuid
+             * Format: uuid
+             * @description Unique identifier of the AI model.
+             * @example b3f2e1a0-1234-4567-89ab-cdef01234567
+             */
+            readonly uuid: string;
+            /** @description The author or organization providing this model (e.g. BLACK_FOREST_LABS, MIDJOURNEY). */
+            readonly model_owner: components["schemas"]["AiRegistryModelOwnerEnum"];
+            /**
+             * Name
+             * @description Canonical technical name of the model.
+             * @example flux-1-schnell
+             */
+            readonly name: string;
+            /**
+             * Display Name
+             * @description Human-friendly display name for user interfaces.
+             * @example FLUX.1 Schnell
+             */
+            readonly display_name?: string | null;
+            /**
+             * Description
+             * @description Detailed description of model capabilities and qualities.
+             */
+            readonly description?: string | null;
+            /**
+             * Icon Url
+             * @description URL pointing to the model's visual icon or thumbnail.
+             */
+            readonly icon_url?: string | null;
+            /**
+             * Tags
+             * @description Categorization and feature tags (e.g. photorealism, fast, anime).
+             */
+            readonly tags?: readonly string[];
+            /**
+             * Supported Inputs
+             * @description Modalities accepted as input (e.g. TEXT, IMAGE).
+             */
+            readonly supported_inputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
+            /**
+             * Supported Outputs
+             * @description Modalities produced as output (e.g. IMAGE, VIDEO).
+             */
+            readonly supported_outputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
+            /**
+             * Min Cost
+             * @description Minimum base credits required to invoke this model.
+             */
+            readonly min_cost?: number | null;
+            /**
+             * Max Cost
+             * @description Maximum estimated credits for complex generation modes.
+             */
+            readonly max_cost?: number | null;
+            /**
+             * Modes
+             * @description The model's modes by name, each with the parameters it accepts.
+             */
+            readonly modes: {
+                readonly [key: string]: components["schemas"]["AiRegistryModeResponse"];
+            };
+            /**
+             * Canonical Ui Schema
+             * @description JSON Schema specifying accepted input parameters and UI constraints for this model.
+             */
+            readonly canonical_ui_schema: {
+                readonly [key: string]: unknown;
+            };
+        };
+        /**
          * AiRegistryModelOwnerEnum
          * @enum {string}
          */
-        readonly AiRegistryModelOwnerEnum: "ALIBABA" | "OPEN_AI" | "GOOGLE" | "BLACK_FOREST_LABS" | "K_LING_AI" | "BRIA" | "BYTE_DANCE" | "HEYGEN" | "IMAGINE_ART" | "LIGHT_TICKS" | "MID_JOURNEY" | "MINI_MAX" | "PIX_VERSE" | "PRUNA_AI" | "RUNWAY" | "SOURCE_FUL" | "VIDU" | "IDEOGRAM" | "X_AI";
+        readonly AiRegistryModelOwnerEnum: "ALIBABA" | "OPEN_AI" | "GOOGLE" | "BLACK_FOREST_LABS" | "K_LING_AI" | "BRIA" | "BYTE_DANCE" | "HEYGEN" | "IMAGINE_ART" | "LIGHT_TICKS" | "MID_JOURNEY" | "META" | "MINI_MAX" | "PIX_VERSE" | "PRUNA_AI" | "RUNWAY" | "SOURCE_FUL" | "VIDU" | "IDEOGRAM" | "X_AI" | "ANTHROPIC";
         /**
          * AiRegistryModelSummary
          * @description Summary representation of a registered AI model for catalog browsing.
@@ -1759,27 +1836,23 @@ export interface components {
             /**
              * Request Id
              * @description Correlation id for tracing the request.
-             * @default null
              */
-            readonly request_id: string | null;
+            readonly request_id?: string | null;
             /**
              * Retry After
              * @description Seconds until a rate-limited request can retry.
-             * @default null
              */
-            readonly retry_after: number | null;
+            readonly retry_after?: number | null;
             /**
              * Required Scopes
              * @description Subscription scopes required to perform the operation.
-             * @default null
              */
-            readonly required_scopes: readonly string[] | null;
+            readonly required_scopes?: readonly string[] | null;
             /**
              * Required Kind
              * @description Subscription kind (core or caption) the user has to buy to perform the operation.
-             * @default null
              */
-            readonly required_kind: string | null;
+            readonly required_kind?: string | null;
         };
         /** AuthStartRequest */
         readonly AuthStartRequest: {
@@ -1835,14 +1908,6 @@ export interface components {
             readonly schema_version: number;
             /** Is Active */
             readonly is_active: boolean;
-            /** User Setting */
-            readonly user_setting?: {
-                readonly web_app?: {
-                    readonly theme?: "system" | "light" | "dark";
-                    readonly [key: string]: unknown;
-                };
-                readonly [key: string]: unknown;
-            };
             /** Sort Order */
             readonly sort_order: number;
             /** Source Preset Uuid */
@@ -1961,14 +2026,6 @@ export interface components {
              * @description The copy's name; the original's when left out.
              */
             readonly name?: string | null;
-            /** User Setting */
-            readonly user_setting?: {
-                readonly web_app?: {
-                    readonly theme?: "system" | "light" | "dark";
-                    readonly [key: string]: unknown;
-                };
-                readonly [key: string]: unknown;
-            } | null;
         };
         /**
          * CreateApiTokenRequest
@@ -2522,14 +2579,6 @@ export interface components {
             readonly balance_usdmicro: number;
             /** Is Active */
             readonly is_active: boolean;
-            /** User Setting */
-            readonly user_setting?: {
-                readonly web_app?: {
-                    readonly theme?: "system" | "light" | "dark";
-                    readonly [key: string]: unknown;
-                };
-                readonly [key: string]: unknown;
-            };
             /**
              * Created At
              * Format: date-time
@@ -2665,6 +2714,16 @@ export interface components {
             /** Scale */
             readonly scale: number;
         };
+        readonly "JsonArray-Input": readonly components["schemas"]["JsonValue-Input"][];
+        readonly "JsonArray-Output": readonly components["schemas"]["JsonValue-Output"][];
+        readonly "JsonObject-Input": {
+            readonly [key: string]: components["schemas"]["JsonValue-Input"];
+        };
+        readonly "JsonObject-Output": {
+            readonly [key: string]: components["schemas"]["JsonValue-Output"];
+        };
+        readonly "JsonValue-Input": components["schemas"]["JsonObject-Input"] | components["schemas"]["JsonArray-Input"] | string | number | boolean | null;
+        readonly "JsonValue-Output": components["schemas"]["JsonObject-Output"] | components["schemas"]["JsonArray-Output"] | string | number | boolean | null;
         /** Layout */
         readonly Layout: {
             /**
@@ -2678,6 +2737,12 @@ export interface components {
             readonly maxWidth: number;
             /** Wordsperpage */
             readonly wordsPerPage: number;
+            /**
+             * Paging
+             * @default auto
+             * @enum {string}
+             */
+            readonly paging: "word" | "sentence" | "auto";
             /** Pausems */
             readonly pauseMs: number;
             /**
@@ -2685,6 +2750,18 @@ export interface components {
              * @enum {string}
              */
             readonly safeZone: "none" | "reels";
+        };
+        /** LlmKeyUsageSchema */
+        readonly LlmKeyUsageSchema: {
+            /**
+             * Token Uuid
+             * Format: uuid
+             */
+            readonly token_uuid: string;
+            /** Today Usdmicro */
+            readonly today_usdmicro: number;
+            /** Month Usdmicro */
+            readonly month_usdmicro: number;
         };
         /**
          * LoginRequest
@@ -2709,18 +2786,6 @@ export interface components {
          * MachineScope
          * @enum {string}
          */
-        /** LlmKeyUsageSchema */
-        readonly LlmKeyUsageSchema: {
-            /**
-             * Token Uuid
-             * Format: uuid
-             */
-            readonly token_uuid: string;
-            /** Today Usdmicro */
-            readonly today_usdmicro: number;
-            /** Month Usdmicro */
-            readonly month_usdmicro: number;
-        };
         readonly MachineScope: "ai_registry:read" | "ai_task:read" | "ai_task:write" | "file_manager:read" | "file_manager:write" | "llm_gateway:write";
         /**
          * PasswordChangeRequest
@@ -2981,7 +3046,8 @@ export interface components {
             readonly latin_words: boolean;
             /**
              * Smart Terms
-             * @description Also ask a text model to repair brand and technical terms and suggest emojis. Slower and costs one more request; false uses only the built-in and personal dictionaries.
+             * @deprecated
+             * @description Ignored: no text model is asked. Accepted so that apps which still send it keep working.
              * @default false
              */
             readonly smart_terms: boolean;
@@ -3163,20 +3229,15 @@ export interface components {
             /** Strokecolor */
             readonly strokeColor?: string | null;
         };
-        readonly "StateStyle-Output": {
-            readonly [key: string]: unknown;
-        };
         /** States */
         readonly "States-Input": {
             readonly upcoming: components["schemas"]["StateStyle-Input"];
             readonly active: components["schemas"]["StateStyle-Input"];
             readonly spoken: components["schemas"]["StateStyle-Input"];
+            readonly previous?: components["schemas"]["StateStyle-Input"] | null;
         };
-        /** States */
         readonly "States-Output": {
-            readonly upcoming: components["schemas"]["StateStyle-Output"];
-            readonly active: components["schemas"]["StateStyle-Output"];
-            readonly spoken: components["schemas"]["StateStyle-Output"];
+            readonly [key: string]: unknown;
         };
         /** Stroke */
         readonly Stroke: {
@@ -3240,13 +3301,6 @@ export interface components {
          * @enum {string}
          */
         readonly StudioTranscriptStatus: "PROCESSING" | "COMPLETED" | "FAILED";
-        /** SubscriptionPlanListResponse */
-        readonly SubscriptionPlanListResponse: {
-            /** Items */
-            readonly items: readonly components["schemas"]["SubscriptionPlanResponse"][];
-            /** Total Count */
-            readonly total_count: number;
-        };
         /**
          * SubscriptionKind
          * @description The product a subscription is for; a user holds at most one live subscription of each kind.
@@ -3256,9 +3310,15 @@ export interface components {
          * @enum {string}
          */
         readonly SubscriptionKind: "core" | "caption";
+        /** SubscriptionPlanListResponse */
+        readonly SubscriptionPlanListResponse: {
+            /** Items */
+            readonly items: readonly components["schemas"]["SubscriptionPlanResponse"][];
+            /** Total Count */
+            readonly total_count: number;
+        };
         /** SubscriptionPlanResponse */
         readonly SubscriptionPlanResponse: {
-            readonly kind: components["schemas"]["SubscriptionKind"];
             /**
              * @description Currency of the converted *_irr prices.
              * @default IRR
@@ -3269,6 +3329,7 @@ export interface components {
              * Format: uuid
              */
             readonly uuid: string;
+            readonly kind: components["schemas"]["SubscriptionKind"];
             /** Name */
             readonly name: string;
             /** Display Name */
@@ -3298,14 +3359,6 @@ export interface components {
             } | null;
             /** Is Active */
             readonly is_active: boolean;
-            /** User Setting */
-            readonly user_setting?: {
-                readonly web_app?: {
-                    readonly theme?: "system" | "light" | "dark";
-                    readonly [key: string]: unknown;
-                };
-                readonly [key: string]: unknown;
-            };
             /** Is Recommended */
             readonly is_recommended: boolean;
             /** Is Default */
@@ -3709,14 +3762,14 @@ export interface components {
              * @example Joan hanson
              */
             readonly name?: string | null;
-            /** User Setting */
-            readonly user_setting?: {
-                readonly web_app?: {
-                    readonly theme?: "system" | "light" | "dark";
-                    readonly [key: string]: unknown;
-                };
-                readonly [key: string]: unknown;
-            } | null;
+            /**
+             * @example {
+             *       "web_app": {
+             *         "theme": "system"
+             *       }
+             *     }
+             */
+            readonly user_setting?: components["schemas"]["JsonObject-Input"] | null;
         };
         /** UserEditInfoResponse */
         readonly UserEditInfoResponse: {
@@ -3740,14 +3793,7 @@ export interface components {
              * @default true
              */
             readonly is_active: boolean;
-            /** User Setting */
-            readonly user_setting?: {
-                readonly web_app?: {
-                    readonly theme?: "system" | "light" | "dark";
-                    readonly [key: string]: unknown;
-                };
-                readonly [key: string]: unknown;
-            };
+            readonly user_setting?: components["schemas"]["JsonObject-Output"];
             /**
              * Created At
              * Format: date-time
@@ -3781,14 +3827,7 @@ export interface components {
              * @default true
              */
             readonly is_active: boolean;
-            /** User Setting */
-            readonly user_setting?: {
-                readonly web_app?: {
-                    readonly theme?: "system" | "light" | "dark";
-                    readonly [key: string]: unknown;
-                };
-                readonly [key: string]: unknown;
-            };
+            readonly user_setting?: components["schemas"]["JsonObject-Output"];
             /**
              * Created At
              * Format: date-time
@@ -3836,7 +3875,7 @@ export interface components {
          * @description Stable namespaces used in wallet transaction idempotency keys.
          * @enum {string}
          */
-        readonly WalletOperationSourceEnum: "admin" | "ai_gateway_request" | "ai_task_message" | "subscription";
+        readonly WalletOperationSourceEnum: "admin" | "ai_gateway_request" | "ai_task_message" | "llm_gateway_request" | "subscription";
         /** WalletTransactionResponse */
         readonly WalletTransactionResponse: {
             /**
@@ -3886,82 +3925,6 @@ export interface components {
          * @enum {string}
          */
         readonly WordState: "upcoming" | "active" | "spoken";
-        /**
-         * AiRegistryModelDetail
-         * @description Full detail of a registered AI model including execution modes and input schema.
-         */
-        readonly perpix_core_api__modules__ai_registry__presentation__schemas__AiRegistryModelDetail: {
-            /**
-             * Uuid
-             * Format: uuid
-             * @description Unique identifier of the AI model.
-             * @example b3f2e1a0-1234-4567-89ab-cdef01234567
-             */
-            readonly uuid: string;
-            /** @description The author or organization providing this model (e.g. BLACK_FOREST_LABS, MIDJOURNEY). */
-            readonly model_owner: components["schemas"]["AiRegistryModelOwnerEnum"];
-            /**
-             * Name
-             * @description Canonical technical name of the model.
-             * @example flux-1-schnell
-             */
-            readonly name: string;
-            /**
-             * Display Name
-             * @description Human-friendly display name for user interfaces.
-             * @example FLUX.1 Schnell
-             */
-            readonly display_name?: string | null;
-            /**
-             * Description
-             * @description Detailed description of model capabilities and qualities.
-             */
-            readonly description?: string | null;
-            /**
-             * Icon Url
-             * @description URL pointing to the model's visual icon or thumbnail.
-             */
-            readonly icon_url?: string | null;
-            /**
-             * Tags
-             * @description Categorization and feature tags (e.g. photorealism, fast, anime).
-             */
-            readonly tags?: readonly string[];
-            /**
-             * Supported Inputs
-             * @description Modalities accepted as input (e.g. TEXT, IMAGE).
-             */
-            readonly supported_inputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-            /**
-             * Supported Outputs
-             * @description Modalities produced as output (e.g. IMAGE, VIDEO).
-             */
-            readonly supported_outputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-            /**
-             * Min Cost
-             * @description Minimum base credits required to invoke this model.
-             */
-            readonly min_cost?: number | null;
-            /**
-             * Max Cost
-             * @description Maximum estimated credits for complex generation modes.
-             */
-            readonly max_cost?: number | null;
-            /**
-             * Modes
-             * @description The model's modes by name, each with the parameters it accepts.
-             */
-            readonly modes: {
-                readonly [key: string]: components["schemas"]["AiRegistryModeResponse"];
-            };
-            /**
-             * Canonical Ui Schema
-             * @description JSON Schema specifying accepted input parameters and UI constraints for this model.
-             */
-            readonly canonical_ui_schema: {
-                readonly [key: string]: unknown;
-            };
-        };
     };
     responses: never;
     parameters: never;
@@ -3971,6 +3934,7 @@ export interface components {
 }
 export type SchemaAccessTokenResponse = components['schemas']['AccessTokenResponse'];
 export type SchemaAiRegistryModeResponse = components['schemas']['AiRegistryModeResponse'];
+export type SchemaAiRegistryModelDetail = components['schemas']['AiRegistryModelDetail'];
 export type SchemaAiRegistryModelOwnerEnum = components['schemas']['AiRegistryModelOwnerEnum'];
 export type SchemaAiRegistryModelSummary = components['schemas']['AiRegistryModelSummary'];
 export type SchemaAiRegistryModelSupportedTypesEnum = components['schemas']['AiRegistryModelSupportedTypesEnum'];
@@ -4041,9 +4005,15 @@ export type SchemaHighlightWordsRequest = components['schemas']['HighlightWordsR
 export type SchemaHighlightWordsResponse = components['schemas']['HighlightWordsResponse'];
 export type SchemaImportDictionaryRequest = components['schemas']['ImportDictionaryRequest'];
 export type SchemaJitter = components['schemas']['Jitter'];
+export type SchemaJsonArrayInput = components['schemas']['JsonArray-Input'];
+export type SchemaJsonArrayOutput = components['schemas']['JsonArray-Output'];
+export type SchemaJsonObjectInput = components['schemas']['JsonObject-Input'];
+export type SchemaJsonObjectOutput = components['schemas']['JsonObject-Output'];
+export type SchemaJsonValueInput = components['schemas']['JsonValue-Input'];
+export type SchemaJsonValueOutput = components['schemas']['JsonValue-Output'];
 export type SchemaLayout = components['schemas']['Layout'];
-export type SchemaLoginRequest = components['schemas']['LoginRequest'];
 export type SchemaLlmKeyUsageSchema = components['schemas']['LlmKeyUsageSchema'];
+export type SchemaLoginRequest = components['schemas']['LoginRequest'];
 export type SchemaMachineScope = components['schemas']['MachineScope'];
 export type SchemaPasswordChangeRequest = components['schemas']['PasswordChangeRequest'];
 export type SchemaPasswordResetChallengeRequest = components['schemas']['PasswordResetChallengeRequest'];
@@ -4073,7 +4043,6 @@ export type SchemaSaveDictionaryTermRequest = components['schemas']['SaveDiction
 export type SchemaSelector = components['schemas']['Selector'];
 export type SchemaShadow = components['schemas']['Shadow'];
 export type SchemaStateStyleInput = components['schemas']['StateStyle-Input'];
-export type SchemaStateStyleOutput = components['schemas']['StateStyle-Output'];
 export type SchemaStatesInput = components['schemas']['States-Input'];
 export type SchemaStatesOutput = components['schemas']['States-Output'];
 export type SchemaStroke = components['schemas']['Stroke'];
@@ -4081,8 +4050,8 @@ export type SchemaStudioPlanSettings = components['schemas']['StudioPlanSettings
 export type SchemaStudioTranscriptLanguage = components['schemas']['StudioTranscriptLanguage'];
 export type SchemaStudioTranscriptQuotaStatus = components['schemas']['StudioTranscriptQuotaStatus'];
 export type SchemaStudioTranscriptStatus = components['schemas']['StudioTranscriptStatus'];
-export type SchemaSubscriptionPlanListResponse = components['schemas']['SubscriptionPlanListResponse'];
 export type SchemaSubscriptionKind = components['schemas']['SubscriptionKind'];
+export type SchemaSubscriptionPlanListResponse = components['schemas']['SubscriptionPlanListResponse'];
 export type SchemaSubscriptionPlanResponse = components['schemas']['SubscriptionPlanResponse'];
 export type SchemaSubscriptionPurchaseRequest = components['schemas']['SubscriptionPurchaseRequest'];
 export type SchemaSubtitleFilesRequest = components['schemas']['SubtitleFilesRequest'];
@@ -4116,7 +4085,6 @@ export type SchemaWalletTransactionResponse = components['schemas']['WalletTrans
 export type SchemaWalletTransactionTypeEnum = components['schemas']['WalletTransactionTypeEnum'];
 export type SchemaWordEmojiResponse = components['schemas']['WordEmojiResponse'];
 export type SchemaWordState = components['schemas']['WordState'];
-export type SchemaPerpixCoreApiModulesAiRegistryPresentationSchemasAiRegistryModelDetail = components['schemas']['perpix_core_api__modules__ai_registry__presentation__schemas__AiRegistryModelDetail'];
 export type $defs = Record<string, never>;
 export interface operations {
     readonly user_get_info_legacy: {
@@ -4137,15 +4105,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["UserGetInfoResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly user_get_info: {
@@ -4164,15 +4123,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["UserGetInfoResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -4208,15 +4158,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly user_edit_info_legacy: {
@@ -4248,15 +4189,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -4307,15 +4239,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly auth_csrf: {
@@ -4349,15 +4272,6 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
             };
         };
     };
@@ -4397,15 +4311,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly auth_logout: {
@@ -4441,15 +4346,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly auth_logout_all: {
@@ -4481,15 +4377,6 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
             };
         };
     };
@@ -4537,15 +4424,6 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
             };
         };
     };
@@ -4602,15 +4480,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly auth_challenge_resend: {
@@ -4663,15 +4532,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly auth_password_reset_challenge: {
@@ -4718,15 +4578,6 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
             };
         };
     };
@@ -4780,15 +4631,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly auth_password_change: {
@@ -4833,15 +4675,6 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
             };
         };
     };
@@ -4890,15 +4723,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly auth_list_api_tokens: {
@@ -4943,15 +4767,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -5015,15 +4830,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly auth_revoke_api_token: {
@@ -5067,15 +4873,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly user_get_subscription_plans: {
@@ -5098,13 +4895,13 @@ export interface operations {
                     readonly "application/json": components["schemas"]["SubscriptionPlanListResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
+            /** @description Validation Error */
+            readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5129,13 +4926,13 @@ export interface operations {
                     readonly "application/json": components["schemas"]["UserSubscriptionResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
+            /** @description Validation Error */
+            readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5169,15 +4966,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -5214,15 +5002,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -5272,15 +5051,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_get_design: {
@@ -5323,15 +5093,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -5401,15 +5162,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_delete_design: {
@@ -5457,15 +5209,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_list_transcripts: {
@@ -5499,15 +5242,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -5584,15 +5318,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_get_transcript_quota: {
@@ -5615,15 +5340,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -5673,15 +5389,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -5749,15 +5456,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_list_caption_presets: {
@@ -5780,15 +5478,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -5840,15 +5529,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -5918,15 +5598,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_update_caption_preset: {
@@ -5973,15 +5644,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -6036,15 +5698,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_get_dictionary: {
@@ -6067,15 +5720,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -6134,15 +5778,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_import_dictionary: {
@@ -6194,15 +5829,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_suggest_dictionary_terms: {
@@ -6238,15 +5864,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -6307,15 +5924,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_delete_dictionary_term: {
@@ -6356,15 +5964,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -6414,15 +6013,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_highlight_words: {
@@ -6458,15 +6048,6 @@ export interface operations {
             };
             /** @description Upgrade Required */
             readonly 426: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -6516,15 +6097,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly studio_subtitle_files: {
@@ -6567,15 +6139,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly wallet_charge_wallet: {
@@ -6609,15 +6172,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly wallet_get_topup_policy: {
@@ -6636,15 +6190,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["TopupPolicyResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -6678,15 +6223,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly wallet_get_current_user_wallet_legacy: {
@@ -6707,15 +6243,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["GetWalletResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly wallet_get_current_user_wallet: {
@@ -6734,15 +6261,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["GetWalletResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -6779,15 +6297,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly payment_events_stream_payment_events: {
@@ -6805,15 +6314,6 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
             };
         };
     };
@@ -6845,15 +6345,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -6896,15 +6387,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly payment_intents_get_payment_intent: {
@@ -6934,15 +6416,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -6976,15 +6449,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly payment_executions_get_payment_execution: {
@@ -7016,15 +6480,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly payment_return_payment_return: {
@@ -7054,15 +6509,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly readiness_readiness: {
@@ -7083,15 +6529,6 @@ export interface operations {
                     readonly "application/json": {
                         readonly [key: string]: string;
                     };
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -7163,15 +6600,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly file_manager_list_user_files: {
@@ -7206,15 +6634,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly file_manager_get_file_presigned_urls: {
@@ -7246,15 +6665,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -7346,15 +6756,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly file_manager_delete_file: {
@@ -7406,15 +6807,6 @@ export interface operations {
             };
             /** @description Internal Server Error */
             readonly 500: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -7493,15 +6885,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly file_manager_presign_multipart_part: {
@@ -7564,15 +6947,6 @@ export interface operations {
             };
             /** @description Service Unavailable */
             readonly 503: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -7649,15 +7023,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly ai_task_events: {
@@ -7682,15 +7047,6 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
             };
         };
     };
@@ -7723,15 +7079,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -7767,15 +7114,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly ai_task_get_task_result: {
@@ -7805,15 +7143,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -7849,15 +7178,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly ai_task_get_tasks_list: {
@@ -7891,15 +7211,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly ai_task_get_task: {
@@ -7929,15 +7240,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -7972,15 +7274,6 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-                };
-            };
         };
     };
     readonly ai_registry_get_model: {
@@ -8000,7 +7293,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["perpix_core_api__modules__ai_registry__presentation__schemas__AiRegistryModelDetail"];
+                    readonly "application/json": components["schemas"]["AiRegistryModelDetail"];
                 };
             };
             /** @description Validation Error */
@@ -8010,15 +7303,6 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Application error */
-            readonly default: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
         };
@@ -8052,7 +7336,7 @@ type ReadonlyArray<T> = [
 ] extends [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
-export const aiRegistryModelOwnerEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiRegistryModelOwnerEnum"]> = ["ALIBABA", "OPEN_AI", "GOOGLE", "BLACK_FOREST_LABS", "K_LING_AI", "BRIA", "BYTE_DANCE", "HEYGEN", "IMAGINE_ART", "LIGHT_TICKS", "MID_JOURNEY", "MINI_MAX", "PIX_VERSE", "PRUNA_AI", "RUNWAY", "SOURCE_FUL", "VIDU", "IDEOGRAM", "X_AI"];
+export const aiRegistryModelOwnerEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiRegistryModelOwnerEnum"]> = ["ALIBABA", "OPEN_AI", "GOOGLE", "BLACK_FOREST_LABS", "K_LING_AI", "BRIA", "BYTE_DANCE", "HEYGEN", "IMAGINE_ART", "LIGHT_TICKS", "MID_JOURNEY", "META", "MINI_MAX", "PIX_VERSE", "PRUNA_AI", "RUNWAY", "SOURCE_FUL", "VIDU", "IDEOGRAM", "X_AI", "ANTHROPIC"];
 export const aiRegistryModelSupportedTypesEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiRegistryModelSupportedTypesEnum"]> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
 export const aiTaskMessageStatusEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiTaskMessageStatusEnum"]> = ["PENDING", "IN_PROGRESS", "SUCCESS", "FAILED"];
 export const aiTaskRuleEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiTaskRuleEnum"]> = ["SYSTEM", "USER", "ASSISTANT", "TOOL", "FUNCTION", "INLINE"];
@@ -8069,6 +7353,7 @@ export const generationFailureActionEnumValues: ReadonlyArray<FlattenedDeepRequi
 export const generationFailureReasonEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GenerationFailureReasonEnum"]> = ["CONTENT_POLICY", "INVALID_INPUT", "RATE_LIMITED", "PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT", "PROVIDER_OUT_OF_CREDIT", "PROVIDER_AUTH_FAILED", "PLATFORM_CONFIGURATION", "PROVIDER_FAILED", "INTERNAL", "OPERATOR"];
 export const highlightDensityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HighlightDensity"]> = ["low", "medium", "high"];
 export const layoutAnchorValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["anchor"]> = ["top", "middle", "bottom"];
+export const layoutPagingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["paging"]> = ["word", "sentence", "auto"];
 export const layoutSafeZoneValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["safeZone"]> = ["none", "reels"];
 export const machineScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MachineScope"]> = ["ai_registry:read", "ai_task:read", "ai_task:write", "file_manager:read", "file_manager:write", "llm_gateway:write"];
 export const passwordStepResponseNext_stepValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PasswordStepResponse"]["next_step"]> = ["password"];
@@ -8082,11 +7367,11 @@ export const selectorPositionValues: ReadonlyArray<FlattenedDeepRequired<compone
 export const studioTranscriptLanguageValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioTranscriptLanguage"]> = ["auto", "en", "fa"];
 export const studioTranscriptQuotaStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioTranscriptQuotaStatus"]> = ["OK", "LOW", "LAST", "REACHED"];
 export const studioTranscriptStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StudioTranscriptStatus"]> = ["PROCESSING", "COMPLETED", "FAILED"];
+export const subscriptionKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SubscriptionKind"]> = ["core", "caption"];
 export const supportedCurrencyValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupportedCurrency"]> = ["IRR"];
 export const textAlignValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Text"]["align"]> = ["center", "left", "right"];
 export const transcriptExportFormatValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TranscriptExportFormat"]> = ["srt", "vtt"];
-export const subscriptionKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SubscriptionKind"]> = ["core", "caption"];
-export const walletOperationSourceEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WalletOperationSourceEnum"]> = ["admin", "ai_gateway_request", "ai_task_message", "subscription"];
+export const walletOperationSourceEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WalletOperationSourceEnum"]> = ["admin", "ai_gateway_request", "ai_task_message", "llm_gateway_request", "subscription"];
 export const walletTransactionTypeEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WalletTransactionTypeEnum"]> = ["DEPOSIT", "WITHDRAW", "REFUND"];
 export const wordStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WordState"]> = ["upcoming", "active", "spoken"];
 
@@ -8103,6 +7388,7 @@ export const AiRegistryModelOwnerEnumMap = {
   "IMAGINE_ART": "IMAGINE_ART",
   "LIGHT_TICKS": "LIGHT_TICKS",
   "MID_JOURNEY": "MID_JOURNEY",
+  "META": "META",
   "MINI_MAX": "MINI_MAX",
   "PIX_VERSE": "PIX_VERSE",
   "PRUNA_AI": "PRUNA_AI",
@@ -8111,6 +7397,7 @@ export const AiRegistryModelOwnerEnumMap = {
   "VIDU": "VIDU",
   "IDEOGRAM": "IDEOGRAM",
   "X_AI": "X_AI",
+  "ANTHROPIC": "ANTHROPIC",
 } as const;
 export type AiRegistryModelOwnerEnumKey = keyof typeof AiRegistryModelOwnerEnumMap;
 export type AiRegistryModelOwnerEnumValue = (typeof AiRegistryModelOwnerEnumMap)[AiRegistryModelOwnerEnumKey];
@@ -8331,6 +7618,13 @@ export const StudioTranscriptStatusMap = {
 export type StudioTranscriptStatusKey = keyof typeof StudioTranscriptStatusMap;
 export type StudioTranscriptStatusValue = (typeof StudioTranscriptStatusMap)[StudioTranscriptStatusKey];
 
+export const SubscriptionKindMap = {
+  "core": "core",
+  "caption": "caption",
+} as const;
+export type SubscriptionKindKey = keyof typeof SubscriptionKindMap;
+export type SubscriptionKindValue = (typeof SubscriptionKindMap)[SubscriptionKindKey];
+
 export const SupportedCurrencyMap = {
   "IRR": "IRR",
 } as const;
@@ -8348,6 +7642,7 @@ export const WalletOperationSourceEnumMap = {
   "admin": "admin",
   "ai_gateway_request": "ai_gateway_request",
   "ai_task_message": "ai_task_message",
+  "llm_gateway_request": "llm_gateway_request",
   "subscription": "subscription",
 } as const;
 export type WalletOperationSourceEnumKey = keyof typeof WalletOperationSourceEnumMap;
@@ -8368,10 +7663,3 @@ export const WordStateMap = {
 } as const;
 export type WordStateKey = keyof typeof WordStateMap;
 export type WordStateValue = (typeof WordStateMap)[WordStateKey];
-
-export const SubscriptionKindMap = {
-  "core": "core",
-  "caption": "caption",
-} as const;
-export type SubscriptionKindKey = keyof typeof SubscriptionKindMap;
-export type SubscriptionKindValue = (typeof SubscriptionKindMap)[SubscriptionKindKey];
