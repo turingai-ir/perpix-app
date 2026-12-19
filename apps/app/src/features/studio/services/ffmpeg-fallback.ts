@@ -1,4 +1,5 @@
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
+import { captureError } from "@/shared/lib/observability";
 import {
   computeBlobFingerprint as fingerprintVideo,
   encodeWavToMp3InWorker,
@@ -190,7 +191,9 @@ export async function extractAudioWithFfmpeg(
         await ffmpeg.deleteFile(wavName).catch(() => {});
       }
     });
-  } catch {
+  } catch (error) {
+    // The last way to read the sound: the user is told it cannot be done.
+    captureError(error);
     return { ok: false, reason: "encoding" };
   }
 }

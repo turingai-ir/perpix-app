@@ -1,3 +1,4 @@
+import { captureError } from "@/shared/lib/observability";
 import {
   decodeTrack,
   encodeTrack,
@@ -123,7 +124,8 @@ export function ensureMatte(
       tracks.set(key, track);
       return track;
     })
-    .catch(() => {
+    .catch((error: unknown) => {
+      captureError(error);
       failed.add(key);
       return null;
     })

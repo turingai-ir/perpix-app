@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@perpix/ui/components/toast";
 
+import { captureError } from "@/shared/lib/observability";
 import { useAppTranslate } from "@/shared/hooks";
 import type { VideoObject } from "../objects/video/video-model";
 import { canDenoise, ensureDenoised } from "../services/denoise-media";
@@ -42,8 +43,9 @@ export function useVideoDenoise(
       if (controller.signal.aborted) return;
       if (clean) onChange({ denoise: true });
       else toast.warning(t("features.studio.denoise.noSound"));
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) {
+        captureError(error);
         toast.error(t("features.studio.denoise.failed"));
       }
     } finally {

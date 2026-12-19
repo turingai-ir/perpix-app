@@ -1,6 +1,7 @@
 import { startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "@perpix/ui/components/toast";
 
+import { captureError } from "@/shared/lib/observability";
 import { useAppTranslate } from "@/shared/hooks";
 import type { DesignDocument } from "../model/document";
 import { guardExport } from "../services/export-guard";
@@ -53,7 +54,10 @@ async function collectMedia(
         designId,
         object.mediaId,
         media[object.mediaId]!,
-      ).catch(() => null));
+      ).catch((error: unknown) => {
+        captureError(error);
+        return null;
+      }));
     if (clean) sound[object.mediaId] = clean;
   }
   // The fonts the user brought and Studio's built-in sample fonts that the captions use.
@@ -108,7 +112,9 @@ export function useVideoExport() {
     let collected: Awaited<ReturnType<typeof collectMedia>>;
     try {
       collected = await collectMedia(source.designId, source.document);
-    } catch {
+    } catch (error) {
+      // A video this device no longer has is expected; anything else is a fault.
+      if (!(error instanceof MediaMissing)) captureError(error);
       toast.error(t("features.studio.video.missingForExport"));
       return;
     }
@@ -144,6 +150,7 @@ export function useVideoExport() {
       if (name === "ExportUnsupported") {
         toast.error(t("features.studio.export.unsupported"));
       } else if (name !== "ExportCancelled") {
+        captureError(error);
         toast.error(t("features.studio.export.failed"));
       }
     } finally {
