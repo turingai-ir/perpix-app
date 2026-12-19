@@ -10,11 +10,13 @@ import { startVersionCheck } from "./router/version-check";
 import { ErrorBoundary } from "@/shared/components/error-boundary";
 import AppContextProvider from "@/shared/hooks/app/provider";
 import { jotaiStore } from "@/shared/lib/jotai-store";
+import { initObservability } from "@/shared/lib/observability";
 import { initVisualQuality } from "@/shared/lib/visual-quality";
 import { queryClient } from "@/shared/lib/react-query";
 import { initAppStorage } from "@/shared/lib/app-storage";
 import { registerAssetServiceWorker } from "@/features/app-runtime/services/register-asset-sw";
 
+initObservability();
 recoverFromPreloadErrors();
 startVersionCheck();
 initVisualQuality();

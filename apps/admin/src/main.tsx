@@ -5,9 +5,12 @@ import { Provider } from "jotai";
 import App from "./app";
 import { ErrorBoundary } from "./components/custom/error-boundary";
 import { jotaiStore } from "./lib/jotai-store";
+import { initObservability } from "./lib/observability";
 
 import "./lib/dayjs";
 import "./lib/private-data";
+
+initObservability();
 
 const container = document.getElementById("root");
 
