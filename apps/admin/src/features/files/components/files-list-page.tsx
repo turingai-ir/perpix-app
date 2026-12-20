@@ -446,6 +446,9 @@ export function FilesListPage() {
 
             <div className="w-full sm:w-44">
               <SelectField
+                aria-label={t("features.files.filters.visibility", {
+                  defaultValue: "دسترسی فایل",
+                })}
                 value={
                   filters.is_public === undefined
                     ? "ALL"
@@ -473,6 +476,9 @@ export function FilesListPage() {
 
             <div className="w-full sm:w-48">
               <SelectField
+                aria-label={t("common.sortLabel", {
+                  defaultValue: "مرتب‌سازی",
+                })}
                 value={sort || "-created_at"}
                 onValueChange={(val) => {
                   if (val) setSort(val);

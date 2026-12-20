@@ -340,6 +340,9 @@ export function WalletsListPage() {
 
           <div>
             <SelectField
+              aria-label={t("common.sortLabel", {
+                defaultValue: "مرتب‌سازی",
+              })}
               value={sort}
               onValueChange={(val) => {
                 if (val) setSort(val);

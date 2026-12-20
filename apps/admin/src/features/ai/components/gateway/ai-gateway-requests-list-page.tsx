@@ -286,6 +286,7 @@ export function AiGatewayRequestsListPage() {
 
             <div className="w-full sm:w-44">
               <SelectField
+                aria-label="وضعیت درخواست"
                 value={(filters.status as string) || "ALL"}
                 onValueChange={(val) => setFilter("status", val ?? "ALL")}
                 options={[
@@ -305,6 +306,7 @@ export function AiGatewayRequestsListPage() {
 
             <div className="w-full sm:w-44">
               <SelectField
+                aria-label="درخواست‌های در جریان"
                 value={
                   filters.open_only === true || filters.open_only === "true"
                     ? "true"
@@ -323,6 +325,7 @@ export function AiGatewayRequestsListPage() {
 
             <div className="w-full sm:w-48">
               <SelectField
+                aria-label="مدل"
                 value={(filters.model_uuid as string) || "ALL"}
                 onValueChange={(val) =>
                   setFilter("model_uuid", !val || val === "ALL" ? undefined : val)
@@ -342,6 +345,7 @@ export function AiGatewayRequestsListPage() {
 
             <div className="w-full sm:w-48">
               <SelectField
+                aria-label="ارائه‌دهنده"
                 value={(filters.provider_uuid as string) || "ALL"}
                 onValueChange={(val) =>
                   setFilter(
@@ -364,6 +368,9 @@ export function AiGatewayRequestsListPage() {
 
             <div className="w-full sm:w-48">
               <SelectField
+                aria-label={t("common.sortLabel", {
+                  defaultValue: "مرتب‌سازی",
+                })}
                 value={sort || "-created_at"}
                 onValueChange={(val) => {
                   if (val) setSort(val);

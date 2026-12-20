@@ -304,6 +304,7 @@ export function SubscriptionOperationsPage() {
             <div className="flex items-center gap-2">
               <CalendarIcon className="size-4 text-muted-foreground" />
               <SelectField
+                aria-label="بازه زمانی"
                 value={daysRange}
                 onValueChange={(val) => {
                   if (val) setDaysRange(val);

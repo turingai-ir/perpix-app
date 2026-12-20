@@ -312,6 +312,9 @@ export function ApiTokensListPage() {
 
             <div className="w-full sm:w-44">
               <SelectField
+                aria-label={t("features.security.tokens.statusLabel", {
+                  defaultValue: "وضعیت توکن",
+                })}
                 value={(filters.status as string) || "all"}
                 onValueChange={(val) => setFilter("status", val ?? "all")}
                 options={[
@@ -331,6 +334,9 @@ export function ApiTokensListPage() {
 
             <div className="w-full sm:w-48">
               <SelectField
+                aria-label={t("common.sortLabel", {
+                  defaultValue: "مرتب‌سازی",
+                })}
                 value={sort || "-created_at"}
                 onValueChange={(val) => {
                   if (val) setSort(val);

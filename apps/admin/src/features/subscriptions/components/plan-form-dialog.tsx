@@ -284,12 +284,13 @@ function PlanFormContent({
 
         <div className="space-y-1.5">
           <label
-            htmlFor="plan-kind"
+            id="plan-kind-label"
             className="text-xs font-semibold text-foreground"
           >
             نوع اشتراک
           </label>
           <SelectField
+            aria-labelledby="plan-kind-label"
             value={kind}
             disabled={isEdit}
             onValueChange={(val) => {

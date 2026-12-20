@@ -296,6 +296,9 @@ export function SessionsListPage() {
 
             <div className="w-full sm:w-44">
               <SelectField
+                aria-label={t("features.security.sessions.statusLabel", {
+                  defaultValue: "وضعیت نشست",
+                })}
                 value={(filters.status as string) || "all"}
                 onValueChange={(val) => setFilter("status", val ?? "all")}
                 options={[
@@ -315,6 +318,9 @@ export function SessionsListPage() {
 
             <div className="w-full sm:w-48">
               <SelectField
+                aria-label={t("common.sortLabel", {
+                  defaultValue: "مرتب‌سازی",
+                })}
                 value={sort || "-created_at"}
                 onValueChange={(val) => {
                   if (val) setSort(val);

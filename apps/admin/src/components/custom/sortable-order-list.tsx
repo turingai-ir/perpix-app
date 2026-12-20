@@ -131,6 +131,7 @@ export function SortableOrderList<T>({
             <div className="ms-auto flex shrink-0 items-center gap-1">
               {items.length > 2 && (
                 <SelectField
+                  aria-label={`جایگاه مورد ${faNumber(index + 1)}`}
                   value={String(index)}
                   disabled={disabled}
                   onValueChange={(val) => {

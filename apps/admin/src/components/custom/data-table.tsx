@@ -231,6 +231,9 @@ export function DataTable<T>({
                     })}
                   </span>
                   <SelectField
+                    aria-label={t("common.table.perPageLabel", {
+                      defaultValue: "تعداد در صفحه",
+                    })}
                     value={String(pagination.limit)}
                     onValueChange={(val) => {
                       if (val) pagination.onLimitChange?.(Number(val));

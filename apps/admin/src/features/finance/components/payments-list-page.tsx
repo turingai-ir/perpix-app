@@ -376,6 +376,9 @@ export function PaymentsListPage() {
           {/* Financial Status Filter */}
           <div>
             <SelectField
+              aria-label={t("features.finance.payments.filters.statusLabel", {
+                defaultValue: "وضعیت مالی",
+              })}
               value={filters.financial_status || "all"}
               onValueChange={(val) =>
                 setFilter("financial_status", val ?? "all")
@@ -413,6 +416,9 @@ export function PaymentsListPage() {
           {/* Target Type Filter */}
           <div>
             <SelectField
+              aria-label={t("features.finance.payments.filters.typeLabel", {
+                defaultValue: "نوع مقصد",
+              })}
               value={filters.target_type || "all"}
               onValueChange={(val) => setFilter("target_type", val ?? "all")}
               options={[
@@ -444,6 +450,7 @@ export function PaymentsListPage() {
           {/* Fulfillment Status Filter */}
           <div>
             <SelectField
+              aria-label="وضعیت تحویل"
               value={filters.fulfillment_status || "all"}
               onValueChange={(val) =>
                 setFilter("fulfillment_status", val ?? "all")
@@ -462,6 +469,9 @@ export function PaymentsListPage() {
           {/* Sort Filter */}
           <div>
             <SelectField
+              aria-label={t("common.sortLabel", {
+                defaultValue: "مرتب‌سازی",
+              })}
               value={sort}
               onValueChange={(val) => {
                 if (val) setSort(val);

@@ -148,7 +148,10 @@ export function AiModelProviderLinkDialog({
         <form onSubmit={handleSubmit} className="space-y-4 py-2 text-sm">
           {!isEditing && (
             <div>
-              <label className="mb-1 block text-xs font-semibold text-foreground">
+              <label
+                id="ai-link-provider-label"
+                className="mb-1 block text-xs font-semibold text-foreground"
+              >
                 {t("features.ai.models.selectProvider", {
                   defaultValue: "ارائه‌دهنده (AI Provider)",
                 })}{" "}
@@ -160,6 +163,7 @@ export function AiModelProviderLinkDialog({
                 </p>
               ) : (
                 <SelectField
+                  aria-labelledby="ai-link-provider-label"
                   value={providerUuid || null}
                   onValueChange={(val) => setProviderUuid(val ?? "")}
                   placeholder="انتخاب کنید..."

@@ -96,8 +96,9 @@ function PricingFields({
         />
       </label>
       <div className="space-y-1 text-sm">
-        <span>نوع API</span>
+        <span id="ai-pricing-protocol-label">نوع API</span>
         <SelectField
+          aria-labelledby="ai-pricing-protocol-label"
           value={form.protocol}
           options={PROTOCOLS}
           onValueChange={(value) =>

@@ -231,6 +231,9 @@ export function AuditEventsListPage() {
 
         <div className="w-full sm:w-48">
           <SelectField
+            aria-label={t("common.sortLabel", {
+              defaultValue: "مرتب‌سازی",
+            })}
             value={sort || "-created_at"}
             onValueChange={(val) => {
               if (val) setSort(val);

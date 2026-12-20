@@ -374,6 +374,7 @@ export function PlansListPage() {
           {/* Active Filter */}
           <div>
             <SelectField
+              aria-label="وضعیت پلن"
               value={
                 filters.is_active === undefined
                   ? "all"
@@ -398,6 +399,7 @@ export function PlansListPage() {
 
           <div>
             <SelectField
+              aria-label="نوع اشتراک"
               value={filters.kind ?? "all"}
               onValueChange={(val) =>
                 setFilter(
@@ -417,6 +419,7 @@ export function PlansListPage() {
           {/* Default Filter */}
           <div>
             <SelectField
+              aria-label="پلن پیش‌فرض"
               value={
                 filters.is_default === undefined
                   ? "all"

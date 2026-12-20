@@ -210,12 +210,16 @@ function AiModelFormContent({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-semibold text-foreground">
+          <label
+            id="ai-model-owner-label"
+            className="mb-1 block text-xs font-semibold text-foreground"
+          >
             {t("features.ai.models.modelOwner", {
               defaultValue: "شرکت صاحب امتیاز",
             })}
           </label>
           <SelectField
+            aria-labelledby="ai-model-owner-label"
             value={modelOwner}
             onValueChange={(val) => {
               if (val) setModelOwner(val as AiRegistryModelOwnerEnum);

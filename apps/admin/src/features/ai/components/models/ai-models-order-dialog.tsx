@@ -66,6 +66,7 @@ export function AiModelsOrderDialog({
         </DialogHeader>
 
         <SelectField
+          aria-label="نوع خروجی"
           value={outputType}
           onValueChange={(val) => {
             if (val) setOutputType(val as AiRegistryModelSupportedTypesEnum);

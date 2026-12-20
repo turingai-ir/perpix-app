@@ -280,6 +280,9 @@ export function AiTasksListPage() {
 
             <div className="w-full sm:w-44">
               <SelectField
+                aria-label={t("features.ai.tasks.typeLabel", {
+                  defaultValue: "نوع وظیفه",
+                })}
                 value={(filters.task_type as string) || "ALL"}
                 onValueChange={(val) => setFilter("task_type", val ?? "ALL")}
                 options={[
@@ -300,6 +303,9 @@ export function AiTasksListPage() {
 
             <div className="w-full sm:w-48">
               <SelectField
+                aria-label={t("common.sortLabel", {
+                  defaultValue: "مرتب‌سازی",
+                })}
                 value={sort || "-created_at"}
                 onValueChange={(val) => {
                   if (val) setSort(val);

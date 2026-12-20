@@ -119,7 +119,10 @@ function Choice<T extends string>({
   options,
   label,
   onChange,
+  name,
 }: {
+  /** Only for a select without a wrapping `<label>`. */
+  name?: string;
   value: T;
   options: readonly T[];
   label: (option: T) => string;
@@ -127,6 +130,7 @@ function Choice<T extends string>({
 }) {
   return (
     <SelectField
+      aria-label={name}
       value={value}
       onValueChange={(val) => {
         if (val) onChange(val as T);
@@ -510,18 +514,21 @@ function PreviewPane({ template }: { template: CaptionTemplate }) {
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         <Choice
+          name="نسبت تصویر"
           value={frame}
           options={["portrait", "landscape"] as const}
           label={(o) => (o === "portrait" ? "9:16" : "16:9")}
           onChange={setFrame}
         />
         <Choice
+          name="زبان پیش‌نمایش"
           value={language}
           options={["fa", "en"] as const}
           label={(o) => (o === "fa" ? "فارسی" : "English")}
           onChange={setLanguage}
         />
         <Choice
+          name="پس‌زمینه پیش‌نمایش"
           value={dark ? "dark" : "light"}
           options={["dark", "light"] as const}
           label={(o) => (o === "dark" ? "پس‌زمینه تیره" : "پس‌زمینه روشن")}
@@ -592,6 +599,7 @@ export function CaptionTemplateEditor({
       <div className="space-y-3">
         <Group title={label("starter", "شروع از قالب مرجع")}>
           <Choice
+            name={label("starter", "شروع از قالب مرجع")}
             value=""
             options={["", ...Object.keys(REFERENCE_TEMPLATES)]}
             label={(o) =>
@@ -1393,6 +1401,7 @@ export function CaptionTemplateEditor({
           ))}
           {template.animators.length < MAX_ANIMATORS && (
             <Choice
+              name={label("addPreset", "افزودن انیماتور آماده…")}
               value=""
               options={["", ...Object.keys(ANIMATOR_PRESETS)]}
               label={(o) =>

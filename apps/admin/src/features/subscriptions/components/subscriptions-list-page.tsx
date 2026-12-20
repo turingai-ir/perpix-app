@@ -428,6 +428,9 @@ export function SubscriptionsListPage() {
           {/* Status Filter */}
           <div>
             <SelectField
+              aria-label={t("features.subscriptions.filters.statusLabel", {
+                defaultValue: "وضعیت اشتراک",
+              })}
               value={filters.status || "all"}
               onValueChange={(val) =>
                 setFilter("status", !val || val === "all" ? undefined : val)
@@ -470,6 +473,7 @@ export function SubscriptionsListPage() {
 
           <div>
             <SelectField
+              aria-label="نوع اشتراک"
               value={filters.kind ?? "all"}
               onValueChange={(val) =>
                 setFilter(
@@ -489,6 +493,9 @@ export function SubscriptionsListPage() {
           {/* Plan Filter */}
           <div>
             <SelectField
+              aria-label={t("features.subscriptions.filters.planLabel", {
+                defaultValue: "پلن اشتراک",
+              })}
               value={filters.plan_uuid || "all"}
               onValueChange={(val) =>
                 setFilter("plan_uuid", !val || val === "all" ? undefined : val)
@@ -516,6 +523,9 @@ export function SubscriptionsListPage() {
           {/* Sort Filter */}
           <div>
             <SelectField
+              aria-label={t("common.sortLabel", {
+                defaultValue: "مرتب‌سازی",
+              })}
               value={sort}
               onValueChange={(val) => {
                 if (val) setSort(val);
@@ -627,7 +637,7 @@ export function SubscriptionsListPage() {
 
               <div className="space-y-1.5">
                 <label
-                  htmlFor="activate-plan-uuid"
+                  id="activate-plan-label"
                   className="text-xs font-medium text-foreground"
                 >
                   {t("features.subscriptions.activateModal.planLabel", {
@@ -635,6 +645,7 @@ export function SubscriptionsListPage() {
                   })}
                 </label>
                 <SelectField
+                  aria-labelledby="activate-plan-label"
                   value={activatePlanUuid || null}
                   onValueChange={(val) => setActivatePlanUuid(val ?? "")}
                   placeholder={t(

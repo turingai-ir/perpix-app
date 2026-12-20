@@ -350,6 +350,9 @@ export function UsersListPage() {
           {/* Role Filter */}
           <div>
             <SelectField
+              aria-label={t("features.users.filters.roleLabel", {
+                defaultValue: "نقش",
+              })}
               value={filters.role || "all"}
               onValueChange={(val) => setFilter("role", val ?? "all")}
               options={[
@@ -385,6 +388,9 @@ export function UsersListPage() {
           {/* Status Filter */}
           <div>
             <SelectField
+              aria-label={t("features.users.filters.statusLabel", {
+                defaultValue: "وضعیت کاربر",
+              })}
               value={
                 filters.is_active === undefined
                   ? "all"
@@ -418,6 +424,9 @@ export function UsersListPage() {
           {/* Sort Filter */}
           <div>
             <SelectField
+              aria-label={t("common.sortLabel", {
+                defaultValue: "مرتب‌سازی",
+              })}
               value={sort}
               onValueChange={(val) => {
                 if (val) setSort(val);

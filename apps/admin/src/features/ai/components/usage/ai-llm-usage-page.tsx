@@ -73,6 +73,7 @@ export function AiLlmUsagePage() {
           </p>
         </div>
         <SelectField
+          aria-label="بازه زمانی"
           value={String(days)}
           onValueChange={(value) => {
             if (value) setDays(Number(value));

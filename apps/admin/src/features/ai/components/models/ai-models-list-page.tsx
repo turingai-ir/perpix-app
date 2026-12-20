@@ -359,6 +359,7 @@ export function AiModelsListPage() {
 
         <div className="w-full sm:w-48">
           <SelectField
+            aria-label="مالک مدل"
             value={(filters.model_owner as string) || "ALL"}
             onValueChange={(val) =>
               setFilter("model_owner", !val || val === "ALL" ? "" : val)
@@ -376,6 +377,7 @@ export function AiModelsListPage() {
 
         <div className="w-full sm:w-44">
           <SelectField
+            aria-label="وضعیت مدل"
             value={
               filters.is_active === undefined
                 ? "ALL"
@@ -398,6 +400,7 @@ export function AiModelsListPage() {
 
         <div className="w-full sm:w-44">
           <SelectField
+            aria-label="نوع خروجی"
             value={(filters.output_type as string) || "ALL"}
             onValueChange={(val) =>
               setFilter("output_type", !val || val === "ALL" ? "" : val)
@@ -415,6 +418,9 @@ export function AiModelsListPage() {
 
         <div className="w-full sm:w-48">
           <SelectField
+            aria-label={t("common.sortLabel", {
+              defaultValue: "مرتب‌سازی",
+            })}
             value={sort || "-created_at"}
             onValueChange={(val) => {
               if (val) setSort(val);

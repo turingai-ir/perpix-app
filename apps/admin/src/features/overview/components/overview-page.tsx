@@ -99,10 +99,11 @@ export function OverviewPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <label htmlFor="period" className="sr-only">
+            <label id="overview-period-label" className="sr-only">
               {t("overview.period")}
             </label>
             <SelectField
+              aria-labelledby="overview-period-label"
               value={String(data.days)}
               onValueChange={(val) => {
                 if (val) data.setDays(Number(val));

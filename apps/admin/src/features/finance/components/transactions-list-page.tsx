@@ -330,6 +330,9 @@ export function TransactionsListPage() {
           {/* Type Filter */}
           <div>
             <SelectField
+              aria-label={t("features.finance.transactions.filters.typeLabel", {
+                defaultValue: "نوع تراکنش",
+              })}
               value={filters.type || "all"}
               onValueChange={(val) => setFilter("type", val ?? "all")}
               options={[
@@ -350,6 +353,9 @@ export function TransactionsListPage() {
           {/* Source Filter */}
           <div>
             <SelectField
+              aria-label={t("features.finance.transactions.filters.sourceLabel", {
+                defaultValue: "منبع تراکنش",
+              })}
               value={filters.source || "all"}
               onValueChange={(val) => setFilter("source", val ?? "all")}
               options={[
@@ -371,6 +377,7 @@ export function TransactionsListPage() {
           {/* Direction Filter */}
           <div>
             <SelectField
+              aria-label="جهت تراکنش"
               value={filters.direction || "all"}
               onValueChange={(val) => setFilter("direction", val ?? "all")}
               options={[
@@ -385,6 +392,9 @@ export function TransactionsListPage() {
           {/* Sort Filter */}
           <div>
             <SelectField
+              aria-label={t("common.sortLabel", {
+                defaultValue: "مرتب‌سازی",
+              })}
               value={sort}
               onValueChange={(val) => {
                 if (val) setSort(val);

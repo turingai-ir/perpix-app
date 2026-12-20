@@ -271,12 +271,16 @@ function AiProviderFormContent({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-semibold text-foreground">
+          <label
+            id="ai-provider-name-label"
+            className="mb-1 block text-xs font-semibold text-foreground"
+          >
             {t("features.ai.providers.name", {
               defaultValue: "نوع سرویس‌دهنده",
             })}
           </label>
           <SelectField
+            aria-labelledby="ai-provider-name-label"
             value={name}
             onValueChange={(val) => {
               if (val) setName(val as AiRegistryProviderNameEnum);
