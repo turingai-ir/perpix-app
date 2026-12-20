@@ -419,7 +419,15 @@ function SelectField<
               placeholder={searchPlaceholder}
               clearLabel={clearLabel}
             />
-          ) : null}
+          ) : (
+            // Base UI drives arrow keys, Home/End and Enter from the input, so keep a hidden one.
+            // Read-only also stops phones from opening the virtual keyboard.
+            <ComboboxPrimitive.Input
+              readOnly
+              aria-label={placeholder}
+              className="sr-only"
+            />
+          )}
 
           <SelectFieldOptions
             options={filteredOptions}
