@@ -45,7 +45,8 @@ const dialogVariants = cva(
       variant: {
         glass:
           "glass [--glass-surface:var(--glass-surface-strong)] [--liquid-fill:color-mix(in_oklch,var(--card)_86%,transparent)]",
-        flat: "glass-flat",
+        // Opaque: the translucent flat fill lets the page show through a floating surface.
+        flat: "glass-flat bg-card",
         /** No surface of its own: the caller paints the background (immersive viewers). */
         bare: "",
       },

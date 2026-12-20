@@ -59,7 +59,9 @@ export function SelectFieldTrigger<TValue extends string>({
       }}
       className={cn(
         triggerVariantClass,
-        "h-auto min-h-9 cursor-pointer items-center justify-between gap-2 px-3 py-1 focus-within:ring-2 focus-within:ring-primary/40",
+        "h-auto min-h-9 cursor-pointer items-center justify-between gap-2 px-3 py-0 focus-within:ring-2 focus-within:ring-primary/40",
+        // Chips need breathing room; a single value fills the frame so the whole height is clickable.
+        multiple && hasSelection && "py-1",
         error && "border-destructive bg-destructive/8",
         disabled && "pointer-events-none opacity-55",
         className,
@@ -132,7 +134,7 @@ export function SelectFieldTrigger<TValue extends string>({
           <ComboboxPrimitive.Trigger
             ref={triggerBtnRef}
             disabled={disabled}
-            className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-transparent py-1 text-start text-body focus-ring outline-none"
+            className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 self-stretch bg-transparent py-1 text-start text-body focus-ring outline-none"
           >
             {hasSelection ? (
               <span className="flex min-w-0 items-center gap-2 truncate text-foreground">

@@ -129,7 +129,7 @@ export const UnderlineAndSizes: Story = {
 export const ExternalAndRouterComposition: Story = {
   render: () => (
     <div className="flex flex-col items-start gap-block rounded-card bg-card p-inset shadow-raised">
-      <p className="text-body text-foreground">
+      <div className="text-body text-foreground">
         {m["link.inlineToGetStarted"]()}{" "}
         <Link
           render={<MockRouterLink to="/studio" />}
@@ -148,7 +148,7 @@ export const ExternalAndRouterComposition: Story = {
           {m["link.websiteGuide"]()}
         </Link>{" "}
         {m["link.inlineReadIt"]()}
-      </p>
+      </div>
     </div>
   ),
 };

@@ -639,8 +639,12 @@ export const IconsAndBadges: Story = {
   render: () => (
     <div className="flex w-full flex-col items-center gap-section">
       {(["glass", "tinted", "underline"] as const).map((variant) => (
-        <Tabs key={variant} defaultValue="captions">
-          <TabsList variant={variant}>
+        <Tabs key={variant} defaultValue="captions" className="w-full">
+          <TabsList
+            variant={variant}
+            scrollable
+            className="sm:justify-center"
+          >
             <TabsTrigger value="captions">
               <SparklesIcon aria-hidden="true" />
               {m["tabs.captions"]()}
