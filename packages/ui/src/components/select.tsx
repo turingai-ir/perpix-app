@@ -260,6 +260,10 @@ type SelectFieldProps<
   selectAllLabel?: string;
   /** Placeholder shown when no option is selected */
   placeholder?: string;
+  /** Localized accessible name of the field and its listbox (defaults to `placeholder`) */
+  "aria-label"?: string;
+  /** Id of a visible label that names the field and its listbox */
+  "aria-labelledby"?: string;
   /** Localized empty state message when no options match */
   emptyText?: ReactNode;
   /** Shows loading state inside trigger and dropdown */
@@ -314,6 +318,8 @@ function SelectField<
   selectAll = false,
   selectAllLabel,
   placeholder,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   emptyText,
   loading = false,
   loadingText,
@@ -392,6 +398,8 @@ function SelectField<
           multiple={Boolean(multiple)}
           selectedOptions={selectedOptions}
           placeholder={placeholder}
+          ariaLabel={ariaLabel}
+          ariaLabelledBy={ariaLabelledBy}
           clearable={clearable}
           clearLabel={clearLabel}
           removeChipLabel={removeChipLabel}
@@ -424,7 +432,8 @@ function SelectField<
             // Read-only also stops phones from opening the virtual keyboard.
             <ComboboxPrimitive.Input
               readOnly
-              aria-label={placeholder}
+              aria-label={ariaLabel ?? placeholder}
+              aria-labelledby={ariaLabelledBy}
               className="sr-only"
             />
           )}
@@ -432,6 +441,8 @@ function SelectField<
           <SelectFieldOptions
             options={filteredOptions}
             multiple={Boolean(multiple)}
+            ariaLabel={ariaLabel ?? placeholder}
+            ariaLabelledBy={ariaLabelledBy}
             selectAll={selectAll}
             selectAllLabel={selectAllLabel}
             allSelected={allSelected}

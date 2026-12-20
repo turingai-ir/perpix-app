@@ -571,6 +571,7 @@ function DataTableCustomCellsDemo() {
           <Progress
             value={row.progress}
             size="sm"
+            aria-label={row.title}
             variant={
               row.statusVariant === "destructive"
                 ? "destructive"

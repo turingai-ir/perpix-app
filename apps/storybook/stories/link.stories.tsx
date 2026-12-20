@@ -8,7 +8,7 @@ function MockRouterLink({
   to,
   ...props
 }: ComponentProps<"a"> & { to: string }) {
-  return <a href={`#${to}`} data-router-to={to} {...props} />;
+  return <a {...props} href={`#${to}`} data-router-to={to} />;
 }
 
 const meta = {

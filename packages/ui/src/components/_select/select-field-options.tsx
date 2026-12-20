@@ -9,6 +9,8 @@ import { cn } from "@perpix/ui/lib/utils";
 interface SelectFieldOptionsProps<TValue extends string> {
   options: SelectOption<TValue>[];
   multiple: boolean;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
   selectAll: boolean;
   selectAllLabel?: string;
   allSelected: boolean;
@@ -24,6 +26,8 @@ interface SelectFieldOptionsProps<TValue extends string> {
 export function SelectFieldOptions<TValue extends string>({
   options,
   multiple,
+  ariaLabel,
+  ariaLabelledBy,
   selectAll,
   selectAllLabel,
   allSelected,
@@ -79,7 +83,11 @@ export function SelectFieldOptions<TValue extends string>({
             {emptyText}
           </div>
         ) : (
-          <ComboboxPrimitive.List className="flex flex-col gap-1">
+          <ComboboxPrimitive.List
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            className="flex flex-col gap-1"
+          >
             {options.map((option) => {
               const isSelected = selectedValues.includes(option.value);
               return (

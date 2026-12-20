@@ -10,6 +10,8 @@ interface SelectFieldTriggerProps<TValue extends string> {
   multiple: boolean;
   selectedOptions: SelectOption<TValue>[];
   placeholder?: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
   clearable: boolean;
   clearLabel?: string;
   removeChipLabel?: string;
@@ -28,6 +30,8 @@ export function SelectFieldTrigger<TValue extends string>({
   multiple,
   selectedOptions,
   placeholder,
+  ariaLabel,
+  ariaLabelledBy,
   clearable,
   clearLabel,
   removeChipLabel,
@@ -42,6 +46,11 @@ export function SelectFieldTrigger<TValue extends string>({
 }: SelectFieldTriggerProps<TValue>) {
   const triggerBtnRef = useRef<HTMLButtonElement>(null);
   const hasSelection = selectedOptions.length > 0;
+  // A combobox takes no name from its content, so fall back to the placeholder.
+  const name = ariaLabel ?? (ariaLabelledBy ? undefined : placeholder);
+  // The pressed button (and in multiple mode the whole layout) unmounts, so focus the trigger again.
+  const focusTrigger = () =>
+    requestAnimationFrame(() => triggerBtnRef.current?.focus());
 
   return (
     <div
@@ -82,7 +91,10 @@ export function SelectFieldTrigger<TValue extends string>({
                     ? `${removeChipLabel} ${opt.label}`
                     : opt.label
                 }
-                onDelete={() => onRemoveValue(opt.value)}
+                onDelete={() => {
+                  onRemoveValue(opt.value);
+                  if (selectedOptions.length === 1) focusTrigger();
+                }}
                 icon={opt.icon}
               >
                 {opt.label}
@@ -106,6 +118,7 @@ export function SelectFieldTrigger<TValue extends string>({
                 onClick={(event) => {
                   event.stopPropagation();
                   onClear();
+                  focusTrigger();
                 }}
                 className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
               >
@@ -116,7 +129,8 @@ export function SelectFieldTrigger<TValue extends string>({
             <ComboboxPrimitive.Trigger
               ref={triggerBtnRef}
               disabled={disabled}
-              aria-label={placeholder}
+              aria-label={name}
+              aria-labelledby={ariaLabelledBy}
               className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground focus-ring outline-none hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
             >
               <ChevronDownIcon
@@ -134,6 +148,8 @@ export function SelectFieldTrigger<TValue extends string>({
           <ComboboxPrimitive.Trigger
             ref={triggerBtnRef}
             disabled={disabled}
+            aria-label={name}
+            aria-labelledby={ariaLabelledBy}
             className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 self-stretch bg-transparent py-1 text-start text-body focus-ring outline-none"
           >
             {hasSelection ? (
@@ -173,6 +189,7 @@ export function SelectFieldTrigger<TValue extends string>({
                 onClick={(event) => {
                   event.stopPropagation();
                   onClear();
+                  focusTrigger();
                 }}
                 className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
               >

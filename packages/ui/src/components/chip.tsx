@@ -376,7 +376,21 @@ function Chip({
     event.stopPropagation();
     if (isDisabled) return;
     if (haptic) triggerHaptic("light");
+    const button = event.currentTarget;
+    const siblings = Array.from(
+      button
+        .closest('[data-slot="chip"]')
+        ?.parentElement?.querySelectorAll<HTMLElement>(
+          '[data-slot="chip-delete"]',
+        ) ?? [],
+    );
+    const index = siblings.indexOf(button);
+    const neighbour = siblings[index + 1] ?? siblings[index - 1];
     onDelete?.();
+    // Once the chip is gone, move focus to the next one instead of dropping it on <body>.
+    requestAnimationFrame(() => {
+      if (!button.isConnected) neighbour?.focus();
+    });
   };
 
   const leadingContent = loading ? (

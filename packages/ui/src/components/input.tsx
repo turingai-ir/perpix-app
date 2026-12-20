@@ -155,7 +155,8 @@ function Input({
   );
 
   const content =
-    !hasStart && !hasEnd ? (
+    // A clearable input keeps its wrapper while empty; swapping it would remount and drop focus.
+    !hasStart && !hasEnd && !clearable ? (
       inputElement
     ) : (
       <div
@@ -183,8 +184,10 @@ function Input({
             type="button"
             disabled={disabled}
             aria-label={clearLabel}
-            onClick={() => {
+            onClick={(event) => {
               triggerHaptic("selection");
+              // The button leaves with the value, so hand focus back to the field first.
+              event.currentTarget.parentElement?.querySelector("input")?.focus();
               onClear?.();
             }}
             className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none hover-capable:hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
