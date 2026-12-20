@@ -30,6 +30,7 @@ import { SelectField } from "@perpix/ui/components/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort, SecurityStatusEnum } from "../../model/types";
+import { pinnedEndColumn } from "@/lib/table";
 
 export function ApiTokensListPage() {
   const { t } = useAppTranslate();
@@ -204,6 +205,7 @@ export function ApiTokensListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn(),
         header: "",
         cell: (item) => (
           <div className="flex justify-end">

@@ -22,6 +22,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useAppTranslate } from "@/hooks";
 import { CAPTION_CONFIG_SCHEMA_VERSION } from "@perpix/caption-renderer";
 import { editableConfig, type CaptionPreset } from "../model/caption-preset";
+import { pinnedEndColumn } from "@/lib/table";
 
 const faNumber = (value: number) =>
   new Intl.NumberFormat("fa-IR").format(value);
@@ -133,8 +134,8 @@ export function CaptionPresetsPage() {
     },
     {
       id: "actions",
+      ...pinnedEndColumn("text-center"),
       header: t("common.actions", { defaultValue: "عملیات" }),
-      className: "text-center",
       cell: (item) => (
         <div className="flex items-center justify-center gap-1.5">
           {item.config && (

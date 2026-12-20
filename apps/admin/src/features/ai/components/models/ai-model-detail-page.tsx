@@ -12,6 +12,8 @@ import { APP_ROUTES_KEY } from "@/router/routes";
 import type { AiRegistryModelProviderLinkDetail } from "../../model/types";
 import { useAiModelDetail } from "../../hooks/use-ai-model-detail";
 import { useAiProvidersList } from "../../hooks/use-ai-providers-list";
+import { useLlmLinkPrices } from "../../hooks/use-llm-link-prices";
+import { isLlmModel, servesMedia } from "../../model/model-kind";
 import { AiModelFormDialog } from "./ai-model-form-dialog";
 import { AiModelProvidersPanel } from "./ai-model-providers-panel";
 
@@ -22,6 +24,27 @@ export function AiModelDetailPage() {
 
   const { model, isLoading, error, refetch } = useAiModelDetail(modelUuid);
   const { providers } = useAiProvidersList({ limit: 50 });
+
+  // The query type mangles nested readonly arrays; the shape is the schema's.
+  const links = Array.from(
+    model?.provider_links ?? [],
+  ) as unknown as AiRegistryModelProviderLinkDetail[];
+  // Media models have no token prices, so their prices are never asked for.
+  const { prices, reload: reloadPrices } = useLlmLinkPrices(
+    servesMedia(links) ? null : (links[0]?.ai_model_id ?? null),
+    links.length,
+  );
+  const isLlm =
+    model !== undefined &&
+    model !== null &&
+    isLlmModel(
+      {
+        supported_outputs: Array.from(model.supported_outputs),
+        modes_supported: model.modes_supported,
+      },
+      links,
+      Array.from(prices?.values() ?? []).some((price) => price !== null),
+    );
 
   const title = model?.display_name || model?.name || "";
 
@@ -91,16 +114,23 @@ export function AiModelDetailPage() {
               <Field label="خروجی‌ها">
                 <BadgeList items={Array.from(model.supported_outputs)} />
               </Field>
-              <Field label="دامنه هزینه">
-                <span className="flex flex-col gap-1 text-xs">
-                  <span>
-                    از <UsdmicroAmount value={model.min_cost} hint="inline" />
-                  </span>
-                  <span>
-                    تا <UsdmicroAmount value={model.max_cost} hint="inline" />
-                  </span>
-                </span>
+              <Field label="نوع تنظیمات">
+                <Badge variant="outline">
+                  {isLlm ? "متنی (LLM)" : "رسانه (عکس، ویدیو، صدا)"}
+                </Badge>
               </Field>
+              {!isLlm && (
+                <Field label="دامنه هزینه">
+                  <span className="flex flex-col gap-1 text-xs">
+                    <span>
+                      از <UsdmicroAmount value={model.min_cost} hint="inline" />
+                    </span>
+                    <span>
+                      تا <UsdmicroAmount value={model.max_cost} hint="inline" />
+                    </span>
+                  </span>
+                </Field>
+              )}
               <Field label="برچسب‌ها">
                 <BadgeList items={Array.from(model.tags)} />
               </Field>
@@ -119,12 +149,11 @@ export function AiModelDetailPage() {
           <AiModelProvidersPanel
             modelUuid={model.uuid}
             modelName={model.name}
-            // The query type mangles nested readonly arrays; the shape is the schema's.
-            links={
-              Array.from(
-                model.provider_links ?? [],
-              ) as unknown as AiRegistryModelProviderLinkDetail[]
-            }
+            modelOwner={model.model_owner}
+            isLlm={isLlm}
+            prices={prices}
+            onPricesChanged={reloadPrices}
+            links={links}
             providers={providers}
             onChanged={() => void refetch()}
           />

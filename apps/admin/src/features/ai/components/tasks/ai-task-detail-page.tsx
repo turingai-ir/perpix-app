@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppTranslate } from "@/hooks";
+import { pinnedEndColumn } from "@/lib/table";
 
 export function AiTaskDetailPage() {
   const { t } = useAppTranslate();
@@ -116,6 +117,7 @@ export function AiTaskDetailPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn(),
         header: "",
         cell: (item) => (
           <div className="flex justify-end">

@@ -1,10 +1,8 @@
 import { useMemo, useState } from "react";
 import {
   LayersIcon,
-  PencilIcon,
   PlugIcon,
   CirclePlusIcon,
-  PowerIcon,
   RotateCcwIcon,
   CheckIcon,
 } from "@animateicons/react/lucide";
@@ -18,13 +16,19 @@ import type {
   AiRegistryModelProviderLinkDetail,
   ProvidersRow,
 } from "../../model/types";
-import { switchedOffModes } from "../../model/link-modes";
+import type { LlmLinkPrices } from "../../hooks/use-llm-link-prices";
+import { protocolForOwner } from "../../model/llm-pricing";
 import { AiModelProviderLinkDialog } from "./ai-model-provider-link-dialog";
 import { AiLinkLlmPricingDialog } from "./ai-link-llm-pricing-dialog";
+import { AiModelProviderRow } from "./ai-model-provider-row";
 
 interface AiModelProvidersPanelProps {
   modelUuid: string;
   modelName: string;
+  modelOwner: string;
+  isLlm: boolean;
+  prices: LlmLinkPrices | undefined;
+  onPricesChanged: () => void;
   links: readonly AiRegistryModelProviderLinkDetail[];
   providers: readonly ProvidersRow[];
   onChanged: () => void;
@@ -42,6 +46,10 @@ const hasProvider = (
 export function AiModelProvidersPanel({
   modelUuid,
   modelName,
+  modelOwner,
+  isLlm,
+  prices,
+  onPricesChanged,
   links,
   providers,
   onChanged,
@@ -57,10 +65,7 @@ export function AiModelProvidersPanel({
     link: AiRegistryModelProviderLinkDetail | null;
   } | null>(null);
   const [togglingUuid, setTogglingUuid] = useState<string | null>(null);
-  const [pricingFor, setPricingFor] = useState<{
-    aiModelId: number;
-    aiProviderId: number;
-  } | null>(null);
+  const [pricingFor, setPricingFor] = useState<LinkWithProvider | null>(null);
 
   const providerByUuid = useMemo(
     () => new Map(providers.map((p) => [p.uuid, p])),
@@ -83,8 +88,7 @@ export function AiModelProvidersPanel({
   const availableProviders = providers.filter((p) => !linkedUuids.has(p.uuid));
   const hasOrderChanges =
     draftOrder !== null &&
-    draftOrder.join(",") !==
-      sortedLinks.map((l) => l.provider_uuid).join(",");
+    draftOrder.join(",") !== sortedLinks.map((l) => l.provider_uuid).join(",");
 
   const saveOrder = async () => {
     if (!hasOrderChanges || !draftOrder) return;
@@ -123,10 +127,9 @@ export function AiModelProvidersPanel({
             <Badge variant="muted">{orderedLinks.length}</Badge>
           </CardTitle>
           <p className="mt-1 text-xs text-muted-foreground">
-            برای هر حالت، درخواست به بالاترین ردیفی می‌رود که هم فعال باشد و هم آن
-            حالت در «حالت‌های Workflow»ش روشن باشد. اتصالی که حالتش خاموش است در
-            اولویت‌بندی نادیده گرفته می‌شود و اگر هیچ اتصالی روشن نباشد، درخواست
-            رد می‌شود.
+            {isLlm
+              ? "درخواست به بالاترین ردیفِ فعال و قیمت‌دار می‌رود و اگر خطا داد سراغ بعدی می‌رود."
+              : "برای هر حالت، درخواست به بالاترین ردیفی می‌رود که هم فعال باشد و هم آن حالت در «حالت‌های Workflow»ش روشن باشد. اتصالی که حالتش خاموش است در اولویت‌بندی نادیده گرفته می‌شود و اگر هیچ اتصالی روشن نباشد، درخواست رد می‌شود."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -179,105 +182,41 @@ export function AiModelProvidersPanel({
             onChange={(next) =>
               setDraftOrder(next.map((link) => link.provider_uuid))
             }
-            renderItem={(link, index) => {
-              const provider = providerByUuid.get(link.provider_uuid);
-              const isToggling = togglingUuid === link.provider_uuid;
-              return (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-foreground">
-                        {provider?.display_name ||
-                          provider?.name ||
-                          link.provider_uuid.slice(0, 8)}
-                      </span>
-                      {provider?.display_name && (
-                        <code className="font-mono text-[11px] text-muted-foreground">
-                          {provider.name}
-                        </code>
-                      )}
-                      <Badge variant={link.is_active ? "success" : "muted"}>
-                        {link.is_active ? "فعال" : "غیرفعال"}
-                      </Badge>
-                      {index === 0 &&
-                        link.is_active &&
-                        (link.workflow_modes ?? []).length > 0 && (
-                          <Badge variant="default">اولویت اول</Badge>
-                        )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                      <span>اولویت: {(index + 1).toLocaleString("fa-IR")}</span>
-                      {Array.from(link.workflow_modes ?? []).map((mode) => (
-                        <Badge
-                          key={mode}
-                          variant="outline"
-                          className="px-1.5 py-0 text-[10px]"
-                        >
-                          {mode}
-                        </Badge>
-                      ))}
-                      {link.is_active &&
-                        switchedOffModes(link).map((mode) => (
-                          <Badge
-                            key={`off-${mode}`}
-                            variant="warning"
-                            className="px-1.5 py-0 text-[10px]"
-                            title="این حالت روشن نیست؛ درخواست برای آن به این اتصال نمی‌رسد."
-                          >
-                            خاموش: {mode}
-                          </Badge>
-                        ))}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-1"
-                      onClick={() =>
-                        setDialog({ key: link.provider_uuid, link })
-                      }
-                    >
-                      <PencilIcon className="size-3.5" />
-                      ویرایش
-                    </Button>
-                    {link.ai_model_id != null && link.ai_provider_id != null && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setPricingFor({
-                            aiModelId: link.ai_model_id!,
-                            aiProviderId: link.ai_provider_id!,
-                          })
-                        }
-                      >
-                        قیمت LLM
-                      </Button>
-                    )}
-                    <Button
-                      variant={link.is_active ? "ghost" : "outline"}
-                      size="sm"
-                      className="gap-1"
-                      disabled={isToggling}
-                      onClick={() => void toggleActive(link)}
-                    >
-                      <PowerIcon className="size-3.5" />
-                      {link.is_active ? "غیرفعال‌سازی" : "فعال‌سازی"}
-                    </Button>
-                  </div>
-                </div>
-              );
-            }}
+            renderItem={(link, index) => (
+              <AiModelProviderRow
+                link={link}
+                provider={providerByUuid.get(link.provider_uuid)}
+                rank={index + 1}
+                isLlm={isLlm}
+                pricing={
+                  link.ai_provider_id == null
+                    ? undefined
+                    : prices?.get(link.ai_provider_id)
+                }
+                isToggling={togglingUuid === link.provider_uuid}
+                onEdit={() => setDialog({ key: link.provider_uuid, link })}
+                onPricing={() => setPricingFor(link)}
+                onToggle={() => void toggleActive(link)}
+              />
+            )}
           />
         )}
       </CardContent>
 
-      {pricingFor && (
+      {pricingFor?.ai_model_id != null && pricingFor.ai_provider_id != null && (
         <AiLinkLlmPricingDialog
-          {...pricingFor}
-          onClose={() => setPricingFor(null)}
+          aiModelId={pricingFor.ai_model_id}
+          aiProviderId={pricingFor.ai_provider_id}
+          providerName={
+            providerByUuid.get(pricingFor.provider_uuid)?.display_name ||
+            providerByUuid.get(pricingFor.provider_uuid)?.name ||
+            ""
+          }
+          defaultProtocol={protocolForOwner(modelOwner)}
+          onClose={() => {
+            setPricingFor(null);
+            onPricesChanged();
+          }}
         />
       )}
 
@@ -288,6 +227,7 @@ export function AiModelProvidersPanel({
           onOpenChange={(open) => !open && setDialog(null)}
           modelUuid={modelUuid}
           modelName={modelName}
+          isLlm={isLlm}
           link={dialog.link}
           availableProviders={availableProviders}
           orderedProviderUuids={orderedUuids}

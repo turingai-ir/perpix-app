@@ -1,3 +1,4 @@
+import { Checkbox } from "@perpix/ui/components/checkbox";
 import { SelectField } from "@perpix/ui/components/select";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -173,12 +174,7 @@ function Check({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <input
-      type="checkbox"
-      checked={value}
-      onChange={(e) => onChange(e.target.checked)}
-      className="size-4 cursor-pointer rounded"
-    />
+    <Checkbox checked={value} onCheckedChange={onChange} />
   );
 }
 
@@ -259,17 +255,16 @@ function Multi<T extends string>({
     <span className="flex flex-wrap justify-end gap-x-3 gap-y-1">
       {options.map((option) => (
         <label key={option} className="flex items-center gap-1">
-          <input
-            type="checkbox"
+          <Checkbox
+            size="sm"
             checked={value.includes(option)}
-            onChange={(e) =>
+            onCheckedChange={(checked) =>
               onChange(
-                e.target.checked
+                checked
                   ? [...value, option]
                   : value.filter((item) => item !== option),
               )
             }
-            className="size-3.5 cursor-pointer"
           />
           {label(option)}
         </label>

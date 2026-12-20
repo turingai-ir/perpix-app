@@ -126,9 +126,9 @@ export function SortableOrderList<T>({
               {faNumber(index + 1)}
             </span>
 
-            <div className="min-w-0 flex-1">{renderItem(item, index)}</div>
+            <div className="min-w-0 flex-1 basis-48">{renderItem(item, index)}</div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="ms-auto flex shrink-0 items-center gap-1">
               {items.length > 2 && (
                 <SelectField
                   value={String(index)}

@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort } from "../../model/types";
+import { pinnedEndColumn } from "@/lib/table";
 
 export function AiProvidersListPage() {
   const { t } = useAppTranslate();
@@ -148,6 +149,7 @@ export function AiProvidersListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn(),
         header: "",
         cell: (item) => (
           <div className="flex items-center justify-end gap-2">

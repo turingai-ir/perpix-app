@@ -27,6 +27,8 @@ interface AiModelProviderLinkDialogProps {
   onOpenChange: (open: boolean) => void;
   modelUuid: string;
   modelName: string;
+  /** An LLM link has no modes; its settings are the token prices. */
+  isLlm: boolean;
   /** Link being edited; `null` opens the dialog in "add provider" mode. */
   link: AiRegistryModelProviderLinkDetail | null;
   /** Providers that can still be linked (add mode only). */
@@ -52,6 +54,7 @@ export function AiModelProviderLinkDialog({
   onOpenChange,
   modelUuid,
   modelName,
+  isLlm,
   link,
   availableProviders,
   orderedProviderUuids,
@@ -90,7 +93,7 @@ export function AiModelProviderLinkDialog({
         if (!link.provider_uuid) return;
         await updateProviderLink(modelUuid, link.provider_uuid, {
           is_active: isActive,
-          workflow_modes: modes,
+          ...(isLlm ? {} : { workflow_modes: modes }),
           // Unchanged text is not resent: the stored config can be large.
           ...(modesText !== initialModesText
             ? { modes: modesConfig.value }
@@ -174,70 +177,79 @@ export function AiModelProviderLinkDialog({
             </div>
           )}
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-foreground">
-              {t("features.ai.models.workflowModes", {
-                defaultValue: "حالت‌های Workflow",
-              })}
-            </label>
-            {editedServedModes.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {editedServedModes.map((mode) => {
-                  const on = parseModes(workflowModes).includes(mode);
-                  return (
-                    <label
-                      key={mode}
-                      dir="ltr"
-                      className="flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs"
-                    >
-                      <Checkbox
-                        checked={on}
-                        size="sm"
-                        onCheckedChange={() =>
-                          setWorkflowModes(
-                            (on
-                              ? parseModes(workflowModes).filter(
-                                  (m) => m !== mode,
-                                )
-                              : [...parseModes(workflowModes), mode]
-                            ).join(", "),
-                          )
-                        }
-                      />
-                      {mode}
-                    </label>
-                  );
-                })}
+          {isLlm ? (
+            <p className="text-xs text-muted-foreground">
+              نام مدل، نوع API و قیمت توکن در «تنظیمات LLM» همین اتصال ثبت
+              می‌شود.
+            </p>
+          ) : (
+            <>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-foreground">
+                  {t("features.ai.models.workflowModes", {
+                    defaultValue: "حالت‌های Workflow",
+                  })}
+                </label>
+                {editedServedModes.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {editedServedModes.map((mode) => {
+                      const on = parseModes(workflowModes).includes(mode);
+                      return (
+                        <label
+                          key={mode}
+                          dir="ltr"
+                          className="flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs"
+                        >
+                          <Checkbox
+                            checked={on}
+                            size="sm"
+                            onCheckedChange={() =>
+                              setWorkflowModes(
+                                (on
+                                  ? parseModes(workflowModes).filter(
+                                      (m) => m !== mode,
+                                    )
+                                  : [...parseModes(workflowModes), mode]
+                                ).join(", "),
+                              )
+                            }
+                          />
+                          {mode}
+                        </label>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <Input
+                    dir="ltr"
+                    value={workflowModes}
+                    onChange={(e) => setWorkflowModes(e.target.value)}
+                    placeholder="text_to_image, image_to_image"
+                  />
+                )}
+                <span className="mt-1 block text-[11px] text-muted-foreground">
+                  فقط حالت‌های روشن درخواست می‌گیرند. خالی یعنی همهٔ حالت‌ها
+                  خاموش‌اند و هر درخواست برای این اتصال رد می‌شود.
+                </span>
               </div>
-            ) : (
-              <Input
-                dir="ltr"
-                value={workflowModes}
-                onChange={(e) => setWorkflowModes(e.target.value)}
-                placeholder="text_to_image, image_to_image"
-              />
-            )}
-            <span className="mt-1 block text-[11px] text-muted-foreground">
-              فقط حالت‌های روشن درخواست می‌گیرند. خالی یعنی همهٔ حالت‌ها خاموش‌اند و
-              هر درخواست برای این اتصال رد می‌شود.
-            </span>
-          </div>
 
-          <details className="rounded-lg border p-3">
-            <summary className="cursor-pointer text-xs font-semibold">
-              تنظیمات هر حالت (modes)
-            </summary>
-            <div className="pt-3">
-              <JsonObjectField
-                id="link-modes"
-                label="modes (JSON)"
-                hint="schema، نگاشت فیلدها، قرارداد خروجی و قیمت هر حالت. مقدار حالت‌های روشن را با دقت عوض کنید."
-                value={modesText}
-                onChange={setModesText}
-                rows={16}
-              />
-            </div>
-          </details>
+              <details className="rounded-lg border p-3">
+                <summary className="cursor-pointer text-xs font-semibold">
+                  تنظیمات هر حالت (modes)
+                </summary>
+                <div className="pt-3">
+                  <JsonObjectField
+                    id="link-modes"
+                    label="modes (JSON)"
+                    hint="schema، نگاشت فیلدها، قرارداد خروجی و قیمت هر حالت. مقدار حالت‌های روشن را با دقت عوض کنید."
+                    value={modesText}
+                    onChange={setModesText}
+                    rows={16}
+                  />
+                </div>
+              </details>
+            </>
+          )}
 
           <div className="flex items-center gap-2 pt-1">
             <Checkbox

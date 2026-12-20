@@ -42,6 +42,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSessionResponse } from "../model/types";
+import { pinnedEndColumn } from "@/lib/table";
 
 const formatDate = (isoString?: string | null) => {
   if (!isoString) return "—";
@@ -250,9 +251,8 @@ export function UserDetailPage() {
     },
     {
       id: "actions",
+      ...pinnedEndColumn("text-left"),
       header: t("features.users.sessions.actions", { defaultValue: "عملیات" }),
-      className: "text-left",
-      headerClassName: "text-left",
       cell: (session) => {
         const isRevoked = Boolean(session.revoked_at);
         const isExpired =

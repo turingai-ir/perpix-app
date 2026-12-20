@@ -37,6 +37,7 @@ import { SelectField } from "@perpix/ui/components/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort } from "../model/types";
+import { pinnedEndColumn } from "@/lib/table";
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 بایت";
@@ -308,6 +309,7 @@ export function FilesListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn(),
         header: "",
         cell: (item) => (
           <div className="flex items-center justify-end gap-1">

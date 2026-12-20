@@ -11,19 +11,25 @@ const path = (linkId: number) => ({
   params: { path: { link_id: linkId } },
 });
 
-export async function getLinkPricing(
+export async function listLinkPricing(
   aiModelId: number,
-  aiProviderId: number,
-): Promise<LinkPricingTarget> {
+): Promise<readonly components["schemas"]["LinkPricingEntrySchema"][]> {
   const res = await apiClient.GET(
     "/api/admin/v1/llm-gateway/models/{ai_model_id}/links",
     { params: { path: { ai_model_id: aiModelId } } },
   );
-  const links = res.data as
-    | readonly components["schemas"]["LinkPricingEntrySchema"][]
-    | undefined;
-  const entry = links?.find((link) => link.ai_provider_id === aiProviderId);
-  if (res.error || !entry) throw new Error("link pricing could not be loaded");
+  if (res.error || !res.data)
+    throw new Error("link pricing could not be loaded");
+  return res.data as unknown as readonly components["schemas"]["LinkPricingEntrySchema"][];
+}
+
+export async function getLinkPricing(
+  aiModelId: number,
+  aiProviderId: number,
+): Promise<LinkPricingTarget> {
+  const links = await listLinkPricing(aiModelId);
+  const entry = links.find((link) => link.ai_provider_id === aiProviderId);
+  if (!entry) throw new Error("link pricing could not be loaded");
   return { linkId: entry.link_id, pricing: entry.pricing };
 }
 

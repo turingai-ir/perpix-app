@@ -29,6 +29,7 @@ import {
   type SubscriptionKind,
 } from "../model/types";
 import { hasStudioScopes } from "../model/plan-settings";
+import { pinnedEndColumn } from "@/lib/table";
 
 const faNumber = (val: number) => new Intl.NumberFormat("fa-IR").format(val);
 
@@ -267,8 +268,8 @@ export function PlansListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn("text-center"),
         header: t("common.actions", { defaultValue: "عملیات" }),
-        className: "text-center",
         cell: (item) => (
           <div className="flex items-center justify-center gap-1.5">
             <Button

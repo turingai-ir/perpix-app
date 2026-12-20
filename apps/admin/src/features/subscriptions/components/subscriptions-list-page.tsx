@@ -48,6 +48,7 @@ import {
   type SubscriptionKind,
   type SubscriptionStatus,
 } from "../model/types";
+import { pinnedEndColumn } from "@/lib/table";
 
 const formatDate = (isoString?: string | null) => {
   if (!isoString) return "—";
@@ -329,8 +330,8 @@ export function SubscriptionsListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn("text-center"),
         header: t("common.actions", { defaultValue: "عملیات" }),
-        className: "text-center",
         cell: (item) => (
           <div className="flex items-center justify-center gap-1.5">
             <Link

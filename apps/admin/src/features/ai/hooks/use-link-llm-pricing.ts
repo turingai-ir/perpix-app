@@ -5,6 +5,7 @@ import {
   formFromPricing,
   pricingFromForm,
   type LlmPricingForm,
+  type Protocol,
 } from "../model/llm-pricing";
 import {
   deleteLinkPricing,
@@ -20,6 +21,7 @@ export function useLinkLlmPricing(
   aiModelId: number,
   aiProviderId: number,
   onDone: () => void,
+  defaultProtocol: Protocol,
 ) {
   const [form, setForm] = useState<LlmPricingForm | null>(null);
   const [linkId, setLinkId] = useState<number | null>(null);
@@ -36,7 +38,7 @@ export function useLinkLlmPricing(
         if (cancelled) return;
         setLinkId(target.linkId);
         setHasPricing(target.pricing !== null);
-        setForm(formFromPricing(target.pricing));
+        setForm(formFromPricing(target.pricing, defaultProtocol));
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -45,7 +47,7 @@ export function useLinkLlmPricing(
     return () => {
       cancelled = true;
     };
-  }, [aiModelId, aiProviderId]);
+  }, [aiModelId, aiProviderId, defaultProtocol]);
 
   const run = async (
     action: () => Promise<void>,

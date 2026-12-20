@@ -39,6 +39,7 @@ import type {
   FulfillmentStatusEnum,
   PaymentTargetTypeEnum,
 } from "../model/types";
+import { pinnedEndColumn } from "@/lib/table";
 
 const faNumber = (val: number) => new Intl.NumberFormat("fa-IR").format(val);
 
@@ -303,11 +304,10 @@ export function PaymentsListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn("text-left"),
         header: t("features.finance.payments.columns.actions", {
           defaultValue: "عملیات",
         }),
-        className: "text-left",
-        headerClassName: "text-left",
         cell: (item) => (
           <Link
             to={`/finance/payments/${item.uuid}`}

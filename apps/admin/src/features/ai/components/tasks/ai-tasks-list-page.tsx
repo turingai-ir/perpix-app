@@ -31,6 +31,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
 import type { AdminSort, AiTaskTypeEnum } from "../../model/types";
+import { pinnedEndColumn } from "@/lib/table";
 
 export function AiTasksListPage() {
   const { t } = useAppTranslate();
@@ -180,6 +181,7 @@ export function AiTasksListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn(),
         header: "",
         cell: (item) => (
           <div className="flex justify-end">

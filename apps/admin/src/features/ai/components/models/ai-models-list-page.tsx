@@ -9,6 +9,7 @@ import {
   CircleXIcon,
   LinkIcon,
   ListOrderedIcon,
+  PowerIcon,
 } from "@animateicons/react/lucide";
 import {
   useAiModelsList,
@@ -42,6 +43,7 @@ import type {
   AiRegistryModelOwnerEnum,
   AiRegistryModelSupportedTypesEnum,
 } from "../../model/types";
+import { pinnedEndColumn } from "@/lib/table";
 
 const modelDetailPath = (modelUuid: string) =>
   generatePath(APP_ROUTES_KEY.ai.modelDetail.path, { modelUuid });
@@ -238,6 +240,7 @@ export function AiModelsListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn(),
         header: "",
         cell: (item) => {
           const isActive =
@@ -265,12 +268,13 @@ export function AiModelsListPage() {
               </Button>
               <Button
                 variant="ghost"
-                size="sm"
-                className="h-8 gap-1 text-xs"
+                size="icon-sm"
                 disabled={isUpdatingModel}
                 onClick={() => void handleToggleActive(item)}
+                aria-label={isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
+                title={isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
               >
-                {isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
+                <PowerIcon className="size-3.5" />
               </Button>
             </div>
           );

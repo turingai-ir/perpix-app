@@ -44,6 +44,7 @@ import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
 import type { AdminSort } from "../model/types";
 import { UsdmicroInput } from "@/components/custom/usdmicro-input";
+import { pinnedEndColumn } from "@/lib/table";
 
 const formatDate = (isoString?: string | null) => {
   if (!isoString) return "—";
@@ -257,11 +258,10 @@ export function WalletsListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn("text-left"),
         header: t("features.finance.wallets.columns.actions", {
           defaultValue: "عملیات",
         }),
-        className: "text-left",
-        headerClassName: "text-left",
         cell: (item) => (
           <div className="flex items-center justify-end gap-1.5">
             <Button

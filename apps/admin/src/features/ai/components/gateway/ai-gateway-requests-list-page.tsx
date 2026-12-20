@@ -37,6 +37,7 @@ import {
   GENERATION_STATUS_LABELS,
   GenerationStatusBadge,
 } from "./generation-status-badge";
+import { pinnedEndColumn } from "@/lib/table";
 
 export function AiGatewayRequestsListPage() {
   const { t } = useAppTranslate();
@@ -182,6 +183,7 @@ export function AiGatewayRequestsListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn(),
         header: "",
         cell: (item) => (
           <div className="flex justify-end">

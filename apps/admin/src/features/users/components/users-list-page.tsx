@@ -27,6 +27,7 @@ import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
 import type { UserRole, AdminSort } from "../model/types";
+import { pinnedEndColumn } from "@/lib/table";
 
 const formatDate = (isoString: string) => {
   const d = new Date(isoString);
@@ -247,9 +248,8 @@ export function UsersListPage() {
       },
       {
         id: "actions",
+        ...pinnedEndColumn("text-left"),
         header: t("features.users.columns.actions", { defaultValue: "عملیات" }),
-        className: "text-left",
-        headerClassName: "text-left",
         cell: (user) => (
           <Link
             to={`/users/${user.user_uuid}`}

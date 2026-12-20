@@ -18,7 +18,7 @@ export function ReportPanel({
 }>) {
   const { t } = useAppTranslate();
   return (
-    <section className="rounded-2xl border border-border bg-card p-6">
+    <section className="min-w-0 rounded-2xl border border-border bg-card p-6">
       <h2 className="mb-6 font-semibold">{title}</h2>
       {pending ? (
         <p

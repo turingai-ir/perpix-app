@@ -13,7 +13,11 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import { SelectField } from "@perpix/ui/components/select";
 import { useLinkLlmPricing } from "../../hooks/use-link-llm-pricing";
-import type { LlmPricingForm, RatesForm } from "../../model/llm-pricing";
+import type {
+  LlmPricingForm,
+  Protocol,
+  RatesForm,
+} from "../../model/llm-pricing";
 
 const PROTOCOLS = [
   { value: "anthropic_messages", label: "Anthropic" },
@@ -29,10 +33,12 @@ const RATE_FIELDS: readonly { key: keyof RatesForm; label: string }[] = [
 
 function RatesFields({
   title,
+  cacheRequired,
   rates,
   onChange,
 }: {
   title: string;
+  cacheRequired: boolean;
   rates: RatesForm;
   onChange: (rates: RatesForm) => void;
 }) {
@@ -47,7 +53,10 @@ function RatesFields({
       <div className="grid grid-cols-2 gap-2">
         {RATE_FIELDS.map((field) => (
           <label key={field.key} className="space-y-1 text-xs">
-            <span className="text-muted-foreground">{field.label}</span>
+            <span className="text-muted-foreground">
+              {field.label}
+              {field.key.startsWith("cache_") && !cacheRequired && " (اختیاری)"}
+            </span>
             <Input
               dir="ltr"
               inputMode="decimal"
@@ -77,7 +86,11 @@ function PricingFields({
         <Input
           dir="ltr"
           maxLength={128}
-          placeholder="claude-sonnet-5-5"
+          placeholder={
+            form.protocol === "anthropic_messages"
+              ? "claude-sonnet-5-5"
+              : "gpt-5.4-nano"
+          }
           value={form.upstreamModel}
           onChange={(e) => onChange({ ...form, upstreamModel: e.target.value })}
         />
@@ -94,6 +107,7 @@ function PricingFields({
       </div>
       <RatesFields
         title="هزینهٔ ارائه‌دهنده"
+        cacheRequired={form.protocol === "anthropic_messages"}
         rates={form.upstream}
         onChange={(upstream) => onChange({ ...form, upstream })}
       />
@@ -109,6 +123,7 @@ function PricingFields({
       {!form.sameAsCost && (
         <RatesFields
           title="قیمت مشتری"
+          cacheRequired={false}
           rates={form.customer}
           onChange={(customer) => onChange({ ...form, customer })}
         />
@@ -120,6 +135,8 @@ function PricingFields({
 interface AiLinkLlmPricingDialogProps {
   aiModelId: number;
   aiProviderId: number;
+  providerName: string;
+  defaultProtocol: Protocol;
   onClose: () => void;
 }
 
@@ -127,19 +144,22 @@ interface AiLinkLlmPricingDialogProps {
 export function AiLinkLlmPricingDialog({
   aiModelId,
   aiProviderId,
+  providerName,
+  defaultProtocol,
   onClose,
 }: AiLinkLlmPricingDialogProps) {
   const { form, setForm, hasPricing, loadError, pending, save, remove } =
-    useLinkLlmPricing(aiModelId, aiProviderId, onClose);
+    useLinkLlmPricing(aiModelId, aiProviderId, onClose, defaultProtocol);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>قیمت LLM</DialogTitle>
+          <DialogTitle>تنظیمات LLM · {providerName}</DialogTitle>
           <DialogDescription>
-            فقط برای مدل‌های متنی که از طریق API فروخته می‌شوند.
+            نام مدل، نوع API و قیمت توکن. بدون این‌ها اتصال از طریق API فروخته
+            نمی‌شود.
           </DialogDescription>
         </DialogHeader>
         {loadError && (

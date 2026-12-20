@@ -3,7 +3,7 @@ import { persianNumbersToEnglish } from "@/utils/number";
 
 export type LlmLinkPricing = components["schemas"]["LinkPricingSchema"];
 type Rates = LlmLinkPricing["customer"];
-type Protocol = LlmLinkPricing["protocol"];
+export type Protocol = LlmLinkPricing["protocol"];
 
 /** Prices as the admin types them: US dollars per one million tokens. */
 export type RatesForm = Record<keyof Required<Rates>, string>;
@@ -38,11 +38,12 @@ const ratesToForm = (rates: Rates): RatesForm => {
 
 export function formFromPricing(
   pricing: LlmLinkPricing | null,
+  defaultProtocol = "anthropic_messages" as Protocol,
 ): LlmPricingForm {
   if (!pricing) {
     return {
       upstreamModel: "",
-      protocol: "anthropic_messages" as Protocol,
+      protocol: defaultProtocol,
       upstream: emptyRates(),
       sameAsCost: true,
       customer: emptyRates(),
@@ -58,6 +59,12 @@ export function formFromPricing(
     sameAsCost: RATE_KEYS.every((key) => upstream[key] === customer[key]),
   };
 }
+
+/** Claude models speak Anthropic's API; every other text model speaks OpenAI's. */
+export const protocolForOwner = (owner: string) =>
+  (owner === "ANTHROPIC" ? "anthropic_messages" : "openai_chat") as Protocol;
+
+export const usdPerMillion = (usdmicro: number) => `$${usdmicro / USDMICRO}`;
 
 /** A typed decimal in any digits, with ".", "٫" or "," as the separator; NaN if unclear. */
 function parseDecimal(text: string): number {
