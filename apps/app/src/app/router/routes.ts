@@ -26,6 +26,30 @@ export const APP_ROUTES_KEY = {
       title: "pages.gallery.title",
     },
   },
+  developers: {
+    path: "/developers",
+    meta: {
+      title: "pages.developers.title",
+    },
+    keys: {
+      path: "/developers/keys",
+      meta: {
+        title: "pages.developers.tabs.keys",
+      },
+    },
+    models: {
+      path: "/developers/models",
+      meta: {
+        title: "pages.developers.tabs.models",
+      },
+    },
+    usage: {
+      path: "/developers/usage",
+      meta: {
+        title: "pages.developers.tabs.usage",
+      },
+    },
+  },
   profile: {
     root: {
       path: "/profile",

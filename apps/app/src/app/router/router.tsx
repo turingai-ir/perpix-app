@@ -226,8 +226,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: APP_ROUTES_KEY.profile.apiKeys.path,
-                lazy: lazyPage(() => import("@/pages/profile/api-keys/page")),
-                handle: { title: APP_ROUTES_KEY.profile.apiKeys.meta.title },
+                loader: () => redirect(APP_ROUTES_KEY.developers.keys.path),
               },
               {
                 path: APP_ROUTES_KEY.profile.walletTransactions.path,
@@ -239,6 +238,26 @@ export const router = createBrowserRouter([
                 },
               },
             ],
+          },
+          {
+            path: APP_ROUTES_KEY.developers.path,
+            lazy: lazyPage(() => import("@/pages/developers/page")),
+            handle: { title: APP_ROUTES_KEY.developers.meta.title },
+          },
+          {
+            path: APP_ROUTES_KEY.developers.keys.path,
+            lazy: lazyPage(() => import("@/pages/developers/page")),
+            handle: { title: APP_ROUTES_KEY.developers.keys.meta.title },
+          },
+          {
+            path: APP_ROUTES_KEY.developers.models.path,
+            lazy: lazyPage(() => import("@/pages/developers/page")),
+            handle: { title: APP_ROUTES_KEY.developers.models.meta.title },
+          },
+          {
+            path: APP_ROUTES_KEY.developers.usage.path,
+            lazy: lazyPage(() => import("@/pages/developers/page")),
+            handle: { title: APP_ROUTES_KEY.developers.usage.meta.title },
           },
           {
             path: APP_ROUTES_KEY.studio.path,

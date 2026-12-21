@@ -1,6 +1,8 @@
-import { type FC, type FormEvent, useState } from "react";
+import { type FC, type FormEvent, useEffect, useState } from "react";
 
+import { Alert, AlertDescription } from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
+import { Chip, ChipGroup } from "@perpix/ui/components/chip";
 import {
   Dialog,
   DialogBody,
@@ -11,7 +13,8 @@ import {
   DialogTitle,
 } from "@perpix/ui/components/dialog";
 import { Input } from "@perpix/ui/components/input";
-import { toast } from "@perpix/ui/components/toast";
+import { Typography } from "@perpix/ui/components/typography";
+import { usePricingFeature } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { HttpStatus } from "@/shared/utils";
@@ -20,7 +23,18 @@ import {
   FetchNetworkError,
 } from "@/shared/utils/custom-fetch/fetch-errors";
 import type { NewApiKey } from "../hooks/use-api-keys";
-import { parseLimit } from "../model/limits";
+import { isDailyAboveMonthly, parseLimit } from "../model/limits";
+import {
+  DEFAULT_KEY_EXPIRY_DAYS,
+  KEY_EXPIRY_OPTIONS,
+  KEY_PRESETS,
+} from "../model/presets";
+import {
+  buildToolSnippet,
+  TOOL_SNIPPET_OPTIONS,
+  type ToolSnippetId,
+} from "../model/snippets";
+import { CopyButton } from "./copy-button";
 
 interface Props {
   isCreating: boolean;
@@ -40,25 +54,57 @@ function createErrorKey(error: unknown) {
   return "pages.profile.apiKeys.createFailed";
 }
 
-/** Name and limits first; then the new key, which can only be copied now. */
+/** Name, preset, expiry & limits first; then the new key + ready snippet, guarded against accidental close. */
 export const CreateApiKeyDialog: FC<Props> = ({
   isCreating,
   createKey,
   onClose,
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const { openPricingFeature } = usePricingFeature();
   const [name, setName] = useState("");
   const [daily, setDaily] = useState("");
   const [monthly, setMonthly] = useState("");
+  const [expiresInDays, setExpiresInDays] = useState<number>(
+    DEFAULT_KEY_EXPIRY_DAYS,
+  );
+  const [activePreset, setActivePreset] = useState<string>("");
   const [errorKey, setErrorKey] =
     useState<ReturnType<typeof createErrorKey>>(null);
   const [secret, setSecret] = useState<string | null>(null);
+  const [hasCopied, setHasCopied] = useState(false);
+  const [confirmingClose, setConfirmingClose] = useState(false);
+  const [snippetTool, setSnippetTool] = useState<ToolSnippetId>("claude-code");
 
   const dailyLimit = parseLimit(daily);
   const monthlyLimit = parseLimit(monthly);
+  const pairConflict = isDailyAboveMonthly(dailyLimit, monthlyLimit);
   const canSubmit =
-    name.trim() !== "" && dailyLimit !== null && monthlyLimit !== null;
+    name.trim() !== "" &&
+    dailyLimit !== null &&
+    monthlyLimit !== null &&
+    !pairConflict;
   const invalid = t("pages.profile.apiKeys.invalidLimit");
+
+  useEffect(() => {
+    if (!secret || hasCopied) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [secret, hasCopied]);
+
+  const applyPreset = (presetId: string) => {
+    const preset = KEY_PRESETS.find((item) => item.id === presetId);
+    if (!preset) return;
+    setActivePreset(preset.id);
+    setName(preset.defaultName);
+    setDaily(preset.daily);
+    setMonthly(preset.monthly);
+    setExpiresInDays(preset.expiresInDays);
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -66,29 +112,35 @@ export const CreateApiKeyDialog: FC<Props> = ({
     setErrorKey(null);
     try {
       setSecret(
-        await createKey({ name: name.trim(), dailyLimit, monthlyLimit }),
+        await createKey({
+          name: name.trim(),
+          dailyLimit,
+          monthlyLimit,
+          expiresInDays,
+        }),
       );
     } catch (error) {
       setErrorKey(createErrorKey(error));
     }
   };
 
-  const copy = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      toast.success(t("pages.profile.apiKeys.copied"));
-    } catch {
-      toast.error(t("pages.profile.apiKeys.copyFailed"));
+  const handleDoneClick = () => {
+    if (!hasCopied && !confirmingClose) {
+      setConfirmingClose(true);
+      return;
     }
+    onClose();
   };
 
-  // The key is shown once: only "done" closes it, and a pending create cannot be left.
+  const snippet = secret ? buildToolSnippet(snippetTool, secret) : "";
+
   return (
     <Dialog
       open
       onOpenChange={(open) => !open && !isCreating && !secret && onClose()}
     >
       <DialogContent
+        size="lg"
         closeLabel={
           isCreating || secret ? undefined : t("pages.profile.apiKeys.close")
         }
@@ -107,57 +159,203 @@ export const CreateApiKeyDialog: FC<Props> = ({
         </DialogHeader>
         {secret ? (
           <>
-            <DialogBody>
-              <code
-                dir="ltr"
-                className="block rounded-control bg-muted p-3 text-footnote break-all select-all"
-              >
-                {secret}
-              </code>
+            <DialogBody className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <code
+                  dir="ltr"
+                  onCopy={() => setHasCopied(true)}
+                  className="block rounded-control bg-muted p-3 text-footnote break-all select-all"
+                >
+                  {secret}
+                </code>
+              </div>
+
+              <div className="flex flex-col gap-2 border-t border-glass-edge-light pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <Typography variant="subhead" weight="semibold">
+                    {t("pages.developers.quickstart.snippetForKey")}
+                  </Typography>
+                  <CopyButton
+                    value={snippet}
+                    label={t("pages.developers.quickstart.copyCode")}
+                    copiedLabel={t("pages.developers.quickstart.copiedCode")}
+                    variant="outline"
+                    onCopied={() => setHasCopied(true)}
+                  />
+                </div>
+                <ChipGroup className="flex-wrap gap-2">
+                  {TOOL_SNIPPET_OPTIONS.slice(0, 4).map((tool) => (
+                    <Chip
+                      key={tool.id}
+                      variant={snippetTool === tool.id ? "tinted" : "flat"}
+                      size="sm"
+                      onClick={() => setSnippetTool(tool.id)}
+                    >
+                      {tool.label}
+                    </Chip>
+                  ))}
+                </ChipGroup>
+                <pre
+                  dir="ltr"
+                  onCopy={() => setHasCopied(true)}
+                  className="overflow-x-auto rounded-control bg-muted p-3 text-caption leading-relaxed select-text"
+                >
+                  <code>{snippet}</code>
+                </pre>
+              </div>
+
+              {confirmingClose && !hasCopied && (
+                <Alert variant="warning" surface="solid">
+                  <AlertDescription>
+                    {t("pages.profile.apiKeys.confirmCloseWithoutCopy")}
+                  </AlertDescription>
+                </Alert>
+              )}
             </DialogBody>
-            <DialogFooter>
-              <Button variant="ghost" onClick={onClose}>
-                {t("pages.profile.apiKeys.done")}
-              </Button>
-              <Button onClick={() => void copy(secret)}>
-                {t("pages.profile.apiKeys.copy")}
-              </Button>
+            <DialogFooter className="flex-wrap gap-2">
+              {confirmingClose && !hasCopied ? (
+                <>
+                  <Button
+                    variant="ghost"
+                    onClick={() => setConfirmingClose(false)}
+                  >
+                    {t("pages.profile.apiKeys.keepOpen")}
+                  </Button>
+                  <Button variant="destructive" onClick={onClose}>
+                    {t("pages.profile.apiKeys.confirmCloseAction")}
+                  </Button>
+                </>
+              ) : (
+                <Button variant="ghost" onClick={handleDoneClick}>
+                  {t("pages.profile.apiKeys.done")}
+                </Button>
+              )}
+              <CopyButton
+                value={secret}
+                label={t("pages.profile.apiKeys.copy")}
+                copiedLabel={t("pages.profile.apiKeys.copied")}
+                toastMessage={t("pages.profile.apiKeys.copiedToast")}
+                variant="brand"
+                size="default"
+                onCopied={() => {
+                  setHasCopied(true);
+                  setConfirmingClose(false);
+                }}
+              />
             </DialogFooter>
           </>
         ) : (
           <form onSubmit={(event) => void submit(event)}>
-            <DialogBody className="flex flex-col gap-3">
+            <DialogBody className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <Typography variant="footnote" tone="muted">
+                  {t("pages.developers.presets.label")}
+                </Typography>
+                <div className="flex flex-wrap gap-2">
+                  {KEY_PRESETS.map((preset) => (
+                    <Chip
+                      key={preset.id}
+                      variant={activePreset === preset.id ? "tinted" : "flat"}
+                      size="sm"
+                      onClick={() => applyPreset(preset.id)}
+                    >
+                      {t(preset.labelKey)}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
               <Input
                 label={t("pages.profile.apiKeys.name")}
+                placeholder={t("pages.profile.apiKeys.namePlaceholder")}
+                autoComplete="off"
+                enterKeyHint="next"
                 value={name}
                 maxLength={100}
                 required
                 onChange={(e) => setName(e.target.value)}
               />
-              <Input
-                label={t("pages.profile.apiKeys.dailyLimit")}
-                inputMode="numeric"
-                value={daily}
-                error={dailyLimit === null}
-                errorText={dailyLimit === null ? invalid : undefined}
-                onChange={(e) => setDaily(e.target.value)}
-              />
-              <Input
-                label={t("pages.profile.apiKeys.monthlyLimit")}
-                inputMode="numeric"
-                value={monthly}
-                error={monthlyLimit === null}
-                errorText={monthlyLimit === null ? invalid : undefined}
-                onChange={(e) => setMonthly(e.target.value)}
-              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  label={t("pages.profile.apiKeys.dailyLimit")}
+                  inputMode="numeric"
+                  enterKeyHint="next"
+                  autoComplete="off"
+                  value={daily}
+                  error={dailyLimit === null || pairConflict}
+                  errorText={
+                    dailyLimit === null
+                      ? invalid
+                      : pairConflict
+                        ? t("pages.profile.apiKeys.dailyAboveMonthly")
+                        : undefined
+                  }
+                  onChange={(e) => setDaily(e.target.value)}
+                />
+                <Input
+                  label={t("pages.profile.apiKeys.monthlyLimit")}
+                  inputMode="numeric"
+                  enterKeyHint="done"
+                  autoComplete="off"
+                  value={monthly}
+                  error={monthlyLimit === null}
+                  errorText={monthlyLimit === null ? invalid : undefined}
+                  onChange={(e) => setMonthly(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Typography variant="footnote" tone="muted">
+                  {t("pages.profile.apiKeys.expiryLabel")}
+                </Typography>
+                <div className="flex flex-wrap gap-2">
+                  {KEY_EXPIRY_OPTIONS.map((days) => (
+                    <Chip
+                      key={days}
+                      variant={expiresInDays === days ? "tinted" : "flat"}
+                      size="sm"
+                      onClick={() => setExpiresInDays(days)}
+                    >
+                      {t("pages.profile.apiKeys.expiryOption", { days })}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
               {errorKey && (
-                <p role="alert" className="text-footnote text-destructive">
-                  {t(errorKey)}
-                </p>
+                <Alert variant="destructive" surface="solid" role="alert">
+                  <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                    <span>{t(errorKey)}</span>
+                    {errorKey === "pages.profile.apiKeys.createFailedPlan" && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          onClose();
+                          openPricingFeature();
+                        }}
+                      >
+                        {t("pages.profile.apiKeys.upgradePlan")}
+                      </Button>
+                    )}
+                  </AlertDescription>
+                </Alert>
               )}
             </DialogBody>
             <DialogFooter>
-              <Button type="submit" disabled={!canSubmit || isCreating}>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={isCreating}
+                onClick={onClose}
+              >
+                {t("pages.profile.apiKeys.cancel")}
+              </Button>
+              <Button
+                type="submit"
+                variant="brand"
+                loading={isCreating}
+                loadingText={t("pages.profile.apiKeys.creating")}
+                disabled={!canSubmit || isCreating}
+              >
                 {t("pages.profile.apiKeys.create")}
               </Button>
             </DialogFooter>

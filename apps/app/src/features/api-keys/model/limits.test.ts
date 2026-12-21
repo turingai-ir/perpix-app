@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { parseLimit } from "./limits";
+import {
+  formatApiTokenAmount,
+  isDailyAboveMonthly,
+  parseLimit,
+} from "./limits";
 
 describe("API key spend limit", () => {
   it("turns wallet tokens into micro-dollars, in either digits", () => {
     expect(parseLimit("500")).toBe(500_000);
     expect(parseLimit("۱۲٬۰۰۰")).toBe(12_000_000);
     expect(parseLimit("1,000")).toBe(1_000_000);
+    expect(parseLimit("1 000")).toBe(1_000_000);
   });
 
   it("treats an empty field as no limit", () => {
@@ -18,5 +23,18 @@ describe("API key spend limit", () => {
     expect(parseLimit("1.5")).toBeNull();
     expect(parseLimit("abc")).toBeNull();
     expect(parseLimit("-3")).toBeNull();
+  });
+
+  it("flags daily limits exceeding monthly limits", () => {
+    expect(isDailyAboveMonthly(5_000_000, 1_000_000)).toBe(true);
+    expect(isDailyAboveMonthly(1_000_000, 1_000_000)).toBe(false);
+    expect(isDailyAboveMonthly(undefined, 1_000_000)).toBe(false);
+    expect(isDailyAboveMonthly(5_000_000, null)).toBe(false);
+  });
+
+  it("shows small non-zero API spend clearly instead of zero", () => {
+    expect(formatApiTokenAmount(0)).not.toContain("<");
+    expect(formatApiTokenAmount(500)).toContain("<");
+    expect(formatApiTokenAmount(null)).toBe("—");
   });
 });

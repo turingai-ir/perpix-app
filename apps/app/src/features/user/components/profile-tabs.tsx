@@ -2,7 +2,6 @@ import type { FC } from "react";
 import {
   CreditCardIcon,
   HistoryIcon,
-  KeyIcon,
   UserRoundIcon,
 } from "@animateicons/react/lucide";
 import { NavLink } from "react-router";
@@ -27,11 +26,6 @@ const ITEMS = [
     to: APP_ROUTES_KEY.profile.walletTransactions.path,
     label: "pages.profile.walletTransactions.navLabel",
     icon: HistoryIcon,
-  },
-  {
-    to: APP_ROUTES_KEY.profile.apiKeys.path,
-    label: "pages.profile.apiKeys.navLabel",
-    icon: KeyIcon,
   },
 ];
 

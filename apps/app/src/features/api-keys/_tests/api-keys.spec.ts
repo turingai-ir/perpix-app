@@ -13,12 +13,60 @@ const key = (uuid: string, name: string) => ({
   spent_usdmicro: 0,
   daily_limit_usdmicro: 1_000_000,
   monthly_limit_usdmicro: null,
+  key_last4: "9X2k",
+  last_used_at: "2026-12-20T09:30:00Z",
 });
 
-test("a user sees spending, creates a limited key and removes one", async ({
+const mockGatewayReads = async (page: Page) => {
+  await page.route("**/api/v1/llm-gateway/models", (route) =>
+    route.fulfill({
+      json: [
+        {
+          name: "CLAUDE_HAIKU_4_5",
+          display_name: "Claude Haiku 4.5",
+          protocols: ["anthropic_messages"],
+          customer_pricing: {
+            input: 1_000_000,
+            output: 5_000_000,
+            cache_read: 100_000,
+            cache_creation: 1_000_000,
+          },
+          failover_available: true,
+          supports_prompt_cache: true,
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/v1/llm-gateway/requests**", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            generation_uuid: "req-1",
+            token_uuid: "k1",
+            model_name: "CLAUDE_HAIKU_4_5",
+            status: "SETTLED",
+            input_tokens: 120,
+            output_tokens: 45,
+            cache_read_tokens: 0,
+            cache_creation_tokens: 0,
+            cost_usdmicro: 500,
+            settled_amount_usdmicro: 500,
+            release_reason: null,
+            created_at: "2026-12-20T10:00:00Z",
+          },
+        ],
+        has_next: false,
+      },
+    }),
+  );
+};
+
+test("a user sees spending, creates a limited key with copy guard, and revokes one", async ({
   page,
 }) => {
   await mockShell(page);
+  await mockGatewayReads(page);
   let keys = [key("k1", "laptop")];
   let sent: unknown = null;
   await page.route("**/api/v1/llm-gateway/keys/usage", (route) =>
@@ -39,6 +87,14 @@ test("a user sees spending, creates a limited key and removes one", async ({
         json: { ...created, token: "test-secret-key" },
       });
     }
+    if (request.method() === "PATCH") {
+      const patch = request.postDataJSON() as Record<string, unknown>;
+      keys = keys.map((k) =>
+        request.url().endsWith(k.uuid) ? { ...k, ...patch } : k,
+      );
+      const updated = keys.find((k) => request.url().endsWith(k.uuid));
+      return route.fulfill({ json: updated });
+    }
     if (request.method() === "DELETE") {
       keys = keys.filter((k) => !request.url().endsWith(k.uuid));
       return route.fulfill({ status: 204 });
@@ -46,18 +102,29 @@ test("a user sees spending, creates a limited key and removes one", async ({
     return route.fulfill({ json: { items: keys, has_next: false } });
   });
 
+  // Soft redirect from old /profile/api-keys path to /developers/keys.
   await page.goto("/profile/api-keys");
+  await expect(page).toHaveURL(/\/developers\/keys$/);
+
   const laptop = page.locator('[data-api-key="k1"]');
   await expect(laptop).toContainText("laptop");
+  await expect(laptop).toContainText("9X2k");
   await expect(laptop.getByRole("progressbar")).toHaveAttribute(
     "aria-valuenow",
     "250000",
   );
 
+  // Edit key name without revoking.
+  await laptop.getByRole("button", { name: /ویرایش/ }).click();
+  const editDialog = page.getByRole("dialog");
+  await editDialog.getByLabel("نام کلید").fill("laptop-pro");
+  await editDialog.getByRole("button", { name: "ذخیره تغییرات" }).click();
+  await expect(laptop).toContainText("laptop-pro");
+
   await page.getByRole("button", { name: "ساخت کلید" }).click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.locator('[data-slot="dialog-content"]');
   await dialog.getByLabel("نام کلید").fill("ci");
-  await dialog.getByLabel(/سقف مصرف روزانه/).fill("۵۰۰");
+  await dialog.getByLabel(/سقف روزانه/).fill("۵۰۰");
   await dialog.getByRole("button", { name: "ساخت کلید" }).click();
   await expect(dialog).toContainText("test-secret-key");
   expect(sent).toMatchObject({
@@ -65,36 +132,66 @@ test("a user sees spending, creates a limited key and removes one", async ({
     scopes: ["llm_gateway:write"],
     daily_limit_usdmicro: 500_000,
   });
+
+  // Guard closing without copying.
   await dialog.getByRole("button", { name: "تمام" }).click();
+  await expect(dialog).toContainText("کپی نکردی");
+  await dialog.getByRole("button", { name: "بله، ببند" }).click();
   await expect(page.locator('[data-api-key="k2"]')).toBeVisible();
 
-  await laptop.getByRole("button", { name: "حذف کلید" }).click();
+  await laptop.getByRole("button", { name: "ابطال کلید" }).click();
   await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "حذف کلید" })
+    .locator('[data-slot="dialog-content"]')
+    .getByRole("button", { name: "ابطال کلید" })
     .click();
   await expect(laptop).toHaveCount(0);
 
+  // Check models and usage tabs.
+  await page.getByRole("link", { name: "مدل‌ها و تعرفه" }).click();
+  await expect(page.getByText("Claude Haiku 4.5")).toBeVisible();
+  await expect(page.getByText("failover خودکار", { exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "لاگ مصرف" }).click();
+  await expect(page.getByText("CLAUDE_HAIKU_4_5").first()).toBeVisible();
+
   const shots = process.env.SHOTS_DIR;
   if (shots) {
-    const shoot = (name: string) =>
-      page.screenshot({
-        path: `${shots}/${name}.jpg`,
-        type: "jpeg",
-        quality: 25,
+    const shoot = async (name: string) => {
+      await page.waitForTimeout(500);
+      await page.screenshot({
+        path: `${shots}/${name}.png`,
         scale: "css",
       });
-    await shoot("d");
-    // Reload at phone size: resizing an open desktop page leaves the sidebar open.
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.reload();
+    };
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/developers");
+    await expect(page.getByText("Claude Code").first()).toBeVisible();
+    await shoot("desktop-quickstart");
+    await page.goto("/developers/keys");
     await expect(page.locator('[data-api-key="k2"]')).toBeVisible();
-    await shoot("m");
+    await shoot("desktop-keys");
+    await page.goto("/developers/models");
+    await expect(page.getByText("Claude Haiku 4.5")).toBeVisible();
+    await shoot("desktop-models");
+    await page.goto("/developers/usage");
+    await expect(
+      page.getByRole("table").getByText("CLAUDE_HAIKU_4_5"),
+    ).toBeVisible();
+    await shoot("desktop-usage");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/developers");
+    await expect(page.getByText("Claude Code").first()).toBeVisible();
+    await shoot("mobile-quickstart");
+    await page.goto("/developers/keys");
+    await expect(page.locator('[data-api-key="k2"]')).toBeVisible();
+    await shoot("mobile-keys");
   }
 });
 
 const shellWithKeys = async (page: Page, keys: unknown[] = []) => {
   await mockShell(page);
+  await mockGatewayReads(page);
   await page.route("**/api/v1/llm-gateway/keys/usage", (route) =>
     route.fulfill({ json: [] }),
   );
@@ -129,12 +226,11 @@ test("lists live keys from every page and admits unknown spending", async ({
     });
   });
 
-  await page.goto("/profile/api-keys");
+  await page.goto("/developers/keys");
   const card = page.locator('[data-api-key="old"]');
   await expect(card).toContainText("—");
   await expect(card.getByRole("progressbar")).toHaveCount(0);
   await expect(page.locator('[data-api-key="gone"]')).toHaveCount(0);
-  // The query retries a few times by itself before it reports the failure.
   const retry = page.getByRole("button", { name: "تلاش دوباره" });
   await expect(retry).toBeVisible({ timeout: 15_000 });
   await expect(card).toContainText("—");
@@ -160,7 +256,7 @@ test("the create dialog keeps the secret and explains failures", async ({
     });
   });
 
-  await page.goto("/profile/api-keys");
+  await page.goto("/developers/keys");
   await page.getByRole("button", { name: "ساخت کلید" }).click();
   const dialog = page.getByRole("dialog").filter({ hasText: "کلید" });
   const submit = dialog.getByRole("button", { name: "ساخت کلید" });
@@ -169,11 +265,13 @@ test("the create dialog keeps the secret and explains failures", async ({
   await expect(dialog.getByRole("alert")).toContainText("۲۰");
   status = 400;
   await submit.click();
-  await expect(dialog.getByRole("alert")).toContainText("دوباره تلاش کنید");
+  await expect(dialog.getByRole("alert")).toContainText("یه بار دیگه");
 
   status = 201;
   await submit.click();
-  await expect(submit).toBeDisabled();
+  await expect(
+    dialog.getByRole("button", { name: "در حال ساخت..." }),
+  ).toBeDisabled();
   await page.keyboard.press("Escape");
   await page.mouse.click(5, 5);
   await expect(dialog).toBeVisible();
@@ -183,6 +281,7 @@ test("the create dialog keeps the secret and explains failures", async ({
   await page.mouse.click(5, 5);
   await expect(dialog).toContainText("test-secret-key");
   await dialog.getByRole("button", { name: "تمام" }).click();
+  await dialog.getByRole("button", { name: "بله، ببند" }).click();
   await expect(dialog).toHaveCount(0);
 });
 
@@ -196,12 +295,12 @@ test("removing a key that is already gone says so and refreshes", async ({
     return route.fulfill({ status: 404, json: {} });
   });
 
-  await page.goto("/profile/api-keys");
-  await page.getByRole("button", { name: "حذف کلید" }).click();
+  await page.goto("/developers/keys");
+  await page.getByRole("button", { name: "ابطال کلید" }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "حذف کلید" })
+    .getByRole("button", { name: "ابطال کلید" })
     .click();
-  await expect(page.getByText("این کلید دیگر وجود ندارد")).toBeVisible();
+  await expect(page.getByText("این کلید دیگه وجود نداره")).toBeVisible();
   await expect(page.locator('[data-api-key="k1"]')).toHaveCount(0);
 });

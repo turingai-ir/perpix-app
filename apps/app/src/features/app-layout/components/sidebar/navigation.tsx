@@ -4,6 +4,7 @@ import {
   HouseIcon,
   ImageIcon,
   LayoutGridIcon,
+  TerminalIcon,
   VideoIcon,
   WandSparklesIcon,
 } from "@animateicons/react/lucide";
@@ -85,6 +86,13 @@ const AppLayoutSidebarNavigation: FC = () => {
         label: t("pages.app.layout.sidebar.menu.gallery.label"),
         href: APP_ROUTES_KEY.gallery.path,
         Icon: LayoutGridIcon,
+        tone: "neutral",
+      },
+      {
+        key: "developers",
+        label: t("pages.developers.navLabel"),
+        href: APP_ROUTES_KEY.developers.path,
+        Icon: TerminalIcon,
         tone: "neutral",
       },
     ],

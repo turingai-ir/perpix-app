@@ -30,8 +30,8 @@ export const AccountLinks: FC = () => {
       icon: CreditCardIcon,
     },
     {
-      to: APP_ROUTES_KEY.profile.apiKeys.path,
-      label: t("pages.profile.apiKeys.title"),
+      to: APP_ROUTES_KEY.developers.path,
+      label: t("pages.developers.navLabel"),
       icon: KeyIcon,
     },
   ];

@@ -21,8 +21,10 @@ export const RevokeApiKeyDialog: FC<{
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+    <Dialog open onOpenChange={(open) => !open && !isRevoking && onClose()}>
+      <DialogContent
+        closeLabel={isRevoking ? undefined : t("pages.profile.apiKeys.close")}
+      >
         <DialogHeader>
           <DialogTitle>
             {t("pages.profile.apiKeys.revokeTitle", { name })}
@@ -32,11 +34,13 @@ export const RevokeApiKeyDialog: FC<{
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" disabled={isRevoking} onClick={onClose}>
             {t("pages.profile.apiKeys.cancel")}
           </Button>
           <Button
             variant="destructive"
+            loading={isRevoking}
+            loadingText={t("pages.profile.apiKeys.revoking")}
             disabled={isRevoking}
             onClick={onConfirm}
           >

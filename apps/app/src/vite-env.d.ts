@@ -10,6 +10,7 @@ interface ImportMetaEnv {
   readonly VITE_APP_CLARITY_PROJECT_ID?: string;
   readonly VITE_APP_CLARITY_IN_DEV?: string;
   readonly VITE_APP_PERPIX_TAX_PERCENT?: string;
+  readonly VITE_LLM_GATEWAY_URL?: string;
 }
 
 interface ImportMeta {

@@ -23,7 +23,7 @@ export interface VersionedRecord<T = unknown> {
  * Note: wallet credit balance ("tokens") is allowed — only auth token names are blocked.
  */
 export const BLOCKED_QUERY_KEY_RE =
-  /\b(auth|login|logout|otp|csrf|refresh|session|credential|credentials|password|secret|api[-_]?keys?|access[-_]?token|refresh[-_]?token|id[-_]?token|csrf[-_]?token)\b|\/payment\/(verify|redirect|checkout)|\/auth\//i;
+  /\b(auth|login|logout|otp|csrf|refresh|session|credential|credentials|password|secret|api[-_]?keys?|access[-_]?token|refresh[-_]?token|id[-_]?token|csrf[-_]?token)\b|\/payment\/(verify|redirect|checkout)|\/auth\/|\/llm-gateway\/(keys|requests)/i;
 
 export interface PrefDefinition<T = unknown> {
   key: string;
