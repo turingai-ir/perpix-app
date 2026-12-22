@@ -11,7 +11,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Alert, AlertDescription } from "@perpix/ui/components/alert";
-import { Button } from "@perpix/ui/components/button";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Chip, ChipGroup } from "@perpix/ui/components/chip";
 import { Typography } from "@perpix/ui/components/typography";
@@ -48,6 +48,13 @@ export const QuickstartPanel: FC<Props> = ({
   usageHref = APP_ROUTES_KEY.developers.usage.path,
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const modelsLinkClass = buttonVariants({ variant: "outline", size: "sm" });
+  const modelsLinkContent = (
+    <>
+      <CpuIcon aria-hidden="true" className="size-4" />
+      <span>{t("pages.developers.quickstart.modelsLink")}</span>
+    </>
+  );
   const modelsQuery = useGatewayModels();
   const [tool, setTool] = useState<ToolSnippetId>("claude-code");
   const [shell, setShell] = useState<ShellKind>("bash");
@@ -82,9 +89,7 @@ export const QuickstartPanel: FC<Props> = ({
           variant={hasAnyRequest ? "success" : "info"}
           surface="solid"
           icon={
-            hasAnyRequest ? (
-              <CircleCheckIcon aria-hidden="true" />
-            ) : undefined
+            hasAnyRequest ? <CircleCheckIcon aria-hidden="true" /> : undefined
           }
         >
           <AlertDescription>
@@ -156,20 +161,15 @@ export const QuickstartPanel: FC<Props> = ({
           <Typography variant="subhead" tone="muted" className="flex-1">
             {t("pages.developers.quickstart.step2Desc")}
           </Typography>
-          <Button
-            variant="outline"
-            size="sm"
-            render={
-              modelsHref.startsWith("#") ? (
-                <a href={modelsHref} />
-              ) : (
-                <Link to={modelsHref} />
-              )
-            }
-          >
-            <CpuIcon aria-hidden="true" className="size-4" />
-            <span>{t("pages.developers.quickstart.modelsLink")}</span>
-          </Button>
+          {modelsHref.startsWith("#") ? (
+            <a href={modelsHref} className={modelsLinkClass}>
+              {modelsLinkContent}
+            </a>
+          ) : (
+            <Link to={modelsHref} className={modelsLinkClass}>
+              {modelsLinkContent}
+            </Link>
+          )}
         </Card>
         <Card variant="flat" padding="default" className="flex flex-col gap-3">
           <Typography variant="headline" weight="semibold">
@@ -178,11 +178,7 @@ export const QuickstartPanel: FC<Props> = ({
           <Typography variant="subhead" tone="muted" className="flex-1">
             {t("pages.developers.quickstart.step3Desc")}
           </Typography>
-          <Button
-            variant="outline"
-            size="sm"
-            render={<Link to={usageHref} />}
-          >
+          <Button variant="outline" size="sm" render={<Link to={usageHref} />}>
             <ActivityIcon aria-hidden="true" className="size-4" />
             <span>{t("pages.developers.quickstart.step3Cta")}</span>
           </Button>

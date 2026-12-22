@@ -8,7 +8,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Badge } from "@perpix/ui/components/badge";
-import { Button } from "@perpix/ui/components/button";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
@@ -49,11 +49,11 @@ export const PublicApiLandingPage: FC = () => {
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-clip text-foreground">
-      <header className="sticky top-0 z-20 border-b border-glass-edge-light glass">
+      <header className="sticky top-0 z-20 border-b glass border-glass-edge-light">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             to={APP_ROUTES_KEY.app.path}
-            className="focus-ring flex min-h-touch items-center gap-2.5 rounded-control"
+            className="flex min-h-touch items-center gap-2.5 rounded-control focus-ring"
           >
             <img
               src="/android-chrome-192x192.png"
@@ -70,10 +70,16 @@ export const PublicApiLandingPage: FC = () => {
             aria-label={t("pages.developers.public.navLabel")}
             className="hidden items-center gap-5 text-subhead text-muted-foreground md:flex"
           >
-            <a href="#quickstart" className="transition-colors hover:text-foreground">
+            <a
+              href="#quickstart"
+              className="transition-colors hover:text-foreground"
+            >
               {t("pages.developers.tabs.quickstart")}
             </a>
-            <a href="#models" className="transition-colors hover:text-foreground">
+            <a
+              href="#models"
+              className="transition-colors hover:text-foreground"
+            >
               {t("pages.developers.tabs.models")}
             </a>
             <a href="#faq" className="transition-colors hover:text-foreground">
@@ -81,11 +87,7 @@ export const PublicApiLandingPage: FC = () => {
             </a>
           </nav>
 
-          <Button
-            variant="brand"
-            size="sm"
-            render={<Link to={keysPath} />}
-          >
+          <Button variant="brand" size="sm" render={<Link to={keysPath} />}>
             <KeyIcon aria-hidden="true" className="size-4" />
             <span>
               {isAuthenticated
@@ -121,11 +123,7 @@ export const PublicApiLandingPage: FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button
-              variant="brand"
-              size="lg"
-              render={<Link to={keysPath} />}
-            >
+            <Button variant="brand" size="lg" render={<Link to={keysPath} />}>
               <KeyIcon aria-hidden="true" className="size-4" />
               <span>
                 {isAuthenticated
@@ -133,14 +131,13 @@ export const PublicApiLandingPage: FC = () => {
                   : t("pages.developers.public.primaryCta")}
               </span>
             </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              render={<a href="#models" />}
+            <a
+              href="#models"
+              className={buttonVariants({ variant: "outline", size: "lg" })}
             >
               <CpuIcon aria-hidden="true" className="size-4" />
               <span>{t("pages.developers.public.secondaryCta")}</span>
-            </Button>
+            </a>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -184,10 +181,7 @@ export const PublicApiLandingPage: FC = () => {
               {t("pages.developers.public.footerDescription")}
             </Typography>
           </div>
-          <Button
-            variant="brand"
-            render={<Link to={keysPath} />}
-          >
+          <Button variant="brand" render={<Link to={keysPath} />}>
             <span>
               {isAuthenticated
                 ? t("pages.developers.public.openDashboard")
