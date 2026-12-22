@@ -41,7 +41,6 @@ const SCOPE_GROUPS: readonly {
   id: string;
   labelKey: string;
   scopes: readonly SchemaMachineScope[];
-  planGated?: boolean;
 }[] = [
   {
     id: "llm",
@@ -57,19 +56,16 @@ const SCOPE_GROUPS: readonly {
     id: "aiTask",
     labelKey: "pages.developers.scopes.aiTask",
     scopes: ["ai_task:read", "ai_task:write"],
-    planGated: true,
   },
   {
     id: "files",
     labelKey: "pages.developers.scopes.files",
     scopes: ["file_manager:read", "file_manager:write"],
-    planGated: true,
   },
   {
     id: "registry",
     labelKey: "pages.developers.scopes.registry",
     scopes: ["ai_registry:read"],
-    planGated: true,
   },
 ];
 
@@ -393,13 +389,9 @@ export const CreateApiKeyDialog: FC<Props> = ({
                     );
                   })}
                 </div>
-                {SCOPE_GROUPS.some(
-                  (g) => g.planGated && selectedGroupIds.includes(g.id),
-                ) && (
-                  <Typography variant="caption" tone="muted">
-                    {t("pages.developers.scopes.planHint")}
-                  </Typography>
-                )}
+                <Typography variant="caption" tone="muted">
+                  {t("pages.developers.scopes.planHint")}
+                </Typography>
               </div>
               {errorKey && (
                 <Alert variant="destructive" surface="solid" role="alert">
