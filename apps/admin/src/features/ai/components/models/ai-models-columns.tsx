@@ -147,8 +147,10 @@ export function useAiModelsColumns({
             <AiModelReadinessBadge row={item} />
             <span className="text-muted-foreground">
               ارائه‌دهندهٔ فعال:{" "}
-              {item.available_provider_count.toLocaleString("fa-IR")} از{" "}
-              {item.active_provider_count.toLocaleString("fa-IR")}
+              {item.available_provider_count != null &&
+              item.active_provider_count != null
+                ? `${item.available_provider_count.toLocaleString("fa-IR")} از ${item.active_provider_count.toLocaleString("fa-IR")}`
+                : "—"}
             </span>
           </div>
         ),

@@ -3,6 +3,12 @@ import { READINESS_LABEL, readinessIssues } from "../../model/model-readiness";
 import type { ModelsRow } from "../../model/types";
 
 export function AiModelReadinessBadge({ row }: { row: ModelsRow }) {
+  if (
+    row.active_provider_count == null ||
+    row.available_provider_count == null
+  ) {
+    return <Badge variant="muted">—</Badge>;
+  }
   const issues = readinessIssues(row);
   if (issues.length === 0) return <Badge variant="success">آماده فروش</Badge>;
   return (
