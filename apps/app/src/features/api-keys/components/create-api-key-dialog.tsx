@@ -17,12 +17,8 @@ import { Typography } from "@perpix/ui/components/typography";
 import { usePricingFeature } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { HttpStatus } from "@/shared/utils";
-import {
-  FetchHttpError,
-  FetchNetworkError,
-} from "@/shared/utils/custom-fetch/fetch-errors";
 import type { SchemaMachineScope } from "@/shared/api";
+import { createKeyErrorKey } from "../hooks/create-key-error";
 import { useGatewayModels } from "../hooks/use-gateway-models";
 import type { NewApiKey } from "../hooks/use-api-keys";
 import { isDailyAboveMonthly, parseLimit } from "../model/limits";
@@ -82,20 +78,8 @@ const SCOPE_GROUPS: readonly {
 
 interface Props {
   isCreating: boolean;
-  createKey: (key: NewApiKey) => Promise<string>;
+  createKey: (key: NewApiKey) => Promise<{ token: string }>;
   onClose: () => void;
-}
-
-/** The inline message for a failed create; none when offline (a toast already says so). */
-function createErrorKey(error: unknown) {
-  if (error instanceof FetchNetworkError || !navigator.onLine) return null;
-  const status =
-    error instanceof FetchHttpError ? error.response.status : undefined;
-  if (status === HttpStatus.CONFLICT)
-    return "pages.profile.apiKeys.createFailedCap";
-  if (status === HttpStatus.UPGRADE_REQUIRED)
-    return "pages.profile.apiKeys.createFailedPlan";
-  return "pages.profile.apiKeys.createFailed";
 }
 
 /** Name, preset, expiry & limits first; then the new key + ready snippet, guarded against accidental close. */
@@ -117,7 +101,7 @@ export const CreateApiKeyDialog: FC<Props> = ({
     "llm",
   ]);
   const [errorKey, setErrorKey] =
-    useState<ReturnType<typeof createErrorKey>>(null);
+    useState<ReturnType<typeof createKeyErrorKey>>(null);
   const [secret, setSecret] = useState<string | null>(null);
   const [hasCopied, setHasCopied] = useState(false);
   const [confirmingClose, setConfirmingClose] = useState(false);
@@ -174,17 +158,16 @@ export const CreateApiKeyDialog: FC<Props> = ({
     if (!canSubmit) return;
     setErrorKey(null);
     try {
-      setSecret(
-        await createKey({
-          name: name.trim(),
-          scopes: selectedScopes,
-          dailyLimit,
-          monthlyLimit,
-          expiresInDays,
-        }),
-      );
+      const created = await createKey({
+        name: name.trim(),
+        scopes: selectedScopes,
+        dailyLimit,
+        monthlyLimit,
+        expiresInDays,
+      });
+      setSecret(created.token);
     } catch (error) {
-      setErrorKey(createErrorKey(error));
+      setErrorKey(createKeyErrorKey(error));
     }
   };
 

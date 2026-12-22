@@ -1,5 +1,5 @@
 import { type FC, useState } from "react";
-import { NavLink, useLocation, useSearchParams } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import {
   ActivityIcon,
   CpuIcon,
@@ -26,10 +26,9 @@ import { type ApiKeyItem, useApiKeys } from "../hooks/use-api-keys";
 import { formatApiTokenAmount } from "../model/limits";
 import { ApiKeysListPanel } from "./api-keys-list-panel";
 import { CreateApiKeyDialog } from "./create-api-key-dialog";
-import { DevelopersFaq } from "./developers-faq";
+import { ToolPicker } from "./connect/tool-picker";
 import { EditApiKeyDialog } from "./edit-api-key-dialog";
 import { ModelsPanel } from "./models-panel";
-import { QuickstartPanel } from "./quickstart-panel";
 import { RevokeApiKeyDialog } from "./revoke-api-key-dialog";
 import { UsageLogPanel } from "./usage-log-panel";
 
@@ -78,7 +77,6 @@ export const DevelopersPage: FC = () => {
   const { t, i18n } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const numFormatter = new Intl.NumberFormat(i18n.language);
   const { pathname } = useLocation();
-  const [searchParams] = useSearchParams();
   const walletState = useWallet();
   const { openWalletCharge } = useWalletChargeDialog();
   const keys = useApiKeys();
@@ -87,7 +85,6 @@ export const DevelopersPage: FC = () => {
   const [revoking, setRevoking] = useState<ApiKeyItem | null>(null);
 
   const tab = resolveTab(pathname);
-  const selectedModel = searchParams.get("model") ?? undefined;
   const balance = walletState.data?.balance_usdmicro ?? 0;
 
   let balanceLabel = t("pages.profile.finance.loading");
@@ -135,18 +132,20 @@ export const DevelopersPage: FC = () => {
         >
           {t("pages.developers.walletCharge")}
         </Button>
-        <Button
-          variant="tinted"
-          type="button"
-          disabled={keys.activeCount >= keys.maxKeys}
-          onClick={() => setCreating(true)}
-        >
-          <PlusIcon aria-hidden="true" className="size-4" />
-          <span>{t("pages.profile.apiKeys.create")}</span>
-        </Button>
+        {tab === "keys" && (
+          <Button
+            variant="tinted"
+            type="button"
+            disabled={keys.activeCount >= keys.maxKeys}
+            onClick={() => setCreating(true)}
+          >
+            <PlusIcon aria-hidden="true" className="size-4" />
+            <span>{t("pages.profile.apiKeys.create")}</span>
+          </Button>
+        )}
       </FinancePageHeader>
 
-      {(keys.items.length > 0 || tab !== "quickstart") && (
+      {tab !== "quickstart" && (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
           <Card variant="flat" padding="sm" className="flex flex-col gap-1">
             <Typography variant="caption" tone="muted" truncate>
@@ -200,17 +199,7 @@ export const DevelopersPage: FC = () => {
         </ScrollArea>
       </nav>
 
-      {tab === "quickstart" && (
-        <>
-          <QuickstartPanel
-            selectedModel={selectedModel}
-            hasActiveKeys={keys.items.length > 0}
-            hasAnyRequest={(keys.totalMonth ?? 0) > 0}
-            onCreateKey={() => setCreating(true)}
-          />
-          <DevelopersFaq />
-        </>
-      )}
+      {tab === "quickstart" && <ToolPicker />}
       {tab === "keys" && (
         <ApiKeysListPanel
           items={keys.items}

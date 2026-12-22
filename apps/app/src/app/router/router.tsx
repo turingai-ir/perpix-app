@@ -244,6 +244,14 @@ export const router = createBrowserRouter([
             },
           },
           {
+            path: APP_ROUTES_KEY.developers.connect.path,
+            lazy: lazyPage(() => import("@/pages/developers/connect/page")),
+            handle: {
+              title: APP_ROUTES_KEY.developers.connect.meta.title,
+              description: APP_ROUTES_KEY.developers.connect.meta.description,
+            },
+          },
+          {
             path: APP_ROUTES_KEY.developers.keys.path,
             lazy: lazyPage(() => import("@/pages/developers/page")),
             handle: {

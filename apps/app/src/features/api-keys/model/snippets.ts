@@ -83,8 +83,8 @@ export const TOOL_SNIPPET_OPTIONS: readonly ToolSnippetOption[] = [
     category: "agent",
     kindLabel: "CLI",
     baseUrl: OPENAI_BASE_URL,
-    configPath: "opencode.json",
-    shells: ["config"],
+    configPath: "~/.config/opencode/opencode.json",
+    shells: ["bash", "powershell", "config"],
     hasTroubleshooting: true,
   },
   {
@@ -165,9 +165,10 @@ function writeFileAndRun(
   run: (file: string) => string,
 ): string {
   if (shell === "powershell") {
-    const file = `"$HOME\\${folder}\\${fileName}"`;
+    const directory = `$HOME\\${folder.replace(/\//g, "\\")}`;
+    const file = `"${directory}\\${fileName}"`;
     return [
-      `New-Item -ItemType Directory -Force "$HOME\\${folder}" | Out-Null`,
+      `New-Item -ItemType Directory -Force "${directory}" | Out-Null`,
       `@'`,
       content,
       // Windows PowerShell's utf8 adds a BOM, which JSON and TOML parsers reject; the content is plain ASCII.
@@ -258,29 +259,35 @@ export function buildToolSnippet(
         `Model ID:     ${model}`,
       ].join("\n");
 
-    case "opencode":
-      return JSON.stringify(
+    case "opencode": {
+      const config = JSON.stringify(
         {
           $schema: "https://opencode.ai/config.json",
+          model: `perpix/${model}`,
           provider: {
             perpix: {
               npm: "@ai-sdk/openai-compatible",
               name: "PerPix",
-              options: {
-                baseURL: OPENAI_BASE_URL,
-                apiKey: key,
-              },
-              models: {
-                [model]: {
-                  name: model,
-                },
-              },
+              options: { baseURL: OPENAI_BASE_URL, apiKey: key },
+              models: { [model]: { name: model } },
             },
           },
         },
         null,
         2,
       );
+      if (effectiveShell === "config") return config;
+      return writeFileAndRun(
+        effectiveShell,
+        ".config/opencode",
+        "perpix.json",
+        config,
+        (file) =>
+          effectiveShell === "powershell"
+            ? `$env:OPENCODE_CONFIG = ${file}; opencode`
+            : `OPENCODE_CONFIG=${file} opencode`,
+      );
+    }
 
     case "goose":
       if (effectiveShell === "powershell") {
@@ -375,3 +382,15 @@ export function buildVerifySnippet(
   }
   return `curl -H "Authorization: Bearer ${key}" ${OPENAI_BASE_URL}/models`;
 }
+
+/** Which troubleshooting tips each tool has under `quickstart.tools.<tool>`. */
+export const TOOL_TIPS: Partial<Record<ToolSnippetId, readonly string[]>> = {
+  "claude-code": ["tip1", "tip2"],
+  codex: ["tip1", "tip2"],
+  cursor: ["tip1", "tip2"],
+  cline: ["tip1", "tip2"],
+  opencode: ["tip1", "tip2"],
+  goose: ["tip1", "tip2"],
+  generic: ["tip1", "tip2"],
+  curl: ["tip1"],
+};

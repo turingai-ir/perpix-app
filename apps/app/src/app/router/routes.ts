@@ -39,6 +39,13 @@ export const APP_ROUTES_KEY = {
       title: "pages.developers.title",
       description: "pages.developers.metaDescription",
     },
+    connect: {
+      path: "/developers/connect/:tool",
+      meta: {
+        title: "pages.developers.connect.metaTitle",
+        description: "pages.developers.metaDescription",
+      },
+    },
     keys: {
       path: "/developers/keys",
       meta: {

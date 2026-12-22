@@ -37,6 +37,7 @@ import {
   OPENAI_BASE_URL,
   resolveShellForTool,
   TOOL_SNIPPET_OPTIONS,
+  TOOL_TIPS,
   type ShellKind,
   type ToolSnippetId,
   type ToolSnippetOption,
@@ -60,17 +61,6 @@ const TOOL_STEPS: Record<ToolSnippetId, readonly string[]> = {
   curl: ["step1", "step2"],
   "anthropic-sdk": ["step1", "step2"],
   "openai-sdk": ["step1", "step2"],
-};
-
-const TOOL_TIPS: Partial<Record<ToolSnippetId, readonly string[]>> = {
-  "claude-code": ["tip1", "tip2"],
-  codex: ["tip1", "tip2"],
-  cursor: ["tip1", "tip2"],
-  cline: ["tip1", "tip2"],
-  opencode: ["tip1", "tip2"],
-  goose: ["tip1", "tip2"],
-  generic: ["tip1", "tip2"],
-  curl: ["tip1"],
 };
 
 const AGENT_TOOLS = TOOL_SNIPPET_OPTIONS.filter((t) => t.category === "agent");

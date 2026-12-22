@@ -32,6 +32,12 @@ async function fetchAllTokens(signal: AbortSignal) {
   return tokens;
 }
 
+/** One cache entry for every reader of the key list. */
+export const allTokensQuery = {
+  queryKey: ["get", "/api/v1/auth/api-tokens", "all"],
+  queryFn: ({ signal }: { signal: AbortSignal }) => fetchAllTokens(signal),
+};
+
 export interface NewApiKey {
   name: string;
   scopes?: readonly SchemaMachineScope[];
@@ -50,10 +56,7 @@ export interface UpdateApiKey {
 /** The user's live LLM API keys with what each spent today and this Persian month. */
 export function useApiKeys() {
   const { useQuery, useMutation } = useReactQueryApi();
-  const keys = useTanstackQuery({
-    queryKey: ["get", "/api/v1/auth/api-tokens", "all"],
-    queryFn: ({ signal }) => fetchAllTokens(signal),
-  });
+  const keys = useTanstackQuery(allTokensQuery);
   const usage = useQuery("get", "/api/v1/llm-gateway/keys/usage");
   const create = useMutation("post", "/api/v1/auth/api-tokens");
   const update = useMutation("patch", "/api/v1/auth/api-tokens/{token_uuid}");
@@ -117,7 +120,7 @@ export function useApiKeys() {
     isCreating: create.isPending,
     isUpdating: update.isPending,
     isRevoking: revoke.isPending,
-    /** Resolves to the raw key, which core-api returns this once only. */
+    /** Resolves to the new key with its raw `token`, which core-api returns this once only. */
     createKey: async ({
       name,
       scopes = [LLM_SCOPE],
@@ -135,7 +138,7 @@ export function useApiKeys() {
         },
       });
       await refresh();
-      return created.token;
+      return { uuid: created.uuid, token: created.token };
     },
     updateKey: async ({ uuid, name, dailyLimit, monthlyLimit }: UpdateApiKey) => {
       await update.mutateAsync({

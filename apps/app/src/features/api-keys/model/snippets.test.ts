@@ -55,7 +55,9 @@ describe("api-keys snippets model", () => {
     expect(cline).toContain(key);
     expect(cline).toContain(model);
 
-    const opencode = JSON.parse(buildToolSnippet("opencode", key, model));
+    const opencode = JSON.parse(
+      buildToolSnippet("opencode", key, model, "config"),
+    );
     expect(opencode.provider.perpix.options.baseURL).toBe(OPENAI_BASE_URL);
     expect(opencode.provider.perpix.options.apiKey).toBe(key);
     expect(opencode.provider.perpix.models[model]).toEqual({ name: model });
@@ -91,7 +93,7 @@ describe("api-keys snippets model", () => {
 
   it("falls back to a supported shell when an unsupported shell is requested", () => {
     expect(resolveShellForTool("codex", "config")).toBe("bash");
-    expect(resolveShellForTool("opencode", "powershell")).toBe("config");
+    expect(resolveShellForTool("cursor", "powershell")).toBe("config");
     expect(resolveShellForTool("claude-code", "config")).toBe("config");
   });
 
