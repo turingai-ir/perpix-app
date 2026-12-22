@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { SparklesIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
+import { AllowedModelsPicker } from "./allowed-models-picker";
 import { useSubscriptionActions } from "../hooks/use-subscription-actions";
 import {
   Dialog,
@@ -23,6 +24,7 @@ import {
 import type { PlansRowItem } from "../hooks/use-plans-list";
 import {
   hasStudioScopes,
+  parseModelNames,
   parseScopes,
   parseLimitField,
   toPlanSettings,
@@ -160,10 +162,7 @@ function PlanFormContent({
       transcriptMonthlyMinutes: parsedMonthlyMinutes,
     });
 
-    const allowedModels = allowedModelsStr
-      .split(",")
-      .map((m) => m.trim())
-      .filter(Boolean);
+    const allowedModels = parseModelNames(allowedModelsStr);
 
     try {
       if (isEdit && initialPlan) {
@@ -358,6 +357,12 @@ function PlanFormContent({
           placeholder="ai:chat, ai:image"
           dir="ltr"
         />
+        <p className="text-xs text-muted-foreground">
+          {t("features.subscriptions.plans.hints.scopes", {
+            defaultValue:
+              "این دسترسی‌ها فقط برای ورود از مرورگر اعمال می‌شود. کلیدهای API با کیف پول کار می‌کنند و به اشتراک نیاز ندارند.",
+          })}
+        </p>
       </div>
 
       {isDefault && kind === "core" && (
@@ -375,6 +380,16 @@ function PlanFormContent({
             placeholder="gpt-4o, claude-3-5-sonnet"
             dir="ltr"
           />
+          <AllowedModelsPicker
+            selected={parseModelNames(allowedModelsStr)}
+            onChange={(names) => setAllowedModelsStr(names.join(", "))}
+          />
+          <p className="text-xs text-muted-foreground">
+            {t("features.subscriptions.plans.hints.allowedModels", {
+              defaultValue:
+                "کاربران بدون اشتراک و کاربران API فقط به این مدل‌ها دسترسی دارند. مدل رونویسی استودیو و مدل‌های تصویر و ویدیو را هم اینجا اضافه کنید و مطمئن شوید قیمت دارند.",
+            })}
+          </p>
         </div>
       )}
 
@@ -421,6 +436,12 @@ function PlanFormContent({
           </label>
           <p className="text-xs text-muted-foreground" dir="ltr">
             studio:read, studio:write
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {t("features.subscriptions.plans.settings.studio.apiNote", {
+              defaultValue:
+                "این محدودیت‌ها برای استفاده داخل برنامه است. فراخوانی از طریق API با کیف پول انجام می‌شود (۵۰ رونویسی در روز، حداکثر ۳۰ دقیقه برای هر فایل).",
+            })}
           </p>
 
           <div className="space-y-1.5">

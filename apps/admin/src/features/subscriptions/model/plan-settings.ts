@@ -65,3 +65,21 @@ export const toPlanSettings = (
       transcript_monthly_minutes_limit: studio.transcriptMonthlyMinutes ?? 0,
     },
   }) as PlanSettings;
+
+/** The model names with `name` added, or removed when already there. */
+export function toggleModelName(
+  names: readonly string[],
+  name: string,
+): string[] {
+  return names.includes(name)
+    ? names.filter((current) => current !== name)
+    : [...names, name];
+}
+
+/** The comma-separated model names of the free-tier field, without blanks. */
+export function parseModelNames(value: string): string[] {
+  return value
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+}
