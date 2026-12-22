@@ -1365,6 +1365,23 @@ export interface paths {
     readonly patch: operations["admin_ai_registry_update_provider_link"];
     readonly trace?: never;
   };
+  readonly "/api/admin/v1/llm-gateway/model-imports": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Create or update a model, its provider links and their LLM prices in one transaction */
+    readonly post: operations["admin_llm_gateway_import_model_route"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/admin/v1/llm-gateway/models/{ai_model_id}/links": {
     readonly parameters: {
       readonly query?: never;
@@ -3478,6 +3495,56 @@ export interface components {
        * Format: date-time
        */
       readonly created_at: string;
+    };
+    /**
+     * ModelImportProviderSchema
+     * @description One provider link of the imported model, with the LLM price when it is an LLM link.
+     */
+    readonly ModelImportProviderSchema: {
+      /**
+       * Ai Provider Uuid
+       * Format: uuid
+       */
+      readonly ai_provider_uuid: string;
+      /**
+       * Priority
+       * @default 10
+       */
+      readonly priority: number;
+      /**
+       * Is Active
+       * @default true
+       */
+      readonly is_active: boolean;
+      /** Modes */
+      readonly modes?: {
+        readonly [key: string]: unknown;
+      };
+      /** Workflow Modes */
+      readonly workflow_modes?: readonly string[];
+      readonly llm_pricing?: components["schemas"]["LinkPricingSchema"] | null;
+    };
+    /** ModelImportResultSchema */
+    readonly ModelImportResultSchema: {
+      /**
+       * Ai Model Uuid
+       * Format: uuid
+       */
+      readonly ai_model_uuid: string;
+    };
+    /**
+     * ModelImportSchema
+     * @description A model, its provider links and their LLM prices, applied together or not at all.
+     */
+    readonly ModelImportSchema: {
+      /**
+       * Ai Model Uuid
+       * @description The model to update; omitted, a new model is created.
+       */
+      readonly ai_model_uuid?: string | null;
+      readonly model: components["schemas"]["AiRegistryModelCreateRequest"];
+      /** Providers */
+      readonly providers?: readonly components["schemas"]["ModelImportProviderSchema"][];
     };
     /** ModelsRow */
     readonly ModelsRow: {
@@ -6366,6 +6433,12 @@ export type SchemaLlmUsageReportSchema =
 export type SchemaLlmUserUsageSchema =
   components["schemas"]["LlmUserUsageSchema"];
 export type SchemaMessageRow = components["schemas"]["MessageRow"];
+export type SchemaModelImportProviderSchema =
+  components["schemas"]["ModelImportProviderSchema"];
+export type SchemaModelImportResultSchema =
+  components["schemas"]["ModelImportResultSchema"];
+export type SchemaModelImportSchema =
+  components["schemas"]["ModelImportSchema"];
 export type SchemaModelsRow = components["schemas"]["ModelsRow"];
 export type SchemaPaymentFinancialStatus =
   components["schemas"]["PaymentFinancialStatus"];
@@ -10786,6 +10859,48 @@ export interface operations {
         };
         content: {
           readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly admin_llm_gateway_import_model_route: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ModelImportSchema"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ModelImportResultSchema"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LlmErrorResponse"];
+        };
+      };
+      /** @description Unprocessable Content */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["LlmErrorResponse"];
         };
       };
     };
