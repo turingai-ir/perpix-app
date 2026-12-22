@@ -19,6 +19,7 @@ import { useAiRegistryReports } from "../../hooks/use-ai-registry-reports";
 import { useAiModelActions } from "../../hooks/use-ai-model-actions";
 import { AiModelFormDialog } from "./ai-model-form-dialog";
 import { AiModelsOrderDialog } from "./ai-models-order-dialog";
+import { AiModelImportDialog } from "./ai-model-import-dialog";
 import { APP_ROUTES_KEY } from "@/router/routes";
 import { useTableQuery } from "@/hooks/use-table-query";
 import {
@@ -56,6 +57,7 @@ export function AiModelsListPage() {
   );
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(false);
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
 
   const {
     page,
@@ -319,6 +321,14 @@ export function AiModelsListPage() {
           <div className="flex flex-wrap gap-2 self-start sm:self-auto">
             <Button
               variant="outline"
+              onClick={() => setIsImportDialogOpen(true)}
+              className="gap-2"
+            >
+              <LinkIcon className="size-4" />
+              وارد کردن از JSON
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setIsOrderDialogOpen(true)}
               className="gap-2"
             >
@@ -482,6 +492,12 @@ export function AiModelsListPage() {
         emptyMessage={t("features.ai.models.empty", {
           defaultValue: "مدلی یافت نشد.",
         })}
+      />
+
+      <AiModelImportDialog
+        open={isImportDialogOpen}
+        onOpenChange={setIsImportDialogOpen}
+        onDone={() => void refetch()}
       />
 
       <AiModelsOrderDialog
