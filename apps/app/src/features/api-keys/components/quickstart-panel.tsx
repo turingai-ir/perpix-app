@@ -1,6 +1,14 @@
 import { useState, type FC } from "react";
 import { Link } from "react-router";
-import { ActivityIcon, CpuIcon, PlusIcon } from "@animateicons/react/lucide";
+import {
+  ActivityIcon,
+  CircleCheckIcon,
+  CpuIcon,
+  LockKeyholeIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  ShieldCheckIcon,
+} from "@animateicons/react/lucide";
 
 import { Alert, AlertDescription } from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
@@ -10,25 +18,50 @@ import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { useGatewayModels } from "../hooks/use-gateway-models";
 import {
   buildToolSnippet,
   GATEWAY_BASE_URL,
   IS_GATEWAY_URL_CONFIGURED,
   OPENAI_BASE_URL,
   TOOL_SNIPPET_OPTIONS,
+  type ShellKind,
   type ToolSnippetId,
 } from "../model/snippets";
 import { CopyButton } from "./copy-button";
 
 interface Props {
   selectedModel?: string;
+  hasActiveKeys: boolean;
+  hasAnyRequest: boolean;
   onCreateKey: () => void;
 }
 
-export const QuickstartPanel: FC<Props> = ({ selectedModel, onCreateKey }) => {
+export const QuickstartPanel: FC<Props> = ({
+  selectedModel,
+  hasActiveKeys,
+  hasAnyRequest,
+  onCreateKey,
+}) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const modelsQuery = useGatewayModels();
   const [tool, setTool] = useState<ToolSnippetId>("claude-code");
-  const snippet = buildToolSnippet(tool, undefined, selectedModel);
+  const [shell, setShell] = useState<ShellKind>("bash");
+
+  const defaultModel = selectedModel ?? modelsQuery.data?.[0]?.name;
+  const effectiveShell =
+    shell === "config" && tool !== "claude-code" ? "bash" : shell;
+  const snippet = buildToolSnippet(
+    tool,
+    undefined,
+    defaultModel,
+    effectiveShell,
+  );
+  const showShellPicker =
+    tool === "claude-code" ||
+    tool === "codex" ||
+    tool === "cursor" ||
+    tool === "curl";
 
   return (
     <div className="flex flex-col gap-5">
@@ -36,6 +69,24 @@ export const QuickstartPanel: FC<Props> = ({ selectedModel, onCreateKey }) => {
         <Alert variant="warning" surface="solid">
           <AlertDescription>
             {t("pages.developers.quickstart.urlUnsetNotice")}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {hasActiveKeys && (
+        <Alert
+          variant={hasAnyRequest ? "success" : "info"}
+          surface="solid"
+          icon={
+            hasAnyRequest ? (
+              <CircleCheckIcon aria-hidden="true" />
+            ) : undefined
+          }
+        >
+          <AlertDescription>
+            {hasAnyRequest
+              ? t("pages.developers.quickstart.firstCallReceived")
+              : `${t("pages.developers.quickstart.waitingFirstCall")} ${t("pages.developers.quickstart.firstCallHint")}`}
           </AlertDescription>
         </Alert>
       )}
@@ -152,6 +203,33 @@ export const QuickstartPanel: FC<Props> = ({ selectedModel, onCreateKey }) => {
             </Chip>
           ))}
         </ChipGroup>
+        {showShellPicker && (
+          <div className="flex flex-wrap gap-2">
+            <Chip
+              variant={effectiveShell === "bash" ? "outline" : "flat"}
+              size="sm"
+              onClick={() => setShell("bash")}
+            >
+              {t("pages.developers.quickstart.shellBash")}
+            </Chip>
+            <Chip
+              variant={effectiveShell === "powershell" ? "outline" : "flat"}
+              size="sm"
+              onClick={() => setShell("powershell")}
+            >
+              {t("pages.developers.quickstart.shellPowerShell")}
+            </Chip>
+            {tool === "claude-code" && (
+              <Chip
+                variant={effectiveShell === "config" ? "outline" : "flat"}
+                size="sm"
+                onClick={() => setShell("config")}
+              >
+                {t("pages.developers.quickstart.shellConfig")}
+              </Chip>
+            )}
+          </div>
+        )}
         <pre
           dir="ltr"
           className="overflow-x-auto rounded-control bg-muted p-4 text-footnote leading-relaxed select-text"
@@ -159,6 +237,42 @@ export const QuickstartPanel: FC<Props> = ({ selectedModel, onCreateKey }) => {
           <code>{snippet}</code>
         </pre>
       </Card>
+
+      <div className="grid gap-3 md:grid-cols-3">
+        <Card variant="flat" padding="default" className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 text-primary">
+            <LockKeyholeIcon aria-hidden="true" className="size-4 shrink-0" />
+            <Typography variant="subhead" weight="semibold">
+              {t("pages.developers.quickstart.trustNoPromptTitle")}
+            </Typography>
+          </div>
+          <Typography variant="footnote" tone="muted">
+            {t("pages.developers.quickstart.trustNoPromptDesc")}
+          </Typography>
+        </Card>
+        <Card variant="flat" padding="default" className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 text-success">
+            <ShieldCheckIcon aria-hidden="true" className="size-4 shrink-0" />
+            <Typography variant="subhead" weight="semibold">
+              {t("pages.developers.quickstart.trustZeroChargeTitle")}
+            </Typography>
+          </div>
+          <Typography variant="footnote" tone="muted">
+            {t("pages.developers.quickstart.trustZeroChargeDesc")}
+          </Typography>
+        </Card>
+        <Card variant="flat" padding="default" className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 text-primary">
+            <RefreshCwIcon aria-hidden="true" className="size-4 shrink-0" />
+            <Typography variant="subhead" weight="semibold">
+              {t("pages.developers.quickstart.trustFailoverTitle")}
+            </Typography>
+          </div>
+          <Typography variant="footnote" tone="muted">
+            {t("pages.developers.quickstart.trustFailoverDesc")}
+          </Typography>
+        </Card>
+      </div>
     </div>
   );
 };

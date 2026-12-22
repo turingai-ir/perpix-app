@@ -10,6 +10,7 @@ import { NumericFormat } from "react-number-format";
 import z from "zod";
 
 import { Alert, AlertDescription } from "@perpix/ui/components/alert";
+import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import {
   Form,
@@ -31,10 +32,16 @@ import {
 
 const PRESET_AMOUNTS = [500, 2_000, 5_000, 10_000] as const;
 
+type TopupTier = {
+  from_amount_usdmicro: number;
+  discount_percent: number;
+};
+
 type TokenAmountStepProps = {
   balance: string;
   /** The charge range the server allows, in micro-USD. */
   limits: { minUsdmicro: number; maxUsdmicro: number };
+  tiers?: readonly TopupTier[];
   initialAmount: string;
   isError: boolean;
   isPending: boolean;
@@ -43,6 +50,24 @@ type TokenAmountStepProps = {
   onRetry: () => void;
   onSubmit: (amount: string) => Promise<void>;
 };
+
+function tierDiscountForTokens(
+  amountTokens: number,
+  tiers?: readonly TopupTier[],
+): number {
+  if (!tiers?.length) return 0;
+  const amountUsdmicro = amountTokens * 1000;
+  let best = 0;
+  for (const tier of tiers) {
+    if (
+      amountUsdmicro >= tier.from_amount_usdmicro &&
+      tier.discount_percent > best
+    ) {
+      best = tier.discount_percent;
+    }
+  }
+  return best;
+}
 
 export function TokenAmountStep(props: TokenAmountStepProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -147,26 +172,36 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             </FormItem>
           )}
         />
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PRESET_AMOUNTS.filter(
             (amount) => amount >= minTokens && amount <= maxTokens,
-          ).map((amount) => (
-            <Button
-              key={amount}
-              type="button"
-              variant={
-                selectedAmount === String(amount) ? "tinted" : "outline"
-              }
-              className="h-11 transition-transform duration-150 active:scale-[0.97]"
-              onClick={() =>
-                form.setValue("amount", String(amount), {
-                  shouldValidate: true,
-                })
-              }
-            >
-              {formatLocalizedNumber({ value: amount })} {t("common.token")}
-            </Button>
-          ))}
+          ).map((amount) => {
+            const discount = tierDiscountForTokens(amount, props.tiers);
+            return (
+              <Button
+                key={amount}
+                type="button"
+                variant={
+                  selectedAmount === String(amount) ? "tinted" : "outline"
+                }
+                className="relative flex h-auto min-h-11 flex-col gap-0.5 py-2 transition-transform duration-150 active:scale-[0.97]"
+                onClick={() =>
+                  form.setValue("amount", String(amount), {
+                    shouldValidate: true,
+                  })
+                }
+              >
+                <span className="tabular-nums">
+                  {formatLocalizedNumber({ value: amount })} {t("common.token")}
+                </span>
+                {discount > 0 ? (
+                  <Badge variant="success" size="sm">
+                    {formatLocalizedNumber({ value: discount })}٪
+                  </Badge>
+                ) : null}
+              </Button>
+            );
+          })}
         </div>
         {props.isError ? (
           <div

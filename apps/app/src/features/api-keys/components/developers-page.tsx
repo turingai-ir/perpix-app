@@ -130,7 +130,7 @@ export const DevelopersPage: FC = () => {
           variant="outline"
           type="button"
           disabled={!walletState.isSuccess}
-          onClick={() => openWalletCharge()}
+          onClick={() => openWalletCharge(undefined, "2000")}
         >
           {t("pages.developers.walletCharge")}
         </Button>
@@ -200,6 +200,8 @@ export const DevelopersPage: FC = () => {
       {tab === "quickstart" && (
         <QuickstartPanel
           selectedModel={selectedModel}
+          hasActiveKeys={keys.items.length > 0}
+          hasAnyRequest={(keys.totalMonth ?? 0) > 0}
           onCreateKey={() => setCreating(true)}
         />
       )}

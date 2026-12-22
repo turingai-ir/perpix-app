@@ -1,10 +1,11 @@
-import { useState, type FC } from "react";
+import { lazy, Suspense, useState, type FC } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@animateicons/react/lucide";
 
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Chip } from "@perpix/ui/components/chip";
+import { Skeleton } from "@perpix/ui/components/skeleton";
 import {
   Table,
   TableBody,
@@ -25,9 +26,13 @@ import {
 } from "@/shared/components/finance";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { useExchangeRate } from "../hooks/use-exchange-rate";
+import { useGatewayDailyUsage } from "../hooks/use-gateway-daily-usage";
 import { useGatewayRequests } from "../hooks/use-gateway-requests";
-import { formatApiTokenAmount } from "../model/limits";
+import { formatApiTokenAmount, formatTomanFromUsdmicro } from "../model/limits";
+import { CopyButton } from "./copy-button";
 
+const LazyUsageCharts = lazy(() => import("./usage-charts"));
 const PAGE_SIZE = 20;
 
 interface Props {
@@ -69,6 +74,9 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
     offset,
     limit: PAGE_SIZE,
   });
+  const dailyQuery = useGatewayDailyUsage(14);
+  const fxQuery = useExchangeRate();
+  const irrPerUsd = fxQuery.data?.irr_per_usd;
 
   const dateTimeFormatter = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: "short",
@@ -101,6 +109,12 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
           {t("pages.developers.usage.description")}
         </Typography>
       </div>
+
+      {dailyQuery.data && dailyQuery.data.total_requests > 0 && (
+        <Suspense fallback={<Skeleton className="h-56 w-full rounded-card" />}>
+          <LazyUsageCharts report={dailyQuery.data} irrPerUsd={irrPerUsd} />
+        </Suspense>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {(
@@ -137,6 +151,9 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
                 item.input_tokens !== null && item.output_tokens !== null
                   ? `${numFormatter.format(item.input_tokens)} / ${numFormatter.format(item.output_tokens)}`
                   : "—";
+              const costUsdmicro =
+                item.settled_amount_usdmicro ?? item.cost_usdmicro;
+              const toman = formatTomanFromUsdmicro(costUsdmicro, irrPerUsd);
               return (
                 <Card
                   key={item.generation_uuid}
@@ -165,21 +182,33 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
                     <span className="text-muted-foreground tabular-nums">
                       <bdi>{tokensText}</bdi>
                     </span>
-                    <span className="font-semibold tabular-nums">
-                      <bdi>
-                        {formatApiTokenAmount(
-                          item.settled_amount_usdmicro ?? item.cost_usdmicro,
-                          { maxDecimals: 3 },
-                        )}
-                      </bdi>
-                    </span>
+                    <div className="flex flex-col items-end">
+                      <span className="font-semibold tabular-nums">
+                        <bdi>
+                          {formatApiTokenAmount(costUsdmicro, {
+                            maxDecimals: 3,
+                          })}
+                        </bdi>
+                      </span>
+                      {toman && (
+                        <span className="text-caption text-muted-foreground tabular-nums">
+                          {t("pages.developers.pricing.tomanApprox", {
+                            amount: toman,
+                          })}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </Card>
               );
             })}
           </div>
 
-          <Card variant="flat" padding="none" className="hidden overflow-x-auto md:block">
+          <Card
+            variant="flat"
+            padding="none"
+            className="hidden overflow-x-auto md:block"
+          >
             <Table>
               <TableHeader>
                 <TableRow>
@@ -201,6 +230,12 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
                     item.input_tokens !== null && item.output_tokens !== null
                       ? `${numFormatter.format(item.input_tokens)} / ${numFormatter.format(item.output_tokens)}`
                       : "—";
+                  const costUsdmicro =
+                    item.settled_amount_usdmicro ?? item.cost_usdmicro;
+                  const toman = formatTomanFromUsdmicro(
+                    costUsdmicro,
+                    irrPerUsd,
+                  );
                   return (
                     <TableRow key={item.generation_uuid}>
                       <TableCell className="whitespace-nowrap">
@@ -215,6 +250,17 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
                         <code dir="ltr" className="text-footnote">
                           {item.model_name}
                         </code>
+                        <div className="mt-1">
+                          <CopyButton
+                            value={item.generation_uuid}
+                            label={item.generation_uuid.slice(-8)}
+                            copiedLabel={t(
+                              "pages.developers.usage.copiedReceipt",
+                            )}
+                            variant="ghost"
+                            size="xs"
+                          />
+                        </div>
                       </TableCell>
                       <TableCell className="tabular-nums">
                         <bdi>{tokensText}</bdi>
@@ -226,13 +272,21 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
                           </div>
                         ) : null}
                       </TableCell>
-                      <TableCell className="font-semibold tabular-nums">
-                        <bdi>
-                          {formatApiTokenAmount(
-                            item.settled_amount_usdmicro ?? item.cost_usdmicro,
-                            { maxDecimals: 3 },
-                          )}
-                        </bdi>
+                      <TableCell className="tabular-nums">
+                        <div className="font-semibold">
+                          <bdi>
+                            {formatApiTokenAmount(costUsdmicro, {
+                              maxDecimals: 3,
+                            })}
+                          </bdi>
+                        </div>
+                        {toman && (
+                          <div className="text-caption text-muted-foreground">
+                            {t("pages.developers.pricing.tomanApprox", {
+                              amount: toman,
+                            })}
+                          </div>
+                        )}
                       </TableCell>
                       <TableCell>
                         <Badge variant={meta.variant} size="sm">

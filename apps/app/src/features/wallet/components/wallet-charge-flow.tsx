@@ -21,6 +21,7 @@ type WalletChargeFlowProps = {
   requiresSubscription: boolean;
   onOpenPricing: () => void;
   reason?: WalletChargeReason;
+  suggestedAmountTokens?: string;
 };
 
 // The flow mounts only while the dialog is open, so the last amount lives outside it: reopening after the
@@ -34,6 +35,7 @@ export function WalletChargeFlow({
   requiresSubscription,
   onOpenPricing,
   reason,
+  suggestedAmountTokens,
 }: WalletChargeFlowProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const chargeWalletState = useChargeWallet();
@@ -81,7 +83,13 @@ export function WalletChargeFlow({
           minUsdmicro: policy.data.min_amount_usdmicro,
           maxUsdmicro: policy.data.max_amount_usdmicro,
         }}
-        initialAmount={amount}
+        tiers={
+          policy.data.tiers as readonly {
+            from_amount_usdmicro: number;
+            discount_percent: number;
+          }[]
+        }
+        initialAmount={suggestedAmountTokens || amount}
         isError={chargeWalletState.isError}
         isPending={chargeWalletState.isPending}
         notice={

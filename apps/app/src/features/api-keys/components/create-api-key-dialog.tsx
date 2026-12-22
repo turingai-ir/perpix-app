@@ -330,7 +330,10 @@ export const CreateApiKeyDialog: FC<Props> = ({
                         size="sm"
                         onClick={() => {
                           onClose();
-                          openPricingFeature();
+                          openPricingFeature({
+                            kind: "core",
+                            requiredScopes: ["llm_gateway:write"],
+                          });
                         }}
                       >
                         {t("pages.profile.apiKeys.upgradePlan")}

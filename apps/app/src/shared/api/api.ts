@@ -921,6 +921,23 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/currency-exchange-rate": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** Latest published USDMICRO to IRR exchange rate for transparent pricing */
+        readonly get: operations["public_exchange_rate_latest"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/payment-events": {
         readonly parameters: {
             readonly query?: never;
@@ -1425,6 +1442,23 @@ export interface paths {
         };
         /** Your recent LLM gateway requests, newest first */
         readonly get: operations["llm_gateway_requests"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/llm-gateway/usage/daily": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** Your daily LLM gateway spend, status counts, and per-model breakdown */
+        readonly get: operations["llm_gateway_usage_daily"];
         readonly put?: never;
         readonly post?: never;
         readonly delete?: never;
@@ -2099,6 +2133,11 @@ export interface components {
             /** Csrf Token */
             readonly csrf_token: string;
         };
+        /**
+         * CurrencyUnitEnum
+         * @enum {string}
+         */
+        readonly CurrencyUnitEnum: "USD" | "IRR" | "USDMICRO";
         /** Decoration */
         readonly Decoration: {
             /**
@@ -2804,6 +2843,45 @@ export interface components {
          * @enum {string}
          */
         readonly LlmRequestStatusEnum: "RESERVED" | "SETTLED" | "RELEASED";
+        /** LlmUserDailyUsagePointResponse */
+        readonly LlmUserDailyUsagePointResponse: {
+            /** Date */
+            readonly date: string;
+            /** Requests */
+            readonly requests: number;
+            /** Settled */
+            readonly settled: number;
+            /** Released */
+            readonly released: number;
+            /** Charged Usdmicro */
+            readonly charged_usdmicro: number;
+        };
+        /** LlmUserDailyUsageResponse */
+        readonly LlmUserDailyUsageResponse: {
+            /** Days */
+            readonly days: number;
+            /** Total Requests */
+            readonly total_requests: number;
+            /** Total Settled */
+            readonly total_settled: number;
+            /** Total Released */
+            readonly total_released: number;
+            /** Total Charged Usdmicro */
+            readonly total_charged_usdmicro: number;
+            /** Daily */
+            readonly daily: readonly components["schemas"]["LlmUserDailyUsagePointResponse"][];
+            /** By Model */
+            readonly by_model: readonly components["schemas"]["LlmUserModelUsageResponse"][];
+        };
+        /** LlmUserModelUsageResponse */
+        readonly LlmUserModelUsageResponse: {
+            /** Model Name */
+            readonly model_name: string;
+            /** Requests */
+            readonly requests: number;
+            /** Charged Usdmicro */
+            readonly charged_usdmicro: number;
+        };
         /**
          * LoginRequest
          * @example {
@@ -2977,6 +3055,20 @@ export interface components {
          */
         readonly PlanSettings: {
             readonly studio?: components["schemas"]["StudioPlanSettings"];
+        };
+        /** PublicExchangeRateResponse */
+        readonly PublicExchangeRateResponse: {
+            readonly from_currency: components["schemas"]["CurrencyUnitEnum"];
+            readonly to_currency: components["schemas"]["CurrencyUnitEnum"];
+            /** Value */
+            readonly value: string;
+            /** Irr Per Usd */
+            readonly irr_per_usd: number;
+            /**
+             * Date
+             * Format: date-time
+             */
+            readonly date: string;
         };
         /**
          * RawWordRequest
@@ -3609,6 +3701,10 @@ export interface components {
             readonly amount_usdmicro: number;
             /** Discount Irr */
             readonly discount_irr: number | null;
+            /** Base Price Irr */
+            readonly base_price_irr?: number | null;
+            /** Payable Irr */
+            readonly payable_irr?: number | null;
             readonly next_tier: components["schemas"]["TopupNextTierResponse"] | null;
         };
         /** TopupTierSchema */
@@ -4106,6 +4202,7 @@ export type SchemaCreateApiTokenRequest = components['schemas']['CreateApiTokenR
 export type SchemaCreateDesignRequest = components['schemas']['CreateDesignRequest'];
 export type SchemaCreatedApiTokenResponse = components['schemas']['CreatedApiTokenResponse'];
 export type SchemaCsrfResponse = components['schemas']['CsrfResponse'];
+export type SchemaCurrencyUnitEnum = components['schemas']['CurrencyUnitEnum'];
 export type SchemaDecoration = components['schemas']['Decoration'];
 export type SchemaDecorationSelect = components['schemas']['DecorationSelect'];
 export type SchemaDesignListResponse = components['schemas']['DesignListResponse'];
@@ -4157,6 +4254,9 @@ export type SchemaLlmPublicModelResponse = components['schemas']['LlmPublicModel
 export type SchemaLlmRequestLogListResponse = components['schemas']['LlmRequestLogListResponse'];
 export type SchemaLlmRequestLogResponse = components['schemas']['LlmRequestLogResponse'];
 export type SchemaLlmRequestStatusEnum = components['schemas']['LlmRequestStatusEnum'];
+export type SchemaLlmUserDailyUsagePointResponse = components['schemas']['LlmUserDailyUsagePointResponse'];
+export type SchemaLlmUserDailyUsageResponse = components['schemas']['LlmUserDailyUsageResponse'];
+export type SchemaLlmUserModelUsageResponse = components['schemas']['LlmUserModelUsageResponse'];
 export type SchemaLoginRequest = components['schemas']['LoginRequest'];
 export type SchemaMachineScope = components['schemas']['MachineScope'];
 export type SchemaPasswordChangeRequest = components['schemas']['PasswordChangeRequest'];
@@ -4171,6 +4271,7 @@ export type SchemaPaymentHistoryItemResponse = components['schemas']['PaymentHis
 export type SchemaPaymentListResponse = components['schemas']['PaymentListResponse'];
 export type SchemaPaymentResponse = components['schemas']['PaymentResponse'];
 export type SchemaPlanSettings = components['schemas']['PlanSettings'];
+export type SchemaPublicExchangeRateResponse = components['schemas']['PublicExchangeRateResponse'];
 export type SchemaRawWordRequest = components['schemas']['RawWordRequest'];
 export type SchemaRegistrationChallengeRequest = components['schemas']['RegistrationChallengeRequest'];
 export type SchemaRegistrationRequest = components['schemas']['RegistrationRequest'];
@@ -5123,7 +5224,7 @@ export interface operations {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Current plan must grant every requested scope */
+            /** @description Current plan must grant every non-PAYG requested scope */
             readonly 426: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -6981,6 +7082,35 @@ export interface operations {
             };
         };
     };
+    readonly public_exchange_rate_latest: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["PublicExchangeRateResponse"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
     readonly payment_events_stream_payment_events: {
         readonly parameters: {
             readonly query?: never;
@@ -8315,6 +8445,46 @@ export interface operations {
             };
         };
     };
+    readonly llm_gateway_usage_daily: {
+        readonly parameters: {
+            readonly query?: {
+                readonly days?: number;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["LlmUserDailyUsageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
 }
 type FlattenedDeepRequired<T> = {
     [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
@@ -8334,6 +8504,7 @@ export const animatorFromValues: ReadonlyArray<FlattenedDeepRequired<components>
 export const animatorEaseValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Animator"]["ease"]> = ["linear", "power2.out", "power3.out", "power2.inOut", "back.out", "bounce.out", "elastic.out", "expo.out", "sine.inOut"];
 export const animatorAfterValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Animator"]["after"]> = ["revert", "keep"];
 export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]> = [900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200, 1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816, 1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914, 1915];
+export const currencyUnitEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CurrencyUnitEnum"]> = ["USD", "IRR", "USDMICRO"];
 export const decorationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Decoration"]["kind"]> = ["pill", "underline", "marker", "wipe", "frame", "strike", "squiggle", "circle", "sparkle", "shine", "progress"];
 export const decorationRevealValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Decoration"]["reveal"]> = ["fade", "sweep"];
 export const fileManagerMediaMetadataResponseKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FileManagerMediaMetadataResponse"]["kind"]> = ["image", "video", "audio"];
@@ -8512,6 +8683,14 @@ export const ApplicationErrorCodeMap = {
 } as const;
 export type ApplicationErrorCodeKey = keyof typeof ApplicationErrorCodeMap;
 export type ApplicationErrorCodeValue = (typeof ApplicationErrorCodeMap)[ApplicationErrorCodeKey];
+
+export const CurrencyUnitEnumMap = {
+  "USD": "USD",
+  "IRR": "IRR",
+  "USDMICRO": "USDMICRO",
+} as const;
+export type CurrencyUnitEnumKey = keyof typeof CurrencyUnitEnumMap;
+export type CurrencyUnitEnumValue = (typeof CurrencyUnitEnumMap)[CurrencyUnitEnumKey];
 
 export const GenerationFailureActionEnumMap = {
   "MODIFY_INPUT": "MODIFY_INPUT",

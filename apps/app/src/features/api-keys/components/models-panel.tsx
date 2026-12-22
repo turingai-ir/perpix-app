@@ -15,8 +15,12 @@ import {
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import type { SchemaLlmProtocolEnum } from "@/shared/api";
+import { useExchangeRate } from "../hooks/use-exchange-rate";
 import { useGatewayModels } from "../hooks/use-gateway-models";
-import { formatRatePerMillion } from "../model/limits";
+import {
+  formatRatePerMillion,
+  formatTomanFromUsdmicro,
+} from "../model/limits";
 import { CopyButton } from "./copy-button";
 
 function protocolLabelKey(protocol: SchemaLlmProtocolEnum): string {
@@ -29,9 +33,20 @@ function protocolLabelKey(protocol: SchemaLlmProtocolEnum): string {
 }
 
 export const ModelsPanel: FC = () => {
-  const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const { t, i18n } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const navigate = useNavigate();
   const modelsQuery = useGatewayModels();
+  const fxQuery = useExchangeRate();
+  const irrPerUsd = fxQuery.data?.irr_per_usd;
+  const fxDate = fxQuery.data?.date
+    ? new Intl.DateTimeFormat(i18n.language, {
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(new Date(fxQuery.data.date))
+    : null;
+  const rateToman = irrPerUsd
+    ? new Intl.NumberFormat(i18n.language).format(Math.round(irrPerUsd / 10))
+    : null;
 
   if (modelsQuery.isPending) return <ProfileListLoading />;
   if (modelsQuery.isError) {
@@ -48,13 +63,23 @@ export const ModelsPanel: FC = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Typography variant="title-3" weight="semibold">
-          {t("pages.developers.models.title")}
-        </Typography>
-        <Typography variant="subhead" tone="muted">
-          {t("pages.developers.models.description")}
-        </Typography>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <Typography variant="title-3" weight="semibold">
+            {t("pages.developers.models.title")}
+          </Typography>
+          <Typography variant="subhead" tone="muted">
+            {t("pages.developers.models.description")}
+          </Typography>
+        </div>
+        {rateToman && fxDate && (
+          <Badge variant="outline" size="sm" className="tabular-nums">
+            {t("pages.developers.pricing.fxBadge", {
+              rate: rateToman,
+              date: fxDate,
+            })}
+          </Badge>
+        )}
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         {models.map((model) => (
@@ -115,6 +140,17 @@ export const ModelsPanel: FC = () => {
                 <Typography variant="subhead" weight="semibold" numeric>
                   <bdi>{formatRatePerMillion(model.customer_pricing.input)}</bdi>
                 </Typography>
+                {irrPerUsd && (
+                  <Typography variant="caption" tone="muted" numeric>
+                    {t("pages.developers.pricing.tomanApprox", {
+                      amount:
+                        formatTomanFromUsdmicro(
+                          model.customer_pricing.input,
+                          irrPerUsd,
+                        ) ?? "—",
+                    })}
+                  </Typography>
+                )}
               </div>
               <div>
                 <Typography variant="caption" tone="muted">
@@ -123,6 +159,17 @@ export const ModelsPanel: FC = () => {
                 <Typography variant="subhead" weight="semibold" numeric>
                   <bdi>{formatRatePerMillion(model.customer_pricing.output)}</bdi>
                 </Typography>
+                {irrPerUsd && (
+                  <Typography variant="caption" tone="muted" numeric>
+                    {t("pages.developers.pricing.tomanApprox", {
+                      amount:
+                        formatTomanFromUsdmicro(
+                          model.customer_pricing.output,
+                          irrPerUsd,
+                        ) ?? "—",
+                    })}
+                  </Typography>
+                )}
               </div>
               {model.customer_pricing.cache_read != null && (
                 <div>
@@ -134,6 +181,17 @@ export const ModelsPanel: FC = () => {
                       {formatRatePerMillion(model.customer_pricing.cache_read)}
                     </bdi>
                   </Typography>
+                  {irrPerUsd && (
+                    <Typography variant="caption" tone="muted" numeric>
+                      {t("pages.developers.pricing.tomanApprox", {
+                        amount:
+                          formatTomanFromUsdmicro(
+                            model.customer_pricing.cache_read,
+                            irrPerUsd,
+                          ) ?? "—",
+                      })}
+                    </Typography>
+                  )}
                 </div>
               )}
               {model.customer_pricing.cache_creation != null && (
@@ -148,6 +206,17 @@ export const ModelsPanel: FC = () => {
                       )}
                     </bdi>
                   </Typography>
+                  {irrPerUsd && (
+                    <Typography variant="caption" tone="muted" numeric>
+                      {t("pages.developers.pricing.tomanApprox", {
+                        amount:
+                          formatTomanFromUsdmicro(
+                            model.customer_pricing.cache_creation,
+                            irrPerUsd,
+                          ) ?? "—",
+                      })}
+                    </Typography>
+                  )}
                 </div>
               )}
             </div>

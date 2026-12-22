@@ -17,6 +17,7 @@ export enum PaidActionScope {
   AI_TASK_WRITE = "ai_task:write",
   FILE_MANAGER_READ = "file_manager:read",
   FILE_MANAGER_WRITE = "file_manager:write",
+  LLM_GATEWAY_WRITE = "llm_gateway:write",
   ADMIN_MANAGE = "admin:manage",
   SUPERADMIN_MANAGE = "superadmin:manage",
 }

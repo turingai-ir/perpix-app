@@ -54,6 +54,7 @@ const AppLayoutSidebar: FC<{
     openWalletCharge,
     setWalletChargeOpen,
     walletChargeReason,
+    suggestedAmountTokens,
   } = useWalletChargeDialog();
   const isPricingOpen = useAtomValue(pricingFeatureAtom).open;
   const balanceUsdmicro = walletState.data?.balance_usdmicro ?? 0;
@@ -94,6 +95,7 @@ const AppLayoutSidebar: FC<{
         open={isWalletChargeOpen}
         onOpenChange={setWalletChargeOpen}
         reason={walletChargeReason}
+        suggestedAmountTokens={suggestedAmountTokens}
         requiresSubscription={
           activeSubscriptionState.data?.plan.is_default === true
         }

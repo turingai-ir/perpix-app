@@ -1151,6 +1151,7 @@
               "amountError": "یه عدد بین {{min}} تا {{max}} توکن وارد کن.",
               "discountNow": "با این شارژ {{amount}} تومان تخفیف می‌گیری",
               "discountNext": "با شارژ {{tokens}} توکن یا بیشتر، تخفیفت می‌شه {{amount}} تومان",
+              "payableTotal": "مبلغ نهایی قابل پرداخت (با مالیات): {{amount}} تومان",
               "amountHelper": "حداقل {{min}} و حداکثر {{max}} توکن",
               "amountLabel": "تعداد توکن",
               "close": "بستن فرایند افزایش موجودی",
@@ -2187,7 +2188,23 @@
         "copyCode": "کپی دستور",
         "copiedCode": "کپی شد",
         "modelsLink": "دیدن لیست مدل‌ها و تعرفه‌ها",
-        "snippetForKey": "اسنیپت آماده با کلید جدیدت"
+        "snippetForKey": "اسنیپت آماده با کلید جدیدت",
+        "shellBash": "bash / zsh",
+        "shellPowerShell": "PowerShell",
+        "shellConfig": "settings.json",
+        "waitingFirstCall": "منتظر اولین درخواست API هستم...",
+        "firstCallReceived": "اولین درخواست با موفقیت ثبت شد! اتصال برقرار است.",
+        "firstCallHint": "بعد از گذاشتن کلید و دستور بالا، این وضعیت خودش سبز می‌شه.",
+        "trustNoPromptTitle": "بدون ذخیره پرامپت و کد",
+        "trustNoPromptDesc": "پرپیکس متن پرامپت‌ها و کدهای LLM تو رو روی سرورهایش ذخیره یا لاگ نمی‌کنه؛ فقط metadata مالی برای فاکتور نگه داشته می‌شه.",
+        "trustZeroChargeTitle": "خطا یا خروجی صفر = ۰ تومان",
+        "trustZeroChargeDesc": "اگر پروایدر خطا بده، timeout بشه یا پاسخی برنگردونه، رزرو خودکار آزاد می‌شه و هیچ هزینه‌ای کم نمی‌شه.",
+        "trustFailoverTitle": "Failover خودکار بین پروایدرها",
+        "trustFailoverDesc": "اگه پروایدر اول شلوغ یا قطع بشه، درخواست بدون شارژ دوباره روی مسیر بعدی اجرا می‌شه."
+      },
+      "pricing": {
+        "fxBadge": "۱ دلار ≈ {{rate}} تومان (به‌روزرسانی {{date}})",
+        "tomanApprox": "≈ {{amount}} تومان"
       },
       "presets": {
         "label": "پیش‌تنظیم سریع",
@@ -2248,7 +2265,20 @@
         "prev": "صفحه قبل",
         "next": "صفحه بعد",
         "deletedKey": "کلید حذف‌شده",
-        "cacheNote": "کش: {{read}}"
+        "cacheNote": "کش: {{read}}",
+        "copyReceipt": "کپی شناسه رسید",
+        "copiedReceipt": "کپی شد",
+        "kpiTotal": "کل درخواست‌ها",
+        "kpiSettled": "تسویه‌شده",
+        "kpiReleased": "آزادشده / خطا",
+        "kpiSpend": "مصرف {{days}} روز اخیر",
+        "zeroChargeBadge": "۰ تومان",
+        "chartDailyTitle": "مصرف روزانه (توکن کیف پول)",
+        "chartDailyDesc": "جمع مصرف تسویه‌شده در {{days}} روز گذشته",
+        "chartModelTitle": "درخواست‌ها بر اساس مدل",
+        "chartModelDesc": "توزیع تعداد درخواست‌ها بین مدل‌های فعال",
+        "chartSpendLabel": "مصرف (توکن کیف پول)",
+        "chartRequestsLabel": "تعداد درخواست"
       },
       "planGate": {
         "title": "دسترسی API روی پلنت فعال نیست",

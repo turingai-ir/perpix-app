@@ -41,16 +41,22 @@ export function TopupDiscountHint({
   if (!inRange || !quote) return null;
 
   const saving = quote.discount_irr ?? 0;
+  const payable = quote.payable_irr ?? 0;
   const next = quote.next_tier;
   const nextSaving = next?.discount_irr ?? 0;
   const showNext = next !== null && nextSaving > saving;
-  if (saving <= 0 && !showNext) return null;
+  if (payable <= 0 && saving <= 0 && !showNext) return null;
 
   return (
     <div
       aria-live="polite"
       className="flex flex-col gap-1 text-sm font-semibold text-accent-emerald"
     >
+      {payable > 0 ? (
+        <p className="font-medium text-foreground tabular-nums">
+          {t(`${KEY}.payableTotal`, { amount: formatTomanAmount(payable) })}
+        </p>
+      ) : null}
       {saving > 0 ? (
         <p className="flex items-center gap-2">
           <BadgePercentIcon aria-hidden="true" className="size-4 shrink-0" />

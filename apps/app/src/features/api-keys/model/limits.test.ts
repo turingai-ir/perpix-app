@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   formatApiTokenAmount,
+  formatTomanFromUsdmicro,
   isDailyAboveMonthly,
   parseLimit,
 } from "./limits";
@@ -36,5 +37,11 @@ describe("API key spend limit", () => {
     expect(formatApiTokenAmount(0)).not.toContain("<");
     expect(formatApiTokenAmount(500)).toContain("<");
     expect(formatApiTokenAmount(null)).toBe("—");
+  });
+
+  it("converts micro-dollars to Toman safely when rate is present", () => {
+    expect(formatTomanFromUsdmicro(1_000_000, 1_000_000)).toBeTruthy();
+    expect(formatTomanFromUsdmicro(1_000_000, undefined)).toBeNull();
+    expect(formatTomanFromUsdmicro(null, 1_000_000)).toBeNull();
   });
 });

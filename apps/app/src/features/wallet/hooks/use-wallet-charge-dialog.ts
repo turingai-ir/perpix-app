@@ -7,6 +7,7 @@ export type WalletChargeReason = "insufficientBalance";
 type WalletChargeDialogState = {
   open: boolean;
   reason?: WalletChargeReason;
+  suggestedAmountTokens?: string;
 };
 
 const walletChargeDialogAtom = atom<WalletChargeDialogState>({ open: false });
@@ -15,7 +16,8 @@ export function useWalletChargeDialog() {
   const [state, setState] = useAtom(walletChargeDialogAtom);
 
   const openWalletCharge = useCallback(
-    (reason?: WalletChargeReason) => setState({ open: true, reason }),
+    (reason?: WalletChargeReason, suggestedAmountTokens?: string) =>
+      setState({ open: true, reason, suggestedAmountTokens }),
     [setState],
   );
   const setWalletChargeOpen = useCallback(
@@ -29,5 +31,6 @@ export function useWalletChargeDialog() {
     openWalletCharge,
     setWalletChargeOpen,
     walletChargeReason: state.reason,
+    suggestedAmountTokens: state.suggestedAmountTokens,
   };
 }
