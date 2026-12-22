@@ -87,6 +87,9 @@ function scopeBadgeKeys(scopes: readonly string[]): string[] {
   if (scopes.includes("llm_gateway:write")) {
     keys.push("pages.developers.scopes.badgeLlm");
   }
+  if (scopes.some((s) => s.startsWith("studio:"))) {
+    keys.push("pages.developers.scopes.badgeStudio");
+  }
   if (scopes.some((s) => s.startsWith("ai_task:"))) {
     keys.push("pages.developers.scopes.badgeAiTask");
   }

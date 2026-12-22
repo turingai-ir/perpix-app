@@ -49,6 +49,11 @@ const SCOPE_GROUPS: readonly {
     scopes: ["llm_gateway:write"],
   },
   {
+    id: "studio",
+    labelKey: "pages.developers.scopes.studio",
+    scopes: ["studio:read", "studio:write"],
+  },
+  {
     id: "aiTask",
     labelKey: "pages.developers.scopes.aiTask",
     scopes: ["ai_task:read", "ai_task:write"],
