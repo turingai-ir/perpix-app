@@ -26,6 +26,7 @@ import { type ApiKeyItem, useApiKeys } from "../hooks/use-api-keys";
 import { formatApiTokenAmount } from "../model/limits";
 import { ApiKeysListPanel } from "./api-keys-list-panel";
 import { CreateApiKeyDialog } from "./create-api-key-dialog";
+import { DevelopersFaq } from "./developers-faq";
 import { EditApiKeyDialog } from "./edit-api-key-dialog";
 import { ModelsPanel } from "./models-panel";
 import { QuickstartPanel } from "./quickstart-panel";
@@ -198,12 +199,15 @@ export const DevelopersPage: FC = () => {
       </nav>
 
       {tab === "quickstart" && (
-        <QuickstartPanel
-          selectedModel={selectedModel}
-          hasActiveKeys={keys.items.length > 0}
-          hasAnyRequest={(keys.totalMonth ?? 0) > 0}
-          onCreateKey={() => setCreating(true)}
-        />
+        <>
+          <QuickstartPanel
+            selectedModel={selectedModel}
+            hasActiveKeys={keys.items.length > 0}
+            hasAnyRequest={(keys.totalMonth ?? 0) > 0}
+            onCreateKey={() => setCreating(true)}
+          />
+          <DevelopersFaq />
+        </>
       )}
       {tab === "keys" && (
         <ApiKeysListPanel

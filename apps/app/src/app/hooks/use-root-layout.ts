@@ -241,8 +241,25 @@ export function useRootLayout() {
     : "";
   const pageTitle = titleKey ? t(titleKey) : "PerPix";
 
+  const matchWithDescription = [...matches]
+    .reverse()
+    .find(
+      (m) =>
+        m.handle && typeof m.handle === "object" && "description" in m.handle,
+    );
+  const descriptionKey = matchWithDescription
+    ? (matchWithDescription.handle as { description: string }).description
+    : "";
+  const pageDescription = descriptionKey ? t(descriptionKey) : null;
+  const canonicalUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}${location.pathname}`
+      : null;
+
   return {
     authStatus,
     pageTitle,
+    pageDescription,
+    canonicalUrl,
   };
 }

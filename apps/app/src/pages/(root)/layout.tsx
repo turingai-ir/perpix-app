@@ -15,7 +15,8 @@ const StaticAppBackdrop = memo(AppBackdrop);
 const StaticPaymentEventsProvider = memo(PaymentEventsProvider);
 
 const RootOutletBody: FC = () => {
-  const { authStatus, pageTitle } = useRootLayout();
+  const { authStatus, pageTitle, pageDescription, canonicalUrl } =
+    useRootLayout();
   const pendingPath = usePendingRoutePath();
   const isStandalonePending =
     pendingPath !== null &&
@@ -26,6 +27,14 @@ const RootOutletBody: FC = () => {
   return (
     <>
       <title>{pageTitle}</title>
+      {pageDescription && (
+        <meta name="description" content={pageDescription} />
+      )}
+      <meta property="og:title" content={pageTitle} />
+      {pageDescription && (
+        <meta property="og:description" content={pageDescription} />
+      )}
+      {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
       {authStatus === "unavailable" ? (
         <AuthUnavailable />
       ) : isStandalonePending ? (

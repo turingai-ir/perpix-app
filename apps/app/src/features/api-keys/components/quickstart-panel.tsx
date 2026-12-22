@@ -35,6 +35,8 @@ interface Props {
   hasActiveKeys: boolean;
   hasAnyRequest: boolean;
   onCreateKey: () => void;
+  modelsHref?: string;
+  usageHref?: string;
 }
 
 export const QuickstartPanel: FC<Props> = ({
@@ -42,6 +44,8 @@ export const QuickstartPanel: FC<Props> = ({
   hasActiveKeys,
   hasAnyRequest,
   onCreateKey,
+  modelsHref = APP_ROUTES_KEY.developers.models.path,
+  usageHref = APP_ROUTES_KEY.developers.usage.path,
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const modelsQuery = useGatewayModels();
@@ -155,7 +159,13 @@ export const QuickstartPanel: FC<Props> = ({
           <Button
             variant="outline"
             size="sm"
-            render={<Link to={APP_ROUTES_KEY.developers.models.path} />}
+            render={
+              modelsHref.startsWith("#") ? (
+                <a href={modelsHref} />
+              ) : (
+                <Link to={modelsHref} />
+              )
+            }
           >
             <CpuIcon aria-hidden="true" className="size-4" />
             <span>{t("pages.developers.quickstart.modelsLink")}</span>
@@ -171,7 +181,7 @@ export const QuickstartPanel: FC<Props> = ({
           <Button
             variant="outline"
             size="sm"
-            render={<Link to={APP_ROUTES_KEY.developers.usage.path} />}
+            render={<Link to={usageHref} />}
           >
             <ActivityIcon aria-hidden="true" className="size-4" />
             <span>{t("pages.developers.quickstart.step3Cta")}</span>

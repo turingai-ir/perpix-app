@@ -20,6 +20,13 @@ export const APP_ROUTES_KEY = {
       title: "pages.designPreview.title",
     },
   },
+  apiShowcase: {
+    path: "/api",
+    meta: {
+      title: "pages.developers.public.metaTitle",
+      description: "pages.developers.public.metaDescription",
+    },
+  },
   gallery: {
     path: "/gallery",
     meta: {
@@ -30,23 +37,27 @@ export const APP_ROUTES_KEY = {
     path: "/developers",
     meta: {
       title: "pages.developers.title",
+      description: "pages.developers.metaDescription",
     },
     keys: {
       path: "/developers/keys",
       meta: {
         title: "pages.developers.tabs.keys",
+        description: "pages.developers.metaDescription",
       },
     },
     models: {
       path: "/developers/models",
       meta: {
         title: "pages.developers.tabs.models",
+        description: "pages.developers.metaDescription",
       },
     },
     usage: {
       path: "/developers/usage",
       meta: {
         title: "pages.developers.tabs.usage",
+        description: "pages.developers.metaDescription",
       },
     },
   },

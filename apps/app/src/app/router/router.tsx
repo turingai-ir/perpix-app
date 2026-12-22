@@ -242,22 +242,34 @@ export const router = createBrowserRouter([
           {
             path: APP_ROUTES_KEY.developers.path,
             lazy: lazyPage(() => import("@/pages/developers/page")),
-            handle: { title: APP_ROUTES_KEY.developers.meta.title },
+            handle: {
+              title: APP_ROUTES_KEY.developers.meta.title,
+              description: APP_ROUTES_KEY.developers.meta.description,
+            },
           },
           {
             path: APP_ROUTES_KEY.developers.keys.path,
             lazy: lazyPage(() => import("@/pages/developers/page")),
-            handle: { title: APP_ROUTES_KEY.developers.keys.meta.title },
+            handle: {
+              title: APP_ROUTES_KEY.developers.keys.meta.title,
+              description: APP_ROUTES_KEY.developers.keys.meta.description,
+            },
           },
           {
             path: APP_ROUTES_KEY.developers.models.path,
             lazy: lazyPage(() => import("@/pages/developers/page")),
-            handle: { title: APP_ROUTES_KEY.developers.models.meta.title },
+            handle: {
+              title: APP_ROUTES_KEY.developers.models.meta.title,
+              description: APP_ROUTES_KEY.developers.models.meta.description,
+            },
           },
           {
             path: APP_ROUTES_KEY.developers.usage.path,
             lazy: lazyPage(() => import("@/pages/developers/page")),
-            handle: { title: APP_ROUTES_KEY.developers.usage.meta.title },
+            handle: {
+              title: APP_ROUTES_KEY.developers.usage.meta.title,
+              description: APP_ROUTES_KEY.developers.usage.meta.description,
+            },
           },
           {
             path: APP_ROUTES_KEY.studio.path,
@@ -265,6 +277,14 @@ export const router = createBrowserRouter([
             handle: { title: APP_ROUTES_KEY.studio.meta.title },
           },
         ],
+      },
+      {
+        path: APP_ROUTES_KEY.apiShowcase.path,
+        lazy: lazyPage(() => import("@/pages/api-landing/page")),
+        handle: {
+          title: APP_ROUTES_KEY.apiShowcase.meta.title,
+          description: APP_ROUTES_KEY.apiShowcase.meta.description,
+        },
       },
       {
         path: APP_ROUTES_KEY.designPreview.path,

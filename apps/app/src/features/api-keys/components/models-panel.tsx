@@ -32,7 +32,11 @@ function protocolLabelKey(protocol: SchemaLlmProtocolEnum): string {
   }
 }
 
-export const ModelsPanel: FC = () => {
+interface ModelsPanelProps {
+  onSelectModel?: (modelName: string) => void;
+}
+
+export const ModelsPanel: FC<ModelsPanelProps> = ({ onSelectModel }) => {
   const { t, i18n } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const navigate = useNavigate();
   const modelsQuery = useGatewayModels();
@@ -225,11 +229,15 @@ export const ModelsPanel: FC = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() =>
-                  navigate(
+                onClick={() => {
+                  if (onSelectModel) {
+                    onSelectModel(model.name);
+                    return;
+                  }
+                  void navigate(
                     `${APP_ROUTES_KEY.developers.path}?model=${encodeURIComponent(model.name)}`,
-                  )
-                }
+                  );
+                }}
               >
                 <span>{t("pages.developers.models.useInQuickstart")}</span>
                 <ArrowUpLeftIcon aria-hidden="true" className="size-4" />
