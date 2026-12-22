@@ -90,7 +90,7 @@ export function AiTaskMessageResultDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+      <DialogContent className="max-h-[85dvh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CpuIcon className="size-5 text-indigo-500" />
@@ -127,7 +127,7 @@ export function AiTaskMessageResultDialog({
         ) : (
           <div className="space-y-4 py-2 text-sm">
             {/* Status and Role */}
-            <div className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/40 p-3">
+            <div className="grid grid-cols-1 gap-4 rounded-lg border bg-muted/40 p-3 sm:grid-cols-2">
               <div>
                 <span className="block text-xs text-muted-foreground">
                   {t("features.ai.tasks.taskStatus", {
@@ -171,14 +171,14 @@ export function AiTaskMessageResultDialog({
             </div>
 
             {/* Model Info */}
-            <div className="flex items-center justify-between rounded-lg border bg-card p-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-xs">
               <span className="text-muted-foreground">
                 {t("features.ai.tasks.modelUuid", {
                   defaultValue: "شناسه مدل انتخابی",
                 })}
                 :
               </span>
-              <span className="font-mono font-medium" dir="ltr">
+              <span className="min-w-0 font-mono font-medium break-all" dir="ltr">
                 {result.ai_model_uuid || "پیش‌فرض"}
               </span>
             </div>

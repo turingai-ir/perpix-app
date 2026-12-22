@@ -172,7 +172,7 @@ export function SubscriptionDetailPage() {
             {/* Status & Timing Card */}
             <Card className="border-border shadow-xs">
               <CardHeader className="border-b border-border pb-3">
-                <CardTitle className="flex items-center justify-between text-base font-semibold">
+                <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base font-semibold">
                   <span className="flex items-center gap-2">
                     <ClockIcon className="size-4 text-primary" />
                     {t("features.subscriptions.cards.timingTitle", {
@@ -208,7 +208,7 @@ export function SubscriptionDetailPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 border-t border-border pt-2">
+                <div className="grid grid-cols-1 gap-4 border-t border-border pt-2 sm:grid-cols-2">
                   <div className="space-y-1">
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
                       <CalendarIcon className="size-3" />
@@ -270,10 +270,10 @@ export function SubscriptionDetailPage() {
                       defaultValue: "کاربر مشترک",
                     })}
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Link
                       to={`/users/${subscription.user_uuid}`}
-                      className="font-mono text-sm text-primary hover:underline"
+                      className="min-w-0 font-mono text-sm break-all text-primary hover:underline"
                     >
                       {subscription.user_uuid}
                     </Link>
@@ -301,12 +301,12 @@ export function SubscriptionDetailPage() {
                       defaultValue: "پلن اشتراکی",
                     })}
                   </span>
-                  <div className="flex items-center justify-between">
-                    <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
                       <p className="text-sm font-bold text-foreground">
                         {subscription.plan_name || "بدون عنوان"}
                       </p>
-                      <code className="font-mono text-xs text-muted-foreground">
+                      <code className="font-mono text-xs break-all text-muted-foreground">
                         {subscription.plan_uuid}
                       </code>
                     </div>

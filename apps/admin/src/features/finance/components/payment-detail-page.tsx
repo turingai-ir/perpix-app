@@ -275,7 +275,7 @@ export function PaymentDetailPage() {
                   </span>
                   <p
                     dir="ltr"
-                    className="truncate text-right font-mono text-xs text-muted-foreground"
+                    className="min-w-0 truncate text-start font-mono text-xs text-muted-foreground"
                   >
                     {payment.target_id}
                   </p>
@@ -292,7 +292,7 @@ export function PaymentDetailPage() {
                   <div className="flex items-center gap-2">
                     <p
                       dir="ltr"
-                      className="max-w-[200px] truncate font-mono text-xs text-muted-foreground"
+                      className="min-w-0 truncate font-mono text-xs text-muted-foreground"
                     >
                       {payment.uuid}
                     </p>

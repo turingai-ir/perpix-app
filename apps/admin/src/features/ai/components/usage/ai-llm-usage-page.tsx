@@ -72,24 +72,28 @@ export function AiLlmUsagePage() {
             {label("unit", "مبالغ به")} {USDMICRO_UNIT_LABEL}
           </p>
         </div>
-        <SelectField
-          aria-label="بازه زمانی"
-          value={String(days)}
-          onValueChange={(value) => {
-            if (value) setDays(Number(value));
-          }}
-          options={[7, 30, 90].map((value) => ({
-            value: String(value),
-            label: `${count(value)} ${label("days", "روز اخیر")}`,
-          }))}
-        />
+        <div className="w-full sm:w-44">
+          <SelectField
+            aria-label="بازه زمانی"
+            value={String(days)}
+            onValueChange={(value) => {
+              if (value) setDays(Number(value));
+            }}
+            options={[7, 30, 90].map((value) => ({
+              value: String(value),
+              label: `${count(value)} ${label("days", "روز اخیر")}`,
+            }))}
+          />
+        </div>
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {totals.map(([name, value]) => (
-          <div key={name} className="rounded-xl border p-4">
+          <div key={name} className="min-w-0 rounded-xl border p-3 sm:p-4">
             <dt className="text-xs text-muted-foreground">{name}</dt>
-            <dd className="text-lg font-bold">{report ? value : "—"}</dd>
+            <dd className="text-base font-bold break-words tabular-nums sm:text-lg">
+              {report ? value : "—"}
+            </dd>
           </div>
         ))}
       </dl>

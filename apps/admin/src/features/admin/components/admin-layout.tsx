@@ -8,6 +8,12 @@ type LucideIcon = ComponentType<{
 import { useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@perpix/ui/components/sheet";
+import {
   ChevronDownIcon,
   LayoutDashboardIcon,
   LogOutIcon,
@@ -244,14 +250,134 @@ export function AdminLayout() {
     setCollapsedSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const sidebarBody = (onNavigate?: () => void) => (
+    <>
+      <div className="mb-4 flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+          <ShieldCheckIcon aria-hidden="true" className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-bold">{t("overview.brand")}</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {t("overview.admin")}
+          </p>
+        </div>
+      </div>
+
+      <div className="relative mb-4">
+        <SearchIcon
+          aria-hidden="true"
+          className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          value={navQuery}
+          onChange={(e) => setNavQuery(e.target.value)}
+          placeholder="جستجوی سریع بخش‌ها..."
+          aria-label="جستجوی سریع منو"
+          className="h-9 ps-9 pe-10 text-xs pointer-coarse:h-10 pointer-coarse:text-base"
+        />
+        {navQuery && (
+          <button
+            type="button"
+            onClick={() => setNavQuery("")}
+            aria-label="پاک کردن جستجو"
+            className="absolute end-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground pointer-coarse:size-9"
+          >
+            <XIcon className="size-3.5" />
+          </button>
+        )}
+      </div>
+
+      <nav aria-label={t("navigation.main")} className="space-y-4">
+        {filteredGroups.length === 0 ? (
+          <p className="px-3 py-4 text-center text-xs text-muted-foreground">
+            بخشی با این نام پیدا نشد.
+          </p>
+        ) : (
+          filteredGroups.map((group, groupIdx) => {
+            const sectionKey = group.sectionKey ?? `group-${groupIdx}`;
+            const hasActiveItem = group.items.some(
+              (item) =>
+                pathname === item.path || pathname.startsWith(`${item.path}/`),
+            );
+            const isCollapsed =
+              !normalizedQuery &&
+              !hasActiveItem &&
+              Boolean(collapsedSections[sectionKey]);
+
+            return (
+              <div key={sectionKey} className="space-y-1">
+                {group.sectionKey && (
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(sectionKey)}
+                    aria-expanded={!isCollapsed}
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted/60 hover:text-foreground pointer-coarse:min-h-10"
+                  >
+                    <span>
+                      {t(group.sectionKey, {
+                        defaultValue: group.sectionKey,
+                      })}
+                    </span>
+                    <ChevronDownIcon
+                      aria-hidden="true"
+                      className={cn(
+                        "size-3.5 transition-transform",
+                        isCollapsed && "rotate-90 rtl:rotate-90 ltr:-rotate-90",
+                      )}
+                    />
+                  </button>
+                )}
+                {!isCollapsed && (
+                  <div className="space-y-1">
+                    {group.items.map(({ path, label, icon: Icon }) => (
+                      <NavLink
+                        key={path}
+                        to={path}
+                        onClick={() => onNavigate?.()}
+                        className={({ isActive }) =>
+                          `flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors pointer-coarse:min-h-10 ${isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`
+                        }
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className="size-4.5 shrink-0"
+                        />
+                        <span className="truncate">
+                          {t(label, { defaultValue: label })}
+                        </span>
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </nav>
+
+      <div className="mt-6 border-t border-border pt-4 lg:mt-auto">
+        <Button
+          variant="ghost"
+          className="w-full cursor-pointer justify-start text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          disabled={logout.isPending}
+          onClick={() => logout.mutate()}
+        >
+          <LogOutIcon aria-hidden="true" className="size-4" />
+          {t("overview.logout")}
+        </Button>
+      </div>
+    </>
+  );
+
   return (
-    <div dir="rtl" className="min-h-svh bg-muted/30 text-foreground lg:flex">
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card/95 px-4 py-3 backdrop-blur-sm lg:hidden">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+    <div dir="rtl" className="min-h-dvh bg-muted/30 text-foreground lg:flex">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-card/95 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 backdrop-blur-sm lg:hidden">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
             <ShieldCheckIcon aria-hidden="true" className="size-4" />
           </span>
-          <span className="text-sm font-bold">
+          <span className="truncate text-sm font-bold">
             {activeItem
               ? t(activeItem.label, { defaultValue: activeItem.label })
               : t("overview.brand")}
@@ -262,132 +388,35 @@ export function AdminLayout() {
           size="icon"
           aria-label={t("navigation.toggle")}
           aria-expanded={open}
-          aria-controls="admin-sidebar"
+          aria-controls="admin-mobile-sidebar"
+          className="shrink-0 pointer-coarse:size-10"
           onClick={() => setOpen(!open)}
         >
           {open ? <XIcon /> : <MenuIcon />}
         </Button>
       </header>
+
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          id="admin-mobile-sidebar"
+          side="inline-start"
+          variant="flat"
+          closeLabel="بستن منو"
+          className="w-[min(85vw,18rem)] p-4 lg:hidden"
+        >
+          <SheetTitle className="sr-only">{t("navigation.main")}</SheetTitle>
+          <SheetDescription className="sr-only">
+            {t("overview.brand")}
+          </SheetDescription>
+          <div className="flex min-h-full flex-col">{sidebarBody(() => setOpen(false))}</div>
+        </SheetContent>
+      </Sheet>
+
       <aside
         id="admin-sidebar"
-        className={`top-0 flex-col border-b border-border bg-card p-4 lg:sticky lg:flex lg:h-svh lg:w-68 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-l ${open ? "flex" : "hidden"}`}
+        className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col overflow-y-auto overscroll-contain border-e border-border bg-card p-4 lg:flex"
       >
-        <div className="mb-4 flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-            <ShieldCheckIcon aria-hidden="true" className="size-5" />
-          </span>
-          <div>
-            <p className="font-bold">{t("overview.brand")}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {t("overview.admin")}
-            </p>
-          </div>
-        </div>
-
-        <div className="relative mb-4">
-          <SearchIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            value={navQuery}
-            onChange={(e) => setNavQuery(e.target.value)}
-            placeholder="جستجوی سریع بخش‌ها..."
-            aria-label="جستجوی سریع منو"
-            className="h-9 ps-9 pe-8 text-xs"
-          />
-          {navQuery && (
-            <button
-              type="button"
-              onClick={() => setNavQuery("")}
-              aria-label="پاک کردن جستجو"
-              className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
-            >
-              <XIcon className="size-3.5" />
-            </button>
-          )}
-        </div>
-
-        <nav aria-label={t("navigation.main")} className="space-y-4">
-          {filteredGroups.length === 0 ? (
-            <p className="px-3 py-4 text-center text-xs text-muted-foreground">
-              بخشی با این نام پیدا نشد.
-            </p>
-          ) : (
-            filteredGroups.map((group, groupIdx) => {
-              const sectionKey = group.sectionKey ?? `group-${groupIdx}`;
-              const hasActiveItem = group.items.some(
-                (item) =>
-                  pathname === item.path ||
-                  pathname.startsWith(`${item.path}/`),
-              );
-              const isCollapsed =
-                !normalizedQuery &&
-                !hasActiveItem &&
-                Boolean(collapsedSections[sectionKey]);
-
-              return (
-                <div key={sectionKey} className="space-y-1">
-                  {group.sectionKey && (
-                    <button
-                      type="button"
-                      onClick={() => toggleSection(sectionKey)}
-                      aria-expanded={!isCollapsed}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted/60 hover:text-foreground"
-                    >
-                      <span>
-                        {t(group.sectionKey, {
-                          defaultValue: group.sectionKey,
-                        })}
-                      </span>
-                      <ChevronDownIcon
-                        aria-hidden="true"
-                        className={cn(
-                          "size-3.5 transition-transform",
-                          isCollapsed && "rotate-90",
-                        )}
-                      />
-                    </button>
-                  )}
-                  {!isCollapsed && (
-                    <div className="space-y-1">
-                      {group.items.map(({ path, label, icon: Icon }) => (
-                        <NavLink
-                          key={path}
-                          to={path}
-                          onClick={() => setOpen(false)}
-                          className={({ isActive }) =>
-                            `flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`
-                          }
-                        >
-                          <Icon
-                            aria-hidden="true"
-                            className="size-4.5 shrink-0"
-                          />
-                          <span className="truncate">
-                            {t(label, { defaultValue: label })}
-                          </span>
-                        </NavLink>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </nav>
-
-        <div className="mt-6 border-t border-border pt-4 lg:mt-auto">
-          <Button
-            variant="ghost"
-            className="w-full cursor-pointer justify-start text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-          >
-            <LogOutIcon aria-hidden="true" className="size-4" />
-            {t("overview.logout")}
-          </Button>
-        </div>
+        {sidebarBody()}
       </aside>
       <div className="min-w-0 flex-1">
         <Outlet />

@@ -54,6 +54,11 @@ export function TopupTiersEditor({ tiers, profitPercent, onChange }: Props) {
           className="grid grid-cols-1 items-start gap-3 rounded-lg border border-border/60 p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:border-0 sm:p-0"
         >
           <div className="space-y-1">
+            <span className="block text-xs font-semibold text-muted-foreground sm:hidden">
+              {t("features.finance.topupPolicy.tierFrom", {
+                defaultValue: "از مبلغ شارژ (میکرودلار)",
+              })}
+            </span>
             <UsdmicroInput
               value={tier.fromUsdmicro}
               disabled={index === 0}
@@ -61,15 +66,29 @@ export function TopupTiersEditor({ tiers, profitPercent, onChange }: Props) {
             />
             <UsdmicroInputHint value={tier.fromUsdmicro} />
           </div>
-          <Input
-            dir="ltr"
-            inputMode="numeric"
-            value={tier.discountPercent}
-            onChange={(e) => update(index, { discountPercent: e.target.value })}
-          />
-          <span className="pt-2 text-sm font-semibold tabular-nums">
-            {faNumber(effectiveProfit(profitPercent, tier.discountPercent))}٪
-          </span>
+          <div className="space-y-1">
+            <span className="block text-xs font-semibold text-muted-foreground sm:hidden">
+              {t("features.finance.topupPolicy.tierDiscount", {
+                defaultValue: "تخفیف روی سود ما (٪)",
+              })}
+            </span>
+            <Input
+              dir="ltr"
+              inputMode="numeric"
+              value={tier.discountPercent}
+              onChange={(e) => update(index, { discountPercent: e.target.value })}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-2 sm:block">
+            <span className="text-xs font-semibold text-muted-foreground sm:hidden">
+              {t("features.finance.topupPolicy.tierEffective", {
+                defaultValue: "سود ما بعد از تخفیف (٪)",
+              })}
+            </span>
+            <span className="text-sm font-semibold tabular-nums sm:block sm:pt-2">
+              {faNumber(effectiveProfit(profitPercent, tier.discountPercent))}٪
+            </span>
+          </div>
           <Button
             type="button"
             variant="ghost"
@@ -78,9 +97,15 @@ export function TopupTiersEditor({ tiers, profitPercent, onChange }: Props) {
             aria-label={t("features.finance.topupPolicy.removeTier", {
               defaultValue: "حذف لیگ",
             })}
+            className="justify-self-end sm:justify-self-auto"
             onClick={() => onChange(tiers.filter((_, i) => i !== index))}
           >
             <Trash2Icon className="size-4" />
+            <span className="sm:hidden">
+              {t("features.finance.topupPolicy.removeTier", {
+                defaultValue: "حذف لیگ",
+              })}
+            </span>
           </Button>
         </div>
       ))}

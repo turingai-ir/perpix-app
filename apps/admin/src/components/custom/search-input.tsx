@@ -52,13 +52,13 @@ export function SearchInput({
     <div className={cn("relative flex items-center", className)}>
       <SearchIcon
         aria-hidden="true"
-        className="pointer-events-none absolute right-3 size-4 text-muted-foreground"
+        className="pointer-events-none absolute start-3 size-4 text-muted-foreground"
       />
       <Input
         value={localValue}
         onChange={(e) => setLocalValue(e.target.value)}
         placeholder={placeholder}
-        className="pr-9 pl-8"
+        className="ps-9 pe-10"
         {...props}
       />
       {localValue && (
@@ -66,7 +66,7 @@ export function SearchInput({
           type="button"
           onClick={handleClear}
           aria-label="پاک کردن جستجو"
-          className="absolute left-2.5 rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none"
+          className="absolute end-1.5 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none pointer-coarse:size-9"
         >
           <XIcon className="size-3.5" />
         </button>

@@ -190,7 +190,7 @@ export function CaptionPresetsPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <CaptionsIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>

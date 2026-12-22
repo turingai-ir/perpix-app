@@ -88,7 +88,7 @@ export function SmsTestPage() {
               aria-describedby={
                 errors.phone_number ? "sms-phone-error" : "sms-phone-hint"
               }
-              className="h-12 w-full rounded-xl border border-input bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="h-12 w-full rounded-xl border border-input bg-background px-4 text-sm outline-none pointer-coarse:text-base focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               {...register("phone_number")}
             />
             <p id="sms-phone-hint" className="text-xs text-muted-foreground">

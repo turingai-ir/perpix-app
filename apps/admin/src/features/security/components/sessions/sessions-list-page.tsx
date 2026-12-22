@@ -223,7 +223,7 @@ export function SessionsListPage() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
       <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <ShieldIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
@@ -255,7 +255,7 @@ export function SessionsListPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex w-fit items-center gap-2 rounded-xl border border-border bg-card p-1">
+      <div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-1 sm:w-fit">
         <Button
           variant={activeTab === "list" ? "default" : "ghost"}
           size="sm"
@@ -283,74 +283,83 @@ export function SessionsListPage() {
       {activeTab === "list" && (
         <div className="space-y-4">
           {/* Filters Bar */}
-          <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center">
-            <div className="w-full sm:w-72">
-              <SearchInput
-                value={search || ""}
-                onChange={setSearch}
-                placeholder={t("features.security.sessions.searchPlaceholder", {
-                  defaultValue: "شناسه کاربر (UserIcon UUID)...",
-                })}
-              />
-            </div>
+          <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="sm:col-span-2">
+                <SearchInput
+                  value={search || ""}
+                  onChange={setSearch}
+                  placeholder={t("features.security.sessions.searchPlaceholder", {
+                    defaultValue: "شناسه کاربر (UserIcon UUID)...",
+                  })}
+                />
+              </div>
 
-            <div className="w-full sm:w-44">
-              <SelectField
-                aria-label={t("features.security.sessions.statusLabel", {
-                  defaultValue: "وضعیت نشست",
-                })}
-                value={(filters.status as string) || "all"}
-                onValueChange={(val) => setFilter("status", val ?? "all")}
-                options={[
-                  {
-                    value: "all",
-                    label: t("features.security.status.all", {
-                      defaultValue: "همه وضعیت‌ها",
-                    }),
-                  },
-                  { value: "active", label: "فعال (Active)" },
-                  { value: "revoked", label: "لغو شده (Revoked)" },
-                  { value: "expired", label: "منقضی شده (Expired)" },
-                ]}
-                popupVariant="flat"
-              />
-            </div>
+              <div>
+                <SelectField
+                  aria-label={t("features.security.sessions.statusLabel", {
+                    defaultValue: "وضعیت نشست",
+                  })}
+                  value={(filters.status as string) || "all"}
+                  onValueChange={(val) => setFilter("status", val ?? "all")}
+                  options={[
+                    {
+                      value: "all",
+                      label: t("features.security.status.all", {
+                        defaultValue: "همه وضعیت‌ها",
+                      }),
+                    },
+                    { value: "active", label: "فعال (Active)" },
+                    { value: "revoked", label: "لغو شده (Revoked)" },
+                    { value: "expired", label: "منقضی شده (Expired)" },
+                  ]}
+                  popupVariant="flat"
+                />
+              </div>
 
-            <div className="w-full sm:w-48">
-              <SelectField
-                aria-label={t("common.sortLabel", {
-                  defaultValue: "مرتب‌سازی",
-                })}
-                value={sort || "-created_at"}
-                onValueChange={(val) => {
-                  if (val) setSort(val);
-                }}
-                options={[
-                  {
-                    value: "-created_at",
-                    label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
-                  },
-                  {
-                    value: "created_at",
-                    label: t("common.sortOldest", {
-                      defaultValue: "قدیمی‌ترین",
-                    }),
-                  },
-                ]}
-                popupVariant="flat"
-              />
+              <div>
+                <SelectField
+                  aria-label={t("common.sortLabel", {
+                    defaultValue: "مرتب‌سازی",
+                  })}
+                  value={sort || "-created_at"}
+                  onValueChange={(val) => {
+                    if (val) setSort(val);
+                  }}
+                  options={[
+                    {
+                      value: "-created_at",
+                      label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                    },
+                    {
+                      value: "created_at",
+                      label: t("common.sortOldest", {
+                        defaultValue: "قدیمی‌ترین",
+                      }),
+                    },
+                  ]}
+                  popupVariant="flat"
+                />
+              </div>
             </div>
 
             {hasActiveFilters && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={resetFilters}
-                className="gap-1.5 self-start sm:self-auto"
-              >
-                <RotateCcwIcon className="size-3.5" />
-                {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
-              </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+                <span className="text-muted-foreground">
+                  {t("common.filtersApplied", {
+                    defaultValue: "فیلترها اعمال شده‌اند",
+                  })}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={resetFilters}
+                  className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcwIcon className="size-3.5" />
+                  {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
+                </Button>
+              </div>
             )}
           </div>
 

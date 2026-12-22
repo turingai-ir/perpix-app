@@ -95,7 +95,7 @@ export function FileDetailPage() {
         errorMessage={error instanceof Error ? error.message : undefined}
         onRetry={refetch}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {presignedUrls?.download_url && (
               <a
                 href={presignedUrls.download_url}
@@ -232,7 +232,7 @@ export function FileDetailPage() {
           {/* Embedded Preview Card */}
           <Card>
             <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="text-base font-bold">
                   {t("features.files.preview", {
                     defaultValue: "پیش‌نمایش محتوا",
@@ -261,13 +261,13 @@ export function FileDetailPage() {
                     <img
                       src={presignedUrls.preview_url}
                       alt={file?.file_name || "Preview"}
-                      className="max-h-[70vh] max-w-full rounded-lg object-contain shadow-sm"
+                      className="max-h-[70dvh] max-w-full rounded-lg object-contain shadow-sm"
                     />
                   ) : isVideo ? (
                     <video
                       src={presignedUrls.preview_url}
                       controls
-                      className="max-h-[70vh] max-w-full rounded-lg"
+                      className="max-h-[70dvh] max-w-full rounded-lg"
                     >
                       <track kind="captions" />
                     </video>
@@ -283,7 +283,7 @@ export function FileDetailPage() {
                     <iframe
                       src={presignedUrls.preview_url}
                       title="PDF Preview"
-                      className="h-[65vh] w-full rounded-lg border"
+                      className="h-[65dvh] w-full rounded-lg border"
                     />
                   ) : (
                     <div className="space-y-3 py-10 text-center">

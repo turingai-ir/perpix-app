@@ -51,7 +51,7 @@ export function DetailPageLayout({
   return (
     <div
       className={cn(
-        "mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8",
+        "mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6 sm:py-8 lg:px-8",
         className,
       )}
     >
@@ -59,7 +59,7 @@ export function DetailPageLayout({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <nav
           aria-label="مسیر صفحه"
-          className="flex items-center gap-1.5 text-xs text-muted-foreground"
+          className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
         >
           {breadcrumbs.map((crumb, idx) => (
             <React.Fragment key={crumb.label}>
@@ -95,10 +95,10 @@ export function DetailPageLayout({
       </div>
 
       {/* Header with Title, Badges and Actions */}
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6 shadow-xs">
-        <div className="space-y-1.5">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-6">
+        <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="min-w-0 text-xl font-bold tracking-tight break-words sm:text-3xl">
               {title}
             </h1>
             {badges && (
@@ -106,7 +106,7 @@ export function DetailPageLayout({
             )}
           </div>
           {subtitle && (
-            <div className="font-mono text-xs text-muted-foreground">
+            <div className="min-w-0 font-mono text-xs break-all text-muted-foreground">
               {subtitle}
             </div>
           )}

@@ -210,7 +210,7 @@ export function SubscriptionOperationsPage() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
       <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <HistoryIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
@@ -241,7 +241,7 @@ export function SubscriptionOperationsPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-1">
+          <div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-1 sm:w-fit">
             <Button
               variant={activeTab === "logs" ? "default" : "ghost"}
               size="sm"
@@ -293,7 +293,7 @@ export function SubscriptionOperationsPage() {
       {/* Tab 2: Statistical Reports */}
       {activeTab === "reports" && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between border-b border-border pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <h2 className="flex items-center gap-2 text-base font-bold">
               <LayersIcon className="size-4 text-primary" />
               {t("features.subscriptions.operations.reportsTitle", {
@@ -370,7 +370,7 @@ function SubscriptionBucketTable({
 
   return (
     <Card className="border-border shadow-xs">
-      <CardHeader className="flex flex-row items-center justify-between border-b border-border px-4 py-3">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
         <CardTitle className="text-sm font-semibold">{title}</CardTitle>
         <span className="font-mono text-xs text-muted-foreground">
           {items.length ? `${faNumber(items.length)} مورد` : ""}
@@ -387,20 +387,20 @@ function SubscriptionBucketTable({
             داده‌ای در این بازه زمانی یافت نشد.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="admin-scroll-x overflow-x-auto overscroll-x-contain">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-right text-xs">
+                  <TableHead className="text-start text-xs">
                     {keyHeader}
                   </TableHead>
                   <TableHead className="text-center text-xs">
                     تعداد اشتراک
                   </TableHead>
-                  <TableHead className="text-left font-mono text-xs">
+                  <TableHead className="text-end font-mono text-xs">
                     مبلغ (میکرودلار)
                   </TableHead>
-                  <TableHead className="text-left font-mono text-xs">
+                  <TableHead className="text-end font-mono text-xs">
                     مبلغ معادل ریالی
                   </TableHead>
                 </TableRow>
@@ -419,13 +419,13 @@ function SubscriptionBucketTable({
                       <TableCell className="text-center font-mono text-xs font-semibold">
                         {faNumber(b.count)}
                       </TableCell>
-                      <TableCell className="text-left text-xs">
+                      <TableCell className="text-end text-xs">
                         <UsdmicroAmount
                           value={b.amount_usdmicro || 0}
                           amountClassName="text-primary font-semibold"
                         />
                       </TableCell>
-                      <TableCell className="text-left font-mono text-xs text-muted-foreground">
+                      <TableCell className="text-end font-mono text-xs text-muted-foreground">
                         {b.amount_irr ? `${faNumber(b.amount_irr)} ریال` : "—"}
                       </TableCell>
                     </TableRow>

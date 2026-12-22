@@ -282,12 +282,12 @@ function PlanFormContent({
         </div>
 
         <div className="space-y-1.5">
-          <label
+          <span
             id="plan-kind-label"
-            className="text-xs font-semibold text-foreground"
+            className="block text-xs font-semibold text-foreground"
           >
             نوع اشتراک
-          </label>
+          </span>
           <SelectField
             aria-labelledby="plan-kind-label"
             value={kind}
@@ -670,7 +670,7 @@ export function PlanFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className="max-h-[90vh] max-w-xl overflow-y-auto">
+      <DialogPopup className="max-h-[90dvh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <SparklesIcon className="size-5 text-primary" />

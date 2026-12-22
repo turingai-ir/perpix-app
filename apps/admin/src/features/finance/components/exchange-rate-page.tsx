@@ -320,7 +320,7 @@ export function ExchangeRatePage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-4">
-          <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-4">
+          <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1.5">
               <label
                 htmlFor="usd-calc-input"
@@ -408,12 +408,12 @@ export function ExchangeRatePage() {
         </div>
 
         {/* Report Tab Selector */}
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-border pb-2">
+        <div className="admin-scroll-x flex items-center gap-2 overflow-x-auto overscroll-x-contain border-b border-border pb-2">
           <Button
             variant={reportTab === "payments" ? "default" : "outline"}
             size="sm"
             onClick={() => setReportTab("payments")}
-            className="cursor-pointer gap-2"
+            className="shrink-0 cursor-pointer gap-2 whitespace-nowrap"
           >
             <CreditCardIcon className="size-4" />
             {t("features.finance.reports.tabs.payments", {
@@ -424,7 +424,7 @@ export function ExchangeRatePage() {
             variant={reportTab === "wallets" ? "default" : "outline"}
             size="sm"
             onClick={() => setReportTab("wallets")}
-            className="cursor-pointer gap-2"
+            className="shrink-0 cursor-pointer gap-2 whitespace-nowrap"
           >
             <WalletIcon className="size-4" />
             {t("features.finance.reports.tabs.wallets", {
@@ -435,7 +435,7 @@ export function ExchangeRatePage() {
             variant={reportTab === "balances" ? "default" : "outline"}
             size="sm"
             onClick={() => setReportTab("balances")}
-            className="cursor-pointer gap-2"
+            className="shrink-0 cursor-pointer gap-2 whitespace-nowrap"
           >
             <DollarSignIcon className="size-4" />
             {t("features.finance.reports.tabs.balances", {
@@ -553,7 +553,7 @@ function ReportBucketTable({
 
   return (
     <Card className="border-border shadow-xs">
-      <CardHeader className="flex flex-row items-center justify-between border-b border-border px-4 py-3">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
         <CardTitle className="text-sm font-semibold">{title}</CardTitle>
         <span className="font-mono text-xs text-muted-foreground">
           {items.length ? `${faNumber(items.length)} مورد` : ""}
@@ -570,18 +570,18 @@ function ReportBucketTable({
             داده‌ای در این بازه زمانی یافت نشد.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="admin-scroll-x overflow-x-auto overscroll-x-contain">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-right text-xs">
+                  <TableHead className="text-start text-xs">
                     {keyHeader}
                   </TableHead>
                   <TableHead className="text-center text-xs">تعداد</TableHead>
-                  <TableHead className="text-left font-mono text-xs">
+                  <TableHead className="text-end font-mono text-xs">
                     مبلغ (میکرودلار)
                   </TableHead>
-                  <TableHead className="text-left font-mono text-xs">
+                  <TableHead className="text-end font-mono text-xs">
                     مبلغ ریالی
                   </TableHead>
                 </TableRow>
@@ -602,13 +602,13 @@ function ReportBucketTable({
                       <TableCell className="text-center font-mono text-xs">
                         {faNumber(b.count)}
                       </TableCell>
-                      <TableCell className="text-left text-xs">
+                      <TableCell className="text-end text-xs">
                         <UsdmicroAmount
                           value={b.amount_usdmicro || 0}
                           amountClassName="text-primary font-semibold"
                         />
                       </TableCell>
-                      <TableCell className="text-left font-mono text-xs text-muted-foreground">
+                      <TableCell className="text-end font-mono text-xs text-muted-foreground">
                         {b.amount_irr ? `${faNumber(b.amount_irr)} ریال` : "—"}
                       </TableCell>
                     </TableRow>

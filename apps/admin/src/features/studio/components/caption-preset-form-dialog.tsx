@@ -191,7 +191,7 @@ export function CaptionPresetFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className="max-h-[90vh] max-w-5xl overflow-y-auto">
+      <DialogPopup className="max-h-[90dvh] max-w-5xl overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <CaptionsIcon className="size-5 text-primary" />

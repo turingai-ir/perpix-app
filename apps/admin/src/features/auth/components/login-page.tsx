@@ -57,12 +57,12 @@ export function LoginPage() {
           ? "network"
           : "failed";
   const inputClass =
-    "border-input bg-background focus-visible:ring-ring h-12 w-full rounded-xl border px-4 text-sm outline-none focus-visible:ring-2 disabled:opacity-50";
+    "border-input bg-background focus-visible:ring-ring h-12 w-full rounded-xl border px-4 text-sm pointer-coarse:text-base outline-none focus-visible:ring-2 disabled:opacity-50";
 
   return (
     <main
       dir="rtl"
-      className="flex min-h-svh items-center justify-center bg-background p-6 text-foreground"
+      className="flex min-h-dvh items-center justify-center bg-background p-4 text-foreground sm:p-6"
     >
       <section
         aria-labelledby="login-title"

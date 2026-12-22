@@ -189,7 +189,7 @@ export function AiTaskDetailPage() {
                     {task?.user_uuid ? (
                       <Link
                         to={`/users/${task.user_uuid}`}
-                        className="font-mono text-xs font-medium text-primary hover:underline"
+                        className="font-mono text-xs font-medium break-all text-primary hover:underline"
                       >
                         {task.user_uuid}
                       </Link>
@@ -242,42 +242,38 @@ export function AiTaskDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Messages List Card */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base font-bold">
-                <MessageSquareIcon className="size-4 text-primary" />
-                {t("features.ai.tasks.messagesList", {
-                  defaultValue: "پیام‌های این وظیفه",
-                })}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <DataTable<AiTaskMessageRowItem>
-                keyExtractor={(item) => item.uuid}
-                data={messages ? Array.from(messages) : []}
-                columns={columns}
-                isLoading={isMessagesLoading}
-                isError={Boolean(messagesError)}
-                errorMessage={
-                  messagesError instanceof Error
-                    ? messagesError.message
-                    : undefined
-                }
-                onRetry={() => void refetchMessages()}
-                pagination={{
-                  page,
-                  limit,
-                  totalCount,
-                  onPageChange: setPage,
-                  onLimitChange: setLimit,
-                }}
-                emptyMessage={t("features.ai.tasks.noMessages", {
-                  defaultValue: "پیامی برای این وظیفه ثبت نشده است.",
-                })}
-              />
-            </CardContent>
-          </Card>
+          {/* Messages List */}
+          <div className="space-y-3">
+            <h2 className="flex items-center gap-2 text-base font-bold">
+              <MessageSquareIcon className="size-4 text-primary" />
+              {t("features.ai.tasks.messagesList", {
+                defaultValue: "پیام‌های این وظیفه",
+              })}
+            </h2>
+            <DataTable<AiTaskMessageRowItem>
+              keyExtractor={(item) => item.uuid}
+              data={messages ? Array.from(messages) : []}
+              columns={columns}
+              isLoading={isMessagesLoading}
+              isError={Boolean(messagesError)}
+              errorMessage={
+                messagesError instanceof Error
+                  ? messagesError.message
+                  : undefined
+              }
+              onRetry={() => void refetchMessages()}
+              pagination={{
+                page,
+                limit,
+                totalCount,
+                onPageChange: setPage,
+                onLimitChange: setLimit,
+              }}
+              emptyMessage={t("features.ai.tasks.noMessages", {
+                defaultValue: "پیامی برای این وظیفه ثبت نشده است.",
+              })}
+            />
+          </div>
         </div>
       </DetailPageLayout>
 

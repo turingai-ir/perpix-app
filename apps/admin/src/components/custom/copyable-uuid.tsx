@@ -31,11 +31,14 @@ export function CopyableUuid({
     <span
       dir="ltr"
       className={cn(
-        "inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground",
+        "inline-flex max-w-full min-w-0 items-center gap-1 font-mono text-[11px] text-muted-foreground",
         className,
       )}
     >
-      <span title={value} className="select-all">
+      <span
+        title={value}
+        className={cn("min-w-0 select-all", full && "break-all")}
+      >
         {full ? value : `${value.slice(0, 8)}…${value.slice(-4)}`}
       </span>
       <button
@@ -43,7 +46,7 @@ export function CopyableUuid({
         onClick={copy}
         aria-label="کپی شناسه"
         title="کپی شناسه"
-        className="rounded p-0.5 transition-colors hover:bg-muted hover:text-foreground"
+        className="flex size-6 shrink-0 items-center justify-center rounded transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-9"
       >
         {copied ? (
           <CheckIcon className="size-3.5 text-emerald-600" />

@@ -101,10 +101,10 @@ export function AiGatewayRequestDetailPage() {
                   {generation?.user_uuid ? (
                     <Link
                       to={`/users/${generation.user_uuid}`}
-                      className="inline-flex items-center gap-1.5 font-mono font-semibold text-primary hover:underline"
+                      className="inline-flex max-w-full min-w-0 items-center gap-1.5 font-mono font-semibold break-all text-primary hover:underline"
                     >
-                      <UserIcon className="size-3.5" />
-                      {generation.user_uuid}
+                      <UserIcon className="size-3.5 shrink-0" />
+                      <span className="min-w-0 break-all">{generation.user_uuid}</span>
                     </Link>
                   ) : (
                     "-"

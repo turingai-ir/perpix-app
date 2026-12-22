@@ -284,7 +284,7 @@ export function TransactionsListPage() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
       <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <ReceiptIcon aria-hidden="true" className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
@@ -313,7 +313,7 @@ export function TransactionsListPage() {
 
       {/* Filter and Search Bar */}
       <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <div>
             <SearchInput
               value={search}
@@ -439,7 +439,7 @@ export function TransactionsListPage() {
 
         {/* Active Filters Clear Button */}
         {hasActiveFilters && (
-          <div className="flex items-center justify-between border-t border-border/60 pt-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
             <span className="text-muted-foreground">
               {t("features.finance.transactions.filters.activeFilters", {
                 defaultValue: "فیلترها اعمال شده‌اند",

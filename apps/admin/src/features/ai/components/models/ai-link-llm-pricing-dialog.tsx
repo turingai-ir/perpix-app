@@ -50,7 +50,7 @@ function RatesFields({
           (دلار برای هر ۱ میلیون توکن)
         </span>
       </legend>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {RATE_FIELDS.map((field) => (
           <label key={field.key} className="space-y-1 text-xs">
             <span className="text-muted-foreground">

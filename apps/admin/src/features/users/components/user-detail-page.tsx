@@ -510,7 +510,7 @@ export function UserDetailPage() {
                   <div className="flex items-center gap-2">
                     <p
                       dir="ltr"
-                      className="max-w-[220px] truncate font-mono text-xs text-foreground"
+                      className="min-w-0 truncate font-mono text-xs text-foreground"
                     >
                       {user.user_uuid}
                     </p>
@@ -541,7 +541,7 @@ export function UserDetailPage() {
                     <div className="flex items-center gap-2">
                       <p
                         dir="ltr"
-                        className="max-w-[220px] truncate font-mono text-xs text-foreground"
+                        className="min-w-0 truncate font-mono text-xs text-foreground"
                       >
                         {user.default_wallet_uuid}
                       </p>
@@ -688,7 +688,7 @@ export function UserDetailPage() {
 
           {/* UserIcon Sessions Card */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="flex items-center gap-2 text-lg font-semibold">
                   <LaptopIcon className="size-4 text-primary" />

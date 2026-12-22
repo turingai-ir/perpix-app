@@ -374,7 +374,7 @@ export function WalletDetailPage() {
 
           {/* Transactions for this wallet */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-lg font-semibold">
                 <ReceiptIcon className="size-4 text-primary" />
                 {t("features.finance.wallets.txHistory", {
@@ -429,9 +429,9 @@ export function WalletDetailPage() {
 
             <div className="space-y-4 py-2">
               <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3 text-xs">
-                <div className="flex justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-muted-foreground">شناسه کاربر:</span>
-                  <span dir="ltr" className="font-mono font-medium">
+                  <span dir="ltr" className="min-w-0 font-mono font-medium break-all">
                     {wallet.user_uuid}
                   </span>
                 </div>

@@ -82,7 +82,7 @@ export function OverviewPage() {
   const total = statuses.reduce((sum, item) => sum + item.count, 0);
   return (
     <div>
-      <main className="mx-auto max-w-7xl space-y-7 px-5 py-8 sm:px-8 sm:py-10">
+      <main className="mx-auto max-w-7xl space-y-7 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <LayoutDashboardIcon aria-hidden="true" className="size-4" />
           {t("overview.admin")}
@@ -98,7 +98,7 @@ export function OverviewPage() {
               {t("overview.description")}
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
             <label id="overview-period-label" className="sr-only">
               {t("overview.period")}
             </label>
@@ -142,7 +142,7 @@ export function OverviewPage() {
                   </span>
                   <ArrowUpLeftIcon
                     aria-hidden="true"
-                    className="size-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="size-4 text-muted-foreground transition-transform rtl:group-hover:-translate-x-0.5 rtl:group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 ltr:group-hover:-translate-y-0.5"
                   />
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -197,7 +197,7 @@ export function OverviewPage() {
               {t("overview.dailyHint")}
             </p>
             <div
-              className="flex h-52 items-end gap-2 overflow-x-auto border-b pb-2"
+              className="admin-scroll-x flex h-52 items-end gap-2 overflow-x-auto overscroll-x-contain border-b pb-2"
               dir="ltr"
             >
               {daily.map((item) => (
@@ -272,8 +272,8 @@ export function OverviewPage() {
             void data.payments.refetch();
           }}
         >
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-right text-sm">
+          <div className="admin-scroll-x overflow-x-auto overscroll-x-contain">
+            <table className="w-full min-w-[620px] text-start text-sm">
               <thead className="border-b text-xs text-muted-foreground">
                 <tr>
                   {(["id", "type", "amount", "status", "date"] as const).map(

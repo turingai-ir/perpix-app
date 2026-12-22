@@ -363,7 +363,7 @@ export function FilesListPage() {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
       <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <FileIcon className="size-4" />
           <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
           <span>/</span>
@@ -389,7 +389,7 @@ export function FilesListPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex w-fit items-center gap-2 rounded-xl border border-border bg-card p-1">
+      <div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-1 sm:w-fit">
         <Button
           variant={activeTab === "list" ? "default" : "ghost"}
           size="sm"
@@ -416,7 +416,7 @@ export function FilesListPage() {
         <div className="space-y-4">
           {/* Bulk Action Bar */}
           {selectedFileUuids.length > 0 && (
-            <div className="flex items-center justify-between rounded-xl border border-destructive/30 bg-destructive/10 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3">
               <span className="text-xs font-semibold text-destructive">
                 {selectedFileUuids.length} فایل انتخاب شده است.
               </span>
@@ -433,83 +433,92 @@ export function FilesListPage() {
           )}
 
           {/* Filters Bar */}
-          <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center">
-            <div className="w-full sm:w-72">
-              <SearchInput
-                value={search || ""}
-                onChange={setSearch}
-                placeholder={t("features.files.searchPlaceholder", {
-                  defaultValue: "جستجو بر اساس نام فایل...",
-                })}
-              />
-            </div>
+          <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="sm:col-span-2">
+                <SearchInput
+                  value={search || ""}
+                  onChange={setSearch}
+                  placeholder={t("features.files.searchPlaceholder", {
+                    defaultValue: "جستجو بر اساس نام فایل...",
+                  })}
+                />
+              </div>
 
-            <div className="w-full sm:w-44">
-              <SelectField
-                aria-label={t("features.files.filters.visibility", {
-                  defaultValue: "دسترسی فایل",
-                })}
-                value={
-                  filters.is_public === undefined
-                    ? "ALL"
-                    : String(filters.is_public)
-                }
-                onValueChange={(val) =>
-                  setFilter(
-                    "is_public",
-                    !val || val === "ALL" ? undefined : val === "true",
-                  )
-                }
-                options={[
-                  {
-                    value: "ALL",
-                    label: t("features.files.access.all", {
-                      defaultValue: "همه دسترسی‌ها",
-                    }),
-                  },
-                  { value: "true", label: "عمومی (Public)" },
-                  { value: "false", label: "خصوصی (Private)" },
-                ]}
-                popupVariant="flat"
-              />
-            </div>
+              <div>
+                <SelectField
+                  aria-label={t("features.files.filters.visibility", {
+                    defaultValue: "دسترسی فایل",
+                  })}
+                  value={
+                    filters.is_public === undefined
+                      ? "ALL"
+                      : String(filters.is_public)
+                  }
+                  onValueChange={(val) =>
+                    setFilter(
+                      "is_public",
+                      !val || val === "ALL" ? undefined : val === "true",
+                    )
+                  }
+                  options={[
+                    {
+                      value: "ALL",
+                      label: t("features.files.access.all", {
+                        defaultValue: "همه دسترسی‌ها",
+                      }),
+                    },
+                    { value: "true", label: "عمومی (Public)" },
+                    { value: "false", label: "خصوصی (Private)" },
+                  ]}
+                  popupVariant="flat"
+                />
+              </div>
 
-            <div className="w-full sm:w-48">
-              <SelectField
-                aria-label={t("common.sortLabel", {
-                  defaultValue: "مرتب‌سازی",
-                })}
-                value={sort || "-created_at"}
-                onValueChange={(val) => {
-                  if (val) setSort(val);
-                }}
-                options={[
-                  {
-                    value: "-created_at",
-                    label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
-                  },
-                  {
-                    value: "created_at",
-                    label: t("common.sortOldest", {
-                      defaultValue: "قدیمی‌ترین",
-                    }),
-                  },
-                  { value: "-file_size", label: "بزرگترین حجم" },
-                ]}
-                popupVariant="flat"
-              />
+              <div>
+                <SelectField
+                  aria-label={t("common.sortLabel", {
+                    defaultValue: "مرتب‌سازی",
+                  })}
+                  value={sort || "-created_at"}
+                  onValueChange={(val) => {
+                    if (val) setSort(val);
+                  }}
+                  options={[
+                    {
+                      value: "-created_at",
+                      label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                    },
+                    {
+                      value: "created_at",
+                      label: t("common.sortOldest", {
+                        defaultValue: "قدیمی‌ترین",
+                      }),
+                    },
+                    { value: "-file_size", label: "بزرگترین حجم" },
+                  ]}
+                  popupVariant="flat"
+                />
+              </div>
             </div>
 
             {hasActiveFilters && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={resetFilters}
-                className="gap-1.5 self-start sm:self-auto"
-              >
-                <RotateCcwIcon className="size-3.5" />
-                {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
-              </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+                <span className="text-muted-foreground">
+                  {t("common.filtersApplied", {
+                    defaultValue: "فیلترها اعمال شده‌اند",
+                  })}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={resetFilters}
+                  className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcwIcon className="size-3.5" />
+                  {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
+                </Button>
+              </div>
             )}
           </div>
 

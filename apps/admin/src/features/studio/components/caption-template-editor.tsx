@@ -65,7 +65,7 @@ const controlClass =
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex items-center justify-between gap-3 text-xs">
+    <label className="flex flex-col gap-1.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       <span className="font-medium text-foreground">{label}</span>
       {children}
     </label>
@@ -97,7 +97,7 @@ function Slider({
   onChange: (value: number) => void;
 }) {
   return (
-    <span className="flex items-center gap-2" dir="ltr">
+    <span className="flex w-full items-center gap-2 sm:w-auto" dir="ltr">
       <input
         type="range"
         min={min}
@@ -105,9 +105,9 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-28"
+        className="min-w-0 flex-1 sm:w-28 sm:flex-none"
       />
-      <span className="w-10 text-end text-muted-foreground tabular-nums">
+      <span className="w-10 shrink-0 text-end text-muted-foreground tabular-nums">
         {value}
       </span>
     </span>
@@ -312,7 +312,7 @@ function Card({
 }) {
   return (
     <div className="space-y-2 rounded border border-border p-2.5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold">{title}</span>
         <span className="flex gap-1">{actions}</span>
       </div>
@@ -473,8 +473,11 @@ function PreviewPane({ template }: { template: CaptionTemplate }) {
   }, [playing, duration]);
 
   return (
-    <div className="space-y-3 lg:sticky lg:top-0 lg:self-start">
-      <div className="mx-auto" style={{ width: size.width }}>
+    <div className="min-w-0 space-y-3 lg:sticky lg:top-0 lg:self-start">
+      <div
+        className="mx-auto w-full [&_canvas]:block [&_canvas]:h-auto [&_canvas]:w-full [&_canvas]:max-w-full"
+        style={{ maxWidth: size.width }}
+      >
         <CaptionPreview
           template={template}
           words={words}
@@ -482,7 +485,7 @@ function PreviewPane({ template }: { template: CaptionTemplate }) {
           width={size.width}
           height={size.height}
           background={dark ? "#1f2937" : "#e5e7eb"}
-          className="overflow-hidden rounded-lg border"
+          className="h-auto w-full max-w-full overflow-hidden rounded-lg border"
         />
       </div>
       <div className="flex items-center gap-2" dir="ltr">
@@ -593,10 +596,10 @@ export function CaptionTemplateEditor({
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[auto_1fr]">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[auto_1fr]">
       <PreviewPane template={template} />
 
-      <div className="space-y-3">
+      <div className="min-w-0 space-y-3">
         <Group title={label("starter", "شروع از قالب مرجع")}>
           <Choice
             name={label("starter", "شروع از قالب مرجع")}

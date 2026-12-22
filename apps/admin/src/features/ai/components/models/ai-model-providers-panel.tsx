@@ -117,7 +117,7 @@ export function AiModelProvidersPanel({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-3">
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
             <LayersIcon className="size-4 text-primary" />

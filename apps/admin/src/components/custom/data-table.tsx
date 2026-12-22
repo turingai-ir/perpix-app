@@ -212,8 +212,8 @@ export function DataTable<T>({
         !isLoading &&
         !isError &&
         !isForbidden && (
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-card/50 px-4 py-3 text-xs sm:px-6">
-            <div className="flex items-center gap-2 text-muted-foreground">
+          <div className="flex flex-col gap-3 border-t border-border bg-card/50 px-3 py-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">
               <span>
                 {t("common.table.showingItems", {
                   from: faNumber(currentStart),
@@ -224,7 +224,7 @@ export function DataTable<T>({
               </span>
 
               {pagination.onLimitChange && (
-                <div className="mr-3 flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5">
                   <span className="text-muted-foreground">
                     {t("common.table.perPage", {
                       defaultValue: "تعداد در صفحه:",
@@ -252,7 +252,7 @@ export function DataTable<T>({
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 sm:justify-end">
               <span className="font-medium text-muted-foreground">
                 {t("common.table.pageOf", {
                   current: faNumber(pagination.page),
@@ -264,7 +264,7 @@ export function DataTable<T>({
               <div className="flex items-center gap-1">
                 <Button
                   variant="outline"
-                  size="icon-xs"
+                  size="icon-sm"
                   disabled={pagination.page <= 1}
                   onClick={() => pagination.onPageChange(pagination.page - 1)}
                   aria-label={t("common.table.prevPage", {
@@ -275,7 +275,7 @@ export function DataTable<T>({
                 </Button>
                 <Button
                   variant="outline"
-                  size="icon-xs"
+                  size="icon-sm"
                   disabled={pagination.page >= totalPages}
                   onClick={() => pagination.onPageChange(pagination.page + 1)}
                   aria-label={t("common.table.nextPage", {

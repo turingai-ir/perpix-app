@@ -36,7 +36,7 @@ export function SessionGate({ children }: PropsWithChildren) {
     return (
       <main
         dir="rtl"
-        className="flex min-h-svh flex-col items-center justify-center gap-5 p-6"
+        className="flex min-h-dvh flex-col items-center justify-center gap-5 p-6"
       >
         <p role="alert">
           {t(

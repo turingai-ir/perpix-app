@@ -45,7 +45,7 @@ export function FilePreviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <EyeIcon className="size-5 text-primary" />
@@ -81,13 +81,13 @@ export function FilePreviewDialog({
                 <img
                   src={presignedUrls.preview_url}
                   alt={fileName || "Preview"}
-                  className="max-h-[60vh] max-w-full rounded-lg object-contain shadow-sm"
+                  className="max-h-[60dvh] max-w-full rounded-lg object-contain shadow-sm"
                 />
               ) : isVideo ? (
                 <video
                   src={presignedUrls.preview_url}
                   controls
-                  className="max-h-[60vh] max-w-full rounded-lg"
+                  className="max-h-[60dvh] max-w-full rounded-lg"
                 >
                   <track kind="captions" />
                 </video>
@@ -103,7 +103,7 @@ export function FilePreviewDialog({
                 <iframe
                   src={presignedUrls.preview_url}
                   title="PDF Preview"
-                  className="h-[55vh] w-full rounded-lg border"
+                  className="h-[55dvh] w-full rounded-lg border"
                 />
               ) : (
                 <div className="space-y-3 py-6 text-center">
@@ -130,7 +130,7 @@ export function FilePreviewDialog({
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={presignedUrls.preview_url}
                   target="_blank"

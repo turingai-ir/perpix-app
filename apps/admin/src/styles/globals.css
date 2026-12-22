@@ -7,3 +7,27 @@ input[type="number"]::-webkit-inner-spin-button {
 [data-sonner-toaster] {
   font-family: var(--font-sans);
 }
+
+/* Opt-in slim horizontal scrollbar for dense admin tables and wide charts so overflow is visible. */
+.admin-scroll-x {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
+}
+
+.admin-scroll-x::-webkit-scrollbar {
+  display: block;
+  height: 6px;
+}
+
+.admin-scroll-x::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-scroll-x::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: color-mix(in oklch, var(--foreground) 22%, transparent);
+}
+
+.admin-scroll-x::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklch, var(--foreground) 38%, transparent);
+}

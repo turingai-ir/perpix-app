@@ -90,7 +90,7 @@ export function ActiveEntityFilterBanner({
         </span>
         <code
           dir="ltr"
-          className="rounded bg-card px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground"
+          className="max-w-full min-w-0 rounded bg-card px-1.5 py-0.5 font-mono text-[11px] font-semibold break-all text-foreground"
         >
           {value}
         </code>
@@ -130,8 +130,8 @@ export function DateRangeFilter({
 }: DateRangeFilterProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-1.5">
-        <span className="text-[11px] text-muted-foreground">از:</span>
+      <div className="flex w-full items-center gap-1.5 sm:w-auto">
+        <span className="shrink-0 text-[11px] text-muted-foreground">از:</span>
         <Input
           type="date"
           dir="ltr"
@@ -142,11 +142,11 @@ export function DateRangeFilter({
             )
           }
           aria-label="از تاریخ"
-          className="h-9 w-36 text-xs"
+          className="h-9 min-w-0 flex-1 text-xs pointer-coarse:h-10 pointer-coarse:text-base sm:w-40 sm:flex-none"
         />
       </div>
-      <div className="flex items-center gap-1.5">
-        <span className="text-[11px] text-muted-foreground">تا:</span>
+      <div className="flex w-full items-center gap-1.5 sm:w-auto">
+        <span className="shrink-0 text-[11px] text-muted-foreground">تا:</span>
         <Input
           type="date"
           dir="ltr"
@@ -157,7 +157,7 @@ export function DateRangeFilter({
             )
           }
           aria-label="تا تاریخ"
-          className="h-9 w-36 text-xs"
+          className="h-9 min-w-0 flex-1 text-xs pointer-coarse:h-10 pointer-coarse:text-base sm:w-40 sm:flex-none"
         />
       </div>
     </div>
