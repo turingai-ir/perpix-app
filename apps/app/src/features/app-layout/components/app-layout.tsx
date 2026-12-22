@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, type CSSProperties, type FC } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  type CSSProperties,
+  type FC,
+} from "react";
 import { Outlet } from "react-router";
 import { RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 
@@ -77,8 +83,12 @@ export const AppLayout: FC = () => {
   if (userState.isError) {
     return (
       <div className="mx-auto flex h-dvh w-full max-w-md items-center justify-center px-4">
-        <Alert variant="destructive" className="w-full">
-          <TriangleAlertIcon aria-hidden />
+        <Alert
+          variant="destructive"
+          surface="glass"
+          icon={<TriangleAlertIcon aria-hidden />}
+          className="w-full"
+        >
           <AlertTitle>{t("pages.app.layout.shellErrorTitle")}</AlertTitle>
           <AlertDescription>
             {t("pages.app.layout.shellErrorDescription")}

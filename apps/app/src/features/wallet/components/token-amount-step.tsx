@@ -115,8 +115,10 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
           </WalletChargeDescription>
         </header>
         {props.notice ? (
-          <Alert data-wallet-charge-notice>
-            <InfoIcon aria-hidden="true" />
+          <Alert
+            icon={<InfoIcon aria-hidden="true" />}
+            data-wallet-charge-notice
+          >
             <AlertDescription>{props.notice}</AlertDescription>
           </Alert>
         ) : null}
@@ -228,7 +230,8 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             </div>
           </div>
         ) : null}
-        <Button variant="brand"
+        <Button
+          variant="brand"
           type="submit"
           className="h-12 w-full text-sm font-semibold transition-transform duration-150 active:scale-[0.98]"
           disabled={props.isPending}
