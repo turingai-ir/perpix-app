@@ -53,7 +53,10 @@ async function upsertLink(
     if (!isMissing(error)) throw error;
     return addProviderToModel(modelUuid, {
       ai_provider_uuid: providerUuid,
-      ...link,
+      priority: link.priority ?? 10,
+      is_active: link.is_active ?? true,
+      modes: link.modes ?? undefined,
+      workflow_modes: link.workflow_modes ?? undefined,
     });
   }
 }
@@ -63,7 +66,7 @@ async function priceLink(
   providerUuid: string,
   pricing: NonNullable<ModelImportPlan["providers"][number]["pricing"]>,
 ): Promise<void> {
-  const link = detail.provider_links.find(
+  const link = (detail.provider_links ?? []).find(
     (l) => l.provider_uuid === providerUuid,
   );
   if (!link?.ai_model_id) throw new Error("اتصال پس از ثبت پیدا نشد.");

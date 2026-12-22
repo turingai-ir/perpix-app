@@ -5173,13 +5173,13 @@ export interface components {
        */
       readonly pairs: readonly components["schemas"]["DictionaryPairRequest"][];
     };
-    readonly "JsonArray-Input": readonly components["schemas"]["JsonValue-Input"][];
-    readonly "JsonArray-Output": readonly components["schemas"]["JsonValue-Output"][];
+    readonly "JsonArray-Input": readonly unknown[];
+    readonly "JsonArray-Output": readonly unknown[];
     readonly "JsonObject-Input": {
-      readonly [key: string]: components["schemas"]["JsonValue-Input"];
+      readonly [key: string]: unknown;
     };
     readonly "JsonObject-Output": {
-      readonly [key: string]: components["schemas"]["JsonValue-Output"];
+      readonly [key: string]: unknown;
     };
     readonly "JsonValue-Input":
       | components["schemas"]["JsonObject-Input"]

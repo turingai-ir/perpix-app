@@ -54,7 +54,11 @@ export function makeJsonCycleTransform() {
     _schema: unknown,
     options?: { path?: string },
   ): ts.TypeNode | undefined {
-    const name = options?.path?.split("/").pop();
+    // FastAPI splits a schema used both ways into `-Input` and `-Output`.
+    const name = options?.path
+      ?.split("/")
+      .pop()
+      ?.replace(/-(Input|Output)$/, "");
     if (options?.path?.startsWith("#/components/schemas/") !== true) return;
 
     if (name === "JsonArray") {

@@ -10,7 +10,7 @@ type FilterValue = string | boolean | undefined;
 interface AiModelsFiltersProps {
   search: string;
   sort: string;
-  filters: Record<string, FilterValue>;
+  filters: Record<string, unknown>;
   hasActiveFilters: boolean;
   onSearch: (value: string) => void;
   onSort: (value: string) => void;

@@ -56,7 +56,7 @@ export function AiModelDetailPage() {
       minCost: model.min_cost ?? null,
       links: links.map((link) => ({
         isActive: link.is_active,
-        providerUuid: link.provider_uuid,
+        providerUuid: link.provider_uuid ?? "",
       })),
       unavailableProviders: new Set(
         providers
