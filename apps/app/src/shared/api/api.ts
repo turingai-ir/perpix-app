@@ -1,3 +1,13 @@
+type GeneratedJsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | { readonly [key: string]: GeneratedJsonValue }
+  | readonly GeneratedJsonValue[];
+type GeneratedJsonObject = { readonly [key: string]: GeneratedJsonValue };
+type GeneratedJsonArray = readonly GeneratedJsonValue[];
+
 export interface paths {
     readonly "/api/v1/user/get-info": {
         readonly parameters: {
@@ -2685,16 +2695,12 @@ export interface components {
             /** Scale */
             readonly scale: number;
         };
-        readonly "JsonArray-Input": readonly components["schemas"]["JsonValue-Input"][];
-        readonly "JsonArray-Output": readonly components["schemas"]["JsonValue-Output"][];
-        readonly "JsonObject-Input": {
-            readonly [key: string]: components["schemas"]["JsonValue-Input"];
-        };
-        readonly "JsonObject-Output": {
-            readonly [key: string]: components["schemas"]["JsonValue-Output"];
-        };
-        readonly "JsonValue-Input": components["schemas"]["JsonObject-Input"] | components["schemas"]["JsonArray-Input"] | string | number | boolean | null;
-        readonly "JsonValue-Output": components["schemas"]["JsonObject-Output"] | components["schemas"]["JsonArray-Output"] | string | number | boolean | null;
+        readonly "JsonArray-Input": GeneratedJsonArray;
+        readonly "JsonArray-Output": GeneratedJsonArray;
+        readonly "JsonObject-Input": GeneratedJsonObject;
+        readonly "JsonObject-Output": GeneratedJsonObject;
+        readonly "JsonValue-Input": GeneratedJsonValue;
+        readonly "JsonValue-Output": GeneratedJsonValue;
         /** Layout */
         readonly Layout: {
             /**

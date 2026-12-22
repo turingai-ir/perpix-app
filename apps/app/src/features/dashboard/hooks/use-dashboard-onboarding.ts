@@ -1,6 +1,11 @@
 import { useCallback, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEditUserInfo, userQueryOptions } from "@/features/user";
+import {
+  mergeWebAppSettings,
+  readWebAppSettings,
+  useEditUserInfo,
+  userQueryOptions,
+} from "@/features/user";
 import type { SchemaUserGetInfoResponse } from "@/shared/api";
 
 const ONBOARDING_DISMISSED_KEY = "perpix:onboarding-done";
@@ -33,7 +38,7 @@ export function useDashboardOnboarding(user?: SchemaUserGetInfoResponse) {
     readFlag(ONBOARDING_MINIMIZED_KEY),
   );
 
-  const serverDone = user?.user_setting?.web_app?.onboarding_done === true;
+  const serverDone = readWebAppSettings(user?.user_setting).onboarding_done === true;
   const shouldShow = Boolean(user) && !serverDone && !localDone;
 
   const toggleMinimized = useCallback(() => {
@@ -49,13 +54,9 @@ export function useDashboardOnboarding(user?: SchemaUserGetInfoResponse) {
     writeFlag(ONBOARDING_DISMISSED_KEY, true);
     if (!user) return;
 
-    const nextSetting = {
-      ...user.user_setting,
-      web_app: {
-        ...user.user_setting?.web_app,
-        onboarding_done: true,
-      },
-    };
+    const nextSetting = mergeWebAppSettings(user.user_setting, {
+      onboarding_done: true,
+    });
     queryClient.setQueryData(userQueryOptions().queryKey, {
       ...user,
       user_setting: nextSetting,

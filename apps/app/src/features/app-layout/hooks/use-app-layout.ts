@@ -6,7 +6,7 @@ import { appEventBus } from "@/shared/lib/event-bus";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { globalAtom } from "@/shared/state";
 import { THEMES, type Theme } from "@/shared/utils/consts-only";
-import { useUser } from "@/features/user";
+import { readWebAppSettings, useUser } from "@/features/user";
 import { appLayoutAtom } from "../model/app-layout-state";
 
 const isTheme = (value: unknown): value is Theme =>
@@ -20,7 +20,7 @@ export function useAppLayout() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const userState = useUser();
 
-  const savedTheme = userState.data?.user_setting?.web_app?.theme;
+  const savedTheme = readWebAppSettings(userState.data?.user_setting).theme;
   useEffect(() => {
     if (!isTheme(savedTheme)) return;
     setGlobal((current) =>

@@ -11,6 +11,7 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 import { globalAtom } from "@/shared/state";
 import { THEMES, type Theme } from "@/shared/utils/consts-only";
 import { useEditUserInfo, useUser } from "../../hooks/user-queries";
+import { mergeWebAppSettings } from "../../model/user-settings";
 import { SettingsSection } from "./settings-section";
 
 const CHOICES = [
@@ -42,10 +43,7 @@ export const AppearanceSettings: FC = () => {
           setState((current) => ({ ...current, theme }));
           editUserInfo({
             body: {
-              user_setting: {
-                ...user?.user_setting,
-                web_app: { ...user?.user_setting?.web_app, theme },
-              },
+              user_setting: mergeWebAppSettings(user?.user_setting, { theme }),
             },
           });
         }}

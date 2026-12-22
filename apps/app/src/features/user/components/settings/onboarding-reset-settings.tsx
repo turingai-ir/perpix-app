@@ -13,6 +13,7 @@ import {
   useUser,
   userQueryOptions,
 } from "../../hooks/user-queries";
+import { mergeWebAppSettings } from "../../model/user-settings";
 import { SettingsSection } from "./settings-section";
 
 const KEYS_TO_CLEAR = [
@@ -38,13 +39,9 @@ export const OnboardingResetSettings: FC = () => {
     }
 
     if (user) {
-      const nextSetting = {
-        ...user.user_setting,
-        web_app: {
-          ...user.user_setting?.web_app,
-          onboarding_done: false,
-        },
-      };
+      const nextSetting = mergeWebAppSettings(user.user_setting, {
+        onboarding_done: false,
+      });
       queryClient.setQueryData(userQueryOptions().queryKey, {
         ...user,
         user_setting: nextSetting,
