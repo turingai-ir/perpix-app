@@ -7,6 +7,7 @@ import { useReactQueryApi } from "@/shared/hooks/app";
 export interface GatewayRequestsParams {
   tokenUuid?: string;
   status?: SchemaLlmRequestStatusEnum;
+  generationUuid?: string;
   offset: number;
   limit: number;
 }
@@ -18,6 +19,7 @@ export function useGatewayRequests(params: GatewayRequestsParams) {
       query: {
         token_uuid: params.tokenUuid,
         status: params.status,
+        generation_uuid: params.generationUuid,
         offset: params.offset,
         limit: params.limit,
       },

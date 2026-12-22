@@ -8407,6 +8407,7 @@ export interface operations {
             readonly query?: {
                 readonly token_uuid?: string | null;
                 readonly status?: components["schemas"]["LlmRequestStatusEnum"] | null;
+                readonly generation_uuid?: string | null;
                 readonly offset?: number;
                 readonly limit?: number;
             };

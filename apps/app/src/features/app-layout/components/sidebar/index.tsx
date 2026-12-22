@@ -23,7 +23,6 @@ import { useBackDismiss } from "@/shared/hooks/use-back-dismiss";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import {
   pricingFeatureAtom,
-  useActiveSubscription,
   usePricingFeature,
 } from "@/features/pricing";
 import {
@@ -47,7 +46,6 @@ const AppLayoutSidebar: FC<{
   const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
   const breakpoints = useViewportBreakpoint();
   const walletState = useWallet();
-  const activeSubscriptionState = useActiveSubscription();
   const { openPricingFeature } = usePricingFeature();
   const {
     isWalletChargeOpen,
@@ -96,9 +94,7 @@ const AppLayoutSidebar: FC<{
         onOpenChange={setWalletChargeOpen}
         reason={walletChargeReason}
         suggestedAmountTokens={suggestedAmountTokens}
-        requiresSubscription={
-          activeSubscriptionState.data?.plan.is_default === true
-        }
+        requiresSubscription={false}
         onOpenPricing={openPricingFeature}
       />
     </Suspense>

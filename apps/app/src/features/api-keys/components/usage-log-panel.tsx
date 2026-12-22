@@ -1,10 +1,15 @@
 import { lazy, Suspense, useState, type FC } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@animateicons/react/lucide";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  SearchIcon,
+} from "@animateicons/react/lucide";
 
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Chip } from "@perpix/ui/components/chip";
+import { Input } from "@perpix/ui/components/input";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import {
   Table,
@@ -34,6 +39,8 @@ import { CopyButton } from "./copy-button";
 
 const LazyUsageCharts = lazy(() => import("./usage-charts"));
 const PAGE_SIZE = 20;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Props {
   allKeysById: Map<string, SchemaApiTokenResponse>;
@@ -67,10 +74,18 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
   const [status, setStatus] = useState<SchemaLlmRequestStatusEnum | undefined>(
     undefined,
   );
+  const [receiptInput, setReceiptInput] = useState("");
   const [offset, setOffset] = useState(0);
+
+  const trimmedReceipt = receiptInput.trim();
+  const isInvalidReceipt =
+    trimmedReceipt.length > 0 && !UUID_RE.test(trimmedReceipt);
+  const generationUuid =
+    trimmedReceipt.length > 0 && !isInvalidReceipt ? trimmedReceipt : undefined;
 
   const requestsQuery = useGatewayRequests({
     status,
+    generationUuid,
     offset,
     limit: PAGE_SIZE,
   });
@@ -116,28 +131,55 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
         </Suspense>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            [undefined, "pages.developers.usage.filterStatusAll"],
-            ["SETTLED", "pages.developers.usage.statusSettled"],
-            ["RESERVED", "pages.developers.usage.statusReserved"],
-            ["RELEASED", "pages.developers.usage.statusReleased"],
-          ] as const
-        ).map(([value, labelKey]) => (
-          <Chip
-            key={value ?? "all"}
-            variant={status === value ? "tinted" : "flat"}
-            size="sm"
-            onClick={() => selectStatus(value)}
-          >
-            {t(labelKey)}
-          </Chip>
-        ))}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              [undefined, "pages.developers.usage.filterStatusAll"],
+              ["SETTLED", "pages.developers.usage.statusSettled"],
+              ["RESERVED", "pages.developers.usage.statusReserved"],
+              ["RELEASED", "pages.developers.usage.statusReleased"],
+            ] as const
+          ).map(([value, labelKey]) => (
+            <Chip
+              key={value ?? "all"}
+              variant={status === value ? "tinted" : "flat"}
+              size="sm"
+              onClick={() => selectStatus(value)}
+            >
+              {t(labelKey)}
+            </Chip>
+          ))}
+        </div>
+        <div className="w-full sm:max-w-xs">
+          <Input
+            dir="ltr"
+            aria-label={t("pages.developers.usage.receiptSearchPlaceholder")}
+            placeholder={t("pages.developers.usage.receiptSearchPlaceholder")}
+            startIcon={<SearchIcon aria-hidden="true" className="size-4" />}
+            clearable
+            value={receiptInput}
+            onChange={(event) => {
+              setReceiptInput(event.target.value);
+              setOffset(0);
+            }}
+          />
+          {isInvalidReceipt && (
+            <Typography variant="caption" tone="muted" className="mt-1">
+              {t("pages.developers.usage.receiptSearchHint")}
+            </Typography>
+          )}
+        </div>
       </div>
 
       {items.length === 0 ? (
-        <ProfileListEmpty title={t("pages.developers.usage.empty")} />
+        <ProfileListEmpty
+          title={
+            generationUuid
+              ? t("pages.developers.usage.receiptNotFound")
+              : t("pages.developers.usage.empty")
+          }
+        />
       ) : (
         <>
           <div className="flex flex-col gap-3 md:hidden">
@@ -179,8 +221,15 @@ export const UsageLogPanel: FC<Props> = ({ allKeysById }) => {
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between border-t border-glass-edge-light pt-2 text-footnote">
-                    <span className="text-muted-foreground tabular-nums">
+                    <span className="flex items-center gap-2 text-muted-foreground tabular-nums">
                       <bdi>{tokensText}</bdi>
+                      <CopyButton
+                        value={item.generation_uuid}
+                        label={item.generation_uuid.slice(-8)}
+                        copiedLabel={t("pages.developers.usage.copiedReceipt")}
+                        variant="ghost"
+                        size="xs"
+                      />
                     </span>
                     <div className="flex flex-col items-end">
                       <span className="font-semibold tabular-nums">
