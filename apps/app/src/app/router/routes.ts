@@ -83,12 +83,6 @@ export const APP_ROUTES_KEY = {
         title: "pages.profile.payments.title",
       },
     },
-    apiKeys: {
-      path: "/profile/api-keys",
-      meta: {
-        title: "pages.profile.apiKeys.title",
-      },
-    },
     walletTransactions: {
       path: "/profile/wallet-transactions",
       meta: {

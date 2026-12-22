@@ -2247,7 +2247,96 @@
         "trustZeroChargeTitle": "خطا یا خروجی صفر = ۰ تومان",
         "trustZeroChargeDesc": "اگر پروایدر خطا بده، timeout بشه یا پاسخی برنگردونه، رزرو خودکار آزاد می‌شه و هیچ هزینه‌ای کم نمی‌شه.",
         "trustFailoverTitle": "Failover خودکار بین پروایدرها",
-        "trustFailoverDesc": "اگه پروایدر اول شلوغ یا قطع بشه، درخواست بدون شارژ دوباره روی مسیر بعدی اجرا می‌شه."
+        "trustFailoverDesc": "اگه پروایدر اول شلوغ یا قطع بشه، درخواست بدون شارژ دوباره روی مسیر بعدی اجرا می‌شه.",
+        "groupAgents": "ایجنت‌های کدنویسی (Coding Agents)",
+        "groupSdks": "SDK و درخواست مستقیم",
+        "modelPickerLabel": "مدل پیش‌فرض در دستور",
+        "modelPickerPlaceholder": "انتخاب مدل...",
+        "apiKeyPreviewLabel": "کلید API (اختیاری برای جایگزینی زنده)",
+        "apiKeyPreviewPlaceholder": "px-...",
+        "apiKeyPreviewHint": "فقط در حافظه همین صفحه جایگزین میشه و جایی ذخیره نمیشه.",
+        "configPathLabel": "مسیر تنظیمات",
+        "modelIdLabel": "شناسه مدل",
+        "copyValue": "کپی",
+        "stepsHeading": "مراحل راه‌اندازی",
+        "verifyTitle": "تست سریع اتصال",
+        "verifyDesc": "این دستور باید لیست مدل‌های فعال رو برگردونه تا مطمئن شی کلید و آدرس درسته.",
+        "troubleshootingTitle": "نکات و رفع خطای رایج",
+        "snippetHeaderConfig": "فایل / تنظیمات",
+        "tools": {
+          "claude-code": {
+            "short": "ایجنت ترمینالی Anthropic",
+            "step1": "متغیرهای محیطی زیر رو در ترمینال اجرا کن یا در ~/.claude/settings.json بذار.",
+            "step2": "دستور claude رو اجرا کن؛ مدل‌ها به‌صورت خودکار از گیت‌وی پرپیکس لود می‌شن.",
+            "step3": "اگر قبلاً با اکانت Anthropic لاگین بودی، یک‌بار logout کن تا کش قبلی مزاحم نشه.",
+            "tip1": "حتماً ANTHROPIC_API_KEY رو خالی (\"\") بذار و کلید پرپیکس رو در ANTHROPIC_AUTH_TOKEN قرار بده.",
+            "tip2": "آدرس Base URL برای Claude Code نباید انتهاش /v1 داشته باشه."
+          },
+          "codex": {
+            "short": "ایجنت ترمینالی OpenAI",
+            "step1": "بخش [model_providers.perpix] رو به فایل ~/.codex/config.toml اضافه کن.",
+            "step2": "متغیر محیطی PERPIX_API_KEY رو روی سیستم یا ترمینال ست کن.",
+            "step3": "با دستور codex --model <model> اجراش کن.",
+            "tip1": "اگر روی ویندوز هستی، فایل کانفیگ در مسیر %USERPROFILE%\\.codex\\config.toml قرار می‌گیره.",
+            "tip2": "حتماً wire_api = \"responses\" در کانفیگ باقی بمونه."
+          },
+          "cursor": {
+            "short": "ادیتور هوشمند کد",
+            "step1": "در Cursor به Settings ← Models برو و بخش OpenAI API Key رو باز کن.",
+            "step2": "گزینه Override OpenAI Base URL رو روشن کن و مقدار زیر رو بذار.",
+            "step3": "کلید پرپیکس رو وارد کن و نام مدل انتخابی رو دستی به لیست مدل‌ها اضافه کن.",
+            "tip1": "دقت کن آدرس Base URL برای Cursor حتماً انتهاش /v1 داشته باشه.",
+            "tip2": "اگر مدل در چت دیده نشد، کلید Verify رو داخل تنظیمات Cursor بزن و پنجره رو ریفرش کن."
+          },
+          "cline": {
+            "short": "اکستنشن VS Code",
+            "step1": "پنل Cline رو در VS Code باز کن و آیکون چرخ‌دنده (Settings) رو بزن.",
+            "step2": "گزینه API Provider رو روی OpenAI Compatible بذار.",
+            "step3": "مقادیر Base URL، API Key و Model ID زیر رو کپی و ذخیره کن.",
+            "tip1": "اگر لیست مدل‌ها خالی بود، کلید رو دوباره چک کن؛ Cline مدل‌ها رو خودکار از پرپیکس می‌گیره.",
+            "tip2": "برای صرفه‌جویی در هزینه، می‌تونی هر زمان مدل رو از همین تنظیمات عوض کنی."
+          },
+          "opencode": {
+            "short": "ایجنت ترمینالی متن‌باز",
+            "step1": "فایل opencode.json رو در ریشه پروژه یا ~/.config/opencode/ بساز.",
+            "step2": "محتوای JSON زیر رو داخلش بذار و کلید پرپیکس رو جایگزین کن.",
+            "step3": "دستور opencode رو اجرا کن و provider پرپیکس رو انتخاب کن.",
+            "tip1": "به‌جای قرار دادن مستقیم کلید در پروژه گیت، بهتره فایل کانفیگ شخصی ~/.config/opencode/opencode.json رو استفاده کنی.",
+            "tip2": "پکیج @ai-sdk/openai-compatible باید در دسترس opencode باشه (خودش نصب می‌کنه)."
+          },
+          "goose": {
+            "short": "ایجنت متن‌باز ترمینال و دسکتاپ",
+            "step1": "متغیرهای محیطی زیر رو در ترمینال تنظیم کن (یا در Goose Desktop، Provider رو Anthropic بذار و همین مقادیر رو وارد کن).",
+            "step2": "کلید پرپیکس رو جایگزین کن؛ آدرس پایه بدون /v1 هم کار می‌کنه.",
+            "step3": "دستور goose session رو اجرا کن.",
+            "tip1": "اگر فرم «Anthropic Compatible» از تو لیست مدل خواست، شناسه مدل رو از تب «مدل‌ها» کپی کن.",
+            "tip2": "برای مدل‌های غیر Claude می‌تونی Provider رو OpenAI بذاری و آدرس OpenAI بالا رو بدی."
+          },
+          "generic": {
+            "short": "هر ابزار سازگار با OpenAI یا Anthropic",
+            "step1": "در تنظیمات ابزار، نوع Provider رو «OpenAI Compatible» یا «Anthropic Compatible» انتخاب کن.",
+            "step2": "آدرس پایه همون نوع و کلید پرپیکس رو وارد کن؛ آدرس با /v1 یا بدون اون هر دو کار می‌کنن.",
+            "step3": "اگر ابزار لیست مدل‌ها رو خودکار نگرفت، شناسه مدل رو دستی وارد کن.",
+            "tip1": "کلید هم با هدر Authorization: Bearer و هم با x-api-key پذیرفته می‌شه.",
+            "tip2": "لیست مدل‌ها از /v1/models در هر دو قالب OpenAI و Anthropic در دسترسه."
+          },
+          "curl": {
+            "short": "تست مستقیم REST API",
+            "step1": "کلیدت رو جایگزین کن و دستور زیر رو در ترمینال اجرا کن.",
+            "step2": "پاسخ JSON مدل رو مستقیم دریافت می‌کنی و توی «لاگ مصرف» ثبت میشه.",
+            "tip1": "اگر پیام خطای 401 دیدی، چک کن هدر Authorization با Bearer شروع شده باشه."
+          },
+          "anthropic-sdk": {
+            "short": "کتابخانه رسمی Anthropic",
+            "step1": "پکیج @anthropic-ai/sdk رو نصب کن و baseURL رو روی آدرس پرپیکس (بدون /v1) بذار.",
+            "step2": "کلید پرپیکس رو به apiKey بده و با فرمت استاندارد messages درخواست بزن."
+          },
+          "openai-sdk": {
+            "short": "کتابخانه رسمی OpenAI",
+            "step1": "پکیج openai رو نصب کن و baseURL رو روی آدرس پرپیکس (با /v1) بذار.",
+            "step2": "کلید پرپیکس رو به apiKey بده و بدون تغییر کد قبلیت درخواست بزن."
+          }
+        }
       },
       "pricing": {
         "fxBadge": "۱ دلار ≈ {{rate}} تومان (به‌روزرسانی {{date}})",

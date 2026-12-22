@@ -2,9 +2,15 @@ export type ToolSnippetId =
   | "claude-code"
   | "codex"
   | "cursor"
+  | "cline"
+  | "opencode"
+  | "goose"
+  | "generic"
   | "curl"
   | "anthropic-sdk"
   | "openai-sdk";
+
+export type ToolCategory = "agent" | "sdk";
 
 export type ShellKind = "bash" | "powershell" | "config";
 
@@ -23,17 +29,123 @@ export const OPENAI_BASE_URL = `${GATEWAY_BASE_URL}/v1`;
 export interface ToolSnippetOption {
   id: ToolSnippetId;
   label: string;
+  category: ToolCategory;
+  kindLabel: string;
   baseUrl: string;
+  configPath?: string;
+  shells: readonly ShellKind[];
+  hasTroubleshooting?: boolean;
 }
 
 export const TOOL_SNIPPET_OPTIONS: readonly ToolSnippetOption[] = [
-  { id: "claude-code", label: "Claude Code", baseUrl: GATEWAY_BASE_URL },
-  { id: "codex", label: "Codex CLI", baseUrl: OPENAI_BASE_URL },
-  { id: "cursor", label: "Cursor / Cline / opencode", baseUrl: OPENAI_BASE_URL },
-  { id: "curl", label: "curl", baseUrl: OPENAI_BASE_URL },
-  { id: "anthropic-sdk", label: "Anthropic SDK", baseUrl: GATEWAY_BASE_URL },
-  { id: "openai-sdk", label: "OpenAI SDK", baseUrl: OPENAI_BASE_URL },
+  {
+    id: "claude-code",
+    label: "Claude Code",
+    category: "agent",
+    kindLabel: "CLI",
+    baseUrl: GATEWAY_BASE_URL,
+    configPath: "~/.claude/settings.json",
+    shells: ["bash", "powershell", "config"],
+    hasTroubleshooting: true,
+  },
+  {
+    id: "codex",
+    label: "Codex CLI",
+    category: "agent",
+    kindLabel: "CLI",
+    baseUrl: OPENAI_BASE_URL,
+    configPath: "~/.codex/config.toml",
+    shells: ["bash", "powershell"],
+    hasTroubleshooting: true,
+  },
+  {
+    id: "cursor",
+    label: "Cursor",
+    category: "agent",
+    kindLabel: "IDE",
+    baseUrl: OPENAI_BASE_URL,
+    configPath: "Settings → Models",
+    shells: ["config"],
+    hasTroubleshooting: true,
+  },
+  {
+    id: "cline",
+    label: "Cline",
+    category: "agent",
+    kindLabel: "VS Code",
+    baseUrl: OPENAI_BASE_URL,
+    configPath: "Cline Settings → API Provider",
+    shells: ["config"],
+    hasTroubleshooting: true,
+  },
+  {
+    id: "opencode",
+    label: "opencode",
+    category: "agent",
+    kindLabel: "CLI",
+    baseUrl: OPENAI_BASE_URL,
+    configPath: "opencode.json",
+    shells: ["config"],
+    hasTroubleshooting: true,
+  },
+  {
+    id: "goose",
+    label: "Goose",
+    category: "agent",
+    kindLabel: "CLI / Desktop",
+    baseUrl: GATEWAY_BASE_URL,
+    shells: ["bash", "powershell"],
+    hasTroubleshooting: true,
+  },
+  {
+    id: "generic",
+    label: "OpenAI / Anthropic",
+    category: "agent",
+    kindLabel: "Compatible",
+    baseUrl: OPENAI_BASE_URL,
+    shells: ["config"],
+    hasTroubleshooting: true,
+  },
+  {
+    id: "curl",
+    label: "curl",
+    category: "sdk",
+    kindLabel: "HTTP",
+    baseUrl: OPENAI_BASE_URL,
+    shells: ["bash", "powershell"],
+  },
+  {
+    id: "anthropic-sdk",
+    label: "Anthropic SDK",
+    category: "sdk",
+    kindLabel: "TS / JS",
+    baseUrl: GATEWAY_BASE_URL,
+    shells: ["config"],
+  },
+  {
+    id: "openai-sdk",
+    label: "OpenAI SDK",
+    category: "sdk",
+    kindLabel: "TS / JS",
+    baseUrl: OPENAI_BASE_URL,
+    shells: ["config"],
+  },
 ];
+
+export function getToolOption(tool: ToolSnippetId): ToolSnippetOption {
+  return (
+    TOOL_SNIPPET_OPTIONS.find((item) => item.id === tool) ??
+    TOOL_SNIPPET_OPTIONS[0]
+  );
+}
+
+export function resolveShellForTool(
+  tool: ToolSnippetId,
+  shell: ShellKind,
+): ShellKind {
+  const option = getToolOption(tool);
+  return option.shells.includes(shell) ? shell : option.shells[0];
+}
 
 export function buildToolSnippet(
   tool: ToolSnippetId,
@@ -41,12 +153,13 @@ export function buildToolSnippet(
   modelId?: string,
   shell: ShellKind = "bash",
 ): string {
-  const key = apiKey || "<YOUR_PERPIX_API_KEY>";
-  const model = modelId || "claude-haiku-4-5";
+  const key = apiKey?.trim() || "<YOUR_PERPIX_API_KEY>";
+  const model = modelId?.trim() || "claude-haiku-5-5";
+  const effectiveShell = resolveShellForTool(tool, shell);
 
   switch (tool) {
     case "claude-code":
-      if (shell === "config") {
+      if (effectiveShell === "config") {
         return JSON.stringify(
           {
             env: {
@@ -63,7 +176,7 @@ export function buildToolSnippet(
           2,
         );
       }
-      if (shell === "powershell") {
+      if (effectiveShell === "powershell") {
         return [
           `$env:ANTHROPIC_BASE_URL = "${GATEWAY_BASE_URL}"`,
           `$env:ANTHROPIC_AUTH_TOKEN = "${key}"`,
@@ -85,8 +198,9 @@ export function buildToolSnippet(
         `export ANTHROPIC_DEFAULT_HAIKU_MODEL=${model}`,
         `claude`,
       ].join("\n");
+
     case "codex":
-      if (shell === "powershell") {
+      if (effectiveShell === "powershell") {
         return [
           `# ~/.codex/config.toml`,
           `[model_providers.perpix]`,
@@ -112,18 +226,79 @@ export function buildToolSnippet(
         `export PERPIX_API_KEY=${key}`,
         `codex --model ${model}`,
       ].join("\n");
+
     case "cursor":
       return [
-        `Base URL: ${OPENAI_BASE_URL}`,
-        `API Key:  ${key}`,
-        `Model:    ${model}`,
-        ``,
-        shell === "powershell"
-          ? `Invoke-RestMethod -Uri "${OPENAI_BASE_URL}/models" -Headers @{ Authorization = "Bearer ${key}" }`
-          : `curl -H "Authorization: Bearer ${key}" ${OPENAI_BASE_URL}/models`,
+        `Override OpenAI Base URL: ${OPENAI_BASE_URL}`,
+        `OpenAI API Key:           ${key}`,
+        `Custom Model Name:        ${model}`,
       ].join("\n");
+
+    case "cline":
+      return [
+        `API Provider: OpenAI Compatible`,
+        `Base URL:     ${OPENAI_BASE_URL}`,
+        `API Key:      ${key}`,
+        `Model ID:     ${model}`,
+      ].join("\n");
+
+    case "opencode":
+      return JSON.stringify(
+        {
+          $schema: "https://opencode.ai/config.json",
+          provider: {
+            perpix: {
+              npm: "@ai-sdk/openai-compatible",
+              name: "PerPix",
+              options: {
+                baseURL: OPENAI_BASE_URL,
+                apiKey: key,
+              },
+              models: {
+                [model]: {
+                  name: model,
+                },
+              },
+            },
+          },
+        },
+        null,
+        2,
+      );
+
+    case "goose":
+      if (effectiveShell === "powershell") {
+        return [
+          `$env:GOOSE_PROVIDER = "anthropic"`,
+          `$env:ANTHROPIC_HOST = "${GATEWAY_BASE_URL}"`,
+          `$env:ANTHROPIC_API_KEY = "${key}"`,
+          `$env:GOOSE_MODEL = "${model}"`,
+          `goose session`,
+        ].join("\n");
+      }
+      return [
+        `export GOOSE_PROVIDER=anthropic`,
+        `export ANTHROPIC_HOST=${GATEWAY_BASE_URL}`,
+        `export ANTHROPIC_API_KEY=${key}`,
+        `export GOOSE_MODEL=${model}`,
+        `goose session`,
+      ].join("\n");
+
+    case "generic":
+      return [
+        `OpenAI Compatible`,
+        `  Base URL:  ${OPENAI_BASE_URL}`,
+        ``,
+        `Anthropic Compatible`,
+        `  Base URL:  ${GATEWAY_BASE_URL}`,
+        ``,
+        `API Key:     ${key}`,
+        `Models:      ${OPENAI_BASE_URL}/models`,
+        `Model ID:    ${model}`,
+      ].join("\n");
+
     case "curl":
-      if (shell === "powershell") {
+      if (effectiveShell === "powershell") {
         return [
           `Invoke-RestMethod -Method Post -Uri "${OPENAI_BASE_URL}/chat/completions" \``,
           `  -Headers @{ Authorization = "Bearer ${key}" } \``,
@@ -140,6 +315,7 @@ export function buildToolSnippet(
         `    "messages": [{ "role": "user", "content": "سلام! یه جواب کوتاه بده." }]`,
         `  }'`,
       ].join("\n");
+
     case "anthropic-sdk":
       return [
         `import Anthropic from "@anthropic-ai/sdk";`,
@@ -155,6 +331,7 @@ export function buildToolSnippet(
         `  messages: [{ role: "user", content: "Hello from PerPix!" }],`,
         `});`,
       ].join("\n");
+
     case "openai-sdk":
       return [
         `import OpenAI from "openai";`,
@@ -170,4 +347,15 @@ export function buildToolSnippet(
         `});`,
       ].join("\n");
   }
+}
+
+export function buildVerifySnippet(
+  apiKey?: string,
+  shell: ShellKind = "bash",
+): string {
+  const key = apiKey?.trim() || "<YOUR_PERPIX_API_KEY>";
+  if (shell === "powershell") {
+    return `Invoke-RestMethod -Uri "${OPENAI_BASE_URL}/models" -Headers @{ Authorization = "Bearer ${key}" }`;
+  }
+  return `curl -H "Authorization: Bearer ${key}" ${OPENAI_BASE_URL}/models`;
 }

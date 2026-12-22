@@ -1,4 +1,4 @@
-import { useState, type FC } from "react";
+import type { FC } from "react";
 import { Link } from "react-router";
 import {
   ActivityIcon,
@@ -15,22 +15,13 @@ import { Alert, AlertDescription } from "@perpix/ui/components/alert";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
-import { Chip, ChipGroup } from "@perpix/ui/components/chip";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useGatewayModels } from "../hooks/use-gateway-models";
-import {
-  buildToolSnippet,
-  GATEWAY_BASE_URL,
-  IS_GATEWAY_URL_CONFIGURED,
-  OPENAI_BASE_URL,
-  TOOL_SNIPPET_OPTIONS,
-  type ShellKind,
-  type ToolSnippetId,
-} from "../model/snippets";
-import { CopyButton } from "./copy-button";
+import { IS_GATEWAY_URL_CONFIGURED } from "../model/snippets";
+import { QuickstartWorkbench } from "./quickstart-workbench";
 
 interface Props {
   selectedModel?: string;
@@ -52,23 +43,7 @@ export const QuickstartPanel: FC<Props> = ({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const modelsLinkClass = buttonVariants({ variant: "outline", size: "sm" });
   const modelsQuery = useGatewayModels();
-  const [tool, setTool] = useState<ToolSnippetId>("claude-code");
-  const [shell, setShell] = useState<ShellKind>("bash");
-
-  const defaultModel = selectedModel ?? modelsQuery.data?.[0]?.name;
-  const effectiveShell =
-    shell === "config" && tool !== "claude-code" ? "bash" : shell;
-  const snippet = buildToolSnippet(
-    tool,
-    undefined,
-    defaultModel,
-    effectiveShell,
-  );
-  const showShellPicker =
-    tool === "claude-code" ||
-    tool === "codex" ||
-    tool === "cursor" ||
-    tool === "curl";
+  const modelIds = (modelsQuery.data ?? []).map((model) => model.name);
 
   const scrollToSnippet = () => {
     document
@@ -252,131 +227,8 @@ export const QuickstartPanel: FC<Props> = ({
         </Card>
       </div>
 
-      {/* Main interactive setup snippet */}
-      <Card
-        id="quickstart-snippet"
-        variant="flat"
-        padding="default"
-        className="flex scroll-mt-20 flex-col gap-4"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <Typography variant="title-3" weight="semibold">
-              {t("pages.developers.quickstart.title")}
-            </Typography>
-            <Typography variant="footnote" tone="muted">
-              {t("pages.developers.quickstart.snippetHintPrefix")}{" "}
-              <code dir="ltr" className="rounded bg-muted px-1.5 py-0.5 text-caption">
-                &lt;YOUR_PERPIX_API_KEY&gt;
-              </code>{" "}
-              {t("pages.developers.quickstart.snippetHintSuffix")}
-            </Typography>
-          </div>
-          <CopyButton
-            value={snippet}
-            label={t("pages.developers.quickstart.copyCode")}
-            copiedLabel={t("pages.developers.quickstart.copiedCode")}
-            variant="tinted"
-          />
-        </div>
-
-        <ChipGroup className="flex-wrap gap-2">
-          {TOOL_SNIPPET_OPTIONS.map((option) => (
-            <Chip
-              key={option.id}
-              variant={tool === option.id ? "tinted" : "flat"}
-              size="sm"
-              onClick={() => setTool(option.id)}
-            >
-              {option.label}
-            </Chip>
-          ))}
-        </ChipGroup>
-
-        {showShellPicker && (
-          <div className="flex flex-wrap gap-2">
-            <Chip
-              variant={effectiveShell === "bash" ? "outline" : "flat"}
-              size="sm"
-              onClick={() => setShell("bash")}
-            >
-              {t("pages.developers.quickstart.shellBash")}
-            </Chip>
-            <Chip
-              variant={effectiveShell === "powershell" ? "outline" : "flat"}
-              size="sm"
-              onClick={() => setShell("powershell")}
-            >
-              {t("pages.developers.quickstart.shellPowerShell")}
-            </Chip>
-            {tool === "claude-code" && (
-              <Chip
-                variant={effectiveShell === "config" ? "outline" : "flat"}
-                size="sm"
-                onClick={() => setShell("config")}
-              >
-                {t("pages.developers.quickstart.shellConfig")}
-              </Chip>
-            )}
-          </div>
-        )}
-
-        <pre
-          dir="ltr"
-          className="overflow-x-auto rounded-control border border-border/60 bg-muted p-4 text-start text-footnote leading-relaxed select-text"
-        >
-          <code>{snippet}</code>
-        </pre>
-
-        {/* Manual SDK base URLs tucked cleanly under the snippet */}
-        <details className="group border-t border-border/60 pt-3">
-          <summary className="cursor-pointer list-none text-footnote font-medium text-muted-foreground transition-colors hover:text-foreground">
-            {t("pages.developers.quickstart.manualUrlsToggle")}
-          </summary>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <div className="flex flex-col gap-1.5 rounded-control border border-border/60 bg-muted/35 p-3">
-              <Typography variant="caption" tone="muted">
-                {t("pages.developers.quickstart.anthropicUrlLabel")}
-              </Typography>
-              <div className="flex items-center justify-between gap-2">
-                <code
-                  dir="ltr"
-                  className="min-w-0 truncate rounded bg-card px-2 py-1 text-caption select-all"
-                >
-                  {GATEWAY_BASE_URL}
-                </code>
-                <CopyButton
-                  value={GATEWAY_BASE_URL}
-                  label={t("pages.developers.quickstart.copyCode")}
-                  copiedLabel={t("pages.developers.quickstart.copiedCode")}
-                  variant="outline"
-                  size="xs"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1.5 rounded-control border border-border/60 bg-muted/35 p-3">
-              <Typography variant="caption" tone="muted">
-                {t("pages.developers.quickstart.openaiUrlLabel")}
-              </Typography>
-              <div className="flex items-center justify-between gap-2">
-                <code
-                  dir="ltr"
-                  className="min-w-0 truncate rounded bg-card px-2 py-1 text-caption select-all"
-                >
-                  {OPENAI_BASE_URL}
-                </code>
-                <CopyButton
-                  value={OPENAI_BASE_URL}
-                  label={t("pages.developers.quickstart.copyCode")}
-                  copiedLabel={t("pages.developers.quickstart.copiedCode")}
-                  variant="outline"
-                  size="xs"
-                />
-              </div>
-            </div>
-          </div>
-        </details>
-      </Card>
+      {/* Main interactive setup workbench */}
+      <QuickstartWorkbench models={modelIds} selectedModel={selectedModel} />
     </div>
   );
 };

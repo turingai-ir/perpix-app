@@ -102,9 +102,7 @@ test("a user sees spending, creates a limited key with copy guard, and revokes o
     return route.fulfill({ json: { items: keys, has_next: false } });
   });
 
-  // Soft redirect from old /profile/api-keys path to /developers/keys.
-  await page.goto("/profile/api-keys");
-  await expect(page).toHaveURL(/\/developers\/keys$/);
+  await page.goto("/developers/keys");
 
   const laptop = page.locator('[data-api-key="k1"]');
   await expect(laptop).toContainText("laptop");
