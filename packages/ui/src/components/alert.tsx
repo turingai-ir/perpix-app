@@ -11,7 +11,7 @@ import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
 
 const alertVariants = cva(
-  "relative flex w-full items-start gap-3 rounded-card border p-inset text-body transition-[background-color,border-color,opacity] duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none forced-colors:border-[CanvasText] forced-colors:text-[CanvasText]",
+  "relative flex w-full items-center gap-3 rounded-card border p-inset text-body transition-[background-color,border-color,opacity] duration-(--duration-press) ease-(--ease-spring) has-[[data-slot=alert-title]]:items-start motion-reduce:transition-none forced-colors:border-[CanvasText] forced-colors:text-[CanvasText]",
   {
     variants: {
       variant: {
@@ -147,7 +147,10 @@ function Alert({
       {!hideIcon ? (
         <span
           data-slot="alert-icon"
-          className={cn("mt-1 shrink-0 [&_svg]:size-5", iconColorClass)}
+          className={cn(
+            "flex size-5 shrink-0 items-center justify-center [&_svg]:size-5",
+            iconColorClass,
+          )}
         >
           {icon ?? <Icon aria-hidden="true" />}
         </span>
