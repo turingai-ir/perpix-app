@@ -1,7 +1,7 @@
 import type { ErrorEvent } from "@sentry/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { categorize } from "./index";
+import { addEnvironment, categorize } from "./index";
 
 const event = (extra: Partial<ErrorEvent>): ErrorEvent => ({
   type: undefined,
@@ -24,5 +24,27 @@ describe("categorize", () => {
 
     expect(tagged.tags?.category).toBe("render");
     expect(tagged.tags?.area).toBe("home");
+  });
+});
+
+describe("addEnvironment", () => {
+  it("adds device tags without overriding tags already set", () => {
+    const tagged = addEnvironment(event({ tags: { fx: "forced" } }), {
+      fx: "lite",
+      dir: "rtl",
+      lang: "fa",
+      coarsePointer: true,
+      displayMode: "pwa",
+      online: false,
+    });
+
+    expect(tagged.tags).toEqual({
+      fx: "forced",
+      display_mode: "pwa",
+      dir: "rtl",
+      pointer: "coarse",
+      online: "false",
+    });
+    expect(tagged.contexts?.device_ui).toMatchObject({ lang: "fa" });
   });
 });

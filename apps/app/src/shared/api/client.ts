@@ -2,6 +2,7 @@ import createFetch, { type Middleware } from "openapi-fetch";
 import createQueryClient from "openapi-react-query";
 
 import { appEventBus } from "../lib/event-bus";
+import { recordApiFailure } from "../lib/observability";
 
 import type { paths } from "./api";
 
@@ -22,6 +23,15 @@ export const apiClient = createFetch<paths>({
 });
 
 const errorMiddleware: Middleware = {
+  onResponse: ({ response, schemaPath, request }) => {
+    if (response.ok) return;
+    recordApiFailure({
+      method: request.method,
+      path: schemaPath,
+      status: response.status,
+      requestId: response.headers.get("x-request-id"),
+    });
+  },
   onError: ({ error }) => {
     appEventBus.emit("API_ERROR_EVENT", error);
     throw error;
