@@ -18,10 +18,7 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 import type { SchemaLlmProtocolEnum } from "@/shared/api";
 import { useExchangeRate } from "../hooks/use-exchange-rate";
 import { useGatewayModels } from "../hooks/use-gateway-models";
-import {
-  formatRatePerMillion,
-  formatTomanFromUsdmicro,
-} from "../model/limits";
+import { formatRatePerMillion, formatTomanFromUsdmicro } from "../model/limits";
 import { CopyButton } from "./copy-button";
 
 function protocolLabelKey(protocol: SchemaLlmProtocolEnum): string {
@@ -55,11 +52,7 @@ export const ModelsPanel: FC<ModelsPanelProps> = ({ onSelectModel }) => {
 
   if (modelsQuery.isPending) return <ProfileListLoading />;
   if (modelsQuery.isError) {
-    return (
-      <ProfileListError
-        onRetry={() => void modelsQuery.refetch()}
-      />
-    );
+    return <ProfileListError onRetry={() => void modelsQuery.refetch()} />;
   }
   const models = modelsQuery.data ?? [];
   if (models.length === 0) {
@@ -148,7 +141,9 @@ export const ModelsPanel: FC<ModelsPanelProps> = ({ onSelectModel }) => {
                   {t("pages.developers.models.input")}
                 </Typography>
                 <Typography variant="subhead" weight="semibold" numeric>
-                  <bdi>{formatRatePerMillion(model.customer_pricing.input)}</bdi>
+                  <bdi>
+                    {formatRatePerMillion(model.customer_pricing.input)}
+                  </bdi>
                 </Typography>
                 {irrPerUsd && (
                   <Typography variant="caption" tone="muted" numeric>
@@ -167,7 +162,9 @@ export const ModelsPanel: FC<ModelsPanelProps> = ({ onSelectModel }) => {
                   {t("pages.developers.models.output")}
                 </Typography>
                 <Typography variant="subhead" weight="semibold" numeric>
-                  <bdi>{formatRatePerMillion(model.customer_pricing.output)}</bdi>
+                  <bdi>
+                    {formatRatePerMillion(model.customer_pricing.output)}
+                  </bdi>
                 </Typography>
                 {irrPerUsd && (
                   <Typography variant="caption" tone="muted" numeric>
@@ -230,6 +227,23 @@ export const ModelsPanel: FC<ModelsPanelProps> = ({ onSelectModel }) => {
                 </div>
               )}
             </div>
+            {model.customer_pricing.long_context &&
+              model.customer_pricing.long_context_above != null && (
+                <Typography variant="caption" tone="muted">
+                  {t("pages.developers.models.longContext", {
+                    above:
+                      model.customer_pricing.long_context_above.toLocaleString(
+                        "fa-IR",
+                      ),
+                    input: formatRatePerMillion(
+                      model.customer_pricing.long_context.input,
+                    ),
+                    output: formatRatePerMillion(
+                      model.customer_pricing.long_context.output,
+                    ),
+                  })}
+                </Typography>
+              )}
 
             <div className="flex justify-end">
               <Button

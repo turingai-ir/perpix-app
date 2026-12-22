@@ -78,4 +78,34 @@ describe("LLM link pricing form", () => {
       expect(typeof pricingFromForm(edited)).toBe("string");
     }
   });
+
+  it("keeps a long-context tier through the form and checks it", () => {
+    const long = {
+      input: 4_000_000,
+      output: 20_000_000,
+      cache_read: 400_000,
+      cache_creation: 5_000_000,
+    };
+    const tiered = {
+      ...rates,
+      long_context_above: 100_000,
+      long_context: long,
+    };
+    const saved = { ...stored!, upstream: tiered, customer: tiered };
+    const tieredForm = formFromPricing(saved);
+    expect(tieredForm.longAbove).toBe("100000");
+    expect(tieredForm.sameAsCost).toBe(true);
+    expect(pricingFromForm(tieredForm)).toEqual(saved);
+
+    const cheaper = {
+      ...tieredForm,
+      sameAsCost: false,
+      customer: tieredForm.upstream,
+      customerLong: { ...tieredForm.upstreamLong, input: "1" },
+    };
+    expect(pricingFromForm(cheaper)).toMatch(/کانتکست طولانی/);
+    expect(pricingFromForm({ ...tieredForm, longAbove: "0" })).toMatch(
+      /آستانه/,
+    );
+  });
 });

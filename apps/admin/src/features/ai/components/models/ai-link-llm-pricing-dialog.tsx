@@ -129,6 +129,51 @@ function PricingFields({
           onChange={(customer) => onChange({ ...form, customer })}
         />
       )}
+      <LongContextFields form={form} onChange={onChange} />
+    </div>
+  );
+}
+
+/** Optional dearer rates for a prompt past a size, as Runware and Anthropic charge for long context. */
+function LongContextFields({
+  form,
+  onChange,
+}: {
+  form: LlmPricingForm;
+  onChange: (form: LlmPricingForm) => void;
+}) {
+  return (
+    <div className="space-y-3 border-t pt-3">
+      <label className="block space-y-1 text-sm">
+        <span>کانتکست طولانی: بالای چند توکن پرامپت (اختیاری)</span>
+        <Input
+          dir="ltr"
+          inputMode="numeric"
+          placeholder="200000"
+          value={form.longAbove}
+          onChange={(e) => onChange({ ...form, longAbove: e.target.value })}
+        />
+        <span className="block text-xs text-muted-foreground">
+          اگر پرامپت (ورودی به‌همراه cache) از این عدد بیشتر باشد، کل درخواست با
+          قیمت‌های زیر حساب می‌شود.
+        </span>
+      </label>
+      {form.longAbove.trim() !== "" && (
+        <RatesFields
+          title="هزینهٔ ارائه‌دهنده در کانتکست طولانی"
+          cacheRequired={form.protocol === "anthropic_messages"}
+          rates={form.upstreamLong}
+          onChange={(upstreamLong) => onChange({ ...form, upstreamLong })}
+        />
+      )}
+      {form.longAbove.trim() !== "" && !form.sameAsCost && (
+        <RatesFields
+          title="قیمت مشتری در کانتکست طولانی"
+          cacheRequired={false}
+          rates={form.customerLong}
+          onChange={(customerLong) => onChange({ ...form, customerLong })}
+        />
+      )}
     </div>
   );
 }

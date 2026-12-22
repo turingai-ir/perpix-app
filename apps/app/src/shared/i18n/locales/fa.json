@@ -2394,6 +2394,7 @@
         "output": "خروجی (۱M)",
         "cacheRead": "خواندن کش (۱M)",
         "cacheCreate": "ساخت کش (۱M)",
+        "longContext": "پرامپت بالای {{above}} توکن: ورودی {{input}}، خروجی {{output}} (برای هر ۱M)",
         "protocolAnthropic": "Anthropic",
         "protocolOpenaiChat": "OpenAI Chat",
         "protocolOpenaiResponses": "Responses"

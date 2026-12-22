@@ -3,10 +3,11 @@ import { persianNumbersToEnglish } from "@/utils/number";
 
 export type LlmLinkPricing = components["schemas"]["LinkPricingSchema"];
 type Rates = LlmLinkPricing["customer"];
+type Tier = components["schemas"]["TokenTierSchema"];
 export type Protocol = LlmLinkPricing["protocol"];
 
 /** Prices as the admin types them: US dollars per one million tokens. */
-export type RatesForm = Record<keyof Required<Rates>, string>;
+export type RatesForm = Record<keyof Required<Tier>, string>;
 
 export interface LlmPricingForm {
   upstreamModel: string;
@@ -15,6 +16,10 @@ export interface LlmPricingForm {
   /** The customer pays exactly what the provider charges us. */
   sameAsCost: boolean;
   customer: RatesForm;
+  /** Prompt size in tokens past which the long-context rates apply to the whole request; "" for none. */
+  longAbove: string;
+  upstreamLong: RatesForm;
+  customerLong: RatesForm;
 }
 
 const USDMICRO = 1_000_000;
@@ -27,7 +32,8 @@ const emptyRates = (): RatesForm => ({
   cache_creation: "",
 });
 
-const ratesToForm = (rates: Rates): RatesForm => {
+const ratesToForm = (rates: Tier | null | undefined): RatesForm => {
+  if (!rates) return emptyRates();
   const form = emptyRates();
   for (const key of RATE_KEYS) {
     const value = rates[key];
@@ -47,16 +53,32 @@ export function formFromPricing(
       upstream: emptyRates(),
       sameAsCost: true,
       customer: emptyRates(),
+      longAbove: "",
+      upstreamLong: emptyRates(),
+      customerLong: emptyRates(),
     };
   }
   const upstream = ratesToForm(pricing.upstream);
   const customer = ratesToForm(pricing.customer);
+  const upstreamLong = ratesToForm(pricing.upstream.long_context);
+  const customerLong = ratesToForm(pricing.customer.long_context);
+  const same = (a: RatesForm, b: RatesForm) =>
+    RATE_KEYS.every((key) => a[key] === b[key]);
+  const above =
+    pricing.upstream.long_context_above ?? pricing.customer.long_context_above;
   return {
     upstreamModel: pricing.upstream_model,
     protocol: pricing.protocol,
     upstream,
     customer,
-    sameAsCost: RATE_KEYS.every((key) => upstream[key] === customer[key]),
+    sameAsCost:
+      same(upstream, customer) &&
+      same(upstreamLong, customerLong) &&
+      pricing.upstream.long_context_above ===
+        pricing.customer.long_context_above,
+    longAbove: above == null ? "" : String(above),
+    upstreamLong,
+    customerLong,
   };
 }
 
@@ -74,7 +96,7 @@ function parseDecimal(text: string): number {
   return /^(\d+(\.\d*)?|\.\d+)$/.test(value) ? Number(value) : Number.NaN;
 }
 
-function parseRates(form: RatesForm): Rates | string {
+function parseRates(form: RatesForm): Tier | string {
   const parse = (text: string) =>
     text.trim() === "" ? null : Math.round(parseDecimal(text) * USDMICRO);
   const input = parse(form.input);
@@ -90,34 +112,67 @@ function parseRates(form: RatesForm): Rates | string {
   return { input, output, cache_read, cache_creation };
 }
 
+const effective = (rates: Tier) => [
+  rates.input,
+  rates.output,
+  rates.cache_read ?? rates.input,
+  rates.cache_creation ?? rates.input,
+];
+
+const covers = (customer: Tier, cost: Tier) =>
+  effective(customer).every((rate, i) => rate >= effective(cost)[i]);
+
+const missesCache = (rates: Tier) =>
+  rates.cache_read == null || rates.cache_creation == null;
+
 /** The request body for the form, or the message to show the admin. */
 export function pricingFromForm(form: LlmPricingForm): LlmLinkPricing | string {
   const upstreamModel = form.upstreamModel.trim();
   if (!upstreamModel) return "نام مدل نزد ارائه‌دهنده را بنویسید.";
   const upstream = parseRates(form.upstream);
   if (typeof upstream === "string") return upstream;
-  if (
-    form.protocol === "anthropic_messages" &&
-    (upstream.cache_read == null || upstream.cache_creation == null)
-  ) {
+  const anthropic = form.protocol === "anthropic_messages";
+  if (anthropic && missesCache(upstream)) {
     return "برای API از نوع Anthropic هر دو قیمت cache لازم است.";
   }
   const customer = form.sameAsCost ? upstream : parseRates(form.customer);
   if (typeof customer === "string") return customer;
-  const effective = (rates: Rates) => [
-    rates.input,
-    rates.output,
-    rates.cache_read ?? rates.input,
-    rates.cache_creation ?? rates.input,
-  ];
-  const cost = effective(upstream);
-  if (effective(customer).some((rate, i) => rate < cost[i])) {
+  if (!covers(customer, upstream)) {
     return "قیمت مشتری نمی‌تواند کمتر از هزینهٔ ارائه‌دهنده باشد.";
   }
+  if (!form.longAbove.trim()) {
+    return {
+      upstream_model: upstreamModel,
+      protocol: form.protocol,
+      upstream,
+      customer,
+    };
+  }
+  const above = Number(persianNumbersToEnglish(form.longAbove.trim()));
+  if (!Number.isInteger(above) || above < 1) {
+    return "آستانهٔ کانتکست طولانی باید تعداد توکن (عدد صحیح مثبت) باشد.";
+  }
+  const upstreamLong = parseRates(form.upstreamLong);
+  if (typeof upstreamLong === "string") return `کانتکست طولانی: ${upstreamLong}`;
+  if (anthropic && missesCache(upstreamLong)) {
+    return "کانتکست طولانی: برای API از نوع Anthropic هر دو قیمت cache لازم است.";
+  }
+  const customerLong = form.sameAsCost
+    ? upstreamLong
+    : parseRates(form.customerLong);
+  if (typeof customerLong === "string") return `کانتکست طولانی: ${customerLong}`;
+  if (!covers(customerLong, upstreamLong)) {
+    return "قیمت کانتکست طولانی مشتری نمی‌تواند کمتر از هزینهٔ ارائه‌دهنده باشد.";
+  }
+  const tiered = (base: Tier, long: Tier): Rates => ({
+    ...base,
+    long_context_above: above,
+    long_context: long,
+  });
   return {
     upstream_model: upstreamModel,
     protocol: form.protocol,
-    upstream,
-    customer,
+    upstream: tiered(upstream, upstreamLong),
+    customer: tiered(customer, customerLong),
   };
 }

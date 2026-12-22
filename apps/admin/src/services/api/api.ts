@@ -4159,9 +4159,27 @@ export interface components {
     };
     /**
      * TokenRatesSchema
-     * @description usdmicro per 1M tokens; a null cache rate bills cache tokens at the input rate.
+     * @description `long_context` replaces every rate when the prompt is above `long_context_above` tokens; set both or
+     *     neither.
      */
     readonly TokenRatesSchema: {
+      /** Input */
+      readonly input: number;
+      /** Output */
+      readonly output: number;
+      /** Cache Read */
+      readonly cache_read?: number | null;
+      /** Cache Creation */
+      readonly cache_creation?: number | null;
+      /** Long Context Above */
+      readonly long_context_above?: number | null;
+      readonly long_context?: components["schemas"]["TokenTierSchema"] | null;
+    };
+    /**
+     * TokenTierSchema
+     * @description usdmicro per 1M tokens; a null cache rate bills cache tokens at the input rate.
+     */
+    readonly TokenTierSchema: {
       /** Input */
       readonly input: number;
       /** Output */
@@ -6478,6 +6496,7 @@ export type SchemaSupportedCurrency =
 export type SchemaTasksRow = components["schemas"]["TasksRow"];
 export type SchemaText = components["schemas"]["Text"];
 export type SchemaTokenRatesSchema = components["schemas"]["TokenRatesSchema"];
+export type SchemaTokenTierSchema = components["schemas"]["TokenTierSchema"];
 export type SchemaTokensRow = components["schemas"]["TokensRow"];
 export type SchemaTopupTierSchema = components["schemas"]["TopupTierSchema"];
 export type SchemaTransactionsRow = components["schemas"]["TransactionsRow"];
