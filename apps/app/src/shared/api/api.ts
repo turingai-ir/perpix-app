@@ -1508,6 +1508,82 @@ export interface components {
             } | null;
         };
         /**
+         * AiRegistryModelDetail
+         * @description Full detail of a registered AI model including execution modes and input schema.
+         */
+        readonly AiRegistryModelDetail: {
+            /**
+             * Uuid
+             * Format: uuid
+             * @description Unique identifier of the AI model.
+             * @example b3f2e1a0-1234-4567-89ab-cdef01234567
+             */
+            readonly uuid: string;
+            /** @description The author or organization providing this model (e.g. BLACK_FOREST_LABS, MIDJOURNEY). */
+            readonly model_owner: components["schemas"]["AiRegistryModelOwnerEnum"];
+            /**
+             * Name
+             * @description Canonical technical name of the model.
+             * @example flux-1-schnell
+             */
+            readonly name: string;
+            /**
+             * Display Name
+             * @description Human-friendly display name for user interfaces.
+             * @example FLUX.1 Schnell
+             */
+            readonly display_name?: string | null;
+            /**
+             * Description
+             * @description Detailed description of model capabilities and qualities.
+             */
+            readonly description?: string | null;
+            /**
+             * Icon Url
+             * @description URL pointing to the model's visual icon or thumbnail.
+             */
+            readonly icon_url?: string | null;
+            /**
+             * Tags
+             * @description Categorization and feature tags (e.g. photorealism, fast, anime).
+             */
+            readonly tags?: readonly string[];
+            /**
+             * Supported Inputs
+             * @description Modalities accepted as input (e.g. TEXT, IMAGE).
+             */
+            readonly supported_inputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
+            /**
+             * Supported Outputs
+             * @description Modalities produced as output (e.g. IMAGE, VIDEO).
+             */
+            readonly supported_outputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
+            /**
+             * Min Cost
+             * @description Minimum base credits required to invoke this model.
+             */
+            readonly min_cost?: number | null;
+            /**
+             * Max Cost
+             * @description Maximum estimated credits for complex generation modes.
+             */
+            readonly max_cost?: number | null;
+            /**
+             * Modes
+             * @description The model's modes by name, each with the parameters it accepts.
+             */
+            readonly modes: {
+                readonly [key: string]: components["schemas"]["AiRegistryModeResponse"];
+            };
+            /**
+             * Canonical Ui Schema
+             * @description JSON Schema specifying accepted input parameters and UI constraints for this model.
+             */
+            readonly canonical_ui_schema: {
+                readonly [key: string]: unknown;
+            };
+        };
+        /**
          * AiRegistryModelOwnerEnum
          * @enum {string}
          */
@@ -1830,7 +1906,7 @@ export interface components {
          * ApplicationErrorCode
          * @enum {integer}
          */
-        readonly ApplicationErrorCode: 900 | 901 | 902 | 999 | 1000 | 1100 | 1103 | 1104 | 1106 | 1107 | 1108 | 1109 | 1200 | 1201 | 1202 | 1203 | 1204 | 1205 | 1206 | 1300 | 1301 | 1302 | 1303 | 1304 | 1305 | 1306 | 1307 | 1308 | 1309 | 1310 | 1400 | 1401 | 1500 | 1501 | 1502 | 1503 | 1504 | 1505 | 1506 | 1507 | 1600 | 1601 | 1602 | 1603 | 1604 | 1605 | 1700 | 1701 | 1702 | 1800 | 1801 | 1802 | 1803 | 1804 | 1805 | 1806 | 1807 | 1808 | 1810 | 1811 | 1812 | 1813 | 1814 | 1815 | 1816 | 1900 | 1901 | 1904 | 1906 | 1907 | 1908 | 1909 | 1910 | 1911 | 1912 | 1913 | 1914 | 1915;
+        readonly ApplicationErrorCode: 900 | 901 | 902 | 999 | 1000 | 1100 | 1103 | 1104 | 1106 | 1107 | 1108 | 1109 | 1200 | 1201 | 1202 | 1203 | 1204 | 1205 | 1206 | 1300 | 1301 | 1302 | 1303 | 1304 | 1305 | 1306 | 1307 | 1308 | 1309 | 1310 | 1400 | 1401 | 1402 | 1500 | 1501 | 1502 | 1503 | 1504 | 1505 | 1506 | 1507 | 1600 | 1601 | 1602 | 1603 | 1604 | 1605 | 1700 | 1701 | 1702 | 1800 | 1801 | 1802 | 1803 | 1804 | 1805 | 1806 | 1807 | 1808 | 1810 | 1811 | 1812 | 1813 | 1814 | 1815 | 1816 | 1900 | 1901 | 1904 | 1906 | 1907 | 1908 | 1909 | 1910 | 1911 | 1912 | 1913 | 1914 | 1915;
         /** ApplicationErrorResponse */
         readonly ApplicationErrorResponse: {
             /**
@@ -4085,82 +4161,6 @@ export interface components {
          * @enum {string}
          */
         readonly WordState: "upcoming" | "active" | "spoken";
-        /**
-         * AiRegistryModelDetail
-         * @description Full detail of a registered AI model including execution modes and input schema.
-         */
-        readonly perpix_core_api__modules__ai_registry__presentation__schemas__AiRegistryModelDetail: {
-            /**
-             * Uuid
-             * Format: uuid
-             * @description Unique identifier of the AI model.
-             * @example b3f2e1a0-1234-4567-89ab-cdef01234567
-             */
-            readonly uuid: string;
-            /** @description The author or organization providing this model (e.g. BLACK_FOREST_LABS, MIDJOURNEY). */
-            readonly model_owner: components["schemas"]["AiRegistryModelOwnerEnum"];
-            /**
-             * Name
-             * @description Canonical technical name of the model.
-             * @example flux-1-schnell
-             */
-            readonly name: string;
-            /**
-             * Display Name
-             * @description Human-friendly display name for user interfaces.
-             * @example FLUX.1 Schnell
-             */
-            readonly display_name?: string | null;
-            /**
-             * Description
-             * @description Detailed description of model capabilities and qualities.
-             */
-            readonly description?: string | null;
-            /**
-             * Icon Url
-             * @description URL pointing to the model's visual icon or thumbnail.
-             */
-            readonly icon_url?: string | null;
-            /**
-             * Tags
-             * @description Categorization and feature tags (e.g. photorealism, fast, anime).
-             */
-            readonly tags?: readonly string[];
-            /**
-             * Supported Inputs
-             * @description Modalities accepted as input (e.g. TEXT, IMAGE).
-             */
-            readonly supported_inputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-            /**
-             * Supported Outputs
-             * @description Modalities produced as output (e.g. IMAGE, VIDEO).
-             */
-            readonly supported_outputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-            /**
-             * Min Cost
-             * @description Minimum base credits required to invoke this model.
-             */
-            readonly min_cost?: number | null;
-            /**
-             * Max Cost
-             * @description Maximum estimated credits for complex generation modes.
-             */
-            readonly max_cost?: number | null;
-            /**
-             * Modes
-             * @description The model's modes by name, each with the parameters it accepts.
-             */
-            readonly modes: {
-                readonly [key: string]: components["schemas"]["AiRegistryModeResponse"];
-            };
-            /**
-             * Canonical Ui Schema
-             * @description JSON Schema specifying accepted input parameters and UI constraints for this model.
-             */
-            readonly canonical_ui_schema: {
-                readonly [key: string]: unknown;
-            };
-        };
     };
     responses: never;
     parameters: never;
@@ -4170,6 +4170,7 @@ export interface components {
 }
 export type SchemaAccessTokenResponse = components['schemas']['AccessTokenResponse'];
 export type SchemaAiRegistryModeResponse = components['schemas']['AiRegistryModeResponse'];
+export type SchemaAiRegistryModelDetail = components['schemas']['AiRegistryModelDetail'];
 export type SchemaAiRegistryModelOwnerEnum = components['schemas']['AiRegistryModelOwnerEnum'];
 export type SchemaAiRegistryModelSummary = components['schemas']['AiRegistryModelSummary'];
 export type SchemaAiRegistryModelSupportedTypesEnum = components['schemas']['AiRegistryModelSupportedTypesEnum'];
@@ -4332,7 +4333,6 @@ export type SchemaWalletTransactionResponse = components['schemas']['WalletTrans
 export type SchemaWalletTransactionTypeEnum = components['schemas']['WalletTransactionTypeEnum'];
 export type SchemaWordEmojiResponse = components['schemas']['WordEmojiResponse'];
 export type SchemaWordState = components['schemas']['WordState'];
-export type SchemaPerpixCoreApiModulesAiRegistryPresentationSchemasAiRegistryModelDetail = components['schemas']['perpix_core_api__modules__ai_registry__presentation__schemas__AiRegistryModelDetail'];
 export type $defs = Record<string, never>;
 export interface operations {
     readonly user_get_info_legacy: {
@@ -8018,7 +8018,9 @@ export interface operations {
     readonly ai_task_generate_task: {
         readonly parameters: {
             readonly query?: never;
-            readonly header?: never;
+            readonly header?: {
+                readonly "Idempotency-Key"?: string | null;
+            };
             readonly path?: never;
             readonly cookie?: never;
         };
@@ -8321,7 +8323,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["perpix_core_api__modules__ai_registry__presentation__schemas__AiRegistryModelDetail"];
+                    readonly "application/json": components["schemas"]["AiRegistryModelDetail"];
                 };
             };
             /** @description Validation Error */
@@ -8504,7 +8506,7 @@ export const animatorTriggerValues: ReadonlyArray<FlattenedDeepRequired<componen
 export const animatorFromValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Animator"]["from"]> = ["page", "word"];
 export const animatorEaseValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Animator"]["ease"]> = ["linear", "power2.out", "power3.out", "power2.inOut", "back.out", "bounce.out", "elastic.out", "expo.out", "sine.inOut"];
 export const animatorAfterValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Animator"]["after"]> = ["revert", "keep"];
-export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]> = [900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200, 1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1400, 1401, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816, 1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914, 1915];
+export const applicationErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]> = [900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200, 1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1400, 1401, 1402, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815, 1816, 1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914, 1915];
 export const currencyUnitEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CurrencyUnitEnum"]> = ["USD", "IRR", "USDMICRO"];
 export const decorationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Decoration"]["kind"]> = ["pill", "underline", "marker", "wipe", "frame", "strike", "squiggle", "circle", "sparkle", "shine", "progress"];
 export const decorationRevealValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Decoration"]["reveal"]> = ["fade", "sweep"];
@@ -8635,6 +8637,7 @@ export const ApplicationErrorCodeMap = {
   1310: 1310,
   1400: 1400,
   1401: 1401,
+  1402: 1402,
   1500: 1500,
   1501: 1501,
   1502: 1502,
