@@ -31,6 +31,7 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 import {
   buildToolSnippet,
   buildVerifySnippet,
+  detectShell,
   GATEWAY_BASE_URL,
   getToolOption,
   OPENAI_BASE_URL,
@@ -81,14 +82,14 @@ export const QuickstartWorkbench: FC<QuickstartWorkbenchProps> = ({
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const [tool, setTool] = useState<ToolSnippetId>("claude-code");
-  const [shell, setShell] = useState<ShellKind>("bash");
+  const [shell, setShell] = useState<ShellKind>(detectShell);
   const [modelOverride, setModelOverride] = useState<string | null>(null);
   const [apiKeyPreview, setApiKeyPreview] = useState("");
 
   const activeTool = getToolOption(tool);
   const effectiveShell = resolveShellForTool(tool, shell);
   const activeModel =
-    modelOverride ?? selectedModel ?? models[0] ?? "claude-haiku-4-5";
+    modelOverride ?? selectedModel ?? models[0] ?? "claude-haiku-5-5";
 
   const modelChoices = useMemo(() => {
     const unique = new Set<string>();
@@ -105,6 +106,13 @@ export const QuickstartWorkbench: FC<QuickstartWorkbenchProps> = ({
     effectiveShell,
   );
   const verifySnippet = buildVerifySnippet(apiKeyPreview, effectiveShell);
+  // A terminal command creates its own file, so a path is only worth showing for settings the user edits.
+  const configPath =
+    effectiveShell === "config" ? activeTool.configPath : undefined;
+  const snippetTitle =
+    effectiveShell === "config"
+      ? (configPath ?? t("pages.developers.quickstart.snippetHeaderConfig"))
+      : t("pages.developers.quickstart.snippetHeaderTerminal");
   const showShellPicker = activeTool.shells.length > 1;
   const steps = TOOL_STEPS[tool];
   const tips = TOOL_TIPS[tool];
@@ -320,7 +328,7 @@ export const QuickstartWorkbench: FC<QuickstartWorkbenchProps> = ({
           />
         </div>
 
-        {activeTool.configPath && (
+        {configPath && (
           <div className="flex items-center justify-between gap-2 rounded-control border border-border/60 bg-muted/35 p-2.5 sm:col-span-2 lg:col-span-1">
             <div className="flex min-w-0 flex-col gap-0.5">
               <Typography variant="caption" tone="muted">
@@ -330,11 +338,11 @@ export const QuickstartWorkbench: FC<QuickstartWorkbenchProps> = ({
                 dir="ltr"
                 className="truncate text-caption font-medium select-all"
               >
-                {activeTool.configPath}
+                {configPath}
               </code>
             </div>
             <CopyButton
-              value={activeTool.configPath}
+              value={configPath}
               label={t("pages.developers.quickstart.copyValue")}
               copiedLabel={t("pages.developers.quickstart.copiedCode")}
               variant="outline"
@@ -398,10 +406,9 @@ export const QuickstartWorkbench: FC<QuickstartWorkbenchProps> = ({
                 variant="caption"
                 tone="muted"
                 className="truncate"
-                dir="ltr"
+                dir="auto"
               >
-                {activeTool.configPath ??
-                  t("pages.developers.quickstart.snippetHeaderConfig")}
+                {snippetTitle}
               </Typography>
             </div>
             <CopyButton

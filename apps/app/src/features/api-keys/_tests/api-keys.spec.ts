@@ -23,6 +23,7 @@ const mockGatewayReads = async (page: Page) => {
       json: [
         {
           name: "CLAUDE_HAIKU_4_5",
+          public_id: "claude-haiku-4-5",
           display_name: "Claude Haiku 4.5",
           protocols: ["anthropic_messages"],
           customer_pricing: {
@@ -125,6 +126,11 @@ test("a user sees spending, creates a limited key with copy guard, and revokes o
   await dialog.getByLabel(/سقف روزانه/).fill("۵۰۰");
   await dialog.getByRole("button", { name: "ساخت کلید" }).click();
   await expect(dialog).toContainText("test-secret-key");
+  await dialog.getByRole("button", { name: "opencode" }).click();
+  await expect(dialog.locator("pre")).toContainText("claude-haiku-4-5");
+  await dialog.getByRole("button", { name: "Codex CLI" }).click();
+  await dialog.getByRole("button", { name: "PowerShell" }).click();
+  await expect(dialog.locator("pre")).toContainText("codex --profile perpix");
   expect(sent).toMatchObject({
     name: "ci",
     scopes: ["llm_gateway:write"],
@@ -150,7 +156,9 @@ test("a user sees spending, creates a limited key with copy guard, and revokes o
   await expect(page.getByText("failover خودکار", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "لاگ مصرف" }).click();
-  await expect(page.getByText("CLAUDE_HAIKU_4_5").first()).toBeVisible();
+  await expect(
+    page.getByRole("table").getByText("CLAUDE_HAIKU_4_5"),
+  ).toBeVisible();
 
   const shots = process.env.SHOTS_DIR;
   if (shots) {

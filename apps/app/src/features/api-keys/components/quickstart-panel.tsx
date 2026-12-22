@@ -43,7 +43,9 @@ export const QuickstartPanel: FC<Props> = ({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const modelsLinkClass = buttonVariants({ variant: "outline", size: "sm" });
   const modelsQuery = useGatewayModels();
-  const modelIds = (modelsQuery.data ?? []).map((model) => model.name);
+  const modelIds = (modelsQuery.data ?? []).map(
+    (model) => model.public_id ?? model.name,
+  );
 
   const scrollToSnippet = () => {
     document

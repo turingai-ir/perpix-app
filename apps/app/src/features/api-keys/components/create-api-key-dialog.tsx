@@ -23,6 +23,7 @@ import {
   FetchNetworkError,
 } from "@/shared/utils/custom-fetch/fetch-errors";
 import type { SchemaMachineScope } from "@/shared/api";
+import { useGatewayModels } from "../hooks/use-gateway-models";
 import type { NewApiKey } from "../hooks/use-api-keys";
 import { isDailyAboveMonthly, parseLimit } from "../model/limits";
 import {
@@ -32,10 +33,20 @@ import {
 } from "../model/presets";
 import {
   buildToolSnippet,
+  detectShell,
+  getToolOption,
+  resolveShellForTool,
+  type ShellKind,
   TOOL_SNIPPET_OPTIONS,
   type ToolSnippetId,
 } from "../model/snippets";
 import { CopyButton } from "./copy-button";
+
+const SHELL_LABEL_KEYS: Record<ShellKind, string> = {
+  bash: "pages.developers.quickstart.shellBash",
+  powershell: "pages.developers.quickstart.shellPowerShell",
+  config: "pages.developers.quickstart.shellConfig",
+};
 
 const SCOPE_GROUPS: readonly {
   id: string;
@@ -111,6 +122,8 @@ export const CreateApiKeyDialog: FC<Props> = ({
   const [hasCopied, setHasCopied] = useState(false);
   const [confirmingClose, setConfirmingClose] = useState(false);
   const [snippetTool, setSnippetTool] = useState<ToolSnippetId>("claude-code");
+  const [shell, setShell] = useState<ShellKind>(detectShell);
+  const defaultModel = useGatewayModels().data?.[0];
 
   const dailyLimit = parseLimit(daily);
   const monthlyLimit = parseLimit(monthly);
@@ -183,7 +196,14 @@ export const CreateApiKeyDialog: FC<Props> = ({
     onClose();
   };
 
-  const snippet = secret ? buildToolSnippet(snippetTool, secret) : "";
+  const snippetShells = getToolOption(snippetTool).shells;
+  const snippet = secret ? buildToolSnippet(
+        snippetTool,
+        secret,
+        defaultModel?.public_id ?? defaultModel?.name,
+        shell,
+      )
+    : "";
 
   return (
     <Dialog
@@ -236,7 +256,7 @@ export const CreateApiKeyDialog: FC<Props> = ({
                     />
                   </div>
                   <ChipGroup className="flex-wrap gap-2">
-                    {TOOL_SNIPPET_OPTIONS.slice(0, 4).map((tool) => (
+                    {TOOL_SNIPPET_OPTIONS.map((tool) => (
                       <Chip
                         key={tool.id}
                         variant={snippetTool === tool.id ? "tinted" : "flat"}
@@ -247,6 +267,24 @@ export const CreateApiKeyDialog: FC<Props> = ({
                       </Chip>
                     ))}
                   </ChipGroup>
+                  {snippetShells.length > 1 && (
+                    <ChipGroup className="flex-wrap gap-2">
+                      {snippetShells.map((kind) => (
+                        <Chip
+                          key={kind}
+                          variant={
+                            resolveShellForTool(snippetTool, shell) === kind
+                              ? "outline"
+                              : "flat"
+                          }
+                          size="sm"
+                          onClick={() => setShell(kind)}
+                        >
+                          {t(SHELL_LABEL_KEYS[kind])}
+                        </Chip>
+                      ))}
+                    </ChipGroup>
+                  )}
                   <pre
                     dir="ltr"
                     onCopy={() => setHasCopied(true)}

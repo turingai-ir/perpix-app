@@ -2946,6 +2946,8 @@ export interface components {
         readonly LlmPublicModelResponse: {
             /** Name */
             readonly name: string;
+            /** Public Id */
+            readonly public_id: string;
             /** Display Name */
             readonly display_name: string | null;
             /** Protocols */

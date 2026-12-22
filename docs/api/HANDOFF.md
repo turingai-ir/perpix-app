@@ -22,7 +22,7 @@
 ## ۲. کارهای باقی‌مانده
 
 ### عملیاتی (روی سرور تو)
-- [ ] ست کردن `VITE_LLM_GATEWAY_URL` در staging و production.
+- [x] ست کردن `VITE_LLM_GATEWAY_URL` در production (`https://llm.perpixai.ir`). ساخت image بدون آن خطا می‌دهد، پس staging هم باید آن را داشته باشد.
 - [ ] `alembic upgrade head` برای `g3b4c5d6e7f8`، `h4c5d6e7f8a9` و `i5d6e7f8a9b0` (اسکوپ‌های studio). اگر `h4c5d6e7f8a9` قبلاً روی دیتابیس لوکال اعمال شده بود، اول `alembic downgrade g3b4c5d6e7f8` (ستون `request_hash` بعداً به همان مایگریشن اضافه شد).
 - [ ] فعال‌سازی و تست مدل‌های واقعی: Claude Sonnet/Opus، GPT/Codex با `wire_api = "responses"`، Gemini Flash، DeepSeek. خطای `/v1/v1` نباید باشد.
 - [ ] تنظیم اعتبار هدیه لانچ در `default_core_plan.balance_gift_amount_usdmicro` (تصمیم مقدار با تو، در PRODUCT_PLAN).

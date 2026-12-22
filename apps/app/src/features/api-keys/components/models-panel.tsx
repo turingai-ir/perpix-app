@@ -85,107 +85,66 @@ export const ModelsPanel: FC<ModelsPanelProps> = ({ onSelectModel }) => {
         </AlertDescription>
       </Alert>
       <div className="grid gap-3 md:grid-cols-2">
-        {models.map((model) => (
-          <Card
-            key={model.name}
-            variant="flat"
-            padding="default"
-            className="flex flex-col gap-3"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
-                  <CpuIcon aria-hidden="true" className="size-5" />
-                </span>
-                <div className="min-w-0">
-                  <Typography variant="headline" weight="semibold" truncate>
-                    {model.display_name || model.name}
-                  </Typography>
-                  <code
-                    dir="ltr"
-                    className="block truncate text-caption text-muted-foreground select-all"
-                  >
-                    {model.name}
-                  </code>
+        {models.map((model) => {
+          const modelId = model.public_id ?? model.name;
+          return (
+            <Card
+              key={model.name}
+              variant="flat"
+              padding="default"
+              className="flex flex-col gap-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+                    <CpuIcon aria-hidden="true" className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <Typography variant="headline" weight="semibold" truncate>
+                      {model.display_name || model.name}
+                    </Typography>
+                    <code
+                      dir="ltr"
+                      className="block truncate text-caption text-muted-foreground select-all"
+                    >
+                      {modelId}
+                    </code>
+                  </div>
                 </div>
+                <CopyButton
+                  value={modelId}
+                  label={t("pages.developers.models.copyId")}
+                  copiedLabel={t("pages.developers.models.copiedId")}
+                  variant="ghost"
+                />
               </div>
-              <CopyButton
-                value={model.name}
-                label={t("pages.developers.models.copyId")}
-                copiedLabel={t("pages.developers.models.copiedId")}
-                variant="ghost"
-              />
-            </div>
 
-            <div className="flex flex-wrap gap-2">
-              {model.protocols.map((protocol) => (
-                <Badge key={protocol} variant="outline" size="sm">
-                  {t(protocolLabelKey(protocol))}
-                </Badge>
-              ))}
-              {model.failover_available && (
-                <Badge variant="tinted" size="sm">
-                  {t("pages.developers.models.failover")}
-                </Badge>
-              )}
-              {model.supports_prompt_cache && (
-                <Badge variant="outline" size="sm">
-                  {t("pages.developers.models.cache")}
-                </Badge>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 border-t border-glass-edge-light pt-3 sm:grid-cols-4">
-              <div>
-                <Typography variant="caption" tone="muted">
-                  {t("pages.developers.models.input")}
-                </Typography>
-                <Typography variant="subhead" weight="semibold" numeric>
-                  <bdi>
-                    {formatRatePerMillion(model.customer_pricing.input)}
-                  </bdi>
-                </Typography>
-                {irrPerUsd && (
-                  <Typography variant="caption" tone="muted" numeric>
-                    {t("pages.developers.pricing.tomanApprox", {
-                      amount:
-                        formatTomanFromUsdmicro(
-                          model.customer_pricing.input,
-                          irrPerUsd,
-                        ) ?? "—",
-                    })}
-                  </Typography>
+              <div className="flex flex-wrap gap-2">
+                {model.protocols.map((protocol) => (
+                  <Badge key={protocol} variant="outline" size="sm">
+                    {t(protocolLabelKey(protocol))}
+                  </Badge>
+                ))}
+                {model.failover_available && (
+                  <Badge variant="tinted" size="sm">
+                    {t("pages.developers.models.failover")}
+                  </Badge>
+                )}
+                {model.supports_prompt_cache && (
+                  <Badge variant="outline" size="sm">
+                    {t("pages.developers.models.cache")}
+                  </Badge>
                 )}
               </div>
-              <div>
-                <Typography variant="caption" tone="muted">
-                  {t("pages.developers.models.output")}
-                </Typography>
-                <Typography variant="subhead" weight="semibold" numeric>
-                  <bdi>
-                    {formatRatePerMillion(model.customer_pricing.output)}
-                  </bdi>
-                </Typography>
-                {irrPerUsd && (
-                  <Typography variant="caption" tone="muted" numeric>
-                    {t("pages.developers.pricing.tomanApprox", {
-                      amount:
-                        formatTomanFromUsdmicro(
-                          model.customer_pricing.output,
-                          irrPerUsd,
-                        ) ?? "—",
-                    })}
-                  </Typography>
-                )}
-              </div>
-              {model.customer_pricing.cache_read != null && (
+
+              <div className="grid grid-cols-2 gap-3 border-t border-glass-edge-light pt-3 sm:grid-cols-4">
                 <div>
                   <Typography variant="caption" tone="muted">
-                    {t("pages.developers.models.cacheRead")}
+                    {t("pages.developers.models.input")}
                   </Typography>
-                  <Typography variant="subhead" numeric>
+                  <Typography variant="subhead" weight="semibold" numeric>
                     <bdi>
-                      {formatRatePerMillion(model.customer_pricing.cache_read)}
+                      {formatRatePerMillion(model.customer_pricing.input)}
                     </bdi>
                   </Typography>
                   {irrPerUsd && (
@@ -193,24 +152,20 @@ export const ModelsPanel: FC<ModelsPanelProps> = ({ onSelectModel }) => {
                       {t("pages.developers.pricing.tomanApprox", {
                         amount:
                           formatTomanFromUsdmicro(
-                            model.customer_pricing.cache_read,
+                            model.customer_pricing.input,
                             irrPerUsd,
                           ) ?? "—",
                       })}
                     </Typography>
                   )}
                 </div>
-              )}
-              {model.customer_pricing.cache_creation != null && (
                 <div>
                   <Typography variant="caption" tone="muted">
-                    {t("pages.developers.models.cacheCreate")}
+                    {t("pages.developers.models.output")}
                   </Typography>
-                  <Typography variant="subhead" numeric>
+                  <Typography variant="subhead" weight="semibold" numeric>
                     <bdi>
-                      {formatRatePerMillion(
-                        model.customer_pricing.cache_creation,
-                      )}
+                      {formatRatePerMillion(model.customer_pricing.output)}
                     </bdi>
                   </Typography>
                   {irrPerUsd && (
@@ -218,53 +173,103 @@ export const ModelsPanel: FC<ModelsPanelProps> = ({ onSelectModel }) => {
                       {t("pages.developers.pricing.tomanApprox", {
                         amount:
                           formatTomanFromUsdmicro(
-                            model.customer_pricing.cache_creation,
+                            model.customer_pricing.output,
                             irrPerUsd,
                           ) ?? "—",
                       })}
                     </Typography>
                   )}
                 </div>
-              )}
-            </div>
-            {model.customer_pricing.long_context &&
-              model.customer_pricing.long_context_above != null && (
-                <Typography variant="caption" tone="muted">
-                  {t("pages.developers.models.longContext", {
-                    above:
-                      model.customer_pricing.long_context_above.toLocaleString(
-                        "fa-IR",
+                {model.customer_pricing.cache_read != null && (
+                  <div>
+                    <Typography variant="caption" tone="muted">
+                      {t("pages.developers.models.cacheRead")}
+                    </Typography>
+                    <Typography variant="subhead" numeric>
+                      <bdi>
+                        {formatRatePerMillion(
+                          model.customer_pricing.cache_read,
+                        )}
+                      </bdi>
+                    </Typography>
+                    {irrPerUsd && (
+                      <Typography variant="caption" tone="muted" numeric>
+                        {t("pages.developers.pricing.tomanApprox", {
+                          amount:
+                            formatTomanFromUsdmicro(
+                              model.customer_pricing.cache_read,
+                              irrPerUsd,
+                            ) ?? "—",
+                        })}
+                      </Typography>
+                    )}
+                  </div>
+                )}
+                {model.customer_pricing.cache_creation != null && (
+                  <div>
+                    <Typography variant="caption" tone="muted">
+                      {t("pages.developers.models.cacheCreate")}
+                    </Typography>
+                    <Typography variant="subhead" numeric>
+                      <bdi>
+                        {formatRatePerMillion(
+                          model.customer_pricing.cache_creation,
+                        )}
+                      </bdi>
+                    </Typography>
+                    {irrPerUsd && (
+                      <Typography variant="caption" tone="muted" numeric>
+                        {t("pages.developers.pricing.tomanApprox", {
+                          amount:
+                            formatTomanFromUsdmicro(
+                              model.customer_pricing.cache_creation,
+                              irrPerUsd,
+                            ) ?? "—",
+                        })}
+                      </Typography>
+                    )}
+                  </div>
+                )}
+              </div>
+              {model.customer_pricing.long_context &&
+                model.customer_pricing.long_context_above != null && (
+                  <Typography variant="caption" tone="muted">
+                    {t("pages.developers.models.longContext", {
+                      above:
+                        model.customer_pricing.long_context_above.toLocaleString(
+                          "fa-IR",
+                        ),
+                      input: formatRatePerMillion(
+                        model.customer_pricing.long_context.input,
                       ),
-                    input: formatRatePerMillion(
-                      model.customer_pricing.long_context.input,
-                    ),
-                    output: formatRatePerMillion(
-                      model.customer_pricing.long_context.output,
-                    ),
-                  })}
-                </Typography>
-              )}
+                      output: formatRatePerMillion(
+                        model.customer_pricing.long_context.output,
+                      ),
+                    })}
+                  </Typography>
+                )}
 
-            <div className="flex justify-end">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  if (onSelectModel) {
-                    onSelectModel(model.name);
-                    return;
-                  }
-                  void navigate(
-                    `${APP_ROUTES_KEY.developers.path}?model=${encodeURIComponent(model.name)}`,
-                  );
-                }}
-              >
-                <span>{t("pages.developers.models.useInQuickstart")}</span>
-                <ArrowUpLeftIcon aria-hidden="true" className="size-4" />
-              </Button>
-            </div>
-          </Card>
-        ))}
+              <div className="flex justify-end">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (onSelectModel) {
+                      onSelectModel(modelId);
+                      return;
+                    }
+                    void navigate(
+                      `${APP_ROUTES_KEY.developers.path}?model=${encodeURIComponent(modelId)}`,
+                    );
+                  }}
+                >
+                  <span>{t("pages.developers.models.useInQuickstart")}</span>
+                  <ArrowUpLeftIcon aria-hidden="true" className="size-4" />
+                </Button>
+              </div>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );

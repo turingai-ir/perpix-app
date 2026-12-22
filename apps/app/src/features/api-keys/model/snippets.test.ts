@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   buildToolSnippet,
   buildVerifySnippet,
+  detectShell,
   GATEWAY_BASE_URL,
   getToolOption,
   OPENAI_BASE_URL,
@@ -36,13 +37,13 @@ describe("api-keys snippets model", () => {
     const model = "ANTHROPIC_CLAUDE_HAIKU_5_5";
 
     const claude = buildToolSnippet("claude-code", key, model, "bash");
-    expect(claude).toContain(`ANTHROPIC_AUTH_TOKEN=${key}`);
-    expect(claude).toContain(`ANTHROPIC_DEFAULT_SONNET_MODEL=${model}`);
-    expect(claude).toContain(`ANTHROPIC_BASE_URL=${GATEWAY_BASE_URL}`);
+    expect(claude).toContain(`"ANTHROPIC_AUTH_TOKEN": "${key}"`);
+    expect(claude).toContain(`"ANTHROPIC_DEFAULT_SONNET_MODEL": "${model}"`);
+    expect(claude).toContain(`"ANTHROPIC_BASE_URL": "${GATEWAY_BASE_URL}"`);
 
     const codex = buildToolSnippet("codex", key, model, "powershell");
-    expect(codex).toContain(`$env:PERPIX_API_KEY = "${key}"`);
-    expect(codex).toContain(`codex --model ${model}`);
+    expect(codex).toContain(`Authorization = "Bearer ${key}"`);
+    expect(codex).toContain(`model = "${model}"`);
 
     const cursor = buildToolSnippet("cursor", key, model);
     expect(cursor).toContain(OPENAI_BASE_URL);
@@ -58,6 +59,34 @@ describe("api-keys snippets model", () => {
     expect(opencode.provider.perpix.options.baseURL).toBe(OPENAI_BASE_URL);
     expect(opencode.provider.perpix.options.apiKey).toBe(key);
     expect(opencode.provider.perpix.models[model]).toEqual({ name: model });
+  });
+
+  it("saves a separate file, so the setup outlives the terminal and keeps the user's own settings", () => {
+    const claude = buildToolSnippet("claude-code", "k", "m", "bash");
+    expect(claude).toContain("cat > ~/.claude/perpix.json <<'EOF'");
+    expect(claude).toMatch(/\nclaude --settings ~\/\.claude\/perpix\.json$/);
+    expect(claude).not.toContain("settings.json");
+    expect(claude).not.toContain("export ");
+
+    const windows = buildToolSnippet("claude-code", "k", "m", "powershell");
+    expect(windows).toContain(
+      `'@ | Set-Content -Encoding ascii "$HOME\\.claude\\perpix.json"`,
+    );
+  });
+
+  it("makes Codex use PerPix instead of its default OpenAI provider", () => {
+    for (const shell of ["bash", "powershell"] as const) {
+      const codex = buildToolSnippet("codex", "k", "m", shell);
+      expect(codex).toContain(`model_provider = "perpix"`);
+      expect(codex).toMatch(/\ncodex --profile perpix$/);
+    }
+  });
+
+  it("starts with the visitor's own shell", () => {
+    expect(detectShell("Mozilla/5.0 (Windows NT 10.0; Win64)")).toBe(
+      "powershell",
+    );
+    expect(detectShell("Mozilla/5.0 (Macintosh; Intel Mac OS X)")).toBe("bash");
   });
 
   it("falls back to a supported shell when an unsupported shell is requested", () => {

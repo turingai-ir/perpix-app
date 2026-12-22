@@ -54,7 +54,6 @@ export const TOOL_SNIPPET_OPTIONS: readonly ToolSnippetOption[] = [
     category: "agent",
     kindLabel: "CLI",
     baseUrl: OPENAI_BASE_URL,
-    configPath: "~/.codex/config.toml",
     shells: ["bash", "powershell"],
     hasTroubleshooting: true,
   },
@@ -147,6 +146,46 @@ export function resolveShellForTool(
   return option.shells.includes(shell) ? shell : option.shells[0];
 }
 
+/** The shell a visitor most likely has, from their browser. */
+export function detectShell(
+  userAgent: string = globalThis.navigator?.userAgent ?? "",
+): ShellKind {
+  return /Windows/i.test(userAgent) ? "powershell" : "bash";
+}
+
+/**
+ * One paste that saves a PerPix-only file in the tool's folder and starts the tool with it, so the setup outlives
+ * the terminal and the user's own settings and login stay as they were.
+ */
+function writeFileAndRun(
+  shell: ShellKind,
+  folder: string,
+  fileName: string,
+  content: string,
+  run: (file: string) => string,
+): string {
+  if (shell === "powershell") {
+    const file = `"$HOME\\${folder}\\${fileName}"`;
+    return [
+      `New-Item -ItemType Directory -Force "$HOME\\${folder}" | Out-Null`,
+      `@'`,
+      content,
+      // Windows PowerShell's utf8 adds a BOM, which JSON and TOML parsers reject; the content is plain ASCII.
+      `'@ | Set-Content -Encoding ascii ${file}`,
+      run(file),
+    ].join("\n");
+  }
+  const file = `~/${folder}/${fileName}`;
+  return [
+    `mkdir -p ~/${folder}`,
+    `cat > ${file} <<'EOF'`,
+    content,
+    `EOF`,
+    `chmod 600 ${file}`,
+    run(file),
+  ].join("\n");
+}
+
 export function buildToolSnippet(
   tool: ToolSnippetId,
   apiKey?: string,
@@ -158,74 +197,51 @@ export function buildToolSnippet(
   const effectiveShell = resolveShellForTool(tool, shell);
 
   switch (tool) {
-    case "claude-code":
-      if (effectiveShell === "config") {
-        return JSON.stringify(
-          {
-            env: {
-              ANTHROPIC_BASE_URL: GATEWAY_BASE_URL,
-              ANTHROPIC_AUTH_TOKEN: key,
-              ANTHROPIC_API_KEY: "",
-              CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: "1",
-              ANTHROPIC_DEFAULT_SONNET_MODEL: model,
-              ANTHROPIC_DEFAULT_OPUS_MODEL: model,
-              ANTHROPIC_DEFAULT_HAIKU_MODEL: model,
-            },
+    case "claude-code": {
+      const settings = JSON.stringify(
+        {
+          env: {
+            ANTHROPIC_BASE_URL: GATEWAY_BASE_URL,
+            ANTHROPIC_AUTH_TOKEN: key,
+            ANTHROPIC_API_KEY: "",
+            CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: "1",
+            ANTHROPIC_DEFAULT_SONNET_MODEL: model,
+            ANTHROPIC_DEFAULT_OPUS_MODEL: model,
+            ANTHROPIC_DEFAULT_HAIKU_MODEL: model,
           },
-          null,
-          2,
-        );
-      }
-      if (effectiveShell === "powershell") {
-        return [
-          `$env:ANTHROPIC_BASE_URL = "${GATEWAY_BASE_URL}"`,
-          `$env:ANTHROPIC_AUTH_TOKEN = "${key}"`,
-          `$env:ANTHROPIC_API_KEY = ""`,
-          `$env:CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY = "1"`,
-          `$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "${model}"`,
-          `$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "${model}"`,
-          `$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "${model}"`,
-          `claude`,
-        ].join("\n");
-      }
-      return [
-        `export ANTHROPIC_BASE_URL=${GATEWAY_BASE_URL}`,
-        `export ANTHROPIC_AUTH_TOKEN=${key}`,
-        `export ANTHROPIC_API_KEY=""`,
-        `export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`,
-        `export ANTHROPIC_DEFAULT_SONNET_MODEL=${model}`,
-        `export ANTHROPIC_DEFAULT_OPUS_MODEL=${model}`,
-        `export ANTHROPIC_DEFAULT_HAIKU_MODEL=${model}`,
-        `claude`,
-      ].join("\n");
+        },
+        null,
+        2,
+      );
+      if (effectiveShell === "config") return settings;
+      return writeFileAndRun(
+        effectiveShell,
+        ".claude",
+        "perpix.json",
+        settings,
+        (file) => `claude --settings ${file}`,
+      );
+    }
 
-    case "codex":
-      if (effectiveShell === "powershell") {
-        return [
-          `# ~/.codex/config.toml`,
-          `[model_providers.perpix]`,
-          `name = "PerPix"`,
-          `base_url = "${OPENAI_BASE_URL}"`,
-          `wire_api = "responses"`,
-          `env_key = "PERPIX_API_KEY"`,
-          ``,
-          `# PowerShell`,
-          `$env:PERPIX_API_KEY = "${key}"`,
-          `codex --model ${model}`,
-        ].join("\n");
-      }
-      return [
-        `# ~/.codex/config.toml`,
+    case "codex": {
+      const profile = [
+        `model = "${model}"`,
+        `model_provider = "perpix"`,
+        ``,
         `[model_providers.perpix]`,
         `name = "PerPix"`,
         `base_url = "${OPENAI_BASE_URL}"`,
         `wire_api = "responses"`,
-        `env_key = "PERPIX_API_KEY"`,
-        ``,
-        `# Terminal`,
-        `export PERPIX_API_KEY=${key}`,
-        `codex --model ${model}`,
+        `http_headers = { Authorization = "Bearer ${key}" }`,
       ].join("\n");
+      return writeFileAndRun(
+        effectiveShell,
+        ".codex",
+        "perpix.config.toml",
+        profile,
+        () => `codex --profile perpix`,
+      );
+    }
 
     case "cursor":
       return [

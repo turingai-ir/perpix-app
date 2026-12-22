@@ -62,6 +62,9 @@ ENV VITE_OBJECT_STORAGE_PUBLIC_ENDPOINT=${VITE_OBJECT_STORAGE_PUBLIC_ENDPOINT} \
     VITE_APP_PERPIX_TAX_PERCENT=${VITE_APP_PERPIX_TAX_PERCENT} \
     VITE_LLM_GATEWAY_URL=${VITE_LLM_GATEWAY_URL}
 
+# Without it every setup command on /developers would show a placeholder host.
+RUN test -n "$VITE_LLM_GATEWAY_URL" || { echo "VITE_LLM_GATEWAY_URL is required" >&2; exit 1; }
+
 RUN pnpm --filter perpix-app build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner
