@@ -16,6 +16,8 @@ import { useLlmLinkPrices } from "../../hooks/use-llm-link-prices";
 import { isLlmModel, servesMedia } from "../../model/model-kind";
 import { AiModelFormDialog } from "./ai-model-form-dialog";
 import { AiModelProvidersPanel } from "./ai-model-providers-panel";
+import { AiModelChecklistCard } from "./ai-model-checklist-card";
+import { modelChecklist } from "../../model/model-checklist";
 
 export function AiModelDetailPage() {
   const { t } = useAppTranslate();
@@ -45,6 +47,26 @@ export function AiModelDetailPage() {
       links,
       Array.from(prices?.values() ?? []).some((price) => price !== null),
     );
+
+  const checklist =
+    model &&
+    modelChecklist({
+      isActive: model.is_active,
+      isLlm,
+      minCost: model.min_cost ?? null,
+      links: links.map((link) => ({
+        isActive: link.is_active,
+        providerUuid: link.provider_uuid,
+      })),
+      unavailableProviders: new Set(
+        providers
+          .filter((provider) => provider.unavailable_reason)
+          .map((provider) => provider.uuid),
+      ),
+      hasLlmPrice: prices
+        ? Array.from(prices.values()).some((price) => price !== null)
+        : undefined,
+    });
 
   const title = model?.display_name || model?.name || "";
 
@@ -145,6 +167,8 @@ export function AiModelDetailPage() {
               )}
             </CardContent>
           </Card>
+
+          {checklist && <AiModelChecklistCard items={checklist} />}
 
           <AiModelProvidersPanel
             modelUuid={model.uuid}

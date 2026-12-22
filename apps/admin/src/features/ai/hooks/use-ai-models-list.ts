@@ -20,6 +20,7 @@ export interface UseAiModelsListParams {
   search?: string;
   isActive?: boolean;
   modelOwner?: AiRegistryModelOwnerEnum | "ALL";
+  kind?: "llm" | "media";
 }
 
 export type AiModelsRowItem = ModelsRow;
@@ -38,6 +39,7 @@ export function useAiModelsList({
   search,
   isActive,
   modelOwner,
+  kind,
 }: UseAiModelsListParams = {}) {
   const api = useReactQueryApi();
   const offset = (page - 1) * limit;
@@ -55,6 +57,7 @@ export function useAiModelsList({
     resource_uuid: resourceUuid || undefined,
     search: search || undefined,
     is_active: isActive,
+    kind,
     model_owner:
       modelOwner && modelOwner !== "ALL"
         ? (modelOwner as AiRegistryModelOwnerEnum)

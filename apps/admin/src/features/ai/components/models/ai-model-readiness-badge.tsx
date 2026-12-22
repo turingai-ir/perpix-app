@@ -1,0 +1,22 @@
+import { Badge } from "@/components/ui/badge";
+import { READINESS_LABEL, readinessIssues } from "../../model/model-readiness";
+import type { ModelsRow } from "../../model/types";
+
+export function AiModelReadinessBadge({ row }: { row: ModelsRow }) {
+  const issues = readinessIssues(row);
+  if (issues.length === 0) return <Badge variant="success">آماده فروش</Badge>;
+  return (
+    <div className="flex flex-col items-start gap-1">
+      {issues.map((issue) => (
+        <Badge
+          key={issue}
+          variant={
+            issue === "providers_unavailable" ? "warning" : "destructive"
+          }
+        >
+          {READINESS_LABEL[issue]}
+        </Badge>
+      ))}
+    </div>
+  );
+}
