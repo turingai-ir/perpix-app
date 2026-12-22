@@ -1,45 +1,14 @@
-import { memo, useEffect, useRef, type FC } from "react";
+import { memo, type FC } from "react";
 
 import AppLayoutSidebarUserActions from "./user-actions";
 import AppLayoutSidebarUserProfileMenu from "./user-profile-menu";
 
-import { PwaInstallIosDialog, usePwaInstall } from "@/features/pwa";
-
 const AppLayoutSidebarUserMenu: FC = () => {
-  const pwaInstall = usePwaInstall();
-  const profileTriggerRef = useRef<HTMLButtonElement>(null);
-  const wasIosGuideOpen = useRef(false);
-
-  useEffect(() => {
-    const shouldRestoreFocus =
-      wasIosGuideOpen.current && !pwaInstall.isIosGuideOpen;
-    wasIosGuideOpen.current = pwaInstall.isIosGuideOpen;
-    if (!shouldRestoreFocus) return;
-
-    // The install menu item is removed when its dropdown closes.
-    const frame = requestAnimationFrame(() =>
-      profileTriggerRef.current?.focus(),
-    );
-    return () => cancelAnimationFrame(frame);
-  }, [pwaInstall.isIosGuideOpen]);
-
   return (
-    <>
-      <div className="flex w-full flex-col gap-2">
-        <AppLayoutSidebarUserActions />
-        <AppLayoutSidebarUserProfileMenu
-          canInstall={pwaInstall.canInstall}
-          isInstallPending={pwaInstall.isInstallPending}
-          isIosGuideOpen={pwaInstall.isIosGuideOpen}
-          requestInstall={pwaInstall.requestInstall}
-          triggerRef={profileTriggerRef}
-        />
-      </div>
-      <PwaInstallIosDialog
-        open={pwaInstall.isIosGuideOpen}
-        onOpenChange={pwaInstall.setIsIosGuideOpen}
-      />
-    </>
+    <div className="flex w-full flex-col gap-2">
+      <AppLayoutSidebarUserActions />
+      <AppLayoutSidebarUserProfileMenu />
+    </div>
   );
 };
 
