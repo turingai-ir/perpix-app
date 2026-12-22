@@ -12,6 +12,7 @@ import {
   type SelectFieldValue,
   type SelectOption,
 } from "@perpix/ui/hooks/use-select";
+import { useSelectTypeahead } from "@perpix/ui/hooks/use-select-typeahead";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { cn } from "@perpix/ui/lib/utils";
@@ -367,6 +368,14 @@ function SelectField<
   });
 
   const anchorRef = useRef<HTMLDivElement>(null);
+  const handleTypeahead = useSelectTypeahead<TValue>({
+    options,
+    enabled: !searchable && !disabled,
+    multiple: Boolean(multiple),
+    isOpen,
+    selectedValue: selectedValues[0],
+    onSelect: (next) => handleComboboxChange(next),
+  });
   const resolvedVariant = variant ?? "default";
   const resolvedPopupVariant = popupVariant ?? "glass";
 
@@ -374,6 +383,7 @@ function SelectField<
     <div
       data-slot="select-field"
       data-multiple={multiple ? "true" : undefined}
+      onKeyDown={handleTypeahead}
       className={cn("flex w-full flex-col gap-1", className)}
     >
       <ComboboxPrimitive.Root

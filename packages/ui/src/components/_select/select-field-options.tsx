@@ -96,6 +96,7 @@ export function SelectFieldOptions<TValue extends string>({
                   value={option.value}
                   disabled={option.disabled}
                   data-slot="select-field-option"
+                  data-value={option.value}
                   className={cn(
                     "relative flex min-h-9 cursor-default items-center gap-2 rounded-control px-3 py-1 text-body text-foreground focus-ring transition-colors duration-(--duration-tap) outline-none select-none data-highlighted:bg-primary/10 data-highlighted:text-primary motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-disabled:pointer-events-none data-disabled:opacity-60",
                     !multiple && "pe-8",

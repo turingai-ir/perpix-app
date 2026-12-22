@@ -68,7 +68,7 @@ export function SelectFieldTrigger<TValue extends string>({
       }}
       className={cn(
         triggerVariantClass,
-        "h-auto min-h-9 cursor-pointer items-center justify-between gap-2 px-3 py-0 focus-within:ring-2 focus-within:ring-primary/40",
+        "h-auto min-h-9 cursor-pointer items-center justify-between gap-2 px-3 py-0 has-focus-visible:border-primary has-focus-visible:ring-2 has-focus-visible:ring-primary/30 data-[open=true]:border-primary/60",
         // Chips need breathing room; a single value fills the frame so the whole height is clickable.
         multiple && hasSelection && "py-1",
         error && "border-destructive bg-destructive/8",
@@ -131,7 +131,7 @@ export function SelectFieldTrigger<TValue extends string>({
               disabled={disabled}
               aria-label={name}
               aria-labelledby={ariaLabelledBy}
-              className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground focus-ring outline-none hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+              className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground outline-none hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
             >
               <ChevronDownIcon
                 className={cn(
@@ -150,7 +150,7 @@ export function SelectFieldTrigger<TValue extends string>({
             disabled={disabled}
             aria-label={name}
             aria-labelledby={ariaLabelledBy}
-            className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 self-stretch bg-transparent py-1 text-start text-body focus-ring outline-none"
+            className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 self-stretch bg-transparent py-1 text-start text-body outline-none"
           >
             {hasSelection ? (
               <span className="flex min-w-0 items-center gap-2 truncate text-foreground">
