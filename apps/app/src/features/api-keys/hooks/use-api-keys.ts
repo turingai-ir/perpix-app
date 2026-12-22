@@ -5,6 +5,7 @@ import {
   apiClient,
   type SchemaApiTokenResponse,
   type SchemaLlmKeyUsageSchema,
+  type SchemaMachineScope,
 } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
 import {
@@ -33,6 +34,7 @@ async function fetchAllTokens(signal: AbortSignal) {
 
 export interface NewApiKey {
   name: string;
+  scopes?: readonly SchemaMachineScope[];
   dailyLimit?: number;
   monthlyLimit?: number;
   expiresInDays?: number;
@@ -76,12 +78,7 @@ export function useApiKeys() {
   // Until usage has arrived the spend is unknown (null), not zero.
   const unused = usage.data ? 0 : null;
   const items = (keys.data ?? [])
-    .filter(
-      (key) =>
-        key.scopes.includes(LLM_SCOPE) &&
-        !key.revoked_at &&
-        Date.parse(key.expires_at) > now,
-    )
+    .filter((key) => !key.revoked_at && Date.parse(key.expires_at) > now)
     .map((key) => ({
       ...key,
       today: usageByKey.get(key.uuid)?.today_usdmicro ?? unused,
@@ -123,6 +120,7 @@ export function useApiKeys() {
     /** Resolves to the raw key, which core-api returns this once only. */
     createKey: async ({
       name,
+      scopes = [LLM_SCOPE],
       dailyLimit,
       monthlyLimit,
       expiresInDays = DEFAULT_KEY_EXPIRY_DAYS,
@@ -130,7 +128,7 @@ export function useApiKeys() {
       const created = await create.mutateAsync({
         body: {
           name,
-          scopes: [LLM_SCOPE],
+          scopes: [...scopes],
           expires_in_days: expiresInDays,
           daily_limit_usdmicro: dailyLimit,
           monthly_limit_usdmicro: monthlyLimit,

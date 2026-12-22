@@ -22,6 +22,7 @@ import {
   FetchHttpError,
   FetchNetworkError,
 } from "@/shared/utils/custom-fetch/fetch-errors";
+import type { SchemaMachineScope } from "@/shared/api";
 import type { NewApiKey } from "../hooks/use-api-keys";
 import { isDailyAboveMonthly, parseLimit } from "../model/limits";
 import {
@@ -35,6 +36,37 @@ import {
   type ToolSnippetId,
 } from "../model/snippets";
 import { CopyButton } from "./copy-button";
+
+const SCOPE_GROUPS: readonly {
+  id: string;
+  labelKey: string;
+  scopes: readonly SchemaMachineScope[];
+  planGated?: boolean;
+}[] = [
+  {
+    id: "llm",
+    labelKey: "pages.developers.scopes.llm",
+    scopes: ["llm_gateway:write"],
+  },
+  {
+    id: "aiTask",
+    labelKey: "pages.developers.scopes.aiTask",
+    scopes: ["ai_task:read", "ai_task:write"],
+    planGated: true,
+  },
+  {
+    id: "files",
+    labelKey: "pages.developers.scopes.files",
+    scopes: ["file_manager:read", "file_manager:write"],
+    planGated: true,
+  },
+  {
+    id: "registry",
+    labelKey: "pages.developers.scopes.registry",
+    scopes: ["ai_registry:read"],
+    planGated: true,
+  },
+];
 
 interface Props {
   isCreating: boolean;
@@ -69,6 +101,9 @@ export const CreateApiKeyDialog: FC<Props> = ({
     DEFAULT_KEY_EXPIRY_DAYS,
   );
   const [activePreset, setActivePreset] = useState<string>("");
+  const [selectedGroupIds, setSelectedGroupIds] = useState<readonly string[]>([
+    "llm",
+  ]);
   const [errorKey, setErrorKey] =
     useState<ReturnType<typeof createErrorKey>>(null);
   const [secret, setSecret] = useState<string | null>(null);
@@ -79,12 +114,26 @@ export const CreateApiKeyDialog: FC<Props> = ({
   const dailyLimit = parseLimit(daily);
   const monthlyLimit = parseLimit(monthly);
   const pairConflict = isDailyAboveMonthly(dailyLimit, monthlyLimit);
+  const selectedScopes: SchemaMachineScope[] = SCOPE_GROUPS.filter((group) =>
+    selectedGroupIds.includes(group.id),
+  ).flatMap((group) => group.scopes);
   const canSubmit =
     name.trim() !== "" &&
+    selectedScopes.length > 0 &&
     dailyLimit !== null &&
     monthlyLimit !== null &&
     !pairConflict;
   const invalid = t("pages.profile.apiKeys.invalidLimit");
+
+  const toggleGroup = (groupId: string) => {
+    setSelectedGroupIds((current) => {
+      if (current.includes(groupId)) {
+        if (current.length === 1) return current;
+        return current.filter((id) => id !== groupId);
+      }
+      return [...current, groupId];
+    });
+  };
 
   useEffect(() => {
     if (!secret || hasCopied) return;
@@ -114,6 +163,7 @@ export const CreateApiKeyDialog: FC<Props> = ({
       setSecret(
         await createKey({
           name: name.trim(),
+          scopes: selectedScopes,
           dailyLimit,
           monthlyLimit,
           expiresInDays,
@@ -319,6 +369,33 @@ export const CreateApiKeyDialog: FC<Props> = ({
                   ))}
                 </div>
               </div>
+              <div className="flex flex-col gap-2">
+                <Typography variant="footnote" tone="muted">
+                  {t("pages.developers.scopes.label")}
+                </Typography>
+                <div className="flex flex-wrap gap-2">
+                  {SCOPE_GROUPS.map((group) => {
+                    const active = selectedGroupIds.includes(group.id);
+                    return (
+                      <Chip
+                        key={group.id}
+                        variant={active ? "tinted" : "flat"}
+                        size="sm"
+                        onClick={() => toggleGroup(group.id)}
+                      >
+                        {t(group.labelKey)}
+                      </Chip>
+                    );
+                  })}
+                </div>
+                {SCOPE_GROUPS.some(
+                  (g) => g.planGated && selectedGroupIds.includes(g.id),
+                ) && (
+                  <Typography variant="caption" tone="muted">
+                    {t("pages.developers.scopes.planHint")}
+                  </Typography>
+                )}
+              </div>
               {errorKey && (
                 <Alert variant="destructive" surface="solid" role="alert">
                   <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
@@ -332,7 +409,7 @@ export const CreateApiKeyDialog: FC<Props> = ({
                           onClose();
                           openPricingFeature({
                             kind: "core",
-                            requiredScopes: ["llm_gateway:write"],
+                            requiredScopes: selectedScopes,
                           });
                         }}
                       >

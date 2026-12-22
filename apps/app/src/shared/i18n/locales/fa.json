@@ -2253,6 +2253,18 @@
         "cursor": "Cursor / Cline",
         "test": "تست / CI"
       },
+      "scopes": {
+        "label": "دسترسی‌های کلید",
+        "llm": "مدل‌های زبانی (LLM)",
+        "aiTask": "تصویر و ویدیو",
+        "files": "مدیریت فایل",
+        "registry": "لیست مدل‌ها",
+        "badgeLlm": "LLM",
+        "badgeAiTask": "تصویر / ویدیو",
+        "badgeFiles": "فایل‌ها",
+        "badgeRegistry": "رجیستری",
+        "planHint": "دسترسی LLM بدون اشتراک روی کیف پول فعاله. اسکوپ‌های تصویر/ویدیو، فایل و رجیستری فعلاً به اشتراک Core نیاز دارن."
+      },
       "empty": {
         "title": "اولین کلید API رو بساز",
         "description": "بدون دردسر کارت بین‌المللی، مستقیم از کیف پول پرپیکس به Claude Code، Codex، Cursor و SDKهای استاندارد وصل شو — با failover خودکار روی پروایدرها.",

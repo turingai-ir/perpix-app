@@ -82,6 +82,23 @@ function Spend({
   );
 }
 
+function scopeBadgeKeys(scopes: readonly string[]): string[] {
+  const keys: string[] = [];
+  if (scopes.includes("llm_gateway:write")) {
+    keys.push("pages.developers.scopes.badgeLlm");
+  }
+  if (scopes.some((s) => s.startsWith("ai_task:"))) {
+    keys.push("pages.developers.scopes.badgeAiTask");
+  }
+  if (scopes.some((s) => s.startsWith("file_manager:"))) {
+    keys.push("pages.developers.scopes.badgeFiles");
+  }
+  if (scopes.includes("ai_registry:read")) {
+    keys.push("pages.developers.scopes.badgeRegistry");
+  }
+  return keys;
+}
+
 export const ApiKeyCard: FC<{
   apiKey: ApiKeyItem;
   now: number;
@@ -137,6 +154,13 @@ export const ApiKeyCard: FC<{
                 {t("pages.profile.apiKeys.expiringSoon")}
               </Badge>
             )}
+          </div>
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
+            {scopeBadgeKeys(apiKey.scopes).map((key) => (
+              <Badge key={key} variant="outline" size="sm">
+                {t(key)}
+              </Badge>
+            ))}
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-0.5">
             <Typography variant="caption" tone="muted">
