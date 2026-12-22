@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { useNavigate } from "react-router";
 import { ArrowUpLeftIcon, CpuIcon } from "@animateicons/react/lucide";
 
+import { Alert, AlertDescription } from "@perpix/ui/components/alert";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
@@ -85,6 +86,11 @@ export const ModelsPanel: FC<ModelsPanelProps> = ({ onSelectModel }) => {
           </Badge>
         )}
       </div>
+      <Alert variant="info" surface="solid">
+        <AlertDescription>
+          {t("pages.developers.models.tokenNote")}
+        </AlertDescription>
+      </Alert>
       <div className="grid gap-3 md:grid-cols-2">
         {models.map((model) => (
           <Card

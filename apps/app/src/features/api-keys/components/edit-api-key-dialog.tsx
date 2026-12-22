@@ -78,64 +78,76 @@ export const EditApiKeyDialog: FC<Props> = ({
   return (
     <Dialog open onOpenChange={(open) => !open && !isUpdating && onClose()}>
       <DialogContent
+        variant="flat"
+        size="default"
         closeLabel={isUpdating ? undefined : t("pages.profile.apiKeys.close")}
+        className="gap-4 sm:p-6"
       >
-        <DialogHeader>
+        <DialogHeader className="border-b border-border/60 pb-3 text-start">
           <DialogTitle>
             {t("pages.profile.apiKeys.editTitle", { name: apiKey.name })}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-footnote">
             {t("pages.profile.apiKeys.editHint")}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={(event) => void submit(event)}>
-          <DialogBody className="flex flex-col gap-3">
-            <Input
-              label={t("pages.profile.apiKeys.name")}
-              autoComplete="off"
-              maxLength={100}
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <div className="grid gap-3 sm:grid-cols-2">
+        <form
+          onSubmit={(event) => void submit(event)}
+          className="flex min-h-0 flex-1 flex-col gap-4"
+        >
+          <DialogBody>
+            <div className="flex flex-col gap-4 py-1 text-start">
               <Input
-                label={t("pages.profile.apiKeys.dailyLimit")}
-                inputMode="numeric"
+                label={t("pages.profile.apiKeys.name")}
                 autoComplete="off"
-                value={daily}
-                error={dailyLimit === null || pairConflict}
-                errorText={
-                  dailyLimit === null
-                    ? invalid
-                    : pairConflict
-                      ? t("pages.profile.apiKeys.dailyAboveMonthly")
-                      : undefined
-                }
-                onChange={(e) => setDaily(e.target.value)}
+                maxLength={100}
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
               />
-              <Input
-                label={t("pages.profile.apiKeys.monthlyLimit")}
-                inputMode="numeric"
-                autoComplete="off"
-                value={monthly}
-                error={monthlyLimit === null}
-                errorText={monthlyLimit === null ? invalid : undefined}
-                onChange={(e) => setMonthly(e.target.value)}
-              />
+              <div className="grid gap-3 rounded-card border border-border/60 bg-muted/35 p-inset sm:grid-cols-2">
+                <Input
+                  label={t("pages.profile.apiKeys.dailyLimit")}
+                  dir="ltr"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  className="text-start tabular-nums"
+                  value={daily}
+                  error={dailyLimit === null || pairConflict}
+                  errorText={
+                    dailyLimit === null
+                      ? invalid
+                      : pairConflict
+                        ? t("pages.profile.apiKeys.dailyAboveMonthly")
+                        : undefined
+                  }
+                  onChange={(e) => setDaily(e.target.value)}
+                />
+                <Input
+                  label={t("pages.profile.apiKeys.monthlyLimit")}
+                  dir="ltr"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  className="text-start tabular-nums"
+                  value={monthly}
+                  error={monthlyLimit === null}
+                  errorText={monthlyLimit === null ? invalid : undefined}
+                  onChange={(e) => setMonthly(e.target.value)}
+                />
+              </div>
+              {failed && (
+                <Alert variant="destructive" surface="solid" role="alert">
+                  <AlertDescription>
+                    {t("pages.profile.apiKeys.updateFailed")}
+                  </AlertDescription>
+                </Alert>
+              )}
             </div>
-            {failed && (
-              <Alert variant="destructive" surface="solid" role="alert">
-                <AlertDescription>
-                  {t("pages.profile.apiKeys.updateFailed")}
-                </AlertDescription>
-              </Alert>
-            )}
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter className="flex-col-reverse gap-2 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-end sm:*:w-auto">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={isUpdating}
               onClick={onClose}
             >
@@ -143,10 +155,11 @@ export const EditApiKeyDialog: FC<Props> = ({
             </Button>
             <Button
               type="submit"
-              variant="brand"
+              variant="tinted"
               loading={isUpdating}
               loadingText={t("pages.profile.apiKeys.saving")}
               disabled={!canSubmit || isUpdating}
+              className="sm:min-w-32"
             >
               {t("pages.profile.apiKeys.save")}
             </Button>

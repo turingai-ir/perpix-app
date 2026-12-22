@@ -136,7 +136,7 @@ export const DevelopersPage: FC = () => {
           {t("pages.developers.walletCharge")}
         </Button>
         <Button
-          variant="brand"
+          variant="tinted"
           type="button"
           disabled={keys.activeCount >= keys.maxKeys}
           onClick={() => setCreating(true)}
@@ -146,35 +146,37 @@ export const DevelopersPage: FC = () => {
         </Button>
       </FinancePageHeader>
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <Card variant="flat" padding="sm" className="flex flex-col gap-1">
-          <Typography variant="caption" tone="muted" truncate>
-            {t("pages.developers.summary.activeKeys")}
-          </Typography>
-          <Typography variant="title-3" weight="semibold" numeric>
-            {t("pages.developers.summary.keysRatio", {
-              count: numFormatter.format(keys.items.length),
-              max: numFormatter.format(keys.maxKeys),
-            })}
-          </Typography>
-        </Card>
-        <Card variant="flat" padding="sm" className="flex flex-col gap-1">
-          <Typography variant="caption" tone="muted" truncate>
-            {t("pages.developers.summary.todaySpend")}
-          </Typography>
-          <Typography variant="title-3" weight="semibold" numeric>
-            <bdi>{formatApiTokenAmount(keys.totalToday)}</bdi>
-          </Typography>
-        </Card>
-        <Card variant="flat" padding="sm" className="flex flex-col gap-1">
-          <Typography variant="caption" tone="muted" truncate>
-            {t("pages.developers.summary.monthSpend")}
-          </Typography>
-          <Typography variant="title-3" weight="semibold" numeric>
-            <bdi>{formatApiTokenAmount(keys.totalMonth)}</bdi>
-          </Typography>
-        </Card>
-      </div>
+      {(keys.items.length > 0 || tab !== "quickstart") && (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+          <Card variant="flat" padding="sm" className="flex flex-col gap-1">
+            <Typography variant="caption" tone="muted" truncate>
+              {t("pages.developers.summary.activeKeys")}
+            </Typography>
+            <Typography variant="title-3" weight="semibold" numeric>
+              {t("pages.developers.summary.keysRatio", {
+                count: numFormatter.format(keys.items.length),
+                max: numFormatter.format(keys.maxKeys),
+              })}
+            </Typography>
+          </Card>
+          <Card variant="flat" padding="sm" className="flex flex-col gap-1">
+            <Typography variant="caption" tone="muted" truncate>
+              {t("pages.developers.summary.todaySpend")}
+            </Typography>
+            <Typography variant="title-3" weight="semibold" numeric>
+              <bdi>{formatApiTokenAmount(keys.totalToday)}</bdi>
+            </Typography>
+          </Card>
+          <Card variant="flat" padding="sm" className="flex flex-col gap-1">
+            <Typography variant="caption" tone="muted" truncate>
+              {t("pages.developers.summary.monthSpend")}
+            </Typography>
+            <Typography variant="title-3" weight="semibold" numeric>
+              <bdi>{formatApiTokenAmount(keys.totalMonth)}</bdi>
+            </Typography>
+          </Card>
+        </div>
+      )}
 
       <nav aria-label={t("pages.developers.tabs.label")}>
         <ScrollArea

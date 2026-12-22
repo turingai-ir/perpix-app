@@ -105,7 +105,7 @@ export const ApiKeysListPanel: FC<Props> = ({
           ))}
         </div>
         <div className="flex flex-wrap justify-center gap-2 pt-2">
-          <Button variant="brand" onClick={onCreateKey}>
+          <Button variant="tinted" onClick={onCreateKey}>
             <PlusIcon aria-hidden="true" className="size-4" />
             <span>{t("pages.developers.empty.cta")}</span>
           </Button>
@@ -122,6 +122,9 @@ export const ApiKeysListPanel: FC<Props> = ({
 
   return (
     <div className="flex flex-col gap-4">
+      <Typography variant="footnote" tone="muted">
+        {t("pages.developers.keys.manageHint")}
+      </Typography>
       {activeCount >= maxKeys && (
         <Alert variant="warning" surface="solid">
           <AlertDescription>
