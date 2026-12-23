@@ -21,6 +21,7 @@ import {
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { preloadRoute } from "@/app/router/route-preload";
 import { useAppTranslate } from "@/shared/hooks";
+import { useKeyboardViewport } from "@/shared/hooks/use-keyboard-viewport";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useFxScene } from "@/shared/fx/use-fx-scene";
 import { inkBubbleScene } from "@/shared/fx/scenes/ink-bubble";
@@ -31,6 +32,8 @@ const MENU_VALUE = "__menu__";
 export const MobileBottomNav: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { pathname } = useLocation();
+  // Keeps `data-keyboard` on <html>, which hides the bar while someone types.
+  useKeyboardViewport();
   const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
 
   const items = [
@@ -84,7 +87,7 @@ export const MobileBottomNav: FC = () => {
       size="lg"
       showLabels="always"
       aria-label={t("pages.app.layout.mobileNav.label")}
-      className="lg:hidden"
+      className="lg:hidden [html[data-keyboard]_&]:hidden"
     >
       <BottomNavigationList>
         {items.map(({ value, label, Icon }) => (

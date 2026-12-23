@@ -36,6 +36,12 @@ interface BottomNavigationContextValue {
 const BottomNavigationContext =
   createContext<BottomNavigationContextValue | null>(null);
 
+/** With the sizes, not with the variant: the padding of a size would override the room for the phone's own bar. */
+const DOCKED_FLUSH =
+  "px-1 pt-0 pb-[max(env(safe-area-inset-bottom,0px),0.25rem)]";
+const DOCKED_PADDED =
+  "px-1 pt-1 pb-[max(env(safe-area-inset-bottom,0px),0.25rem)]";
+
 const bottomNavigationVariants = cva(
   "z-40 mx-auto flex w-full max-w-md items-stretch justify-center transition-[background-color,box-shadow,transform] duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none forced-colors:border forced-colors:border-[CanvasText]",
   {
@@ -45,7 +51,7 @@ const bottomNavigationVariants = cva(
         flat: "rounded-full glass-flat shadow-overlay",
         solid: "rounded-full bg-card text-card-foreground shadow-raised",
         docked:
-          "max-w-none rounded-t-panel rounded-b-none border-b-0 glass px-2 pb-[max(env(safe-area-inset-bottom,0px),0.25rem)] shadow-overlay",
+          "max-w-none rounded-t-panel rounded-b-none border-b-0 glass px-2 shadow-overlay",
       },
       size: {
         xs: "p-0",
@@ -63,22 +69,22 @@ const bottomNavigationVariants = cva(
       {
         variant: "docked",
         size: "xs",
-        className: "px-1 pt-0",
+        className: DOCKED_FLUSH,
       },
       {
         variant: "docked",
         size: "sm",
-        className: "px-1 pt-0",
+        className: DOCKED_FLUSH,
       },
       {
         variant: "docked",
         size: "default",
-        className: "px-1 pt-1",
+        className: DOCKED_PADDED,
       },
       {
         variant: "docked",
         size: "lg",
-        className: "px-1 pt-1",
+        className: DOCKED_PADDED,
       },
       {
         variant: "docked",
@@ -317,7 +323,7 @@ function BottomNavigationList({
 }
 
 const bottomNavigationItemVariants = cva(
-  "group/nav-item relative z-10 flex min-w-0 flex-1 pressable cursor-default flex-col items-center justify-center rounded-full font-medium text-muted-foreground focus-ring transition-[color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none hover-capable:hover:text-foreground data-[active=true]:font-semibold data-[active=true]:text-primary data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-60 motion-reduce:transition-none dark:data-[active=true]:text-foreground forced-colors:data-[active=true]:text-[HighlightText] pointer-coarse:min-h-touch [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/nav-item relative z-10 flex min-w-0 flex-1 pressable cursor-default flex-col items-center justify-center rounded-full font-medium text-muted-foreground focus-ring transition-[color,transform] duration-(--duration-tap) ease-(--ease-spring) select-none data-[active=true]:font-semibold data-[active=true]:text-primary data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-60 motion-reduce:transition-none dark:data-[active=true]:text-foreground forced-colors:data-[active=true]:text-[HighlightText] pointer-coarse:min-h-touch hover-capable:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       size: {

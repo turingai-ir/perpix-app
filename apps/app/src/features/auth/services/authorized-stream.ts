@@ -5,6 +5,7 @@ import {
 import { z } from "zod";
 
 import { ensureAccessToken, refreshSession } from "./session-manager";
+import { sessionStore } from "./session-store";
 
 import { APP_KEYS } from "@/shared/utils";
 
@@ -158,9 +159,20 @@ export async function runAuthorizedStream(
     },
   };
 
+  const retryLater = async () => {
+    options.onReconnecting?.();
+    await wait(backoff, options.signal);
+    backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
+  };
+
   while (!options.signal.aborted) {
     const token = await ensureAccessToken();
-    if (!token) return;
+    if (!token) {
+      // Signed out ends the stream. Still signed in means no network for a new token: a phone waking up, mostly.
+      if (sessionStore.getStatus() !== "authenticated") return;
+      await retryLater();
+      continue;
+    }
 
     connection.openedAt = null;
     const end = await runAttempt(token, tracked, isReconnect);
@@ -177,12 +189,15 @@ export async function runAuthorizedStream(
     if (isAuthEnd(end)) {
       authFailures += 1;
       if (authFailures >= MAX_CONSECUTIVE_AUTH_FAILURES) return;
-      if ((await refreshSession()) !== "refreshed") return;
+      const outcome = await refreshSession();
+      if (outcome === "unauthenticated") return;
+      if (outcome === "unavailable") {
+        authFailures = 0;
+        await retryLater();
+      }
       continue;
     }
 
-    options.onReconnecting?.();
-    await wait(backoff, options.signal);
-    backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
+    await retryLater();
   }
 }

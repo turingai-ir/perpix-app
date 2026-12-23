@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Typography } from "@perpix/ui/components/typography";
 import { cn } from "@perpix/ui/lib/utils";
 import { useViewportBreakpoint } from "@/shared/hooks";
-import { useKeyboardViewport } from "../hooks/use-keyboard-viewport";
+import { useKeyboardViewport } from "@/shared/hooks/use-keyboard-viewport";
 
 interface StudioScreenProps {
   title: ReactNode;

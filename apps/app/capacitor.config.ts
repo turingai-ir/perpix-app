@@ -9,6 +9,11 @@ const config: CapacitorConfig = {
     // only accept this origin. With the default `https://localhost` nobody can sign in.
     hostname: "app.perpixai.ir",
     androidScheme: "https",
+    errorPath: "app-error.html",
+  },
+  android: {
+    // The oldest Chrome the build targets (packages/tooling/vite.mjs). Below it `errorPath` opens instead.
+    minWebViewVersion: 111,
   },
 };
 

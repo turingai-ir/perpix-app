@@ -191,7 +191,7 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
         <button
           type="button"
           onClick={() => openPricingFeature({ kind: "core" })}
-          className="flex w-full cursor-pointer items-center justify-between px-1 text-caption font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="flex w-full cursor-pointer items-center justify-between px-1 text-caption font-medium text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-touch"
         >
           <span>{ctaLabel}</span>
           <ArrowUpLeftIcon className="size-3.5" aria-hidden="true" />

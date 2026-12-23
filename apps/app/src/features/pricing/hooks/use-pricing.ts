@@ -10,6 +10,7 @@ import type {
   SchemaSubscriptionPlanResponse,
   SchemaUserSubscriptionResponse,
 } from "@/shared/api";
+import { loadPageSafely } from "@/features/auth";
 import { usePaymentRedirect } from "@/features/payment";
 import {
   useActiveSubscription,
@@ -190,7 +191,7 @@ export function usePricing() {
         closePricingFeature();
         openPaymentUrl(res);
       } else {
-        window.location.assign(`/payment/verify/${res.execution_uuid}`);
+        void loadPageSafely(`/payment/verify/${res.execution_uuid}`);
       }
     },
     [purchaseSubscriptionState, openPaymentUrl, closePricingFeature],

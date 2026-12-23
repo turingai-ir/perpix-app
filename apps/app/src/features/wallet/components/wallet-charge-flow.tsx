@@ -1,5 +1,6 @@
 import { atom, useAtom } from "jotai";
 
+import { loadPageSafely } from "@/features/auth";
 import { usePaymentRedirect } from "@/features/payment";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
@@ -62,7 +63,7 @@ export function WalletChargeFlow({
       if (response.payment_url) {
         openPaymentUrl(response);
       } else {
-        window.location.assign(`/payment/verify/${response.execution_uuid}`);
+        void loadPageSafely(`/payment/verify/${response.execution_uuid}`);
       }
     } catch {
       // The mutation state renders the localized recovery action.

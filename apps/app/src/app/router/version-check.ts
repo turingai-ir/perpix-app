@@ -1,6 +1,10 @@
 import { toast } from "@perpix/ui/components/toast";
 import { i18n } from "@/shared/i18n";
-import { findNativeUpdate, isNativeCapacitor } from "@/shared/platform";
+import {
+  findNativeUpdate,
+  isNativeCapacitor,
+  openInBrowser,
+} from "@/shared/platform";
 
 const CHECK_INTERVAL_MS = 2 * 60 * 1000;
 
@@ -20,9 +24,11 @@ async function offerNativeUpdate() {
   if (!url || notified) return;
   notified = true;
   toast.info(i18n.t("components.custom.errorBoundary.updateToastTitle"), {
+    // Stays until answered: it is offered once per start.
+    duration: 0,
     action: {
       label: i18n.t("components.custom.errorBoundary.updateToastAction"),
-      onClick: () => window.location.assign(url),
+      onClick: () => void openInBrowser(url),
     },
   });
 }

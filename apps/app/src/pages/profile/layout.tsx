@@ -10,7 +10,7 @@ const ProfileLayout: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-5 px-4 pt-16 pb-24 md:px-6 lg:py-6">
+    <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-5 px-4 pt-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))] pb-24 md:px-6 lg:py-6">
       <Typography variant="title-1" render={<h1 />}>
         {t("pages.profile.pageTitle")}
       </Typography>

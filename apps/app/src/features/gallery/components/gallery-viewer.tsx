@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Dialog, DialogContent } from "@perpix/ui/components/dialog";
 import { useFilePreview } from "@/features/file-manager";
@@ -47,6 +47,15 @@ export function GalleryViewer({
     hasTarget: (delta) => Boolean(files[index + delta]),
     onMove: move,
   });
+
+  // Dark in every theme, so the phone's clock and icons must be light over it.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.systemBars = "dark";
+    return () => {
+      delete root.dataset.systemBars;
+    };
+  }, []);
 
   if (!file) return null;
   const name = file.file_name || t("common.emptyTitle");

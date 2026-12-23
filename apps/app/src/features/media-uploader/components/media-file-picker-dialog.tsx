@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@perpix/ui/components/dialog";
+import { isNativeCapacitor } from "@/shared/lib/platform";
 import { LocalUploadStatusItem } from "./local-upload-status-item";
 import { NewFileUploadCard } from "./new-file-upload-card";
 import { UserFilesSection } from "./user-files-section";
@@ -92,7 +93,10 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
               isUploading={isUploading}
               onFileChange={handleFileChange}
               onPasteClick={
-                previewType === "image" ? handlePasteClick : undefined
+                // Android's WebView never lets a page read the clipboard; pasting by keyboard still works.
+                previewType === "image" && !isNativeCapacitor()
+                  ? handlePasteClick
+                  : undefined
               }
             />
 

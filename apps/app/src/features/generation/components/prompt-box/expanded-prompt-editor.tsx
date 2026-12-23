@@ -88,7 +88,7 @@ export function ExpandedPromptEditor({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           size="full"
-          className="flex h-[min(42rem,calc(100svh-2rem))] max-w-4xl flex-col sm:max-w-4xl"
+          className="flex h-[min(42rem,calc(100dvh-2rem))] max-w-4xl flex-col sm:max-w-4xl"
         >
           <DialogHeader className="relative pe-12">
             <DialogTitle>
@@ -121,7 +121,8 @@ export function ExpandedPromptEditor({
             className="min-h-0 flex-1 resize-none rounded-xl border border-border bg-muted/20 p-4 text-base leading-8 outline-none focus-visible:border-primary focus-visible:ring-2"
           />
           <DialogFooter className="bg-transparent p-0 pt-4">
-            <Button variant="brand"
+            <Button
+              variant="brand"
               type="button"
               onClick={() => {
                 onChange(draft);

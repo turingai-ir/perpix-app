@@ -99,7 +99,7 @@ export function useAiTaskNotifications() {
     [navigate, queryClient, queryOptions, t],
   );
 
-  // Events are not replayed, so a reconnect re-reads the task list snapshot.
+  // Events are not replayed, so a reconnect re-reads the task list and the balance.
   const handleConnected = useCallback(
     (isReconnect: boolean) => {
       if (!isReconnect) return;
@@ -108,7 +108,13 @@ export function useAiTaskNotifications() {
         "/api/v1/ai-task",
         undefined,
       ).queryKey;
+      const walletKey = queryOptions(
+        "get",
+        "/api/v1/wallet",
+        undefined,
+      ).queryKey;
       void queryClient.invalidateQueries({ queryKey: listKey });
+      void queryClient.invalidateQueries({ queryKey: walletKey });
     },
     [queryClient, queryOptions],
   );

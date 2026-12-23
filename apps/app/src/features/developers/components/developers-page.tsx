@@ -99,7 +99,7 @@ export const DevelopersPage: FC = () => {
   const { pathname } = useLocation();
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-block px-4 pt-16 pb-24 md:px-6 lg:py-6">
+    <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-block px-4 pt-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))] pb-24 md:px-6 lg:py-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Typography variant="title-2" weight="semibold" render={<h2 />}>
           {t("pages.developers.title")}

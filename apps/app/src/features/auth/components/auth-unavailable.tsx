@@ -1,4 +1,4 @@
-import { useState, type FC } from "react";
+import { useEffect, useEffectEvent, useState, type FC } from "react";
 import { useLocation, useNavigate } from "react-router";
 
 import { getLoginPath } from "../model/auth-navigation";
@@ -25,6 +25,20 @@ export const AuthUnavailable: FC = () => {
       void navigate(getLoginPath(pathname + search + hash), { replace: true });
     }
   };
+
+  // Mostly there was no network yet: try again by itself once it is back or the user returns.
+  const retryByItself = useEffectEvent(() => {
+    if (!isRetrying && document.visibilityState === "visible") void retry();
+  });
+  useEffect(() => {
+    const onChange = () => retryByItself();
+    window.addEventListener("online", onChange);
+    document.addEventListener("visibilitychange", onChange);
+    return () => {
+      window.removeEventListener("online", onChange);
+      document.removeEventListener("visibilitychange", onChange);
+    };
+  }, []);
 
   return (
     <main

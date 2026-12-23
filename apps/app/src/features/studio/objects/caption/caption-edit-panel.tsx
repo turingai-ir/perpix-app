@@ -21,7 +21,7 @@ import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "../../components/responsive-panel";
-import { useKeyboardViewport } from "../../hooks/use-keyboard-viewport";
+import { useKeyboardViewport } from "@/shared/hooks/use-keyboard-viewport";
 import type { Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
 import type { CaptionHighlight, CaptionObject } from "./caption-model";

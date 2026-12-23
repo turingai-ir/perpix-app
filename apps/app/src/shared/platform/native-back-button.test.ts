@@ -54,3 +54,12 @@ it("sends Escape to an open popup and stays on the page", () => {
   );
   expect(back).not.toHaveBeenCalled();
 });
+
+it("leaves a full-screen video before anything else", () => {
+  const exitFullscreen = vi.fn();
+  vi.stubGlobal("document", { fullscreenElement: {}, exitFullscreen });
+  handleBackButton(true);
+  expect(exitFullscreen).toHaveBeenCalledOnce();
+  expect(mocks.dismiss).not.toHaveBeenCalled();
+  expect(back).not.toHaveBeenCalled();
+});

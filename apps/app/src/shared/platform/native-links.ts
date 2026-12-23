@@ -4,8 +4,12 @@ const HANDLED_KEY = "perpix-launch-url";
 
 /** The page inside the app a link from outside may open, or null. Any app can send one, so only payments pass. */
 export function pathFromAppLink(link: string, origin: string): string | null {
-  if (!URL.canParse(link)) return null;
-  const url = new URL(link);
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
   const isPayment = /^\/payment\/verify\/[0-9a-f-]{36}$/i.test(url.pathname);
   return url.origin === origin && isPayment ? url.pathname : null;
 }

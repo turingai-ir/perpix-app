@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PaymentConfirmationDialog } from "./payment-confirmation-dialog";
 import type { SchemaPaymentResponse } from "@/shared/api";
 import { isSafeExternalUrl } from "@/shared/utils/safe-external-url";
@@ -22,6 +22,7 @@ function emitPaymentRedirect(payment: SchemaPaymentResponse) {
 
 export function PaymentRedirectPortal() {
   const [payment, setPayment] = useState<PendingPayment | null>(null);
+  const close = useCallback(() => setPayment(null), []);
   useEffect(() => {
     paymentRedirectListeners.add(setPayment);
     return () => {
@@ -32,7 +33,7 @@ export function PaymentRedirectPortal() {
     <PaymentConfirmationDialog
       key={payment.id}
       payment={payment}
-      onClose={() => setPayment(null)}
+      onClose={close}
     />
   ) : null;
 }

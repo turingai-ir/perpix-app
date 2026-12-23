@@ -10,6 +10,7 @@ import LoadingSection from "@/shared/components/loading-section";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import type { SchemaPaymentResponse } from "@/shared/api";
+import { useLeaveWhenPaid } from "../hooks/use-leave-when-paid";
 import { usePaymentDetails } from "../hooks/use-payment-details";
 import { PaymentBreakdown } from "./payment-breakdown";
 import { PaymentRedirectControls } from "./payment-redirect-controls";
@@ -22,6 +23,7 @@ type Props = {
 export function PaymentConfirmationDialog({ payment, onClose }: Props) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const details = usePaymentDetails(payment.id);
+  useLeaveWhenPaid(payment.execution_uuid, onClose);
   const matchesPurchase =
     details.data?.id === payment.id &&
     details.data.currency === payment.currency &&

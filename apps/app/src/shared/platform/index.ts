@@ -15,6 +15,10 @@ export const shareNativeFile = async (blob: Blob, name: string) =>
 export const startNativeDownload = async (url: string) =>
   (await import("./native-download")).startNativeDownload(url);
 
+/** Opens the phone's browser, also for an address on this host, which the app would answer from its own files. */
+export const openInBrowser = async (url: string) =>
+  (await import("./native-browser")).openInBrowser(url);
+
 /** Does nothing in a browser, which looks after its own cookies. */
 export async function persistCookies() {
   if (!isNativeCapacitor()) return;

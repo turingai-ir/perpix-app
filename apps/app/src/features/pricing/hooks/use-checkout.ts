@@ -8,6 +8,7 @@ import type {
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { setAnalyticsTag, trackEvent } from "@/shared/lib/analytics";
+import { loadPageSafely } from "@/features/auth";
 import { usePaymentRedirect } from "@/features/payment";
 import {
   useActiveSubscription,
@@ -79,7 +80,7 @@ export function useCheckout() {
       openPaymentUrl(res);
       return;
     }
-    window.location.assign(`/payment/verify/${res.execution_uuid}`);
+    void loadPageSafely(`/payment/verify/${res.execution_uuid}`);
   };
 
   return {

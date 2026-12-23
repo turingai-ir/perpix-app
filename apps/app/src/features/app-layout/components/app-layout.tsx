@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  type CSSProperties,
-  type FC,
-} from "react";
+import { useCallback, useEffect, type CSSProperties, type FC } from "react";
 import { Outlet } from "react-router";
 import { RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 
@@ -116,12 +111,17 @@ export const AppLayout: FC = () => {
           ref={setScrollAreaRef}
           overscroll="contain"
           className="relative flex h-full max-h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
-          viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0"
+          viewportClassName="[&>div]:!grid [&>div]:!min-h-full [&>div]:!grid-cols-[minmax(0,1fr)] [&>div]:!grid-rows-[auto_1fr] pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0 [html[data-keyboard]_&]:pb-0"
         >
           <OfflineBanner />
           <AppLayoutOutlet />
         </ScrollArea>
       </main>
+      {/* The phone's clock and icons sit on the page: what scrolls under them fades out. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 z-20 h-[calc(env(safe-area-inset-top)*1.25)] bg-linear-to-b from-background via-background/85 to-transparent lg:hidden"
+      />
       <MobileBackButton />
       <MobileBottomNav />
     </TooltipProvider>

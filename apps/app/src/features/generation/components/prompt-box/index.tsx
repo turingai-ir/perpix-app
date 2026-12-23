@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import { useRef, type FC } from "react";
 
 import {
   PromptActionsSection,
@@ -15,6 +15,7 @@ import {
   useGenerationPromptBox,
   usePromptBoxFieldGroups,
 } from "@/features/generation/hooks";
+import { useComposerAboveKeyboard } from "../../hooks/use-composer-above-keyboard";
 
 export const GenerationPromptBox: FC<GenerationPromptBoxProps> = ({
   advancedExcludedFieldNames,
@@ -40,6 +41,8 @@ export const GenerationPromptBox: FC<GenerationPromptBoxProps> = ({
   supportedOutputs,
 }) => {
   const { t } = useAppTranslate();
+  const cardRef = useRef<HTMLDivElement>(null);
+  useComposerAboveKeyboard(cardRef);
   const promptBox = useGenerationPromptBox({
     advancedExcludedFieldNames,
     configDefaultsResolver,
@@ -72,6 +75,7 @@ export const GenerationPromptBox: FC<GenerationPromptBoxProps> = ({
 
   return (
     <Card
+      ref={cardRef}
       data-generation-composer-card
       variant={primaryActionLabel ? "glass" : "flat"}
       className={

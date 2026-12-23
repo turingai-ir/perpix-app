@@ -28,8 +28,9 @@ function dismissPopup(): boolean {
   return true;
 }
 
-/** Android's Back: closes what is open on top, then goes a page back, then leaves the app running in the background. */
+/** Android's Back: leaves a full-screen video, closes what is open on top, then goes a page back, then leaves the app running in the background. */
 export function handleBackButton(canGoBack: boolean) {
+  if (document.fullscreenElement) return void document.exitFullscreen();
   if (dismissPopup() || dismissTopOverlay()) return;
   if (canGoBack) window.history.back();
   else void App.minimizeApp();

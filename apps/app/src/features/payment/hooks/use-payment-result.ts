@@ -1,12 +1,15 @@
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import { loadPageSafely } from "@/features/auth";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { isNativeCapacitor } from "@/shared/lib/platform";
 import { isSafeExternalUrl } from "@/shared/utils/safe-external-url";
 import { usePaymentStatus, useRetryPayment } from "./payment-queries";
 import { getPaymentViewStatus } from "../model/payment-status";
 
 export function usePaymentResult() {
   const { paymentUuid } = useParams<{ paymentUuid: string }>();
+  const navigate = useNavigate();
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const {
     data: payment,
@@ -32,12 +35,16 @@ export function usePaymentResult() {
         onSuccess: (result: {
           payment_url?: string | null;
           execution_uuid: string;
-        }) =>
-          window.location.assign(
-            result.payment_url && isSafeExternalUrl(result.payment_url)
-              ? result.payment_url
-              : `/payment/verify/${result.execution_uuid}`,
-          ),
+        }) => {
+          const resultPath = `/payment/verify/${result.execution_uuid}`;
+          if (!result.payment_url || !isSafeExternalUrl(result.payment_url)) {
+            void loadPageSafely(resultPath);
+            return;
+          }
+          window.location.assign(result.payment_url);
+          // There the gateway opens in the browser: wait here for the new payment, not on the failed one.
+          if (isNativeCapacitor()) void navigate(resultPath, { replace: true });
+        },
       },
     );
   };
