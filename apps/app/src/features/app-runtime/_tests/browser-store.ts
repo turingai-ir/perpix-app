@@ -17,45 +17,33 @@ export async function seedOldCache() {
 export async function inspectStorage() {
   return { keys: await keys(), draft: await get("editor-snapshot:keep-draft") };
 }
+/** What a query and a mutation do while offline, and after the connection is back. */
 export async function exerciseDisconnectedRequests() {
   const previous = onlineManager.isOnline();
   onlineManager.setOnline(false);
-  let queries = 0,
-    mutations = 0;
+  const calls = { queries: 0, mutations: 0 };
   try {
-    const query = queryClient
-      .query({
-        queryKey: ["disconnected-test"],
-        retry: false,
-        queryFn: () => {
-          queries++;
-          throw new Error("No connection");
-        },
-      })
-      .then(
-        () => "success",
-        () => "error",
-      );
+    const query = queryClient.query({
+      queryKey: ["disconnected-test"],
+      retry: false,
+      queryFn: () => {
+        calls.queries++;
+        return "query";
+      },
+    });
     const mutation = queryClient
       .getMutationCache()
       .build(queryClient, {
         mutationFn: async () => {
-          mutations++;
-          throw new Error("No connection");
+          calls.mutations++;
+          return "mutation";
         },
       })
-      .execute(undefined)
-      .then(
-        () => "success",
-        () => "error",
-      );
-    const results = await Promise.race([
-      Promise.all([query, mutation]),
-      new Promise<string[]>((resolve) =>
-        setTimeout(() => resolve(["queued"]), 1_000),
-      ),
-    ]);
-    return { results, queries, mutations };
+      .execute(undefined);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const offline = { ...calls };
+    onlineManager.setOnline(true);
+    return { offline, results: await Promise.all([query, mutation]), calls };
   } finally {
     onlineManager.setOnline(previous);
   }

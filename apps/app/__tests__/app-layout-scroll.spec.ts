@@ -4,7 +4,7 @@ test("normal and forced scrolling consult the current reduced-motion preference"
   page,
 }) => {
   await page.goto("/");
-  const viewport = page.locator('main [data-slot="scroll-area-viewport"]');
+  const viewport = page.locator('main > [data-slot="scroll-area"] > [data-slot="scroll-area-viewport"]');
   await expect(viewport).toBeVisible();
   await viewport.evaluate((element) => {
     // Deterministic geometry avoids coupling this behavior to dashboard height.

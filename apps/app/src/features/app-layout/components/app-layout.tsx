@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   type CSSProperties,
   type FC,
 } from "react";
@@ -38,6 +37,10 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { MobileBackButton } from "./mobile-back-button";
 import { useAppLayout } from "../hooks/use-app-layout";
 
+const MAIN_STYLE = {
+  "--sidebar-width": APP_LAYOUT_SIDEBAR_WIDTH,
+} as CSSProperties;
+
 const AppLayoutOutlet: FC = () => {
   const { pathname } = useLocation();
   const pendingPath = usePendingRoutePath();
@@ -54,24 +57,13 @@ const AppLayoutOutlet: FC = () => {
 };
 
 export const AppLayout: FC = () => {
-  const { appLayoutState, scrollAreaRef, sidebarRef, userState } =
-    useAppLayout();
+  const { scrollAreaRef, userState } = useAppLayout();
 
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   useEffect(() => {
     scheduleIdleRoutePreload();
   }, []);
-
-  const mainStyle = useMemo(
-    () =>
-      ({
-        "--sidebar-width": appLayoutState.isSidebarOpen
-          ? APP_LAYOUT_SIDEBAR_WIDTH
-          : "0px",
-      }) as CSSProperties,
-    [appLayoutState.isSidebarOpen],
-  );
 
   const setScrollAreaRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -116,13 +108,10 @@ export const AppLayout: FC = () => {
       <AiTaskEventsProvider />
 
       <main
-        className="grid h-dvh w-full min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden transition-[grid-template-columns] duration-300 ease-in-out lg:grid-cols-[var(--sidebar-width,0px)_minmax(0,calc(100%-var(--sidebar-width,0px)))]"
-        style={mainStyle}
+        className="grid h-dvh w-full min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[var(--sidebar-width,0px)_minmax(0,calc(100%-var(--sidebar-width,0px)))]"
+        style={MAIN_STYLE}
       >
-        <AppLayoutSidebar
-          sidebarWidth={APP_LAYOUT_SIDEBAR_WIDTH}
-          sidebarRef={sidebarRef}
-        />
+        <AppLayoutSidebar sidebarWidth={APP_LAYOUT_SIDEBAR_WIDTH} />
         <ScrollArea
           ref={setScrollAreaRef}
           overscroll="contain"

@@ -1,23 +1,17 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import { useAtom, useSetAtom } from "jotai";
+import { useSetAtom } from "jotai";
 
-import { useAppTranslate } from "@/shared/hooks";
 import { appEventBus } from "@/shared/lib/event-bus";
-import { APP_I18_KEYS } from "@/shared/i18n";
 import { globalAtom } from "@/shared/state";
 import { THEMES, type Theme } from "@/shared/utils/consts-only";
 import { readWebAppSettings, useUser } from "@/features/user";
-import { appLayoutAtom } from "../model/app-layout-state";
 
 const isTheme = (value: unknown): value is Theme =>
   value === THEMES.SYSTEM || value === THEMES.LIGHT || value === THEMES.DARK;
 
 export function useAppLayout() {
-  const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
   const setGlobal = useSetAtom(globalAtom);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const sidebarRef = useRef<HTMLElement>(null);
-  const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const userState = useUser();
 
   const savedTheme = readWebAppSettings(userState.data?.user_setting).theme;
@@ -29,10 +23,6 @@ export function useAppLayout() {
         : { ...current, theme: savedTheme },
     );
   }, [savedTheme, setGlobal]);
-
-  const sidebarToggleLabel = appLayoutState.isSidebarOpen
-    ? t("pages.app.layout.sidebar.toggle.close")
-    : t("pages.app.layout.sidebar.toggle.open");
 
   const scrollAppLayoutUntilEnd = useEffectEvent(() => {
     const el = scrollAreaRef.current;
@@ -83,25 +73,5 @@ export function useAppLayout() {
     };
   }, []);
 
-  const toggleSidebar = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (
-      appLayoutState.isSidebarOpen &&
-      sidebarRef.current?.contains(document.activeElement)
-    ) {
-      event.currentTarget.focus({ preventScroll: true });
-    }
-    setAppLayoutState((current) => ({
-      ...current,
-      isSidebarOpen: !current.isSidebarOpen,
-    }));
-  };
-
-  return {
-    appLayoutState,
-    scrollAreaRef,
-    sidebarRef,
-    userState,
-    sidebarToggleLabel,
-    toggleSidebar,
-  };
+  return { scrollAreaRef, userState };
 }

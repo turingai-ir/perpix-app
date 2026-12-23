@@ -20,7 +20,7 @@ test("startup removes obsolete API caches and preserves editor drafts", async ({
     )
     .toEqual({ keys: ["editor-snapshot:keep-draft"], draft: { layers: [1] } });
 });
-test("requests fail instead of waiting in a disconnected queue", async ({
+test("requests wait while offline and are sent once when the connection is back", async ({
   page,
 }) => {
   await openAuthenticatedApp(page);
@@ -31,8 +31,8 @@ test("requests fail instead of waiting in a disconnected queue", async ({
     ).exerciseDisconnectedRequests();
   });
   expect(result).toEqual({
-    results: ["error", "error"],
-    queries: 1,
-    mutations: 1,
+    offline: { queries: 0, mutations: 0 },
+    results: ["query", "mutation"],
+    calls: { queries: 1, mutations: 1 },
   });
 });

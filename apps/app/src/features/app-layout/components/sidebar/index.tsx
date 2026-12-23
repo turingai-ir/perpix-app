@@ -8,7 +8,6 @@ import {
   useEffect,
   type CSSProperties,
   type FC,
-  type RefObject,
 } from "react";
 
 import appLayoutAtom from "../../model/app-layout-state";
@@ -38,10 +37,7 @@ import {
   SheetTitle,
 } from "@perpix/ui/components/sheet";
 
-const AppLayoutSidebar: FC<{
-  sidebarWidth: string;
-  sidebarRef: RefObject<HTMLElement | null>;
-}> = ({ sidebarWidth, sidebarRef }) => {
+const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
   const breakpoints = useViewportBreakpoint();
@@ -62,6 +58,11 @@ const AppLayoutSidebar: FC<{
       current.isSidebarOpen ? { ...current, isSidebarOpen: false } : current,
     );
   }, [setAppLayoutState]);
+
+  // A menu left open must not come back when a widened window narrows again.
+  useEffect(() => {
+    if (breakpoints.lg) closeMobileSidebar();
+  }, [breakpoints.lg, closeMobileSidebar]);
 
   useBackDismiss(!breakpoints.lg && appLayoutState.isSidebarOpen, closeMobileSidebar);
 
@@ -104,15 +105,9 @@ const AppLayoutSidebar: FC<{
     return (
       <>
         <aside
-          ref={sidebarRef}
-          inert={!appLayoutState.isSidebarOpen}
-          aria-hidden={!appLayoutState.isSidebarOpen}
           className={cn(
             SIDEBAR_SHELL_CLASS,
-            "relative z-20 flex h-full min-h-0 w-(--sidebar-width) flex-col border-e text-sidebar-foreground transition-[transform,opacity] duration-300 ease-in-out motion-reduce:transition-none",
-            appLayoutState.isSidebarOpen
-              ? "translate-x-0 opacity-100"
-              : "translate-x-full opacity-0",
+            "relative z-20 flex h-full min-h-0 w-(--sidebar-width) flex-col border-e text-sidebar-foreground",
           )}
           style={
             {

@@ -1,13 +1,12 @@
 import { atom } from "jotai";
 
-import { getViewportBreakpoints } from "@/shared/hooks/use-viewport-breakpoint";
-
 interface AppLayoutState {
+  /** The phone and tablet menu. On a wide screen the sidebar is always there. */
   isSidebarOpen: boolean;
 }
 
 export const appLayoutAtom = atom<AppLayoutState>({
-  isSidebarOpen: getViewportBreakpoints().lg,
+  isSidebarOpen: false,
 });
 
 export default appLayoutAtom;

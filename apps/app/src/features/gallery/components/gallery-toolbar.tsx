@@ -42,7 +42,7 @@ export function GalleryToolbar(props: Props) {
             variant={showSearch ? "tinted" : "ghost"}
             size="icon-sm"
             shape="pill"
-            aria-label={t("pages.gallery.studio.searchPlaceholder")}
+            aria-label={t("pages.gallery.studio.search")}
             aria-expanded={showSearch}
             onClick={() => setSearchOpen((prev) => !prev)}
           >

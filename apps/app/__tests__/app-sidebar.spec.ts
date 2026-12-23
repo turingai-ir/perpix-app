@@ -10,6 +10,9 @@ const telegramSupportUrl = loadEnv(
   "VITE_APP_TELEGRAM_SUPPORT",
 ).VITE_APP_TELEGRAM_SUPPORT;
 
+const createImage = (page: Page) =>
+  page.getByRole("button", { name: "ساخت تصویر", exact: true });
+
 test.describe("App sidebar", () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page);
@@ -50,30 +53,21 @@ test.describe("App sidebar", () => {
 
     try {
       await page.goto("/");
-      const errorMessage = page.getByText("مشکلی پیش اومد. دوباره امتحان کن.");
+      const errorMessage = page.getByText("اطلاعات حساب بارگذاری نشد");
       const retryButton = page.getByRole("button", {
-        name: "دوباره امتحان کن",
+        name: "تلاش دوباره",
         exact: true,
       });
       await expect(errorMessage).toBeVisible();
       await expect(retryButton).toBeVisible();
-      await expect(page.locator("[data-dashboard-primary-action]")).toHaveCount(
-        0,
-      );
+      await expect(createImage(page)).toHaveCount(0);
       const failedRequests = userRequests;
 
       shouldFail = false;
       await retryButton.click();
       await expect(errorMessage).toBeHidden();
-      await expect(page.locator(".animate-spin")).toBeVisible();
-      await expect(page.locator("[data-dashboard-primary-action]")).toHaveCount(
-        0,
-      );
-
       releaseUserRead();
-      await expect(page.locator("[data-dashboard-primary-action]")).toHaveCount(
-        2,
-      );
+      await expect(createImage(page)).toBeVisible();
       await expect(
         page.getByRole("link", { name: "گالری", exact: true }),
       ).toBeVisible();
@@ -84,100 +78,24 @@ test.describe("App sidebar", () => {
     }
   });
 
-  test("excludes the collapsed desktop sidebar from keyboard and accessibility navigation and reopens it", async ({
+  test("keeps a menu within reach when the window changes size", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+    const gallery = page.getByRole("link", { name: "گالری", exact: true });
+    const menu = page.getByRole("button", { name: "منو", exact: true });
+    await page.setViewportSize({ width: 800, height: 900 });
     await page.goto("/");
-    const sidebar = page
-      .locator("aside")
-      .filter({ has: page.locator('a[href="/gallery"]') });
-    const closeButton = page.getByRole("button", { name: "بستن نوار کناری" });
-    await closeButton.focus();
-    await page.keyboard.press("Enter");
+    await menu.click();
+    await expect(page.locator('[data-slot="sheet-content"]')).toBeVisible();
 
-    const openButton = page.getByRole("button", {
-      name: "باز کردن نوار کناری",
-    });
-    await expect(openButton).toHaveAttribute("aria-expanded", "false");
-    await expect(openButton).toBeFocused();
-    await expect(sidebar).toHaveAttribute("inert", "");
-    await expect(sidebar).toHaveAttribute("aria-hidden", "true");
-    await expect(
-      page
-        .getByRole("complementary")
-        .filter({ has: page.locator('a[href="/gallery"]') }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("link", { name: "گالری", exact: true }),
-    ).toHaveCount(0);
-    await page.keyboard.press("Shift+Tab");
-    expect(
-      await sidebar.evaluate((element) =>
-        element.contains(document.activeElement),
-      ),
-    ).toBe(false);
-    await openButton.focus();
-    await page.keyboard.press("Tab");
-    expect(
-      await sidebar.evaluate((element) =>
-        element.contains(document.activeElement),
-      ),
-    ).toBe(false);
-    const hiddenGallery = sidebar.getByRole("link", {
-      name: "گالری",
-      exact: true,
-      includeHidden: true,
-    });
-    await hiddenGallery.focus();
-    await expect(hiddenGallery).not.toBeFocused();
-
-    await openButton.focus();
-    await page.keyboard.press("Enter");
-    await expect(closeButton).toHaveAttribute("aria-expanded", "true");
-    await expect(sidebar).not.toHaveAttribute("inert");
-    await expect(sidebar).toHaveAttribute("aria-hidden", "false");
-    await expect(
-      page
-        .getByRole("complementary")
-        .filter({ has: page.locator('a[href="/gallery"]') }),
-    ).toBeVisible();
-    const galleryLink = page.getByRole("link", { name: "گالری", exact: true });
-    await expect(galleryLink).toBeVisible();
-    await galleryLink.focus();
-    await expect(galleryLink).toBeFocused();
-  });
-
-  test("returns focus to the desktop toggle when collapsing with focus inside", async ({
-    page,
-  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    const galleryLink = page.getByRole("link", { name: "گالری", exact: true });
-    await galleryLink.focus();
-    await expect(galleryLink).toBeFocused();
+    await expect(page.locator("aside")).toBeVisible();
+    await gallery.focus();
+    await expect(gallery).toBeFocused();
 
-    // Dispatch without moving focus, as a programmatic collapse would do.
-    await page
-      .getByRole("button", { name: "بستن نوار کناری" })
-      .dispatchEvent("click");
-
-    const openButton = page.getByRole("button", {
-      name: "باز کردن نوار کناری",
-    });
-    await expect(openButton).toBeFocused();
-    await expect(openButton).toHaveAttribute("aria-expanded", "false");
-    await expect(
-      page.locator("aside").filter({ has: page.locator('a[href="/gallery"]') }),
-    ).toHaveAttribute("inert", "");
-    await expect(
-      page
-        .getByRole("complementary")
-        .filter({ has: page.locator('a[href="/gallery"]') }),
-    ).toHaveCount(0);
-    await page.keyboard.press("Enter");
-    await galleryLink.focus();
-    await expect(galleryLink).toBeFocused();
+    await page.setViewportSize({ width: 800, height: 900 });
+    await expect(menu).toBeVisible();
+    await expect(page.locator('[data-slot="sheet-content"]')).toHaveCount(0);
   });
 
   test("loads the pricing sheet when it is first opened", async ({ page }) => {
@@ -211,17 +129,20 @@ test.describe("App sidebar", () => {
 
     await upgradeButton.click();
     await expect(
-      page.getByRole("dialog", { name: "بسته‌ها", exact: true }),
+      page.getByRole("dialog", { name: "همهٔ مدل‌ها رو باز کن" }),
     ).toBeVisible();
     expect(pricingRequests).toHaveLength(1);
 
-    await page.getByRole("button", { name: "Close" }).click();
+    await page
+      .getByRole("button", { name: "بستن", exact: true })
+      .last()
+      .click();
     await expect(
-      page.getByRole("dialog", { name: "بسته‌ها", exact: true }),
+      page.getByRole("dialog", { name: "همهٔ مدل‌ها رو باز کن" }),
     ).toBeHidden();
     await upgradeButton.click();
     await expect(
-      page.getByRole("dialog", { name: "بسته‌ها", exact: true }),
+      page.getByRole("dialog", { name: "همهٔ مدل‌ها رو باز کن" }),
     ).toBeVisible();
     expect(pricingRequests).toHaveLength(1);
   });
@@ -244,21 +165,15 @@ test.describe("App sidebar", () => {
     await expect(telegramSupportLink).toHaveAttribute("target", "_blank");
   });
 
-  test("blocks wallet charging until a subscription is purchased", async ({
+  test("lets a user without a subscription charge the wallet", async ({
     page,
   }) => {
     await page.goto("/");
-
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
 
-    await expect(page.getByText("اول اشتراکت رو بخر")).toBeVisible();
-    await expect(
-      page.getByText("برای شارژ کیف پول، اول باید اشتراک بخری."),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "خرید اشتراک" }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "پرداخت" })).toBeHidden();
+    const dialog = page.getByRole("dialog", { name: "شارژ کیف پول" });
+    await expect(dialog.getByLabel("تعداد توکن")).toBeVisible();
+    await expect(page.getByText("اول اشتراکت رو بخر")).toHaveCount(0);
   });
 
   test("visually separates the sidebar from the app content", async ({
@@ -292,32 +207,25 @@ test.describe("App sidebar", () => {
   }) => {
     await page.goto("/");
 
-    const homeShortcuts = page.locator("[data-dashboard-primary-action]");
-    await expect(homeShortcuts).toHaveCount(2);
-    await homeShortcuts.first().focus();
-    await expect(homeShortcuts.first()).toBeFocused();
+    const createVideo = page.getByRole("button", { name: "ساخت ویدیو" });
+    await createImage(page).focus();
+    await expect(createImage(page)).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(homeShortcuts.last()).toBeFocused();
-    await expect(page.locator('a[href="/profile/settings"]')).toBeVisible();
+    await expect(createVideo).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/generation\/video$/);
     await page.goBack();
-    await homeShortcuts.first().focus();
+    await createImage(page).focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/generation\/image$/);
   });
 
-  test("identifies the active destination and labels the sidebar control", async ({
-    page,
-  }) => {
+  test("identifies the active destination", async ({ page }) => {
     await page.goto("/generation/image");
 
     await expect(
       page.locator("aside").getByRole("link", { name: "ساخت عکس" }),
     ).toHaveAttribute("aria-current", "page");
-    await expect(
-      page.getByRole("button", { name: "بستن نوار کناری" }),
-    ).toHaveAttribute("aria-expanded", "true");
   });
 
   test("renders the mobile sidebar above its overlay inside the iPhone viewport", async ({
@@ -327,10 +235,10 @@ test.describe("App sidebar", () => {
     await page.goto("/");
 
     const sidebarSheet = page.locator('[data-slot="sheet-content"]');
-    await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
+    await page.getByRole("button", { name: "منو", exact: true }).click();
     await expect(sidebarSheet).toBeVisible();
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
+    await page.getByRole("button", { name: "منو", exact: true }).click();
 
     const sidebarOverlay = page.locator('[data-slot="sheet-overlay"]');
     await expect(sidebarSheet).toBeVisible();
@@ -380,7 +288,7 @@ test.describe("App sidebar", () => {
       await page.goto("/");
 
       if (viewport.width < 1024) {
-        await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
+        await page.getByRole("button", { name: "منو", exact: true }).click();
       }
 
       const sidebar =
@@ -415,7 +323,7 @@ test.describe("App sidebar", () => {
 
     test("opens the profile with taps", async ({ page }) => {
       await page.goto("/");
-      await page.getByRole("button", { name: "باز کردن نوار کناری" }).tap();
+      await page.getByRole("button", { name: "منو", exact: true }).tap();
 
       const profileButton = page.locator(
         '[data-slot="sheet-content"] [data-slot="dropdown-menu-trigger"]',

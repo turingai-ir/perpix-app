@@ -5,8 +5,11 @@ import { BASIC, FREE, MAX, PRO, mockShell, trackErrors } from "./mocks";
 const INTENT = "c0202000-0000-4000-8000-000000000005";
 const EXECUTION = "c0202000-0000-4000-8000-000000000003";
 
-// The page also has a right-hand activity rail <aside>; target the menu only.
-const sidebar = (page: Page) => page.locator("aside[aria-hidden]");
+// A page can have an <aside> of its own; target the menu only.
+const sidebar = (page: Page) =>
+  page
+    .locator("aside")
+    .filter({ has: page.getByRole("navigation", { name: "منو" }) });
 const planCard = (page: Page) =>
   page.getByRole("region", { name: "اشتراک من" });
 const pricingSheet = (page: Page) =>
@@ -71,7 +74,7 @@ test.describe("sidebar navigation (desktop)", () => {
       await link.click();
       await expect(page).toHaveURL(url);
       // Desktop rail stays open across route changes.
-      await expect(sidebar(page)).toHaveAttribute("aria-hidden", "false");
+      await expect(sidebar(page)).toBeVisible();
       await expect(link).toHaveAttribute("aria-current", "page");
     }
     expect(errors).toEqual([]);
