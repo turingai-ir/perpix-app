@@ -1,0 +1,99 @@
+import { registerPlugin } from "@capacitor/core";
+import { Directory, Filesystem } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
+
+interface GallerySaverPlugin {
+  /** Copies a file from the app's cache to the phone: a video to the gallery, anything else to Downloads. */
+  save(options: {
+    uri: string;
+    name: string;
+    mimeType: string;
+  }): Promise<void>;
+}
+
+const GallerySaver = registerPlugin<GallerySaverPlugin>("GallerySaver");
+
+const OUTBOX = "outbox";
+/** The bridge takes text only, so a video crosses it in pieces that stay small in memory. */
+const CHUNK_BYTES = 1024 * 1024;
+
+function toBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = reader.result as string;
+      resolve(url.slice(url.indexOf(",") + 1));
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+/** A name from a design title, without what a path or the media store refuses. */
+export function safeFileName(name: string): string {
+  const clean = name
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\\/:*?"<>|%#\u0000-\u001f]/g, "-")
+    .replace(/^\.+/, "")
+    .trim();
+  return clean || "perpix";
+}
+
+/** Writes `blob` to the app's cache and returns its `file://` address. Only the last file is kept there. */
+async function writeToCache(blob: Blob, name: string): Promise<string> {
+  const directory = Directory.Cache;
+  const path = `${OUTBOX}/${safeFileName(name)}`;
+  await Filesystem.rmdir({ path: OUTBOX, directory, recursive: true }).catch(
+    () => undefined, // Nothing was there yet.
+  );
+  const { uri } = await Filesystem.writeFile({
+    path,
+    directory,
+    recursive: true,
+    data: await toBase64(blob.slice(0, CHUNK_BYTES)),
+  });
+  for (let start = CHUNK_BYTES; start < blob.size; start += CHUNK_BYTES) {
+    const data = await toBase64(blob.slice(start, start + CHUNK_BYTES));
+    await Filesystem.appendFile({ path, directory, data });
+  }
+  return uri;
+}
+
+const isCancelled = (error: unknown) =>
+  error instanceof Error && /cancel/i.test(error.message);
+
+async function openShareSheet(uri: string, name: string) {
+  try {
+    await Share.share({ title: name, files: [uri] });
+  } catch (error) {
+    // A closed sheet is not a failure.
+    if (!isCancelled(error)) throw error;
+  }
+}
+
+export async function shareNativeFile(blob: Blob, name: string) {
+  await openShareSheet(await writeToCache(blob, name), name);
+}
+
+/**
+ * Saves the file on the phone and says whether it did. Android 9 and older have no media store to write to without
+ * a storage permission, so there the share sheet opens instead.
+ */
+export async function saveNativeFile(
+  blob: Blob,
+  name: string,
+): Promise<boolean> {
+  const uri = await writeToCache(blob, name);
+  try {
+    await GallerySaver.save({
+      uri,
+      name: safeFileName(name),
+      mimeType: blob.type.split(";")[0] || "application/octet-stream",
+    });
+    return true;
+  } catch (error) {
+    if ((error as { code?: string }).code !== "UNAVAILABLE") throw error;
+    await openShareSheet(uri, name);
+    return false;
+  }
+}

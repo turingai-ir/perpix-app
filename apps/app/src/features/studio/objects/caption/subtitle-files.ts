@@ -1,7 +1,7 @@
 import type { CaptionWord } from "@perpix/caption-renderer";
 
 import { apiClient } from "@/shared/api";
-import { downloadBlob } from "../../services/deliver-export";
+import { saveFile } from "../../services/deliver-export";
 
 /** How the server cuts the words into subtitles: its own defaults, which the API type asks to be sent. */
 const SUBTITLE_LIMITS = {
@@ -34,13 +34,13 @@ export const fetchSubtitleFiles = async (
 /** A UTF-8 mark first, so a Persian subtitle file opens right in players and editors that guess the encoding. */
 const BOM = "﻿";
 
-/** Downloads the words as an SRT file, the one every video player and editor takes. */
+/** Saves the words as an SRT file, the one every video player and editor takes. True when the app must confirm it. */
 export const downloadSrt = async (
   words: readonly CaptionWord[],
   name = "subtitles",
 ) => {
   const { srt } = await fetchSubtitleFiles(words);
-  downloadBlob(
+  return saveFile(
     new Blob([BOM, srt], { type: "application/x-subrip;charset=utf-8" }),
     `${name}.srt`,
   );

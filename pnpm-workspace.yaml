@@ -14,6 +14,9 @@ minimumReleaseAgeExclude:
   - motion-dom@14.4.0
   - motion@14.4.0
   - shadcn@4.22.1
+  - '@capacitor/android@9.2.1'
+  - '@capacitor/core@9.2.1'
+  - '@capacitor/cli@9.2.1'
 
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001

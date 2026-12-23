@@ -79,6 +79,27 @@ const config = {
   },
   overrides: [
     {
+      // Native plugins stay behind one door, so the web build never loads them.
+      files: ["apps/app/src/**/*.{ts,tsx}"],
+      rules: {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: ["@capacitor/*"],
+                message: "Use @/shared/platform instead.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ["apps/app/src/shared/platform/**"],
+      rules: { "eslint/no-restricted-imports": "off" },
+    },
+    {
       files: ["apps/app/src/**/*.tsx"],
       rules: { "design/no-raw-values": "error" },
     },

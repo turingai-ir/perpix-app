@@ -14,6 +14,7 @@ import { initObservability } from "@/shared/lib/observability";
 import { initVisualQuality } from "@/shared/lib/visual-quality";
 import { queryClient } from "@/shared/lib/react-query";
 import { initAppStorage } from "@/shared/lib/app-storage";
+import { initNativeShell } from "@/shared/platform";
 import { registerAssetServiceWorker } from "@/features/app-runtime/services/register-asset-sw";
 
 initObservability();
@@ -22,6 +23,7 @@ startVersionCheck();
 initVisualQuality();
 initAppAnalytics(router);
 registerAssetServiceWorker();
+void initNativeShell();
 void initAppStorage(queryClient);
 
 const container = document.getElementById("root");

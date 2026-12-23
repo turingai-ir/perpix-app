@@ -176,7 +176,8 @@ export function CaptionEditPanel({
   const saveSubtitles = async () => {
     setDownloading(true);
     try {
-      await downloadSrt(latest.current);
+      const saved = await downloadSrt(latest.current);
+      if (saved) toast.success(t("features.studio.caption.downloaded"));
     } catch {
       toast.error(t("features.studio.caption.downloadFailed"));
     } finally {

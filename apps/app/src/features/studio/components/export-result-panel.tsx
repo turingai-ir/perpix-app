@@ -2,13 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { DownloadIcon, ShareIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
 import type { ExportedVideo } from "../hooks/use-video-export";
-import {
-  downloadBlob,
-  shareFile,
-  shareableFile,
-} from "../services/deliver-export";
+import { saveFile, shareFile, shareableFile } from "../services/deliver-export";
 import { ResponsivePanel } from "./responsive-panel";
 
 interface ExportResultPanelProps {
@@ -20,6 +17,7 @@ interface ExportResultPanelProps {
 export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
   const { t } = useAppTranslate();
   const [url, setUrl] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   // A tap on Share is what lets the browser open its sheet, so the file is made ready before the tap.
   const file = useMemo(
     () => (video ? shareableFile(video.blob, video.name) : null),
@@ -32,6 +30,17 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
     setUrl(next);
     return () => URL.revokeObjectURL(next);
   }, [video]);
+
+  const deliver = async (work: () => Promise<boolean | void>) => {
+    setBusy(true);
+    try {
+      if (await work()) toast.success(t("features.studio.export.saved"));
+    } catch {
+      toast.error(t("features.studio.export.deliverFailed"));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <ResponsivePanel
@@ -48,7 +57,8 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
             <Button
               variant="tinted"
               className="flex-1 gap-2"
-              onClick={() => void shareFile(file)}
+              disabled={busy}
+              onClick={() => void deliver(() => shareFile(file))}
             >
               <ShareIcon aria-hidden />
               {t("features.studio.export.share")}
@@ -57,7 +67,10 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
           <Button
             variant={file ? "glass" : "tinted"}
             className="flex-1 gap-2"
-            onClick={() => video && downloadBlob(video.blob, video.name)}
+            disabled={busy}
+            onClick={() =>
+              video && void deliver(() => saveFile(video.blob, video.name))
+            }
           >
             <DownloadIcon aria-hidden />
             {t("features.studio.export.save")}

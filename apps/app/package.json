@@ -1,6 +1,6 @@
 {
   "name": "perpix-app",
-  "version": "0.7.48",
+  "version": "0.7.49",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,8 @@
     "build": "perpix-i18n compile && tsrs -b && vp build",
     "lint": "vp lint .",
     "preview": "vp preview",
+    "android:sync": "pnpm build && cap sync android",
+    "android:apk": "pnpm android:sync && cd android && ./gradlew assembleDebug",
     "scripts:generate-api": "vpx --tsconfig ./scripts/tsconfig.json ./scripts/generate-api/index.ts",
     "scripts:add-shadcn": "vpx --tsconfig ./scripts/tsconfig.json ./scripts/add-shadcn/index.ts",
     "typecheck": "perpix-i18n compile && tsrs -b",
@@ -18,6 +20,11 @@
   "dependencies": {
     "@animateicons/react": "^0.13.1",
     "@base-ui/react": "^1.9.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3",
     "@ffmpeg/core": "^0.12.10",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@gsap/react": "^2.1.2",
@@ -60,6 +67,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@perpix/tooling": "workspace:*",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
