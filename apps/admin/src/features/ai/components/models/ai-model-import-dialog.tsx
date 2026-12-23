@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { officialRatesFromMeta, usdPerMillion } from "../../model/llm-pricing";
 import {
   importBlocker,
   parseModelImport,
@@ -27,15 +28,28 @@ interface AiModelImportDialogProps {
 }
 
 function PlanSummary({ plan }: { plan: ModelImportPlan }) {
+  const official = officialRatesFromMeta(plan.model.meta);
   return (
-    <p className="text-xs text-muted-foreground" dir="ltr">
-      {plan.model.name} ·{" "}
-      {plan.providers
-        .map((p) =>
-          p.pricing ? `${p.name} (LLM: ${p.pricing.upstream_model})` : p.name,
-        )
-        .join(", ")}
-    </p>
+    <div className="space-y-1 text-xs text-muted-foreground">
+      <p dir="ltr">
+        {plan.model.name} ·{" "}
+        {plan.providers
+          .map((p) =>
+            p.pricing ? `${p.name} (LLM: ${p.pricing.upstream_model})` : p.name,
+          )
+          .join(", ")}
+      </p>
+      {official && (
+        <p className="tabular-nums">
+          قیمت رسمی شرکت سازنده:{" "}
+          <bdi dir="ltr">
+            {usdPerMillion(official.input)} in /{" "}
+            {usdPerMillion(official.output)} out
+          </bdi>{" "}
+          (هر ۱M توکن)
+        </p>
+      )}
+    </div>
   );
 }
 

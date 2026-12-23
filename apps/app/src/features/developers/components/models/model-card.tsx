@@ -18,11 +18,30 @@ interface Props {
   connectPath?: string;
 }
 
+function savingsPercent(
+  customer: SchemaLlmPublicModelResponse["customer_pricing"],
+  official: SchemaLlmPublicModelResponse["official_pricing"],
+): number | null {
+  if (!official) return null;
+  const pct = (actual: number, list: number) =>
+    list > actual ? Math.floor(((list - actual) / list) * 100) : 0;
+  const discount = Math.min(
+    pct(customer.input, official.input),
+    pct(customer.output, official.output),
+  );
+  return discount > 0 ? discount : null;
+}
+
 export const ModelCard: FC<Props> = ({ model, connectPath }) => {
   const { t, i18n } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const money = useMoney();
   const { long_context: long, long_context_above: above } =
     model.customer_pricing;
+  const discount = savingsPercent(
+    model.customer_pricing,
+    model.official_pricing,
+  );
+  const numberFormat = new Intl.NumberFormat(i18n.language);
 
   return (
     <Card
@@ -36,6 +55,13 @@ export const ModelCard: FC<Props> = ({ model, connectPath }) => {
             <Typography variant="headline" weight="semibold" render={<h4 />}>
               {model.display_name || model.public_id}
             </Typography>
+            {discount != null && (
+              <Badge variant="tinted" size="sm">
+                {t("pages.developers.models.cheaperBadge", {
+                  percent: numberFormat.format(discount),
+                })}
+              </Badge>
+            )}
             {model.failover_available && (
               <Badge variant="tinted" size="sm">
                 {t("pages.developers.models.failover")}
@@ -56,7 +82,22 @@ export const ModelCard: FC<Props> = ({ model, connectPath }) => {
           variant="ghost"
         />
       </div>
-      <ModelPrices pricing={model.customer_pricing} />
+      <ModelPrices
+        pricing={model.customer_pricing}
+        officialPricing={model.official_pricing}
+      />
+      {model.failover_pricing && (
+        <Typography
+          variant="caption"
+          tone="muted"
+          className="rounded-control bg-muted/40 p-2 leading-relaxed"
+        >
+          {t("pages.developers.models.failoverPrice", {
+            input: money.formatPrimary(model.failover_pricing.input),
+            output: money.formatPrimary(model.failover_pricing.output),
+          })}
+        </Typography>
+      )}
       {long && above != null && (
         <Typography
           variant="caption"
@@ -64,7 +105,7 @@ export const ModelCard: FC<Props> = ({ model, connectPath }) => {
           className="rounded-control bg-muted/40 p-2 leading-relaxed"
         >
           {t("pages.developers.models.longContext", {
-            above: new Intl.NumberFormat(i18n.language).format(above),
+            above: numberFormat.format(above),
             input: money.format(long.input),
             output: money.format(long.output),
           })}

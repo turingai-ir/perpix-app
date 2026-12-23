@@ -125,6 +125,76 @@ const covers = (customer: Tier, cost: Tier) =>
 const missesCache = (rates: Tier) =>
   rates.cache_read == null || rates.cache_creation == null;
 
+export const OFFICIAL_PRICING_META_KEY = "official_llm_pricing";
+
+export function officialRatesFromMeta(
+  meta: Record<string, unknown> | null | undefined,
+): Pick<Tier, "input" | "output" | "cache_read" | "cache_creation"> | null {
+  const raw = meta?.[OFFICIAL_PRICING_META_KEY];
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return null;
+  }
+  const candidate = raw as Partial<Tier>;
+  if (
+    typeof candidate.input !== "number" ||
+    typeof candidate.output !== "number"
+  ) {
+    return null;
+  }
+  return {
+    input: candidate.input,
+    output: candidate.output,
+    cache_read: candidate.cache_read ?? null,
+    cache_creation: candidate.cache_creation ?? null,
+  };
+}
+
+/** Conservative discount percentage across input and output; null when not cheaper. */
+export function savingsPercent(
+  customer: Pick<Tier, "input" | "output">,
+  official: Pick<Tier, "input" | "output"> | null | undefined,
+): number | null {
+  if (!official) return null;
+  const pct = (actual: number, list: number) =>
+    list > actual ? Math.floor(((list - actual) / list) * 100) : 0;
+  const discount = Math.min(
+    pct(customer.input, official.input),
+    pct(customer.output, official.output),
+  );
+  return discount > 0 ? discount : null;
+}
+
+export function emptyRatesForm(): RatesForm {
+  return emptyRates();
+}
+
+export function officialFormFromMeta(
+  meta: Record<string, unknown> | null | undefined,
+): RatesForm {
+  return ratesToForm(officialRatesFromMeta(meta));
+}
+
+/** Merges optional model-level official rates into meta (or removes the key when all fields are blank). */
+export function mergeOfficialIntoMeta(
+  meta: Record<string, unknown>,
+  form: RatesForm,
+): { ok: true; meta: Record<string, unknown> } | { ok: false; error: string } {
+  const hasAny = RATE_KEYS.some((key) => form[key].trim() !== "");
+  if (!hasAny) {
+    const rest = { ...meta };
+    delete rest[OFFICIAL_PRICING_META_KEY];
+    return { ok: true, meta: rest };
+  }
+  const parsed = parseRates(form);
+  if (typeof parsed === "string") {
+    return { ok: false, error: `قیمت رسمی: ${parsed}` };
+  }
+  return {
+    ok: true,
+    meta: { ...meta, [OFFICIAL_PRICING_META_KEY]: parsed },
+  };
+}
+
 /** The request body for the form, or the message to show the admin. */
 export function pricingFromForm(form: LlmPricingForm): LlmLinkPricing | string {
   const upstreamModel = form.upstreamModel.trim();

@@ -170,6 +170,13 @@ export function parseModelImport(text: string): ModelImportParse {
   if (typeof rest.name !== "string" || typeof rest.model_owner !== "string") {
     return { ok: false, error: "model.name و model.model_owner الزامی است." };
   }
+  if (isObject(rest.meta) && rest.meta.official_llm_pricing != null) {
+    const officialError = parseRates(
+      rest.meta.official_llm_pricing,
+      "model.meta.official_llm_pricing",
+    );
+    if (officialError) return { ok: false, error: officialError };
+  }
   const providerNames = Object.keys(data.providers);
   if (providerNames.length === 0) {
     return { ok: false, error: "حداقل یک ارائه‌دهنده در providers لازم است." };

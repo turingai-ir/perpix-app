@@ -111,4 +111,42 @@ describe("model import", () => {
     expect(importBlocker(parsed.plan, "x", { KIE: uuid })).toContain("مدل");
     expect(importBlocker(parsed.plan, "", { KIE: uuid })).toBeNull();
   });
+
+  it("validates model.meta.official_llm_pricing when present", () => {
+    const withMeta = (official: unknown) =>
+      JSON.stringify({
+        model: {
+          model_owner: "ANTHROPIC",
+          name: "ANTHROPIC_CLAUDE_SONNET_5_6",
+          tags: ["llm"],
+          meta: { official_llm_pricing: official },
+        },
+        providers: {
+          KIE: {
+            priority: 20,
+            is_active: true,
+            llm_pricing: {
+              upstream_model: "claude-sonnet-5-6",
+              protocol: "anthropic_messages",
+              customer: rates,
+              upstream: rates,
+            },
+          },
+        },
+      });
+
+    expect(
+      parseModelImport(
+        withMeta({
+          input: 200_000,
+          output: 1_000_000,
+          cache_read: 10_000,
+          cache_creation: 250_000,
+        }),
+      ).ok,
+    ).toBe(true);
+
+    const invalid = parseModelImport(withMeta({ input: 0, output: 1_000_000 }));
+    expect(!invalid.ok && invalid.error).toContain("official_llm_pricing");
+  });
 });

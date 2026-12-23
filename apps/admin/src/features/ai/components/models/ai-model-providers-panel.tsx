@@ -17,7 +17,10 @@ import type {
   ProvidersRow,
 } from "../../model/types";
 import type { LlmLinkPrices } from "../../hooks/use-llm-link-prices";
-import { protocolForOwner } from "../../model/llm-pricing";
+import {
+  protocolForOwner,
+  type officialRatesFromMeta,
+} from "../../model/llm-pricing";
 import { AiModelProviderLinkDialog } from "./ai-model-provider-link-dialog";
 import { AiLinkLlmPricingDialog } from "./ai-link-llm-pricing-dialog";
 import { AiModelProviderRow } from "./ai-model-provider-row";
@@ -28,6 +31,7 @@ interface AiModelProvidersPanelProps {
   modelOwner: string;
   isLlm: boolean;
   prices: LlmLinkPrices | undefined;
+  officialPricing?: ReturnType<typeof officialRatesFromMeta>;
   onPricesChanged: () => void;
   links: readonly AiRegistryModelProviderLinkDetail[];
   providers: readonly ProvidersRow[];
@@ -49,6 +53,7 @@ export function AiModelProvidersPanel({
   modelOwner,
   isLlm,
   prices,
+  officialPricing,
   onPricesChanged,
   links,
   providers,
@@ -193,6 +198,7 @@ export function AiModelProvidersPanel({
                     ? undefined
                     : prices?.get(link.ai_provider_id)
                 }
+                officialPricing={officialPricing}
                 isToggling={togglingUuid === link.provider_uuid}
                 onEdit={() => setDialog({ key: link.provider_uuid, link })}
                 onPricing={() => setPricingFor(link)}

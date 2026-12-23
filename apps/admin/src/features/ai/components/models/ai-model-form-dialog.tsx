@@ -14,6 +14,11 @@ import { SelectField } from "@perpix/ui/components/select";
 import { useAiModelActions } from "../../hooks/use-ai-model-actions";
 import { useAiModelDetail } from "../../hooks/use-ai-model-detail";
 import { parseJsonObject, stringifyJsonObject } from "../../model/json-object";
+import {
+  mergeOfficialIntoMeta,
+  officialFormFromMeta,
+  type RatesForm,
+} from "../../model/llm-pricing";
 import { JsonObjectField } from "../json-object-field";
 import { useAppTranslate } from "@/hooks";
 import { aiRegistryModelOwnerEnumValues } from "@/services/api/api";
@@ -94,10 +99,21 @@ function AiModelFormContent({
   const [metaText, setMetaText] = useState(
     stringifyJsonObject(initialModel?.meta),
   );
+  const [officialRates, setOfficialRates] = useState<RatesForm>(() =>
+    officialFormFromMeta(initialModel?.meta),
+  );
   const modes = parseJsonObject(modesText);
   const uiSchema = parseJsonObject(uiSchemaText);
   const meta = parseJsonObject(metaText);
-  const jsonValid = modes.ok && uiSchema.ok && meta.ok;
+  const isTextModel = selectedOutputs.includes("TEXT");
+  const mergedMeta =
+    meta.ok && isTextModel
+      ? mergeOfficialIntoMeta(meta.value, officialRates)
+      : meta.ok
+        ? { ok: true as const, meta: meta.value }
+        : null;
+  const jsonValid =
+    modes.ok && uiSchema.ok && meta.ok && Boolean(mergedMeta?.ok);
 
   const toggleInputType = (type: AiRegistryModelSupportedTypesEnum) => {
     setSelectedInputs((prev) =>
@@ -113,7 +129,14 @@ function AiModelFormContent({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !modes.ok || !uiSchema.ok || !meta.ok) return;
+    if (
+      !name.trim() ||
+      !modes.ok ||
+      !uiSchema.ok ||
+      !meta.ok ||
+      !mergedMeta?.ok
+    )
+      return;
 
     const tags = tagsStr
       .split(",")
@@ -137,7 +160,7 @@ function AiModelFormContent({
           supported_outputs: selectedOutputs,
           tags,
           is_active: isActive,
-          meta: meta.value,
+          meta: mergedMeta.meta,
         });
       } else {
         await createModel({
@@ -152,7 +175,7 @@ function AiModelFormContent({
           supported_outputs: selectedOutputs,
           tags: tags.length ? tags : undefined,
           is_active: isActive,
-          meta: meta.value,
+          meta: mergedMeta.meta,
         });
       }
       onClose();
@@ -329,6 +352,48 @@ function AiModelFormContent({
           })}
         </label>
       </div>
+
+      {isTextModel && (
+        <fieldset className="space-y-2 rounded-lg border p-3">
+          <legend className="px-1 text-xs font-semibold">
+            قیمت رسمی شرکت سازنده (اختیاری — دلار برای هر ۱M توکن)
+          </legend>
+          <p className="text-[11px] text-muted-foreground">
+            یک بار روی خود مدل ذخیره می‌شود و برای نمایش قیمت خط‌خورده و درصد
+            ارزان‌تر بودن نسبت به provider فعلی استفاده می‌شود.
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {(
+              [
+                ["input", "ورودی"],
+                ["output", "خروجی"],
+                ["cache_read", "خواندن از cache (اختیاری)"],
+                ["cache_creation", "نوشتن در cache (اختیاری)"],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="space-y-1 text-xs">
+                <span className="text-muted-foreground">{label}</span>
+                <Input
+                  dir="ltr"
+                  inputMode="decimal"
+                  value={officialRates[key]}
+                  onChange={(e) =>
+                    setOfficialRates({
+                      ...officialRates,
+                      [key]: e.target.value,
+                    })
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          {mergedMeta && !mergedMeta.ok && (
+            <p role="alert" className="text-xs text-destructive">
+              {mergedMeta.error}
+            </p>
+          )}
+        </fieldset>
+      )}
 
       <details className="rounded-lg border p-3">
         <summary className="cursor-pointer text-xs font-semibold">

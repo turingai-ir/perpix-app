@@ -1582,6 +1582,37 @@ export interface components {
             readonly expires_in: number;
         };
         /**
+         * AiRegistryLlmTokenRates
+         * @description Base per-1M-token rates with an optional long-context tier.
+         */
+        readonly AiRegistryLlmTokenRates: {
+            /** Input */
+            readonly input: number;
+            /** Output */
+            readonly output: number;
+            /** Cache Read */
+            readonly cache_read?: number | null;
+            /** Cache Creation */
+            readonly cache_creation?: number | null;
+            /** Long Context Above */
+            readonly long_context_above?: number | null;
+            readonly long_context?: components["schemas"]["AiRegistryLlmTokenTier"] | null;
+        };
+        /**
+         * AiRegistryLlmTokenTier
+         * @description Per-1M-token rates in integer usdmicro; a null cache rate bills cache tokens at the input rate.
+         */
+        readonly AiRegistryLlmTokenTier: {
+            /** Input */
+            readonly input: number;
+            /** Output */
+            readonly output: number;
+            /** Cache Read */
+            readonly cache_read?: number | null;
+            /** Cache Creation */
+            readonly cache_creation?: number | null;
+        };
+        /**
          * AiRegistryModeResponse
          * @description One mode of a model as a client sees it.
          */
@@ -1665,6 +1696,10 @@ export interface components {
              * @description Maximum estimated credits for complex generation modes.
              */
             readonly max_cost?: number | null;
+            /** @description Per-1M-token customer rates (usdmicro) of the highest-priority active LLM provider. */
+            readonly customer_pricing?: components["schemas"]["AiRegistryLlmTokenRates"] | null;
+            /** @description Model-level vendor official per-1M-token rates (usdmicro), used to show savings. */
+            readonly official_pricing?: components["schemas"]["AiRegistryLlmTokenRates"] | null;
             /**
              * Modes
              * @description The model's modes by name, each with the parameters it accepts.
@@ -1746,6 +1781,10 @@ export interface components {
              * @description Maximum estimated credits for complex generation modes.
              */
             readonly max_cost?: number | null;
+            /** @description Per-1M-token customer rates (usdmicro) of the highest-priority active LLM provider. */
+            readonly customer_pricing?: components["schemas"]["AiRegistryLlmTokenRates"] | null;
+            /** @description Model-level vendor official per-1M-token rates (usdmicro), used to show savings. */
+            readonly official_pricing?: components["schemas"]["AiRegistryLlmTokenRates"] | null;
         };
         /**
          * AiRegistryModelSupportedTypesEnum
@@ -2970,6 +3009,8 @@ export interface components {
             /** Protocols */
             readonly protocols: readonly components["schemas"]["LlmProtocolEnum"][];
             readonly customer_pricing: components["schemas"]["TokenRatesSchema"];
+            readonly official_pricing?: components["schemas"]["TokenRatesSchema"] | null;
+            readonly failover_pricing?: components["schemas"]["TokenRatesSchema"] | null;
             /** Failover Available */
             readonly failover_available: boolean;
             /** Supports Prompt Cache */
@@ -4322,6 +4363,8 @@ export interface components {
     pathItems: never;
 }
 export type SchemaAccessTokenResponse = components['schemas']['AccessTokenResponse'];
+export type SchemaAiRegistryLlmTokenRates = components['schemas']['AiRegistryLlmTokenRates'];
+export type SchemaAiRegistryLlmTokenTier = components['schemas']['AiRegistryLlmTokenTier'];
 export type SchemaAiRegistryModeResponse = components['schemas']['AiRegistryModeResponse'];
 export type SchemaAiRegistryModelDetail = components['schemas']['AiRegistryModelDetail'];
 export type SchemaAiRegistryModelOwnerEnum = components['schemas']['AiRegistryModelOwnerEnum'];

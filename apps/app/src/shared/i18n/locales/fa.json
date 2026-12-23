@@ -2372,6 +2372,9 @@
         "copyId": "کپی شناسه",
         "copiedId": "کپی شد",
         "failover": "failover خودکار",
+        "failoverPrice": "در صورت failover خودکار: ورودی {{input}}، خروجی {{output}} (برای هر ۱M)",
+        "cheaperBadge": "{{percent}}٪ ارزان‌تر از API رسمی",
+        "officialPrice": "قیمت رسمی: {{price}}",
         "longContext": "پرامپت بالای {{above}} توکن: ورودی {{input}}، خروجی {{output}} (برای هر ۱M)"
       },
       "usage": {

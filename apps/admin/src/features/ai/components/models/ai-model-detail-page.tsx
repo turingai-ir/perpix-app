@@ -14,6 +14,7 @@ import { useAiModelDetail } from "../../hooks/use-ai-model-detail";
 import { useAiProvidersList } from "../../hooks/use-ai-providers-list";
 import { useLlmLinkPrices } from "../../hooks/use-llm-link-prices";
 import { isLlmModel, servesMedia } from "../../model/model-kind";
+import { officialRatesFromMeta, usdPerMillion } from "../../model/llm-pricing";
 import { AiModelFormDialog } from "./ai-model-form-dialog";
 import { AiModelProvidersPanel } from "./ai-model-providers-panel";
 import { AiModelChecklistCard } from "./ai-model-checklist-card";
@@ -153,6 +154,7 @@ export function AiModelDetailPage() {
                   </span>
                 </Field>
               )}
+              {isLlm && <OfficialPriceField meta={model.meta} />}
               <Field label="برچسب‌ها">
                 <BadgeList items={Array.from(model.tags)} />
               </Field>
@@ -176,6 +178,7 @@ export function AiModelDetailPage() {
             modelOwner={model.model_owner}
             isLlm={isLlm}
             prices={prices}
+            officialPricing={officialRatesFromMeta(model.meta)}
             onPricesChanged={reloadPrices}
             links={links}
             providers={providers}
@@ -209,6 +212,21 @@ function Field({
       </span>
       {children}
     </div>
+  );
+}
+
+function OfficialPriceField({ meta }: { meta: Record<string, unknown> }) {
+  const official = officialRatesFromMeta(meta);
+  if (!official) {
+    return null;
+  }
+  return (
+    <Field label="قیمت رسمی شرکت سازنده (1M)">
+      <span className="font-mono text-xs tabular-nums" dir="ltr">
+        {usdPerMillion(official.input)} in / {usdPerMillion(official.output)}{" "}
+        out
+      </span>
+    </Field>
   );
 }
 

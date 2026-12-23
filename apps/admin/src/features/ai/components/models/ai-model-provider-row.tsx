@@ -2,7 +2,12 @@ import { PencilIcon, PowerIcon } from "@animateicons/react/lucide";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { switchedOffModes } from "../../model/link-modes";
-import { usdPerMillion, type LlmLinkPricing } from "../../model/llm-pricing";
+import {
+  savingsPercent,
+  usdPerMillion,
+  type LlmLinkPricing,
+  type officialRatesFromMeta,
+} from "../../model/llm-pricing";
 import type {
   AiRegistryModelProviderLinkDetail,
   ProvidersRow,
@@ -15,16 +20,24 @@ interface AiModelProviderRowProps {
   isLlm: boolean;
   /** LLM only: `null` when the link has no price, `undefined` while unknown. */
   pricing: LlmLinkPricing | null | undefined;
+  officialPricing?: ReturnType<typeof officialRatesFromMeta>;
   isToggling: boolean;
   onEdit: () => void;
   onPricing: () => void;
   onToggle: () => void;
 }
 
-function LlmSummary({ pricing }: { pricing: LlmLinkPricing | null }) {
+function LlmSummary({
+  pricing,
+  officialPricing,
+}: {
+  pricing: LlmLinkPricing | null;
+  officialPricing?: ReturnType<typeof officialRatesFromMeta>;
+}) {
   if (!pricing) {
     return <Badge variant="warning">قیمت ندارد؛ فروخته نمی‌شود</Badge>;
   }
+  const discount = savingsPercent(pricing.customer, officialPricing);
   return (
     <>
       <code className="font-mono" dir="ltr">
@@ -38,6 +51,11 @@ function LlmSummary({ pricing }: { pricing: LlmLinkPricing | null }) {
         خروجی <bdi dir="ltr">{usdPerMillion(pricing.customer.output)}</bdi> برای
         هر ۱ میلیون توکن
       </span>
+      {discount != null && (
+        <Badge variant="success" className="px-1.5 py-0 text-[10px]">
+          {discount.toLocaleString("fa-IR")}٪ ارزان‌تر از رسمی
+        </Badge>
+      )}
     </>
   );
 }
@@ -72,6 +90,7 @@ export function AiModelProviderRow({
   rank,
   isLlm,
   pricing,
+  officialPricing,
   isToggling,
   onEdit,
   onPricing,
@@ -105,7 +124,9 @@ export function AiModelProviderRow({
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
           <span>اولویت: {rank.toLocaleString("fa-IR")}</span>
           {!isLlm && <MediaModes link={link} />}
-          {isLlm && pricing !== undefined && <LlmSummary pricing={pricing} />}
+          {isLlm && pricing !== undefined && (
+            <LlmSummary pricing={pricing} officialPricing={officialPricing} />
+          )}
         </div>
       </div>
 

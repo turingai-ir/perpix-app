@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { formFromPricing, pricingFromForm } from "./llm-pricing";
+import {
+  formFromPricing,
+  mergeOfficialIntoMeta,
+  OFFICIAL_PRICING_META_KEY,
+  officialFormFromMeta,
+  officialRatesFromMeta,
+  pricingFromForm,
+  savingsPercent,
+} from "./llm-pricing";
 
 const rates = {
   input: 800_000,
@@ -107,5 +115,38 @@ describe("LLM link pricing form", () => {
     expect(pricingFromForm({ ...tieredForm, longAbove: "0" })).toMatch(
       /آستانه/,
     );
+  });
+
+  it("reads, merges and clears model-level official rates in meta", () => {
+    const official = {
+      input: 2_000_000,
+      output: 10_000_000,
+      cache_read: 100_000,
+      cache_creation: 2_500_000,
+    };
+    const loaded = officialFormFromMeta({
+      [OFFICIAL_PRICING_META_KEY]: official,
+    });
+    expect(loaded.input).toBe("2");
+    expect(mergeOfficialIntoMeta({ note: "keep" }, loaded)).toEqual({
+      ok: true,
+      meta: { note: "keep", [OFFICIAL_PRICING_META_KEY]: official },
+    });
+    expect(
+      mergeOfficialIntoMeta(
+        { note: "keep", [OFFICIAL_PRICING_META_KEY]: official },
+        officialFormFromMeta({}),
+      ),
+    ).toEqual({ ok: true, meta: { note: "keep" } });
+    expect(
+      mergeOfficialIntoMeta({}, { ...officialFormFromMeta({}), input: "2" }),
+    ).toMatchObject({ ok: false });
+    expect(
+      savingsPercent(
+        rates,
+        officialRatesFromMeta({ [OFFICIAL_PRICING_META_KEY]: official }),
+      ),
+    ).toBe(60);
+    expect(savingsPercent(official, official)).toBeNull();
   });
 });
