@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { PublicApiLandingPage } from "@/features/api-keys";
+import { PublicApiLandingPage } from "@/features/developers";
 
 const ApiLandingPage: FC = () => <PublicApiLandingPage />;
 

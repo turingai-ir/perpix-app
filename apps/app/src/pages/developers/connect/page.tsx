@@ -1,1 +1,1 @@
-export { ConnectToolPage as default } from "@/features/api-keys";
+export { ConnectToolPage as default } from "@/features/developers";
