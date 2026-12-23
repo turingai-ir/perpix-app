@@ -44,18 +44,8 @@ export const edition: Edition = {
       href: APP_ROUTES_KEY.gallery.path,
       Icon: LayoutGridIcon,
     },
-    {
-      key: "settings",
-      label: "pages.app.layout.mobileNav.settings",
-      href: APP_ROUTES_KEY.profile.root.path,
-      Icon: SettingsIcon,
-    },
   ],
-  rootPaths: [
-    APP_ROUTES_KEY.studio.path,
-    APP_ROUTES_KEY.gallery.path,
-    APP_ROUTES_KEY.profile.settings.path,
-  ],
+  rootPaths: [APP_ROUTES_KEY.studio.path, APP_ROUTES_KEY.gallery.path],
   hasTaskHistory: false,
   planKinds: ["caption"],
   // A task started on the web ends here too; its page is not in this edition, its file is in the gallery.

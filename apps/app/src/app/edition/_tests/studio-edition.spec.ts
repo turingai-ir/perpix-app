@@ -30,22 +30,19 @@ for (const path of [
   });
 }
 
-test("the phone tabs are the studio, the gallery and the settings", async ({
+test("the phone tabs are the studio and the gallery; settings are in the menu", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openApp(page, "/");
   const tabs = page.getByRole("navigation", { name: "ناوبری اصلی" });
-  await expect(tabs.getByRole("link")).toHaveText([
-    "استودیو",
-    "گالری",
-    "تنظیمات",
-  ]);
+  await expect(tabs.getByRole("link")).toHaveText(["استودیو", "گالری"]);
   await tabs.getByRole("link", { name: "گالری" }).click();
   await expect(page).toHaveURL(/\/gallery$/);
-  await tabs.getByRole("link", { name: "تنظیمات" }).click();
+  await tabs.getByRole("button", { name: "منو" }).click();
+  await page.getByRole("link", { name: "تنظیمات" }).click();
   await expect(page).toHaveURL(/\/profile\/settings$/);
-  await expect(page.getByRole("button", { name: "بازگشت" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "برگرد" })).toBeVisible();
 });
 
 test("the side menu has the same places", async ({ page }) => {
