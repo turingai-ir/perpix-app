@@ -16,7 +16,7 @@ export const CheckoutPage: FC = () => {
   const { t, status, plan, tiers, access, hasPaidPlan } = checkout;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-8 sm:py-12">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 sm:pt-[calc(3rem+env(safe-area-inset-top))] sm:pb-12">
       <header className="space-y-2 text-center">
         <h1 className="text-2xl font-extrabold sm:text-3xl">
           {t("features.pricing.checkout.title")}

@@ -8,7 +8,7 @@ import LoginArtwork from "./login-artwork";
 import AuthCelebration from "./auth-celebration";
 
 const PAGE_CLASS =
-  "flex min-h-dvh flex-col overflow-hidden px-[clamp(20px,5vw,80px)] pt-6 pb-5 text-foreground caret-primary max-md:px-4.5 max-md:py-4 [&_::selection]:bg-(--selection) [&_::selection]:text-(--selection-foreground)";
+  "flex min-h-dvh flex-col overflow-hidden px-[clamp(20px,5vw,80px)] pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-foreground caret-primary max-md:px-4.5 max-md:pt-[calc(1rem+env(safe-area-inset-top))] max-md:pb-[calc(1rem+env(safe-area-inset-bottom))] [&_::selection]:bg-(--selection) [&_::selection]:text-(--selection-foreground)";
 
 /* Restyles the auth card/inputs/buttons rendered inside the login panel. */
 const FORMS_CLASS = [

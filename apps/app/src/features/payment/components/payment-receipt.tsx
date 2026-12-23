@@ -38,7 +38,7 @@ export function PaymentReceipt(props: PaymentReceiptProps) {
   const Icon = stateStyle.icon;
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-inset py-8">
+    <main className="flex min-h-dvh items-center justify-center px-inset pt-[calc(2rem+env(safe-area-inset-top))] pb-8">
       <motion.section
         initial={{
           opacity: 0,

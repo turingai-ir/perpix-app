@@ -48,7 +48,7 @@ export const GalleryPage: FC = () => {
   return (
     <div
       data-gallery-page
-      className="relative isolate mx-auto min-h-full w-full max-w-[1800px] min-w-0 overflow-clip p-[clamp(12px,3vw,40px)] [-webkit-tap-highlight-color:transparent] max-md:px-3"
+      className="relative isolate mx-auto min-h-full w-full max-w-[1800px] min-w-0 overflow-clip p-[clamp(12px,3vw,40px)] pt-[max(env(safe-area-inset-top),clamp(12px,3vw,40px))] [-webkit-tap-highlight-color:transparent] max-md:px-3"
     >
       <GalleryHeader
         refreshing={userFilesState.isFetching}

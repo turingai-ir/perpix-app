@@ -9,9 +9,25 @@ vi.mock("@/shared/hooks/use-back-dismiss", () => ({
 import { handleBackButton } from "./native-back-button";
 
 const back = vi.fn();
+const dispatchEvent = vi.fn();
+let popup: object | null = null;
 beforeEach(() => {
   vi.clearAllMocks();
+  popup = null;
   vi.stubGlobal("window", { history: { back } });
+  vi.stubGlobal("document", {
+    querySelector: () => popup,
+    activeElement: { dispatchEvent },
+  });
+  vi.stubGlobal(
+    "KeyboardEvent",
+    class {
+      key: string;
+      constructor(_: string, init: { key: string }) {
+        this.key = init.key;
+      }
+    },
+  );
 });
 
 it("closes an open panel before anything else", () => {
@@ -27,4 +43,14 @@ it("goes a page back, and leaves the app from the first page", () => {
   expect(back).toHaveBeenCalledOnce();
   handleBackButton(false);
   expect(mocks.minimize).toHaveBeenCalledOnce();
+});
+
+it("sends Escape to an open popup and stays on the page", () => {
+  popup = {};
+  mocks.dismiss.mockReturnValue(false);
+  handleBackButton(true);
+  expect(dispatchEvent).toHaveBeenCalledWith(
+    expect.objectContaining({ key: "Escape" }),
+  );
+  expect(back).not.toHaveBeenCalled();
 });

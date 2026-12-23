@@ -15,7 +15,7 @@ const SECTIONS = [
 export const LandingHeader: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   return (
-    <header className="sticky top-0 z-20 border-b glass border-glass-edge-light">
+    <header className="sticky top-0 z-20 border-b glass pt-[env(safe-area-inset-top)] border-glass-edge-light">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           to={APP_ROUTES_KEY.app.path}

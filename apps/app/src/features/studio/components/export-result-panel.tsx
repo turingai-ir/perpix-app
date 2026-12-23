@@ -56,7 +56,7 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
           {file ? (
             <Button
               variant="tinted"
-              className="flex-1 gap-2"
+              className="gap-2 sm:flex-1"
               disabled={busy}
               onClick={() => void deliver(() => shareFile(file))}
             >
@@ -66,7 +66,7 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
           ) : null}
           <Button
             variant={file ? "glass" : "tinted"}
-            className="flex-1 gap-2"
+            className="gap-2 sm:flex-1"
             disabled={busy}
             onClick={() =>
               video && void deliver(() => saveFile(video.blob, video.name))

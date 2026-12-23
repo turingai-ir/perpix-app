@@ -137,7 +137,7 @@ const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
           side="inline-start"
           className={cn(
             SIDEBAR_SHELL_CLASS,
-            "fixed z-60 h-dvh max-h-dvh w-[min(var(--sidebar-width),100dvw)] max-w-full min-w-0 overflow-x-hidden overscroll-contain bg-sidebar/92 p-0",
+            "fixed z-60 h-dvh max-h-dvh w-[min(var(--sidebar-width),100dvw)] max-w-full min-w-0 overflow-x-hidden overscroll-contain bg-sidebar/92 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
           )}
           style={
             {

@@ -28,10 +28,16 @@ export const findNativeUpdate = async () =>
 /** Wires the phone's own controls to the app. Does nothing in a browser. */
 export async function initNativeShell(links: AppLinkHandlers) {
   if (!isNativeCapacitor()) return;
-  const [{ listenToBackButton }, { listenToAppLinks }] = await Promise.all([
+  const [
+    { listenToBackButton },
+    { listenToAppLinks },
+    { matchSystemBarsToTheme },
+  ] = await Promise.all([
     import("./native-back-button"),
     import("./native-links"),
+    import("./native-system-bars"),
   ]);
+  matchSystemBarsToTheme();
   await Promise.all([listenToBackButton(), listenToAppLinks(links)]);
 }
 

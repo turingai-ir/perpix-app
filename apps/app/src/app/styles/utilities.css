@@ -1,6 +1,7 @@
 /*
  * Backdrop blur with the fallbacks glass panels need: solid card background
  * when the browser lacks backdrop-filter or the user asks for less transparency.
+ * A panel that is not card-coloured sets `--glass-fallback` to its own solid colour.
  */
 @utility glass-blur {
   backdrop-filter: blur(var(--glass-blur, 20px))
@@ -9,16 +10,16 @@
   [data-fx="lite"] &,
   [data-canvas-busy] & {
     backdrop-filter: none;
-    background: var(--card);
+    background: var(--glass-fallback, var(--card));
   }
 
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    background: var(--card);
+    background: var(--glass-fallback, var(--card));
     backdrop-filter: none;
   }
 
   @supports not (backdrop-filter: blur(1px)) {
-    background: var(--card);
+    background: var(--glass-fallback, var(--card));
   }
 }
 
