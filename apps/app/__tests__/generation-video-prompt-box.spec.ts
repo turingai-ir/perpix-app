@@ -1239,10 +1239,26 @@ test("does not lock the form for an unmapped application error", async ({
   await expect(prompt).toBeEnabled();
   await expect(page.locator('button[type="submit"]')).toBeEnabled();
   // A 503 on a send carries a message written for the user.
-  await expect(
-    page.getByRole("heading", { name: "raw provider error" }),
-  ).toBeVisible();
+  await expect(page.getByText("raw provider error")).toBeVisible();
+  await expect(page.locator('[data-slot="toast"]')).toHaveCount(1);
 });
+
+for (const status of [422, 500, 503]) {
+  test(`a send refused with ${status} is announced once`, async ({ page }) => {
+    await mockGenerateApplicationError(page, status, "پیام سرور برای کاربر");
+    await openVideoGenerationPage(page);
+    await page
+      .getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)
+      .fill("A valid prompt");
+    await page.locator('button[type="submit"]').click();
+
+    const toasts = page.locator('[data-slot="toast"]');
+    await expect(toasts.first()).toBeVisible();
+    // Long enough for a second one to arrive, shorter than a toast lives.
+    await page.waitForTimeout(1_000);
+    await expect(toasts).toHaveCount(1);
+  });
+}
 
 test("connects canonical validation paths to form fields without leaking provider targets", async ({
   page,

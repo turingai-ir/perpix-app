@@ -1,3 +1,4 @@
+import { HttpStatus } from "@/shared/utils";
 import { FetchHttpError } from "@/shared/utils/custom-fetch/fetch-errors";
 
 interface GenerationApplicationError {
@@ -21,6 +22,20 @@ export async function parseGenerationApplicationError(
       ? responseBody.status_code
       : undefined;
   return { code, detail: responseBody.detail };
+}
+
+/**
+ * Whether the form explains this refusal itself. The app-wide handler keeps the rest: it opens the plans on 426 and
+ * announces a failing server, whose message is not written for the user (only a 503's is).
+ */
+export function isExplainedByForm(error: unknown): error is FetchHttpError {
+  if (!(error instanceof FetchHttpError)) return false;
+  const { status } = error.response;
+  if (status === HttpStatus.UPGRADE_REQUIRED) return false;
+  return (
+    status < HttpStatus.INTERNAL_SERVER_ERROR ||
+    status === HttpStatus.SERVICE_UNAVAILABLE
+  );
 }
 
 export function getCanonicalErrorPaths(detail: unknown): string[] {

@@ -32,7 +32,8 @@ function App() {
   return (
     <DirectionProvider direction="rtl">
       <QueryClientProvider client={queryClient}>
-        <KitToaster />
+        {/* Below lg the tab bar and the studio's dock sit at the bottom: toasts stay above them. */}
+        <KitToaster className="max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom))]" />
         <RuntimeCleanup />
         <PricingFeatureHost />
         <RouterProvider router={router} />

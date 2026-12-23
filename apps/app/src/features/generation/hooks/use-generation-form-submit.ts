@@ -2,6 +2,7 @@ import type { SubmitEventHandler } from "react";
 import { toast } from "@perpix/ui/components/toast";
 
 import { useAppTranslate } from "@/shared/hooks";
+import { claimApiError } from "@/shared/lib/event-bus";
 
 import type { DynamicConfigForm } from "@/features/dynamic-config";
 import type { GenerationPromptBoxProps } from "@/features/generation/components/prompt-box/types";
@@ -10,6 +11,7 @@ import { showDynamicFormErrorsToast } from "@/features/generation/components/dyn
 import { handleGenerationApplicationError } from "@/features/generation/services/handle-generation-application-error";
 import { usePricingFeature } from "@/features/pricing";
 import { useWallet, useWalletChargeDialog } from "@/features/wallet";
+import { isExplainedByForm } from "@/features/generation/model/generation-application-error";
 import { getGenerationErrorMessageKey } from "@/features/generation/model/generation-error-codes";
 import {
   INSUFFICIENT_BALANCE_ERROR_CODE,
@@ -139,9 +141,18 @@ export function useGenerationFormSubmit({
         try {
           await onSubmit(data, model.currentModel ?? "");
         } catch (error) {
+          const isExplainedHere = isExplainedByForm(error);
+          if (isExplainedHere) claimApiError(error);
+          const explain = (description?: string) => {
+            if (isExplainedHere) {
+              toast.error(validationErrorTitle, { description });
+            }
+          };
           const wasHandled = await handleGenerationApplicationError({
             dynamicForm,
             error,
+            // The field may sit in a closed panel, so say that something needs fixing.
+            onFieldErrors: () => explain(),
             onUnmappedApplicationError: async (detail, code) => {
               if (code === INSUFFICIENT_BALANCE_ERROR_CODE) {
                 openWalletCharge("insufficientBalance");
@@ -149,23 +160,23 @@ export function useGenerationFormSubmit({
               }
               const messageKey = getGenerationErrorMessageKey(code);
               if (messageKey) {
-                toast.error(validationErrorTitle, {
-                  description: t(messageKey),
-                });
+                explain(t(messageKey));
                 return;
               }
               // Without field errors the user would see nothing at all.
-              toast.error(validationErrorTitle, {
-                description:
-                  typeof detail === "string" && detail.trim()
-                    ? detail
-                    : t("common.requestRejected"),
-              });
+              explain(
+                typeof detail === "string" && detail.trim()
+                  ? detail
+                  : t("common.requestRejected"),
+              );
               await model.modelState.refetch();
             },
             validationFieldErrorMessage,
           });
-          if (!wasHandled) throw error;
+          if (!wasHandled) {
+            explain(t("common.fetchErrors.serverError"));
+            throw error;
+          }
         }
       },
       (errors) =>

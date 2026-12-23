@@ -10,7 +10,7 @@ import {
 import { HttpStatus } from "@/shared/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { getViewportBreakpoints } from "@/shared/hooks/use-viewport-breakpoint";
-import { appEventBus } from "@/shared/lib/event-bus";
+import { appEventBus, isApiErrorClaimed } from "@/shared/lib/event-bus";
 import { useAuthStatus, useSessionLifecycle } from "@/features/auth";
 import {
   isCaptionLimitError,
@@ -107,6 +107,10 @@ export function useRootLayout() {
       }
 
       if (isAuthEndpointError(error)) {
+        return;
+      }
+
+      if (error instanceof FetchHttpError && (await isApiErrorClaimed(error))) {
         return;
       }
 

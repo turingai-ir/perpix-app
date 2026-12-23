@@ -92,3 +92,22 @@ test("going offline shows the banner without touching the shell", async ({
   await setOnline(page, true);
   await expect(page.locator("[data-offline-banner]")).toHaveCount(0);
 });
+
+test("an error toast leaves the tab bar free to use", async ({ page }) => {
+  // The shell's own requests are aborted, which raises the "no network" toast.
+  await openShell(page);
+  const toast = page.locator('[data-slot="toast"]').first();
+  await expect(toast).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "ناوبری اصلی" });
+  await expect
+    .poll(async () => {
+      const toastBox = await toast.boundingBox();
+      const navBox = await nav.boundingBox();
+      return toastBox && navBox
+        ? toastBox.y + toastBox.height <= navBox.y
+        : false;
+    })
+    .toBe(true);
+  await nav.getByRole("button", { name: "منو" }).click({ timeout: 2_000 });
+  await expect(page.getByRole("dialog", { name: "منو" })).toBeVisible();
+});

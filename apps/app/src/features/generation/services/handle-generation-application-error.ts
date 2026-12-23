@@ -7,11 +7,13 @@ import {
 export async function handleGenerationApplicationError({
   dynamicForm,
   error,
+  onFieldErrors,
   onUnmappedApplicationError,
   validationFieldErrorMessage,
 }: {
   dynamicForm: DynamicConfigForm;
   error: unknown;
+  onFieldErrors: () => void;
   onUnmappedApplicationError: (
     detail: unknown,
     code: number | undefined,
@@ -21,7 +23,9 @@ export async function handleGenerationApplicationError({
   const applicationError = await parseGenerationApplicationError(error);
   if (!applicationError) return false;
 
-  const canonicalErrorPaths = getCanonicalErrorPaths(applicationError.detail);
+  const canonicalErrorPaths = getCanonicalErrorPaths(
+    applicationError.detail,
+  ).filter((fieldPath) => fieldPath in dynamicForm.properties);
   if (canonicalErrorPaths.length === 0) {
     await onUnmappedApplicationError(
       applicationError.detail,
@@ -30,13 +34,12 @@ export async function handleGenerationApplicationError({
     return true;
   }
 
-  canonicalErrorPaths
-    .filter((fieldPath) => fieldPath in dynamicForm.properties)
-    .forEach((fieldPath) =>
-      dynamicForm.form.setError(fieldPath, {
-        type: "server",
-        message: validationFieldErrorMessage,
-      }),
-    );
+  canonicalErrorPaths.forEach((fieldPath) =>
+    dynamicForm.form.setError(fieldPath, {
+      type: "server",
+      message: validationFieldErrorMessage,
+    }),
+  );
+  onFieldErrors();
   return true;
 }
