@@ -16,6 +16,10 @@ def keystoreFile = file(System.getenv('PERPIX_ANDROID_KEYSTORE') ?: "${System.ge
 def keystore = new Properties()
 if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
 
+// A store build (`pnpm android:bazaar`) gets its own file name, so it is never mixed up with the website's APK.
+def appStore = System.getenv('VITE_APP_STORE')
+if (appStore) base { archivesName = "perpix-${appStore}" }
+
 android {
     namespace = "ir.perpixai.app"
     compileSdk = rootProject.ext.compileSdkVersion

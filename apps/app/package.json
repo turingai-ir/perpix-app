@@ -1,6 +1,6 @@
 {
   "name": "perpix-app",
-  "version": "0.7.56",
+  "version": "0.7.57",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,8 @@
     "android:sync": "pnpm build && cap sync android",
     "android:apk": "pnpm android:sync && cd android && ./gradlew assembleDebug",
     "android:release": "pnpm android:sync && cd android && ./gradlew assembleRelease",
+    "android:bazaar": "VITE_APP_STORE=bazaar pnpm android:release",
+    "android:myket": "VITE_APP_STORE=myket pnpm android:release",
     "scripts:generate-api": "vpx --tsconfig ./scripts/tsconfig.json ./scripts/generate-api/index.ts",
     "scripts:add-shadcn": "vpx --tsconfig ./scripts/tsconfig.json ./scripts/add-shadcn/index.ts",
     "typecheck": "perpix-i18n compile && tsrs -b",

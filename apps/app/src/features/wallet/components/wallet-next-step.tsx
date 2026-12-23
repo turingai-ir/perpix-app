@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { isStoreBuild } from "@/shared/lib/app-store";
 import {
   Alert,
   AlertDescription,
@@ -31,7 +32,12 @@ export function WalletNextStep({
   const { openWalletCharge } = useWalletChargeDialog();
   const balance = walletState.data?.balance_usdmicro;
 
-  if (!hasPaidSubscription || typeof balance !== "number" || balance > 0) {
+  if (
+    isStoreBuild() ||
+    !hasPaidSubscription ||
+    typeof balance !== "number" ||
+    balance > 0
+  ) {
     return null;
   }
 

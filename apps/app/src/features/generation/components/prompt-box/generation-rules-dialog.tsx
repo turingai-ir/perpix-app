@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@perpix/ui/components/dialog";
+import { LegalLink, supportMailto } from "@/features/legal";
 import { useAppTranslate } from "@/shared/hooks";
 
 export const GenerationRulesDialog: FC = () => {
@@ -53,14 +54,20 @@ export const GenerationRulesDialog: FC = () => {
               {t("pages.generation.rules.tokenProcessing.description")}
             </p>
           </section>
-          <a
-            className="font-medium text-primary underline underline-offset-4"
-            href="https://perpixai.ir/terms/"
-            rel="noreferrer"
-            target="_blank"
-          >
-            {t("pages.generation.rules.fullTerms")}
-          </a>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <LegalLink
+              document="terms"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              {t("pages.generation.rules.fullTerms")}
+            </LegalLink>
+            <a
+              className="font-medium text-primary underline underline-offset-4"
+              href={supportMailto(t("pages.legal.reportSubject"))}
+            >
+              {t("pages.legal.report")}
+            </a>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

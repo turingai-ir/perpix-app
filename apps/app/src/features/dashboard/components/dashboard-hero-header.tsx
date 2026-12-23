@@ -1,3 +1,4 @@
+import { isStoreBuild } from "@/shared/lib/app-store";
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
 import { CrownIcon } from "@animateicons/react/lucide";
@@ -112,7 +113,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
             to={APP_ROUTES_KEY.profile.settings.path}
             prefetch="intent"
             viewTransition
-            className="focus-ring pressable inline-flex min-h-touch items-center rounded-control px-1 text-caption font-medium text-primary hover-capable:hover:underline"
+            className="inline-flex min-h-touch pressable items-center rounded-control px-1 text-caption font-medium text-primary focus-ring hover-capable:hover:underline"
           >
             {t("pages.root.dashboard.welcome.completeName")}
           </RouterLink>
@@ -125,11 +126,11 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
             days: daysRemaining ?? 0,
           })}
         </Typography>
-        {isPaidPlan && isExpiringSoon && (
+        {isPaidPlan && isExpiringSoon && !isStoreBuild() && (
           <button
             type="button"
             onClick={() => openPricingFeature()}
-            className="focus-ring pressable inline-flex min-h-touch cursor-pointer items-center rounded-control px-1 text-caption font-semibold text-primary hover-capable:hover:underline"
+            className="inline-flex min-h-touch pressable cursor-pointer items-center rounded-control px-1 text-caption font-semibold text-primary focus-ring hover-capable:hover:underline"
           >
             {t("pages.root.dashboard.welcome.renewCta")}
           </button>

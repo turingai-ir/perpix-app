@@ -1,5 +1,6 @@
 import type { FC } from "react";
 
+import { LegalSettings } from "@/features/legal";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { useProfileSettings } from "../../hooks/use-profile-settings";
@@ -41,6 +42,7 @@ export const ProfileSettingsPage: FC = () => {
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <AppearanceSettings />
+          <LegalSettings />
         </div>
       </div>
     </div>

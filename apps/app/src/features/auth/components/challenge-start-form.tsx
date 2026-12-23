@@ -6,6 +6,7 @@ import { useChallengeStartForm } from "../hooks/use-challenge-start-form";
 import { AuthCard } from "./auth-card";
 import { AuthField } from "./auth-field";
 import { FormAlert, SubmitButton } from "./form-feedback";
+import RegistrationPolicies from "./registration-policies";
 
 import { Form } from "@/shared/ui/form";
 import { Input } from "@perpix/ui/components/input";
@@ -51,6 +52,7 @@ export const ChallengeStartForm: FC<ChallengeStartFormProps> = ({
               />
             )}
           </AuthField>
+          <RegistrationPolicies step="start" />
           <FormAlert message={feedback.message} />
           <SubmitButton
             label={t("pages.auth.login.startForm.submit")}

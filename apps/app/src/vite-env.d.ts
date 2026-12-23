@@ -11,6 +11,9 @@ interface ImportMetaEnv {
   readonly VITE_APP_CLARITY_IN_DEV?: string;
   readonly VITE_APP_PERPIX_TAX_PERCENT?: string;
   readonly VITE_LLM_GATEWAY_URL?: string;
+  readonly VITE_PERPIX_MAIN_URL?: string;
+  /** `bazaar` or `myket` for a build that goes to that store; empty everywhere else. */
+  readonly VITE_APP_STORE?: string;
 }
 
 interface ImportMeta {

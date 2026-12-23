@@ -4,6 +4,7 @@ import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
+import { isStoreBuild } from "@/shared/lib/app-store";
 import { useActiveSubscription } from "../hooks/pricing-queries";
 import { usePricingFeature } from "../hooks/use-pricing-feature";
 import type { SchemaSubscriptionKind } from "@/shared/api";
@@ -27,7 +28,7 @@ export function SubscriptionNudge({
   const { t } = useAppTranslate();
   const { openPricingFeature } = usePricingFeature();
   const subscription = useActiveSubscription(true, kind).data;
-  if (!message || !subscription?.plan.is_default) return null;
+  if (!message || !subscription?.plan.is_default || isStoreBuild()) return null;
 
   return (
     <div

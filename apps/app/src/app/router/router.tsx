@@ -4,6 +4,7 @@ import {
   redirect,
   type LoaderFunctionArgs,
   type MiddlewareFunction,
+  type RouteObject,
 } from "react-router";
 
 import { APP_ROUTES_KEY } from "./routes";
@@ -18,6 +19,7 @@ import {
   sessionStore,
 } from "@/features/auth";
 import { userQueryOptions } from "@/features/user/hooks/user-queries";
+import { isStoreBuild } from "@/shared/lib/app-store";
 import { queryClient } from "@/shared/lib/react-query";
 
 import { loadRouteModule } from "./dynamic-import-recovery";
@@ -77,6 +79,76 @@ const redirectIfAuthenticated = async ({ request }: LoaderFunctionArgs) => {
 
   return null;
 };
+
+/** Buying and API keys: absent from a store build, where these addresses fall through to the home page. */
+const directOnlyAppRoutes: RouteObject[] = isStoreBuild()
+  ? []
+  : [
+      {
+        path: APP_ROUTES_KEY.checkout.path,
+        lazy: lazyPage(() => import("@/pages/checkout/page")),
+        handle: {
+          title: APP_ROUTES_KEY.checkout.meta.title,
+        },
+      },
+      {
+        path: APP_ROUTES_KEY.developers.path,
+        lazy: lazyPage(() => import("@/pages/developers/page")),
+        handle: {
+          title: APP_ROUTES_KEY.developers.meta.title,
+          description: APP_ROUTES_KEY.developers.meta.description,
+        },
+      },
+      {
+        path: APP_ROUTES_KEY.developers.connect.root.path,
+        lazy: lazyPage(() => import("@/pages/developers/page")),
+        handle: {
+          title: APP_ROUTES_KEY.developers.connect.meta.title,
+          description: APP_ROUTES_KEY.developers.connect.meta.description,
+        },
+      },
+      {
+        path: APP_ROUTES_KEY.developers.connect.tool.path,
+        lazy: lazyPage(() => import("@/pages/developers/connect/page")),
+        handle: {
+          title: APP_ROUTES_KEY.developers.connect.meta.title,
+          description: APP_ROUTES_KEY.developers.connect.meta.description,
+        },
+      },
+      {
+        path: APP_ROUTES_KEY.developers.keys.path,
+        loader: () => redirect(APP_ROUTES_KEY.developers.path),
+      },
+      {
+        path: APP_ROUTES_KEY.developers.models.path,
+        lazy: lazyPage(() => import("@/pages/developers/page")),
+        handle: {
+          title: APP_ROUTES_KEY.developers.models.meta.title,
+          description: APP_ROUTES_KEY.developers.models.meta.description,
+        },
+      },
+      {
+        path: APP_ROUTES_KEY.developers.usage.path,
+        lazy: lazyPage(() => import("@/pages/developers/page")),
+        handle: {
+          title: APP_ROUTES_KEY.developers.usage.meta.title,
+          description: APP_ROUTES_KEY.developers.usage.meta.description,
+        },
+      },
+    ];
+
+const directOnlyPublicRoutes: RouteObject[] = isStoreBuild()
+  ? []
+  : [
+      {
+        path: APP_ROUTES_KEY.apiShowcase.path,
+        lazy: lazyPage(() => import("@/pages/api-landing/page")),
+        handle: {
+          title: APP_ROUTES_KEY.apiShowcase.meta.title,
+          description: APP_ROUTES_KEY.apiShowcase.meta.description,
+        },
+      },
+    ];
 
 export const router = createBrowserRouter([
   {
@@ -187,13 +259,6 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            path: APP_ROUTES_KEY.checkout.path,
-            lazy: lazyPage(() => import("@/pages/checkout/page")),
-            handle: {
-              title: APP_ROUTES_KEY.checkout.meta.title,
-            },
-          },
-          {
             path: APP_ROUTES_KEY.profile.root.path,
             lazy: lazyPage(() => import("@/pages/profile/layout")),
             children: [
@@ -235,50 +300,7 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          {
-            path: APP_ROUTES_KEY.developers.path,
-            lazy: lazyPage(() => import("@/pages/developers/page")),
-            handle: {
-              title: APP_ROUTES_KEY.developers.meta.title,
-              description: APP_ROUTES_KEY.developers.meta.description,
-            },
-          },
-          {
-            path: APP_ROUTES_KEY.developers.connect.root.path,
-            lazy: lazyPage(() => import("@/pages/developers/page")),
-            handle: {
-              title: APP_ROUTES_KEY.developers.connect.meta.title,
-              description: APP_ROUTES_KEY.developers.connect.meta.description,
-            },
-          },
-          {
-            path: APP_ROUTES_KEY.developers.connect.tool.path,
-            lazy: lazyPage(() => import("@/pages/developers/connect/page")),
-            handle: {
-              title: APP_ROUTES_KEY.developers.connect.meta.title,
-              description: APP_ROUTES_KEY.developers.connect.meta.description,
-            },
-          },
-          {
-            path: APP_ROUTES_KEY.developers.keys.path,
-            loader: () => redirect(APP_ROUTES_KEY.developers.path),
-          },
-          {
-            path: APP_ROUTES_KEY.developers.models.path,
-            lazy: lazyPage(() => import("@/pages/developers/page")),
-            handle: {
-              title: APP_ROUTES_KEY.developers.models.meta.title,
-              description: APP_ROUTES_KEY.developers.models.meta.description,
-            },
-          },
-          {
-            path: APP_ROUTES_KEY.developers.usage.path,
-            lazy: lazyPage(() => import("@/pages/developers/page")),
-            handle: {
-              title: APP_ROUTES_KEY.developers.usage.meta.title,
-              description: APP_ROUTES_KEY.developers.usage.meta.description,
-            },
-          },
+          ...directOnlyAppRoutes,
           {
             path: APP_ROUTES_KEY.studio.path,
             lazy: lazyPage(() => import("@/pages/studio/page")),
@@ -286,14 +308,7 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      {
-        path: APP_ROUTES_KEY.apiShowcase.path,
-        lazy: lazyPage(() => import("@/pages/api-landing/page")),
-        handle: {
-          title: APP_ROUTES_KEY.apiShowcase.meta.title,
-          description: APP_ROUTES_KEY.apiShowcase.meta.description,
-        },
-      },
+      ...directOnlyPublicRoutes,
       {
         path: APP_ROUTES_KEY.designPreview.path,
         lazy: lazyPage(() => import("@/pages/design-preview/page")),

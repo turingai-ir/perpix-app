@@ -18,6 +18,7 @@ import { usePlanTiers, usePricingFeature } from "@/features/pricing";
 import { useWallet } from "@/features/wallet";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { isStoreBuild } from "@/shared/lib/app-store";
 import { formatTokenAmount } from "@/shared/utils";
 
 type PlanCardTone = "free" | "active" | "expiring" | "top";
@@ -34,6 +35,7 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { openPricingFeature } = usePricingFeature();
+  const canPurchase = !isStoreBuild();
   const walletState = useWallet();
   const balanceUsdmicro = walletState.data?.balance_usdmicro ?? 0;
   const { tiers, isLoading, isError } = usePlanTiers();
@@ -62,18 +64,22 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
               </small>
             </span>
           </div>
-          <Button
-            variant="brand"
-            size="icon-sm"
-            shape="pill"
-            aria-label={t(
-              "pages.app.layout.sidebar.balanceCard.chargeWallet.title",
-            )}
-            title={t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
-            onClick={onOpenWalletCharge}
-          >
-            <CirclePlusIcon aria-hidden="true" className="size-4" />
-          </Button>
+          {canPurchase ? (
+            <Button
+              variant="brand"
+              size="icon-sm"
+              shape="pill"
+              aria-label={t(
+                "pages.app.layout.sidebar.balanceCard.chargeWallet.title",
+              )}
+              title={t(
+                "pages.app.layout.sidebar.balanceCard.chargeWallet.title",
+              )}
+              onClick={onOpenWalletCharge}
+            >
+              <CirclePlusIcon aria-hidden="true" className="size-4" />
+            </Button>
+          ) : null}
         </div>
       </Card>
     );
@@ -127,18 +133,20 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
             </small>
           </span>
         </div>
-        <Button
-          variant="brand"
-          size="icon-sm"
-          shape="pill"
-          aria-label={t(
-            "pages.app.layout.sidebar.balanceCard.chargeWallet.title",
-          )}
-          title={t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
-          onClick={onOpenWalletCharge}
-        >
-          <CirclePlusIcon aria-hidden="true" className="size-4" />
-        </Button>
+        {canPurchase ? (
+          <Button
+            variant="brand"
+            size="icon-sm"
+            shape="pill"
+            aria-label={t(
+              "pages.app.layout.sidebar.balanceCard.chargeWallet.title",
+            )}
+            title={t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
+            onClick={onOpenWalletCharge}
+          >
+            <CirclePlusIcon aria-hidden="true" className="size-4" />
+          </Button>
+        ) : null}
       </div>
       <div className="flex items-center gap-2.5 border-t border-glass-edge-light pt-2.5">
         <span
@@ -176,18 +184,20 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
         />
       ) : null}
 
-      <Button
-        type="button"
-        variant="brand"
-        size="sm"
-        onClick={() => openPricingFeature({ kind: "caption" })}
-        className="w-full justify-between"
-      >
-        <span>{t(`${PREFIX}.captionPlans`)}</span>
-        <SparklesIcon aria-hidden="true" />
-      </Button>
+      {canPurchase ? (
+        <Button
+          type="button"
+          variant="brand"
+          size="sm"
+          onClick={() => openPricingFeature({ kind: "caption" })}
+          className="w-full justify-between"
+        >
+          <span>{t(`${PREFIX}.captionPlans`)}</span>
+          <SparklesIcon aria-hidden="true" />
+        </Button>
+      ) : null}
 
-      {ctaLabel ? (
+      {canPurchase && ctaLabel ? (
         <button
           type="button"
           onClick={() => openPricingFeature({ kind: "core" })}

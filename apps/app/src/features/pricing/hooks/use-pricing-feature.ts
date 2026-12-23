@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import { useSetAtom } from "jotai";
 
+import { explainNoPurchase, isStoreBuild } from "@/shared/lib/app-store";
+
 import {
   initialPricingFeatureState,
   pricingFeatureAtom,
@@ -15,6 +17,10 @@ export function usePricingFeature(): PricingFeatureApi {
 
   const openPricingFeature = useCallback(
     (options?: OpenPricingFeatureOptions) => {
+      if (isStoreBuild()) {
+        explainNoPurchase();
+        return;
+      }
       const inStudio =
         typeof window !== "undefined" &&
         window.location.pathname.startsWith("/studio");

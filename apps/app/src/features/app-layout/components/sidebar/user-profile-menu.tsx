@@ -24,6 +24,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@perpix/ui/components/dropdown-menu";
+import { isStoreBuild } from "@/shared/lib/app-store";
 import { useSidebarUserProfile } from "../../hooks/use-sidebar-user-profile";
 
 const MENU_ITEM_CLASS =
@@ -128,18 +129,20 @@ const AppLayoutSidebarUserProfileMenu: FC = () => {
             </IconTile>
             <span>{t("pages.app.layout.sidebar.user.manageAccount")}</span>
           </DropdownMenuItem>
-          <DropdownMenuItem
-            className={MENU_ITEM_CLASS}
-            onClick={handleOpenPricing}
-            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
-            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
-          >
-            <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
-              <CrownIcon aria-hidden="true" />
-            </IconTile>
-            <span>{t("pages.app.layout.sidebar.user.plan.manage")}</span>
-          </DropdownMenuItem>
+          {isStoreBuild() ? null : (
+            <DropdownMenuItem
+              className={MENU_ITEM_CLASS}
+              onClick={handleOpenPricing}
+              onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
+              onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+              onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
+            >
+              <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
+                <CrownIcon aria-hidden="true" />
+              </IconTile>
+              <span>{t("pages.app.layout.sidebar.user.plan.manage")}</span>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             className={cn(
               MENU_ITEM_CLASS,

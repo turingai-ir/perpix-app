@@ -6,6 +6,7 @@ import { useWallet, useWalletChargeDialog } from "@/features/wallet";
 import { useAppTranslate } from "@/shared/hooks";
 import { FinancePageHeader } from "@/shared/components/finance";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { isStoreBuild } from "@/shared/lib/app-store";
 import { formatTokenAmount } from "@/shared/utils";
 
 export function WalletHero() {
@@ -26,15 +27,17 @@ export function WalletHero() {
       description={t("pages.profile.finance.walletDescription")}
     >
       <Badge variant="outline">{balanceLabel}</Badge>
-      <Button
-        variant="brand"
-        type="button"
-        disabled={!walletState.isSuccess}
-        onClick={() => openWalletCharge()}
-      >
-        <PlusIcon aria-hidden="true" />
-        {t("pages.app.layout.sidebar.balanceCard.actions.addFunds")}
-      </Button>
+      {isStoreBuild() ? null : (
+        <Button
+          variant="brand"
+          type="button"
+          disabled={!walletState.isSuccess}
+          onClick={() => openWalletCharge()}
+        >
+          <PlusIcon aria-hidden="true" />
+          {t("pages.app.layout.sidebar.balanceCard.actions.addFunds")}
+        </Button>
+      )}
     </FinancePageHeader>
   );
 }

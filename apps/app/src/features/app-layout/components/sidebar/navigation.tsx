@@ -19,6 +19,7 @@ import { cn } from "@/shared/lib/utils";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { preloadRoute } from "@/app/router/route-preload";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { isStoreBuild } from "@/shared/lib/app-store";
 
 type SidebarMenuItem = {
   key: string;
@@ -88,13 +89,18 @@ const AppLayoutSidebarNavigation: FC = () => {
         Icon: LayoutGridIcon,
         tone: "neutral",
       },
-      {
-        key: "developers",
-        label: t("pages.developers.navLabel"),
-        href: APP_ROUTES_KEY.developers.path,
-        Icon: TerminalIcon,
-        tone: "neutral",
-      },
+      // API keys are used outside the app and bought with wallet credit, which a store build does not sell.
+      ...(isStoreBuild()
+        ? []
+        : [
+            {
+              key: "developers",
+              label: t("pages.developers.navLabel"),
+              href: APP_ROUTES_KEY.developers.path,
+              Icon: TerminalIcon,
+              tone: "neutral" as const,
+            },
+          ]),
     ],
     [t],
   );

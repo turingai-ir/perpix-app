@@ -1,5 +1,6 @@
 import { toast } from "@perpix/ui/components/toast";
 import { i18n } from "@/shared/i18n";
+import { isStoreBuild } from "@/shared/lib/app-store";
 import {
   findNativeUpdate,
   isNativeCapacitor,
@@ -87,7 +88,8 @@ export async function checkForAppUpdate(): Promise<boolean> {
 
 /** Checks for a newly deployed build when the user returns to the app or regains connectivity. */
 export function startVersionCheck(): void {
-  if (started || import.meta.env.DEV) return;
+  // A store updates its own apps, and rejects one that offers an update itself.
+  if (started || import.meta.env.DEV || isStoreBuild()) return;
   started = true;
   // The web learns of a new build when a tab comes back; an app is mostly opened fresh.
   if (isNativeCapacitor()) void checkForAppUpdate();

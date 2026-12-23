@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import { atom, useAtom } from "jotai";
 
+import { explainNoPurchase, isStoreBuild } from "@/shared/lib/app-store";
+
 /** Why the charge dialog was opened, so it can explain the next step. */
 export type WalletChargeReason = "insufficientBalance";
 
@@ -16,8 +18,13 @@ export function useWalletChargeDialog() {
   const [state, setState] = useAtom(walletChargeDialogAtom);
 
   const openWalletCharge = useCallback(
-    (reason?: WalletChargeReason, suggestedAmountTokens?: string) =>
-      setState({ open: true, reason, suggestedAmountTokens }),
+    (reason?: WalletChargeReason, suggestedAmountTokens?: string) => {
+      if (isStoreBuild()) {
+        explainNoPurchase();
+        return;
+      }
+      setState({ open: true, reason, suggestedAmountTokens });
+    },
     [setState],
   );
   const setWalletChargeOpen = useCallback(

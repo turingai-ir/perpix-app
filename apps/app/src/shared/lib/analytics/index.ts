@@ -1,9 +1,13 @@
+import { isStoreBuild } from "@/shared/lib/app-store";
+
 type ClarityApi = typeof import("@microsoft/clarity").default;
 
 const CLARITY_PROJECT_ID = import.meta.env.VITE_APP_CLARITY_PROJECT_ID;
 /** Development stays off unless VITE_APP_CLARITY_IN_DEV=true, to try Clarity on localhost. */
 const IS_CLARITY_ENABLED =
   Boolean(CLARITY_PROJECT_ID) &&
+  // Session recording is not named in the privacy policy, which the stores check.
+  !isStoreBuild() &&
   (!import.meta.env.DEV || import.meta.env.VITE_APP_CLARITY_IN_DEV === "true");
 
 /** Sessions upgraded for errors in this page load; Clarity's upgrade quota is limited. */

@@ -10,6 +10,10 @@ import { challenge, CHALLENGE_ID, mockAppShellApis } from "./support";
 
 async function startRegistration(page: Page) {
   await page.goto("/auth/login");
+  // The privacy policy is offered before the phone number is sent.
+  await expect(
+    page.getByRole("link", { name: "سیاست حریم خصوصی" }),
+  ).toBeVisible();
   await page.getByLabel("شماره موبایل").fill("09123456789");
   await page.getByRole("button", { name: "ادامه دادن" }).click();
 }
