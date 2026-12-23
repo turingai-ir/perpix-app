@@ -429,6 +429,59 @@ test("a selected object's frame shows beyond the paper, an unselected one has no
   await expect(frame).toHaveCount(0);
 });
 
+test("clicking outside the canvas deselects the active object", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openEditor(page);
+
+  await addIcon(page, "heart");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const frame = page.getByTestId("selection-frame");
+  await expect(frame).toBeVisible();
+
+  const area = await page.getByTestId("design-canvas-area").boundingBox();
+  const paper = await page.getByRole("figure").boundingBox();
+  if (!area || !paper) throw new Error("no canvas area or paper");
+
+  // Click beside the paper inside design-canvas-area.
+  await page.mouse.click(area.x + 12, paper.y + paper.height / 2);
+  await expect(frame).toHaveCount(0);
+
+  // Re-select via the centre of the canvas, then click the outer main margin outside max-w-6xl.
+  await page.mouse.click(paper.x + paper.width / 2, paper.y + paper.height / 2);
+  await expect(frame).toBeVisible();
+  await page.mouse.click(16, paper.y + paper.height / 2);
+  await expect(frame).toHaveCount(0);
+
+  // Re-select, then click the transparent area beside the floating dock inside the footer band.
+  await page.mouse.click(paper.x + paper.width / 2, paper.y + paper.height / 2);
+  await expect(frame).toBeVisible();
+  const footer = await page.locator("footer").boundingBox();
+  if (!footer) throw new Error("no footer");
+  await page.mouse.click(16, footer.y + footer.height - 24);
+  await expect(frame).toHaveCount(0);
+
+  // Re-select, then click the transparent area beside the floating header pill.
+  await page.mouse.click(paper.x + paper.width / 2, paper.y + paper.height / 2);
+  await expect(frame).toBeVisible();
+  const header = await page.locator("header").boundingBox();
+  if (!header) throw new Error("no header");
+  await page.mouse.click(16, header.y + header.height / 2);
+  await expect(frame).toHaveCount(0);
+
+  // Re-select and drag past the canvas edge: releasing outside must keep selection.
+  await page.mouse.click(paper.x + paper.width / 2, paper.y + paper.height / 2);
+  await expect(frame).toBeVisible();
+  await page.mouse.move(paper.x + paper.width / 2, paper.y + paper.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(paper.x + paper.width + 40, paper.y + paper.height / 2, {
+    steps: 6,
+  });
+  await page.mouse.up();
+  await expect(frame).toBeVisible();
+});
+
 /**
  * The ruler's marks and the tracks' grid are canvases that take no press: a press lands on the element around
  * them, the ruler (the marks' parent) and the tracks stage (the grid's wrapper's parent).

@@ -225,6 +225,12 @@ export function DesignCanvas({
       ref={areaRef}
       className="relative flex size-full items-center justify-center"
       data-testid="design-canvas-area"
+      onPointerDown={(event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        if (event.target === event.currentTarget) {
+          onSelect(null);
+        }
+      }}
     >
       {scale > 0 ? (
         <figure

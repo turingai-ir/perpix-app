@@ -168,12 +168,33 @@ export function DesignEditor({
 
   const hasVideo = document.objects.some((object) => object.kind === "video");
 
+  const deselect = () => {
+    if (
+      selectedId === null &&
+      editingTextId === null &&
+      editingCaptionPage === null
+    ) {
+      return;
+    }
+    // Blur inline editors first so their onBlur handlers commit drafts before unmount.
+    if (
+      (editingTextId !== null || editingCaptionPage !== null) &&
+      globalThis.document.activeElement instanceof HTMLElement
+    ) {
+      globalThis.document.activeElement.blur();
+    }
+    if (editingTextId !== null) setEditingTextId(null);
+    setEditingCaptionPage(null);
+    setSelectedId(null);
+  };
+
   return (
     <StudioScreen
       title={design.title}
       titleHiddenOnPhone
       leading={back}
       canvasBusy={playing}
+      onBackdropPointerDown={deselect}
       action={
         <EditorActions
           status={editing.status}
@@ -292,6 +313,10 @@ export function DesignEditor({
           removeTarget(object);
         }}
         onSelect={(id) => {
+          if (id === null) {
+            deselect();
+            return;
+          }
           if (id !== editingTextId) setEditingTextId(null);
           setEditingCaptionPage(null);
           setSelectedId(id);

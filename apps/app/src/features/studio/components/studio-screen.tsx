@@ -27,6 +27,8 @@ interface StudioScreenProps {
   unifiedPanel?: boolean;
   /** Drops Liquid Glass blur to solid flat while playing, scrubbing, or dragging for 60fps mobile smoothness. */
   canvasBusy?: boolean;
+  /** Called on a primary press directly on the empty backdrop behind the floating bars. */
+  onBackdropPointerDown?: () => void;
   children: ReactNode;
 }
 
@@ -45,6 +47,7 @@ export function StudioScreen({
   panelHeight = 0,
   unifiedPanel = false,
   canvasBusy = false,
+  onBackdropPointerDown,
   children,
 }: StudioScreenProps) {
   const { md } = useViewportBreakpoint();
@@ -66,9 +69,17 @@ export function StudioScreen({
     >
       <header
         hidden={typing}
-        className="absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg"
+        className={cn(
+          "absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg",
+          fill && "pointer-events-none",
+        )}
       >
-        <div className="mx-auto flex max-w-6xl items-center gap-1.5 rounded-full glass p-1.5 sm:gap-block sm:px-3 sm:py-2">
+        <div
+          className={cn(
+            "mx-auto flex max-w-6xl items-center gap-1.5 rounded-full glass p-1.5 sm:gap-block sm:px-3 sm:py-2",
+            fill && "pointer-events-auto",
+          )}
+        >
           {leading}
           <h1
             className={cn(
@@ -90,6 +101,16 @@ export function StudioScreen({
       </header>
       <main
         data-clarity-mask="true"
+        onPointerDown={(event) => {
+          if (!onBackdropPointerDown) return;
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+          if (
+            event.target === event.currentTarget ||
+            event.target === event.currentTarget.firstElementChild
+          ) {
+            onBackdropPointerDown();
+          }
+        }}
         style={{
           ...(paddingBottom ? { paddingBottom } : null),
           ...(typing ? { paddingTop: "0.5rem" } : null),
@@ -110,12 +131,13 @@ export function StudioScreen({
           hidden={typing}
           className={cn(
             "absolute inset-x-0 bottom-0 z-10 px-inset pb-[calc(env(safe-area-inset-bottom)+0.75rem)]",
+            fill && "pointer-events-none",
             !fill && "md:hidden",
           )}
         >
           {fill ? (
             unifiedPanel && panel ? (
-              <div className="mx-auto flex max-w-6xl flex-col overflow-hidden rounded-panel glass shadow-popover">
+              <div className="pointer-events-auto mx-auto flex max-w-6xl flex-col overflow-hidden rounded-panel glass shadow-popover">
                 {panel}
                 <div className="flex justify-center border-t border-foreground/[0.08] py-1">
                   {footer}
@@ -123,8 +145,14 @@ export function StudioScreen({
               </div>
             ) : (
               <div className="mx-auto flex max-w-6xl flex-col gap-2">
-                {panel}
-                <div className="flex justify-center">{footer}</div>
+                {panel ? (
+                  <div className="pointer-events-auto">{panel}</div>
+                ) : null}
+                <div className="flex justify-center">
+                  <div className="pointer-events-auto inline-flex max-w-full">
+                    {footer}
+                  </div>
+                </div>
               </div>
             )
           ) : (
