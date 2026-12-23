@@ -131,6 +131,7 @@ test("usage says where the money went, why a tool stopped and what to do", async
 }) => {
   const calls = await mockUsage(page);
   await page.goto("/developers/usage");
+  await expect(page.getByText("۴٬۰۰۰ توکن").first()).toBeVisible();
   await expect(page.getByText("≈ ۴۴۰٬۰۰۰ تومان").first()).toBeVisible();
   await expect(page.getByText("Claude X")).toBeVisible();
   await expect(page.getByText("کلید حذف‌شده")).toBeVisible();

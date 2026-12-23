@@ -66,9 +66,16 @@ export const UsagePanel: FC<Props> = ({ allKeysById, now }) => {
           <Typography variant="footnote" tone="muted">
             {t("pages.developers.usage.spent")}
           </Typography>
-          <Typography variant="title-2" weight="semibold" numeric>
-            {money.format(report.total_charged_usdmicro)}
-          </Typography>
+          <div className="flex flex-wrap items-baseline gap-2">
+            <Typography variant="title-2" weight="semibold" numeric>
+              {money.formatPrimary(report.total_charged_usdmicro)}
+            </Typography>
+            {money.formatSecondary(report.total_charged_usdmicro) && (
+              <Typography variant="footnote" tone="muted" numeric>
+                {money.formatSecondary(report.total_charged_usdmicro)}
+              </Typography>
+            )}
+          </div>
           <Typography variant="footnote" tone="muted" numeric>
             {t("pages.developers.usage.requests", {
               count: number.format(report.total_requests),

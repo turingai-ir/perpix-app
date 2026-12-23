@@ -1,5 +1,6 @@
 import type { FC } from "react";
 
+import { Badge } from "@perpix/ui/components/badge";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import {
@@ -19,7 +20,7 @@ const RateNote: FC = () => {
   const rate = useExchangeRate().data;
   if (!rate?.irr_per_usd) return null;
   return (
-    <Typography variant="caption" tone="muted" numeric>
+    <Badge variant="outline" size="sm" className="self-start tabular-nums">
       {t("pages.developers.pricing.fxBadge", {
         rate: new Intl.NumberFormat(i18n.language).format(
           Math.round(rate.irr_per_usd / 10),
@@ -29,7 +30,7 @@ const RateNote: FC = () => {
           timeStyle: "short",
         }).format(new Date(rate.date)),
       })}
-    </Typography>
+    </Badge>
   );
 };
 
@@ -49,7 +50,7 @@ export const ModelsPanel: FC = () => {
 
   return (
     <div className="flex flex-col gap-block">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <Typography variant="title-3" weight="semibold" render={<h3 />}>
           {t("pages.developers.models.title")}
         </Typography>
@@ -58,7 +59,7 @@ export const ModelsPanel: FC = () => {
         </Typography>
         <RateNote />
       </div>
-      <ul className={hasChoice ? "grid gap-3 md:grid-cols-2" : "max-w-xl"}>
+      <ul className={hasChoice ? "grid gap-4 md:grid-cols-2" : "max-w-xl"}>
         {models.map((model) => (
           <li key={model.name}>
             <ModelCard

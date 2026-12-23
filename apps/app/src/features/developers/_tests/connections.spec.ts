@@ -127,6 +127,7 @@ test("a user manages a connected tool and makes a key for their own code", async
   await page.goto("/developers/keys");
   await expect(page).toHaveURL(/\/developers$/);
   const laptop = page.locator('[data-api-key="k1"]');
+  await expect(laptop).toContainText("۲۵۰ توکن");
   await expect(laptop).toContainText("≈ ۲۷٬۵۰۰ تومان");
   await expect(laptop.getByRole("progressbar")).toHaveAttribute(
     "aria-valuenow",

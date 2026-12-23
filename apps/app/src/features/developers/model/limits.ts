@@ -11,12 +11,6 @@ export function isDailyAboveMonthly(
   );
 }
 
-/** A per-1M-token rate in dollars. */
-export function formatRatePerMillion(rateUsdmicro: number): string {
-  const dollars = rateUsdmicro / 1_000_000;
-  return `$${dollars.toFixed(dollars < 1 ? 3 : 2)}`;
-}
-
 /** Converts micro-dollars to localized Toman using `irrPerUsd` (1 Toman = 10 IRR). */
 export function formatTomanFromUsdmicro(
   usdmicro: number | null | undefined,

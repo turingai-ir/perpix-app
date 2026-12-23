@@ -34,15 +34,26 @@ export const UsageBreakdown: FC<Props> = ({ title, total, rows }) => {
               <Typography variant="subhead" truncate render={<span />}>
                 <bdi>{row.label}</bdi>
               </Typography>
-              <Typography
-                variant="subhead"
-                weight="semibold"
-                numeric
-                className="shrink-0"
-                render={<span />}
-              >
-                {money.format(row.charged)}
-              </Typography>
+              <div className="flex shrink-0 flex-col items-end tabular-nums">
+                <Typography
+                  variant="subhead"
+                  weight="semibold"
+                  numeric
+                  render={<span />}
+                >
+                  {money.formatPrimary(row.charged)}
+                </Typography>
+                {money.formatSecondary(row.charged) && (
+                  <Typography
+                    variant="caption"
+                    tone="muted"
+                    numeric
+                    render={<span />}
+                  >
+                    {money.formatSecondary(row.charged)}
+                  </Typography>
+                )}
+              </div>
             </div>
             <Progress
               aria-label={row.label}

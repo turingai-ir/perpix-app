@@ -1,6 +1,11 @@
 import type { FC } from "react";
 import { NavLink, useLocation } from "react-router";
-import { ActivityIcon, CpuIcon, PlugIcon } from "@animateicons/react/lucide";
+import {
+  ActivityIcon,
+  BookOpenIcon,
+  CpuIcon,
+  PlugIcon,
+} from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
@@ -10,8 +15,8 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useApiKeys } from "../hooks/use-api-keys";
 import { useMoney } from "../hooks/use-money";
-import { ToolPicker } from "./connect/tool-picker";
 import { ConnectionsPanel } from "./connections/connections-panel";
+import { GuidePanel } from "./guide/guide-panel";
 import { ModelsPanel } from "./models/models-panel";
 import { UsagePanel } from "./usage/usage-panel";
 
@@ -33,10 +38,15 @@ const TABS = [
     labelKey: "pages.developers.tabs.models",
     Icon: CpuIcon,
   },
+  {
+    to: developers.connect.root.path,
+    labelKey: "pages.developers.tabs.guide",
+    Icon: BookOpenIcon,
+  },
 ] as const;
 
 const TAB_LINK_CLASS =
-  "focus-ring flex min-h-touch flex-1 items-center justify-center gap-2 rounded-control px-3 text-subhead font-semibold text-muted-foreground transition-colors duration-(--duration-press) hover-capable:hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-raised motion-reduce:transition-none sm:flex-none sm:px-4";
+  "focus-ring flex min-h-touch flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control px-3 text-subhead font-semibold text-muted-foreground transition-colors duration-(--duration-press) hover-capable:hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-raised motion-reduce:transition-none sm:flex-none sm:px-4";
 
 const Balance: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -45,21 +55,31 @@ const Balance: FC = () => {
   const money = useMoney();
 
   let balance = t("pages.profile.finance.loading");
+  let tomanHint: string | null = null;
   if (wallet.isError) balance = t("pages.profile.finance.unavailable");
-  if (wallet.isSuccess) balance = money.format(wallet.data?.balance_usdmicro);
+  if (wallet.isSuccess) {
+    balance = money.formatPrimary(wallet.data?.balance_usdmicro);
+    tomanHint = money.formatSecondary(wallet.data?.balance_usdmicro);
+  }
 
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div>
+    <div className="flex items-center justify-between gap-4 rounded-card glass-flat px-4 py-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+      <div className="flex flex-col">
         <Typography variant="caption" tone="muted">
           {t("pages.developers.balance")}
         </Typography>
         <Typography variant="headline" weight="semibold" numeric>
           {balance}
         </Typography>
+        {tomanHint && (
+          <Typography variant="caption" tone="muted" numeric>
+            {tomanHint}
+          </Typography>
+        )}
       </div>
       <Button
-        variant="outline"
+        variant="tinted"
+        size="sm"
         disabled={!wallet.isSuccess}
         onClick={() => openWalletCharge(undefined, "2000")}
       >
@@ -89,7 +109,7 @@ export const DevelopersPage: FC = () => {
 
       <nav
         aria-label={t("pages.developers.tabs.label")}
-        className="flex gap-1 rounded-card glass-flat p-1"
+        className="flex gap-1 overflow-x-auto rounded-card glass-flat p-1"
       >
         {TABS.map(({ to, labelKey, Icon }) => (
           <NavLink
@@ -106,7 +126,7 @@ export const DevelopersPage: FC = () => {
       </nav>
 
       {pathname === developers.path && <ConnectionsPanel />}
-      {pathname === developers.connect.root.path && <ToolPicker />}
+      {pathname === developers.connect.root.path && <GuidePanel />}
       {pathname === developers.models.path && <ModelsPanel />}
       {pathname === developers.usage.path && <UsageTab />}
     </div>

@@ -21,7 +21,7 @@ interface Props {
 
 const SpendChart: FC<Props> = ({ daily, days, now }) => {
   const { t, i18n } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const { irrPerUsd, unit } = useMoney();
+  const { unit } = useMoney();
   const title = t("pages.developers.usage.chartTitle", { unit });
   const points = spendByDay(daily, days, now);
   const dayFormat = new Intl.DateTimeFormat(i18n.language, {
@@ -48,7 +48,7 @@ const SpendChart: FC<Props> = ({ daily, days, now }) => {
             {
               label: title,
               data: points.map(({ usdmicro }) =>
-                Number(limitToInput(usdmicro, irrPerUsd)),
+                Number(limitToInput(usdmicro)),
               ),
               backgroundColor: "rgba(139, 92, 246, 0.75)",
               borderRadius: 6,

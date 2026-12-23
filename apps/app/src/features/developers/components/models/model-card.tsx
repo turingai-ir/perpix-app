@@ -28,16 +28,23 @@ export const ModelCard: FC<Props> = ({ model, connectPath }) => {
     <Card
       variant="flat"
       data-model={model.public_id}
-      className="flex h-full flex-col gap-3"
+      className="flex h-full flex-col gap-4"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <Typography variant="headline" weight="semibold" render={<h4 />}>
-            {model.display_name || model.public_id}
-          </Typography>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Typography variant="headline" weight="semibold" render={<h4 />}>
+              {model.display_name || model.public_id}
+            </Typography>
+            {model.failover_available && (
+              <Badge variant="tinted" size="sm">
+                {t("pages.developers.models.failover")}
+              </Badge>
+            )}
+          </div>
           <code
             dir="ltr"
-            className="block truncate text-caption text-muted-foreground select-all"
+            className="mt-1 block truncate text-caption text-muted-foreground select-all"
           >
             {model.public_id}
           </code>
@@ -49,14 +56,13 @@ export const ModelCard: FC<Props> = ({ model, connectPath }) => {
           variant="ghost"
         />
       </div>
-      {model.failover_available && (
-        <Badge variant="tinted" size="sm" className="self-start">
-          {t("pages.developers.models.failover")}
-        </Badge>
-      )}
       <ModelPrices pricing={model.customer_pricing} />
       {long && above != null && (
-        <Typography variant="caption" tone="muted">
+        <Typography
+          variant="caption"
+          tone="muted"
+          className="rounded-control bg-muted/40 p-2 leading-relaxed"
+        >
           {t("pages.developers.models.longContext", {
             above: new Intl.NumberFormat(i18n.language).format(above),
             input: money.format(long.input),
@@ -70,7 +76,7 @@ export const ModelCard: FC<Props> = ({ model, connectPath }) => {
           className={buttonVariants({
             variant: "outline",
             size: "sm",
-            className: "mt-auto self-end",
+            className: "mt-auto w-full sm:w-auto sm:self-end",
           })}
         >
           {t("pages.developers.models.connect")}
