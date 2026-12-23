@@ -12,10 +12,10 @@ import {
   TerminalIcon,
 } from "@animateicons/react/lucide";
 import { cn } from "@perpix/ui/lib/utils";
-import type { ToolSnippetId } from "../model/snippets";
+import type { ToolId } from "../model/tools";
 
 const TOOL_ICON_MAP: Record<
-  ToolSnippetId,
+  ToolId,
   ComponentType<{ className?: string; "aria-hidden"?: boolean }>
 > = {
   "claude-code": TerminalIcon,
@@ -31,7 +31,7 @@ const TOOL_ICON_MAP: Record<
 };
 
 interface ToolIconProps {
-  tool: ToolSnippetId;
+  tool: ToolId;
   active?: boolean;
   className?: string;
 }

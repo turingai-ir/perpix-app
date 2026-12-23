@@ -5,8 +5,8 @@ import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { TOOL_GROUPS } from "../../model/connect-tools";
-import { getToolOption } from "../../model/snippets";
+import { useMemberPath } from "../../hooks/use-member-path";
+import { TOOL_GROUPS, TOOLS } from "../../model/tools";
 import { CustomKeyButton } from "../connections/custom-key-button";
 import { ToolIcon } from "../tool-icon";
 
@@ -14,6 +14,7 @@ export const ToolPicker: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   // Keeps "?model=" from the models tab.
   const { search } = useLocation();
+  const { isMember, memberPath } = useMemberPath();
 
   return (
     <div className="flex flex-col gap-section">
@@ -44,24 +45,22 @@ export const ToolPicker: FC = () => {
             {group.tools.map((tool) => (
               <li key={tool}>
                 <Link
-                  to={{
-                    pathname: generatePath(
-                      APP_ROUTES_KEY.developers.connect.tool.path,
-                      { tool },
-                    ),
-                    search,
-                  }}
+                  to={memberPath(
+                    generatePath(APP_ROUTES_KEY.developers.connect.tool.path, {
+                      tool,
+                    }) + search,
+                  )}
                   className="flex h-full pressable items-center gap-2 rounded-card glass-flat p-3 focus-ring transition-colors hover-capable:hover:border-primary/40"
                 >
                   <ToolIcon tool={tool} />
                   <span dir="ltr" className="text-footnote font-semibold">
-                    {getToolOption(tool).label}
+                    {TOOLS[tool].label}
                   </span>
                 </Link>
               </li>
             ))}
           </ul>
-          {group.id === "code" && <CustomKeyButton />}
+          {group.id === "code" && isMember && <CustomKeyButton />}
         </section>
       ))}
     </div>

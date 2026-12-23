@@ -12,7 +12,7 @@ import { useApiKeys } from "../hooks/use-api-keys";
 import { useMoney } from "../hooks/use-money";
 import { ToolPicker } from "./connect/tool-picker";
 import { ConnectionsPanel } from "./connections/connections-panel";
-import { ModelsPanel } from "./models-panel";
+import { ModelsPanel } from "./models/models-panel";
 import { UsagePanel } from "./usage/usage-panel";
 
 const { developers } = APP_ROUTES_KEY;

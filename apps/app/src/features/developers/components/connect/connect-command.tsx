@@ -8,29 +8,24 @@ import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import {
-  connectShells,
-  relaunchCommand,
-  setupFields,
-} from "../../model/connect-tools";
-import {
-  buildToolSnippet,
-  detectShell,
-  resolveShellForTool,
-  type ShellKind,
-  type ToolSnippetId,
-} from "../../model/snippets";
+  detectTerminal,
+  type Terminal,
+  type ToolId,
+  TOOLS,
+} from "../../model/tools";
 import { CopyButton } from "../copy-button";
+import { CommandBlock } from "./command-block";
 
-const SHELL_LABEL_KEYS: Record<ShellKind, string> = {
+const TERMINAL_LABEL_KEYS: Record<Terminal, string> = {
   bash: "pages.developers.connect.shellUnix",
   powershell: "pages.developers.connect.shellWindows",
-  config: "pages.developers.quickstart.shellConfig",
 };
 
 interface Props {
-  tool: ToolSnippetId;
+  tool: ToolId;
   apiKey: string;
   model: string;
+  fastModel: string;
   onCopied: () => void;
 }
 
@@ -39,22 +34,22 @@ export const ConnectCommand: FC<Props> = ({
   tool,
   apiKey,
   model,
+  fastModel,
   onCopied,
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const [picked, setPicked] = useState<ShellKind>(detectShell);
-  const shell = resolveShellForTool(tool, picked);
-  const shells = connectShells(tool);
-  const fields = setupFields(tool, apiKey, model);
+  const [terminal, setTerminal] = useState<Terminal>(detectTerminal);
+  const { terminals, setup } = TOOLS[tool];
+  const result = setup({ apiKey, model, fastModel, terminal });
   const copyLabels = {
-    label: t("pages.developers.quickstart.copyValue"),
-    copiedLabel: t("pages.developers.quickstart.copiedCode"),
+    label: t("pages.developers.connect.copyValue"),
+    copiedLabel: t("pages.developers.connect.copied"),
   };
 
-  if (fields) {
+  if (result.kind === "fields") {
     return (
       <dl className="flex flex-col gap-2">
-        {fields.map((field) => (
+        {result.fields.map((field) => (
           <div
             key={field.label}
             className="flex items-center justify-between gap-3 rounded-control border border-border/60 bg-muted p-3"
@@ -80,53 +75,42 @@ export const ConnectCommand: FC<Props> = ({
     );
   }
 
-  const snippet = buildToolSnippet(tool, apiKey, model, shell);
-  const relaunch = relaunchCommand(tool, shell);
-
   return (
     <div className="flex flex-col gap-3">
-      {shells.length > 1 && (
+      {terminals.length > 1 && (
         <ToggleGroup
           className="self-start"
           size="sm"
           aria-label={t("pages.developers.connect.shellLabel")}
-          value={[shell]}
+          value={[terminal]}
           onValueChange={(value) => {
-            if (value[0]) setPicked(value[0] as ShellKind);
+            if (value[0]) setTerminal(value[0] as Terminal);
           }}
         >
-          {shells.map((kind) => (
+          {terminals.map((kind) => (
             <ToggleGroupItem key={kind} value={kind}>
-              {t(SHELL_LABEL_KEYS[kind])}
+              {t(TERMINAL_LABEL_KEYS[kind])}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
       )}
-      <pre
-        dir="ltr"
-        tabIndex={0}
-        aria-label={t("pages.developers.connect.commandLabel")}
-        onCopy={onCopied}
-        className="max-h-60 overflow-auto rounded-control border border-border/60 bg-muted p-3 text-start text-caption leading-relaxed focus-ring select-text"
-      >
-        <code>{snippet}</code>
-      </pre>
+      <CommandBlock text={result.text} onCopy={onCopied} />
       <CopyButton
-        value={snippet}
-        label={t("pages.developers.quickstart.copyCode")}
+        value={result.text}
+        label={t("pages.developers.connect.copyCommand")}
         copiedLabel={copyLabels.copiedLabel}
         variant="tinted"
         size="lg"
         onCopied={onCopied}
       />
-      {relaunch && (
+      {result.relaunch && (
         <Typography variant="footnote" tone="muted">
           {t("pages.developers.connect.relaunch")}{" "}
           <code
             dir="ltr"
             className="rounded-control bg-muted px-2 break-all select-all"
           >
-            {relaunch}
+            {result.relaunch}
           </code>
         </Typography>
       )}

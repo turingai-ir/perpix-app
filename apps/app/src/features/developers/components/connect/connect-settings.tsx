@@ -22,19 +22,10 @@ import { KEY_EXPIRY_OPTIONS } from "../../model/presets";
 interface Props {
   settings: ConnectionSettings;
   onChange: (settings: ConnectionSettings) => void;
-  modelIds: readonly string[];
-  model: string;
-  onModelChange: (model: string) => void;
 }
 
 /** The daily cap stays in sight, because it can stop an agent mid-task; the rest is folded away. */
-export const ConnectSettings: FC<Props> = ({
-  settings,
-  onChange,
-  modelIds,
-  model,
-  onModelChange,
-}) => {
+export const ConnectSettings: FC<Props> = ({ settings, onChange }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const money = useMoney();
 
@@ -103,27 +94,6 @@ export const ConnectSettings: FC<Props> = ({
                   ))}
                 </div>
               </fieldset>
-              {modelIds.length > 1 && (
-                <fieldset>
-                  <legend className="mb-2 text-footnote font-medium">
-                    {t("pages.developers.quickstart.modelPickerLabel")}
-                  </legend>
-                  <div className="flex flex-wrap gap-2">
-                    {modelIds.map((id) => (
-                      <Chip
-                        key={id}
-                        dir="ltr"
-                        variant={id === model ? "tinted" : "flat"}
-                        aria-pressed={id === model}
-                        size="sm"
-                        onClick={() => onModelChange(id)}
-                      >
-                        {id}
-                      </Chip>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
             </div>
           </AccordionContent>
         </AccordionItem>

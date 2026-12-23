@@ -5,22 +5,22 @@ import {
   type ConnectionSettings,
   defaultConnectionSettings,
 } from "../model/connect-defaults";
-import { getToolOption, type ToolSnippetId } from "../model/snippets";
+import { cheapestModelId, FALLBACK_MODEL } from "../model/models";
+import { type ToolId, TOOLS } from "../model/tools";
 import { createKeyErrorKey } from "./create-key-error";
 import { useApiKeys } from "./use-api-keys";
 import { useGatewayModels } from "./use-gateway-models";
 
 /** Setting up one tool: its settings, the key made for it, and the model its command names. */
-export function useConnectTool(tool: ToolSnippetId) {
+export function useConnectTool(tool: ToolId) {
   const [searchParams] = useSearchParams();
   const keys = useApiKeys();
-  const modelIds = (useGatewayModels().data ?? []).map(
-    (model) => model.public_id ?? model.name,
-  );
+  const models = useGatewayModels().data ?? [];
   const [settings, setSettings] = useState<ConnectionSettings>(() =>
-    defaultConnectionSettings(getToolOption(tool).label),
+    defaultConnectionSettings(TOOLS[tool].label),
   );
   const [pickedModel, setPickedModel] = useState(searchParams.get("model"));
+  const [pickedFastModel, setPickedFastModel] = useState<string | null>(null);
   const [created, setCreated] = useState<{
     uuid: string;
     token: string;
@@ -28,6 +28,8 @@ export function useConnectTool(tool: ToolSnippetId) {
   const [copied, setCopied] = useState(false);
   const [errorKey, setErrorKey] =
     useState<ReturnType<typeof createKeyErrorKey>>(null);
+
+  const model = pickedModel ?? models[0]?.public_id ?? FALLBACK_MODEL;
 
   // The key is shown once only, so a reload before copying it would lose it.
   useEffect(() => {
@@ -42,7 +44,7 @@ export function useConnectTool(tool: ToolSnippetId) {
     try {
       setCreated(
         await keys.createKey({
-          name: settings.name.trim() || getToolOption(tool).label,
+          name: settings.name.trim() || TOOLS[tool].label,
           dailyLimit: settings.dailyCap ?? undefined,
           expiresInDays: settings.expiresInDays,
         }),
@@ -55,9 +57,11 @@ export function useConnectTool(tool: ToolSnippetId) {
   return {
     settings,
     setSettings,
-    modelIds,
-    model: pickedModel ?? modelIds[0] ?? "claude-haiku-5-5",
+    modelIds: models.map((model) => model.public_id),
+    model,
     setModel: setPickedModel,
+    fastModel: pickedFastModel ?? cheapestModelId(models) ?? model,
+    setFastModel: setPickedFastModel,
     created,
     create,
     isCreating: keys.isCreating,

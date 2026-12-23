@@ -23,6 +23,13 @@ const NO_AUTO_RECOVERY_PATHS = [
   "password-changes",
 ];
 
+/** Reads that visitors see before signing in, such as prices on public pages. */
+const PUBLIC_READS: readonly string[] = [
+  "/api/v1/user/subscription/plans",
+  "/api/v1/llm-gateway/models",
+  "/api/v1/currency-exchange-rate",
+];
+
 const startsWithAny = (pathname: string, names: string[]) =>
   names.some((name) => pathname.startsWith(`${AUTH_PREFIX}${name}`)) &&
   // "logout" must not match "logout-all"
@@ -39,10 +46,9 @@ export function createAuthorizedFetch(
   return async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init);
     const { pathname } = new URL(request.url);
-    const publicPlans =
-      request.method === "GET" &&
-      pathname === "/api/v1/user/subscription/plans";
-    if (publicPlans || startsWithAny(pathname, COOKIE_OR_PUBLIC_AUTH_PATHS)) {
+    const isPublicRead =
+      request.method === "GET" && PUBLIC_READS.includes(pathname);
+    if (isPublicRead || startsWithAny(pathname, COOKIE_OR_PUBLIC_AUTH_PATHS)) {
       return innerFetch(request);
     }
 

@@ -17,33 +17,43 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useConnectTool } from "../../hooks/use-connect-tool";
 import { useHandheld } from "../../hooks/use-handheld";
-import { isToolId } from "../../model/connect-tools";
-import {
-  getToolOption,
-  TOOL_TIPS,
-  type ToolSnippetId,
-} from "../../model/snippets";
+import { isToolId, type Tool, type ToolId, TOOLS } from "../../model/tools";
 import { ToolIcon } from "../tool-icon";
 import { ConnectCommand } from "./connect-command";
 import { ConnectSettings } from "./connect-settings";
 import { ConnectionWatch } from "./connection-watch";
 import { DesktopHandoff } from "./desktop-handoff";
 import { LowBalanceNotice } from "./low-balance-notice";
+import { ModelChoice } from "./model-choice";
 
-const ConnectSteps: FC<{ tool: ToolSnippetId }> = ({ tool }) => {
+const ConnectSteps: FC<{ tool: ToolId }> = ({ tool }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const connect = useConnectTool(tool);
-  const { label } = getToolOption(tool);
+  const { label, tips, usesFastModel }: Tool = TOOLS[tool];
 
   if (!connect.created) {
     return (
       <Card variant="flat" className="flex flex-col gap-block">
+        {connect.modelIds.length > 1 && (
+          <ModelChoice
+            label={t("pages.developers.connect.model")}
+            modelIds={connect.modelIds}
+            value={connect.model}
+            onChange={connect.setModel}
+          />
+        )}
+        {connect.modelIds.length > 1 && usesFastModel && (
+          <ModelChoice
+            label={t("pages.developers.connect.fastModel")}
+            hint={t("pages.developers.connect.fastModelHint")}
+            modelIds={connect.modelIds}
+            value={connect.fastModel}
+            onChange={connect.setFastModel}
+          />
+        )}
         <ConnectSettings
           settings={connect.settings}
           onChange={connect.setSettings}
-          modelIds={connect.modelIds}
-          model={connect.model}
-          onModelChange={connect.setModel}
         />
         {connect.errorKey && (
           <Alert variant="destructive" surface="solid" role="alert">
@@ -77,6 +87,7 @@ const ConnectSteps: FC<{ tool: ToolSnippetId }> = ({ tool }) => {
         tool={tool}
         apiKey={connect.created.token}
         model={connect.model}
+        fastModel={connect.fastModel}
         onCopied={connect.markCopied}
       />
       <ConnectionWatch keyUuid={connect.created.uuid} toolLabel={label} />
@@ -87,9 +98,9 @@ const ConnectSteps: FC<{ tool: ToolSnippetId }> = ({ tool }) => {
           </AccordionTrigger>
           <AccordionContent>
             <ul className="flex list-disc flex-col gap-2 ps-4 text-footnote text-muted-foreground">
-              {(TOOL_TIPS[tool] ?? []).map((tip) => (
+              {tips.map((tip) => (
                 <li key={tip}>
-                  {t(`pages.developers.quickstart.tools.${tool}.${tip}`)}
+                  {t(`pages.developers.connect.tips.${tool}.${tip}`)}
                 </li>
               ))}
               <li>{t("pages.developers.connect.helpErrors")}</li>
@@ -112,7 +123,7 @@ export const ConnectToolPage: FC = () => {
       <Navigate to={APP_ROUTES_KEY.developers.connect.root.path} replace />
     );
   }
-  const { label } = getToolOption(tool);
+  const { label } = TOOLS[tool];
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-block px-4 pt-16 pb-24 md:px-6 lg:py-6">

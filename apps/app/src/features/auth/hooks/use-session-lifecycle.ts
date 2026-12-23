@@ -44,7 +44,11 @@ export function useSessionLifecycle() {
     () =>
       onSessionEnded((reason) => {
         endedReason.current = reason;
-        if (reason === "expired") {
+        // A visitor's first session check also ends as expired; they had none.
+        if (
+          reason === "expired" &&
+          previousStatus.current === "authenticated"
+        ) {
           toast.info(t("features.auth.toasts.sessionEnded"));
         }
       }),
