@@ -157,6 +157,12 @@ export default defineConfig(({ mode }) => {
           codeSplitting: {
             groups: [
               {
+                // Vite's preload helper is used by the entry: it must not land in a lazy library's chunk.
+                name: "runtime",
+                test: /vite[\\/]preload-helper/,
+                priority: 40,
+              },
+              {
                 // Cache the React runtime separately.
                 name: "react-vendor",
                 test: /node_modules[\\/]react(?:-dom|-router)?[\\/]/,
@@ -164,8 +170,38 @@ export default defineConfig(({ mode }) => {
               },
               {
                 name: "ui-vendor",
-                test: /node_modules[\\/](?:@base-ui|@radix-ui|@animateicons|vaul)[\\/]/,
+                test: /node_modules[\\/](?:@base-ui|@radix-ui|vaul)[\\/]/,
                 priority: 25,
+              },
+              {
+                // Apart from ui-vendor so neither chunk passes the 500 kB budget.
+                name: "icons-vendor",
+                test: /node_modules[\\/]@animateicons[\\/]/,
+                priority: 25,
+              },
+              {
+                // The studio's media libraries, split for the same budget.
+                name: "mp3-encoder",
+                test: /node_modules[\\/]@mediabunny[\\/]mp3-encoder[\\/]/,
+                priority: 25,
+              },
+              {
+                name: "mediabunny",
+                test: /node_modules[\\/]mediabunny[\\/]/,
+                // Above mp3-encoder, which would otherwise take it as a dependency.
+                priority: 26,
+              },
+              // Split by hand: `maxSize` cuts import cycles apart and the chunks then fail to load.
+              // A group takes its dependencies with it, so a higher one never imports a lower one.
+              {
+                name: "mediabunny-core",
+                test: /node_modules[\\/]mediabunny[\\/].*[\\/]codec\.js$/,
+                priority: 27,
+              },
+              {
+                name: "mediabunny-sample",
+                test: /node_modules[\\/]mediabunny[\\/].*[\\/]sample\.js$/,
+                priority: 28,
               },
               {
                 // Apart from ui-vendor so neither chunk passes the 500 kB budget.

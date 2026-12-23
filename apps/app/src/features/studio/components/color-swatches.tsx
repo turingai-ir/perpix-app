@@ -1,7 +1,11 @@
 import { useState } from "react";
 
 import { Button } from "@perpix/ui/components/button";
-import { ToolbarButton, ToolbarGroup } from "@perpix/ui/components/toolbar";
+import {
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+} from "@perpix/ui/components/toolbar";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { PALETTE, PALETTE_NAMES } from "../model/palette";
@@ -62,12 +66,15 @@ export function ColorSwatchesPanel({
       }
     >
       <div className="flex flex-col gap-block">
-        <ToolbarGroup
-          aria-label={label}
-          className="grid grid-cols-8 justify-items-center"
-        >
-          {swatches}
-        </ToolbarGroup>
+        {/* The swatches are toolbar buttons, which need a toolbar around them: the dock's is not one for this panel. */}
+        <Toolbar variant="plain" aria-label={label} className="w-full">
+          <ToolbarGroup
+            aria-label={label}
+            className="grid w-full grid-cols-8 justify-items-center"
+          >
+            {swatches}
+          </ToolbarGroup>
+        </Toolbar>
         <label className="flex min-h-11 items-center justify-between gap-3">
           <Typography variant="subhead">
             {t("features.studio.background.custom")}

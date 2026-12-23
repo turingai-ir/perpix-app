@@ -1,5 +1,9 @@
 import type { FC } from "react";
-import { DownloadIcon, ImageIcon as ImageIcon, VideoIcon } from "@animateicons/react/lucide";
+import {
+  DownloadIcon,
+  ImageIcon as ImageIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
 
 import { buttonVariants } from "@perpix/ui/components/button";
 import {
@@ -195,7 +199,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
                 ),
               )}
             >
-              <DownloadIcon />
+              <DownloadIcon aria-hidden="true" />
               {t("common.download")}
             </a>
           </div>

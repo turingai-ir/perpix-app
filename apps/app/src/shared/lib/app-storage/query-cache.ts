@@ -33,8 +33,19 @@ const serializeKey = (queryKey: QueryKey): string => {
 /** Who is signed in must come from the server on every load, never from what this device saw last. */
 const ACCOUNT_IDENTITY_PATH = "/api/v1/user/me";
 
+/**
+ * Studio queries that read this device or load code resources: they never go stale, so a restored answer would
+ * stop them from running again, losing an unsaved draft or leaving the icons unloaded.
+ */
+const STUDIO_LOCAL_QUERIES = new Set(["draft", "object-resources"]);
+
 export function isPersistableQueryKey(queryKey: QueryKey): boolean {
   if (queryKey.includes(ACCOUNT_IDENTITY_PATH)) return false;
+  if (
+    queryKey[0] === "studio-v2" &&
+    STUDIO_LOCAL_QUERIES.has(String(queryKey[1]))
+  )
+    return false;
   const serialized = serializeKey(queryKey);
   if (!serialized) return false;
   return !BLOCKED_QUERY_KEY_RE.test(serialized);

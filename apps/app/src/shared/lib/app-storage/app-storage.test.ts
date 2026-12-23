@@ -84,4 +84,11 @@ describe("app-storage (isolated stores + per-key versioning)", () => {
       false,
     );
   });
+
+  it("never keeps the studio queries that must run again on every load", () => {
+    expect(isPersistableQueryKey(["studio-v2", "draft", "a"])).toBe(false);
+    expect(isPersistableQueryKey(["studio-v2", "object-resources"])).toBe(
+      false,
+    );
+  });
 });

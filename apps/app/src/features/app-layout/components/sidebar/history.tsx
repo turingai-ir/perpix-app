@@ -123,6 +123,8 @@ export default function AppLayoutSidebarHistory() {
             aria-disabled={isFetchingNextPage}
             onClick={(event) => {
               setAnimateEntry(event.detail > 0);
+              // Asking for more must show it, not fold it behind "show all".
+              setExpanded(true);
               if (!isFetchingNextPage) void fetchNextPage();
             }}
           >
