@@ -134,13 +134,13 @@ test("a user manages a connected tool and makes a key for their own code", async
     "250000",
   );
 
-  // Renaming must not round the untouched limit to whole Toman.
+  // Renaming must not round the untouched limit to whole tokens.
   await laptop.click();
   // Toasts are dialogs too.
   const dialog = page.locator('[role="dialog"]:not([data-slot="toast"])');
   await expect(dialog).toContainText("9X2k");
   await dialog.getByRole("button", { name: "تغییر نام و سقف" }).click();
-  await expect(dialog.getByLabel(/سقف روزانه/)).toHaveValue("110000");
+  await expect(dialog.getByLabel(/سقف روزانه/)).toHaveValue("1000");
   await dialog.getByLabel("نام کلید").fill("laptop-pro");
   await dialog.getByRole("button", { name: "ذخیره تغییرات" }).click();
   await expect(laptop).toContainText("laptop-pro");
@@ -153,7 +153,7 @@ test("a user manages a connected tool and makes a key for their own code", async
   await expect(page).toHaveURL(/\/developers\/connect$/);
   await page.getByRole("button", { name: CUSTOM_KEY }).click();
   await dialog.getByLabel("نام کلید").fill("ci");
-  await dialog.getByLabel(/سقف روزانه/).fill("۵۵۰۰۰");
+  await dialog.getByLabel(/سقف روزانه/).fill("۵۰۰");
   await dialog.getByRole("button", { name: "ساخت کلید" }).click();
   await expect(dialog).toContainText("test-secret-key");
   expect(sent.at(-1)).toMatchObject({
