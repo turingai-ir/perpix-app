@@ -12,8 +12,8 @@ export const saveNativeFile = async (blob: Blob, name: string) =>
 export const shareNativeFile = async (blob: Blob, name: string) =>
   (await import("./native-files")).shareNativeFile(blob, name);
 
-export const downloadNativeUrl = async (url: string) =>
-  (await import("./native-files")).downloadNativeUrl(url);
+export const startNativeDownload = async (url: string) =>
+  (await import("./native-download")).startNativeDownload(url);
 
 /** Does nothing in a browser, which looks after its own cookies. */
 export async function persistCookies() {
