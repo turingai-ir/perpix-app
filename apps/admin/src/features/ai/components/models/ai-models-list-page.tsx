@@ -65,6 +65,8 @@ export function AiModelsListPage() {
         : filters.is_active === false || filters.is_active === "false"
           ? false
           : undefined,
+    inputType:
+      (filters.input_type as AiRegistryModelSupportedTypesEnum) || undefined,
     outputType:
       (filters.output_type as AiRegistryModelSupportedTypesEnum) || undefined,
     modelOwner:
@@ -112,6 +114,7 @@ export function AiModelsListPage() {
     search ||
     (filters.model_owner && filters.model_owner !== "ALL") ||
     filters.kind ||
+    filters.input_type ||
     filters.output_type ||
     filters.is_active !== undefined ||
     sort !== "-created_at",

@@ -18,6 +18,13 @@ interface AiModelsFiltersProps {
   onReset: () => void;
 }
 
+const MODEL_TYPE_OPTIONS = [
+  { value: "VIDEO", label: "ویدیو (VIDEO)" },
+  { value: "IMAGE", label: "تصویر (IMAGE)" },
+  { value: "AUDIO", label: "صدا (AUDIO)" },
+  { value: "TEXT", label: "متن (TEXT)" },
+];
+
 export function AiModelsFilters({
   search,
   sort,
@@ -31,8 +38,8 @@ export function AiModelsFilters({
   const { t } = useAppTranslate();
   return (
     <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7">
-        <div className="xl:col-span-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="sm:col-span-2">
           <SearchInput
             value={search}
             onChange={onSearch}
@@ -101,6 +108,21 @@ export function AiModelsFilters({
 
         <div>
           <SelectField
+            aria-label="نوع ورودی"
+            value={(filters.input_type as string) || "ALL"}
+            onValueChange={(val) =>
+              onFilter("input_type", !val || val === "ALL" ? "" : val)
+            }
+            options={[
+              { value: "ALL", label: "همه نوع ورودی‌ها" },
+              ...MODEL_TYPE_OPTIONS,
+            ]}
+            popupVariant="flat"
+          />
+        </div>
+
+        <div>
+          <SelectField
             aria-label="نوع خروجی"
             value={(filters.output_type as string) || "ALL"}
             onValueChange={(val) =>
@@ -108,10 +130,7 @@ export function AiModelsFilters({
             }
             options={[
               { value: "ALL", label: "همه نوع خروجی‌ها" },
-              { value: "VIDEO", label: "ویدیو (VIDEO)" },
-              { value: "IMAGE", label: "تصویر (IMAGE)" },
-              { value: "AUDIO", label: "صدا (AUDIO)" },
-              { value: "TEXT", label: "متن (TEXT)" },
+              ...MODEL_TYPE_OPTIONS,
             ]}
             popupVariant="flat"
           />
