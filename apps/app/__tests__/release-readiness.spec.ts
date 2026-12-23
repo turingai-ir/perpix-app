@@ -106,15 +106,15 @@ for (const viewport of [
       }
     });
     const routes = [
-      { path: "/", ready: "[data-dashboard-primary-action]" },
+      { path: "/", ready: "[data-dashboard-page] h2" },
       { path: "/gallery", ready: "h1" },
       { path: "/generation/image", ready: "[data-generation-intro]" },
       { path: "/generation/video", ready: "[data-video-cinema]" },
-      { path: "/profile/settings", ready: "[data-testid=identity-card]" },
-      { path: "/profile/payments", ready: "[data-finance-page=payments] h1" },
+      { path: "/profile/settings", ready: "main >> text=09120000000" },
+      { path: "/profile/payments", ready: "[data-finance-page=payments] h2" },
       {
         path: "/profile/wallet-transactions",
-        ready: "[data-finance-page=wallet] h1",
+        ready: "[data-finance-page=wallet] h2",
       },
       { path: `/payment/verify/${paymentId}`, ready: "h1" },
       { path: "/design-preview", ready: "h1" },
@@ -188,10 +188,20 @@ test.describe("mobile profile navigation", () => {
       await mockReadOnlyRoutes(page);
       await page.goto("/profile/settings");
 
-      const links = page.locator('header nav a[href^="/profile/"]');
+      const links = page
+        .getByRole("navigation", { name: "بخش‌های پروفایل" })
+        .getByRole("link");
       await expect(links).toHaveCount(3);
       for (const link of await links.all()) {
-        await expect(link).toBeInViewport({ ratio: 1 });
+        // The tabs are a horizontal scroller on narrow phones. Retry the scroll:
+        // the previous section may still be rendering and replace the tabs.
+        await expect(async () => {
+          await link.evaluate((element) =>
+            element.scrollIntoView({ block: "nearest", inline: "nearest" }),
+          );
+          // 0.99: the scroll offset is rounded to whole pixels.
+          await expect(link).toBeInViewport({ ratio: 0.99, timeout: 500 });
+        }).toPass();
         await link.tap();
         await expect(page).toHaveURL(
           new RegExp(`${await link.getAttribute("href")}$`),

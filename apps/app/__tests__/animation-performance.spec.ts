@@ -84,15 +84,25 @@ test("hidden and offscreen canvases stop drawing and resume", async ({
   });
   await placeholder.scrollIntoViewIfNeeded();
   await expect(background).toHaveAttribute("data-paused", "false");
+  // The background is drawn with PixiJS, so count its WebGL draw calls.
   await page.evaluate(() => {
-    const context = document.querySelector("canvas")!.getContext("2d")!;
-    const clear = context.clearRect.bind(context);
-    context.clearRect = (...args) => {
-      document.documentElement.dataset.canvasDraws = String(
-        Number(document.documentElement.dataset.canvasDraws ?? 0) + 1,
-      );
-      clear(...args);
-    };
+    for (const gl of [WebGLRenderingContext, WebGL2RenderingContext]) {
+      for (const name of ["drawArrays", "drawElements"] as const) {
+        const draw = gl.prototype[name] as (...args: unknown[]) => void;
+        gl.prototype[name] = function (
+          this: WebGLRenderingContext,
+          ...args: unknown[]
+        ) {
+          const canvas = this.canvas as HTMLCanvasElement;
+          if (canvas.closest("[data-neural-network]")) {
+            document.documentElement.dataset.canvasDraws = String(
+              Number(document.documentElement.dataset.canvasDraws ?? 0) + 1,
+            );
+          }
+          draw.apply(this, args);
+        };
+      }
+    }
   });
   await expect
     .poll(() =>

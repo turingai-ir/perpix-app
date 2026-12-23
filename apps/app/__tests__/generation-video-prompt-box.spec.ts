@@ -122,10 +122,7 @@ test("idle cinema animates a prism without a motion toggle", async ({
     "none",
   );
   await page.setViewportSize({ width: 768, height: 1024 });
-  const sidebar = page.locator('[data-slot="sheet-content"]');
-  await expect(sidebar).toBeVisible();
-  await sidebar.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(sidebar).toBeHidden();
+  // The sidebar is docked from tablet width up, so there is no drawer to close.
   await expect(cinema.locator("[data-video-preview-frame]")).toBeInViewport();
   expect(
     await page.evaluate(
@@ -299,7 +296,6 @@ test("a create-only video model has no redundant group button and keeps referenc
     path: ".artifacts/video-composer-references-desktop.png",
   });
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.getByRole("button", { name: "Close", exact: true }).click();
   await composer.scrollIntoViewIfNeeded();
   await expect(upload).toBeVisible();
   expect(
@@ -627,6 +623,8 @@ test.describe("video model picker on iPhone", () => {
     await page.getByRole("button", { name: /Kling/ }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    // The sheet slides up from below; measure it once it has arrived.
+    await expect(dialog).toBeInViewport({ ratio: 0.99 });
     const placement = await dialog.evaluate((element) => {
       const bounds = element.getBoundingClientRect();
       const viewport = window.visualViewport;
@@ -682,12 +680,12 @@ test("updates visible video prompt fields when the generation mode changes", asy
   ).toBeVisible();
   await expect(page.getByRole("combobox", { name: "وضوح تصویر" })).toBeHidden();
   await expect(page.getByRole("combobox", { name: "قاب تصویر" })).toBeHidden();
-  await expect(page.getByText("ویدیوهای مرجع", { exact: true })).toBeHidden();
+  await expect(page.getByText("ویدیوی مرجع", { exact: true })).toBeHidden();
 
   await page.getByRole("button", { name: "کنترل حرکت" }).click();
 
   await expect(
-    page.getByRole("heading", { name: "ویدیوهای مرجع" }),
+    page.getByRole("heading", { name: "ویدیوی مرجع" }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "تصاویر مرجع" }),
@@ -948,7 +946,7 @@ test("image studio fits a viewport with long sidebar history without generating"
   await page.screenshot({
     path: ".artifacts/release-readiness/image-studio-long-history.png",
   });
-  const sidebarScrolls = await page.locator("aside > div").evaluate((el) => {
+  const sidebarScrolls = await page.locator("aside nav").evaluate((el) => {
     el.scrollTop = 100;
     return el.scrollTop > 0;
   });
@@ -1046,10 +1044,6 @@ test("image studio searches models without generating", async ({ page }) => {
     fullPage: true,
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  const sidebar = page.locator('[data-slot="sheet-content"]');
-  await expect(sidebar).toBeVisible();
-  await sidebar.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(sidebar).toBeHidden();
   await expect(model).toBeVisible();
   expect(
     await page.evaluate(
@@ -1229,7 +1223,8 @@ test("refetches model metadata after an unclassified application failure", async
   await page.locator('button[type="submit"]').click();
 
   await expect.poll(() => modelDetailRequestCount).toBeGreaterThan(1);
-  await expect(page.getByText("provider target leaked")).toBeHidden();
+  // With no field to highlight, the server's message is shown, not swallowed.
+  await expect(page.getByText("provider target leaked")).toBeVisible();
 });
 
 test("does not lock the form for an unmapped application error", async ({
@@ -1243,7 +1238,10 @@ test("does not lock the form for an unmapped application error", async ({
 
   await expect(prompt).toBeEnabled();
   await expect(page.locator('button[type="submit"]')).toBeEnabled();
-  await expect(page.getByText("raw provider error")).toBeHidden();
+  // A 503 on a send carries a message written for the user.
+  await expect(
+    page.getByRole("heading", { name: "raw provider error" }),
+  ).toBeVisible();
 });
 
 test("connects canonical validation paths to form fields without leaking provider targets", async ({
@@ -1452,7 +1450,12 @@ test("does not restore the prompt after a successful generation", async ({
 }) => {
   await mockApi(page, [
     {
-      ai_model_config: { mode: "text_to_video", prompt: "Completed video" },
+      // A success without media counts as "produced nothing" and is restored.
+      ai_model_config: {
+        mode: "text_to_video",
+        prompt: "Completed video",
+        videos_generated: ["33333333-3333-4333-8333-333333333333"],
+      },
       ai_model_uuid: MODEL_UUID,
       ai_provider_uuid: "provider-1",
       ai_generation_request_uuid: "request-1",
@@ -1695,6 +1698,15 @@ async function mockApi(page: Page, taskMessages: unknown[] = []) {
           ...getModelDetail(),
         }),
       });
+      return;
+    }
+
+    // Only prices the current settings; it changes nothing.
+    if (
+      request.method() === "POST" &&
+      url.pathname === "/api/v1/ai-task/estimate"
+    ) {
+      await route.fulfill({ json: { estimated_cost_usdmicro: 1_000 } });
       return;
     }
 

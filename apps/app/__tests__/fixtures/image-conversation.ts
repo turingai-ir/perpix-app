@@ -222,6 +222,12 @@ export const test = base.extend<{ imageConversationApi: ImageConversationApi }>(
           return;
         }
 
+        // Only prices the current settings; it changes nothing.
+        if (request.method() === "POST" && path === "/ai-task/estimate") {
+          await route.fulfill({ json: { estimated_cost_usdmicro: 1_000 } });
+          return;
+        }
+
         if (
           request.method() === "POST" &&
           path === "/file-manager/files/presigned-urls"

@@ -108,7 +108,7 @@ for (const width of [375, 768, 1440]) {
     await mockHistory(page);
     await page.goto("/generation/image");
     if (width < 1024) {
-      await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
+      await page.getByRole("button", { name: "منو", exact: true }).click();
     }
     const items = page.locator("[data-sidebar-history-item]");
     await expect(items).toHaveCount(5);

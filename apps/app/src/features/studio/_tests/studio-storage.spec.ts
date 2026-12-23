@@ -19,13 +19,12 @@ const design = (uuid: string, title: string): MockDesign => ({
   height: 1080,
 });
 
-/** Leaves a design's local data as an earlier visit would have, on a page that does not sweep. */
+/** Leaves a design's local data as an earlier visit would have; call it on the page `reset` opened, which does not sweep. */
 const leave = async (
   page: Page,
   id: string,
   expireAt: number | null = null,
 ) => {
-  await page.goto("/");
   await page.evaluate(
     async ([local, designId, ends]) => {
       const { localStore } = await import(/* @vite-ignore */ local as string);

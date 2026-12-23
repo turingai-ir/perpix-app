@@ -83,6 +83,9 @@ for (const viewport of [
         placeholders.first().locator('[data-slot="skeleton"]'),
       ).toHaveCount(4);
       releaseFiles();
+      await page
+        .getByRole("button", { name: "جست‌وجو در فایل‌های بارگذاری‌شده" })
+        .click();
       await expect(
         page.getByRole("searchbox", {
           name: "جست‌وجو در فایل‌های بارگذاری‌شده",

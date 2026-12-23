@@ -269,14 +269,19 @@ for (const viewport of [
         '[data-slot="picker-skeleton-card"]:first-child [data-slot="skeleton"]',
       ),
     ).toHaveCount(4);
-    await expect(loading.locator('[data-slot="skeleton"]').first()).toHaveCSS(
-      "animation-name",
-      "none",
-    );
+    // The shimmer sweeps on the skeleton's ::after layer. Pin the full visual
+    // tier: headless software rendering resolves to "lite", which stills it.
+    await page.evaluate(() => (document.documentElement.dataset.fx = "full"));
+    const shimmer = () =>
+      loading
+        .locator('[data-slot="skeleton"]')
+        .first()
+        .evaluate(
+          (element) => getComputedStyle(element, "::after").animationName,
+        );
+    await expect.poll(shimmer).toBe("none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await expect(
-      loading.locator('[data-slot="skeleton"]').first(),
-    ).not.toHaveCSS("animation-name", "none");
+    await expect.poll(shimmer).toBe("shimmer");
     await page.emulateMedia({ reducedMotion: "reduce" });
     const placeholderWidth = await loading
       .locator('[data-slot="picker-skeleton-card"]')
@@ -308,7 +313,10 @@ for (const viewport of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await dialog.getByRole("button", { name: "بستن" }).click();
+    await dialog
+      .getByRole("button", { name: "بستن" })
+      .filter({ hasText: "بستن" })
+      .click();
     await expect(dialog).toBeHidden();
   });
 }

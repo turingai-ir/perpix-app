@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { mockAuthenticatedSession } from "../../../../__tests__/support/auth-session";
+import {
+  mockAnonymousSession,
+  mockAuthenticatedSession,
+} from "../../../../__tests__/support/auth-session";
 
 test("loads a route when session storage is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
@@ -16,6 +19,7 @@ test("loads a route when session storage is unavailable", async ({ page }) => {
     return route.abort("blockedbyclient");
   });
 
+  await mockAnonymousSession(page);
   await page.goto("/auth/login");
   await expect(page.getByRole("textbox", { name: "شماره موبایل" })).toBeVisible(
     {
@@ -50,6 +54,7 @@ test("reloads once when a route module is missing after a deployment", async ({
     await route.continue();
   });
 
+  await mockAnonymousSession(page);
   await page.goto("/auth/login");
 
   await expect.poll(() => layoutModuleRequests).toBe(2);
@@ -57,11 +62,12 @@ test("reloads once when a route module is missing after a deployment", async ({
   await expect(
     page.getByRole("textbox", { name: "شماره موبایل" }),
   ).toBeVisible();
+  // The marker stays, so the same build never reloads this tab a second time.
   expect(
     await page.evaluate(() =>
       sessionStorage.getItem("perpix:dynamic-import-reload"),
     ),
-  ).toBeNull();
+  ).toMatch(/^[^|]+\|\d+$/);
 });
 
 test("stops reloading when a nested route stays unavailable", async ({
@@ -90,12 +96,12 @@ test("stops reloading when a nested route stays unavailable", async ({
   await page.goto("/gallery", { waitUntil: "commit" });
 
   await expect(
-    page.getByText("صفحه درست باز نشد. یه بار تازه‌سازی کن."),
+    page.getByRole("alert").filter({ hasText: "نسخه جدید پرپیکس منتشر شده" }),
   ).toBeVisible({ timeout: 10_000 });
   expect(childModuleRequests).toBe(2);
   expect(
     await page.evaluate(() =>
       sessionStorage.getItem("perpix:dynamic-import-reload"),
     ),
-  ).toBe("true");
+  ).toMatch(/^[^|]+\|\d+$/);
 });

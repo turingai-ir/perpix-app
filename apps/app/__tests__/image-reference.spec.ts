@@ -103,7 +103,11 @@ test.describe("reference image cancellation", () => {
       if (action === "escape") {
         await page.keyboard.press("Escape");
       } else {
-        await picker.getByRole("button", { name: "بستن", exact: true }).click();
+        // The footer button; the dialog's corner icon carries the same name.
+        await picker
+          .getByRole("button", { name: "بستن", exact: true })
+          .filter({ hasText: "بستن" })
+          .click();
       }
       await expect(picker).not.toBeVisible();
       await expect(workflow).toHaveAttribute(

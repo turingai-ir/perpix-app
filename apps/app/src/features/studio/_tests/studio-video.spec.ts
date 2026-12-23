@@ -18,9 +18,13 @@ const design = (document?: Record<string, unknown>): MockDesign => ({
   document,
 });
 
-const openEditor = async (page: Page, document?: Record<string, unknown>) => {
+const openEditor = async (
+  page: Page,
+  document?: Record<string, unknown>,
+  query = "",
+) => {
   const studio = await mockStudio(page, [design(document)]);
-  await page.goto(`/studio/${DESIGN_ID}`);
+  await page.goto(`/studio/${DESIGN_ID}${query}`);
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
   return studio;
 };
@@ -335,7 +339,8 @@ test("in Chromium the frames of a video are decoded in a Worker, and the canvas 
   test.skip(browserName !== "chromium");
   const workers: string[] = [];
   page.on("worker", (worker) => workers.push(worker.url()));
-  await openEditor(page);
+  // The browser's own player shows the video first; `native=0` takes the decoder it falls back to.
+  await openEditor(page, undefined, "?native=0");
   await addVideo(page);
   await expect
     .poll(() => workers.some((url) => url.includes("video-preview")))

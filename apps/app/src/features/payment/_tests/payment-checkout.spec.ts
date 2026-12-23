@@ -154,6 +154,13 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     const planUuid = "c0202000-0000-4000-8000-000000000004";
+    // Anything not mocked below must not fail: its error toast covers the bottom nav.
+    await page.route("**/api/v1/**", (route) =>
+      route.fulfill({ json: { items: [], has_next: false } }),
+    );
+    await page.route("**/api/v1/ai-registry/models**", (route) =>
+      route.fulfill({ json: [] }),
+    );
     await mockAuthenticatedSession(page);
     await page.route("**/api/v1/user/me", (route) =>
       route.fulfill({
@@ -161,11 +168,24 @@ for (const viewport of [
       }),
     );
     await page.route("**/api/v1/wallet", (route) =>
-      route.fulfill({ status: 503, json: { detail: "unavailable" } }),
+      route.fulfill({
+        json: {
+          wallet_uuid: walletUuid,
+          balance_usdmicro: 0,
+          is_active: true,
+        },
+      }),
     );
     await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({
-        json: { plan: { uuid: "default-plan", is_default: true } },
+        json: {
+          plan: {
+            uuid: "default-plan",
+            is_default: true,
+            scopes: [],
+            allowed_models: [],
+          },
+        },
       }),
     );
     await page.route("**/api/v1/user/subscription/plans**", (route) =>
@@ -259,27 +279,49 @@ for (const viewport of [
       });
     });
 
+    await page.route("**/api/v1/wallet/topup-policy", (route) =>
+      route.fulfill({
+        json: {
+          min_amount_usdmicro: 10_000,
+          max_amount_usdmicro: 1_000_000_000,
+          tiers: [{ from_amount_usdmicro: 0, discount_percent: 0 }],
+        },
+      }),
+    );
+
+    const openMenu = async () => {
+      if (viewport.width < 1024) {
+        await page.getByRole("button", { name: "منو", exact: true }).click();
+      }
+    };
+    const subscribe = page
+      .getByRole("region", { name: "اشتراک من" })
+      .getByRole("button", { name: "خرید اشتراک" });
+
     await page.goto("/");
-    if (viewport.width < 1024) {
-      await page.getByRole("button", { name: "منو", exact: true }).click();
-    }
+    // A free account can charge its wallet without buying a subscription first.
+    await openMenu();
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
+    await expect(page.getByLabel("تعداد توکن")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "اول اشتراکت رو بخر" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "خرید اشتراک" }).click();
+    ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "بستن فرایند افزایش موجودی" })
+      .click();
+    await expect(page.getByLabel("تعداد توکن")).toBeHidden();
+
+    await openMenu();
+    await subscribe.click();
     const pricing = page.getByRole("dialog").filter({
       has: page.getByRole("heading", { name: "بسته‌ها" }),
     });
     await expect(pricing).toBeVisible();
-    await pricing.getByRole("button", { name: "Close" }).click();
+    await pricing.getByRole("button", { name: "بستن", exact: true }).click();
     await expect(pricing).toBeHidden();
 
-    if (viewport.width < 1024) {
-      await page.getByRole("button", { name: "منو", exact: true }).click();
-    }
-    await page.getByRole("button", { name: "شارژ کیف پول" }).click();
-    await page.getByRole("button", { name: "خرید اشتراک" }).click();
+    await openMenu();
+    await subscribe.click();
     const planCard = (name: string) =>
       page
         .getByRole("article")

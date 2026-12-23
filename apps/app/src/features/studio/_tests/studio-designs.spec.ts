@@ -123,8 +123,9 @@ test("a delete that fails puts the card back and says so", async ({ page }) => {
   await page.getByRole("menuitem", { name: "حذف" }).click();
   await page.getByRole("button", { name: "بله، حذف کن" }).click();
 
+  // A server error is announced once for the whole app, not by the studio on top of it.
   await expect(
-    page.getByText("مشکلی پیش اومد. کمی بعد دوباره امتحان کن."),
+    page.getByText("ارتباط برقرار نشد، دوباره بزنید").first(),
   ).toBeVisible();
   await expect(page.getByText("یکی", { exact: true })).toBeVisible();
 });
@@ -166,7 +167,7 @@ const openEditor = async (page: Page, failures: Failures = {}) => {
   return studio;
 };
 
-/** Selecting an object swaps the dock for its options; a tap on the empty canvas brings the tools back. */
+/** A tap on the empty canvas deselects. */
 const deselect = (page: Page) =>
   page.getByRole("figure").click({ position: { x: 4, y: 4 } });
 
@@ -272,7 +273,7 @@ test("the icon menu is one canvas, with a button per icon for the keyboard", asy
   await expect(page.getByText("آیکونی پیدا نشد.")).toBeVisible();
 });
 
-test("selecting an object swaps the dock for its options without resizing the canvas", async ({
+test("selecting an object puts its options over the canvas without resizing it", async ({
   page,
 }) => {
   await openEditor(page);
@@ -280,17 +281,14 @@ test("selecting an object swaps the dock for its options without resizing the ca
   const canvas = page.getByRole("figure");
   const before = await canvas.boundingBox();
   await expect(
-    page.getByRole("button", { name: "رنگ", exact: true }),
+    canvas.getByRole("button", { name: "رنگ", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "افزودن ویدیو" })).toHaveCount(
-    0,
-  );
-  expect(await canvas.boundingBox()).toEqual(before);
-
-  await deselect(page);
+  // The dock keeps its tools: what belongs to the object floats beside it.
   await expect(
     page.getByRole("button", { name: "افزودن ویدیو" }),
   ).toBeVisible();
+
+  await deselect(page);
   await expect(
     page.getByRole("button", { name: "رنگ", exact: true }),
   ).toHaveCount(0);
@@ -445,8 +443,8 @@ const pixelsPerSecond = async (page: Page) =>
     await page.getByTestId("timeline").getAttribute("data-pixels-per-second"),
   );
 
-/** 14 pixels of room come before the start of the timeline. */
-const TIMELINE_PAD = 14;
+/** 20 pixels of room come before the start of the timeline. */
+const TIMELINE_PAD = 20;
 
 const toggleTimeline = async (page: Page) => {
   if ((await page.getByTestId("timeline").count()) > 0) {
@@ -664,11 +662,15 @@ test("playing runs the time forward and stops at the end of the design", async (
     "0:00.0 / 0:01.0",
   );
 
-  await page.getByRole("button", { name: "پخش" }).click();
-  await expect(page.getByRole("button", { name: "توقف" })).toBeVisible();
+  await page.getByRole("button", { name: "پخش", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "توقف", exact: true }),
+  ).toBeVisible();
 
   // It ran to the end and stopped there, ready to play again.
-  await expect(page.getByRole("button", { name: "پخش" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "پخش", exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("status", { name: "زمان" })).toHaveText(
     "0:01.0 / 0:01.0",
   );
@@ -745,6 +747,8 @@ test("pulling a clip's left end changes its length and never moves its end", asy
 test("the timeline opens at its start, and zooming in spreads the seconds out", async ({
   page,
 }) => {
+  // A phone zooms with two fingers; the zoom buttons are there from a wider screen up.
+  await page.setViewportSize({ width: 700, height: 844 });
   await openEditor(page);
   await openTimeline(page);
   await addIcon(page, "heart");
@@ -845,6 +849,8 @@ test("two fingers spread on the timeline zoom it in", async ({ page }) => {
 test("a design with no objects still has a ruler to pull the length of the video out of", async ({
   page,
 }) => {
+  // A phone zooms with two fingers; the zoom buttons are there from a wider screen up.
+  await page.setViewportSize({ width: 700, height: 844 });
   await openEditor(page);
   await openTimeline(page);
   await expect(
@@ -1229,7 +1235,7 @@ test("playing an entrance fades the object in, and a stopped design shows it who
     .toBeGreaterThanOrEqual(FULL_INK - 4);
 
   // Paused, every object is back at rest, whatever the playhead says.
-  await page.getByRole("button", { name: "توقف" }).click();
+  await page.getByRole("button", { name: "توقف", exact: true }).click();
   await expect.poll(() => centerInk(page)).toBeGreaterThanOrEqual(FULL_INK - 4);
 });
 
@@ -1252,7 +1258,7 @@ test("mobile phone dock stays compact, More tools holds clip actions, and collap
   ).toBeVisible();
   await page.getByRole("button", { name: "بستن" }).first().click();
 
-  await page.getByRole("button", { name: "بازگشت به ابزارها" }).click();
+  await deselect(page);
   await expect(
     page.getByRole("toolbar", { name: "ابزارهای طرح" }),
   ).toBeVisible();
@@ -1260,13 +1266,15 @@ test("mobile phone dock stays compact, More tools holds clip actions, and collap
   // The timeline starts collapsed with a compact transport bar (play/pause + scrubber + timeline toggle).
   const transport = page.getByTestId("collapsed-transport");
   await expect(transport).toBeVisible();
-  await transport.getByRole("button", { name: "پخش" }).click();
-  await expect(transport.getByRole("button", { name: "توقف" })).toBeVisible();
-  await transport.getByRole("button", { name: "توقف" }).click();
+  await transport.getByRole("button", { name: "پخش", exact: true }).click();
+  await expect(
+    transport.getByRole("button", { name: "توقف", exact: true }),
+  ).toBeVisible();
+  await transport.getByRole("button", { name: "توقف", exact: true }).click();
 
   // Transport bar is LTR (Play on the left, scrubber left-to-right without touching Play).
   const playBox = await transport
-    .getByRole("button", { name: "پخش" })
+    .getByRole("button", { name: "پخش", exact: true })
     .boundingBox();
   const thumb = transport.locator("[data-slot='slider-thumb']");
   const track = transport.locator("[data-slot='slider-track']");

@@ -147,6 +147,8 @@ test("the words of a caption can be corrected and the style picked", async ({
   const card = page.getByRole("button", { name: "طلایی براق" });
   await card.click();
   await expect(card).toHaveAttribute("aria-pressed", "true");
+  // Where the caption sits is set on its own tab.
+  await page.getByRole("tab", { name: "جایگاه و جلوه‌ها" }).click();
   await page.getByRole("button", { name: "وسط" }).click();
   await expect(page.getByRole("button", { name: "وسط" })).toHaveAttribute(
     "aria-pressed",
@@ -159,29 +161,27 @@ test("the words of a caption can be corrected and the style picked", async ({
   await expect(words).toHaveCount(3);
   // A word is picked, and its text is corrected in the bar below.
   await words.nth(2).click();
-  await page.getByRole("textbox").fill("پرپیکس!");
+  await page.getByRole("textbox", { name: "کلمهٔ 3" }).fill("پرپیکس!");
   await expect(words.nth(2)).toHaveText("پرپیکس!");
   await page.getByRole("button", { name: "حذف کلمه" }).click();
   await expect(words).toHaveCount(2);
   await page.getByRole("button", { name: "تمام" }).click();
 });
 
-test("on a phone, style sheet fits the video above it, dock stays compact, and tapping a word seeks the playhead", async ({
+test("on a phone, the style sheet is tall, the dock stays compact, and tapping a word seeks the playhead", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openWithVideo(page);
   await makeCaptions(page);
 
-  // Half-height style sheet opens automatically and reserves bottom space so the video canvas remains visible above it.
+  // The style sheet opens by itself and leaves a strip of the screen above it.
   await expect(
     page.getByRole("heading", { name: "استایل زیرنویس" }),
   ).toBeVisible({ timeout: 20_000 });
-  const figureBox = await page.locator("figure").boundingBox();
-  expect(figureBox).not.toBeNull();
-  expect((figureBox?.y ?? 0) + (figureBox?.height ?? 0)).toBeLessThanOrEqual(
-    420,
-  );
+  await expect
+    .poll(async () => (await page.getByRole("dialog").boundingBox())?.height)
+    .toBeLessThanOrEqual(844 * 0.9 + 1);
 
   // Closing style sheet leaves a compact dock (<= 5 actions) with Style, Words, Next Video, and More even when deselected.
   await page.getByRole("button", { name: "تمام" }).click();

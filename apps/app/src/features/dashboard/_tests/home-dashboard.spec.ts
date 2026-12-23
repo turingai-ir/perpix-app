@@ -190,8 +190,22 @@ const mockDashboardApi = async (page: Page) => {
   );
 };
 
+const workspaces = (page: Page) =>
+  page.getByRole("region", { name: "فضاهای کاری پرپیکس" });
+
+/** The home page offers one way into the studio and one into each generator. */
+async function expectWorkspaces(page: Page) {
+  const region = workspaces(page);
+  await expect(
+    region.getByRole("button", { name: "آپلود ویدیو و زیرنویس" }),
+  ).toBeVisible();
+  for (const name of ["ساخت تصویر", "ساخت ویدیو"]) {
+    await expect(region.getByRole("button", { name })).toBeVisible();
+  }
+}
+
 for (const surface of [
-  { name: "profile", path: "/profile/settings", heading: "اینجا حساب خودته" },
+  { name: "profile", path: "/profile/settings", heading: "حساب من" },
   { name: "login", path: "/auth/login", heading: "از همین‌جا شروع کن" },
 ]) {
   test(`keeps branded ${surface.name} surfaces usable across screen sizes`, async ({
@@ -366,7 +380,7 @@ test("low-memory devices start on the lite visual tier", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-fx", "lite");
 });
 
-test("shows the native dashboard with launchpad, sections and tab bar", async ({
+test("shows the native dashboard with workspaces, sections and tab bar", async ({
   page,
 }) => {
   await mockDashboardApi(page);
@@ -374,7 +388,7 @@ test("shows the native dashboard with launchpad, sections and tab bar", async ({
   await page.goto("/");
 
   await expect(page.getByText("امیر").first()).toBeVisible();
-  await expect(page.locator("[data-dashboard-primary-action]")).toHaveCount(3);
+  await expectWorkspaces(page);
   await expect(
     page.getByRole("navigation", { name: "ناوبری اصلی" }),
   ).toBeVisible();
@@ -391,52 +405,36 @@ test("dashboard content fits a 340px phone without sideways overflow", async ({
   await mockDashboardApi(page);
   await page.setViewportSize({ width: 340, height: 740 });
   await page.goto("/");
-  await expect(page.locator("[data-dashboard-primary-action]")).toHaveCount(3);
+  await expectWorkspaces(page);
 
-  // The scroll viewport clips overflow, so measure the page box and every launchpad tile.
+  // The scroll viewport clips overflow, so measure the page box and every workspace control.
   const boxes = await page.evaluate(() =>
     [
       ...document.querySelectorAll<HTMLElement>(
-        "[data-dashboard-page] > div, [data-dashboard-primary-action]",
+        "[data-dashboard-page] > div, [data-dashboard-page] section :is(a, button, input)",
       ),
     ].map((el) => {
       const { left, right } = el.getBoundingClientRect();
       return { left: Math.round(left), right: Math.round(right) };
     }),
   );
+  expect(boxes.length).toBeGreaterThan(4);
   for (const box of boxes) {
     expect(box.left).toBeGreaterThanOrEqual(0);
     expect(box.right).toBeLessThanOrEqual(340);
   }
-
-  // Every tab, and the lit pill under the active one, stays inside the tab list.
-  const tabFit = await page.evaluate(() => {
-    const list = document.querySelector("[data-slot=tabs-list]");
-    if (!list) return null;
-    const bounds = list.getBoundingClientRect();
-    return [
-      ...list.querySelectorAll("[role=tab], [data-slot=tabs-indicator]"),
-    ].map((el) => {
-      const { left, right } = el.getBoundingClientRect();
-      return left >= bounds.left - 1 && right <= bounds.right + 1;
-    });
-  });
-  expect(tabFit).not.toBeNull();
-  expect(tabFit).not.toContain(false);
 });
 
-for (const [mode, path] of [
-  ["image", "/generation/image"],
-  ["video", "/generation/video"],
-  ["studio", "/studio"],
+for (const [mode, path, role, name] of [
+  ["image", "/generation/image", "button", "ساخت تصویر"],
+  ["video", "/generation/video", "button", "ساخت ویدیو"],
+  ["studio", "/studio", "button", "آپلود ویدیو و زیرنویس"],
 ] as const) {
-  test(`launchpad tile opens ${mode}`, async ({ page }) => {
+  test(`workspace action opens ${mode}`, async ({ page }) => {
     await mockDashboardApi(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await page
-      .locator(`[data-dashboard-primary-action][data-mode="${mode}"]`)
-      .click();
+    await workspaces(page).getByRole(role, { name }).click();
     await expect(page).toHaveURL(new RegExp(`${path}`));
   });
 }
@@ -454,7 +452,7 @@ test("a failing section shows a calm inline retry while the page stays usable", 
   const inline = page.locator('[data-error-state="inline"]').first();
   await expect(inline).toBeVisible();
   await expect(inline.getByRole("button")).toBeVisible();
-  await expect(page.locator("[data-dashboard-primary-action]")).toHaveCount(3);
+  await expectWorkspaces(page);
   await expect(
     page.getByRole("navigation", { name: "ناوبری اصلی" }),
   ).toBeVisible();
@@ -466,6 +464,6 @@ test("lite tier keeps the dashboard and never starts the Pixi layer", async ({
   await mockDashboardApi(page);
   await page.goto("/?fx=lite");
   await expect(page.locator("html")).toHaveAttribute("data-fx", "lite");
-  await expect(page.locator("[data-dashboard-primary-action]")).toHaveCount(3);
+  await expectWorkspaces(page);
   await expect(page.locator("[data-fx-layer]")).toHaveCount(0);
 });

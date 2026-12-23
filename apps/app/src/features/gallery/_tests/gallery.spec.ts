@@ -1,6 +1,7 @@
 import { chromium, expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { mockAuthenticatedSession } from "../../../../__tests__/support/auth-session";
+import { mockAppShellApis } from "../../auth/_tests/support";
 
 test.afterEach(async ({ page }, info) => {
   if (process.env.GALLERY_SCREENSHOTS) {
@@ -27,6 +28,9 @@ test.beforeEach(async ({ page }) => {
       return route.abort();
     return route.continue();
   });
+  // Answer the app shell's own requests: left aborted, they raise a "no network"
+  // toast that can cover the viewer's controls.
+  await mockAppShellApis(page);
   await page.route("**/api/v1/user/me", (route) =>
     route.fulfill({
       json: {
@@ -171,6 +175,9 @@ for (const viewport of [
 }
 
 test("searches loaded artwork and clears an empty result", async ({ page }) => {
+  await page
+    .getByRole("button", { name: "جست‌وجو در فایل‌های بارگذاری‌شده" })
+    .click();
   const search = page.getByRole("searchbox", {
     name: "جست‌وجو در فایل‌های بارگذاری‌شده",
   });
@@ -261,6 +268,10 @@ test("supports RTL keyboard navigation and sorting", async ({ page }) => {
   await page.getByRole("combobox", { name: "مرتب‌سازی" }).click();
   await page.getByRole("option", { name: "نام فایل" }).click();
   await page.getByRole("button", { name: "Aurora.png", exact: true }).click();
+  // The viewer is loaded lazily; keys sent before it opens are lost.
+  await expect(
+    page.getByRole("dialog").getByRole("heading", { name: "Aurora.png" }),
+  ).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(
     page.getByRole("dialog").getByRole("heading", { name: "Desert.png" }),
@@ -450,7 +461,9 @@ test.describe("video thumbnails", () => {
           description:
             "Windows WebKit cannot decode the synthetic MediaRecorder fixture; verifies fallback instead of decoded frames.",
         });
-        await expect(opener.locator(".lucide-file-video")).toBeVisible();
+        await expect(
+          opener.locator('[data-gallery-fallback="video"]'),
+        ).toBeVisible();
         await expect(opener.locator("video")).toHaveCount(0);
         expect(
           await page.evaluate(
@@ -496,7 +509,9 @@ test.describe("video thumbnails", () => {
       expect(pixel[1]).toBeGreaterThan(100);
       expect(pixel[2]).toBeGreaterThan(130);
       expect(pixel[3]).toBe(255);
-      await expect(opener.locator(".lucide-play")).toBeVisible();
+      await expect(
+        opener.locator('[data-gallery-affordance="play"]'),
+      ).toBeVisible();
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -534,7 +549,9 @@ test.describe("video thumbnails", () => {
     const opener = page.getByRole("button", { name: "Film.mp4", exact: true });
     await expect(opener).toBeVisible();
     await expect(opener.locator("video")).toHaveCount(0);
-    await expect(opener.locator(".lucide-file-video")).toBeVisible();
+    await expect(
+      opener.locator('[data-gallery-fallback="video"]'),
+    ).toBeVisible();
     await opener.click();
     await expect(page.getByRole("dialog")).toBeVisible();
   });

@@ -65,7 +65,10 @@ for (const scenario of [
       "در حال حاضر بستهٔ قابل خریدی",
     );
     await expect(purchase).toHaveCount(0);
-    const close = dialog.getByRole("button", { name: "بستن", exact: true });
+    // The empty state's own button; the sheet's corner X shares the name.
+    const close = dialog
+      .getByRole("button", { name: "بستن", exact: true })
+      .filter({ hasText: "بستن" });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     for (const viewport of [
       { width: 375, height: 812 },

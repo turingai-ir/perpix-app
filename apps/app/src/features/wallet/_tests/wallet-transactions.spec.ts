@@ -51,19 +51,24 @@ test("empty ledger shows the empty state and no pagination", async ({
 
 test("a failed request offers a retry that refetches", async ({ page }) => {
   await setup(page);
+  // Fail until the retry is pressed: how often the app retries by itself is not the point.
+  let failing = true;
   let calls = 0;
   await page.route("**/api/v1/wallet/transactions**", (route) => {
     calls += 1;
-    if (calls <= 3) return route.fulfill({ status: 500, json: {} });
+    if (failing) return route.fulfill({ status: 500, json: {} });
     return route.fulfill({ json: { transactions: [], has_next: false } });
   });
   await page.goto("/profile/wallet-transactions");
-  const retry = page.getByRole("button", { name: "دوباره امتحان کن" });
+  const retry = page.getByRole("button", { name: "تلاش مجدد" });
   await expect(retry).toBeVisible({ timeout: 30000 });
+  const failedCalls = calls;
+  failing = false;
   await retry.click();
   await expect(page.getByText("هنوز تراکنشی توی کیف پولت نداری.")).toBeVisible({
     timeout: 30000,
   });
+  expect(calls).toBeGreaterThan(failedCalls);
 });
 
 test("phone width keeps the table out and avoids page overflow", async ({

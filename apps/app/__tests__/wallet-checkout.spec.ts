@@ -218,7 +218,7 @@ test.describe("Wallet checkout", () => {
       // Escape has separate coverage; this scenario verifies unit conversion.
       await page
         .getByRole("dialog")
-        .getByRole("button", { name: "Close", exact: true })
+        .getByRole("button", { name: "بستن", exact: true })
         .click();
       await expect(
         page.getByRole("heading", { name: "تأیید مبلغ پرداخت" }),
@@ -269,22 +269,23 @@ test.describe("Wallet checkout", () => {
   test("uses a touch-friendly bottom sheet on mobile", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
-    const sidebarSheet = page.locator('[data-slot="sheet-content"]');
-    await expect(sidebarSheet).toBeVisible();
+    await page.getByRole("button", { name: "منو", exact: true }).click();
+    const menuSheet = page.getByRole("dialog", { name: "منو" });
+    await expect(menuSheet).toBeVisible();
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
 
-    const drawer = page.locator('[data-slot="drawer-content"]');
-    await expect(sidebarSheet).toBeHidden();
-    await expect(drawer).toBeVisible();
-    await expect(page.getByLabel("تعداد توکن")).toBeVisible();
+    const walletSheet = page
+      .locator('[data-slot="sheet-content"]')
+      .filter({ has: page.getByLabel("تعداد توکن") });
+    await expect(menuSheet).toBeHidden();
+    await expect(walletSheet).toBeVisible();
     await expect
       .poll(async () => {
-        const box = await drawer.boundingBox();
+        const box = await walletSheet.boundingBox();
         return box ? box.y + box.height : 1_000;
       })
       .toBeLessThanOrEqual(813);
-    const bounds = await drawer.boundingBox();
+    const bounds = await walletSheet.boundingBox();
     expect(bounds).not.toBeNull();
     expect(bounds!.width).toBeLessThanOrEqual(375);
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(813);
@@ -298,13 +299,13 @@ test.describe("Wallet checkout", () => {
   }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto("/");
-    await page.getByRole("button", { name: "باز کردن نوار کناری" }).click();
-    const sidebarSheet = page.locator('[data-slot="sheet-content"]');
-    await expect(sidebarSheet).toBeVisible();
+    await page.getByRole("button", { name: "منو", exact: true }).click();
+    const menuSheet = page.getByRole("dialog", { name: "منو" });
+    await expect(menuSheet).toBeVisible();
 
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
 
-    await expect(sidebarSheet).toBeHidden();
+    await expect(menuSheet).toBeHidden();
     await expect(page.locator('[data-slot="dialog-content"]')).toBeVisible();
     await page.getByRole("button", { name: "۵۰۰ توکن" }).click();
     await expect(page.getByLabel("تعداد توکن")).toHaveValue("500");

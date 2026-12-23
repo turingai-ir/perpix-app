@@ -3,6 +3,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { mockAuthenticatedSession } from "./support/auth-session";
 
 async function mockProfileData(page: Page) {
+  // The dev server points at the real API: nothing may get past the mocks.
+  await page.route("**/api/v1/**", (route) =>
+    route.fulfill({ json: { items: [], has_next: false } }),
+  );
   await mockAuthenticatedSession(page);
   await page.route("**/api/v1/user/me", async (route) => {
     await route.fulfill({
@@ -72,37 +76,12 @@ test("shows account data and saves editable profile fields", async ({
   });
 
   await page.goto("/profile/settings");
-  await expect(
-    page.getByRole("heading", { name: "اینجا حساب خودته" }),
-  ).toBeVisible();
-  const identityCard = page.getByTestId("identity-card");
-  await expect(identityCard).toHaveAttribute("data-side", "front");
-  await expect(identityCard.locator("img")).toHaveAttribute(
-    "src",
-    "/android-chrome-512x512.png",
-  );
-  await expect(page.locator('[data-card="emblem"]')).not.toHaveCSS(
-    "animation-name",
-    "none",
-  );
-  await identityCard.click();
-  await expect(identityCard).toHaveAttribute("data-side", "back");
-  await expect(identityCard).toHaveAttribute("aria-pressed", "true");
-  await expect(identityCard).toContainText("6789");
-  await identityCard.focus();
-  await page.keyboard.press("Enter");
-  await expect(identityCard).toHaveAttribute("data-side", "front");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator('[data-card="emblem"]')).toHaveCSS(
-    "animation-name",
-    "none",
-  );
-  await identityCard.click();
-  await expect(identityCard).toHaveAttribute("data-side", "back");
-  await expect(page.getByLabel("وضعیت حساب").getByText("حرفه‌ای")).toBeVisible();
-  await expect(
-    page.getByLabel("وضعیت حساب").getByText("۱۲ توکن"),
-  ).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main.getByText("کاربر تست", { exact: true })).toBeVisible();
+  await expect(main.getByText("09123456789", { exact: true })).toBeVisible();
+  await expect(main.getByText("تأیید شده", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("نام کامل")).toHaveValue("کاربر تست");
+  await expect(page.getByLabel("ایمیل")).toHaveValue("user@example.com");
   await expect(page.getByLabel("شماره تلفن همراه")).toBeDisabled();
 
   await page.getByLabel("نام کامل").fill("نام جدید");
@@ -113,9 +92,7 @@ test("shows account data and saves editable profile fields", async ({
   await expect(page.getByText("اطلاعات حسابت به‌روز شد.")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "اینجا حساب خودته" }),
-  ).toBeVisible();
+  await expect(page.getByLabel("نام کامل")).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(
@@ -123,78 +100,4 @@ test("shows account data and saves editable profile fields", async ({
       ),
     )
     .toBe(true);
-});
-
-test.describe("identity card on touch viewports", () => {
-  test.use({ hasTouch: true, reducedMotion: "no-preference" });
-
-  for (const width of [320, 375]) {
-    test(`keeps the back content contained at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 812 });
-      await mockProfileData(page);
-      await page.goto("/profile/settings");
-
-      const identityCard = page.getByTestId("identity-card");
-      await expect(identityCard).toHaveAttribute("data-side", "front");
-      await expect(identityCard).toHaveAttribute("aria-pressed", "false");
-      await identityCard.tap();
-      await expect(identityCard).toHaveAttribute("data-side", "back");
-      await expect(identityCard).toHaveAttribute("aria-pressed", "true");
-
-      const backDetails = identityCard.locator('[data-card="back-details"]');
-      await expect(backDetails).toBeVisible();
-      await expect(identityCard.locator('[data-card="rotor"]')).toHaveCSS(
-        "transform",
-        "none",
-      );
-      await expect(identityCard.locator('[data-card="back"]')).toHaveCSS(
-        "backface-visibility",
-        "visible",
-      );
-      expect(
-        await identityCard.evaluate((card) => {
-          const details = card.querySelector<HTMLElement>(
-            '[data-card="back-details"]',
-          );
-          const center = card.querySelector<HTMLElement>(
-            '[data-card="back-center"]',
-          );
-          if (!details || !center) return null;
-
-          const cardBox = card.getBoundingClientRect();
-          const detailsBox = details.getBoundingClientRect();
-          const centerBox = center.getBoundingClientRect();
-          const isContained = (child: DOMRect, parent: DOMRect) =>
-            child.left >= parent.left - 0.5 &&
-            child.right <= parent.right + 0.5 &&
-            child.top >= parent.top - 0.5 &&
-            child.bottom <= parent.bottom + 0.5;
-          const detailItems = Array.from(details.children, (item) =>
-            item.getBoundingClientRect(),
-          );
-
-          return {
-            centerInCard: isContained(centerBox, cardBox),
-            detailsInCard: isContained(detailsBox, cardBox),
-            itemsInDetails: detailItems.every((item) =>
-              isContained(item, detailsBox),
-            ),
-            sectionsSeparated: centerBox.bottom <= detailsBox.top + 0.5,
-            noDetailsOverflow: details.scrollWidth <= details.clientWidth,
-          };
-        }),
-      ).toEqual({
-        centerInCard: true,
-        detailsInCard: true,
-        itemsInDetails: true,
-        sectionsSeparated: true,
-        noDetailsOverflow: true,
-      });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true);
-    });
-  }
 });

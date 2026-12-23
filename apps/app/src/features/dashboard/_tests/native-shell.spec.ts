@@ -51,11 +51,12 @@ test("phone shell keeps the tab bar and runs the shared Pixi layer once", async 
     ).__fx;
     return { scenes: api.scenes, painted: api.paintedPixels() };
   });
-  expect(fx.scenes).toBeGreaterThanOrEqual(3);
+  // The tab bar's ink and pull-to-refresh: separate scenes on the one canvas.
+  expect(fx.scenes).toBeGreaterThanOrEqual(2);
   expect(fx.painted).toBeGreaterThan(0);
 
-  await nav.getByRole("link", { name: "گالری" }).click();
-  await expect(page).toHaveURL(/\/gallery/);
+  await nav.getByRole("link", { name: "عکس" }).click();
+  await expect(page).toHaveURL(/\/generation\/image/);
   await expect(nav).toBeVisible();
   await expect(page.locator("[data-fx-layer]")).toHaveCount(1);
 });

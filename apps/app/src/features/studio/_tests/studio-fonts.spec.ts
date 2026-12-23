@@ -59,9 +59,11 @@ const openStyle = async (
   await openTimeline(page);
   await page.locator("[data-clip-id='c1']").click();
   await page
-    .getByRole("group", { name: "زیرنویس" })
-    .getByRole("button", { name: "زیرنویس" })
+    .getByRole("figure")
+    .getByRole("button", { name: "زیرنویس", exact: true })
     .click();
+  // The fonts are on the style tab of the sheet.
+  await page.getByRole("tab", { name: "استایل", exact: true }).click();
   await expect(page.getByTestId("caption-font-picker")).toBeVisible();
   return studio;
 };
@@ -106,9 +108,11 @@ test("a font the user brings is added in the style sheet, applied to the caption
   await expect(page.getByTestId("timeline")).toBeVisible();
   await page.locator("[data-clip-id='c1']").click();
   await page
-    .getByRole("group", { name: "زیرنویس" })
-    .getByRole("button", { name: "زیرنویس" })
+    .getByRole("figure")
+    .getByRole("button", { name: "زیرنویس", exact: true })
     .click();
+  // The fonts are on the style tab of the sheet.
+  await page.getByRole("tab", { name: "استایل", exact: true }).click();
   await expect(
     page
       .getByTestId("caption-font-picker")

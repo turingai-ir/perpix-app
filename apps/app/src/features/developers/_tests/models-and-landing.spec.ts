@@ -88,6 +88,22 @@ test("a single model is just a price, with nothing to choose", async ({
   await expect(page.getByRole("group", { name: "مدل اصلی" })).toHaveCount(0);
 });
 
+test("a model from an older server without public_id goes by its name", async ({
+  page,
+}) => {
+  await mockMember(page, [{ ...HAIKU, public_id: undefined }]);
+  await page.goto("/developers/models");
+
+  const card = page.locator(`[data-model="${HAIKU.name}"]`);
+  await expect(card).toContainText(HAIKU.name);
+  await expect(card).not.toContainText("undefined");
+
+  await page.goto("/developers/connect/claude-code");
+  await page.getByRole("button", { name: "ساخت کلید و دستور" }).click();
+  await expect(page.locator("pre")).toContainText(HAIKU.name);
+  await expect(page.locator("pre")).not.toContainText("undefined");
+});
+
 test("the picked model does the work and the cheapest one the background jobs", async ({
   page,
 }) => {

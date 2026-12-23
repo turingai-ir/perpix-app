@@ -16,7 +16,8 @@ const labels = {
   confirmRegenerate: "تأیید و ساخت",
   compareMinimum: "برای مقایسه، یه عکس دیگه هم انتخاب کن.",
   editRequest: "ویرایش درخواست",
-  focusLocked: "بعد از آماده‌شدن این عکس، می‌تونی درخواست بعدی رو ثبت کنی.",
+  focusLocked:
+    "می‌تونی این صفحه رو ببندی یا به بقیهٔ بخش‌ها سر بزنی — عکس بعد از آماده شدن در گالری ذخیره می‌شه.",
   focusProgress: "مراحل ساخت تصویر",
   focusSubmitting: "درخواستت در حال ثبت است",
   ambiguousFailure:
@@ -192,7 +193,11 @@ test("temporary image preview failure offers retry without claiming the file exp
   );
   await page.goto(`/generation/image/${taskUuid}`);
   const result = page.locator("article").filter({ hasText: labels.result });
-  await expect(result.getByRole("alert")).toContainText("پیش‌نمایش");
+  // A 503 is retried twice (1s, then 2s) before the preview gives up, which
+  // leaves too little of the default 5s for the alert itself.
+  await expect(result.getByRole("alert")).toContainText("پیش‌نمایش", {
+    timeout: 10_000,
+  });
   await expect(result.getByText("این فایل دیگه در دسترس نیست")).toHaveCount(0);
   interrupted = false;
   await result.getByRole("button", { name: "تلاش دوباره" }).click();
@@ -489,12 +494,10 @@ test("new chat clears the completed session without generating again", async ({
   await result.getByRole("button", { name: labels.addToCompare }).click();
   await expect(page.getByText(labels.compareMinimum)).toBeVisible();
 
-  const openSidebar = page.getByRole("button", {
-    name: "باز کردن نوار کناری",
-  });
-  if (await openSidebar.isVisible()) await openSidebar.click();
-  await page.locator("aside").getByRole("link", { name: "ساخت عکس" }).click();
-
+  await page
+    .getByRole("navigation", { name: "منو" })
+    .getByRole("link", { name: /ساخت عکس/ })
+    .click();
   await expect(page).toHaveURL(/\/generation\/image$/);
   await expect(page.locator("[data-generation-intro]")).toBeVisible();
   await expect(page.locator("[data-client-attempt]")).toHaveCount(0);
@@ -514,11 +517,10 @@ test("late generation acceptance preserves the user's new conversation", async (
   await submitPrompt(page, "A second cinematic lighthouse scene");
   await expect.poll(() => imageConversationApi.generateRequests.length).toBe(1);
 
-  const openSidebar = page.getByRole("button", {
-    name: "باز کردن نوار کناری",
-  });
-  if (await openSidebar.isVisible()) await openSidebar.click();
-  await page.getByRole("link", { name: "ساخت عکس", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "منو" })
+    .getByRole("link", { name: /ساخت عکس/ })
+    .click();
   await expect(page).toHaveURL(/\/generation\/image$/);
 
   await imageConversationApi.resolveGeneration([
