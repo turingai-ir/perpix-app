@@ -1,5 +1,5 @@
 import { type FC, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { PlusIcon } from "@animateicons/react/lucide";
 
 import {
@@ -33,10 +33,14 @@ export const ConnectionsPanel: FC = () => {
   const keys = useApiKeys();
   const money = useMoney();
   const revoke = useRevokeConnection(keys);
+  // The usage page links here to one connection.
+  const linked = useLocation().state as { connection?: string } | null;
   const [selection, setSelection] = useState<{
     uuid: string;
     view: "details" | "edit" | "revoke";
-  } | null>(null);
+  } | null>(() =>
+    linked?.connection ? { uuid: linked.connection, view: "details" } : null,
+  );
 
   if (keys.isLoading) return <ProfileListLoading />;
   if (keys.isError) {

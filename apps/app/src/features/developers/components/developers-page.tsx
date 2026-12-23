@@ -13,7 +13,7 @@ import { useMoney } from "../hooks/use-money";
 import { ToolPicker } from "./connect/tool-picker";
 import { ConnectionsPanel } from "./connections/connections-panel";
 import { ModelsPanel } from "./models-panel";
-import { UsageLogPanel } from "./usage-log-panel";
+import { UsagePanel } from "./usage/usage-panel";
 
 const { developers } = APP_ROUTES_KEY;
 
@@ -70,8 +70,8 @@ const Balance: FC = () => {
 };
 
 const UsageTab: FC = () => {
-  const { allKeysById } = useApiKeys();
-  return <UsageLogPanel allKeysById={allKeysById} />;
+  const { allKeysById, now } = useApiKeys();
+  return <UsagePanel allKeysById={allKeysById} now={now} />;
 };
 
 export const DevelopersPage: FC = () => {

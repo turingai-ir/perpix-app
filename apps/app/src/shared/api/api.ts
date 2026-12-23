@@ -1537,8 +1537,25 @@ export interface paths {
             readonly path?: never;
             readonly cookie?: never;
         };
-        /** Your daily LLM gateway spend, status counts, and per-model breakdown */
+        /** Your daily LLM gateway spend, status counts, and per-model and per-key breakdown */
         readonly get: operations["llm_gateway_usage_daily"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/llm-gateway/refusals": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** Requests of your API keys that were turned away, counted per key and reason, latest first */
+        readonly get: operations["llm_gateway_refusals"];
         readonly put?: never;
         readonly post?: never;
         readonly delete?: never;
@@ -2958,6 +2975,12 @@ export interface components {
             /** Supports Prompt Cache */
             readonly supports_prompt_cache: boolean;
         };
+        /**
+         * LlmRefusalReasonEnum
+         * @description Why the gateway turned a request away before any provider saw it.
+         * @enum {string}
+         */
+        readonly LlmRefusalReasonEnum: "insufficient_balance" | "key_limit" | "daily_limit" | "monthly_limit" | "rate_limit" | "model_not_found" | "unsupported_request" | "unavailable";
         /** LlmRequestLogListResponse */
         readonly LlmRequestLogListResponse: {
             /** Items */
@@ -3031,6 +3054,17 @@ export interface components {
             readonly daily: readonly components["schemas"]["LlmUserDailyUsagePointResponse"][];
             /** By Model */
             readonly by_model: readonly components["schemas"]["LlmUserModelUsageResponse"][];
+            /** By Key */
+            readonly by_key: readonly components["schemas"]["LlmUserKeyUsageResponse"][];
+        };
+        /** LlmUserKeyUsageResponse */
+        readonly LlmUserKeyUsageResponse: {
+            /** Token Uuid */
+            readonly token_uuid: string | null;
+            /** Requests */
+            readonly requests: number;
+            /** Charged Usdmicro */
+            readonly charged_usdmicro: number;
         };
         /** LlmUserModelUsageResponse */
         readonly LlmUserModelUsageResponse: {
@@ -3040,6 +3074,24 @@ export interface components {
             readonly requests: number;
             /** Charged Usdmicro */
             readonly charged_usdmicro: number;
+        };
+        /** LlmUserRefusalResponse */
+        readonly LlmUserRefusalResponse: {
+            /**
+             * Token Uuid
+             * Format: uuid
+             */
+            readonly token_uuid: string;
+            readonly reason: components["schemas"]["LlmRefusalReasonEnum"];
+            /** Count */
+            readonly count: number;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            readonly last_at: string;
+            /** Last Model Name */
+            readonly last_model_name: string | null;
         };
         /**
          * LoginRequest
@@ -4354,12 +4406,15 @@ export type SchemaLayout = components['schemas']['Layout'];
 export type SchemaLlmKeyUsageSchema = components['schemas']['LlmKeyUsageSchema'];
 export type SchemaLlmProtocolEnum = components['schemas']['LlmProtocolEnum'];
 export type SchemaLlmPublicModelResponse = components['schemas']['LlmPublicModelResponse'];
+export type SchemaLlmRefusalReasonEnum = components['schemas']['LlmRefusalReasonEnum'];
 export type SchemaLlmRequestLogListResponse = components['schemas']['LlmRequestLogListResponse'];
 export type SchemaLlmRequestLogResponse = components['schemas']['LlmRequestLogResponse'];
 export type SchemaLlmRequestStatusEnum = components['schemas']['LlmRequestStatusEnum'];
 export type SchemaLlmUserDailyUsagePointResponse = components['schemas']['LlmUserDailyUsagePointResponse'];
 export type SchemaLlmUserDailyUsageResponse = components['schemas']['LlmUserDailyUsageResponse'];
+export type SchemaLlmUserKeyUsageResponse = components['schemas']['LlmUserKeyUsageResponse'];
 export type SchemaLlmUserModelUsageResponse = components['schemas']['LlmUserModelUsageResponse'];
+export type SchemaLlmUserRefusalResponse = components['schemas']['LlmUserRefusalResponse'];
 export type SchemaLoginRequest = components['schemas']['LoginRequest'];
 export type SchemaMachineScope = components['schemas']['MachineScope'];
 export type SchemaPasswordChangeRequest = components['schemas']['PasswordChangeRequest'];
@@ -8131,6 +8186,7 @@ export interface operations {
         readonly parameters: {
             readonly query?: {
                 readonly days?: number;
+                readonly token_uuid?: string | null;
             };
             readonly header?: never;
             readonly path?: never;
@@ -8145,6 +8201,37 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["LlmUserDailyUsageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    readonly llm_gateway_refusals: {
+        readonly parameters: {
+            readonly query?: {
+                readonly days?: number;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": readonly components["schemas"]["LlmUserRefusalResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -8188,6 +8275,7 @@ export const layoutAnchorValues: ReadonlyArray<FlattenedDeepRequired<components>
 export const layoutPagingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["paging"]> = ["word", "sentence", "auto"];
 export const layoutSafeZoneValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["safeZone"]> = ["none", "reels"];
 export const llmProtocolEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LlmProtocolEnum"]> = ["openai_chat", "anthropic_messages"];
+export const llmRefusalReasonEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LlmRefusalReasonEnum"]> = ["insufficient_balance", "key_limit", "daily_limit", "monthly_limit", "rate_limit", "model_not_found", "unsupported_request", "unavailable"];
 export const llmRequestStatusEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LlmRequestStatusEnum"]> = ["RESERVED", "SETTLED", "RELEASED"];
 export const machineScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MachineScope"]> = ["ai_registry:read", "ai_task:read", "ai_task:write", "file_manager:read", "file_manager:write", "llm_gateway:write", "studio:read", "studio:write"];
 export const passwordStepResponseNext_stepValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PasswordStepResponse"]["next_step"]> = ["password"];
@@ -8405,6 +8493,19 @@ export const LlmProtocolEnumMap = {
 } as const;
 export type LlmProtocolEnumKey = keyof typeof LlmProtocolEnumMap;
 export type LlmProtocolEnumValue = (typeof LlmProtocolEnumMap)[LlmProtocolEnumKey];
+
+export const LlmRefusalReasonEnumMap = {
+  "insufficient_balance": "insufficient_balance",
+  "key_limit": "key_limit",
+  "daily_limit": "daily_limit",
+  "monthly_limit": "monthly_limit",
+  "rate_limit": "rate_limit",
+  "model_not_found": "model_not_found",
+  "unsupported_request": "unsupported_request",
+  "unavailable": "unavailable",
+} as const;
+export type LlmRefusalReasonEnumKey = keyof typeof LlmRefusalReasonEnumMap;
+export type LlmRefusalReasonEnumValue = (typeof LlmRefusalReasonEnumMap)[LlmRefusalReasonEnumKey];
 
 export const LlmRequestStatusEnumMap = {
   "RESERVED": "RESERVED",

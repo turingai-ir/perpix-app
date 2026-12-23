@@ -174,9 +174,7 @@ test("a user manages a connected tool and makes a key for their own code", async
   await page.getByRole("link", { name: "مدل‌ها", exact: true }).click();
   await expect(page.getByText("Claude Haiku 4.5")).toBeVisible();
   await page.getByRole("link", { name: "مصرف", exact: true }).click();
-  await expect(
-    page.getByRole("table").getByText("CLAUDE_HAIKU_4_5"),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/developers\/usage$/);
 });
 
 for (const width of [360, 390, 1440]) {

@@ -15,11 +15,15 @@ import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import type { ApiKeyItem } from "../../hooks/use-api-keys";
+import { useGatewayRefusals } from "../../hooks/use-gateway-refusals";
 import { useHandheld } from "../../hooks/use-handheld";
 import { useMoney } from "../../hooks/use-money";
 import { connectionState, timeAgo } from "../../model/connection";
 import { scopeLabelKeys } from "../../model/scopes";
+import { RefusalText } from "../usage/refusal-text";
 import { ConnectionStateBadge } from "./connection-row";
+
+const PROBLEM_DAYS = 7;
 
 interface Props {
   connection: ApiKeyItem;
@@ -39,6 +43,9 @@ export const ConnectionDetails: FC<Props> = ({
   const { t, i18n } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const money = useMoney();
   const handheld = useHandheld();
+  const refusals = (useGatewayRefusals(PROBLEM_DAYS).data ?? []).filter(
+    (refusal) => refusal.token_uuid === connection.uuid,
+  );
   const state = connectionState(connection, now);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
 
@@ -111,6 +118,20 @@ export const ConnectionDetails: FC<Props> = ({
                 </div>
               ))}
             </dl>
+            {refusals.length > 0 && (
+              <section className="flex flex-col gap-3">
+                <h3 className="text-subhead font-semibold">
+                  {t("pages.developers.connections.recentProblems")}
+                </h3>
+                {refusals.map((refusal) => (
+                  <RefusalText
+                    key={refusal.reason}
+                    refusal={refusal}
+                    now={now}
+                  />
+                ))}
+              </section>
+            )}
           </div>
         </SheetBody>
         <SheetFooter>
