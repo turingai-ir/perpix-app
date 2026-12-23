@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-import { createProcessedEventTracker, getTaskUrl } from "../model/task-events";
+import { createProcessedEventTracker } from "../model/task-events";
+import { edition as studio } from "../../../app/edition/studio";
+import { edition as web } from "../../../app/edition/web";
 import type { AiTaskMessageEvent } from "../model/types";
 
 import type { SchemaAiTaskResponse } from "@/shared/api";
@@ -16,8 +18,10 @@ test("task url points to the video or image studio with the message hash", () =>
   const video = { uuid: "t", task_type: "VIDEO" } as SchemaAiTaskResponse;
   const image = { uuid: "t", task_type: "IMAGE" } as SchemaAiTaskResponse;
 
-  expect(getTaskUrl(video, "m")).toMatch(/video\/t#m$/);
-  expect(getTaskUrl(image, "m")).toMatch(/image\/t#m$/);
+  expect(web.getTaskUrl(video, "m")).toMatch(/video\/t#m$/);
+  expect(web.getTaskUrl(image, "m")).toMatch(/image\/t#m$/);
+  // The studio edition has no generation pages; the file is in the gallery.
+  expect(studio.getTaskUrl(image, "m")).toBe("/gallery");
 });
 
 test("an event is processed once per status until it expires", () => {

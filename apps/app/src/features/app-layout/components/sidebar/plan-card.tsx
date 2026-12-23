@@ -5,6 +5,8 @@ import {
   CrownIcon,
   SparklesIcon,
 } from "@animateicons/react/lucide";
+
+import { edition } from "#edition";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
@@ -38,7 +40,10 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
   const canPurchase = !isStoreBuild();
   const walletState = useWallet();
   const balanceUsdmicro = walletState.data?.balance_usdmicro ?? 0;
-  const { tiers, isLoading, isError } = usePlanTiers();
+  const { tiers, isLoading, isError } = usePlanTiers(
+    true,
+    edition.planKinds[0],
+  );
 
   if (isLoading) {
     return (
@@ -197,7 +202,7 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
         </Button>
       ) : null}
 
-      {canPurchase && ctaLabel ? (
+      {canPurchase && ctaLabel && edition.planKinds.includes("core") ? (
         <button
           type="button"
           onClick={() => openPricingFeature({ kind: "core" })}

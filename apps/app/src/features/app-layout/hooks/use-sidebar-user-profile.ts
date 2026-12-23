@@ -1,4 +1,6 @@
 import { useNavigate } from "react-router";
+
+import { edition } from "#edition";
 import { useActiveSubscription, usePricingFeature } from "@/features/pricing";
 import { useSignOutActions } from "@/features/auth";
 import { useAppTranslate } from "@/shared/hooks";
@@ -9,7 +11,10 @@ export function useSidebarUserProfile() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const navigate = useNavigate();
   const signOutActions = useSignOutActions();
-  const activeSubscriptionState = useActiveSubscription();
+  const activeSubscriptionState = useActiveSubscription(
+    true,
+    edition.planKinds[0],
+  );
   const { openPricingFeature } = usePricingFeature();
 
   const isPlanLoading =

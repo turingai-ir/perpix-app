@@ -1,13 +1,7 @@
-import { memo, useMemo, type ComponentType, type FC } from "react";
+import { memo, type FC } from "react";
 import { NavLink } from "react-router";
-import {
-  HouseIcon,
-  ImageIcon,
-  LayoutGridIcon,
-  TerminalIcon,
-  VideoIcon,
-  WandSparklesIcon,
-} from "@animateicons/react/lucide";
+
+import { edition } from "#edition";
 import { Badge } from "@perpix/ui/components/badge";
 import {
   pulseChildIcons,
@@ -16,19 +10,8 @@ import {
 import { IconTile } from "./sidebar-parts";
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
-import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { preloadRoute } from "@/app/router/route-preload";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { isStoreBuild } from "@/shared/lib/app-store";
-
-type SidebarMenuItem = {
-  key: string;
-  label: string;
-  href: string;
-  Icon: ComponentType<{ "aria-hidden"?: boolean; className?: string }>;
-  tone: "neutral" | "image" | "video";
-  badge?: string;
-};
 
 const NAV_LINK_CLASS = [
   "group/link relative flex min-h-11 w-full min-w-0 items-center gap-3 overflow-hidden rounded-control border border-transparent px-2.5 py-2 text-muted-foreground no-underline",
@@ -49,111 +32,60 @@ const NAV_ICON_CLASS =
 const AppLayoutSidebarNavigation: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
-  const menuItems: SidebarMenuItem[] = useMemo(
-    () => [
-      {
-        key: "home",
-        label: t("pages.app.layout.sidebar.menu.home.label"),
-        href: APP_ROUTES_KEY.app.path,
-        Icon: HouseIcon,
-        tone: "neutral",
-      },
-      {
-        key: "image-generations",
-        label: t("pages.app.layout.sidebar.menu.imageGeneration.label"),
-        href: APP_ROUTES_KEY.generation.image.path,
-        Icon: ImageIcon,
-        tone: "image",
-        badge: t("pages.app.layout.sidebar.menu.imageGeneration.badge"),
-      },
-      {
-        key: "video-generation",
-        label: t("pages.app.layout.sidebar.menu.videoGeneration.label"),
-        href: APP_ROUTES_KEY.generation.video.path,
-        Icon: VideoIcon,
-        tone: "video",
-        badge: t("pages.app.layout.sidebar.menu.videoGeneration.badge"),
-      },
-      {
-        key: "studio",
-        label: t("pages.app.layout.sidebar.menu.studio.label"),
-        href: APP_ROUTES_KEY.studio.path,
-        Icon: WandSparklesIcon,
-        tone: "video",
-        badge: t("pages.app.layout.sidebar.menu.studio.badge"),
-      },
-      {
-        key: "gallery",
-        label: t("pages.app.layout.sidebar.menu.gallery.label"),
-        href: APP_ROUTES_KEY.gallery.path,
-        Icon: LayoutGridIcon,
-        tone: "neutral",
-      },
-      // API keys are used outside the app and bought with wallet credit, which a store build does not sell.
-      ...(isStoreBuild()
-        ? []
-        : [
-            {
-              key: "developers",
-              label: t("pages.developers.navLabel"),
-              href: APP_ROUTES_KEY.developers.path,
-              Icon: TerminalIcon,
-              tone: "neutral" as const,
-            },
-          ]),
-    ],
-    [t],
-  );
-
   return (
     <ul className="m-0 flex min-w-0 list-none flex-col gap-1.5 p-0">
-      {menuItems.map(({ key, label, href, Icon, tone, badge }) => (
-        <li
-          key={key}
-          className={cn(
-            "min-w-0",
-            key === "gallery" && "mt-2 border-t border-glass-edge-light pt-2.5",
-          )}
-        >
-          <NavLink
-            to={href}
-            end={key === "home"}
-            prefetch="intent"
-            viewTransition
-            data-tone={tone}
-            className={NAV_LINK_CLASS}
-            onMouseEnter={(e) => {
-              triggerChildIcons(e.currentTarget, true);
-              preloadRoute(href);
-            }}
-            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-            onPointerDown={(e) => {
-              pulseChildIcons(e.currentTarget);
-              preloadRoute(href);
-            }}
+      {edition.sidebar.map(
+        ({ key, label, href, Icon, tone = "neutral", badge }) => (
+          <li
+            key={key}
+            className={cn(
+              "min-w-0",
+              key === "gallery" &&
+                "mt-2 border-t border-glass-edge-light pt-2.5",
+            )}
           >
-            <IconTile className={NAV_ICON_CLASS}>
-              <Icon aria-hidden className="size-4.5" />
-            </IconTile>
-            <span className="truncate text-subhead font-semibold">{label}</span>
-            {badge ? (
-              <Badge
-                variant={key === "studio" ? "brand" : "outline"}
-                size="sm"
-                className={cn(
-                  "ms-auto",
-                  key === "image-generations" &&
-                    "border-(--image-accent)/30 bg-(--image-accent-soft) text-(--image-accent)",
-                  key === "video-generation" &&
-                    "border-(--video-accent)/30 bg-(--video-accent-soft) text-(--video-accent)",
-                )}
-              >
-                {badge}
-              </Badge>
-            ) : null}
-          </NavLink>
-        </li>
-      ))}
+            <NavLink
+              to={href}
+              end={key === "home"}
+              prefetch="intent"
+              viewTransition
+              data-tone={tone}
+              className={NAV_LINK_CLASS}
+              onMouseEnter={(e) => {
+                triggerChildIcons(e.currentTarget, true);
+                preloadRoute(href);
+              }}
+              onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
+              onPointerDown={(e) => {
+                pulseChildIcons(e.currentTarget);
+                preloadRoute(href);
+              }}
+            >
+              <IconTile className={NAV_ICON_CLASS}>
+                <Icon aria-hidden className="size-4.5" />
+              </IconTile>
+              <span className="truncate text-subhead font-semibold">
+                {t(label)}
+              </span>
+              {badge ? (
+                <Badge
+                  variant={key === "studio" ? "brand" : "outline"}
+                  size="sm"
+                  className={cn(
+                    "ms-auto",
+                    key === "image-generations" &&
+                      "border-(--image-accent)/30 bg-(--image-accent-soft) text-(--image-accent)",
+                    key === "video-generation" &&
+                      "border-(--video-accent)/30 bg-(--video-accent-soft) text-(--video-accent)",
+                  )}
+                >
+                  {t(badge)}
+                </Badge>
+              ) : null}
+            </NavLink>
+          </li>
+        ),
+      )}
     </ul>
   );
 };

@@ -45,9 +45,9 @@ test("offers nothing to buy and no messenger or API section", async ({
   ).toBeVisible();
 });
 
-for (const path of ["/checkout", "/developers", "/api"]) {
-  test(`${path} leads home`, async ({ page }) => {
+for (const path of ["/checkout", "/payment/verify/some-payment"]) {
+  test(`${path} leads to the studio`, async ({ page }) => {
     await openApp(page, path);
-    await expect(page).toHaveURL("http://localhost:5173/");
+    await expect(page).toHaveURL("http://localhost:5173/studio");
   });
 }

@@ -1,16 +1,5 @@
 import type { AiTaskMessageEvent } from "./types";
 
-import { APP_ROUTES_KEY } from "@/app/router/routes";
-import type { SchemaAiTaskResponse } from "@/shared/api";
-
-export const getTaskUrl = (task: SchemaAiTaskResponse, messageUuid: string) => {
-  if (task.task_type === "VIDEO") {
-    return `${APP_ROUTES_KEY.generation.video.path}/${task.uuid}#${messageUuid}`;
-  }
-
-  return `${APP_ROUTES_KEY.generation.image.path}/${task.uuid}#${messageUuid}`;
-};
-
 const PROCESSED_EVENT_TTL_MS = 5 * 60 * 1000;
 
 const getEventKey = (payload: AiTaskMessageEvent) =>

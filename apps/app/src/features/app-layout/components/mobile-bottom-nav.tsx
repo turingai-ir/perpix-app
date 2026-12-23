@@ -1,13 +1,9 @@
 import { useMemo, type FC } from "react";
 import { Link as RouterLink, useLocation } from "react-router";
 import { useAtom } from "jotai";
-import {
-  HouseIcon,
-  ImageIcon,
-  MenuIcon,
-  VideoIcon,
-  WandSparklesIcon,
-} from "@animateicons/react/lucide";
+import { MenuIcon } from "@animateicons/react/lucide";
+
+import { edition } from "#edition";
 
 import {
   BottomNavigation,
@@ -36,37 +32,13 @@ export const MobileBottomNav: FC = () => {
   useKeyboardViewport();
   const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
 
-  const items = [
-    {
-      value: APP_ROUTES_KEY.app.path,
-      label: t("pages.app.layout.sidebar.menu.home.label"),
-      Icon: HouseIcon,
-    },
-    {
-      value: APP_ROUTES_KEY.generation.image.path,
-      label: t("pages.app.layout.mobileNav.image"),
-      Icon: ImageIcon,
-    },
-    {
-      value: APP_ROUTES_KEY.generation.video.path,
-      label: t("pages.app.layout.mobileNav.video"),
-      Icon: VideoIcon,
-    },
-    {
-      value: APP_ROUTES_KEY.studio.path,
-      label: t("pages.app.layout.mobileNav.studio"),
-      Icon: WandSparklesIcon,
-    },
-  ];
-
   const active = appLayoutState.isSidebarOpen
     ? MENU_VALUE
-    : (items.find(
-        (item) =>
-          item.value === pathname ||
-          (item.value !== APP_ROUTES_KEY.app.path &&
-            pathname.startsWith(item.value)),
-      )?.value ?? "");
+    : (edition.tabs.find(
+        ({ href }) =>
+          href === pathname ||
+          (href !== APP_ROUTES_KEY.app.path && pathname.startsWith(href)),
+      )?.href ?? "");
 
   const ink = useMemo(
     () =>
@@ -90,19 +62,19 @@ export const MobileBottomNav: FC = () => {
       className="lg:hidden [html[data-keyboard]_&]:hidden"
     >
       <BottomNavigationList>
-        {items.map(({ value, label, Icon }) => (
+        {edition.tabs.map(({ key, href, label, Icon }) => (
           <BottomNavigationItem
-            key={value}
-            value={value}
+            key={key}
+            value={href}
             icon={<Icon aria-hidden />}
-            label={label}
+            label={t(label)}
             onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
             onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
             onPointerDown={(e) => {
               pulseChildIcons(e.currentTarget);
-              preloadRoute(value);
+              preloadRoute(href);
             }}
-            render={<RouterLink to={value} prefetch="intent" viewTransition />}
+            render={<RouterLink to={href} prefetch="intent" viewTransition />}
           />
         ))}
         <BottomNavigationItem

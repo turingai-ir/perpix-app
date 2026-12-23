@@ -13,7 +13,6 @@ import type {
 } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { isStoreBuild } from "@/shared/lib/app-store";
 import { formatJalaliDate } from "@/shared/lib/date";
 import { formatTokenAmount } from "@/shared/utils";
 import { DashboardAccountMetrics } from "./dashboard-account-metrics";
@@ -88,17 +87,15 @@ export function DashboardAccount({
               : t("pages.root.dashboard.account.captionPlanFree")}
           </strong>
         </div>
-        {isStoreBuild() ? null : (
-          <Button
-            size="xs"
-            shape="pill"
-            variant="tinted"
-            onClick={() => openPricingFeature({ kind: "caption" })}
-          >
-            {t("pages.root.dashboard.account.captionPlanAction")}
-            <ArrowUpLeftIcon aria-hidden />
-          </Button>
-        )}
+        <Button
+          size="xs"
+          shape="pill"
+          variant="tinted"
+          onClick={() => openPricingFeature({ kind: "caption" })}
+        >
+          {t("pages.root.dashboard.account.captionPlanAction")}
+          <ArrowUpLeftIcon aria-hidden />
+        </Button>
       </div>
     </Card>
   );

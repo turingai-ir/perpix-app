@@ -1,4 +1,3 @@
-import { isStoreBuild } from "@/shared/lib/app-store";
 import { memo, useCallback, useMemo, type FC } from "react";
 import { Link as RouterLink } from "react-router";
 import { ArrowUpLeftIcon, TerminalIcon } from "@animateicons/react/lucide";
@@ -87,41 +86,39 @@ export const DashboardPage: FC = () => {
 
         <DashboardResume task={content.tasks[0]} />
 
-        {isStoreBuild() ? null : (
-          <Card
-            variant="flat"
-            padding="sm"
-            interactive
-            render={
-              <RouterLink to={APP_ROUTES_KEY.developers.path} viewTransition />
-            }
-            className="flex-row items-center gap-3 sm:p-inset"
-          >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-primary/12 text-primary">
-              <TerminalIcon className="size-5" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <Typography variant="subhead" weight="semibold" truncate>
-                {t("pages.root.dashboard.apiPromo.title")}
-              </Typography>
-              <Typography variant="caption" tone="muted" truncate>
-                {t("pages.root.dashboard.apiPromo.description")}
-              </Typography>
-            </span>
-            <span className="hidden items-center gap-1.5 sm:flex">
-              <Badge variant="outline" size="sm">
-                <bdi dir="ltr">Claude Code</bdi>
-              </Badge>
-              <Badge variant="outline" size="sm">
-                <bdi dir="ltr">Cursor</bdi>
-              </Badge>
-            </span>
-            <ArrowUpLeftIcon
-              className="size-4 shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </Card>
-        )}
+        <Card
+          variant="flat"
+          padding="sm"
+          interactive
+          render={
+            <RouterLink to={APP_ROUTES_KEY.developers.path} viewTransition />
+          }
+          className="flex-row items-center gap-3 sm:p-inset"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-primary/12 text-primary">
+            <TerminalIcon className="size-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <Typography variant="subhead" weight="semibold" truncate>
+              {t("pages.root.dashboard.apiPromo.title")}
+            </Typography>
+            <Typography variant="caption" tone="muted" truncate>
+              {t("pages.root.dashboard.apiPromo.description")}
+            </Typography>
+          </span>
+          <span className="hidden items-center gap-1.5 sm:flex">
+            <Badge variant="outline" size="sm">
+              <bdi dir="ltr">Claude Code</bdi>
+            </Badge>
+            <Badge variant="outline" size="sm">
+              <bdi dir="ltr">Cursor</bdi>
+            </Badge>
+          </span>
+          <ArrowUpLeftIcon
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </Card>
 
         {(visualFiles.length > 0 ||
           content.filesState.isPending ||

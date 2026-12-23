@@ -1223,7 +1223,9 @@
           "label": "ناوبری اصلی",
           "image": "عکس",
           "video": "ویدیو",
-          "studio": "استودیو"
+          "studio": "استودیو",
+          "gallery": "گالری",
+          "settings": "تنظیمات"
         },
         "shellErrorTitle": "اطلاعات حساب بارگذاری نشد",
         "shellErrorDescription": "اتصال اینترنتت رو بررسی کن و دوباره امتحان کن.",

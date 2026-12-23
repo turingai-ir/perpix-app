@@ -1,12 +1,15 @@
-import type { ComponentType } from "react";
 import {
   createBrowserRouter,
   redirect,
   type LoaderFunctionArgs,
   type MiddlewareFunction,
-  type RouteObject,
 } from "react-router";
 
+import { editionRoutes } from "#edition/routes";
+import { salesRoutes } from "#sales/routes";
+
+import { lazyPage } from "./lazy-page";
+import { requireSession } from "./require-session";
 import { APP_ROUTES_KEY } from "./routes";
 import { RouteErrorFallback } from "./route-error-fallback";
 
@@ -19,31 +22,9 @@ import {
   sessionStore,
 } from "@/features/auth";
 import { userQueryOptions } from "@/features/user/hooks/user-queries";
-import { isStoreBuild } from "@/shared/lib/app-store";
 import { queryClient } from "@/shared/lib/react-query";
 
 import { loadRouteModule } from "./dynamic-import-recovery";
-
-/** A route that loads its page on demand, keeping non-initial bundles lean. */
-const lazyPage =
-  (load: () => Promise<{ default: ComponentType }>) => async () => ({
-    // A chunk missing after a deployment reloads the page once (dynamic-import-recovery).
-    Component: (await loadRouteModule(load)).default,
-  });
-
-const requireSession = async ({ request }: LoaderFunctionArgs) => {
-  const status = sessionStore.getStatus();
-  const resolved =
-    status === "initializing" ? await bootstrapSession() : status;
-  if (resolved === "anonymous") {
-    const url = new URL(request.url);
-    throw redirect(getLoginPath(url.pathname + url.search + url.hash));
-  }
-
-  void queryClient.query(userQueryOptions()).catch(() => undefined);
-
-  return null;
-};
 
 const requireSessionMiddleware: MiddlewareFunction = async (
   { request },
@@ -80,76 +61,6 @@ const redirectIfAuthenticated = async ({ request }: LoaderFunctionArgs) => {
   return null;
 };
 
-/** Buying and API keys: absent from a store build, where these addresses fall through to the home page. */
-const directOnlyAppRoutes: RouteObject[] = isStoreBuild()
-  ? []
-  : [
-      {
-        path: APP_ROUTES_KEY.checkout.path,
-        lazy: lazyPage(() => import("@/pages/checkout/page")),
-        handle: {
-          title: APP_ROUTES_KEY.checkout.meta.title,
-        },
-      },
-      {
-        path: APP_ROUTES_KEY.developers.path,
-        lazy: lazyPage(() => import("@/pages/developers/page")),
-        handle: {
-          title: APP_ROUTES_KEY.developers.meta.title,
-          description: APP_ROUTES_KEY.developers.meta.description,
-        },
-      },
-      {
-        path: APP_ROUTES_KEY.developers.connect.root.path,
-        lazy: lazyPage(() => import("@/pages/developers/page")),
-        handle: {
-          title: APP_ROUTES_KEY.developers.connect.meta.title,
-          description: APP_ROUTES_KEY.developers.connect.meta.description,
-        },
-      },
-      {
-        path: APP_ROUTES_KEY.developers.connect.tool.path,
-        lazy: lazyPage(() => import("@/pages/developers/connect/page")),
-        handle: {
-          title: APP_ROUTES_KEY.developers.connect.meta.title,
-          description: APP_ROUTES_KEY.developers.connect.meta.description,
-        },
-      },
-      {
-        path: APP_ROUTES_KEY.developers.keys.path,
-        loader: () => redirect(APP_ROUTES_KEY.developers.path),
-      },
-      {
-        path: APP_ROUTES_KEY.developers.models.path,
-        lazy: lazyPage(() => import("@/pages/developers/page")),
-        handle: {
-          title: APP_ROUTES_KEY.developers.models.meta.title,
-          description: APP_ROUTES_KEY.developers.models.meta.description,
-        },
-      },
-      {
-        path: APP_ROUTES_KEY.developers.usage.path,
-        lazy: lazyPage(() => import("@/pages/developers/page")),
-        handle: {
-          title: APP_ROUTES_KEY.developers.usage.meta.title,
-          description: APP_ROUTES_KEY.developers.usage.meta.description,
-        },
-      },
-    ];
-
-const directOnlyPublicRoutes: RouteObject[] = isStoreBuild()
-  ? []
-  : [
-      {
-        path: APP_ROUTES_KEY.apiShowcase.path,
-        lazy: lazyPage(() => import("@/pages/api-landing/page")),
-        handle: {
-          title: APP_ROUTES_KEY.apiShowcase.meta.title,
-          description: APP_ROUTES_KEY.apiShowcase.meta.description,
-        },
-      },
-    ];
-
 export const router = createBrowserRouter([
   {
     Component: RootLayout,
@@ -162,20 +73,7 @@ export const router = createBrowserRouter([
         middleware: [requireSessionMiddleware],
         shouldRevalidate: shouldRevalidateSession,
         children: [
-          {
-            index: true,
-            lazy: {
-              loader: async () =>
-                (await loadRouteModule(() => import("@/pages/(app)/loader")))
-                  .loader,
-              Component: async () =>
-                (await loadRouteModule(() => import("@/pages/(app)/page")))
-                  .default,
-            },
-            handle: {
-              title: APP_ROUTES_KEY.app.meta.title,
-            },
-          },
+          ...editionRoutes.app,
           {
             path: APP_ROUTES_KEY.gallery.path,
             lazy: {
@@ -195,68 +93,6 @@ export const router = createBrowserRouter([
             handle: {
               title: APP_ROUTES_KEY.gallery.meta.title,
             },
-          },
-          {
-            path: APP_ROUTES_KEY.generation.image.path,
-            lazy: {
-              loader: async () =>
-                (
-                  await loadRouteModule(
-                    () => import("@/pages/(app)/generation/models.loader"),
-                  )
-                ).loader,
-            },
-            children: [
-              {
-                index: true,
-                lazy: lazyPage(
-                  () => import("@/pages/(app)/generation/image/page"),
-                ),
-                handle: {
-                  title: APP_ROUTES_KEY.generation.image.meta.title,
-                },
-              },
-              {
-                path: APP_ROUTES_KEY.generation.image.history.path,
-                lazy: lazyPage(
-                  () => import("@/pages/(app)/generation/image/page"),
-                ),
-                handle: {
-                  title: APP_ROUTES_KEY.generation.image.history.meta.title,
-                },
-              },
-            ],
-          },
-          {
-            path: APP_ROUTES_KEY.generation.video.path,
-            lazy: {
-              loader: async () =>
-                (
-                  await loadRouteModule(
-                    () => import("@/pages/(app)/generation/models.loader"),
-                  )
-                ).loader,
-            },
-            children: [
-              {
-                index: true,
-                lazy: lazyPage(
-                  () => import("@/pages/(app)/generation/video/page"),
-                ),
-                handle: {
-                  title: APP_ROUTES_KEY.generation.video.meta.title,
-                },
-              },
-              {
-                path: APP_ROUTES_KEY.generation.video.history.path,
-                lazy: lazyPage(
-                  () => import("@/pages/(app)/generation/video/page"),
-                ),
-                handle: {
-                  title: APP_ROUTES_KEY.generation.video.history.meta.title,
-                },
-              },
-            ],
           },
           {
             path: APP_ROUTES_KEY.profile.root.path,
@@ -300,7 +136,7 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          ...directOnlyAppRoutes,
+          ...salesRoutes.app,
           {
             path: APP_ROUTES_KEY.studio.path,
             lazy: lazyPage(() => import("@/pages/studio/page")),
@@ -308,14 +144,8 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      ...directOnlyPublicRoutes,
-      {
-        path: APP_ROUTES_KEY.designPreview.path,
-        lazy: lazyPage(() => import("@/pages/design-preview/page")),
-        handle: {
-          title: APP_ROUTES_KEY.designPreview.meta.title,
-        },
-      },
+      ...editionRoutes.standalone,
+      ...salesRoutes.standalone,
       {
         path: APP_ROUTES_KEY.studio.design.path,
         lazy: lazyPage(() => import("@/pages/studio/design/page")),
@@ -328,14 +158,6 @@ export const router = createBrowserRouter([
         loader: redirectIfAuthenticated,
         handle: {
           title: APP_ROUTES_KEY.auth.login.meta.title,
-        },
-      },
-      {
-        path: APP_ROUTES_KEY.payment.result.path,
-        loader: requireSession,
-        lazy: lazyPage(() => import("@/pages/payment/result/page")),
-        handle: {
-          title: APP_ROUTES_KEY.payment.result.meta.title,
         },
       },
       {

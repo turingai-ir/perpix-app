@@ -3,9 +3,11 @@ import { useNavigate } from "react-router";
 import { toast } from "@perpix/ui/components/toast";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { edition } from "#edition";
+
 import { useAiTaskEvents } from "./use-ai-task-events";
 import type { AiTaskMessageEvent } from "../model/types";
-import { createProcessedEventTracker, getTaskUrl } from "../model/task-events";
+import { createProcessedEventTracker } from "../model/task-events";
 
 import { useReactQueryApi } from "@/shared/hooks/app";
 import { useAppTranslate } from "@/shared/hooks";
@@ -75,7 +77,7 @@ export function useAiTaskNotifications() {
 
       if (!task) return;
 
-      const taskUrl = getTaskUrl(
+      const taskUrl = edition.getTaskUrl(
         task as SchemaAiTaskResponse,
         payload.task_message_uuid,
       );

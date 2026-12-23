@@ -1,10 +1,14 @@
-import { ArrowUpLeftIcon, RefreshCwIcon, SparklesIcon } from "@animateicons/react/lucide";
+import {
+  ArrowUpLeftIcon,
+  RefreshCwIcon,
+  SparklesIcon,
+} from "@animateicons/react/lucide";
 import { Link } from "react-router";
 import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { cn } from "@/shared/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { DashboardBrandEntrance } from "@/features/dashboard";
+import { GalleryBrandEntrance } from "./gallery-brand-entrance";
 import { GalleryOrbit } from "./gallery-orbit";
 
 const pill =
@@ -19,7 +23,7 @@ export function GalleryHeader({
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   return (
-    <header className="glass-flat relative isolate grid min-h-68 grid-cols-[minmax(0,1fr)_clamp(10rem,22vw,18rem)] items-center gap-[clamp(18px,4vw,56px)] overflow-hidden rounded-[clamp(24px,3vw,34px)] border border-border bg-card p-[clamp(24px,4vw,52px)] shadow-raised after:pointer-events-none after:absolute after:inset-[auto_-8%_-72%_24%] after:-z-10 after:h-[125%] after:rounded-[50%] after:bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_68%)] after:content-[''] contrast-more:border-foreground/44 max-[430px]:grid-cols-1 max-md:min-h-0 max-md:grid-cols-[minmax(0,1fr)_5.5rem] max-md:gap-3 max-md:rounded-3xl max-md:p-5">
+    <header className="relative isolate grid min-h-68 grid-cols-[minmax(0,1fr)_clamp(10rem,22vw,18rem)] items-center gap-[clamp(18px,4vw,56px)] overflow-hidden rounded-[clamp(24px,3vw,34px)] border glass-flat border-border bg-card p-[clamp(24px,4vw,52px)] shadow-raised after:pointer-events-none after:absolute after:inset-[auto_-8%_-72%_24%] after:-z-10 after:h-[125%] after:rounded-[50%] after:bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_68%)] after:content-[''] contrast-more:border-foreground/44 max-[430px]:grid-cols-1 max-md:min-h-0 max-md:grid-cols-[minmax(0,1fr)_5.5rem] max-md:gap-3 max-md:rounded-3xl max-md:p-5">
       <div className="relative z-2 max-w-176">
         <div className="mb-4 inline-flex min-h-8 items-center gap-2 rounded-full border border-primary/24 bg-primary/8 px-3 text-xs font-[650] text-[color-mix(in_srgb,var(--foreground)_76%,var(--primary))] max-md:mb-[0.65rem]">
           <SparklesIcon className="size-4" aria-hidden="true" />
@@ -62,7 +66,7 @@ export function GalleryHeader({
         </div>
       </div>
       <div className="relative z-1 w-full max-w-68 justify-self-center max-[430px]:hidden max-md:w-22 max-md:self-start [&_[data-brand-entrance]]:max-w-full">
-        <DashboardBrandEntrance />
+        <GalleryBrandEntrance />
       </div>
       <GalleryOrbit />
     </header>

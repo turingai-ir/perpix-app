@@ -1,4 +1,3 @@
-import { isStoreBuild } from "@/shared/lib/app-store";
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
 import { CrownIcon } from "@animateicons/react/lucide";
@@ -126,7 +125,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
             days: daysRemaining ?? 0,
           })}
         </Typography>
-        {isPaidPlan && isExpiringSoon && !isStoreBuild() && (
+        {isPaidPlan && isExpiringSoon && (
           <button
             type="button"
             onClick={() => openPricingFeature()}

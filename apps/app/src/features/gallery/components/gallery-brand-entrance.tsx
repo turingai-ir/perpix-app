@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import styles from "./dashboard-brand-entrance.module.css";
+import styles from "./gallery-brand-entrance.module.css";
 
 const BRAND_ENTRANCES = ["thunder", "rift", "forge"] as const;
 
-export function DashboardBrandEntrance() {
+export function GalleryBrandEntrance() {
   const [entrance] = useState(
     () => BRAND_ENTRANCES[Math.floor(Math.random() * BRAND_ENTRANCES.length)],
   );

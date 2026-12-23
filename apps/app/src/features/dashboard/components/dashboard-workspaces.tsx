@@ -1,4 +1,3 @@
-import { isStoreBuild } from "@/shared/lib/app-store";
 import { useState, type FC, type FormEvent } from "react";
 import { Link as RouterLink, useNavigate } from "react-router";
 import {
@@ -96,22 +95,20 @@ export const DashboardWorkspaces: FC<DashboardWorkspacesProps> = ({
                   t("pages.root.dashboard.workspaces.studio.planActive")}
               </Badge>
             ) : (
-              !isStoreBuild() && (
-                <Button
-                  type="button"
-                  variant="subtle"
-                  size="xs"
-                  shape="pill"
-                  onClick={() => openPricingFeature({ kind: "caption" })}
-                  className="gap-1"
-                >
-                  {t("pages.root.dashboard.workspaces.studio.planCta")}
-                  <ArrowUpLeftIcon
-                    className="size-3 ltr:rotate-90 rtl:rotate-0"
-                    aria-hidden
-                  />
-                </Button>
-              )
+              <Button
+                type="button"
+                variant="subtle"
+                size="xs"
+                shape="pill"
+                onClick={() => openPricingFeature({ kind: "caption" })}
+                className="gap-1"
+              >
+                {t("pages.root.dashboard.workspaces.studio.planCta")}
+                <ArrowUpLeftIcon
+                  className="size-3 ltr:rotate-90 rtl:rotate-0"
+                  aria-hidden
+                />
+              </Button>
             )}
           </div>
 

@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import { useSetAtom } from "jotai";
 
+import { edition } from "#edition";
+
 import { explainNoPurchase, isStoreBuild } from "@/shared/lib/app-store";
 
 import {
@@ -24,9 +26,20 @@ export function usePricingFeature(): PricingFeatureApi {
       const inStudio =
         typeof window !== "undefined" &&
         window.location.pathname.startsWith("/studio");
+      const kind = options?.kind ?? (inStudio ? "caption" : "core");
+      if (!edition.planKinds.includes(kind)) {
+        // What was required belongs to a product this edition does not have.
+        setPricingFeature({
+          open: true,
+          kind: edition.planKinds[0],
+          requiredModelNames: [],
+          requiredScopes: [],
+        });
+        return;
+      }
       setPricingFeature({
         open: true,
-        kind: options?.kind ?? (inStudio ? "caption" : "core"),
+        kind,
         requiredModelNames: options?.requiredModelNames ?? [],
         requiredScopes: options?.requiredScopes ?? [],
       });

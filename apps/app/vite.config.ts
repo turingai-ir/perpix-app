@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv, mergeConfig, type UserConfig } from "vite-plus";
 import { perpixI18n } from "@perpix/i18n/vite";
 import { createViteConfig } from "@perpix/tooling/vite";
+import { editionGuard, resolveEdition } from "./scripts/edition.ts";
 import { frontendQaGuard } from "./scripts/frontend-qa-guard.ts";
 
 const srcPath = fileURLToPath(new URL("./src", import.meta.url));
@@ -60,9 +61,11 @@ function versionManifestPlugin(version: string) {
 
 export default defineConfig(({ mode }) => {
   const frontendQa = process.env.PERPIX_FRONTEND_QA === "1";
+  const env = loadEnv(mode, process.cwd(), "VITE_");
   const authApiTarget = frontendQa
     ? "http://127.0.0.1:9"
-    : loadEnv(mode, process.cwd(), "VITE_").VITE_PERPIX_API_URL;
+    : env.VITE_PERPIX_API_URL;
+  const edition = resolveEdition(env);
 
   return mergeConfig(createViteConfig(), {
     envDir: frontendQa ? false : undefined,
@@ -80,6 +83,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       perpixI18n(),
       versionManifestPlugin(appBuildId),
+      editionGuard(edition.forbidden),
       ...(frontendQa ? [frontendQaGuard()] : []),
     ],
     server: {
@@ -231,6 +235,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     resolve: {
+      // Picks the files behind `#edition*` and `#sales*` (package.json "imports", docs/EDITIONS.md).
+      conditions: edition.conditions,
       alias: {
         "@": path.resolve(srcPath),
       },

@@ -1,14 +1,40 @@
 {
   "name": "perpix-app",
-  "version": "0.7.57",
+  "version": "0.7.58",
   "private": true,
   "type": "module",
+  "imports": {
+    "#edition": {
+      "perpix-studio": "./src/app/edition/studio/index.ts",
+      "default": "./src/app/edition/web/index.ts"
+    },
+    "#edition/routes": {
+      "perpix-studio": "./src/app/edition/studio/routes.ts",
+      "default": "./src/app/edition/web/routes.ts"
+    },
+    "#edition/preload": {
+      "perpix-studio": "./src/app/edition/studio/preload.ts",
+      "default": "./src/app/edition/web/preload.ts"
+    },
+    "#edition/task-history": {
+      "perpix-studio": "./src/app/edition/studio/task-history.ts",
+      "default": "./src/features/app-layout/components/sidebar/history.tsx"
+    },
+    "#sales": {
+      "perpix-store": "./src/app/edition/sales/none.ts",
+      "default": "./src/app/edition/sales/direct.ts"
+    },
+    "#sales/routes": {
+      "perpix-store": "./src/app/edition/sales/no-routes.ts",
+      "default": "./src/app/edition/sales/direct-routes.ts"
+    }
+  },
   "scripts": {
     "dev": "vp dev",
     "build": "perpix-i18n compile && tsrs -b && vp build",
     "lint": "vp lint .",
     "preview": "vp preview",
-    "android:sync": "pnpm build && cap sync android",
+    "android:sync": "VITE_APP_EDITION=studio pnpm build && cap sync android",
     "android:apk": "pnpm android:sync && cd android && ./gradlew assembleDebug",
     "android:release": "pnpm android:sync && cd android && ./gradlew assembleRelease",
     "android:bazaar": "VITE_APP_STORE=bazaar pnpm android:release",

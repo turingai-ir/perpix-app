@@ -1,19 +1,12 @@
 import type { FC } from "react";
+
+import { edition } from "#edition";
 import { useLocation } from "react-router";
 import { ChevronLeftIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
-import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate, useRouteBack } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-
-const ROOT_PATHS: string[] = [
-  APP_ROUTES_KEY.app.path,
-  APP_ROUTES_KEY.gallery.path,
-  APP_ROUTES_KEY.generation.image.path,
-  APP_ROUTES_KEY.generation.video.path,
-  APP_ROUTES_KEY.studio.path,
-];
 
 /** Phone-only floating back button for pushed screens (the top bar is gone). */
 export const MobileBackButton: FC = () => {
@@ -21,7 +14,7 @@ export const MobileBackButton: FC = () => {
   const { pathname } = useLocation();
   const goBack = useRouteBack();
 
-  if (ROOT_PATHS.includes(pathname)) return null;
+  if (edition.rootPaths.includes(pathname)) return null;
 
   return (
     <Button

@@ -1,3 +1,4 @@
+import { edition } from "#edition";
 import type { FC } from "react";
 
 import { Button } from "@perpix/ui/components/button";
@@ -56,25 +57,27 @@ export const PricingFeature: FC = () => {
           </SheetDescription>
         </SheetHeader>
 
-        <Tabs
-          value={kind}
-          onValueChange={(value) =>
-            handleKindChange(value as SchemaSubscriptionKind)
-          }
-          className="px-4 pb-2 sm:px-6"
-        >
-          <TabsList
-            variant="segmented"
-            aria-label={t("features.pricing.kindsLabel")}
+        {edition.planKinds.length > 1 && (
+          <Tabs
+            value={kind}
+            onValueChange={(value) =>
+              handleKindChange(value as SchemaSubscriptionKind)
+            }
+            className="px-4 pb-2 sm:px-6"
           >
-            <TabsTrigger value="caption">
-              {t("features.pricing.kinds.caption")}
-            </TabsTrigger>
-            <TabsTrigger value="core">
-              {t("features.pricing.kinds.core")}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+            <TabsList
+              variant="segmented"
+              aria-label={t("features.pricing.kindsLabel")}
+            >
+              <TabsTrigger value="caption">
+                {t("features.pricing.kinds.caption")}
+              </TabsTrigger>
+              <TabsTrigger value="core">
+                {t("features.pricing.kinds.core")}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )}
 
         {open && plansState.isLoading ? (
           <LoadingSection variant="dialog" />

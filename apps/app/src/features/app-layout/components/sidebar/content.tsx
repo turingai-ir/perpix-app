@@ -1,8 +1,10 @@
 import { memo, type FC } from "react";
 
+import { edition } from "#edition";
+import AppLayoutSidebarHistory from "#edition/task-history";
+
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import AppLayoutSidebarPlanCard from "./plan-card";
-import AppLayoutSidebarHistory from "./history";
 import AppLayoutSidebarNavigation from "./navigation";
 import AppLayoutSidebarUserMenu from "./user-menu";
 
@@ -27,16 +29,20 @@ const AppLayoutSidebarContent: FC<AppLayoutSidebarContentProps> = ({
         <div className="shrink-0">
           <AppLayoutSidebarNavigation />
         </div>
-        <div
-          className="mx-2 h-px flex-none bg-glass-edge-light"
-          aria-hidden="true"
-        />
-        <ScrollArea
-          className="flex min-h-32 flex-1 flex-col"
-          viewportClassName="h-auto min-h-0 flex-1"
-        >
-          <AppLayoutSidebarHistory />
-        </ScrollArea>
+        {edition.hasTaskHistory && (
+          <>
+            <div
+              className="mx-2 h-px flex-none bg-glass-edge-light"
+              aria-hidden="true"
+            />
+            <ScrollArea
+              className="flex min-h-32 flex-1 flex-col"
+              viewportClassName="h-auto min-h-0 flex-1"
+            >
+              <AppLayoutSidebarHistory />
+            </ScrollArea>
+          </>
+        )}
       </nav>
       <div className="flex flex-none flex-col gap-2 border-t border-glass-edge-light pt-3">
         <AppLayoutSidebarPlanCard onOpenWalletCharge={onOpenWalletCharge} />

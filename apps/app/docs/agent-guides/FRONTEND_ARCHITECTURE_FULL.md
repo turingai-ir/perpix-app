@@ -153,7 +153,8 @@ export function AiTaskEventsProvider() {
 
 - `auth`: `auth-celebration`، `login-artwork`
 - `boot-splash`: `boot-office`، `boot-slogan`
-- `dashboard`: `dashboard-brand-entrance`، `dashboard-scroll-companion`
+- `dashboard`: `dashboard-scroll-companion`
+- `gallery`: `gallery-brand-entrance`
 - `editor`: `editor-onboarding-art`
 - `generation/image`: `image-generation-placeholder`، `result-spec-robot`، `studio-scene`
 - `generation/video`: `brand-cinema`، `video-idle-scene`
