@@ -17,6 +17,7 @@ const icon = (id: string, start: number, duration: number) => ({
   rotation: 90,
   start,
   duration,
+  animation: {},
 });
 
 const painter = () => {

@@ -33,9 +33,13 @@ vi.mock("@ffmpeg/core/wasm?url", () => ({ default: "/mock/ffmpeg-core.wasm" }));
 vi.mock("@ffmpeg/ffmpeg/worker?url", () => ({
   default: "/mock/ffmpeg-worker.js",
 }));
-vi.mock("./fingerprint-video", () => ({
-  fingerprintVideo: vi.fn().mockResolvedValue("mock-fp"),
-}));
+vi.mock(
+  import("@/shared/lib/worker/media-utility-client"),
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    computeBlobFingerprint: vi.fn().mockResolvedValue("mock-fp"),
+  }),
+);
 
 describe("ffmpeg-fallback", () => {
   beforeEach(() => {
