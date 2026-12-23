@@ -73,8 +73,11 @@ describe("app-storage (isolated stores + per-key versioning)", () => {
   });
 
   it("allows data queries and blocks auth/secret endpoints", () => {
-    expect(isPersistableQueryKey(["get", "/api/v1/user/me"])).toBe(true);
+    expect(
+      isPersistableQueryKey(["get", "/api/v1/user/subscription/active"]),
+    ).toBe(true);
     expect(isPersistableQueryKey(["get", "/api/v1/wallet"])).toBe(true);
+    expect(isPersistableQueryKey(["get", "/api/v1/user/me"])).toBe(false);
     expect(isPersistableQueryKey(["get", "/api/v1/auth/csrf"])).toBe(false);
     expect(isPersistableQueryKey(["get", "/api/v1/api-keys"])).toBe(false);
     expect(isPersistableQueryKey(["get", "/api/v1/payment/verify/1"])).toBe(

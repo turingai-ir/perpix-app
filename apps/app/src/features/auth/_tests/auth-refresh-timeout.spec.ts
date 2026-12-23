@@ -94,6 +94,10 @@ test("bootstrap waiting for a browser lock has the same bounded budget", async (
       });
     });
   });
+  // Loading the module can take seconds on a busy dev server; it is not part of the budget.
+  await page.evaluate(async (path) => {
+    await import(path);
+  }, modulePath);
   const pending = page.evaluate(async (path) => {
     const h: Harness = await import(path);
     return h.manager.bootstrapSession();

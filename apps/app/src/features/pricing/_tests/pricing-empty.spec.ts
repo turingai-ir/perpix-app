@@ -7,7 +7,8 @@ const eligiblePlan = {
   description: "Eligible plan description",
   is_default: false,
   scopes: ["ai_task:write"],
-  allowed_models: ["required-model"],
+  // Not the required model on purpose: a paid plan opens every model.
+  allowed_models: ["other-model"],
   base_price_irr: 100000,
   discounted_price_irr: 100000,
   currency: "IRR",
@@ -17,12 +18,6 @@ const eligiblePlan = {
 const excludedPlans = [
   { ...eligiblePlan, uuid: "current-plan", name: "current" },
   { ...eligiblePlan, uuid: "default-plan", name: "default", is_default: true },
-  {
-    ...eligiblePlan,
-    uuid: "wrong-model",
-    name: "model",
-    allowed_models: ["other-model"],
-  },
   { ...eligiblePlan, uuid: "wrong-scope", name: "scope", scopes: [] },
 ];
 

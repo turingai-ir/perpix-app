@@ -30,7 +30,11 @@ const serializeKey = (queryKey: QueryKey): string => {
   }
 };
 
+/** Who is signed in must come from the server on every load, never from what this device saw last. */
+const ACCOUNT_IDENTITY_PATH = "/api/v1/user/me";
+
 export function isPersistableQueryKey(queryKey: QueryKey): boolean {
+  if (queryKey.includes(ACCOUNT_IDENTITY_PATH)) return false;
   const serialized = serializeKey(queryKey);
   if (!serialized) return false;
   return !BLOCKED_QUERY_KEY_RE.test(serialized);
@@ -51,7 +55,10 @@ function cancelPendingWrites(): void {
   pendingWrites.clear();
 }
 
-function scheduleWrite(queryHash: string, payload: PersistedQueryPayload): void {
+function scheduleWrite(
+  queryHash: string,
+  payload: PersistedQueryPayload,
+): void {
   const existing = pendingWrites.get(queryHash);
   if (existing !== undefined) clearTimeout(existing);
 

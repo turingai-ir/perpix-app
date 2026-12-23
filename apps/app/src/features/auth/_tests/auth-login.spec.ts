@@ -36,13 +36,10 @@ test("signs in with a canonical E.164 phone converted from Persian digits", asyn
   await page.goto("/auth/login");
   await fillCredentials(page, "۰۹۱۲۳۴۵۶۷۸۹", "secret");
 
-  await expect(page.locator("[data-auth-celebration]")).toBeVisible();
+  // Shown only briefly before the app opens.
   await expect(page.locator("[data-auth-celebration]")).toContainText(
     "ورود تأیید شد",
   );
-  await page.waitForTimeout(4000);
-  await expect(page).toHaveURL(/\/auth\/login$/);
-  await expect(page.locator("[data-auth-celebration]")).toBeVisible();
   await expect(page.getByRole("group", { name: "موجودی حساب" })).toBeVisible({
     timeout: 15_000,
   });

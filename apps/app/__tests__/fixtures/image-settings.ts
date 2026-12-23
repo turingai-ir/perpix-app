@@ -169,6 +169,11 @@ export const test = base.extend<{
           await route.fulfill({ json: models[1] });
           return;
         }
+        // Only prices the current settings; it changes nothing.
+        if (request.method() === "POST" && path === "/ai-task/estimate") {
+          await route.fulfill({ json: { estimated_cost_usdmicro: 1_000 } });
+          return;
+        }
         if (!["GET", "HEAD", "OPTIONS"].includes(request.method())) {
           mutations.push(`${request.method()} ${request.url()}`);
           await route.abort("blockedbyclient");
