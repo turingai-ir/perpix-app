@@ -43,6 +43,7 @@
     "chooseModel": "انتخاب مدل",
     "close": "بستن",
     "download": "دانلود",
+    "downloadStarted": "دانلود شروع شد؛ فایل در پوشه‌ی دانلودها ذخیره می‌شود",
     "dynamicConfig": {
       "fields": {
         "audio_reference_type": "نوع مرجع صوتی",

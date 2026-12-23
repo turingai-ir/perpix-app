@@ -1,5 +1,6 @@
 import { toast } from "@perpix/ui/components/toast";
 import { i18n } from "@/shared/i18n";
+import { findNativeUpdate, isNativeCapacitor } from "@/shared/platform";
 
 const CHECK_INTERVAL_MS = 2 * 60 * 1000;
 
@@ -13,6 +14,19 @@ export function isAppUpdateAvailable(): boolean {
   return updateAvailable;
 }
 
+/** The installed app carries its own files, so a reload updates nothing: it offers the new APK instead. */
+async function offerNativeUpdate() {
+  const url = await findNativeUpdate();
+  if (!url || notified) return;
+  notified = true;
+  toast.info(i18n.t("components.custom.errorBoundary.updateToastTitle"), {
+    action: {
+      label: i18n.t("components.custom.errorBoundary.updateToastAction"),
+      onClick: () => window.location.assign(url),
+    },
+  });
+}
+
 export async function checkForAppUpdate(): Promise<boolean> {
   if (import.meta.env.DEV || updateAvailable) return updateAvailable;
 
@@ -23,6 +37,10 @@ export async function checkForAppUpdate(): Promise<boolean> {
   lastCheckedAt = now;
   checking = (async () => {
     try {
+      if (isNativeCapacitor()) {
+        await offerNativeUpdate();
+        return false;
+      }
       const response = await fetch(`/version.json?t=${now}`, {
         cache: "no-store",
       });
@@ -36,12 +54,17 @@ export async function checkForAppUpdate(): Promise<boolean> {
         updateAvailable = true;
         if (!notified) {
           notified = true;
-          toast.info(i18n.t("components.custom.errorBoundary.updateToastTitle"), {
-            action: {
-              label: i18n.t("components.custom.errorBoundary.updateToastAction"),
-              onClick: () => window.location.reload(),
+          toast.info(
+            i18n.t("components.custom.errorBoundary.updateToastTitle"),
+            {
+              action: {
+                label: i18n.t(
+                  "components.custom.errorBoundary.updateToastAction",
+                ),
+                onClick: () => window.location.reload(),
+              },
             },
-          });
+          );
         }
         return true;
       }
@@ -60,6 +83,8 @@ export async function checkForAppUpdate(): Promise<boolean> {
 export function startVersionCheck(): void {
   if (started || import.meta.env.DEV) return;
   started = true;
+  // The web learns of a new build when a tab comes back; an app is mostly opened fresh.
+  if (isNativeCapacitor()) void checkForAppUpdate();
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {

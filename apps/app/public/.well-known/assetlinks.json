@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ir.perpixai.app",
+      "sha256_cert_fingerprints": [
+        "08:6A:1A:EC:BF:D3:47:E5:25:7D:89:93:E6:1A:98:53:34:49:2B:D0:DE:DB:8A:9E:86:6B:3B:50:5F:26:86:CF"
+      ]
+    }
+  }
+]

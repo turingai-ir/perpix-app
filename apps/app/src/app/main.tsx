@@ -14,7 +14,8 @@ import { initObservability } from "@/shared/lib/observability";
 import { initVisualQuality } from "@/shared/lib/visual-quality";
 import { queryClient } from "@/shared/lib/react-query";
 import { initAppStorage } from "@/shared/lib/app-storage";
-import { initNativeShell } from "@/shared/platform";
+import { initNativeShell, persistCookies } from "@/shared/platform";
+import { loadPageSafely, sessionStore } from "@/features/auth";
 import { registerAssetServiceWorker } from "@/features/app-runtime/services/register-asset-sw";
 
 initObservability();
@@ -23,7 +24,12 @@ startVersionCheck();
 initVisualQuality();
 initAppAnalytics(router);
 registerAssetServiceWorker();
-void initNativeShell();
+void initNativeShell({
+  openAtStart: (path) => void router.navigate(path, { replace: true }),
+  openWhileRunning: (path) => void loadPageSafely(path),
+});
+// Every sign-in, refresh and sign-out changes the refresh cookie.
+sessionStore.subscribe(() => void persistCookies());
 void initAppStorage(queryClient);
 
 const container = document.getElementById("root");

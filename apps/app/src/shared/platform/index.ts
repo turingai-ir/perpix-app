@@ -1,5 +1,7 @@
 import { isNativeCapacitor } from "@/shared/lib/platform";
 
+import type { AppLinkHandlers } from "./native-links";
+
 /**
  * What the app does through the phone instead of the browser. `@capacitor/*` is imported only in this folder, and
  * only on demand, so the web build never downloads it. Call these inside the native app (`isNativeCapacitor`).
@@ -10,10 +12,27 @@ export const saveNativeFile = async (blob: Blob, name: string) =>
 export const shareNativeFile = async (blob: Blob, name: string) =>
   (await import("./native-files")).shareNativeFile(blob, name);
 
-/** Wires the phone's own controls to the app. Does nothing in a browser. */
-export async function initNativeShell() {
+export const downloadNativeUrl = async (url: string) =>
+  (await import("./native-files")).downloadNativeUrl(url);
+
+/** Does nothing in a browser, which looks after its own cookies. */
+export async function persistCookies() {
   if (!isNativeCapacitor()) return;
-  await (await import("./native-back-button")).listenToBackButton();
+  await (await import("./native-cookies")).persistCookies();
+}
+
+/** The Android release to offer the user, or null when this one is the latest. */
+export const findNativeUpdate = async () =>
+  (await import("./native-update")).findNativeUpdate();
+
+/** Wires the phone's own controls to the app. Does nothing in a browser. */
+export async function initNativeShell(links: AppLinkHandlers) {
+  if (!isNativeCapacitor()) return;
+  const [{ listenToBackButton }, { listenToAppLinks }] = await Promise.all([
+    import("./native-back-button"),
+    import("./native-links"),
+  ]);
+  await Promise.all([listenToBackButton(), listenToAppLinks(links)]);
 }
 
 export { isNativeCapacitor };

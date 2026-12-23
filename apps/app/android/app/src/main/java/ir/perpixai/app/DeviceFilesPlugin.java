@@ -1,11 +1,14 @@
 package ir.perpixai.app;
 
+import android.app.DownloadManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.webkit.URLUtil;
 import androidx.annotation.RequiresApi;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -17,12 +20,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-/** Copies a file of the app's cache to the phone: a video to the gallery, anything else to Downloads. */
-@CapacitorPlugin(name = "GallerySaver")
-public class GallerySaverPlugin extends Plugin {
+/** Puts files on the phone, where the gallery and other apps find them. */
+@CapacitorPlugin(name = "DeviceFiles")
+public class DeviceFilesPlugin extends Plugin {
 
     private static final String ALBUM = "/PerPix";
 
+    /** Copies a file of the app's cache to the phone: a video to the gallery, anything else to Downloads. */
     @PluginMethod
     public void save(PluginCall call) {
         String uri = call.getString("uri");
@@ -42,6 +46,34 @@ public class GallerySaverPlugin extends Plugin {
             call.resolve();
         } catch (Exception error) {
             call.reject("Could not save the file", error);
+        }
+    }
+
+    /** Hands an https address to Android's download manager, which shows the progress in a notification. */
+    @PluginMethod
+    public void download(PluginCall call) {
+        String url = call.getString("url");
+        if (url == null || !URLUtil.isHttpsUrl(url)) {
+            call.reject("An https url is required");
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            call.unavailable("Downloading needs Android 10");
+            return;
+        }
+        try {
+            Uri source = Uri.parse(url);
+            // Storage links carry the file's real name in their signed query.
+            String name = URLUtil.guessFileName(url, source.getQueryParameter("response-content-disposition"), null);
+            DownloadManager.Request request = new DownloadManager.Request(source)
+                .setTitle(name)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "PerPix/" + name);
+            DownloadManager manager = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+            manager.enqueue(request);
+            call.resolve();
+        } catch (RuntimeException error) {
+            call.reject("Could not start the download", error);
         }
     }
 

@@ -6,6 +6,7 @@ export { createAuthorizedFetch } from "./services/authorized-fetch";
 export { runAuthorizedStream } from "./services/authorized-stream";
 export {
   bootstrapSession,
+  loadPageSafely,
   onSessionEnded,
   retryBootstrap,
 } from "./services/session-manager";

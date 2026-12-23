@@ -2,16 +2,14 @@ import { registerPlugin } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 
-interface GallerySaverPlugin {
+interface DeviceFilesPlugin {
   /** Copies a file from the app's cache to the phone: a video to the gallery, anything else to Downloads. */
-  save(options: {
-    uri: string;
-    name: string;
-    mimeType: string;
-  }): Promise<void>;
+  save(options: { uri: string; name: string; mimeType: string }): Promise<void>;
+  /** Downloads an https address to Downloads, with a notification. */
+  download(options: { url: string }): Promise<void>;
 }
 
-const GallerySaver = registerPlugin<GallerySaverPlugin>("GallerySaver");
+const DeviceFiles = registerPlugin<DeviceFilesPlugin>("DeviceFiles");
 
 const OUTBOX = "outbox";
 /** The bridge takes text only, so a video crosses it in pieces that stay small in memory. */
@@ -85,7 +83,7 @@ export async function saveNativeFile(
 ): Promise<boolean> {
   const uri = await writeToCache(blob, name);
   try {
-    await GallerySaver.save({
+    await DeviceFiles.save({
       uri,
       name: safeFileName(name),
       mimeType: blob.type.split(";")[0] || "application/octet-stream",
@@ -97,3 +95,5 @@ export async function saveNativeFile(
     return false;
   }
 }
+
+export const downloadNativeUrl = (url: string) => DeviceFiles.download({ url });

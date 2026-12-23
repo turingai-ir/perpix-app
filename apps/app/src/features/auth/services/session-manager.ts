@@ -53,6 +53,18 @@ function withBrowserLock<T>(
   return navigator.locks.request(REFRESH_LOCK_NAME, { signal }, work);
 }
 
+/**
+ * Loads `path` afresh, once no refresh is on its way. Leaving in the middle of one loses the cookie the server has
+ * just rotated; the old one then counts as stolen and ends the session.
+ */
+export function loadPageSafely(path: string): Promise<void> {
+  return withBrowserLock(async () => {
+    window.location.assign(path);
+    // Hold the lock while the page unloads, so no refresh starts in between.
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+  });
+}
+
 function scheduleProactiveRefresh(expiresInSeconds: number) {
   clearTimeout(proactiveTimer);
   const delay = Math.max(

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="ic_launcher_background">#000000</color>
+    <!-- The page's own first background (index.html). -->
+    <color name="splash_background">#08090D</color>
 </resources>
