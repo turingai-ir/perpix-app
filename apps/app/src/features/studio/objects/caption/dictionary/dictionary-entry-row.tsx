@@ -3,7 +3,7 @@ import { ChevronRightIcon } from "@animateicons/react/lucide";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
-import { formatCount } from "../quota/quota-format";
+import { formatCount } from "@/shared/utils/persian-format";
 
 interface DictionaryEntryRowProps {
   termCount: number;

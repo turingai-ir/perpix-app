@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookmarkPlusIcon, SearchIcon } from "@animateicons/react/lucide";
+import { SearchIcon } from "@animateicons/react/lucide";
 
 import { sampleDurationMs, type PresetTag } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
@@ -8,7 +8,6 @@ import { Input } from "@perpix/ui/components/input";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
-import type { SchemaCaptionTemplateInput } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionObject } from "../caption-model";
 import { sampleOf, withPreset } from "../caption-style";
@@ -33,13 +32,13 @@ interface TemplatesTabProps {
   onChange: (patch: Partial<CaptionObject>) => void;
 }
 
-/** The style gallery: groups of live previews of this caption's words, with a search once there are many. */
+/** The template gallery: groups of live previews of this caption's words, with a search on request once there are many. */
 export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
   const { t } = useAppTranslate();
   const presets = usePresets();
   const presetActions = usePresetActions();
   const [query, setQuery] = useState("");
-  const [presetName, setPresetName] = useState("");
+  const [searching, setSearching] = useState(false);
   const [tag, setTag] = useState<PresetTag | null>(null);
   // Some styles draw with the built-in sample fonts; a card drawn before they load would show a fallback.
   const [fontsReady, setFontsReady] = useState(false);
@@ -58,22 +57,6 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
   const groups = groupPresets(presets.data, query, BUILT_IN_PRESETS, tag);
   const categories = presetCategories(BUILT_IN_PRESETS);
 
-  const saveCurrentStyle = async () => {
-    const name = presetName.trim();
-    if (!name) return;
-    try {
-      const saved = await presetActions.save.mutateAsync({
-        name,
-        config: object.template as unknown as SchemaCaptionTemplateInput,
-      });
-      setPresetName("");
-      if (saved) onChange({ preset: saved.uuid });
-      toast.success(t("features.studio.caption.presetSaved"));
-    } catch {
-      toast.error(t("features.studio.caption.presetSaveFailed"));
-    }
-  };
-
   const removePreset = async (uuid: string) => {
     try {
       await presetActions.remove.mutateAsync(uuid);
@@ -89,34 +72,6 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
       className="flex flex-col gap-group"
       aria-busy={presets.isPending || !fontsReady}
     >
-      <form
-        className="flex items-center gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void saveCurrentStyle();
-        }}
-      >
-        <Input
-          size="sm"
-          variant="glass"
-          maxLength={64}
-          value={presetName}
-          onChange={(event) => setPresetName(event.target.value)}
-          placeholder={t("features.studio.caption.savePresetPlaceholder")}
-          aria-label={t("features.studio.caption.savePresetPlaceholder")}
-        />
-        <Button
-          type="submit"
-          size="sm"
-          variant="outline"
-          disabled={!presetName.trim()}
-          loading={presetActions.save.isPending}
-          className="shrink-0 gap-1.5"
-        >
-          <BookmarkPlusIcon className="size-3.5" aria-hidden />
-          {t("features.studio.caption.savePresetAction")}
-        </Button>
-      </form>
       {presets.isPending || !fontsReady ? (
         <Skeleton
           className="h-36"
@@ -133,8 +88,56 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
           </Button>
         </output>
       ) : null}
-      {total >= SEARCH_FROM ? (
+      <div className="flex items-center gap-2">
+        {categories.length > 1 ? (
+          <ChipGroup
+            className="min-w-0 flex-1"
+            type="single"
+            scrollable
+            value={tag ?? ALL}
+            onValueChange={(value) => {
+              const next = Array.isArray(value) ? value[0] : value;
+              const picked = categories.find((c) => c.tag === next);
+              setTag(picked ? picked.tag : null);
+            }}
+            aria-label={t("features.studio.caption.categoriesLabel")}
+          >
+            <Chip value={ALL} size="sm" showCheckIcon={false} count={total}>
+              {t("features.studio.caption.categories.all")}
+            </Chip>
+            {categories.map(({ tag: key, count }) => (
+              <Chip
+                key={key}
+                value={key}
+                size="sm"
+                showCheckIcon={false}
+                count={count}
+              >
+                {t(`features.studio.caption.categories.${key}`)}
+              </Chip>
+            ))}
+          </ChipGroup>
+        ) : null}
+        {total >= SEARCH_FROM ? (
+          <Button
+            size="icon-sm"
+            variant={searching ? "tinted" : "ghost"}
+            shape="pill"
+            className="shrink-0"
+            aria-label={t("features.studio.caption.searchStyles")}
+            aria-expanded={searching}
+            onClick={() => {
+              setSearching(!searching);
+              setQuery("");
+            }}
+          >
+            <SearchIcon aria-hidden />
+          </Button>
+        ) : null}
+      </div>
+      {searching ? (
         <Input
+          autoFocus
           size="sm"
           variant="glass"
           value={query}
@@ -146,34 +149,6 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
           onClear={() => setQuery("")}
           clearLabel={t("features.studio.caption.clearSearch")}
         />
-      ) : null}
-      {categories.length > 1 ? (
-        <ChipGroup
-          type="single"
-          scrollable
-          value={tag ?? ALL}
-          onValueChange={(value) => {
-            const next = Array.isArray(value) ? value[0] : value;
-            const picked = categories.find((c) => c.tag === next);
-            setTag(picked ? picked.tag : null);
-          }}
-          aria-label={t("features.studio.caption.categoriesLabel")}
-        >
-          <Chip value={ALL} size="sm" showCheckIcon={false} count={total}>
-            {t("features.studio.caption.categories.all")}
-          </Chip>
-          {categories.map(({ tag: key, count }) => (
-            <Chip
-              key={key}
-              value={key}
-              size="sm"
-              showCheckIcon={false}
-              count={count}
-            >
-              {t(`features.studio.caption.categories.${key}`)}
-            </Chip>
-          ))}
-        </ChipGroup>
       ) : null}
       {(query.trim() || tag) && groups.length === 0 ? (
         <Typography render={<output />} variant="footnote" tone="muted">

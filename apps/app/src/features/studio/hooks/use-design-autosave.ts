@@ -9,6 +9,7 @@ import {
 } from "../model/document";
 import { saveDesign } from "../services/designs";
 import { clearDraft, saveDraft } from "../storage/draft";
+import { localStore } from "../storage/local-store";
 import { designKey, designsKey } from "./use-designs";
 
 /** How long the user has to stop changing the design before it is sent. */
@@ -61,6 +62,12 @@ export function useDesignAutosave({
           });
           revisionRef.current = saved.revision;
           client.setQueryData(designKey(uuid), saved);
+          // Each save gives the design a later end; the copy on this device must live as long.
+          if (saved.expire_at) {
+            localStore
+              .setExpiry(uuid, Date.parse(saved.expire_at))
+              .catch(() => undefined);
+          }
           void client.invalidateQueries({ queryKey: designsKey });
           if (!pending.current) {
             setStatus("saved");

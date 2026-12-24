@@ -4,7 +4,7 @@ import { ClockIcon, HourglassIcon } from "@animateicons/react/lucide";
 import { Progress } from "@perpix/ui/components/progress";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
-import { formatClock, formatCount } from "./quota-format";
+import { formatClock, formatCount } from "@/shared/utils/persian-format";
 import { isSameDay, timeUntil, type TranscriptQuota } from "./transcript-quota";
 
 const TICK_MS = 30_000;

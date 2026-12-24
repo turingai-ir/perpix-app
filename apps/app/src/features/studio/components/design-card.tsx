@@ -1,4 +1,8 @@
-import { EllipsisVerticalIcon, TrashIcon } from "@animateicons/react/lucide";
+import {
+  EllipsisVerticalIcon,
+  PencilIcon,
+  TrashIcon,
+} from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Card, CardMedia } from "@perpix/ui/components/card";
@@ -10,8 +14,9 @@ import {
 } from "@perpix/ui/components/dropdown-menu";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { formatDay } from "@/shared/lib/date";
 import type { DesignSummary } from "../model/design";
-import { formatSize } from "../model/design-sizes";
+import { daysToEnd, endText } from "../model/design-lifetime";
 import type { ThumbnailView } from "../hooks/use-design-thumbnails";
 import { SizeThumb } from "./size-thumb";
 
@@ -20,23 +25,27 @@ interface DesignCardProps {
   /** The picture this device has of the design, if any. */
   thumbnail?: ThumbnailView;
   onOpen: (design: DesignSummary) => void;
+  onRename: (design: DesignSummary) => void;
   onDelete: (design: DesignSummary) => void;
 }
 
 /**
- * A design in the list. On a phone it is a full-width row (thumbnail, title, size); from a tablet up it is a
+ * A design in the list. On a phone it is a full-width row (thumbnail, title, last edit); from a tablet up it is a
  * tile. The whole card opens the design; the menu is the only other control, so there is no nested button.
  */
 export function DesignCard({
   design,
   thumbnail,
   onOpen,
+  onRename,
   onDelete,
 }: DesignCardProps) {
   const { t } = useAppTranslate();
   const menuLabel = t("features.studio.list.menuLabel", {
     title: design.title,
   });
+  const daysLeft = daysToEnd(design.expire_at);
+  const end = daysLeft === null ? null : endText(daysLeft);
 
   return (
     <Card render={<li />} padding="none" className="relative">
@@ -83,9 +92,16 @@ export function DesignCard({
           >
             {design.title}
           </Typography>
-          <Typography render={<span />} variant="footnote" tone="muted" numeric>
-            {formatSize(design.width, design.height)}
+          <Typography render={<span />} variant="footnote" tone="muted">
+            {t("features.studio.list.edited", {
+              when: formatDay(design.updated_at),
+            })}
           </Typography>
+          {end ? (
+            <Typography render={<span />} variant="footnote" tone="warning">
+              {t(end.key, end.params)}
+            </Typography>
+          ) : null}
         </span>
       </button>
       <DropdownMenu>
@@ -103,6 +119,10 @@ export function DesignCard({
           <EllipsisVerticalIcon className="size-5" aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => onRename(design)}>
+            <PencilIcon aria-hidden />
+            {t("features.studio.list.rename")}
+          </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
             onClick={() => onDelete(design)}

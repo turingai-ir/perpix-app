@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import {
   Dialog,
@@ -20,6 +20,7 @@ import {
 } from "@perpix/ui/components/sheet";
 import { cn } from "@perpix/ui/lib/utils";
 import { useViewportBreakpoint } from "@/shared/hooks";
+import { useBackDismiss } from "@/shared/hooks/use-back-dismiss";
 
 interface ResponsivePanelProps {
   open: boolean;
@@ -27,7 +28,8 @@ interface ResponsivePanelProps {
   title: string;
   description?: string;
   closeLabel: string;
-  footer: ReactNode;
+  /** Left out when every choice in the panel already closes it. */
+  footer?: ReactNode;
   /** Whether it can be closed (close button, Escape, a tap outside); off while work that costs money runs. */
   dismissible?: boolean;
   /**
@@ -42,8 +44,13 @@ interface ResponsivePanelProps {
   size?: "default" | "lg";
   /** "side" docks the desktop dialog beside the canvas so live edits stay visible. */
   placement?: "center" | "side";
+  /** What gets the focus when it opens, where the first control would open a phone's keyboard. */
+  initialFocus?: RefObject<HTMLElement | null>;
   children?: ReactNode;
 }
+
+/** How much of a phone's screen a half-height sheet takes, for the canvas behind it to leave free. */
+export const HALF_SHEET_HEIGHT = "min(60dvh, calc(var(--vv-h, 100dvh) * 0.62))";
 
 /** A bottom sheet on a phone, where the thumb is; a centred or side-docked dialog from a tablet up. */
 export function ResponsivePanel({
@@ -58,6 +65,7 @@ export function ResponsivePanel({
   dismissible = true,
   detent,
   keepsCanvas = false,
+  initialFocus,
   children,
 }: ResponsivePanelProps) {
   const { md } = useViewportBreakpoint();
@@ -65,12 +73,14 @@ export function ResponsivePanel({
   const change = (next: boolean) => {
     if (dismissible || next) onOpenChange(next);
   };
+  useBackDismiss(open, () => change(false));
 
   if (md) {
     const docked = placement === "side";
     return (
       <Dialog open={open} onOpenChange={change} modal={!docked}>
         <DialogContent
+          initialFocus={initialFocus}
           closeLabel={label}
           size={size}
           scrim={!docked && !keepsCanvas}
@@ -90,7 +100,7 @@ export function ResponsivePanel({
             ) : null}
           </DialogHeader>
           {children ? <DialogBody>{children}</DialogBody> : null}
-          <DialogFooter>{footer}</DialogFooter>
+          {footer ? <DialogFooter>{footer}</DialogFooter> : null}
         </DialogContent>
       </Dialog>
     );
@@ -99,12 +109,12 @@ export function ResponsivePanel({
   return (
     <Sheet open={open} onOpenChange={change}>
       <SheetContent
+        initialFocus={initialFocus}
         closeLabel={label}
         scrim={!keepsCanvas}
+        style={detent === "half" ? { maxHeight: HALF_SHEET_HEIGHT } : undefined}
         className={cn(
           "bottom-[var(--kb-inset,0px)]",
-          detent === "half" &&
-            "max-h-[min(60dvh,calc(var(--vv-h,100dvh)*0.62))]",
           detent === "tall" &&
             "h-[min(90dvh,calc(var(--vv-h,100dvh)*0.9))] max-h-[min(90dvh,calc(var(--vv-h,100dvh)*0.9))]",
         )}
@@ -116,7 +126,7 @@ export function ResponsivePanel({
           ) : null}
         </SheetHeader>
         {children ? <SheetBody>{children}</SheetBody> : null}
-        <SheetFooter>{footer}</SheetFooter>
+        {footer ? <SheetFooter>{footer}</SheetFooter> : null}
       </SheetContent>
     </Sheet>
   );

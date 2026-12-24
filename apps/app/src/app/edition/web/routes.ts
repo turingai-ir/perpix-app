@@ -75,6 +75,20 @@ export const editionRoutes: EditionRoutes = {
       ],
     },
     {
+      path: APP_ROUTES_KEY.gallery.path,
+      lazy: {
+        loader: async () =>
+          (await loadRouteModule(() => import("@/pages/(app)/gallery/loader")))
+            .loader,
+        Component: async () =>
+          (await loadRouteModule(() => import("@/pages/(app)/gallery/page")))
+            .default,
+      },
+      handle: {
+        title: APP_ROUTES_KEY.gallery.meta.title,
+      },
+    },
+    {
       path: APP_ROUTES_KEY.developers.path,
       lazy: lazyPage(() => import("@/pages/developers/page")),
       handle: {
@@ -116,6 +130,15 @@ export const editionRoutes: EditionRoutes = {
       handle: {
         title: APP_ROUTES_KEY.developers.usage.meta.title,
         description: APP_ROUTES_KEY.developers.usage.meta.description,
+      },
+    },
+  ],
+  profile: [
+    {
+      path: APP_ROUTES_KEY.profile.walletTransactions.path,
+      lazy: lazyPage(() => import("@/pages/profile/wallet-transactions/page")),
+      handle: {
+        title: APP_ROUTES_KEY.profile.walletTransactions.meta.title,
       },
     },
   ],

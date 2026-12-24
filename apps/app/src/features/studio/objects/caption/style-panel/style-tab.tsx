@@ -7,6 +7,7 @@ import type { CaptionObject } from "../caption-model";
 import { withFont, withPaging } from "../caption-style";
 import { ChoiceRow } from "./choice-row";
 import { ColorRow } from "./color-row";
+import { SaveStyleForm } from "./save-style-form";
 import { SwitchRow } from "./switch-row";
 import { TextSizeRow } from "./text-size-row";
 import {
@@ -126,9 +127,15 @@ export function StyleTab({ object, onChange }: StyleTabProps) {
           />
         </div>
       </div>
-      <Typography variant="footnote" tone="muted">
-        {t("features.studio.caption.styleControls.presetHint")}
-      </Typography>
+      <div className="flex flex-col gap-group">
+        <SaveStyleForm
+          object={object}
+          onSaved={(preset) => onChange({ preset })}
+        />
+        <Typography variant="footnote" tone="muted">
+          {t("features.studio.caption.styleControls.presetHint")}
+        </Typography>
+      </div>
     </div>
   );
 }

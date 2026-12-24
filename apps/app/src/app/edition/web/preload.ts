@@ -7,7 +7,7 @@ import { queryClient } from "@/shared/lib/react-query";
 
 import type { EditionPreloads } from "../types";
 
-const { app, generation } = APP_ROUTES_KEY;
+const { app, gallery, generation, profile } = APP_ROUTES_KEY;
 
 const warmModels = () =>
   void queryClient.query(modelsQueryOptions()).catch(() => undefined);
@@ -29,6 +29,18 @@ export const editionPreloads: EditionPreloads = {
       warmModels();
       return import("@/pages/(app)/generation/video/page");
     },
+    [gallery.path]: () =>
+      Promise.all([
+        import("@/pages/(app)/gallery/page"),
+        import("@/features/gallery/components/gallery-viewer"),
+      ]),
+    [profile.walletTransactions.path]: () =>
+      import("@/pages/profile/wallet-transactions/page"),
   },
-  idle: [generation.image.path, generation.video.path],
+  idle: [
+    generation.image.path,
+    generation.video.path,
+    gallery.path,
+    profile.walletTransactions.path,
+  ],
 };

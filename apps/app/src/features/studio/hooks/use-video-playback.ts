@@ -348,7 +348,7 @@ export function useVideoPlayback({
     // Runs in the same task as the tap on play, which iOS needs to let the sound start.
     const onState = () => {
       holdProxyWork(playhead.playing);
-      if (playhead.playing) {
+      if (playhead.playing && !playhead.silent) {
         audio.start(clips(), playhead.time, playhead.rate);
         playhead.clock = () => audio.time();
       } else {
@@ -389,7 +389,7 @@ export function useVideoPlayback({
   const sound = audioSignature(videos);
   const rate = usePlaybackRate(playhead);
   useEffect(() => {
-    if (!playhead.playing) return;
+    if (!playhead.playing || playhead.silent) return;
     audio.start(clips(), playhead.time, rate);
     playhead.clock = () => audio.time();
   }, [sound, opened, soundVersion, rate, playhead, audio, clips]);

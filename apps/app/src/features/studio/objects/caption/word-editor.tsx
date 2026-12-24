@@ -17,6 +17,7 @@ import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { formatCount } from "@/shared/utils/persian-format";
 import { NudgeButton } from "../../components/nudge-button";
 import { usePlaying, type Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
@@ -167,7 +168,7 @@ export function WordEditor({
         <Input
           className="h-9 flex-1"
           aria-label={t("features.studio.caption.word", {
-            number: index + 1,
+            number: formatCount(index + 1),
           })}
           value={typed.text}
           onChange={(event) => typed.change(event.target.value)}

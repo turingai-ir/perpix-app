@@ -7,24 +7,20 @@ import {
   useState,
 } from "react";
 
-import {
-  BookOpenIcon,
-  DownloadIcon,
-  RotateCcwIcon,
-  SearchIcon,
-  SparklesIcon,
-} from "@animateicons/react/lucide";
+import { SearchIcon } from "@animateicons/react/lucide";
 import type { CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { formatCount } from "@/shared/utils/persian-format";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import { useKeyboardViewport } from "@/shared/hooks/use-keyboard-viewport";
 import type { Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
 import type { CaptionHighlight, CaptionObject } from "./caption-model";
+import { CaptionWordTools } from "./caption-word-tools";
 import {
   nudgeWord,
   phraseRanges,
@@ -111,6 +107,7 @@ export function CaptionEditPanel({
   const selected = Math.min(picked, Math.max(0, words.length - 1));
   const phrases = useMemo(() => phraseRanges(words), [words]);
   const latest = useRef(words);
+  const listRef = useRef<HTMLOListElement>(null);
   const [managing, setManaging] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [suggestions, setSuggestions] = useState<TermSuggestion[]>([]);
@@ -168,7 +165,7 @@ export function CaptionEditPanel({
     push(next);
     toast.success(
       t("features.studio.caption.cleanupDone", {
-        count: changed.toLocaleString("fa-IR"),
+        count: formatCount(changed),
       }),
     );
   };
@@ -213,6 +210,8 @@ export function CaptionEditPanel({
         }}
         size="lg"
         detent="tall"
+        // Not the search: its focus would bring the keyboard up over the words.
+        initialFocus={listRef}
         title={t("features.studio.caption.editTitle")}
         description={
           keyboard.open ? undefined : t("features.studio.caption.editHint")
@@ -247,62 +246,27 @@ export function CaptionEditPanel({
                 />
               </div>
             ) : null}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="gap-1.5"
-                  onClick={() => setManaging(true)}
-                >
-                  <BookOpenIcon className="size-3.5" aria-hidden />
-                  {t("features.studio.caption.dictionary.open")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="gap-1.5"
-                  onClick={cleanText}
-                >
-                  <SparklesIcon className="size-3.5" aria-hidden />
-                  {t("features.studio.caption.cleanupAction")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="gap-1.5"
-                  loading={downloading}
-                  onClick={() => void saveSubtitles()}
-                >
-                  <DownloadIcon className="size-3.5" aria-hidden />
-                  {t("features.studio.caption.downloadSrt")}
-                </Button>
-                {onRestore ? (
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label={t("features.studio.caption.restoreOriginal")}
-                    title={t("features.studio.caption.restoreOriginal")}
-                    onClick={onRestore}
-                  >
-                    <RotateCcwIcon aria-hidden />
-                  </Button>
-                ) : null}
-              </div>
-              <Button
-                size="sm"
-                variant="brand"
-                onClick={() => {
-                  void offerTerms();
-                  onOpenChange(false);
-                }}
-              >
-                {t("features.studio.caption.done")}
-              </Button>
-            </div>
+            <Button
+              variant="brand"
+              onClick={() => {
+                void offerTerms();
+                onOpenChange(false);
+              }}
+            >
+              {t("features.studio.caption.done")}
+            </Button>
           </div>
         }
       >
+        {words.length > 0 ? (
+          <CaptionWordTools
+            downloading={downloading}
+            onOpenDictionary={() => setManaging(true)}
+            onClean={cleanText}
+            onDownload={() => void saveSubtitles()}
+            onRestore={onRestore}
+          />
+        ) : null}
         {words.length > 0 ? (
           <div className="mb-3">
             <Input
@@ -324,7 +288,12 @@ export function CaptionEditPanel({
             {t("features.studio.caption.noWordsFound")}
           </Typography>
         ) : null}
-        <ol className="flex flex-col gap-2" data-testid="caption-words">
+        <ol
+          ref={listRef}
+          tabIndex={-1}
+          className="flex flex-col gap-2 outline-none"
+          data-testid="caption-words"
+        >
           {visiblePhrases.map(({ from, to }) => (
             <li
               key={from}

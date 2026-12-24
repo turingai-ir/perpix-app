@@ -15,7 +15,7 @@ const planCard = (page: Page) =>
 const pricingSheet = (page: Page) =>
   page.getByRole("dialog").filter({
     has: page.getByRole("heading", {
-      name: /بسته‌ها|ارتقای اشتراک|تمدید اشتراک/,
+      name: /پلن‌ها|ارتقای اشتراک|تمدید اشتراک/,
     }),
   });
 
@@ -189,9 +189,9 @@ test.describe("pricing sheet ladder", () => {
       });
     await expect(sheet.getByRole("article")).toHaveCount(3);
     await expect(card("Basic").getByRole("button")).toBeDisabled();
-    await expect(card("Basic")).toContainText("پایین‌تر از بستهٔ فعلی");
-    await expect(card("Pro")).toContainText("بستهٔ فعلی");
-    await expect(card("Pro")).toContainText("این پلن شماست");
+    await expect(card("Basic")).toContainText("پایین‌تر از پلن فعلی");
+    await expect(card("Pro")).toContainText("پلن فعلی");
+    await expect(card("Pro")).toContainText("پلن فعلی تو");
     await expect(card("Pro")).toContainText("سطح ۲ از ۳");
     await expect(
       card("Max").getByRole("button", { name: "ارتقا" }),

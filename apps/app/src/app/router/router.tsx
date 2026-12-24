@@ -24,8 +24,6 @@ import {
 import { userQueryOptions } from "@/features/user/hooks/user-queries";
 import { queryClient } from "@/shared/lib/react-query";
 
-import { loadRouteModule } from "./dynamic-import-recovery";
-
 const requireSessionMiddleware: MiddlewareFunction = async (
   { request },
   next,
@@ -75,26 +73,6 @@ export const router = createBrowserRouter([
         children: [
           ...editionRoutes.app,
           {
-            path: APP_ROUTES_KEY.gallery.path,
-            lazy: {
-              loader: async () =>
-                (
-                  await loadRouteModule(
-                    () => import("@/pages/(app)/gallery/loader"),
-                  )
-                ).loader,
-              Component: async () =>
-                (
-                  await loadRouteModule(
-                    () => import("@/pages/(app)/gallery/page"),
-                  )
-                ).default,
-            },
-            handle: {
-              title: APP_ROUTES_KEY.gallery.meta.title,
-            },
-          },
-          {
             path: APP_ROUTES_KEY.profile.root.path,
             lazy: lazyPage(() => import("@/pages/profile/layout")),
             children: [
@@ -111,12 +89,8 @@ export const router = createBrowserRouter([
               },
               {
                 path: APP_ROUTES_KEY.profile.preferences.path,
-                lazy: lazyPage(
-                  () => import("@/pages/profile/preferences/page"),
-                ),
-                handle: {
-                  title: APP_ROUTES_KEY.profile.preferences.meta.title,
-                },
+                // Its one setting is on the account page.
+                loader: () => redirect(APP_ROUTES_KEY.profile.settings.path),
               },
               {
                 path: APP_ROUTES_KEY.profile.payments.path,
@@ -125,15 +99,7 @@ export const router = createBrowserRouter([
                   title: APP_ROUTES_KEY.profile.payments.meta.title,
                 },
               },
-              {
-                path: APP_ROUTES_KEY.profile.walletTransactions.path,
-                lazy: lazyPage(
-                  () => import("@/pages/profile/wallet-transactions/page"),
-                ),
-                handle: {
-                  title: APP_ROUTES_KEY.profile.walletTransactions.meta.title,
-                },
-              },
+              ...editionRoutes.profile,
             ],
           },
           ...salesRoutes.app,

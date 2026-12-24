@@ -2,9 +2,9 @@ import { lazyPage } from "@/app/router/lazy-page";
 import { requireSession } from "@/app/router/require-session";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 
-import type { EditionRoutes } from "../types";
+import type { SalesRoutes } from "../types";
 
-export const salesRoutes: EditionRoutes = {
+export const salesRoutes: SalesRoutes = {
   app: [
     {
       path: APP_ROUTES_KEY.checkout.path,

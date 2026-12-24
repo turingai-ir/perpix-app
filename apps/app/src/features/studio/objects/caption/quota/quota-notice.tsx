@@ -2,7 +2,7 @@ import { Button } from "@perpix/ui/components/button";
 import { Progress } from "@perpix/ui/components/progress";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
-import { formatCount } from "./quota-format";
+import { formatCount } from "@/shared/utils/persian-format";
 import type { QuotaStatus, TranscriptQuota } from "./transcript-quota";
 
 interface QuotaNoticeProps {

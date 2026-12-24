@@ -137,7 +137,7 @@ test("a file that is not a font is refused with the reason, and the caption is l
     buffer: Buffer.from("this is only text"),
   });
   await expect(
-    page.getByText("این فایل فونت معتبر نیست یا مرورگر نمی‌تواند بازش کند."),
+    page.getByText("این فایل فونت خرابه یا مرورگر نمی‌تونه بازش کنه."),
   ).toBeVisible();
   await page.getByTestId("caption-font-input").setInputFiles({
     name: "notes.pdf",
@@ -145,7 +145,7 @@ test("a file that is not a font is refused with the reason, and the caption is l
     buffer: Buffer.from("%PDF"),
   });
   await expect(
-    page.getByText("فقط فایل‌های TTF، OTF، WOFF و WOFF2 پشتیبانی می‌شوند."),
+    page.getByText("فقط فایل‌های TTF، OTF، WOFF و WOFF2 رو می‌شه اضافه کرد."),
   ).toBeVisible();
   expect(familyOf(saved.at(-1)?.document) ?? "Dastkhat").not.toMatch(/^uf-/);
 });
@@ -207,8 +207,7 @@ test("an export of a caption in a font the user brought is made, with the font s
 
   const requests: string[] = [];
   page.on("worker", (worker) => requests.push(worker.url()));
-  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
-  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
+  await page.getByRole("button", { name: "خروجی", exact: true }).click();
   await expect(page.getByTestId("export-preview")).toBeVisible({
     timeout: 90_000,
   });

@@ -68,7 +68,7 @@ test("gallery keeps its files after a failed mobile refresh", async ({
   await expect(page.getByText(/پیکسل/)).toHaveCount(2);
   await expect(page.getByText(/ثانیه/)).toBeVisible();
   await expect(page.getByText(/انقضا:/)).toHaveCount(4);
-  await expect(page.getByText("اطلاعات رسانه نامشخص است")).toHaveCount(2);
+  await expect(page.getByText("اطلاعات این فایل معلوم نیست")).toHaveCount(2);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

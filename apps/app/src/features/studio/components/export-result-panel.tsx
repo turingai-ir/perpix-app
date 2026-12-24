@@ -5,6 +5,7 @@ import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
 import type { ExportedVideo } from "../hooks/use-video-export";
+import { COARSE_POINTER } from "../model/pointer";
 import { saveFile, shareFile, shareableFile } from "../services/deliver-export";
 import { ResponsivePanel } from "./responsive-panel";
 
@@ -53,9 +54,24 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
       closeLabel={t("features.studio.close")}
       footer={
         <div className="flex w-full flex-col gap-2 sm:flex-row-reverse">
+          <Button
+            variant="brand"
+            className="gap-2 sm:flex-1"
+            disabled={busy}
+            onClick={() =>
+              video && void deliver(() => saveFile(video.blob, video.name))
+            }
+          >
+            <DownloadIcon aria-hidden />
+            {t(
+              COARSE_POINTER
+                ? "features.studio.export.save"
+                : "features.studio.export.download",
+            )}
+          </Button>
           {file ? (
             <Button
-              variant="tinted"
+              variant="glass"
               className="gap-2 sm:flex-1"
               disabled={busy}
               onClick={() => void deliver(() => shareFile(file))}
@@ -64,17 +80,6 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
               {t("features.studio.export.share")}
             </Button>
           ) : null}
-          <Button
-            variant={file ? "glass" : "tinted"}
-            className="gap-2 sm:flex-1"
-            disabled={busy}
-            onClick={() =>
-              video && void deliver(() => saveFile(video.blob, video.name))
-            }
-          >
-            <DownloadIcon aria-hidden />
-            {t("features.studio.export.save")}
-          </Button>
         </div>
       }
     >

@@ -22,17 +22,11 @@ const preloadChunk = (key: string, load: () => Promise<unknown>) => {
 
 const ROUTE_CHUNKS: Record<string, () => Promise<unknown>> = {
   ...editionPreloads.routes,
-  [APP_ROUTES_KEY.gallery.path]: () =>
-    Promise.all([
-      import("@/pages/(app)/gallery/page"),
-      import("@/features/gallery/components/gallery-viewer"),
-    ]),
   [APP_ROUTES_KEY.profile.root.path]: () =>
     Promise.all([
       import("@/pages/profile/layout"),
       import("@/pages/profile/settings/page"),
       import("@/pages/profile/payments/page"),
-      import("@/pages/profile/wallet-transactions/page"),
     ]),
   [APP_ROUTES_KEY.studio.path]: () => import("@/pages/studio/page"),
 };
@@ -68,7 +62,6 @@ export function scheduleIdleRoutePreload(): void {
   idleScheduled = true;
   const warmTier1 = () => {
     editionPreloads.idle.forEach(preloadRoute);
-    preloadRoute(APP_ROUTES_KEY.gallery.path);
     preloadRoute(APP_ROUTES_KEY.profile.root.path);
     preloadRoute(APP_ROUTES_KEY.studio.path);
     preloadLazyModals();

@@ -21,11 +21,11 @@ const openWithVideo = async (page: Page) => {
 
 /** Opens the AI noise remover from the dock, makes the sound clean, and waits until it says so. */
 const makeClean = async (page: Page) => {
-  await page.getByRole("button", { name: "حذف نویز با هوش مصنوعی" }).click();
-  await page.getByRole("button", { name: "پاک‌سازی صدا با AI" }).click();
-  await expect(
-    page.getByText("صدای این ویدیو با هوش مصنوعی پاک‌سازی شد."),
-  ).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "حذف نویز صدا" }).click();
+  await page.getByRole("button", { name: "شروع حذف نویز" }).click();
+  await expect(page.getByText("نویز صدای این ویدیو گرفته شده.")).toBeVisible({
+    timeout: 60_000,
+  });
 };
 
 /** What the clean sound the design keeps is: its tracks and length, or null when it is not there. */
@@ -71,9 +71,9 @@ test("the AI noise remover is on the main dock and fits it on a phone", async ({
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openWithVideo(page);
-  const button = page.getByRole("button", { name: "حذف نویز با هوش مصنوعی" });
+  const button = page.getByRole("button", { name: "حذف نویز صدا" });
   await expect(button).toBeVisible();
-  await expect(button).toContainText("نویزگیر");
+  await expect(button).toContainText("حذف نویز");
   await expect(button).toHaveAttribute("aria-pressed", "false");
   // Nothing of the dock is pushed out of sight.
   const toolbar = page.getByRole("toolbar").last();
@@ -87,18 +87,18 @@ test("the panel says what it does before anything starts, then makes a clean sou
   page,
 }) => {
   const { saved } = await openWithVideo(page);
-  await page.getByRole("button", { name: "حذف نویز با هوش مصنوعی" }).click();
+  await page.getByRole("button", { name: "حذف نویز صدا" }).click();
   // Nothing starts by itself: what it does is told first.
   await expect(
-    page.getByRole("button", { name: "پاک‌سازی صدا با AI" }),
+    page.getByRole("button", { name: "شروع حذف نویز" }),
   ).toBeVisible();
   expect(denoiseOf(saved.at(-1)?.document)).not.toBe(true);
 
-  await page.getByRole("button", { name: "پاک‌سازی صدا با AI" }).click();
-  await expect(
-    page.getByText("صدای این ویدیو با هوش مصنوعی پاک‌سازی شد."),
-  ).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText("زیرنویس خودکار برای دقت بیشتر")).toBeVisible();
+  await page.getByRole("button", { name: "شروع حذف نویز" }).click();
+  await expect(page.getByText("نویز صدای این ویدیو گرفته شده.")).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(page.getByText("زیرنویس خودکار از روی صدای اصلی")).toBeVisible();
 
   await expect.poll(() => denoiseOf(saved.at(-1)?.document)).toBe(true);
   const document = saved.at(-1)?.document as
@@ -112,7 +112,7 @@ test("the panel says what it does before anything starts, then makes a clean sou
 
   // The dock shows that it is on; going back is at once and keeps the clean sound for the next time.
   await page.getByRole("button", { name: "تمام" }).click();
-  const button = page.getByRole("button", { name: "حذف نویز با هوش مصنوعی" });
+  const button = page.getByRole("button", { name: "حذف نویز صدا" });
   await expect(button).toHaveAttribute("aria-pressed", "true");
   await button.click();
   await page.getByRole("button", { name: "برگشت به صدای اصلی" }).click();
@@ -129,12 +129,11 @@ test("an export of a video whose noise is taken out still has its sound", async 
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
   const ready = page.getByTestId("export-preview");
-  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
-  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
+  await page.getByRole("button", { name: "خروجی", exact: true }).click();
   await expect(ready).toBeVisible({ timeout: 90_000 });
   const [saved] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "ذخیره در دستگاه" }).click(),
+    page.getByRole("button", { name: /ذخیره در گوشی|دانلود ویدیو/ }).click(),
   ]);
   const bytes = [...readFileSync((await saved.path())!)];
 

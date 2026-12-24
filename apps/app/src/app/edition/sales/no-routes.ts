@@ -1,3 +1,3 @@
-import type { EditionRoutes } from "../types";
+import type { SalesRoutes } from "../types";
 
-export const salesRoutes: EditionRoutes = { app: [], standalone: [] };
+export const salesRoutes: SalesRoutes = { app: [], standalone: [] };

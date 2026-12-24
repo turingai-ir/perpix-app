@@ -100,6 +100,8 @@ export function useVideoExport() {
   const [percent, setPercent] = useState<number | null>(null);
   const [result, setResult] = useState<ExportedVideo | null>(null);
   const running = useRef<VideoExport | null>(null);
+  /** The export asked for last, from the tap on; cleared when it is cancelled before its worker has started. */
+  const asked = useRef<symbol | null>(null);
 
   useEffect(() => () => running.current?.cancel(), []);
 
@@ -108,16 +110,27 @@ export function useVideoExport() {
     source: Source,
     format: ExportFormat = "mp4",
   ): Promise<void> => {
-    if (running.current) return;
+    if (asked.current) return;
+    const mine = Symbol("export");
+    asked.current = mine;
+    // Shown from the tap on: getting the files ready, clean sound included, can take a while.
+    setPercent(0);
+    const giveUp = () => {
+      asked.current = null;
+      setPercent(null);
+    };
     let collected: Awaited<ReturnType<typeof collectMedia>>;
     try {
       collected = await collectMedia(source.designId, source.document);
     } catch (error) {
+      if (asked.current !== mine) return;
+      giveUp();
       // A video this device no longer has is expected; anything else is a fault.
       if (!(error instanceof MediaMissing)) captureError(error);
       toast.error(t("features.studio.video.missingForExport"));
       return;
     }
+    if (asked.current !== mine) return;
     const job = exportDesignVideo(
       {
         document: source.document,
@@ -134,7 +147,6 @@ export function useVideoExport() {
       (value) => startTransition(() => setPercent(value)),
     );
     running.current = job;
-    startTransition(() => setPercent(0));
     const release = guardExport();
     try {
       const { blob, silent } = await job.result;
@@ -144,7 +156,7 @@ export function useVideoExport() {
       const name = error instanceof Error ? error.name : "";
       if (name === "ExportUnsupported" && format === "mp4") {
         running.current = null;
-        setPercent(null);
+        giveUp();
         return await start(source, "webm");
       }
       if (name === "ExportUnsupported") {
@@ -156,7 +168,7 @@ export function useVideoExport() {
     } finally {
       release();
       running.current = null;
-      setPercent(null);
+      giveUp();
     }
   };
 
@@ -165,6 +177,10 @@ export function useVideoExport() {
     result,
     dismissResult: () => setResult(null),
     start,
-    cancel: () => running.current?.cancel(),
+    cancel: () => {
+      if (running.current) return running.current.cancel();
+      asked.current = null;
+      setPercent(null);
+    },
   };
 }

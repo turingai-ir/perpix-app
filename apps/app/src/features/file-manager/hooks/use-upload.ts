@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAppTranslate } from "@/shared/hooks";
 import { sessionStore } from "@/features/auth/session";
-import { transferFile } from "../services/transfers";
+import { transferFile, type UploadDestination } from "../services/transfers";
 import { uploadKey } from "../services/upload-session";
 import { validateUpload } from "../services/validate-upload";
 import {
@@ -16,7 +16,10 @@ import { useUploadState } from "./upload-state";
 
 export function useFileManager(
   scope: string,
-  options: { allowedFileTypes?: string[] } = {},
+  options: {
+    allowedFileTypes?: string[];
+    destination?: UploadDestination;
+  } = {},
 ) {
   const { t } = useAppTranslate();
   const client = useQueryClient();
@@ -24,7 +27,7 @@ export function useFileManager(
   const active = useRef(new Set<string>());
   const mutation = useMutation({
     mutationFn: ({ file, key }: { file: File; key: string }) =>
-      transferFile(file, key),
+      transferFile(file, key, options.destination),
     networkMode: "always",
     retry: false,
   });

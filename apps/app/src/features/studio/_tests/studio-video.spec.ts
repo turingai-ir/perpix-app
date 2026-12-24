@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { openMoreTools, openTimeline } from "./support/editor";
+import { openEditTools, openTimeline } from "./support/editor";
 import { mockStudio, type MockDesign } from "./support/mock-studio";
 
 const DESIGN_ID = "6f1c2a8e-4b7d-4e2a-9c3f-1a2b3c4d5e6f";
@@ -141,14 +141,15 @@ test("a video whose file this device no longer has is picked again, and plays fr
   });
 
   await page.getByRole("figure").click();
-  const relink = page.getByRole("button", { name: "انتخاب دوباره فایل" });
+  const relink = page.getByRole("button", { name: "انتخاب دوبارهٔ فایل" });
   await expect(relink).toBeVisible();
 
   await page.getByTestId("video-relink-input").setInputFiles(CLIP);
 
   await expect(relink).toBeHidden();
   await expectKept(page, browserName, "m1");
-  await expect(page.getByRole("button", { name: "بی‌صدا" })).toBeVisible();
+  await openEditTools(page);
+  await expect(page.getByRole("button", { name: "بی‌صدا کردن" })).toBeVisible();
 });
 
 test("picking a different video when re-selecting a missing file deletes the old video and adds the new one", async ({
@@ -184,14 +185,15 @@ test("picking a different video when re-selecting a missing file deletes the old
   });
 
   await page.getByRole("figure").click();
-  const relink = page.getByRole("button", { name: "انتخاب دوباره فایل" });
+  const relink = page.getByRole("button", { name: "انتخاب دوبارهٔ فایل" });
   await expect(relink).toBeVisible();
 
   await page.getByTestId("video-relink-input").setInputFiles(CLIP);
 
   await expect(relink).toBeHidden();
   await expect(page.getByText("این همان ویدیوی قبلی نیست.")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "بی‌صدا" })).toBeVisible();
+  await openEditTools(page);
+  await expect(page.getByRole("button", { name: "بی‌صدا کردن" })).toBeVisible();
 
   await expect.poll(() => saved.length).toBeGreaterThan(0);
   const document = saved.at(-1)?.document as {
@@ -223,12 +225,11 @@ test("an export of a design with a video has the video's sound", async ({
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
   const ready = page.getByTestId("export-preview");
-  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
-  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
+  await page.getByRole("button", { name: "خروجی", exact: true }).click();
   await expect(ready).toBeVisible({ timeout: 90_000 });
   const [saved] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "ذخیره در دستگاه" }).click(),
+    page.getByRole("button", { name: /ذخیره در گوشی|دانلود ویدیو/ }).click(),
   ]);
   const file = await saved.path();
   const bytes = [...readFileSync(file)];
@@ -406,27 +407,33 @@ test("creating a design from a video sizes the canvas to match the video and ope
   const { requests, saved } = await mockStudio(page);
   await page.goto("/studio");
 
-  await page.getByRole("button", { name: "ویدیو جدید" }).click();
+  await page
+    .getByRole("button", { name: /^(انتخاب ویدیو|ویدیوی جدید)$/ })
+    .click();
   await page.getByTestId("create-video-file-input").setInputFiles(CLIP);
 
   const preview = page.getByTestId("create-video-preview");
   await expect(preview).toBeVisible();
   await expect(preview).toContainText("افقی");
-  await page.getByRole("button", { name: "تغییر نام پروژه" }).click();
-  await expect(page.getByRole("textbox", { name: "نام پروژه" })).toHaveValue(
+  await page.getByRole("button", { name: "تغییر نام ویدیو" }).click();
+  await expect(page.getByRole("textbox", { name: "نام ویدیو" })).toHaveValue(
     "clip-8s",
   );
 
-  await page.getByRole("button", { name: "شروع زیرنویس‌گذاری" }).click();
+  await page.getByRole("button", { name: "ادامه بدون زیرنویس" }).click();
 
   await expect(page).toHaveURL(/\/studio\/d-1$/);
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
-  // Auto-caption, next video, and mute sit directly in the thumb dock.
+  // Captions are the next step in the thumb dock; adding and editing sit beside them.
   await expect(
     page.getByRole("button", { name: "زیرنویس خودکار" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "ویدیو بعدی" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "بی‌صدا" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "افزودن", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "ویرایش", exact: true }),
+  ).toBeVisible();
 
   const created = requests.find((request) => request.method === "POST")
     ?.body as {
@@ -460,7 +467,9 @@ test("creating a design from a rotated portrait phone video uses its upright dim
   const { requests } = await mockStudio(page);
   await page.goto("/studio");
 
-  await page.getByRole("button", { name: "ویدیو جدید" }).click();
+  await page
+    .getByRole("button", { name: /^(انتخاب ویدیو|ویدیوی جدید)$/ })
+    .click();
   await page.getByTestId("create-video-file-input").setInputFiles(portraitClip);
 
   const preview = page.getByTestId("create-video-preview");
@@ -468,7 +477,14 @@ test("creating a design from a rotated portrait phone video uses its upright dim
   await expect(preview).toContainText("۱۸۰ × ۳۲۰");
   await expect(preview).toContainText("عمودی");
 
-  await page.getByRole("button", { name: "شروع زیرنویس‌گذاری" }).click();
+  // It has no sound: that is said here, and the only way on is without captions.
+  await expect(
+    page.getByText("این ویدیو صدا نداره، پس نمی‌شه براش زیرنویس خودکار ساخت."),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "ساخت زیرنویس" })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "ادامه بدون زیرنویس" }).click();
   await expect(page).toHaveURL(/\/studio\/d-1$/);
 
   const created = requests.find((request) => request.method === "POST")
@@ -507,8 +523,8 @@ test("a video stays where it is until its move button is turned on", async ({
   await page.waitForTimeout(600);
   expect(position()).toEqual(start);
 
-  await openMoreTools(page);
-  await page.getByRole("button", { name: "جابه‌جایی روی بوم" }).click();
+  await openEditTools(page);
+  await page.getByRole("button", { name: "جابه‌جایی" }).click();
   await drag();
   await expect.poll(position).not.toEqual(start);
 });
@@ -524,7 +540,11 @@ test("adding a second video appends after the first and lets the user switch whi
     page.getByRole("button", { name: "زیرنویس خودکار" }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "ویدیو بعدی" }).click();
+  await page.getByRole("button", { name: "افزودن", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "ویدیو", exact: true })
+    .click();
   await page.getByTestId("video-file-input").setInputFiles(CLIP);
 
   await expect

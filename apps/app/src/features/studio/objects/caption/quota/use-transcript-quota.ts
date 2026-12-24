@@ -34,6 +34,8 @@ export function useTranscriptQuota(open: boolean) {
 
   return {
     quota: query.data,
+    /** It was read just now, or could not be: what an earlier panel read does not count, it may be used up since. */
+    settled: !query.isFetching,
     /** Reads it again, as after a request that may have used one up. */
     refresh: () => client.invalidateQueries({ queryKey: quotaKey }),
   };

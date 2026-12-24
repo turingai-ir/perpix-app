@@ -6,7 +6,10 @@ import { SELECTION_COLOR, activeSelectionBox } from "../model/canvas-geometry";
 import { COARSE_POINTER } from "../model/pointer";
 import { isVisibleAt } from "../model/timeline";
 import type { CaptionObject } from "../objects/caption/caption-model";
-import { captionBlockBox } from "../objects/caption/caption-painter";
+import {
+  captionActivePage,
+  captionBlockBox,
+} from "../objects/caption/caption-painter";
 import type { IconObject } from "../objects/icon/icon-model";
 import { definitionOf, type DesignObject } from "../objects/registry";
 import type { TextObject } from "../objects/text/text-model";
@@ -89,6 +92,20 @@ export function CanvasOverlay({
     followsTime ? clock.time : 0,
   );
 
+  // The words the caption shows right now, or its whole word list between two phrases.
+  const editCaptionPage = (caption: CaptionObject) => {
+    const page = captionActivePage(caption, clock.time);
+    if (!page) return onEditCaption?.(caption);
+    onEditCaptionPage?.({
+      captionId: caption.id,
+      startIndex: page.startIndex,
+      count: page.count,
+      text: page.text,
+      box: page.box,
+      fontSize: page.fontSize,
+    });
+  };
+
   const {
     guides,
     liveBox,
@@ -115,6 +132,7 @@ export function CanvasOverlay({
     onObjectChange,
     onLiveTransform,
     onEditText,
+    onEditCaptionPage: editCaptionPage,
   });
 
   const selectedVisible = selected
@@ -253,12 +271,10 @@ export function CanvasOverlay({
           box={active}
           scale={scale}
           paper={paper}
-          clockTime={clockTime}
           onEditText={onEditText}
           onStyleText={onStyleText}
           onColorIcon={onColorIcon}
-          onEditCaption={onEditCaption}
-          onEditCaptionPage={onEditCaptionPage}
+          onEditCaptionPage={onEditCaptionPage ? editCaptionPage : undefined}
           onStyleCaption={onStyleCaption}
           onDeleteObject={onDeleteObject}
         />

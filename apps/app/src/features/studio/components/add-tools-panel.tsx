@@ -1,0 +1,59 @@
+import {
+  PaintBucketIcon,
+  ShapesIcon,
+  TypeIcon,
+  VideoIcon,
+} from "@animateicons/react/lucide";
+
+import { useAppTranslate } from "@/shared/hooks";
+import { ResponsivePanel } from "./responsive-panel";
+import { ToolTile } from "./tool-tile";
+
+const KINDS = [
+  { kind: "video", Icon: VideoIcon, label: "features.studio.add.video" },
+  { kind: "text", Icon: TypeIcon, label: "features.studio.add.text" },
+  { kind: "icon", Icon: ShapesIcon, label: "features.studio.add.icon" },
+  {
+    kind: "background",
+    Icon: PaintBucketIcon,
+    label: "features.studio.add.background",
+  },
+] as const;
+
+interface AddToolsPanelProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onAddKind: (kind: string) => void;
+}
+
+/** What can be put into the video. */
+export function AddToolsPanel({
+  open,
+  onOpenChange,
+  onAddKind,
+}: AddToolsPanelProps) {
+  const { t } = useAppTranslate();
+
+  return (
+    <ResponsivePanel
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("features.studio.add.title")}
+      closeLabel={t("features.studio.close")}
+    >
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {KINDS.map(({ kind, Icon, label }) => (
+          <ToolTile
+            key={kind}
+            icon={<Icon aria-hidden />}
+            label={t(label)}
+            onClick={() => {
+              onOpenChange(false);
+              onAddKind(kind);
+            }}
+          />
+        ))}
+      </div>
+    </ResponsivePanel>
+  );
+}

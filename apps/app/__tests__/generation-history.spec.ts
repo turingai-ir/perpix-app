@@ -89,7 +89,7 @@ test("history retains loaded projects after a pagination error and retries in pl
   await page.goto("/generation/image");
   const items = page.locator("[data-sidebar-history-item]");
   await expect(items).toHaveCount(5);
-  await page.getByRole("button", { name: /نمایش.*پروژهٔ دیگر/ }).click();
+  await page.getByRole("button", { name: /نمایش.*مورد دیگه/ }).click();
   const retry = page.getByRole("button", { name: "دوباره امتحان کن" });
   await expect(retry).toBeVisible();
   await expect(items).toHaveCount(5);
@@ -112,7 +112,7 @@ for (const width of [375, 768, 1440]) {
     }
     const items = page.locator("[data-sidebar-history-item]");
     await expect(items).toHaveCount(5);
-    const more = page.getByRole("button", { name: /نمایش.*پروژهٔ دیگر/ });
+    const more = page.getByRole("button", { name: /نمایش.*مورد دیگه/ });
     await more.scrollIntoViewIfNeeded();
     await expect(more).toBeVisible();
     await more.focus();
@@ -148,9 +148,9 @@ test("history has a quiet empty state without a load-more button", async ({
   await mockHistory(page, { total: 0 });
   await page.goto("/generation/video");
   await expect(
-    page.getByText("پروژه‌های تازه‌ات اینجا دیده می‌شوند."),
+    page.getByText("ساخته‌های تازه‌ات اینجا دیده می‌شن."),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /نمایش.*پروژهٔ دیگر/ }),
+    page.getByRole("button", { name: /نمایش.*مورد دیگه/ }),
   ).toHaveCount(0);
 });

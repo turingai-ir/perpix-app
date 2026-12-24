@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { NotebookPenIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
-import { useAppTranslate } from "@/shared/hooks";
+import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import type { CaptionObject } from "./caption-model";
 import { StyleTabs } from "./style-panel/style-tabs";
@@ -22,7 +22,7 @@ interface CaptionStylePanelProps {
 }
 
 /**
- * Live caption style sheet: opens as a tall sheet (90% height) on phones and splits the settings into
+ * Live caption style sheet: half the height of a phone and undimmed, so the caption is seen changing above it; splits the settings into
  * templates, typography, style, position and effects tabs.
  */
 export function CaptionStylePanel({
@@ -37,11 +37,13 @@ export function CaptionStylePanel({
   onChange,
 }: CaptionStylePanelProps) {
   const { t } = useAppTranslate();
+  const { md } = useViewportBreakpoint();
   return (
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      detent="tall"
+      detent="half"
+      keepsCanvas={!md}
       size="lg"
       title={t("features.studio.caption.styleTitle")}
       description={subtitle}

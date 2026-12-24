@@ -7,11 +7,9 @@ import {
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionObject } from "../objects/caption/caption-model";
-import { captionActivePage } from "../objects/caption/caption-painter";
 import type { IconObject } from "../objects/icon/icon-model";
 import type { DesignObject } from "../objects/registry";
 import type { TextObject } from "../objects/text/text-model";
-import type { CaptionPageTarget } from "./design-canvas";
 
 /**
  * The bar sits above the selection with room for the turn handle between them (the handle floats 26 pixels over
@@ -26,12 +24,10 @@ interface SelectionFloatingBarProps {
   box: { x: number; y: number; width: number; height: number };
   scale: number;
   paper: { width: number; height: number };
-  clockTime: number;
   onEditText?: ((id: string) => void) | undefined;
   onStyleText?: ((text: TextObject) => void) | undefined;
   onColorIcon?: ((icon: IconObject) => void) | undefined;
-  onEditCaption?: ((caption: CaptionObject) => void) | undefined;
-  onEditCaptionPage?: ((hit: CaptionPageTarget) => void) | undefined;
+  onEditCaptionPage?: ((caption: CaptionObject) => void) | undefined;
   onStyleCaption?: ((caption: CaptionObject) => void) | undefined;
   onDeleteObject?: ((object: DesignObject) => void) | undefined;
 }
@@ -44,11 +40,9 @@ export function SelectionFloatingBar({
   box,
   scale,
   paper,
-  clockTime,
   onEditText,
   onStyleText,
   onColorIcon,
-  onEditCaption,
   onEditCaptionPage,
   onStyleCaption,
   onDeleteObject,
@@ -82,21 +76,7 @@ export function SelectionFloatingBar({
               variant="ghost"
               shape="pill"
               aria-label={t("features.studio.caption.editWord")}
-              onClick={() => {
-                const hit = captionActivePage(selected, clockTime);
-                if (hit) {
-                  onEditCaptionPage({
-                    captionId: selected.id,
-                    startIndex: hit.startIndex,
-                    count: hit.count,
-                    text: hit.text,
-                    box: hit.box,
-                    fontSize: hit.fontSize,
-                  });
-                } else {
-                  onEditCaption?.(selected);
-                }
-              }}
+              onClick={() => onEditCaptionPage(selected)}
             >
               <NotebookPenIcon aria-hidden />
             </Button>

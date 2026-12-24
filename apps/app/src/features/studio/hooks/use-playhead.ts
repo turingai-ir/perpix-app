@@ -2,6 +2,12 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 type Listener = () => void;
 
+/** From and to a moment of the design, in seconds. */
+export interface TimeRange {
+  start: number;
+  end: number;
+}
+
 export const PLAYBACK_RATES = [1, 1.25, 0.75] as const;
 export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
 
@@ -21,6 +27,7 @@ export class Playhead {
   private playbackRate: PlaybackRate = 1;
   private frame = 0;
   private last = 0;
+  private loop: TimeRange | null = null;
   private readonly onTime = new Set<(time: number) => void>();
   private readonly onState = new Set<Listener>();
   /**
@@ -39,6 +46,11 @@ export class Playhead {
 
   get playing() {
     return this.running;
+  }
+
+  /** Playing one part over and over, without sound: a preview the user did not press play for. */
+  get silent() {
+    return this.loop !== null;
   }
 
   get rate(): PlaybackRate {
@@ -79,6 +91,21 @@ export class Playhead {
     this.onState.forEach((listener) => listener());
   };
 
+  /** Plays `range` over and over without sound, until `stopLoop`. */
+  playLoop = (range: TimeRange) => {
+    this.pause();
+    this.loop = range;
+    this.seek(range.start);
+    this.play();
+  };
+
+  /** Ends the loop and rests where it is, with what was being shown still in view. */
+  stopLoop = () => {
+    if (!this.loop) return;
+    this.pause();
+    this.loop = null;
+  };
+
   toggle = () => (this.running ? this.pause() : this.play());
 
   /** The design got longer or shorter. */
@@ -92,7 +119,9 @@ export class Playhead {
     const elapsed = Math.min((now - this.last) / 1000, MAX_STEP);
     this.last = now;
     this.seek(this.clock?.() ?? this.current + elapsed * this.playbackRate);
-    if (this.current >= this.duration) this.pause();
+    if (this.loop && this.current >= Math.min(this.loop.end, this.duration)) {
+      this.playLoop(this.loop);
+    } else if (this.current >= this.duration) this.pause();
     else this.frame = requestAnimationFrame(this.tick);
   };
 

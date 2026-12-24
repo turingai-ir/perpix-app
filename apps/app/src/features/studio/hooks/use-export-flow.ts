@@ -18,12 +18,24 @@ export function useExportFlow(design: Design, document: DesignDocument) {
   const [fps, setFps] = useState<ExportFps>(() =>
     isExportFps(document.fps) ? document.fps : 30,
   );
-  const capabilities = useExportCapabilities(open, design.width, design.height);
+  // Asked for by the export button: it starts by itself once the device was measured.
+  const [autoStart, setAutoStart] = useState(false);
+  const { capabilities, settled } = useExportCapabilities(
+    open,
+    design.width,
+    design.height,
+  );
 
   return {
     videoExport,
     open,
     setOpen,
+    /** Opens the panel and makes the video with the suggested settings; one already being made is only shown. */
+    begin: () => {
+      setAutoStart(videoExport.percent === null);
+      setOpen(true);
+    },
+    autoStart,
     quality,
     changeQuality: (next: typeof quality) => {
       rememberExportQuality(next);
@@ -32,7 +44,9 @@ export function useExportFlow(design: Design, document: DesignDocument) {
     fps,
     setFps,
     capabilities,
-    start: () =>
+    capabilitiesSettled: settled,
+    start: () => {
+      setAutoStart(false);
       void videoExport.start({
         designId: design.uuid,
         title: design.title,
@@ -41,7 +55,8 @@ export function useExportFlow(design: Design, document: DesignDocument) {
         document,
         quality,
         fps,
-      }),
+      });
+    },
     cancel: () => {
       videoExport.cancel();
       setOpen(false);

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { SparklesIcon } from "@animateicons/react/lucide";
+import { PlusIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { studioDesignPath } from "@/app/router/routes";
 import { useAppTranslate, useInfiniteScroll } from "@/shared/hooks";
+import { isOnOverlayEntry } from "@/shared/hooks/use-back-dismiss";
 import {
   useCreateVideoDesign,
   type PickedCreateVideo,
@@ -14,20 +15,27 @@ import { useDesignActions } from "../hooks/use-design-actions";
 import { useStorageSweep } from "../hooks/use-storage-sweep";
 import { useDesigns } from "../hooks/use-designs";
 import type { DesignSummary, NewDesign } from "../model/design";
+import {
+  requestCaptions,
+  type SpeechOptions,
+} from "../objects/caption/caption-request";
 import { CreateDesignPanel } from "./create-design-panel";
 import { DeleteDesignPanel } from "./delete-design-panel";
 import { DesignGrid, DesignGridSkeleton } from "./design-grid";
 import { DesignsError } from "./designs-error";
-import { StudioAiHero, StudioAiSpotlight } from "./studio-ai-hero";
+import { DesignsEmpty } from "./designs-empty";
+import { RenameDesignPanel } from "./rename-design-panel";
 
 /** Studio v2's home: the user's designs, newest change first. */
 export function StudioHome() {
   const { t } = useAppTranslate();
   const navigate = useNavigate();
   const designs = useDesigns();
-  const { create, remove } = useDesignActions();
+  const { create, rename, remove } = useDesignActions();
   const { createFromVideo, isPending: creatingVideo } = useCreateVideoDesign();
   const [creating, setCreating] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const [renaming, setRenaming] = useState<DesignSummary | null>(null);
   const [deleting, setDeleting] = useState<DesignSummary | null>(null);
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = designs;
@@ -44,28 +52,32 @@ export function StudioHome() {
     onTrigger: () => void fetchNextPage(),
   });
 
+  // From the "new video" panel the editor takes the place of the panel's own history entry.
   const open = (design: { uuid: string }) =>
-    navigate(studioDesignPath(design.uuid));
+    navigate(studioDesignPath(design.uuid), { replace: isOnOverlayEntry() });
+  // The panel stays open and busy until the editor is there, so nothing can be pressed twice in between.
+  const openMade = async (design: { uuid: string }) => {
+    setOpening(true);
+    await open(design);
+    setOpening(false);
+    setCreating(false);
+  };
   const submitEmpty = (design: NewDesign) =>
     create.mutate(design, {
-      onSuccess: (made) => {
-        setCreating(false);
-        open(made);
-      },
+      onSuccess: (made) => void openMade(made),
     });
-  const submitVideo = async (title: string, video: PickedCreateVideo) => {
+  const submitVideo = async (
+    title: string,
+    video: PickedCreateVideo,
+    speech: SpeechOptions | null,
+  ) => {
     const made = await createFromVideo(title, video);
     if (!made) return;
-    setCreating(false);
-    navigate(studioDesignPath(made.design.uuid), {
-      state: { selectObjectId: made.videoId },
-    });
+    if (speech) requestCaptions(made.uuid, speech);
+    await openMade(made);
   };
   const startCreate = () => setCreating(true);
-  const label = t("features.studio.list.create");
-
   const isEmpty = designs.isSuccess && designs.data.length === 0;
-  const ctaVariant = isEmpty ? "tinted" : "brand";
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-8 sm:gap-5 sm:px-5 sm:py-6">
@@ -73,42 +85,49 @@ export function StudioHome() {
         <Typography variant="title-2" render={<h1 />}>
           {t("features.studio.list.title")}
         </Typography>
-        <Button
-          variant={ctaVariant}
-          shape="pill"
-          size="sm"
-          onClick={startCreate}
-        >
-          <SparklesIcon aria-hidden />
-          {label}
-        </Button>
+        {/* The empty page has its own button. */}
+        {isEmpty ? null : (
+          <Button variant="brand" shape="pill" size="sm" onClick={startCreate}>
+            <PlusIcon aria-hidden />
+            {t("features.studio.list.create")}
+          </Button>
+        )}
       </div>
       {designs.isPending ? <DesignGridSkeleton /> : null}
       {designs.isError ? (
         <DesignsError onRetry={() => void designs.refetch()} />
       ) : null}
-      {designs.isSuccess && designs.data.length === 0 ? (
-        <StudioAiHero onCreate={startCreate} />
-      ) : null}
+      {isEmpty ? <DesignsEmpty onCreate={startCreate} /> : null}
       {designs.isSuccess && designs.data.length > 0 ? (
         <>
-          <StudioAiSpotlight />
           <DesignGrid
             designs={designs.data}
             loadingMore={isFetchingNextPage}
             sentinel={sentinel}
             onOpen={open}
+            onRename={setRenaming}
             onDelete={setDeleting}
           />
+          <Typography variant="footnote" tone="muted" align="center">
+            {t("features.studio.list.lifetime")}
+          </Typography>
         </>
       ) : null}
 
       <CreateDesignPanel
         open={creating}
         onOpenChange={setCreating}
-        pending={create.isPending || creatingVideo}
+        pending={create.isPending || creatingVideo || opening}
         onSubmitEmpty={submitEmpty}
-        onSubmitVideo={(title, video) => void submitVideo(title, video)}
+        onSubmitVideo={(...made) => void submitVideo(...made)}
+      />
+      <RenameDesignPanel
+        design={renaming}
+        onCancel={() => setRenaming(null)}
+        onConfirm={(design, title) => {
+          setRenaming(null);
+          rename.mutate({ uuid: design.uuid, title });
+        }}
       />
       <DeleteDesignPanel
         design={deleting}

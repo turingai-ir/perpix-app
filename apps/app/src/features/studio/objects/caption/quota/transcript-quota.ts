@@ -80,3 +80,13 @@ export const timeUntil = (
 /** Whether a moment falls on the same calendar day as another, in the device's own time zone. */
 export const isSameDay = (moment: string, now: number): boolean =>
   new Date(moment).toDateString() === new Date(now).toDateString();
+
+/** Whether the plan allows captioning a sound this long now; an unread quota blocks nothing, the server decides. */
+export const quotaAllows = (
+  quota: TranscriptQuota | undefined,
+  seconds: number,
+): boolean =>
+  !quota ||
+  (quota.status !== "REACHED" &&
+    !exceedsMaxDuration(seconds, quota.max_duration_seconds) &&
+    minutesShortfall(seconds, quota) === null);

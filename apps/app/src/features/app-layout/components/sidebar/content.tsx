@@ -45,7 +45,11 @@ const AppLayoutSidebarContent: FC<AppLayoutSidebarContentProps> = ({
         )}
       </nav>
       <div className="flex flex-none flex-col gap-2 border-t border-glass-edge-light pt-3">
-        <AppLayoutSidebarPlanCard onOpenWalletCharge={onOpenWalletCharge} />
+        <AppLayoutSidebarPlanCard
+          onOpenWalletCharge={
+            edition.hasWallet ? onOpenWalletCharge : undefined
+          }
+        />
         <AppLayoutSidebarUserMenu />
       </div>
     </div>

@@ -59,8 +59,7 @@ test("an export cut short by closing the page goes on from its last finished pie
 }) => {
   test.setTimeout(120_000);
   await openEditor(page);
-  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
-  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
+  await page.getByRole("button", { name: "خروجی", exact: true }).click();
 
   // A piece is finished and kept...
   await expect
@@ -73,13 +72,12 @@ test("an export cut short by closing the page goes on from its last finished pie
   expect(await keptPieces(page)).toContain("v-0");
 
   const ready = page.getByTestId("export-preview");
-  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
-  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
+  await page.getByRole("button", { name: "خروجی", exact: true }).click();
   // It does not begin again from nothing: the first progress it shows is how far it already was.
   const percentNow = async () => {
     const text =
       (await page
-        .getByLabel(/ساخت ویدیو، /)
+        .getByLabel(/در حال ساخت خروجی، /)
         .first()
         .textContent()) ?? "";
     const digits = text.replace(/[۰-۹]/g, (digit) =>
@@ -97,7 +95,7 @@ test("an export cut short by closing the page goes on from its last finished pie
   await expect(ready).toBeVisible({ timeout: 90_000 });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "ذخیره در دستگاه" }).click(),
+    page.getByRole("button", { name: /ذخیره در گوشی|دانلود ویدیو/ }).click(),
   ]);
   const file = download;
   const chunks: Buffer[] = [];

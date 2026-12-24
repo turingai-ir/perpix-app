@@ -47,8 +47,7 @@ test("on a phone a finished video opens the share sheet, from which it is saved 
   page.on("download", () => {
     downloaded = true;
   });
-  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
-  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
+  await page.getByRole("button", { name: "خروجی", exact: true }).click();
   await page
     .getByRole("button", { name: "اشتراک‌گذاری" })
     .click({ timeout: 60_000 });

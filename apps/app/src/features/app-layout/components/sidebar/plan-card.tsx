@@ -1,7 +1,6 @@
 import { memo, type FC } from "react";
 import {
   ArrowUpLeftIcon,
-  CirclePlusIcon,
   CrownIcon,
   SparklesIcon,
 } from "@animateicons/react/lucide";
@@ -18,18 +17,19 @@ import {
   triggerChildIcons,
 } from "@perpix/ui/lib/icon-animation";
 import { usePlanTiers, usePricingFeature } from "@/features/pricing";
-import { useWallet } from "@/features/wallet";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { isStoreBuild } from "@/shared/lib/app-store";
-import { formatTokenAmount } from "@/shared/utils";
+import { cn } from "@/shared/lib/utils";
+import { PlanCardBalance } from "./plan-card-balance";
 
 type PlanCardTone = "free" | "active" | "expiring" | "top";
 
 const PREFIX = "pages.app.layout.sidebar.user.plan";
 
 type AppLayoutSidebarPlanCardProps = {
-  onOpenWalletCharge: () => void;
+  /** Left out where nothing is paid for from the wallet; then the balance is not shown either. */
+  onOpenWalletCharge?: () => void;
 };
 
 /** One account card: token balance with top-up, then the plan with its time left. */
@@ -39,8 +39,6 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { openPricingFeature } = usePricingFeature();
   const canPurchase = !isStoreBuild();
-  const walletState = useWallet();
-  const balanceUsdmicro = walletState.data?.balance_usdmicro ?? 0;
   const { tiers, isLoading, isError } = usePlanTiers(
     true,
     edition.planKinds[0],
@@ -52,41 +50,10 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
     );
   }
   if (isError || !tiers) {
+    if (!onOpenWalletCharge) return null;
     return (
       <Card render={<section />} variant="glass" padding="default">
-        <div
-          role="group"
-          aria-label={t("pages.app.layout.sidebar.balanceCard.title")}
-          className="flex items-center gap-2"
-        >
-          <div className="flex min-w-0 flex-1 flex-col leading-tight">
-            <small className="text-caption text-muted-foreground">
-              {t("pages.app.layout.sidebar.balanceCard.title")}
-            </small>
-            <span className="flex items-baseline gap-1 text-title-3 font-bold tabular-nums">
-              <span dir="ltr">{formatTokenAmount(balanceUsdmicro)}</span>
-              <small className="text-caption font-medium text-muted-foreground">
-                {t("common.token")}
-              </small>
-            </span>
-          </div>
-          {canPurchase ? (
-            <Button
-              variant="brand"
-              size="icon-sm"
-              shape="pill"
-              aria-label={t(
-                "pages.app.layout.sidebar.balanceCard.chargeWallet.title",
-              )}
-              title={t(
-                "pages.app.layout.sidebar.balanceCard.chargeWallet.title",
-              )}
-              onClick={onOpenWalletCharge}
-            >
-              <CirclePlusIcon aria-hidden="true" className="size-4" />
-            </Button>
-          ) : null}
-        </div>
+        <PlanCardBalance onOpenWalletCharge={onOpenWalletCharge} />
       </Card>
     );
   }
@@ -123,38 +90,15 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
       onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
       onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
     >
+      {onOpenWalletCharge ? (
+        <PlanCardBalance onOpenWalletCharge={onOpenWalletCharge} />
+      ) : null}
       <div
-        role="group"
-        aria-label={t("pages.app.layout.sidebar.balanceCard.title")}
-        className="flex items-center gap-2"
+        className={cn(
+          "flex items-center gap-2.5",
+          onOpenWalletCharge && "border-t border-glass-edge-light pt-2.5",
+        )}
       >
-        <div className="flex min-w-0 flex-1 flex-col leading-tight">
-          <small className="text-caption text-muted-foreground">
-            {t("pages.app.layout.sidebar.balanceCard.title")}
-          </small>
-          <span className="flex items-baseline gap-1 text-title-3 font-bold tabular-nums">
-            <span dir="ltr">{formatTokenAmount(balanceUsdmicro)}</span>
-            <small className="text-caption font-medium text-muted-foreground">
-              {t("common.token")}
-            </small>
-          </span>
-        </div>
-        {canPurchase ? (
-          <Button
-            variant="brand"
-            size="icon-sm"
-            shape="pill"
-            aria-label={t(
-              "pages.app.layout.sidebar.balanceCard.chargeWallet.title",
-            )}
-            title={t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
-            onClick={onOpenWalletCharge}
-          >
-            <CirclePlusIcon aria-hidden="true" className="size-4" />
-          </Button>
-        ) : null}
-      </div>
-      <div className="flex items-center gap-2.5 border-t border-glass-edge-light pt-2.5">
         <span
           className="grid size-9 flex-none place-items-center rounded-control border border-glass-edge-light bg-linear-to-br from-primary to-accent-violet text-primary-foreground shadow-[0_6px_18px_color-mix(in_srgb,var(--primary)_36%,transparent)] inset-shadow-highlight [&_svg]:size-4"
           aria-hidden="true"

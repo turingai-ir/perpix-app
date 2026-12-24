@@ -14,7 +14,7 @@ import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import type { PickedCreateVideo } from "../hooks/use-create-video-design";
 import { fitCanvasSize, formatSize } from "../model/design-sizes";
-import { formatTime } from "../model/timeline";
+import { formatLength } from "@/shared/utils/persian-format";
 import { VIDEO_ACCEPT, videoErrorKey } from "../objects/video/video-errors";
 import { VideoGalleryList } from "../objects/video/video-gallery-list";
 import {
@@ -111,7 +111,7 @@ export function VideoStartPicker({
                   numeric
                 >
                   {formatSize(size.width, size.height)}
-                  {duration ? ` · ${formatTime(duration)}` : ""}
+                  {duration ? ` · ${formatLength(duration)}` : ""}
                 </Typography>
                 <Badge variant="subtle">
                   {t(orientationKey(size.width, size.height))}

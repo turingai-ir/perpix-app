@@ -1,6 +1,7 @@
 import { useImperativeHandle, useState, type Ref } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
+import { toPersianDigits } from "@/shared/utils/persian-format";
 import { formatTime } from "../model/timeline";
 
 /** What a gesture is setting right now: the span of a clip, or the length of the design. */
@@ -24,14 +25,11 @@ export function GestureReadout({ handle }: { handle: Ref<ReadoutHandle> }) {
   useImperativeHandle(handle, () => ({ show: setValue }), []);
 
   if (!value) return null;
-  const length = value.length.toFixed(1);
+  const length = toPersianDigits(value.length.toFixed(1).replace(".", "٫"));
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-1 z-10 flex justify-center">
-      <output
-        className="rounded-full glass px-3 py-0.5 text-caption text-foreground tabular-nums"
-        dir="ltr"
-      >
+      <output className="rounded-full glass px-3 py-0.5 text-caption text-foreground tabular-nums">
         {value.start === undefined
           ? t("features.studio.timeline.readoutLength", { length })
           : t("features.studio.timeline.readoutSpan", {

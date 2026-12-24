@@ -3,6 +3,7 @@ import { DownloadIcon, XIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { formatCount } from "@/shared/utils/persian-format";
 
 interface ExportButtonProps {
   /** 0 to 100 while a video is being made, `null` when none is. */
@@ -22,7 +23,6 @@ export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
         size="sm"
         variant="tinted"
         shape="pill"
-        aria-label={t("features.studio.export.start")}
         className="shrink-0 gap-1.5 px-3.5 max-[22rem]:px-3 max-[22rem]:[&_svg]:hidden"
         onClick={onOpen}
       >
@@ -38,9 +38,11 @@ export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
         variant="caption"
         tone="muted"
         numeric
-        aria-label={t("features.studio.export.progress", { percent })}
+        aria-label={t("features.studio.export.progress", {
+          percent: formatCount(percent),
+        })}
       >
-        {percent}٪
+        {formatCount(percent)}٪
       </Typography>
       <Button
         size="icon-sm"

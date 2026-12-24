@@ -175,7 +175,9 @@ test("a failed optimistic delete restores the file", async ({ page }) => {
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByLabel("Files", { exact: true })).toHaveText("");
   release();
-  await expect(page.getByLabel("Action error")).toContainText("موقتاً");
+  await expect(page.getByLabel("Action error")).toContainText(
+    "سرور الان در دسترس نیست",
+  );
   await expect(page.getByLabel("Files", { exact: true })).toHaveText("file-0");
 });
 test("staged picker selection preserves toggling and excludes near-expiry files", async ({
@@ -390,7 +392,9 @@ test("unfinished uploads are not replayed on reconnection or reload", async ({
     mimeType: "audio/mpeg",
     buffer: Buffer.alloc(6 * 1024 * 1024),
   });
-  await expect(page.getByLabel("Result")).toContainText("موقتاً");
+  await expect(page.getByLabel("Result")).toContainText(
+    "سرور الان در دسترس نیست",
+  );
   expect(completed).toBe(3);
   await page.clock.install();
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
@@ -421,6 +425,6 @@ test("a disconnected upload reports its error without queueing a write", async (
     mimeType: "audio/mpeg",
     buffer: Buffer.alloc(100),
   });
-  await expect(page.getByLabel("Result")).toContainText("متصل نیستید");
+  await expect(page.getByLabel("Result")).toContainText("اینترنت نداری");
   expect(requests).toBe(0);
 });

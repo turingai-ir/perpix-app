@@ -1,7 +1,7 @@
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
-import { formatTime } from "../../../model/timeline";
+import { formatLength } from "@/shared/utils/persian-format";
 import type { minutesShortfall, TranscriptQuota } from "./transcript-quota";
 
 interface MinutesNoticeProps {
@@ -27,7 +27,7 @@ export function MinutesNotice({
         <Typography variant="footnote" tone="warning" role="alert">
           {t(
             `features.studio.caption.quota.${shortfall.period}Minutes${kind}`,
-            { left: formatTime(shortfall.remaining) },
+            { left: formatLength(shortfall.remaining) },
           )}
         </Typography>
         <Button size="sm" variant="tinted" onClick={onUpgrade}>
@@ -44,7 +44,7 @@ export function MinutesNotice({
     remaining === null ? null : (
       <Typography key={period} variant="footnote" tone="muted">
         {t(`features.studio.caption.quota.${period}MinutesLeft`, {
-          left: formatTime(remaining),
+          left: formatLength(remaining),
         })}
       </Typography>
     ),

@@ -1,3 +1,4 @@
+import { toPersianDigits } from "@/shared/utils/persian-format";
 import type { BaseObject } from "../objects/base";
 
 /** The length of a new design, in seconds. */
@@ -178,11 +179,11 @@ export const steppedTotal = (
     ? null
     : Math.min(max, base + Math.ceil((end - base) / step) * step);
 
-/** `3.2` as `0:03.2`. */
+/** `3.2` as `۰:۰۳.۲`: a dot, as the Persian decimal sign looks like the slash between two times. */
 export const formatTime = (seconds: number): string => {
   const tenths = Math.round(Math.max(0, seconds) * 10);
   const whole = Math.floor(tenths / 10);
   const minutes = Math.floor(whole / 60);
   const rest = String(whole % 60).padStart(2, "0");
-  return `${minutes}:${rest}.${tenths % 10}`;
+  return toPersianDigits(`${minutes}:${rest}.${tenths % 10}`);
 };

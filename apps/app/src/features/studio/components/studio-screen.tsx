@@ -25,6 +25,8 @@ interface StudioScreenProps {
   panelHeight?: number;
   /** Unifies `panel` and `footer` inside a single glass tray (used when the timeline is open). */
   unifiedPanel?: boolean;
+  /** With `fill`: how much of a phone's screen an open sheet takes. The bars step aside and the content fits above it. */
+  sheetHeight?: string;
   /** Drops Liquid Glass blur to solid flat while playing, scrubbing, or dragging for 60fps mobile smoothness. */
   canvasBusy?: boolean;
   /** Called on a primary press directly on the empty backdrop behind the floating bars. */
@@ -46,6 +48,7 @@ export function StudioScreen({
   panel,
   panelHeight = 0,
   unifiedPanel = false,
+  sheetHeight,
   canvasBusy = false,
   onBackdropPointerDown,
   children,
@@ -54,6 +57,8 @@ export function StudioScreen({
   const keyboard = useKeyboardViewport();
   /** A phone with the keyboard up: only the canvas and the field being typed in fit, so the bars step aside. */
   const typing = fill && keyboard.open && (!md || short);
+  const underSheet = fill && !md && sheetHeight !== undefined;
+  const barsHidden = typing || underSheet;
   /** A phone on its side has little height and spare width: the dock stands beside the canvas, not under it. */
   const sideDock = fill && short && !unifiedPanel;
   /** The open timeline would leave the canvas no height there, so it takes the other side of the screen. */
@@ -61,6 +66,8 @@ export function StudioScreen({
   let paddingBottom: string | undefined;
   if (typing) {
     paddingBottom = "4.5rem";
+  } else if (underSheet) {
+    paddingBottom = `calc(${sheetHeight} + 0.75rem)`;
   } else if (sideDock) {
     paddingBottom = `calc(env(safe-area-inset-bottom) + ${panel ? panelHeight + 16 : 12}px)`;
   } else if (sideTray) {
@@ -76,7 +83,7 @@ export function StudioScreen({
       className="relative isolate flex h-dvh flex-col"
     >
       <header
-        hidden={typing}
+        hidden={barsHidden}
         className={cn(
           "absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg short:pt-[calc(env(safe-area-inset-top)+0.25rem)]",
           fill && "pointer-events-none",
@@ -122,6 +129,9 @@ export function StudioScreen({
         style={{
           ...(paddingBottom ? { paddingBottom } : null),
           ...(typing ? { paddingTop: "0.5rem" } : null),
+          ...(underSheet
+            ? { paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }
+            : null),
         }}
         className={cn(
           "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+4rem)] md:px-inset-lg md:pt-[calc(env(safe-area-inset-top)+5.25rem)] short:pt-[calc(env(safe-area-inset-top)+3.75rem)]",
@@ -138,7 +148,7 @@ export function StudioScreen({
       </main>
       {footer ? (
         <footer
-          hidden={typing}
+          hidden={barsHidden}
           className={cn(
             "absolute inset-x-0 bottom-0 z-10 px-inset pb-[calc(env(safe-area-inset-bottom)+0.75rem)] short:pb-[calc(env(safe-area-inset-bottom)+0.25rem)]",
             fill && "pointer-events-none",

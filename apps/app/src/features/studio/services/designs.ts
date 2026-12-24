@@ -2,8 +2,10 @@ import { apiClient } from "@/shared/api";
 import {
   designListSchema,
   designSchema,
+  designSummarySchema,
   type Design,
   type DesignList,
+  type DesignSummary,
   type NewDesign,
 } from "../model/design";
 import { isMissing } from "../model/design-error";
@@ -54,6 +56,17 @@ export const saveDesign = async (
     body: save,
   });
   return designSchema.parse(data);
+};
+
+export const renameDesign = async (
+  uuid: string,
+  title: string,
+): Promise<DesignSummary> => {
+  const { data } = await apiClient.PATCH(
+    "/api/v1/studio/designs/{design_uuid}",
+    { params: { path: { design_uuid: uuid } }, body: { title } },
+  );
+  return designSummarySchema.parse(data);
 };
 
 /** A design that is already gone is as good as deleted. */

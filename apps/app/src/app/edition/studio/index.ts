@@ -1,53 +1,36 @@
-import {
-  LayoutGridIcon,
-  SettingsIcon,
-  WandSparklesIcon,
-} from "@animateicons/react/lucide";
+import { UserRoundIcon, VideoIcon } from "@animateicons/react/lucide";
 
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 
-import type { Edition } from "../types";
+import type { Edition, EditionNavItem } from "../types";
 
-/** The Android app: the studio, with the gallery and settings it needs. */
+const { profile, studio } = APP_ROUTES_KEY;
+
+const PLACES: EditionNavItem[] = [
+  {
+    key: "studio",
+    label: "pages.app.layout.mobileNav.myVideos",
+    href: studio.path,
+    Icon: VideoIcon,
+    tone: "video",
+  },
+  {
+    key: "account",
+    label: "pages.app.layout.mobileNav.account",
+    href: profile.root.path,
+    Icon: UserRoundIcon,
+  },
+];
+
+/** The Android app: the user's videos and their account. */
 export const edition: Edition = {
-  sidebar: [
-    {
-      key: "studio",
-      label: "pages.app.layout.sidebar.menu.studio.label",
-      href: APP_ROUTES_KEY.studio.path,
-      Icon: WandSparklesIcon,
-      tone: "video",
-    },
-    {
-      key: "gallery",
-      label: "pages.app.layout.sidebar.menu.gallery.label",
-      href: APP_ROUTES_KEY.gallery.path,
-      Icon: LayoutGridIcon,
-    },
-    {
-      key: "settings",
-      label: "pages.app.layout.mobileNav.settings",
-      href: APP_ROUTES_KEY.profile.root.path,
-      Icon: SettingsIcon,
-    },
-  ],
-  tabs: [
-    {
-      key: "studio",
-      label: "pages.app.layout.mobileNav.studio",
-      href: APP_ROUTES_KEY.studio.path,
-      Icon: WandSparklesIcon,
-    },
-    {
-      key: "gallery",
-      label: "pages.app.layout.mobileNav.gallery",
-      href: APP_ROUTES_KEY.gallery.path,
-      Icon: LayoutGridIcon,
-    },
-  ],
-  rootPaths: [APP_ROUTES_KEY.studio.path, APP_ROUTES_KEY.gallery.path],
+  sidebar: PLACES,
+  tabs: PLACES,
+  rootPaths: [studio.path, profile.settings.path, profile.payments.path],
+  hasPhoneMenu: false,
+  hasWallet: false,
   hasTaskHistory: false,
   planKinds: ["caption"],
-  // A task started on the web ends here too; its page is not in this edition, its file is in the gallery.
-  getTaskUrl: () => APP_ROUTES_KEY.gallery.path,
+  // A task started on the web ends here too, but its page and the gallery are not in this edition.
+  getTaskUrl: () => studio.path,
 };

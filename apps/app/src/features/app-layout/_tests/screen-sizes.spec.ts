@@ -81,10 +81,10 @@ test("with the timeline open on a phone's side, the canvas and the way back stay
     route.fulfill({ json: { files: [], has_next: false } }),
   );
   await page.goto("/studio/d-1");
-  await page.getByRole("button", { name: "ابزارهای بیشتر" }).click();
-  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await page.getByRole("button", { name: "افزودن", exact: true }).click();
+  await page.getByRole("button", { name: "متن", exact: true }).click();
   await page.locator("textarea").fill("سلام");
-  await page.getByRole("button", { name: "ذخیره متن" }).click();
+  await page.getByRole("button", { name: "ذخیرهٔ متن" }).click();
   await page.getByRole("button", { name: "تایم‌لاین", exact: true }).click();
 
   // The same button now closes it.

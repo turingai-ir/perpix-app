@@ -49,9 +49,9 @@ for (const scenario of [
       const harness = await import(/* @vite-ignore */ path);
       harness.mount();
     });
-    const dialog = page.getByRole("dialog", { name: /بسته‌ها|ارتقای اشتراک/ });
+    const dialog = page.getByRole("dialog", { name: /پلن‌ها|ارتقای اشتراک/ });
     const emptyTitle = dialog.getByRole("heading", {
-      name: "بسته‌ای برای این درخواست پیدا نشد",
+      name: "پلنی برای این درخواست پیدا نشد",
     });
     const purchase = dialog.getByRole("button", { name: "خرید", exact: true });
     if (scenario === "eligible-plan") {
@@ -61,9 +61,7 @@ for (const scenario of [
       return;
     }
     await expect(emptyTitle).toBeVisible();
-    await expect(dialog.getByRole("status")).toContainText(
-      "در حال حاضر بستهٔ قابل خریدی",
-    );
+    await expect(dialog.getByRole("status")).toContainText("الان پلنی برای مدل");
     await expect(purchase).toHaveCount(0);
     // The empty state's own button; the sheet's corner X shares the name.
     const close = dialog

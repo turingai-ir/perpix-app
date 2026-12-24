@@ -89,7 +89,8 @@ export function useEditorActions({
 
   const create = (object: DesignObject) => {
     editing.add(object);
-    setSelectedId((isLinked(object) && object.videoId) || object.id);
+    // Captions are styled in their own panel: a frame around the video would only hide them.
+    if (!isLinked(object)) setSelectedId(object.id);
     if (object.kind === "video") playhead.seek(object.start);
   };
 

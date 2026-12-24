@@ -5,10 +5,12 @@ One code base, chosen when building:
 | Build | Products | Buying | Command |
 |---|---|---|---|
 | Website | everything | our bank gateway | `pnpm build` |
-| Our own APK | studio, gallery, settings | our bank gateway | `android:release` |
-| Bazaar, Myket | studio, gallery, settings | none yet | `android:bazaar`, `android:myket` |
+| Our own APK | studio, account | our bank gateway | `android:release` |
+| Bazaar, Myket | studio, account | none yet | `android:bazaar`, `android:myket` |
 
 `VITE_APP_EDITION` (`web`, `studio`) sets the products and `VITE_APP_STORE` (`bazaar`, `myket`) the sales. A store build is always `studio`.
+
+The studio build has two places, "my videos" and "my account". It has no gallery and no wallet: their addresses lead to the studio and to the account page. What the website keeps in the phone menu (plan, support, sign out) is on the account page there.
 
 ## How it works
 

@@ -17,6 +17,13 @@ import {
   parseSide,
   videoTitleFromName,
 } from "../model/design-sizes";
+import { CreateCaptionOptions } from "../objects/caption/create-caption-options";
+import {
+  DEFAULT_SPEECH,
+  type SpeechOptions,
+} from "../objects/caption/caption-request";
+import { quotaAllows } from "../objects/caption/quota/transcript-quota";
+import { useTranscriptQuota } from "../objects/caption/quota/use-transcript-quota";
 import { ResponsivePanel } from "./responsive-panel";
 import { SizePicker } from "./size-picker";
 import { VideoStartPicker } from "./video-start-picker";
@@ -28,8 +35,17 @@ interface CreateDesignPanelProps {
   onOpenChange: (open: boolean) => void;
   pending: boolean;
   onSubmitEmpty: (design: NewDesign) => void;
-  onSubmitVideo: (title: string, video: PickedCreateVideo) => void;
+  /** `speech` is how to make its captions right away, or null to open it without them. */
+  onSubmitVideo: (
+    title: string,
+    video: PickedCreateVideo,
+    speech: SpeechOptions | null,
+  ) => void;
 }
+
+/** How long the video is; 0 when the gallery does not say, and then the editor checks it once it has the file. */
+const videoSeconds = (video: PickedCreateVideo): number =>
+  (video.kind === "local" ? video.probed.duration : video.meta?.duration) ?? 0;
 
 const FIRST_SIZE = DESIGN_SIZE_PRESETS[0];
 
@@ -50,6 +66,8 @@ export function CreateDesignPanel({
   const [pickedVideo, setPickedVideo] = useState<PickedCreateVideo | null>(
     null,
   );
+  const [speech, setSpeech] = useState<SpeechOptions>(DEFAULT_SPEECH);
+  const { quota } = useTranscriptQuota(open && pickedVideo !== null);
   const [sizeId, setSizeId] = useState(FIRST_SIZE.id);
   const [customWidth, setCustomWidth] = useState(String(FIRST_SIZE.width));
   const [customHeight, setCustomHeight] = useState(String(FIRST_SIZE.height));
@@ -63,6 +81,7 @@ export function CreateDesignPanel({
       setTitle(defaultTitle);
       setTitleEdited(false);
       setPickedVideo(null);
+      setSpeech(DEFAULT_SPEECH);
       setSizeId(FIRST_SIZE.id);
       setCustomWidth(String(FIRST_SIZE.width));
       setCustomHeight(String(FIRST_SIZE.height));
@@ -79,10 +98,21 @@ export function CreateDesignPanel({
     !pending &&
     (mode === "video" ? pickedVideo !== null : sizeValid);
 
-  const submit = () => {
+  const silent = pickedVideo?.kind === "local" && !pickedVideo.probed.hasAudio;
+  const seconds = pickedVideo ? videoSeconds(pickedVideo) : 0;
+  // Whether the reason not to caption it is already on this panel; then the way on is without captions.
+  const captionable = !silent && quotaAllows(quota, seconds);
+  const captioned = mode === "video" && captionable;
+  const submitLabel = () => {
+    if (mode === "empty") return t("features.studio.create.submitEmpty");
+    if (captioned) return t("features.studio.create.submit");
+    return t("features.studio.create.withoutCaptions");
+  };
+
+  const submit = (withCaptions = captionable) => {
     if (!canSubmit) return;
     if (mode === "video" && pickedVideo) {
-      onSubmitVideo(trimmedTitle, pickedVideo);
+      onSubmitVideo(trimmedTitle, pickedVideo, withCaptions ? speech : null);
       return;
     }
     onSubmitEmpty({ title: trimmedTitle, width, height });
@@ -104,15 +134,26 @@ export function CreateDesignPanel({
       closeLabel={t("features.studio.close")}
       dismissible={!pending}
       footer={
-        <Button
-          variant="brand"
-          disabled={!canSubmit}
-          loading={pending}
-          onClick={submit}
-        >
-          <SparklesIcon aria-hidden />
-          {t("features.studio.create.submit")}
-        </Button>
+        <>
+          <Button
+            variant="brand"
+            disabled={!canSubmit}
+            loading={pending}
+            onClick={() => submit()}
+          >
+            {captioned ? <SparklesIcon aria-hidden /> : null}
+            {submitLabel()}
+          </Button>
+          {mode === "video" && pickedVideo && captionable && !pending ? (
+            <Button
+              variant="plain"
+              className="text-muted-foreground"
+              onClick={() => submit(false)}
+            >
+              {t("features.studio.create.withoutCaptions")}
+            </Button>
+          ) : null}
+        </>
       }
     >
       <form
@@ -142,6 +183,17 @@ export function CreateDesignPanel({
               }}
               onClear={() => setPickedVideo(null)}
             />
+            {pickedVideo ? (
+              <CreateCaptionOptions
+                silent={silent}
+                seconds={seconds}
+                quota={quota}
+                value={speech}
+                onChange={setSpeech}
+                disabled={pending}
+                onLeave={() => onOpenChange(false)}
+              />
+            ) : null}
             {pickedVideo && !showRename ? (
               <Button
                 type="button"

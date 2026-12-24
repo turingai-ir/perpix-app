@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addIcon, openMoreTools, openTimeline } from "./support/editor";
+import { addIcon, openEditTools, openTimeline } from "./support/editor";
 import { mockStudio } from "./support/mock-studio";
 
 type Clip = { id: string; start: number; duration: number; offset?: number };
@@ -121,12 +121,12 @@ test("the selected clip is cut at the playhead with S, and copied from the timel
     .locator("xpath=..");
   await ruler.click({ position: { x: 14 + pps, y: 14 } });
   await expect(page.getByRole("status", { name: "زمان" })).toContainText(
-    "0:01.0",
+    "۰:۰۱.۰",
   );
   await page.keyboard.press("s");
   await expect.poll(clips).toHaveLength(2);
 
-  await openMoreTools(page);
+  await openEditTools(page);
   await page.getByRole("button", { name: /^کپی/ }).click();
   await expect.poll(clips).toHaveLength(3);
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();

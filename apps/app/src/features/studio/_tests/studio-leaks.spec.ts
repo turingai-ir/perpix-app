@@ -34,11 +34,10 @@ const round = async (page: Page) => {
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
   await openTextMenu(page);
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");
-  await page.getByRole("button", { name: "ذخیره متن" }).click();
+  await page.getByRole("button", { name: "ذخیرهٔ متن" }).click();
   await expect(page.getByRole("textbox", { name: "متن" })).toBeHidden();
-  await page.getByRole("button", { name: "ذخیره و اشتراک ویدیو" }).click();
-  await page.getByRole("button", { name: "آماده‌سازی ویدیو" }).click();
-  await page.getByRole("button", { name: "لغو ساخت ویدیو" }).click();
+  await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "لغو" }).click();
   await page.getByRole("link", { name: "برگشت به ویدیوها" }).click();
   await expect(
     page.getByRole("heading", { name: "ویدیوهای من" }),

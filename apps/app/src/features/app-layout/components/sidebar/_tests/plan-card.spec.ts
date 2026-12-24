@@ -97,7 +97,7 @@ test("top tier far from expiry shows no call to action", async ({ page }) => {
   // Only the wallet top-up and the subtitle plans entry remain; no upgrade or renew action.
   await expect(card.getByRole("button")).toHaveCount(2);
   await expect(
-    card.getByRole("button", { name: "اشتراک زیرنویس استودیو" }),
+    card.getByRole("button", { name: "پلن‌های زیرنویس" }),
   ).toBeVisible();
   await expect(
     card.getByRole("button", { name: "شارژ کیف پول" }),

@@ -48,7 +48,7 @@ export function useCreateVideoDesign() {
   const createFromVideo = async (
     title: string,
     picked: PickedCreateVideo,
-  ): Promise<{ design: Design; videoId: string } | null> => {
+  ): Promise<Design | null> => {
     setIsPending(true);
     let createdUuid: string | null = null;
     try {
@@ -97,7 +97,7 @@ export function useCreateVideoDesign() {
       if (!facts.kept) toast.warning(t("features.studio.video.notKept"));
       client.setQueryData(designKey(made.uuid), latest);
       void client.invalidateQueries({ queryKey: designsKey });
-      return { design: latest, videoId: video.id };
+      return latest;
     } catch (error) {
       if (createdUuid) void deleteDesign(createdUuid).catch(() => {});
       if (error instanceof FetchHttpError) {

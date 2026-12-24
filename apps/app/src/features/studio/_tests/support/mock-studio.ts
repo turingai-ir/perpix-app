@@ -117,6 +117,10 @@ export async function mockStudio(
         },
       });
     }
+    if (method === "PATCH" && body) {
+      design.title = body.title;
+      return route.fulfill({ json: summary(design) });
+    }
     if (failures.delete) {
       failures.delete -= 1;
       return route.fulfill({ status: 500, json: {} });

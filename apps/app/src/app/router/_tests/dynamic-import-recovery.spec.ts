@@ -96,7 +96,7 @@ test("stops reloading when a nested route stays unavailable", async ({
   await page.goto("/gallery", { waitUntil: "commit" });
 
   await expect(
-    page.getByRole("alert").filter({ hasText: "نسخه جدید پرپیکس منتشر شده" }),
+    page.getByRole("alert").filter({ hasText: "نسخهٔ جدید پرپیکس اومده" }),
   ).toBeVisible({ timeout: 10_000 });
   expect(childModuleRequests).toBe(2);
   expect(

@@ -25,6 +25,7 @@ import {
   type Bounds,
   type Guide,
 } from "../model/snapping";
+import type { CaptionObject } from "../objects/caption/caption-model";
 import { captionBlockBox } from "../objects/caption/caption-painter";
 import type { DesignObject } from "../objects/registry";
 import {
@@ -53,6 +54,8 @@ interface UseCanvasGestureOptions {
   onObjectChange: (object: DesignObject) => void;
   onLiveTransform: (override: LiveObjectOverride | null) => void;
   onEditText?: ((id: string) => void) | undefined;
+  /** A second tap on a caption: its words on screen are to be edited there. */
+  onEditCaptionPage?: ((caption: CaptionObject) => void) | undefined;
 }
 
 /**
@@ -76,6 +79,7 @@ export function useCanvasGesture({
   onObjectChange,
   onLiveTransform,
   onEditText,
+  onEditCaptionPage,
 }: UseCanvasGestureOptions) {
   const [guides, setGuides] = useState<Guide[]>([]);
   const [liveBox, setLiveBox] = useState<LiveObjectOverride | null>(null);
@@ -506,6 +510,7 @@ export function useCanvasGesture({
       if (g.object.kind === "text" && onEditText) {
         onEditText(g.object.id);
       }
+      if (g.object.kind === "caption") onEditCaptionPage?.(g.object);
     }
   };
 

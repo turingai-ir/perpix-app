@@ -1,28 +1,23 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { SparklesIcon } from "@animateicons/react/lucide";
 
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
-import { Switch } from "@perpix/ui/components/switch";
+import { Progress } from "@perpix/ui/components/progress";
 import { toast } from "@perpix/ui/components/toast";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@perpix/ui/components/toggle-group";
 import { Typography } from "@perpix/ui/components/typography";
 import { usePresets } from "./presets/use-presets";
 import { DictionaryEntryRow } from "./dictionary/dictionary-entry-row";
 import { DictionaryPanel } from "./dictionary/dictionary-panel";
 import { useDictionary } from "./dictionary/use-dictionary";
-import { MinutesNotice } from "./quota/minutes-notice";
-import { QuotaLimitView } from "./quota/quota-limit-view";
-import { QuotaNotice } from "./quota/quota-notice";
-import { exceedsMaxDuration, minutesShortfall } from "./quota/transcript-quota";
+import { QuotaStatus } from "./quota/quota-status";
+import { quotaAllows } from "./quota/transcript-quota";
 import { useTranscriptQuota } from "./quota/use-transcript-quota";
 import { usePricingFeature } from "@/features/pricing";
 import { useCaptionNudge } from "./quota/use-caption-nudge";
 import { useAppTranslate } from "@/shared/hooks";
+import { formatCount } from "@/shared/utils/persian-format";
 import { HttpStatus } from "@/shared/utils";
 import {
   FetchHttpError,
@@ -35,11 +30,13 @@ import type { CanvasSize } from "../base";
 import type { DesignObject } from "../design-object";
 import type { VideoObject } from "../video/video-model";
 import { captionForVideo } from "./caption-model";
+import {
+  DEFAULT_SPEECH,
+  type SpeechOptions as Speech,
+} from "./caption-request";
 import { knownWords } from "./known-words";
-import type { SpeechLanguage } from "./transcribe";
+import { SpeechOptions } from "./speech-options";
 import { AudioUnavailable, useVideoWords } from "./use-video-words";
-
-const LANGUAGES: SpeechLanguage[] = ["auto", "fa", "en"];
 
 interface AutoCaptionPanelProps {
   designId: string;
@@ -54,6 +51,10 @@ interface AutoCaptionPanelProps {
   onAdd: (object: DesignObject) => void;
   /** Called immediately after a caption is generated so the editor can guide the user to style selection. */
   onCreated?: (captionId: string) => void;
+  /** What was already asked for before the editor opened: with it the work starts by itself, once. */
+  request?: Speech;
+  /** Told when the work starts and ends, so the editor can keep the video in view meanwhile. */
+  onWorkingChange?: (working: boolean) => void;
 }
 
 /** Asks the language, listens to the video's own sound on the server, and adds the words as a caption clip. */
@@ -68,12 +69,14 @@ export function AutoCaptionPanel({
   onOpenChange,
   onAdd,
   onCreated,
+  request,
+  onWorkingChange,
 }: AutoCaptionPanelProps) {
   const { t } = useAppTranslate();
-  const [language, setLanguage] = useState<SpeechLanguage>("auto");
-  const [latinWords, setLatinWords] = useState(false);
-  const latinWordsId = useId();
-  const languageLabelId = useId();
+  const [speech, setSpeech] = useState<Speech>(request ?? DEFAULT_SPEECH);
+  const { language, latinWords } = speech;
+  /** Asked for already, and waiting to know the quota and the styles before it starts. */
+  const [awaiting, setAwaiting] = useState(request !== undefined);
   const [working, setWorking] = useState(false);
   const running = useRef<AbortController | null>(null);
 
@@ -87,18 +90,16 @@ export function AutoCaptionPanel({
   const [managingDictionary, setManagingDictionary] = useState(false);
   const termCount = dictionary.data?.terms.length ?? 0;
 
-  const { quota, refresh } = useTranscriptQuota(open);
+  const { quota, settled, refresh } = useTranscriptQuota(open);
   const { openPricingFeature } = usePricingFeature();
-  const status = quota?.status;
   const nudge = useCaptionNudge(open);
   // Words already made for this file in the design cost nothing, so a used-up day does not stop them.
   const free = knownWords(objects, video, latinWords) !== undefined;
-  const blocked = !free && status === "REACHED";
-  // The plan's longest sound; a file over it is refused by the server, so it is not offered here.
-  const maxSeconds = quota?.max_duration_seconds ?? null;
-  const tooLong = !free && exceedsMaxDuration(video.mediaDuration, maxSeconds);
-  const shortfall =
-    !free && quota ? minutesShortfall(video.mediaDuration, quota) : null;
+  const blocked = !free && quota?.status === "REACHED";
+  const allowed = free || quotaAllows(quota, video.mediaDuration);
+  const busy = working || awaiting;
+  const firstStage = isLocal ? "extracting" : "transcribing";
+  const stageKey = `features.studio.caption.stage.${stage === "idle" ? firstStage : stage}`;
   const upgrade = () => {
     onOpenChange(false);
     openPricingFeature({ kind: "caption" });
@@ -130,6 +131,7 @@ export function AutoCaptionPanel({
     const controller = new AbortController();
     running.current = controller;
     setWorking(true);
+    onWorkingChange?.(true);
     try {
       // The same file heard before in this design is not paid for again.
       const words =
@@ -164,13 +166,32 @@ export function AutoCaptionPanel({
       if (key) toast.error(t(key));
     } finally {
       setWorking(false);
+      onWorkingChange?.(false);
       // Every attempt that reached the model counts, a failed one too, so the count is read again either way.
       void refresh();
     }
   };
 
+  const startRequested = useEffectEvent(() => {
+    setAwaiting(false);
+    if (allowed) void start();
+    // The panel stays, and says why.
+    else onWorkingChange?.(false);
+  });
+  const ready = open && awaiting && settled && !presets.isPending;
+  useEffect(() => {
+    if (!ready) return;
+    // Later, so an effect that React runs twice in development still asks the server once.
+    const timer = setTimeout(() => startRequested());
+    return () => clearTimeout(timer);
+  }, [ready]);
+
   const close = (next: boolean) => {
-    if (!next) running.current?.abort();
+    if (!next) {
+      running.current?.abort();
+      setAwaiting(false);
+      onWorkingChange?.(false);
+    }
     onOpenChange(next);
   };
 
@@ -181,13 +202,14 @@ export function AutoCaptionPanel({
         onOpenChange={close}
         // Once the sound is on its way PerPix pays for it, so the work is not stopped half way.
         dismissible={!working}
+        keepsCanvas={busy}
         title={t("features.studio.caption.autoTitle")}
         description={
           blocked
             ? undefined
             : t(
-                working
-                  ? `features.studio.caption.stage.${stage === "idle" ? "transcribing" : stage}`
+                busy
+                  ? stageKey
                   : isLocal
                     ? "features.studio.caption.deviceHint"
                     : "features.studio.caption.autoHint",
@@ -208,18 +230,18 @@ export function AutoCaptionPanel({
             <>
               <Button
                 variant="brand"
-                disabled={working || tooLong || shortfall !== null}
-                loading={working}
+                disabled={busy || !allowed}
+                loading={busy}
                 onClick={() => void start()}
               >
                 <SparklesIcon aria-hidden />
                 {t(
-                  working
+                  busy
                     ? "features.studio.caption.workingShort"
                     : "features.studio.caption.start",
                 )}
               </Button>
-              {working ? null : (
+              {busy ? null : (
                 <Button variant="plain" onClick={() => close(false)}>
                   {t("features.studio.delete.cancel")}
                 </Button>
@@ -228,28 +250,29 @@ export function AutoCaptionPanel({
           )
         }
       >
-        {blocked && quota ? (
-          <QuotaLimitView quota={quota} />
-        ) : (
+        {busy ? (
+          <Progress
+            size="sm"
+            value={null}
+            aria-label={t("features.studio.caption.workingShort")}
+          />
+        ) : null}
+        {!busy && blocked ? (
+          <QuotaStatus
+            quota={quota}
+            seconds={video.mediaDuration}
+            onUpgrade={upgrade}
+          />
+        ) : null}
+        {!busy && !blocked ? (
           <div className="flex flex-col gap-block">
             <div className="flex items-center gap-2.5 rounded-card glass-flat px-inset py-2.5 max-sm:hidden">
               <Badge variant="brand" size="sm" className="shrink-0 gap-1">
-                {working ? (
-                  <span
-                    className="size-1.5 animate-pulse rounded-full bg-current"
-                    aria-hidden
-                  />
-                ) : (
-                  <SparklesIcon className="size-3" aria-hidden />
-                )}
+                <SparklesIcon className="size-3" aria-hidden />
                 {t("features.studio.caption.aiBadge")}
               </Badge>
               <Typography variant="footnote" tone="muted" className="min-w-0">
-                {t(
-                  working
-                    ? `features.studio.caption.stage.${stage === "idle" ? "transcribing" : stage}`
-                    : "features.studio.caption.aiPrecisionHint",
-                )}
+                {t("features.studio.caption.aiPrecisionHint")}
               </Typography>
             </div>
             {candidates && candidates.length > 1 && onSelectVideo ? (
@@ -268,12 +291,11 @@ export function AutoCaptionPanel({
                           candidate.id === video.id ? "tinted" : "outline"
                         }
                         aria-pressed={candidate.id === video.id}
-                        disabled={working}
                         className="shrink-0"
                         onClick={() => onSelectVideo(candidate)}
                       >
                         {t("features.studio.caption.clipOption", {
-                          number: index + 1,
+                          number: formatCount(index + 1),
                           start: formatTime(candidate.start),
                         })}
                       </Button>
@@ -282,90 +304,21 @@ export function AutoCaptionPanel({
                 </ScrollArea>
               </fieldset>
             ) : null}
-            <div className="flex flex-col gap-1.5">
-              <Typography
-                id={languageLabelId}
-                variant="footnote"
-                weight="medium"
-                tone="muted"
-              >
-                {t("features.studio.caption.language")}
-              </Typography>
-              <ToggleGroup
-                aria-labelledby={languageLabelId}
-                className="w-full"
-                value={[language]}
-                disabled={working}
-                onValueChange={(value) => {
-                  // A toggle can be pressed off; a language is always chosen, so that is ignored.
-                  const next = value[0];
-                  if (next) setLanguage(next as SpeechLanguage);
-                }}
-              >
-                {LANGUAGES.map((code) => (
-                  <ToggleGroupItem key={code} value={code} className="flex-1">
-                    {t(`features.studio.caption.languages.${code}`)}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
-            <div className="divide-y divide-border/50 overflow-hidden rounded-card glass-flat">
-              <label
-                htmlFor={latinWordsId}
-                className="flex cursor-pointer items-center justify-between gap-group p-inset"
-              >
-                <span className="min-w-0 flex-1">
-                  <Typography
-                    render={<span />}
-                    variant="subhead"
-                    weight="medium"
-                    className="block"
-                  >
-                    {t("features.studio.caption.latinWords")}
-                  </Typography>
-                  <Typography
-                    render={<span />}
-                    variant="footnote"
-                    tone="muted"
-                    className="block"
-                  >
-                    {t("features.studio.caption.latinWordsHint")}
-                  </Typography>
-                </span>
-                <Switch
-                  id={latinWordsId}
-                  checked={latinWords}
-                  disabled={working}
-                  onCheckedChange={setLatinWords}
-                />
-              </label>
+            <SpeechOptions value={speech} onChange={setSpeech}>
               <DictionaryEntryRow
                 termCount={termCount}
-                disabled={working}
                 onOpen={() => setManagingDictionary(true)}
               />
-            </div>
-            {tooLong && maxSeconds !== null ? (
-              <Typography variant="footnote" tone="warning" role="alert">
-                {t("features.studio.caption.quota.tooLong", {
-                  max: formatTime(maxSeconds),
-                })}
-              </Typography>
-            ) : null}
-            {quota && !free && !tooLong ? (
-              <MinutesNotice
+            </SpeechOptions>
+            {quota && !free ? (
+              <QuotaStatus
                 quota={quota}
-                shortfall={shortfall}
+                seconds={video.mediaDuration}
                 onUpgrade={upgrade}
               />
             ) : null}
-            {quota &&
-            !free &&
-            (status === "OK" || status === "LOW" || status === "LAST") ? (
-              <QuotaNotice quota={quota} status={status} onUpgrade={upgrade} />
-            ) : null}
           </div>
-        )}
+        ) : null}
       </ResponsivePanel>
       <DictionaryPanel
         open={managingDictionary}

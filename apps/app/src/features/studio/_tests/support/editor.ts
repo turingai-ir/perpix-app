@@ -1,22 +1,31 @@
 import type { Page } from "@playwright/test";
 
-export const openMoreTools = async (page: Page) => {
-  await page.getByRole("button", { name: "ابزارهای بیشتر" }).click();
+const dock = (page: Page) =>
+  page.getByRole("toolbar", { name: "ابزارهای ویدیو" });
+
+/** Everything that can be done to what is selected. */
+export const openEditTools = async (page: Page) => {
+  await dock(page).getByRole("button", { name: "ویرایش", exact: true }).click();
+};
+
+const add = async (page: Page, kind: string) => {
+  await dock(page).getByRole("button", { name: "افزودن", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: kind, exact: true })
+    .click();
 };
 
 export const openIconMenu = async (page: Page) => {
-  await openMoreTools(page);
-  await page.getByRole("button", { name: "افزودن آیکون" }).click();
+  await add(page, "آیکون");
 };
 
 export const openTextMenu = async (page: Page) => {
-  await openMoreTools(page);
-  await page.getByRole("button", { name: "افزودن متن" }).click();
+  await add(page, "متن");
 };
 
 export const openBackgroundMenu = async (page: Page) => {
-  await openMoreTools(page);
-  await page.getByRole("button", { name: "پس‌زمینه" }).click();
+  await add(page, "پس‌زمینه");
 };
 
 export const openTimeline = async (page: Page) => {

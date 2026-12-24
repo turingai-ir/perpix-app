@@ -50,7 +50,7 @@ const mockSpeech = async (page: Page) => {
   await page.route("**/api/v1/file-manager/**", (route) =>
     route.fulfill({ json: { files: [], has_next: false } }),
   );
-  await page.route("**/api/v1/file-manager/simple-upload", (route) => {
+  await page.route("**/api/v1/studio/uploads", (route) => {
     sent.upload = route
       .request()
       .postData()
@@ -92,6 +92,53 @@ const makeCaptions = async (page: Page) => {
   await page.getByRole("button", { name: "ساخت زیرنویس" }).click();
 };
 
+const expectCanvasAboveSheet = (page: Page) =>
+  expect
+    .poll(async () => {
+      // The page behind an open sheet is hidden from screen readers.
+      const canvas = await page
+        .getByRole("figure", { includeHidden: true })
+        .boundingBox();
+      const sheet = await page.getByRole("dialog").boundingBox();
+      return canvas && sheet ? canvas.y + canvas.height <= sheet.y : false;
+    })
+    .toBe(true);
+
+const QUOTA = {
+  daily_limit: 5,
+  used_today: 1,
+  remaining: 4,
+  max_duration_seconds: null,
+  status: "OK",
+  resets_at: null,
+};
+
+const mockQuota = (
+  page: Page,
+  quota: Record<string, unknown> = {},
+  delayMs = 0,
+) =>
+  page.route("**/api/v1/studio/transcripts/quota", async (route) => {
+    if (delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+    await route.fulfill({ json: { ...QUOTA, ...quota } });
+  });
+
+/** Picks a video in the "new video" panel, on a phone. */
+const pickNewVideo = async (page: Page, clip = CLIP) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/studio");
+  await page
+    .getByRole("button", { name: /^(انتخاب ویدیو|ویدیوی جدید)$/ })
+    .click();
+  await page.getByTestId("create-video-file-input").setInputFiles(clip);
+  await expect(page.getByTestId("create-video-preview")).toBeVisible();
+};
+
+const START = "ساخت زیرنویس";
+const STYLE_HEADING = { name: "استایل زیرنویس" };
+
 test("a caption cannot be added by hand", async ({ page }) => {
   await mockStudio(page, [
     { uuid: DESIGN_ID, title: "زیرنویس", width: 1080, height: 1920 },
@@ -117,7 +164,7 @@ test("a video from the device sends only its sound and gets a caption clip", asy
     page.getByRole("heading", { name: "استایل زیرنویس" }),
   ).toBeVisible({ timeout: 20_000 });
   await expect(
-    page.getByText("زیرنویس ساخته شد؛ حالا استایل دلخواهت رو انتخاب کن."),
+    page.getByText("زیرنویست آماده‌ست؛ حالا ظاهرش رو انتخاب کن."),
   ).toBeVisible();
   await page.getByRole("button", { name: "تمام" }).click();
   // The words are edited from the style sheet and from the caption on the canvas, not from a dock button.
@@ -148,7 +195,7 @@ test("the words of a caption can be corrected and the style picked", async ({
   await card.click();
   await expect(card).toHaveAttribute("aria-pressed", "true");
   // Where the caption sits is set on its own tab.
-  await page.getByRole("tab", { name: "جایگاه و جلوه‌ها" }).click();
+  await page.getByRole("tab", { name: "جا و جلوه‌ها" }).click();
   await page.getByRole("button", { name: "وسط" }).click();
   await expect(page.getByRole("button", { name: "وسط" })).toHaveAttribute(
     "aria-pressed",
@@ -161,33 +208,36 @@ test("the words of a caption can be corrected and the style picked", async ({
   await expect(words).toHaveCount(3);
   // A word is picked, and its text is corrected in the bar below.
   await words.nth(2).click();
-  await page.getByRole("textbox", { name: "کلمهٔ 3" }).fill("پرپیکس!");
+  await page.getByRole("textbox", { name: "کلمهٔ ۳" }).fill("پرپیکس!");
   await expect(words.nth(2)).toHaveText("پرپیکس!");
   await page.getByRole("button", { name: "حذف کلمه" }).click();
   await expect(words).toHaveCount(2);
   await page.getByRole("button", { name: "تمام" }).click();
 });
 
-test("on a phone, the style sheet is tall, the dock stays compact, and tapping a word seeks the playhead", async ({
+test("on a phone, the style sheet leaves the video in view, the dock stays compact, and tapping a word seeks the playhead", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openWithVideo(page);
   await makeCaptions(page);
 
-  // The style sheet opens by itself and leaves a strip of the screen above it.
+  // The style sheet opens by itself and the whole canvas fits above it.
   await expect(
     page.getByRole("heading", { name: "استایل زیرنویس" }),
   ).toBeVisible({ timeout: 20_000 });
   await expect
     .poll(async () => (await page.getByRole("dialog").boundingBox())?.height)
-    .toBeLessThanOrEqual(844 * 0.9 + 1);
+    .toBeLessThanOrEqual(844 * 0.62 + 1);
+  await expectCanvasAboveSheet(page);
+  // Nothing covers the caption while its look is picked.
+  await expect(page.getByTestId("selection-frame")).toHaveCount(0);
 
-  // Closing style sheet leaves a compact dock (<= 5 actions) with Style, Words, Next Video, and More even when deselected.
+  // Closing style sheet leaves a compact dock (<= 5 actions) with the style, adding and editing even when deselected.
   await page.getByRole("button", { name: "تمام" }).click();
   await page.getByRole("figure").click({ position: { x: 4, y: 4 } });
   const dockButtons = page
-    .getByRole("toolbar", { name: "ابزارهای طرح" })
+    .getByRole("toolbar", { name: "ابزارهای ویدیو" })
     .getByRole("button");
   expect(await dockButtons.count()).toBeLessThanOrEqual(5);
   await expect(
@@ -196,20 +246,156 @@ test("on a phone, the style sheet is tall, the dock stays compact, and tapping a
   await expect(page.getByRole("button", { name: "ویرایش کلمه‌ها" })).toHaveCount(
     0,
   );
-  await expect(page.getByRole("button", { name: "ویدیو بعدی" })).toBeVisible();
 
   // Tapping a word seeks the playhead silently to that word's timestamp, and exact timing stays collapsed in an accordion.
   await page
-    .getByRole("toolbar", { name: "ابزارهای طرح" })
+    .getByRole("toolbar", { name: "ابزارهای ویدیو" })
     .getByRole("button", { name: "زیرنویس", exact: true })
     .click();
   await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
   const words = page.getByTestId("caption-words").getByRole("button");
   await words.nth(2).click();
   await expect(page.locator("output[aria-label='زمان']")).toContainText(
-    "0:01.3",
+    "۰:۰۱.۳",
   );
   await expect(page.getByRole("button", { name: "شروع زودتر" })).toBeHidden();
   await page.getByRole("button", { name: "تنظیم دقیق زمان" }).click();
   await expect(page.getByRole("button", { name: "شروع زودتر" })).toBeVisible();
+});
+
+test("a new video is captioned with one press, in the language chosen on the way in", async ({
+  page,
+}) => {
+  await mockStudio(page);
+  const sent = await mockSpeech(page);
+  await mockQuota(page);
+  let asked = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/transcripts"))
+      asked += 1;
+  });
+  await pickNewVideo(page);
+  await page.getByText("انگلیسی", { exact: true }).click();
+  await page.getByRole("button", { name: START }).click();
+
+  // Nothing else is pressed: the editor opens, makes the captions and shows them.
+  await expect(page.getByRole("heading", STYLE_HEADING)).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page).toHaveURL(/\/studio\/d-1$/);
+  expect(sent.transcript).toMatchObject({ language: "en" });
+  await expectCanvasAboveSheet(page);
+
+  // Back closes the panel alone, and then leaves the editor for the list.
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/studio\/d-1$/);
+  await page.waitForTimeout(300);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/studio$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // Coming back, or loading the page again, never asks for (and pays for) the captions a second time.
+  await page.goForward();
+  await expect(page.getByTestId("design-canvas-area")).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("design-canvas-area")).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(asked).toBe(1);
+});
+
+test("Back does not close the panel while captions are being made", async ({
+  page,
+}) => {
+  await mockStudio(page);
+  await mockSpeech(page);
+  await mockQuota(page);
+  await page.route("**/api/v1/studio/transcripts/4*", (route) =>
+    route.fulfill({ json: transcript("PROCESSING") }),
+  );
+  await pickNewVideo(page);
+  await page.getByRole("button", { name: START }).click();
+  const working = page.getByRole("button", { name: "در حال ساخت…" });
+  await expect(working).toBeVisible();
+  await expectCanvasAboveSheet(page);
+  for (let press = 0; press < 2; press += 1) {
+    await page.goBack();
+    await page.waitForTimeout(200);
+    await expect(working).toBeVisible();
+    await expect(page).toHaveURL(/\/studio\/d-1$/);
+  }
+});
+
+test("a used-up day is told in the new-video panel, and the video still opens", async ({
+  page,
+}) => {
+  await mockStudio(page);
+  const sent = await mockSpeech(page);
+  await mockQuota(page, { used_today: 5, remaining: 0, status: "REACHED" });
+  await pickNewVideo(page);
+  await expect(page.getByText("زیرنویس‌های امروزت تموم شد")).toBeVisible();
+  await expect(page.getByRole("button", { name: START })).toHaveCount(0);
+  await page.getByRole("button", { name: "ادامه بدون زیرنویس" }).click();
+  await expect(page.getByTestId("design-canvas-area")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(sent.transcript).toBeUndefined();
+});
+
+test("a day used up in the meantime is told in the editor, without asking for captions", async ({
+  page,
+}) => {
+  await mockStudio(page);
+  const sent = await mockSpeech(page);
+  await mockQuota(page);
+  await pickNewVideo(page);
+  await expect(page.getByText(/زیرنویست رو ساختی/)).toBeVisible();
+  await mockQuota(
+    page,
+    { used_today: 5, remaining: 0, status: "REACHED" },
+    // Slow enough that what the first panel read is still there when the editor opens.
+    1_500,
+  );
+  await page.getByRole("button", { name: START }).click();
+  await expect(page).toHaveURL(/\/studio\/d-1$/);
+  await expect(page.getByText("زیرنویس‌های امروزت تموم شد")).toBeVisible();
+  expect(sent.transcript).toBeUndefined();
+});
+
+test("Back closes the new-video panel and stays on the list", async ({
+  page,
+}) => {
+  await mockStudio(page);
+  await mockSpeech(page);
+  await mockQuota(page);
+  await pickNewVideo(page);
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/studio$/);
+});
+
+test("a tap on the selected caption edits the words it shows, right on the video", async ({
+  page,
+}) => {
+  await openWithVideo(page);
+  await makeCaptions(page);
+  await expect(page.getByRole("heading", STYLE_HEADING)).toBeVisible({
+    timeout: 20_000,
+  });
+  await page.getByRole("tab", { name: "جا و جلوه‌ها" }).click();
+  await page.getByRole("button", { name: "وسط" }).click();
+  // Its last word, so that the caption is on screen.
+  await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
+  await page.getByTestId("caption-words").getByRole("button").nth(2).click();
+  await page.getByRole("button", { name: "تمام" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  const canvas = page.getByRole("figure");
+  await canvas.click();
+  await expect(page.getByRole("button", { name: "ویرایش متن" })).toBeVisible();
+  await expect(page.getByTestId("canvas-caption-word-editor")).toHaveCount(0);
+  await canvas.click();
+  await expect(
+    page.getByTestId("canvas-caption-word-editor").getByRole("textbox"),
+  ).toBeFocused();
+  await expect(page.getByTestId("caption-words")).toHaveCount(0);
 });

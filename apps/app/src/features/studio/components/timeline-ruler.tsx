@@ -6,6 +6,7 @@ import {
   type RefObject,
 } from "react";
 
+import { formatLength } from "@/shared/utils/persian-format";
 import { RULER } from "../model/timeline-layout";
 import {
   BEYOND,
@@ -15,10 +16,6 @@ import {
   RULER_TEXT,
   timeToX,
 } from "../model/timeline-style";
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
-const clockLabel = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${pad2(seconds % 60)}`;
 
 /** The spacings marks are drawn at, in seconds; zoomed out, a longer one keeps the marks apart. */
 const STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300];
@@ -97,7 +94,7 @@ export const RulerTicks = memo(function RulerTicks({
         if (second % labelEvery !== 0) return;
         const x = timeToX(second, pixelsPerSecond);
         if (x < scrollLeft - 40 || x > scrollLeft + viewWidth + 20) return;
-        context.fillText(clockLabel(second), x + 3, 9);
+        context.fillText(formatLength(second), x + 3, 9);
       });
     };
 

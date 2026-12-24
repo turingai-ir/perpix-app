@@ -23,8 +23,14 @@ export class AudioUnavailable extends Error {
   }
 }
 
+/** The server deletes a sound a day after it was sent; well before that it is sent again. */
+const SENT_SOUND_LIFETIME_MS = 20 * 3_600_000;
+
 /** The sound already sent for a file, so a panel closed and opened again does not send it, and pay for it, twice. */
-const sentSound = new Map<string, { uuid: string; shiftMs: number }>();
+const sentSound = new Map<
+  string,
+  { uuid: string; shiftMs: number; sentAt: number }
+>();
 
 /**
  * The words spoken in a video, in the video's own time. A gallery video is already on the server. For one from
@@ -34,6 +40,7 @@ export function useVideoWords(designId: string) {
   const [stage, setStage] = useState<WordsStage>("idle");
   const { requestUpload } = useFileManager(`studio-v2:${designId}`, {
     allowedFileTypes: ["audio/mpeg"],
+    destination: "studio",
   });
 
   const fileOf = async (video: VideoObject, signal: AbortSignal) => {
@@ -41,7 +48,7 @@ export function useVideoWords(designId: string) {
       return { uuid: video.source.fileId, shiftMs: 0 };
     }
     const sent = sentSound.get(`${designId}:${sourceKey(video)}`);
-    if (sent) return sent;
+    if (sent && Date.now() - sent.sentAt < SENT_SOUND_LIFETIME_MS) return sent;
     const blob = await resolveMedia(designId, video);
     if (!blob) throw new AudioUnavailable("missing");
     setStage("extracting");
@@ -57,7 +64,11 @@ export function useVideoWords(designId: string) {
       }),
     );
     // The sound starts where the video's own sound track does.
-    const result = { uuid, shiftMs: encoded.audioStartMs };
+    const result = {
+      uuid,
+      shiftMs: encoded.audioStartMs,
+      sentAt: Date.now(),
+    };
     sentSound.set(`${designId}:${sourceKey(video)}`, result);
     return result;
   };

@@ -9,6 +9,10 @@ export const BAR_INSET = 5;
 export const BAR_HEIGHT = ROW - 2 * BAR_INSET;
 /** The handles at a clip's ends: wide enough for a finger on a touch screen. */
 export const HANDLE = COARSE_POINTER ? 24 : 16;
+/** How far a selected clip's handles can be pressed outside it with a finger: a full 44 pixel target. */
+export const HANDLE_REACH = COARSE_POINTER
+  ? { side: 44 - HANDLE, above: (44 - BAR_HEIGHT) / 2 }
+  : { side: 0, above: 0 };
 /** The touch target of the design's end handle. */
 export const DURATION_HANDLE = COARSE_POINTER ? 44 : 28;
 /** How close, in screen pixels, a clip's edge has to come to a line to lock onto it. */

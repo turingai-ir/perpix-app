@@ -17,6 +17,7 @@ import {
 } from "@perpix/ui/components/radio-group";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { formatCount } from "@/shared/utils/persian-format";
 import { formatSize } from "../model/design-sizes";
 import {
   EXPORT_FPS_CHOICES,
@@ -58,15 +59,21 @@ interface ExportPanelProps {
   percent: number | null;
   /** What this device can encode and how much room it has; `null` while that is measured. */
   capabilities: { speeds: EncodingSpeeds; freeBytes: number } | null;
+  /** Measuring is over, whether it gave an answer or not. */
+  capabilitiesSettled: boolean;
+  /** Makes the video as soon as the device is measured, with the best quality it can manage. */
+  autoStart: boolean;
   fps: ExportFps;
   onFpsChange: (fps: ExportFps) => void;
   quality: ExportQuality;
   onQualityChange: (quality: ExportQuality) => void;
   onStart: () => void;
+  /** Stops, and leaves the panel open on the settings. */
+  onChangeSettings: () => void;
   onCancel: () => void;
 }
 
-/** Simplified export sheet: smart defaults first, quality/FPS tucked inside a collapsible accordion. */
+/** The export sheet: it starts by itself with the suggested quality; the settings are one tap away. */
 export function ExportPanel({
   open,
   onOpenChange,
@@ -76,11 +83,14 @@ export function ExportPanel({
   hasSound,
   percent,
   capabilities,
+  capabilitiesSettled,
+  autoStart,
   fps,
   onFpsChange,
   quality,
   onQualityChange,
   onStart,
+  onChangeSettings,
   onCancel,
 }: ExportPanelProps) {
   const { t } = useAppTranslate();
@@ -109,6 +119,15 @@ export function ExportPanel({
   const noQuality = capabilities
     ? EXPORT_QUALITIES.every((option) => issueOf(option))
     : false;
+  // The effect above first moves off a quality this device cannot make; with none it can, the reason is shown.
+  const ready = open && autoStart && capabilitiesSettled && !chosenIssue;
+  useEffect(() => {
+    if (ready && !making) onStart();
+    // Only the moment it becomes ready counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+  const measuring = autoStart && !capabilitiesSettled;
+  const busy = making || measuring;
   const activeSize = planExport(
     { width, height, duration },
     undefined,
@@ -121,19 +140,29 @@ export function ExportPanel({
     hasSound,
   );
 
+  const progress = t("features.studio.export.progress", {
+    percent: formatCount(percent ?? 0),
+  });
+
   return (
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      detent="tall"
       title={t("features.studio.export.title")}
       description={t("features.studio.export.where")}
       closeLabel={t("features.studio.close")}
       footer={
-        making ? (
-          <Button variant="subtle" onClick={onCancel}>
-            {t("features.studio.export.cancel")}
-          </Button>
+        busy ? (
+          <>
+            <Button variant="subtle" onClick={onCancel}>
+              {t("features.studio.export.cancel")}
+            </Button>
+            {making ? (
+              <Button variant="plain" onClick={onChangeSettings}>
+                {t("features.studio.export.changeSettings")}
+              </Button>
+            ) : null}
+          </>
         ) : (
           <Button variant="brand" onClick={onStart} disabled={noQuality}>
             {t("features.studio.export.begin")}
@@ -142,19 +171,19 @@ export function ExportPanel({
       }
     >
       <div className="flex flex-col gap-group">
-        {making ? (
+        {busy ? (
           <>
-            <Progress
-              value={percent}
-              aria-label={t("features.studio.export.progress", { percent })}
-            />
+            <Progress value={percent ?? 0} aria-label={progress} />
             <Typography
               render={<output />}
               variant="footnote"
               numeric
               align="center"
             >
-              {t("features.studio.export.progress", { percent })}
+              {progress}
+            </Typography>
+            <Typography variant="footnote" tone="muted" align="center">
+              {t("features.studio.export.keepOpen")}
             </Typography>
           </>
         ) : (
@@ -192,7 +221,7 @@ export function ExportPanel({
                 {t("features.studio.export.slow")}
               </Typography>
             ) : null}
-            <Accordion variant="plain">
+            <Accordion variant="plain" defaultValue={["advanced"]}>
               <AccordionItem value="advanced">
                 <AccordionTrigger className="px-1 py-2 text-footnote text-muted-foreground">
                   {t("features.studio.export.advancedSettings")}

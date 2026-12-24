@@ -13,6 +13,7 @@ interface DesignGridProps {
   loadingMore: boolean;
   sentinel: Ref<HTMLDivElement>;
   onOpen: (design: DesignSummary) => void;
+  onRename: (design: DesignSummary) => void;
   onDelete: (design: DesignSummary) => void;
 }
 
@@ -21,6 +22,7 @@ export function DesignGrid({
   loadingMore,
   sentinel,
   onOpen,
+  onRename,
   onDelete,
 }: DesignGridProps) {
   const thumbnails = useDesignThumbnails(designs.map((design) => design.uuid));
@@ -33,6 +35,7 @@ export function DesignGrid({
             design={design}
             thumbnail={thumbnails.get(design.uuid)}
             onOpen={onOpen}
+            onRename={onRename}
             onDelete={onDelete}
           />
         ))}

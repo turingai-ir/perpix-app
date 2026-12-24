@@ -1,13 +1,13 @@
 import { z } from "zod";
 
-const designSummarySchema = z.object({
+export const designSummarySchema = z.object({
   uuid: z.string(),
   title: z.string(),
   width: z.number(),
   height: z.number(),
   created_at: z.string(),
   updated_at: z.string(),
-  /** When the server removes the design; local copies (drafts, exports) go with it. Optional until the API ships it. */
+  /** When the server removes the design; local copies (drafts, exports) go with it. Each save moves it later. */
   expire_at: z.string().optional(),
 });
 export type DesignSummary = z.infer<typeof designSummarySchema>;

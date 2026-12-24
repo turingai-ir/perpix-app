@@ -231,7 +231,7 @@ test("offline upload fails promptly without a paused mutation or request", async
     buffer: Buffer.alloc(100),
   });
   await expect(page.getByLabel("Result", { exact: true })).toContainText(
-    "متصل نیستید",
+    "اینترنت نداری",
   );
   expect(requests).toBe(0);
 });
@@ -249,7 +249,9 @@ test("a failed optimistic delete restores the file", async ({ page }) => {
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByLabel("Files", { exact: true })).toHaveText("");
   release();
-  await expect(page.getByLabel("Action error")).toContainText("موقتاً");
+  await expect(page.getByLabel("Action error")).toContainText(
+    "سرور الان در دسترس نیست",
+  );
   await expect(page.getByLabel("Files", { exact: true })).toHaveText("file-0");
 });
 
@@ -334,7 +336,7 @@ test("unfinished complete is not replayed on reconnection or reload", async ({
     buffer: Buffer.alloc(6 * 1024 * 1024),
   });
   await expect(page.getByLabel("Result", { exact: true })).toContainText(
-    "موقتاً",
+    "سرور الان در دسترس نیست",
   );
   expect(completed).toBe(3);
   await page.route("**/file-manager/multipart/complete", (route) => {
@@ -450,7 +452,7 @@ test("picker disables files that cannot outlive generation admission", async ({
     page.getByRole("button", { name: /sound-120.m4a/ }),
   ).toBeEnabled();
   await expect(
-    page.getByText("برای تولید محتوا کمتر از یک ساعت اعتبار دارد"),
+    page.getByText("کمتر از یه ساعت دیگه برای ساخت در دسترسه"),
   ).toBeVisible();
 });
 

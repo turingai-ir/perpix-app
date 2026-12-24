@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link as RouterLink, useLocation, useParams } from "react-router";
+import { Link as RouterLink, useParams } from "react-router";
 import { ArrowRightIcon } from "@animateicons/react/lucide";
 
 import { Link } from "@perpix/ui/components/link";
@@ -19,10 +19,6 @@ import { StudioScreen } from "./studio-screen";
 export function DesignPage() {
   const { t } = useAppTranslate();
   const { designUuid = "" } = useParams();
-  const location = useLocation();
-  const initialSelectedId = (
-    location.state as { selectObjectId?: string } | null
-  )?.selectObjectId;
   const design = useDesign(designUuid);
   const resources = useObjectResources();
   const draft = useDesignDraft(design.data);
@@ -56,7 +52,6 @@ export function DesignPage() {
         design={design.data}
         back={back}
         restored={draft.data ?? undefined}
-        initialSelectedId={initialSelectedId}
       />
     );
   }
@@ -74,7 +69,10 @@ export function DesignPage() {
         />
       ) : null}
       {tooNew ? (
-        <DesignsError message={t("features.studio.design.newerVersion")} />
+        <DesignsError
+          message={t("features.studio.design.newerVersion")}
+          toList
+        />
       ) : null}
       {design.isSuccess && !tooNew && resources.isError ? (
         <DesignsError onRetry={() => void resources.refetch()} />
@@ -82,6 +80,7 @@ export function DesignPage() {
       {design.isError ? (
         <DesignsError
           message={errorKey ? t(errorKey) : undefined}
+          toList={isMissing(design.error)}
           onRetry={
             isMissing(design.error) ? undefined : () => void design.refetch()
           }

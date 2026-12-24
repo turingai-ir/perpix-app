@@ -3,7 +3,7 @@ import { ArrowLeftIcon, TrashIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
-import { formatCount } from "../quota/quota-format";
+import { formatCount } from "@/shared/utils/persian-format";
 import type { DictionaryTerm } from "./dictionary";
 import { useDictionaryActions } from "./use-dictionary";
 

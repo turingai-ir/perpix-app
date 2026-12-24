@@ -314,7 +314,7 @@ for (const viewport of [
     await openMenu();
     await subscribe.click();
     const pricing = page.getByRole("dialog").filter({
-      has: page.getByRole("heading", { name: "بسته‌ها" }),
+      has: page.getByRole("heading", { name: "پلن‌ها" }),
     });
     await expect(pricing).toBeVisible();
     await pricing.getByRole("button", { name: "بستن", exact: true }).click();

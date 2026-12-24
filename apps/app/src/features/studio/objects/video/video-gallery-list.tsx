@@ -4,7 +4,7 @@ import { Button } from "@perpix/ui/components/button";
 import { useInfiniteUserFiles } from "@/features/file-manager";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatSize } from "../../model/design-sizes";
-import { formatTime } from "../../model/timeline";
+import { formatLength } from "@/shared/utils/persian-format";
 
 /** The kinds of video in the gallery that a browser can open. */
 const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"] as const;
@@ -27,7 +27,7 @@ const galleryDetail = (
     | undefined,
 ): string => {
   const length = meta?.duration_seconds
-    ? formatTime(meta.duration_seconds)
+    ? formatLength(meta.duration_seconds)
     : "";
   if (meta?.width && meta?.height) {
     const size = formatSize(meta.width, meta.height);

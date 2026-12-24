@@ -1,0 +1,59 @@
+import { Typography } from "@perpix/ui/components/typography";
+import { usePricingFeature } from "@/features/pricing";
+import { useAppTranslate } from "@/shared/hooks";
+import type { SpeechOptions as Speech } from "./caption-request";
+import { QuotaStatus } from "./quota/quota-status";
+import type { TranscriptQuota } from "./quota/transcript-quota";
+import { SpeechOptions } from "./speech-options";
+
+interface CreateCaptionOptionsProps {
+  /** The video has no sound to caption. */
+  silent: boolean;
+  seconds: number;
+  quota?: TranscriptQuota;
+  value: Speech;
+  onChange: (value: Speech) => void;
+  disabled: boolean;
+  /** Closes the panel these are in, before the plans open. */
+  onLeave: () => void;
+}
+
+/** In the "new video" panel: how to caption the picked video, or why it opens without captions. */
+export function CreateCaptionOptions({
+  silent,
+  seconds,
+  quota,
+  value,
+  onChange,
+  disabled,
+  onLeave,
+}: CreateCaptionOptionsProps) {
+  const { t } = useAppTranslate();
+  const { openPricingFeature } = usePricingFeature();
+
+  if (silent) {
+    return (
+      <Typography variant="footnote" tone="warning" role="alert">
+        {t("features.studio.localVideo.noAudio")}
+      </Typography>
+    );
+  }
+
+  return (
+    <>
+      {quota?.status === "REACHED" ? null : (
+        <SpeechOptions value={value} onChange={onChange} disabled={disabled} />
+      )}
+      {quota ? (
+        <QuotaStatus
+          quota={quota}
+          seconds={seconds}
+          onUpgrade={() => {
+            onLeave();
+            openPricingFeature({ kind: "caption" });
+          }}
+        />
+      ) : null}
+    </>
+  );
+}

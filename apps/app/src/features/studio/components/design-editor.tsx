@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import { toast } from "@perpix/ui/components/toast";
 import { SubscriptionNudge } from "@/features/pricing";
-import { useAppTranslate } from "@/shared/hooks";
+import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { useDesignDocument } from "../hooks/use-design-document";
 import { useEditorActions } from "../hooks/use-editor-actions";
 import { useHistoryKeys } from "../hooks/use-history-keys";
@@ -20,24 +21,31 @@ import {
 } from "../objects/caption/caption-edits";
 import { CaptionEditPanel } from "../objects/caption/caption-edit-panel";
 import type { CaptionObject } from "../objects/caption/caption-model";
+import {
+  takeRequest,
+  waitingRequest,
+} from "../objects/caption/caption-request";
 import { CaptionStylePanel } from "../objects/caption/caption-style-panel";
+import { useStylePreview } from "../objects/caption/use-style-preview";
 import { useCaptionNudge } from "../objects/caption/quota/use-caption-nudge";
 import type { IconObject } from "../objects/icon/icon-model";
 import { TextAppearancePanel } from "../objects/text/text-appearance-panel";
 import type { TextObject } from "../objects/text/text-model";
 import type { CaptionPageTarget } from "./design-canvas";
 import { AddObjectPanels } from "./add-object-panels";
+import { AddToolsPanel } from "./add-tools-panel";
 import { AnimationPanel } from "./animation-panel";
 import { CollapsedTransport } from "./collapsed-transport";
 import { ColorSwatchesPanel } from "./color-swatches";
 import { DesignCanvas } from "./design-canvas";
 import { DesignDock } from "./design-dock";
 import { EditorActions } from "./editor-actions";
+import { EditToolsPanel } from "./edit-tools-panel";
 import { ExportPanel } from "./export-panel";
 import { ExportResultPanel } from "./export-result-panel";
-import { MoreToolsPanel } from "./more-tools-panel";
 import { PerfOverlay } from "./perf-overlay";
 import { PERF_WANTED } from "../services/playback-stats";
+import { HALF_SHEET_HEIGHT } from "./responsive-panel";
 import { StudioScreen } from "./studio-screen";
 import { TimelinePanel } from "./timeline-panel";
 import { TimingPanel } from "./timing-panel";
@@ -48,8 +56,6 @@ interface DesignEditorProps {
   back: ReactNode;
   /** An unsaved document from an earlier visit, to continue from instead of the saved one. */
   restored?: DesignDocument;
-  /** Object to pre-select on first open (e.g. a video a new project started with). */
-  initialSelectedId?: string;
 }
 
 const TIMELINE_KEY = "studio-v3:timeline";
@@ -73,17 +79,19 @@ const rememberTimeline = (open: boolean) => {
   }
 };
 
+/** How much of a phone's screen the panel takes while it only shows that captions are being made. */
+const PROGRESS_SHEET_HEIGHT = "calc(env(safe-area-inset-bottom) + 14rem)";
+
+const hasSpokenVideo = (document: DesignDocument) =>
+  document.objects.some((object) => object.kind === "video" && object.hasAudio);
+
 /**
  * The unified native-feeling captioning editor: canvas, guided auto-caption -> style -> word-edit
  * panels, context-aware bottom dock, collapsible scrubber/timeline, and simplified export.
  */
-export function DesignEditor({
-  design,
-  back,
-  restored,
-  initialSelectedId,
-}: DesignEditorProps) {
+export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const { t } = useAppTranslate();
+  const { md } = useViewportBreakpoint();
   const editing = useDesignDocument(design, restored);
   const { document, replace, undo, redo } = editing;
   useHistoryKeys({ undo, redo });
@@ -92,7 +100,19 @@ export function DesignEditor({
   const { videoExport } = exporting;
   const playhead = usePlayhead(document.duration);
   const playing = usePlaying(playhead);
-  const [quickCaptionOpen, setQuickCaptionOpen] = useState(false);
+  // Asked for in the "new video" panel: the work starts as soon as the editor is open.
+  const [captionRequest, setCaptionRequest] = useState(() =>
+    waitingRequest(design.uuid),
+  );
+  const [quickCaptionOpen, setQuickCaptionOpen] = useState(
+    () => captionRequest !== undefined && hasSpokenVideo(document),
+  );
+  const [captioning, setCaptioning] = useState(captionRequest !== undefined);
+  useEffect(() => {
+    if (takeRequest(design.uuid) && !hasSpokenVideo(document)) {
+      toast.info(t("features.studio.localVideo.noAudio"));
+    }
+  }, [design.uuid, document, t]);
   const [stylingCaptionId, setStylingCaptionId] = useState<string | null>(null);
   const [stylingTextId, setStylingTextId] = useState<string | null>(null);
   const [coloringIconId, setColoringIconId] = useState<string | null>(null);
@@ -102,16 +122,15 @@ export function DesignEditor({
   const [editingCaptionPage, setEditingCaptionPage] =
     useState<CaptionPageTarget | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [timingOpen, setTimingOpen] = useState(false);
   const [animationOpen, setAnimationOpen] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(timelineWanted);
   const [addTiming, setAddTiming] = useState<Timing>(() =>
     timingAt(0, document.duration),
   );
-  const [selectedId, setSelectedId] = useState<string | null>(
-    () => initialSelectedId ?? null,
-  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [movingId, setMovingId] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
 
@@ -153,6 +172,10 @@ export function DesignEditor({
     (object): object is CaptionObject =>
       object.kind === "caption" && object.id === stylingCaptionId,
   );
+  useStylePreview(playhead, stylingCaption, !md);
+  let sheetHeight: string | undefined;
+  if (stylingCaption) sheetHeight = HALF_SHEET_HEIGHT;
+  else if (quickCaptionOpen && captioning) sheetHeight = PROGRESS_SHEET_HEIGHT;
   const editingCaption = document.objects.find(
     (object): object is CaptionObject =>
       object.kind === "caption" && object.id === editingCaptionId,
@@ -194,6 +217,7 @@ export function DesignEditor({
       titleHiddenOnPhone
       leading={back}
       canvasBusy={playing}
+      sheetHeight={sheetHeight}
       onBackdropPointerDown={deselect}
       action={
         <EditorActions
@@ -204,7 +228,7 @@ export function DesignEditor({
           onUndo={undo}
           onRedo={redo}
           exportPercent={videoExport.percent}
-          onExport={() => exporting.setOpen(true)}
+          onExport={exporting.begin}
           onCancelExport={exporting.cancel}
         />
       }
@@ -220,7 +244,8 @@ export function DesignEditor({
           onChange={replace}
           onAddVideo={() => openAddPanel("video")}
           onAutoCaption={(video) => {
-            setSelectedId(video.id);
+            // Named by selecting it only when there is another it could be; the frame would cover the picture.
+            if (uncaptionedVideos.length > 1) setSelectedId(video.id);
             if (!isVisibleAt(video, playhead.time, document.duration)) {
               playhead.seek(video.start);
             }
@@ -231,10 +256,8 @@ export function DesignEditor({
             setStylingCaptionId(caption.id);
           }}
           onEditText={handleEditText}
-          onToggleMute={(video) =>
-            replace({ ...video, volume: video.volume === 0 ? 1 : 0 })
-          }
-          onOpenMore={() => setMoreOpen(true)}
+          onOpenAdd={() => setAddOpen(true)}
+          onOpenEdit={() => setEditOpen(true)}
           embedded={timelineOpen}
         />
       }
@@ -277,7 +300,8 @@ export function DesignEditor({
         width={design.width}
         height={design.height}
         objects={document.objects}
-        selected={selected}
+        // On a phone a frame around the video would cover the caption whose style is being picked.
+        selected={stylingCaption && !md ? undefined : selected}
         movingId={movingId}
         editingTextId={editingTextId}
         onEditText={handleEditText}
@@ -348,11 +372,14 @@ export function DesignEditor({
         )}
         percent={videoExport.percent}
         capabilities={exporting.capabilities}
+        capabilitiesSettled={exporting.capabilitiesSettled}
+        autoStart={exporting.autoStart}
         fps={exporting.fps}
         onFpsChange={exporting.setFps}
         quality={exporting.quality}
         onQualityChange={exporting.changeQuality}
         onStart={exporting.start}
+        onChangeSettings={videoExport.cancel}
         onCancel={exporting.cancel}
       />
       <ExportResultPanel
@@ -386,7 +413,14 @@ export function DesignEditor({
           open={quickCaptionOpen}
           onOpenChange={setQuickCaptionOpen}
           onAdd={create}
+          request={captionRequest}
+          onWorkingChange={(working) => {
+            setCaptioning(working);
+            // Used up: captions deleted and asked for again wait for the button.
+            setCaptionRequest(undefined);
+          }}
           onCreated={(captionId) => {
+            setSelectedId(null);
             setStyleAfterCreated(true);
             setStylingCaptionId(captionId);
           }}
@@ -472,10 +506,15 @@ export function DesignEditor({
           onChange={(color) => replace({ ...coloringIcon, color })}
         />
       ) : null}
-      <MoreToolsPanel
-        open={moreOpen}
-        onOpenChange={setMoreOpen}
-        targetObject={targetObject}
+      <AddToolsPanel
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        onAddKind={openAddPanel}
+      />
+      <EditToolsPanel
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        target={targetObject}
         playheadTime={playhead.time}
         moving={targetObject?.id === movingId}
         onToggleMove={() =>
@@ -496,8 +535,7 @@ export function DesignEditor({
         onToggleTimeline={toggleTimeline}
         onOpenTiming={() => setTimingOpen(true)}
         onOpenAnimation={() => setAnimationOpen(true)}
-        onDeleteTarget={() => removeTarget(targetObject ?? undefined)}
-        onAddKind={openAddPanel}
+        onDelete={() => removeTarget(targetObject ?? undefined)}
       />
       {targetObject ? (
         <>

@@ -9,6 +9,7 @@ import {
   CLIP_COLORS,
   CLIP_FALLBACK,
   HANDLE,
+  HANDLE_REACH,
   MEDIA_REACH,
   PAD,
 } from "../model/timeline-style";
@@ -45,6 +46,8 @@ interface ClipRowProps {
   filmstrip?: Filmstrip;
 }
 
+const NO_REACH = { side: 0, above: 0 };
+
 /** One object's clip, rendered on a lightweight Canvas 2D inside a positioned DOM container. */
 export const ClipRow = memo(function ClipRow({
   object,
@@ -61,6 +64,7 @@ export const ClipRow = memo(function ClipRow({
   const width = Math.max(1, timing.duration * pixelsPerSecond);
   const label = definitionOf(object).describe(object);
   const handle = Math.min(HANDLE, Math.max(8, width / 3));
+  const { side, above } = selected ? HANDLE_REACH : NO_REACH;
   const offset = object.kind === "video" ? (timing.offset ?? object.offset) : 0;
   const reach =
     object.kind === "video" && selected
@@ -102,6 +106,8 @@ export const ClipRow = memo(function ClipRow({
         top: index * ROW + BAR_INSET,
         width,
         height: BAR_HEIGHT,
+        // Its handles reach over the clips next to it.
+        zIndex: selected ? 1 : undefined,
       }}
       onPointerDown={(event) => {
         controller.select(object.id);
@@ -138,11 +144,13 @@ export const ClipRow = memo(function ClipRow({
       {(["start", "end"] as const).map((edge) => (
         <div
           key={edge}
-          className="absolute top-0 cursor-ew-resize"
+          data-clip-edge={edge}
+          className="absolute cursor-ew-resize"
           style={{
-            left: edge === "start" ? 0 : width - handle,
-            width: handle,
-            height: BAR_HEIGHT,
+            left: edge === "start" ? -side : width - handle,
+            top: -above,
+            width: handle + side,
+            height: BAR_HEIGHT + 2 * above,
           }}
           onPointerDown={(event) => {
             event.stopPropagation();

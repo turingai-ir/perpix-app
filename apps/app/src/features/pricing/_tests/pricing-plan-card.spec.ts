@@ -38,7 +38,7 @@ test("plan card shows description, prices and gift credit only", async ({
     const harness = await import(/* @vite-ignore */ path);
     harness.mount();
   });
-  const dialog = page.getByRole("dialog", { name: /بسته‌ها|ارتقای اشتراک/ });
+  const dialog = page.getByRole("dialog", { name: /پلن‌ها|ارتقای اشتراک/ });
   const card = dialog.getByRole("article");
   await expect(card).toContainText("Card plan");
   await expect(card).toContainText("قیمت قبل از تخفیف");
@@ -84,7 +84,7 @@ test("plan card says what the studio gives and which subtitle limits it has", as
     const harness = await import(/* @vite-ignore */ path);
     harness.mount();
   });
-  const dialog = page.getByRole("dialog", { name: /بسته‌ها|ارتقای اشتراک/ });
+  const dialog = page.getByRole("dialog", { name: /پلن‌ها|ارتقای اشتراک/ });
   const card = dialog.getByRole("article");
   await expect(card).toContainText("دسترسی به استودیو");
   await expect(card).toContainText("هر ویدیو تا ۱۰ دقیقه");

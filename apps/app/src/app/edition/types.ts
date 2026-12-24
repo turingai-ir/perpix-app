@@ -22,10 +22,14 @@ export type EditionNavItem = {
  */
 export type Edition = {
   sidebar: EditionNavItem[];
-  /** Phone tabs, before the menu button. */
+  /** Phone tabs, before the menu button if there is one. */
   tabs: EditionNavItem[];
   /** Screens a phone shows without a back button. */
   rootPaths: string[];
+  /** A menu button beside the phone tabs. Without it, the account page holds what the menu would. */
+  hasPhoneMenu: boolean;
+  /** Its products are paid for from the wallet, so the balance and its history are shown. */
+  hasWallet: boolean;
   hasTaskHistory: boolean;
   /** The plans its products use, the main one first. No other plan is shown or sold. */
   planKinds: [SchemaSubscriptionKind, ...SchemaSubscriptionKind[]];
@@ -36,9 +40,14 @@ export type Edition = {
 export type EditionRoutes = {
   /** Inside the app shell, signed in. */
   app: RouteObject[];
+  /** Under `/profile`, beside the pages every edition has. */
+  profile: RouteObject[];
   /** Outside the shell. */
   standalone: RouteObject[];
 };
+
+/** The pages of buying, where a build sells. */
+export type SalesRoutes = Omit<EditionRoutes, "profile">;
 
 export type EditionPreloads = {
   routes: Record<string, () => Promise<unknown>>;
