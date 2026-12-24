@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import { Typography } from "@perpix/ui/components/typography";
+import { ColorInput } from "../../../components/color-input";
 
 interface ColorRowProps {
   label: string;
@@ -19,11 +20,9 @@ export function ColorRow({ label, value, onChange }: ColorRowProps) {
       <Typography render={<span />} variant="subhead" weight="medium">
         {label}
       </Typography>
-      <input
+      <ColorInput
         id={id}
-        type="color"
         value={value}
-        className="h-10 w-16 cursor-pointer rounded-control"
         onChange={(event) => onChange(event.target.value)}
       />
     </label>

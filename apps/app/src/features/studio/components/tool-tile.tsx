@@ -25,7 +25,7 @@ export function ToolTile({
       variant={active ? "tinted" : "subtle"}
       disabled={disabled}
       onClick={onClick}
-      className="h-auto flex-col gap-2 rounded-card px-2 py-3 text-center"
+      className="h-auto flex-col gap-2 rounded-card px-2 py-3 text-center pointer-coarse:h-auto pointer-coarse:px-2"
     >
       <span
         className={cn(
@@ -58,7 +58,9 @@ export function ToolRow({
       onClick={onClick}
       className={cn(
         "w-full justify-start gap-3 px-2",
-        destructive ? "text-destructive" : "text-foreground",
+        destructive && "text-destructive",
+        // Turned on, the row keeps the colour that reads on its own tint.
+        !destructive && !active && "text-foreground",
       )}
     >
       {icon}

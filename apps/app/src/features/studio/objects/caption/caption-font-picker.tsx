@@ -85,7 +85,7 @@ export function CaptionFontPicker({
         <span style={{ fontFamily: chipFamily }}>{name}</span>
         <span
           aria-hidden
-          className="text-muted-foreground"
+          className="opacity-75"
           style={{ fontFamily: chipFamily }}
         >
           {SAMPLE}

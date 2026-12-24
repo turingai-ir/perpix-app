@@ -177,8 +177,12 @@ function SheetBody({ className, children, ...props }: ComponentProps<"div">) {
   return (
     <ScrollArea
       data-slot="sheet-body"
-      className={cn("-mx-inset-lg flex min-h-0 flex-1 flex-col", className)}
-      viewportClassName="h-auto min-h-0 flex-1 px-inset-lg py-1"
+      // As wide as the sheet and no wider: past its edges the whole sheet could be scrolled sideways.
+      className={cn(
+        "-mx-inset flex min-h-0 flex-1 flex-col sm:-mx-inset-lg",
+        className,
+      )}
+      viewportClassName="h-auto min-h-0 flex-1 px-inset py-1 sm:px-inset-lg"
       {...props}
     >
       {children}

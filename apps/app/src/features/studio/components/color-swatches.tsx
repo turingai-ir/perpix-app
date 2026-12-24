@@ -12,6 +12,7 @@ import { PALETTE, PALETTE_NAMES } from "../model/palette";
 import { cn } from "@perpix/ui/lib/utils";
 import { DOCK_ACTION_CLASS } from "./dock-action";
 import { ResponsivePanel } from "./responsive-panel";
+import { ColorInput } from "./color-input";
 
 interface ColorSwatchesProps {
   value: string;
@@ -79,10 +80,8 @@ export function ColorSwatchesPanel({
           <Typography variant="subhead">
             {t("features.studio.background.custom")}
           </Typography>
-          <input
-            type="color"
+          <ColorInput
             value={value}
-            className="h-10 w-16 cursor-pointer rounded-control"
             onChange={(event) => onChange(event.target.value)}
           />
         </label>

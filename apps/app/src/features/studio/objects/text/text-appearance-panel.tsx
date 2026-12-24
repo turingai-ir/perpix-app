@@ -24,6 +24,7 @@ import {
   heightFor,
   type TextObject,
 } from "./text-model";
+import { ColorInput } from "../../components/color-input";
 
 const SIZE_STEP = 1.15;
 const MAX_STROKE = 16;
@@ -176,11 +177,10 @@ export function TextAppearancePanel({
               />
             </Button>
           ))}
-          <input
-            type="color"
+          <ColorInput
             value={object.color}
             aria-label={t("features.studio.background.custom")}
-            className="h-8 w-12 cursor-pointer rounded-control"
+            className="h-8 w-12"
             onChange={(event) => onChange({ color: event.target.value })}
           />
         </Section>

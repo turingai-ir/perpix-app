@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { SearchIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
@@ -6,6 +6,7 @@ import { Input } from "@perpix/ui/components/input";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "../../components/responsive-panel";
+import { COARSE_POINTER } from "../../model/pointer";
 import type { AddPanelProps } from "../base";
 import { iconWords, loadedIconCatalog } from "./icon-catalog";
 import { IconCanvasGrid } from "./icon-canvas-grid";
@@ -34,6 +35,7 @@ export function IconAddPanel({
   const catalog = loadedIconCatalog();
   const { t } = useAppTranslate();
   const [query, setQuery] = useState("");
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   const words = useMemo(
     () => catalog.names.map((name) => ({ name, words: iconWords(name) })),
@@ -59,13 +61,19 @@ export function IconAddPanel({
       title={t("features.studio.editor.addIcon")}
       closeLabel={t("features.studio.close")}
       size="lg"
+      // On a phone the search would open the keyboard over the icons.
+      initialFocus={COARSE_POINTER ? bodyRef : undefined}
       footer={
         <Button variant="subtle" onClick={() => onOpenChange(false)}>
           {t("features.studio.close")}
         </Button>
       }
     >
-      <div className="flex flex-col gap-block">
+      <div
+        ref={bodyRef}
+        tabIndex={-1}
+        className="flex flex-col gap-block outline-none"
+      >
         <Input
           size="sm"
           type="search"

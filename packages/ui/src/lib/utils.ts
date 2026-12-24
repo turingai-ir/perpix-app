@@ -19,7 +19,16 @@ const twMerge = extendTailwindMerge({
       radius: ["control", "card", "overlay", "panel"],
       shadow: ["raised", "overlay", "modal"],
       "inset-shadow": ["highlight-sm", "highlight", "highlight-lg"],
-      spacing: ["inset-sm", "inset", "inset-lg", "group", "block", "section"],
+      spacing: [
+        "inset-sm",
+        "inset",
+        "inset-lg",
+        "group",
+        "block",
+        "section",
+        "touch",
+        "touch-lg",
+      ],
     },
   },
 });

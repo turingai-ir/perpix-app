@@ -12,6 +12,7 @@ import {
   type Background,
 } from "../model/background";
 import { ResponsivePanel } from "./responsive-panel";
+import { ColorInput } from "./color-input";
 
 interface BackgroundPanelProps {
   open: boolean;
@@ -97,10 +98,8 @@ export function BackgroundPanel({
         </div>
         <label className="flex min-h-11 items-center justify-between gap-3">
           <Typography variant="subhead">{key("custom")}</Typography>
-          <input
-            type="color"
+          <ColorInput
             value={current}
-            className="h-10 w-16 cursor-pointer rounded-control focus-visible:ring-2 focus-visible:ring-ring"
             data-testid="background-color-input"
             onChange={(event) =>
               onChange(

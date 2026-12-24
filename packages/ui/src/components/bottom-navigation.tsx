@@ -52,7 +52,7 @@ const bottomNavigationVariants = cva(
         flat: "rounded-full glass-flat shadow-overlay",
         solid: "rounded-full bg-card text-card-foreground shadow-raised",
         docked:
-          "max-w-none rounded-t-panel rounded-b-none border-b-0 glass px-2 shadow-overlay short:px-[max(env(safe-area-inset-left),0.5rem)]",
+          "max-w-none rounded-t-panel rounded-b-none border-b-0 glass px-2 shadow-overlay short:px-[max(env(safe-area-inset-left),0.5rem)] [[data-fx=lite]_&]:bg-card",
       },
       size: {
         xs: "p-0",
