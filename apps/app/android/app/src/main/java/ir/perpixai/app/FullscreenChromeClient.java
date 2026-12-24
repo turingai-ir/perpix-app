@@ -1,6 +1,7 @@
 package ir.perpixai.app;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,7 +12,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeWebChromeClient;
 
-/** Lets a video fill the screen. Capacitor's own client turns every such request down. */
+/** Lets a video fill the screen and hides WebView's own poster. Capacitor's own client turns every such request down. */
 public class FullscreenChromeClient extends BridgeWebChromeClient {
 
     private final Activity activity;
@@ -21,6 +22,12 @@ public class FullscreenChromeClient extends BridgeWebChromeClient {
     public FullscreenChromeClient(Bridge bridge) {
         super(bridge);
         this.activity = bridge.getActivity();
+    }
+
+    /** Clear, in place of the grey play picture WebView stretches over a video that has not started. */
+    @Override
+    public Bitmap getDefaultVideoPoster() {
+        return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
     }
 
     @Override

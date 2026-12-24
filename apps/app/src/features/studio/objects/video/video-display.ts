@@ -42,6 +42,12 @@ export const pixelSizeOf = (source: HTMLCanvasElement | HTMLVideoElement) =>
     ? { width: source.videoWidth, height: source.videoHeight }
     : { width: source.width, height: source.height };
 
+/** Whether video `id` has a picture to show: its canvas starts out as a single empty pixel. */
+export const hasVideoPicture = (id: string) => {
+  const source = elements.get(id) ?? canvases.get(id);
+  return source !== undefined && pixelSizeOf(source).width > 1;
+};
+
 /** The canvas of video `id` if one was made; unlike `displayCanvas` it makes none. */
 export const peekDisplayCanvas = (id: string) => canvases.get(id);
 

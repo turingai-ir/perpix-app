@@ -3,6 +3,9 @@ import { SyncMeter, type FrameQuality } from "../model/sync-meter";
 import { VideoFollower } from "../model/video-follower";
 import type { PreviewSession } from "./preview-session";
 
+/** How long a loaded video may take to present its first frame before it is shown anyway. */
+const FIRST_FRAME_WAIT_MS = 1_000;
+
 /** Playing goes through a `<video>` element unless the page was opened with `?native=0` (to compare, or to debug). */
 export const wantsNativePlayback = () =>
   typeof window === "undefined" ||
@@ -35,6 +38,7 @@ export class NativeVideoSession implements PreviewSession {
   private seekToken = 0;
   /** The element was handed over to be shown. */
   private shown = false;
+  private firstFrameTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly onElement: (video: HTMLVideoElement | null) => void;
   private readonly copyFrames: () => boolean;
 
@@ -58,17 +62,30 @@ export class NativeVideoSession implements PreviewSession {
     video.addEventListener("waiting", () => {
       if (this.playing && !video.seeking) this.onEvent({ type: "stall" });
     });
-    video.src = this.url;
+    // Android's WebView says a video is loaded before it has a frame to give, and makes that frame only when one is
+    // asked for. A texture made from the element before then stays black for good, so the first frame is waited for.
+    this.watchFrames();
     video.addEventListener(
       "loadeddata",
       () => {
-        if (this.disposed) return;
-        this.shown = true;
-        this.onElement(video);
-        this.draw();
+        if (this.disposed || this.shown) return;
+        this.firstFrameTimer = setTimeout(
+          () => this.show(),
+          FIRST_FRAME_WAIT_MS,
+        );
       },
       { once: true },
     );
+    video.src = this.url;
+  }
+
+  /** Hands the element over to be shown, once. */
+  private show() {
+    clearTimeout(this.firstFrameTimer);
+    if (this.disposed || this.shown) return;
+    this.shown = true;
+    this.onElement(this.video);
+    this.draw();
   }
 
   /** The element cannot play this file: the editor hands it to the frame decoder, which is worth knowing. */
@@ -93,12 +110,14 @@ export class NativeVideoSession implements PreviewSession {
     target.getContext("2d")?.drawImage(video, 0, 0);
   }
 
+  /** Paused or playing: a seek's frame can also arrive after its `seeked`. */
   private watchFrames() {
     const { video } = this;
     const tick = () => {
       this.frameHandle = 0;
-      if (this.disposed || !this.playing) return;
-      this.draw();
+      if (this.disposed) return;
+      if (this.shown) this.draw();
+      else this.show();
       this.frameHandle = video.requestVideoFrameCallback(tick);
     };
     if (!this.frameHandle) {
@@ -111,8 +130,6 @@ export class NativeVideoSession implements PreviewSession {
     this.following = false;
     this.video.pause();
     this.video.playbackRate = 1;
-    if (this.frameHandle) this.video.cancelVideoFrameCallback(this.frameHandle);
-    this.frameHandle = 0;
   }
 
   private quality(): FrameQuality | null {
@@ -147,7 +164,6 @@ export class NativeVideoSession implements PreviewSession {
       this.playing = true;
       this.follower.reset();
       this.meter.reset();
-      this.watchFrames();
     }
     const now = performance.now();
     const step = this.follower.next(
@@ -195,6 +211,9 @@ export class NativeVideoSession implements PreviewSession {
   dispose() {
     this.disposed = true;
     this.stop();
+    clearTimeout(this.firstFrameTimer);
+    if (this.frameHandle) this.video.cancelVideoFrameCallback(this.frameHandle);
+    this.frameHandle = 0;
     if (this.shown) {
       // The canvas shows the last picture until whatever comes next draws its own.
       this.copy();

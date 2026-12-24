@@ -4,7 +4,7 @@ import type { PlaySurfaceHandle } from "../components/play-surface";
 import { backgroundCss, type Background } from "../model/background";
 import type { DesignDocument } from "../model/document";
 import { isVisibleAt } from "../model/timeline";
-import { videoFrame } from "../objects/video/video-frames";
+import { hasVideoPicture } from "../objects/video/video-display";
 import { saveThumbnail } from "../services/design-thumbnail";
 import type { Playhead } from "./use-playhead";
 
@@ -127,7 +127,7 @@ export function useThumbnailCapture({
       (object) =>
         object.kind === "video" &&
         isVisibleAt(object, 0, now.duration) &&
-        !videoFrame(object.id),
+        !hasVideoPicture(object.id),
     );
     if (waiting && tries < FRAME_TRIES) {
       timer.current = window.setTimeout(

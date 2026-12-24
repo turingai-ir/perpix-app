@@ -35,11 +35,13 @@ interface MockVideo {
   requestVideoFrameCallback: ReturnType<typeof vi.fn>;
   cancelVideoFrameCallback: ReturnType<typeof vi.fn>;
   emit: (event: string) => void;
+  presentFrame: () => void;
 }
 
 function createMockVideo(): MockVideo {
   const listeners = new Map<string, Array<() => void>>();
   let _currentTime = 0;
+  let frameCallback: (() => void) | null = null;
   const video: MockVideo = {
     muted: false,
     playsInline: false,
@@ -73,12 +75,20 @@ function createMockVideo(): MockVideo {
       list.push(cb);
       listeners.set(event, list);
     }),
-    requestVideoFrameCallback: vi.fn(() => 1),
+    requestVideoFrameCallback: vi.fn((callback: () => void) => {
+      frameCallback = callback;
+      return 1;
+    }),
     cancelVideoFrameCallback: vi.fn(),
     emit(event: string) {
       const list = listeners.get(event) ?? [];
       listeners.delete(event);
       for (const cb of list) cb();
+    },
+    presentFrame() {
+      const callback = frameCallback;
+      frameCallback = null;
+      callback?.();
     },
   };
   return video;
@@ -365,10 +375,34 @@ describe("NativeVideoSession", () => {
         vi.fn(),
         { onElement },
       );
-      mockVideo.emit("loadeddata");
+      mockVideo.presentFrame();
 
       expect(onElement).toHaveBeenCalledWith(mockVideo);
       session.dispose();
+    });
+
+    it("waits for the first frame: loaded alone does not mean there is a picture", () => {
+      vi.useFakeTimers();
+      const onElement = vi.fn();
+      const { target } = canvas();
+      const session = new NativeVideoSession(
+        new Blob(["x"]),
+        target,
+        vi.fn(),
+        vi.fn(),
+        vi.fn(),
+        { onElement },
+      );
+      mockVideo.emit("loadeddata");
+      expect(onElement).not.toHaveBeenCalled();
+
+      // A browser that presents no frame of a video that is not in the page still gets it shown.
+      vi.advanceTimersByTime(1_000);
+      expect(onElement).toHaveBeenCalledTimes(1);
+      mockVideo.presentFrame();
+      expect(onElement).toHaveBeenCalledTimes(1);
+      session.dispose();
+      vi.useRealTimers();
     });
 
     it("does not copy frames onto the canvas when nothing needs the copy", async () => {
@@ -382,7 +416,7 @@ describe("NativeVideoSession", () => {
         vi.fn(),
         { onElement: vi.fn(), copyFrames: () => false },
       );
-      mockVideo.emit("loadeddata");
+      mockVideo.presentFrame();
       const seeking = session.seek(2);
       mockVideo.emit("seeked");
       await seeking;
@@ -402,7 +436,7 @@ describe("NativeVideoSession", () => {
         vi.fn(),
         { onElement: vi.fn(), copyFrames: () => true },
       );
-      mockVideo.emit("loadeddata");
+      mockVideo.presentFrame();
 
       expect(drawImage).toHaveBeenCalledTimes(1);
       session.dispose();
@@ -419,7 +453,7 @@ describe("NativeVideoSession", () => {
         vi.fn(),
         { onElement, copyFrames: () => false },
       );
-      mockVideo.emit("loadeddata");
+      mockVideo.presentFrame();
       session.dispose();
 
       expect(drawImage).toHaveBeenCalledTimes(1);

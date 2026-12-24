@@ -86,6 +86,11 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
       {url ? (
         <video
           src={url}
+          preload="auto"
+          // Android's WebView shows no picture before the video starts, unless it was moved to a moment.
+          onLoadedMetadata={(event) => {
+            event.currentTarget.currentTime = 0.001;
+          }}
           controls
           playsInline
           data-testid="export-preview"

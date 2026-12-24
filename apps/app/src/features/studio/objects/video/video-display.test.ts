@@ -10,6 +10,7 @@ import {
 import {
   displayCanvas,
   displaySource,
+  hasVideoPicture,
   pixelSizeOf,
   releaseDisplayCanvas,
   showVideoElement,
@@ -71,5 +72,15 @@ describe("video display", () => {
       width: 4,
       height: 2,
     });
+  });
+
+  it("has no picture while its canvas is still the empty pixel it starts as", () => {
+    expect(hasVideoPicture("v")).toBe(false);
+    const canvas = displayCanvas("v");
+    expect(hasVideoPicture("v")).toBe(false);
+
+    canvas.width = 360;
+    canvas.height = 640;
+    expect(hasVideoPicture("v")).toBe(true);
   });
 });
