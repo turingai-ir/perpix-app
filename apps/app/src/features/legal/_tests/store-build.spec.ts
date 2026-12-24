@@ -34,7 +34,7 @@ test("offers nothing to buy and no messenger or API section", async ({
   page,
 }) => {
   await openApp(page, "/");
-  await expect(page.getByRole("group", { name: "موجودی حساب" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "اشتراک من" })).toBeVisible();
   await expect(page.locator('a[href^="/developers"]')).toHaveCount(0);
   await expect(page.locator('a[href*="t.me"]')).toHaveCount(0);
   await expect(
@@ -44,6 +44,16 @@ test("offers nothing to buy and no messenger or API section", async ({
     page.getByRole("link", { name: "ایمیل پشتیبانی" }),
   ).toBeVisible();
 });
+
+for (const path of ["/profile", "/profile/payments"]) {
+  test(`${path} offers nothing to buy`, async ({ page }) => {
+    await openApp(page, path);
+    await expect(page.getByRole("link", { name: "پرداخت‌ها" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /پلن|شارژ|خرید|ارتقا|تمدید/ }),
+    ).toHaveCount(0);
+  });
+}
 
 for (const path of ["/checkout", "/payment/verify/some-payment"]) {
   test(`${path} leads to the studio`, async ({ page }) => {

@@ -14,7 +14,8 @@ interface QuotaStatusProps {
   quota: TranscriptQuota;
   /** How long the video's file is, in seconds; 0 while that is not known. */
   seconds: number;
-  onUpgrade: () => void;
+  /** Left out where nothing is sold. */
+  onUpgrade?: () => void;
 }
 
 /** Where the user stands against their plan for one video: what is left, or why it cannot be captioned now. */

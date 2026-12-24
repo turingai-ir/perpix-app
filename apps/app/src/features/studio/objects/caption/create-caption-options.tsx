@@ -1,6 +1,7 @@
 import { Typography } from "@perpix/ui/components/typography";
 import { usePricingFeature } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
+import { isStoreBuild } from "@/shared/lib/app-store";
 import type { SpeechOptions as Speech } from "./caption-request";
 import { QuotaStatus } from "./quota/quota-status";
 import type { TranscriptQuota } from "./quota/transcript-quota";
@@ -48,10 +49,15 @@ export function CreateCaptionOptions({
         <QuotaStatus
           quota={quota}
           seconds={seconds}
-          onUpgrade={() => {
-            onLeave();
-            openPricingFeature({ kind: "caption" });
-          }}
+          // A store build sells nothing, so it does not offer a larger plan either.
+          onUpgrade={
+            isStoreBuild()
+              ? undefined
+              : () => {
+                  onLeave();
+                  openPricingFeature({ kind: "caption" });
+                }
+          }
         />
       ) : null}
     </>

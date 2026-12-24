@@ -7,7 +7,7 @@ import type { minutesShortfall, TranscriptQuota } from "./transcript-quota";
 interface MinutesNoticeProps {
   quota: TranscriptQuota;
   shortfall: ReturnType<typeof minutesShortfall>;
-  onUpgrade: () => void;
+  onUpgrade?: () => void;
 }
 
 /**
@@ -30,9 +30,11 @@ export function MinutesNotice({
             { left: formatLength(shortfall.remaining) },
           )}
         </Typography>
-        <Button size="sm" variant="tinted" onClick={onUpgrade}>
-          {t("features.studio.caption.quota.upgrade")}
-        </Button>
+        {onUpgrade ? (
+          <Button size="sm" variant="tinted" onClick={onUpgrade}>
+            {t("features.studio.caption.quota.upgrade")}
+          </Button>
+        ) : null}
       </div>
     );
   }

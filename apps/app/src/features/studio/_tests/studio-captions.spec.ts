@@ -361,6 +361,20 @@ test("a day used up in the meantime is told in the editor, without asking for ca
   expect(sent.transcript).toBeUndefined();
 });
 
+test("a store build offers no larger plan next to the captions left", async ({
+  page,
+}) => {
+  test.skip(
+    !process.env.VITE_APP_STORE,
+    "needs a dev server started with VITE_APP_STORE=bazaar",
+  );
+  await mockStudio(page);
+  await mockQuota(page, { used_today: 4, remaining: 1, status: "LAST" });
+  await pickNewVideo(page);
+  await expect(page.getByText("این آخرین زیرنویس امروزته")).toBeVisible();
+  await expect(page.getByRole("button", { name: /اشتراک|پلن/ })).toHaveCount(0);
+});
+
 test("Back closes the new-video panel and stays on the list", async ({
   page,
 }) => {

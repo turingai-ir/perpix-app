@@ -17,6 +17,7 @@ import { useTranscriptQuota } from "./quota/use-transcript-quota";
 import { usePricingFeature } from "@/features/pricing";
 import { useCaptionNudge } from "./quota/use-caption-nudge";
 import { useAppTranslate } from "@/shared/hooks";
+import { isStoreBuild } from "@/shared/lib/app-store";
 import { formatCount } from "@/shared/utils/persian-format";
 import { HttpStatus } from "@/shared/utils";
 import {
@@ -100,10 +101,13 @@ export function AutoCaptionPanel({
   const busy = working || awaiting;
   const firstStage = isLocal ? "extracting" : "transcribing";
   const stageKey = `features.studio.caption.stage.${stage === "idle" ? firstStage : stage}`;
-  const upgrade = () => {
-    onOpenChange(false);
-    openPricingFeature({ kind: "caption" });
-  };
+  // A store build sells nothing, so it does not offer a larger plan either.
+  const upgrade = isStoreBuild()
+    ? undefined
+    : () => {
+        onOpenChange(false);
+        openPricingFeature({ kind: "caption" });
+      };
 
   /**
    * The message for a failure, or null when the app already told the user: every failed request is reported by
@@ -219,9 +223,11 @@ export function AutoCaptionPanel({
         footer={
           blocked ? (
             <>
-              <Button variant="tinted" onClick={upgrade}>
-                {t("features.studio.caption.quota.upgrade")}
-              </Button>
+              {upgrade ? (
+                <Button variant="tinted" onClick={upgrade}>
+                  {t("features.studio.caption.quota.upgrade")}
+                </Button>
+              ) : null}
               <Button variant="plain" onClick={() => close(false)}>
                 {t("features.studio.close")}
               </Button>
