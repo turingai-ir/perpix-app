@@ -5,7 +5,7 @@ import { TEXT_SCALE, type CaptionObject } from "../caption-model";
 
 interface TextSizeRowProps {
   object: CaptionObject;
-  onChange: (patch: Partial<CaptionObject>) => void;
+  onChange: (patch: Partial<CaptionObject>, key?: string) => void;
 }
 
 const toPercent = (scale: number) => Math.round(scale * 100);
@@ -33,7 +33,7 @@ export function TextSizeRow({ object, onChange }: TextSizeRowProps) {
         value={percent}
         onValueChange={(value) => {
           const next = Array.isArray(value) ? (value[0] ?? percent) : value;
-          onChange({ textScale: next / 100 });
+          onChange({ textScale: next / 100 }, "textScale");
         }}
       />
     </div>

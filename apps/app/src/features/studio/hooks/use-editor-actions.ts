@@ -144,8 +144,9 @@ export function useEditorActions({
   });
 
   const openAddPanel = (kind: string) => {
+    // What is added starts where the design stands, and nothing should sound under the panel.
+    playhead.pause();
     if (kind === "text") {
-      playhead.pause();
       const created = createTextObject(
         "",
         design,

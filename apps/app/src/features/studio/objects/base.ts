@@ -106,7 +106,8 @@ export interface PropertiesProps<T extends KindedObject> {
   /** The design the object is in: what it brought along (a video's file) is kept with it. */
   designId: string;
   object: T;
-  onChange: (patch: ObjectPatch<T>) => void;
+  /** With a `key`, a run of changes (a slider, a colour picker) is undone as one step. */
+  onChange: (patch: ObjectPatch<T>, key?: string) => void;
   /** The canvas the object is on, for what it makes from itself (a video's captions). */
   canvas: CanvasSize;
   /** Everything on the canvas, for what depends on the others (a video's caption). */

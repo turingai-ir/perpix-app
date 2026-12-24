@@ -228,7 +228,11 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           onUndo={undo}
           onRedo={redo}
           exportProgress={videoExport.progress}
-          onExport={exporting.begin}
+          onExport={() => {
+            // The design would go on playing, with its sound, under the export and the finished video.
+            playhead.pause();
+            exporting.begin();
+          }}
           onCancelExport={exporting.cancel}
         />
       }
@@ -456,7 +460,12 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             setStylingCaptionId(null);
             setEditingCaptionId(id);
           }}
-          onChange={(patch) => replace({ ...stylingCaption, ...patch })}
+          onChange={(patch, key) =>
+            replace(
+              { ...stylingCaption, ...patch },
+              key && `${key}:${stylingCaption.id}`,
+            )
+          }
         />
       ) : null}
       {editingCaption ? (
@@ -493,7 +502,12 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             if (!open) setStylingTextId(null);
           }}
           object={stylingText}
-          onChange={(patch) => replace({ ...stylingText, ...patch })}
+          onChange={(patch, key) =>
+            replace(
+              { ...stylingText, ...patch },
+              key && `${key}:${stylingText.id}`,
+            )
+          }
         />
       ) : null}
       {coloringIcon ? (
@@ -503,7 +517,12 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             if (!open) setColoringIconId(null);
           }}
           value={coloringIcon.color}
-          onChange={(color) => replace({ ...coloringIcon, color })}
+          onChange={(color, key) =>
+            replace(
+              { ...coloringIcon, color },
+              key && `${key}:${coloringIcon.id}`,
+            )
+          }
         />
       ) : null}
       <AddToolsPanel
@@ -557,7 +576,6 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             object={targetObject}
             onChange={replace}
             onPreview={() => {
-              setTimelineOpen(true);
               playhead.seek(targetObject.start);
               playhead.play();
             }}

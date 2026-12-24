@@ -4,6 +4,7 @@ import { DownloadIcon, ShareIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
+import type { FileDelivery } from "@/shared/platform";
 import type { ExportedVideo } from "../hooks/use-video-export";
 import { COARSE_POINTER } from "../model/pointer";
 import { saveFile, shareFile, shareableFile } from "../services/deliver-export";
@@ -32,10 +33,15 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
     return () => URL.revokeObjectURL(next);
   }, [video]);
 
-  const deliver = async (work: () => Promise<boolean | void>) => {
+  /** Once the video left, the panel has done its job; it stays only for a second try. */
+  const deliver = async (work: () => Promise<FileDelivery>) => {
     setBusy(true);
     try {
-      if (await work()) toast.success(t("features.studio.export.saved"));
+      const delivery = await work();
+      if (delivery === "saved") {
+        toast.success(t("features.studio.export.saved"));
+      }
+      if (delivery !== "cancelled") onClose();
     } catch {
       toast.error(t("features.studio.export.deliverFailed"));
     } finally {

@@ -2,6 +2,7 @@ import {
   isNativeCapacitor,
   saveNativeFile,
   shareNativeFile,
+  type FileDelivery,
 } from "@/shared/platform";
 import { ledger } from "./resource-ledger";
 
@@ -22,13 +23,16 @@ function downloadBlob(blob: Blob, name: string) {
 }
 
 /**
- * Keeps `blob` on the device. The native app copies it to the phone's gallery or Downloads and resolves to true once
- * it is there; a browser shows its own download, so there is nothing to confirm.
+ * Keeps `blob` on the device. The native app copies it to the phone's gallery or Downloads and resolves to
+ * "saved" once it is there; a browser shows its own download, so there is nothing to confirm.
  */
-export async function saveFile(blob: Blob, name: string): Promise<boolean> {
+export async function saveFile(
+  blob: Blob,
+  name: string,
+): Promise<FileDelivery> {
   if (isNativeCapacitor()) return saveNativeFile(blob, name);
   downloadBlob(blob, name);
-  return false;
+  return "handed-over";
 }
 
 /**
@@ -48,12 +52,15 @@ export function shareableFile(blob: Blob, name: string): File | null {
  * Opens the share sheet. It must run inside a tap: the export took too long for the tap that started it to
  * still count. A closed sheet is not a failure; any other refusal falls back to a download.
  */
-export async function shareFile(file: File) {
+export async function shareFile(file: File): Promise<FileDelivery> {
   if (isNativeCapacitor()) return shareNativeFile(file, file.name);
   try {
     await navigator.share({ files: [file], title: file.name });
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") return;
+    if (error instanceof Error && error.name === "AbortError") {
+      return "cancelled";
+    }
     downloadBlob(file, file.name);
   }
+  return "handed-over";
 }

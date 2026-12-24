@@ -10,7 +10,7 @@ export function IconProperties({
   return (
     <ColorSwatches
       value={object.color}
-      onChange={(color) => onChange({ color })}
+      onChange={(color, key) => onChange({ color }, key)}
     />
   );
 }

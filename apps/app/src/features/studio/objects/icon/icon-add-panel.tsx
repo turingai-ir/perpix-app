@@ -35,6 +35,11 @@ export function IconAddPanel({
   const catalog = loadedIconCatalog();
   const { t } = useAppTranslate();
   const [query, setQuery] = useState("");
+  /** The next icon is looked for afresh, however this panel was left. */
+  const change = (next: boolean) => {
+    if (!next) setQuery("");
+    onOpenChange(next);
+  };
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const words = useMemo(
@@ -54,17 +59,14 @@ export function IconAddPanel({
   return (
     <ResponsivePanel
       open={open}
-      onOpenChange={(next) => {
-        if (!next) setQuery("");
-        onOpenChange(next);
-      }}
+      onOpenChange={change}
       title={t("features.studio.editor.addIcon")}
       closeLabel={t("features.studio.close")}
       size="lg"
       // On a phone the search would open the keyboard over the icons.
       initialFocus={COARSE_POINTER ? bodyRef : undefined}
       footer={
-        <Button variant="subtle" onClick={() => onOpenChange(false)}>
+        <Button variant="subtle" onClick={() => change(false)}>
           {t("features.studio.close")}
         </Button>
       }
@@ -97,7 +99,7 @@ export function IconAddPanel({
               catalog={catalog}
               onPick={(name) => {
                 onCreate(createIconObject(name, canvas, timing));
-                onOpenChange(false);
+                change(false);
               }}
             />
           </>

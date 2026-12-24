@@ -18,7 +18,8 @@ interface CaptionStylePanelProps {
   onEditWords?: () => void;
   /** The video whose people the caption can stand behind; without one the switch is off and says why. */
   videoId?: string;
-  onChange: (patch: Partial<CaptionObject>) => void;
+  /** With a `key`, a run of changes from a slider or the colour picker is undone as one step. */
+  onChange: (patch: Partial<CaptionObject>, key?: string) => void;
 }
 
 /**

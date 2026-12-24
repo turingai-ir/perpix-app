@@ -16,7 +16,8 @@ import { ColorInput } from "./color-input";
 
 interface ColorSwatchesProps {
   value: string;
-  onChange: (color: string) => void;
+  /** With a `key`, a run of changes from the colour picker is undone as one step. */
+  onChange: (color: string, key?: string) => void;
 }
 
 // A ring around the dot keeps a dark colour visible on a dark dock.
@@ -32,7 +33,8 @@ interface ColorSwatchesPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   value: string;
-  onChange: (color: string) => void;
+  /** With a `key`, a run of changes from the colour picker is undone as one step. */
+  onChange: (color: string, key?: string) => void;
 }
 
 export function ColorSwatchesPanel({
@@ -58,6 +60,7 @@ export function ColorSwatchesPanel({
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
+      keepsCanvas
       title={label}
       closeLabel={t("features.studio.close")}
       footer={
@@ -82,7 +85,7 @@ export function ColorSwatchesPanel({
           </Typography>
           <ColorInput
             value={value}
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => onChange(event.target.value, "color")}
           />
         </label>
       </div>

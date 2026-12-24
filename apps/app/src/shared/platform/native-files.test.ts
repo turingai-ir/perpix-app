@@ -51,7 +51,7 @@ beforeEach(() => {
 
 describe("native files", () => {
   it("writes every byte of a large video, in pieces, and saves it", async () => {
-    expect(await saveNativeFile(video, "ویدیو.mp4")).toBe(true);
+    expect(await saveNativeFile(video, "ویدیو.mp4")).toBe("saved");
     expect(mocks.written).toHaveLength(3);
     const whole = Buffer.concat(
       mocks.written.map((part) => Buffer.from(part, "base64")),
@@ -68,7 +68,7 @@ describe("native files", () => {
     mocks.save.mockRejectedValue(
       Object.assign(new Error("old"), { code: "UNAVAILABLE" }),
     );
-    expect(await saveNativeFile(video, "a.mp4")).toBe(false);
+    expect(await saveNativeFile(video, "a.mp4")).toBe("handed-over");
     expect(mocks.share).toHaveBeenCalledOnce();
   });
 
@@ -77,9 +77,13 @@ describe("native files", () => {
     await expect(saveNativeFile(video, "a.mp4")).rejects.toThrow("full");
   });
 
+  it("tells a file that was shared from a closed sheet", async () => {
+    expect(await shareNativeFile(video, "a.mp4")).toBe("handed-over");
+  });
+
   it("takes a closed share sheet as fine and any other error as a failure", async () => {
     mocks.share.mockRejectedValueOnce(new Error("Share canceled"));
-    await expect(shareNativeFile(video, "a.mp4")).resolves.toBeUndefined();
+    await expect(shareNativeFile(video, "a.mp4")).resolves.toBe("cancelled");
     mocks.share.mockRejectedValueOnce(new Error("broken"));
     await expect(shareNativeFile(video, "a.mp4")).rejects.toThrow("broken");
   });

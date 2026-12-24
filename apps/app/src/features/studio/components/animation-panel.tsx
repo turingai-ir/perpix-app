@@ -72,6 +72,7 @@ export function AnimationPanel({
         open={open}
         onOpenChange={setOpen}
         detent="half"
+        keepsCanvas
         title={t("features.studio.animation.title")}
         closeLabel={t("features.studio.close")}
         footer={

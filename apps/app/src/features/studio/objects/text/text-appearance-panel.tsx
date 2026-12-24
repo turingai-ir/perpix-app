@@ -39,7 +39,8 @@ interface TextAppearancePanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   object: TextObject;
-  onChange: (patch: Partial<TextObject>) => void;
+  /** With a `key`, a run of changes from a slider or the colour picker is undone as one step. */
+  onChange: (patch: Partial<TextObject>, key?: string) => void;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -63,21 +64,24 @@ export function TextAppearancePanel({
   const weight = object.weight ?? WEIGHTS.regular;
   const align = object.align ?? "start";
 
-  const setFontSize = (nextSize: number) => {
+  const setFontSize = (nextSize: number, key?: string) => {
     const fontSize = Math.min(
       MAX_FONT_SIZE,
       Math.max(MIN_FONT_SIZE, Math.round(nextSize)),
     );
-    onChange({
-      fontSize,
-      height: heightFor(
-        object.text,
+    onChange(
+      {
         fontSize,
-        object.width,
-        object.weight,
-        object.fontFamily,
-      ),
-    });
+        height: heightFor(
+          object.text,
+          fontSize,
+          object.width,
+          object.weight,
+          object.fontFamily,
+        ),
+      },
+      key,
+    );
   };
 
   return (
@@ -139,6 +143,7 @@ export function TextAppearancePanel({
             onValueChange={(value) =>
               setFontSize(
                 Array.isArray(value) ? (value[0] ?? object.fontSize) : value,
+                "size",
               )
             }
           />
@@ -181,7 +186,9 @@ export function TextAppearancePanel({
             value={object.color}
             aria-label={t("features.studio.background.custom")}
             className="h-8 w-12"
-            onChange={(event) => onChange({ color: event.target.value })}
+            onChange={(event) =>
+              onChange({ color: event.target.value }, "color")
+            }
           />
         </Section>
 
@@ -259,7 +266,7 @@ export function TextAppearancePanel({
           <ColorRow
             label={t("features.studio.caption.styleControls.strokeColor")}
             value={object.strokeColor ?? "#000000"}
-            onChange={(strokeColor) => onChange({ strokeColor })}
+            onChange={(strokeColor) => onChange({ strokeColor }, "strokeColor")}
           />
           <div className="flex flex-col gap-group p-inset">
             <Typography render={<span />} variant="subhead" weight="medium">
@@ -274,9 +281,12 @@ export function TextAppearancePanel({
               step={1}
               value={Math.min(MAX_STROKE, Math.round(object.strokeWidth ?? 0))}
               onValueChange={(value) =>
-                onChange({
-                  strokeWidth: Array.isArray(value) ? (value[0] ?? 0) : value,
-                })
+                onChange(
+                  {
+                    strokeWidth: Array.isArray(value) ? (value[0] ?? 0) : value,
+                  },
+                  "strokeWidth",
+                )
               }
             />
           </div>

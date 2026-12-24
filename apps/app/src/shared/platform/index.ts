@@ -2,6 +2,8 @@ import { isNativeCapacitor } from "@/shared/lib/platform";
 
 import type { AppLinkHandlers } from "./native-links";
 
+export type { FileDelivery } from "./native-files";
+
 /**
  * What the app does through the phone instead of the browser. `@capacitor/*` is imported only in this folder, and
  * only on demand, so the web build never downloads it. Call these inside the native app (`isNativeCapacitor`).

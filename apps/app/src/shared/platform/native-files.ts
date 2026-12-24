@@ -60,27 +60,35 @@ async function writeToCache(blob: Blob, name: string): Promise<string> {
 const isCancelled = (error: unknown) =>
   error instanceof Error && /cancel/i.test(error.message);
 
-async function openShareSheet(uri: string, name: string) {
+/** What became of a file: kept on the phone, given to another app, or neither as the user closed the sheet. */
+export type FileDelivery = "saved" | "handed-over" | "cancelled";
+
+async function openShareSheet(
+  uri: string,
+  name: string,
+): Promise<FileDelivery> {
   try {
     await Share.share({ title: name, files: [uri] });
+    return "handed-over";
   } catch (error) {
     // A closed sheet is not a failure.
     if (!isCancelled(error)) throw error;
+    return "cancelled";
   }
 }
 
 export async function shareNativeFile(blob: Blob, name: string) {
-  await openShareSheet(await writeToCache(blob, name), name);
+  return openShareSheet(await writeToCache(blob, name), name);
 }
 
 /**
- * Saves the file on the phone and says whether it did. Android 9 and older have no media store to write to without
+ * Saves the file on the phone and says what became of it. Android 9 and older have no media store to write to without
  * a storage permission, so there the share sheet opens instead.
  */
 export async function saveNativeFile(
   blob: Blob,
   name: string,
-): Promise<boolean> {
+): Promise<FileDelivery> {
   const uri = await writeToCache(blob, name);
   try {
     await DeviceFiles.save({
@@ -88,11 +96,10 @@ export async function saveNativeFile(
       name: safeFileName(name),
       mimeType: blob.type.split(";")[0] || "application/octet-stream",
     });
-    return true;
+    return "saved";
   } catch (error) {
     if ((error as { code?: string }).code !== "UNAVAILABLE") throw error;
-    await openShareSheet(uri, name);
-    return false;
+    return openShareSheet(uri, name);
   }
 }
 

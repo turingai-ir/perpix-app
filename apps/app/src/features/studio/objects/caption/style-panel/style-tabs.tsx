@@ -14,7 +14,7 @@ interface StyleTabsProps {
   object: CaptionObject;
   canvas?: { width: number; height: number };
   videoId?: string;
-  onChange: (patch: Partial<CaptionObject>) => void;
+  onChange: (patch: Partial<CaptionObject>, key?: string) => void;
 }
 
 /** The style sheet's three task-focused sections: templates, style/typography, and position/effects. */

@@ -26,7 +26,7 @@ const PAGING_STYLES: readonly PagingStyle[] = ["word", "sentence", "auto"];
 
 interface StyleTabProps {
   object: CaptionObject;
-  onChange: (patch: Partial<CaptionObject>) => void;
+  onChange: (patch: Partial<CaptionObject>, key?: string) => void;
 }
 
 /** Size, font, paging, text colour, outline and shadow in one scrollable tab. */
@@ -34,7 +34,8 @@ export function StyleTab({ object, onChange }: StyleTabProps) {
   const { t } = useAppTranslate();
   const { template } = object;
   const { fill, stroke, shadow } = template.base;
-  const set = (next: typeof template) => onChange({ template: next });
+  const set = (next: typeof template, key?: string) =>
+    onChange({ template: next }, key);
   return (
     <div className="flex flex-col gap-block">
       <TextSizeRow object={object} onChange={onChange} />
@@ -55,12 +56,14 @@ export function StyleTab({ object, onChange }: StyleTabProps) {
         <ColorRow
           label={t("features.studio.caption.styleControls.textColor")}
           value={toHexColor(fill.color)}
-          onChange={(color) => set(withTextColor(template, color))}
+          onChange={(color) => set(withTextColor(template, color), "textColor")}
         />
         <ColorRow
           label={t("features.studio.caption.styleControls.strokeColor")}
           value={toHexColor(stroke.color, "#000000")}
-          onChange={(color) => set(withStrokeColor(template, color))}
+          onChange={(color) =>
+            set(withStrokeColor(template, color), "strokeColor")
+          }
         />
         <div className="flex flex-col gap-group p-inset">
           <Typography render={<span />} variant="subhead" weight="medium">
@@ -78,6 +81,7 @@ export function StyleTab({ object, onChange }: StyleTabProps) {
                   template,
                   Array.isArray(value) ? (value[0] ?? 0) : value,
                 ),
+                "strokeWidth",
               )
             }
           />
@@ -96,7 +100,9 @@ export function StyleTab({ object, onChange }: StyleTabProps) {
             template.states.active.color ?? fill.color,
             "#ffd400",
           )}
-          onChange={(color) => set(withActiveColor(template, color))}
+          onChange={(color) =>
+            set(withActiveColor(template, color), "activeColor")
+          }
         />
         <ColorRow
           label={t("features.studio.caption.styleControls.previousColor")}
@@ -104,7 +110,9 @@ export function StyleTab({ object, onChange }: StyleTabProps) {
             template.states.previous?.color ?? fill.color,
             "#ffffff",
           )}
-          onChange={(color) => set(withPreviousColor(template, color))}
+          onChange={(color) =>
+            set(withPreviousColor(template, color), "previousColor")
+          }
         />
         <div className="flex flex-col gap-group p-inset">
           <Typography render={<span />} variant="subhead" weight="medium">
@@ -122,6 +130,7 @@ export function StyleTab({ object, onChange }: StyleTabProps) {
                   template,
                   Array.isArray(value) ? (value[0] ?? 1.2) : value,
                 ),
+                "keyScale",
               )
             }
           />

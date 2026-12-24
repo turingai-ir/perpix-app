@@ -34,7 +34,7 @@ interface DesignDockProps {
   selectedId: string | null;
   playhead: Playhead;
   onSwap: (oldId: string, object: DesignObject) => void;
-  onChange: (object: DesignObject) => void;
+  onChange: (object: DesignObject, key?: string) => void;
   onAddVideo: () => void;
   onAutoCaption: (video: VideoObject) => void;
   onStyleCaption: (caption: CaptionObject) => void;

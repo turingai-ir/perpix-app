@@ -10,7 +10,7 @@ interface SelectedPropertiesProps<T extends DesignObject> {
   onToggleMove: () => void;
   onAdd: (object: DesignObject) => void;
   onSwap: (oldId: string, object: DesignObject) => void;
-  onChange: (object: DesignObject) => void;
+  onChange: (object: DesignObject, key?: string) => void;
   onEditText?: (id: string) => void;
 }
 
@@ -33,7 +33,9 @@ export function SelectedProperties<T extends DesignObject>({
       object={selected}
       onSwap={(next) => onSwap(selected.id, next)}
       onEdit={() => onEditText?.(selected.id)}
-      onChange={(patch) => onChange({ ...selected, ...patch })}
+      onChange={(patch, key) =>
+        onChange({ ...selected, ...patch }, key && `${key}:${selected.id}`)
+      }
     />
   );
 }

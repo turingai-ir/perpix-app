@@ -64,6 +64,7 @@ export function TimingPanel({
         open={open}
         onOpenChange={setOpen}
         detent="half"
+        keepsCanvas
         title={t("features.studio.timeline.timing")}
         closeLabel={t("features.studio.close")}
         footer={

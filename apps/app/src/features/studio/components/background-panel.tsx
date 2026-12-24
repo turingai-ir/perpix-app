@@ -72,6 +72,8 @@ export function BackgroundPanel({
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
+      detent="half"
+      keepsCanvas
       title={key("title")}
       closeLabel={t("features.studio.close")}
       footer={

@@ -34,7 +34,7 @@ export const fetchSubtitleFiles = async (
 /** A UTF-8 mark first, so a Persian subtitle file opens right in players and editors that guess the encoding. */
 const BOM = "﻿";
 
-/** Saves the words as an SRT file, the one every video player and editor takes. True when the app must confirm it. */
+/** Saves the words as an SRT file, the one every video player and editor takes. "saved" when the app must confirm it. */
 export const downloadSrt = async (
   words: readonly CaptionWord[],
   name = "subtitles",
