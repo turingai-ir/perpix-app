@@ -2,6 +2,7 @@ import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { CheckIcon, MinusIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 const checkboxVariants = cva(
@@ -40,6 +41,10 @@ function Checkbox({
   error = false,
   haptic = true,
   onCheckedChange,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   "aria-invalid": ariaInvalid,
   ...props
 }: CheckboxProps) {
@@ -56,6 +61,10 @@ function Checkbox({
         if (haptic) triggerHaptic("selection");
         onCheckedChange?.(checked, event);
       }}
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        Boolean(props.disabled),
+      )}
       className={cn(
         checkboxVariants({ variant: resolvedVariant, size: resolvedSize }),
         error &&

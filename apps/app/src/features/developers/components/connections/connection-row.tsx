@@ -4,6 +4,7 @@ import { ChevronLeftIcon } from "@animateicons/react/lucide";
 import { Badge } from "@perpix/ui/components/badge";
 import { Progress } from "@perpix/ui/components/progress";
 import { Typography } from "@perpix/ui/components/typography";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import type { ApiKeyItem } from "../../hooks/use-api-keys";
@@ -53,6 +54,7 @@ export const ConnectionRow: FC<{
       data-api-key={connection.uuid}
       data-connection-state={state}
       onClick={onOpen}
+      {...iconAnimationProps()}
       className="flex w-full pressable items-center gap-3 rounded-card glass-flat p-inset text-start focus-ring transition-colors hover-capable:hover:border-primary/40"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-2">

@@ -1,4 +1,5 @@
 import { useParams, Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   CpuIcon,
   UserIcon,
@@ -101,6 +102,7 @@ export function AiGatewayRequestDetailPage() {
                   {generation?.user_uuid ? (
                     <Link
                       to={`/users/${generation.user_uuid}`}
+                      {...iconAnimationProps()}
                       className="inline-flex max-w-full min-w-0 items-center gap-1.5 font-mono font-semibold break-all text-primary hover:underline"
                     >
                       <UserIcon className="size-3.5 shrink-0" />

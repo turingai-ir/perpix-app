@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   UsersIcon,
   CopyIcon,
@@ -143,6 +144,7 @@ export function UsersListPage() {
                 type="button"
                 onClick={() => handleCopy(user.user_uuid)}
                 aria-label="کپی شناسه"
+                {...iconAnimationProps()}
                 className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
@@ -253,6 +255,7 @@ export function UsersListPage() {
         cell: (user) => (
           <Link
             to={`/users/${user.user_uuid}`}
+            {...iconAnimationProps()}
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
               "gap-1.5 text-xs",

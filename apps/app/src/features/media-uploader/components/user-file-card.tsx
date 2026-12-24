@@ -7,6 +7,7 @@ import {
 import type { FC } from "react";
 
 import { Skeleton } from "@perpix/ui/components/skeleton";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   canUseFileForGeneration,
   FileFacts,
@@ -62,6 +63,9 @@ export const UserFileCard: FC<UserFileCardProps> = ({
         (isSelected && !isSelectionRemovable) || (!isSelected && unavailable)
       }
       onClick={() => onSelect(file.uuid)}
+      {...iconAnimationProps(
+        (isSelected && !isSelectionRemovable) || (!isSelected && unavailable),
+      )}
     >
       <div className="relative aspect-square w-full overflow-hidden bg-muted">
         {!isPreviewError && previewUrl && previewType === "image" ? (
@@ -100,7 +104,7 @@ export const UserFileCard: FC<UserFileCardProps> = ({
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute top-2 end-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground motion-safe:transition-opacity motion-safe:duration-150",
+            "pointer-events-none absolute end-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground motion-safe:transition-opacity motion-safe:duration-150",
             isSelected ? "opacity-100" : "opacity-0",
           )}
         >

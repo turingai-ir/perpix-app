@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   ActiveEntityFilterBanner,
   DateRangeFilter,
@@ -189,6 +190,7 @@ export function AiGatewayRequestsListPage() {
           <div className="flex justify-end">
             <Link
               to={`/ai/gateway-requests/${item.uuid}`}
+              {...iconAnimationProps()}
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
                 "h-8 gap-1 text-xs",

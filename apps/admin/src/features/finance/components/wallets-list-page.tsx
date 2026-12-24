@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
 import { APP_ROUTES_KEY } from "@/router/routes";
 import {
@@ -153,6 +154,7 @@ export function WalletsListPage() {
                 type="button"
                 onClick={() => handleCopy(item.uuid)}
                 aria-label="کپی شناسه کیف پول"
+                {...iconAnimationProps()}
                 className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
@@ -277,6 +279,7 @@ export function WalletsListPage() {
             </Button>
             <Link
               to={`/finance/wallets/${item.uuid}`}
+              {...iconAnimationProps()}
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
                 "gap-1 text-xs",

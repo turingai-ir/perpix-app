@@ -11,6 +11,11 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@perpix/ui/lib/utils";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import {
+  iconAnimationProps,
+  pulseChildIcons,
+  withIconAnimation,
+} from "@perpix/ui/lib/icon-animation";
 import { useDragScroll } from "@perpix/ui/hooks/use-drag-scroll";
 
 type TabsProps = TabsPrimitive.Root.Props;
@@ -296,6 +301,7 @@ function TabsList({
             type="button"
             aria-label={previousLabel}
             onClick={scrollStart}
+            {...iconAnimationProps()}
             className="absolute start-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover-capable:hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
           >
             <ChevronLeftIcon
@@ -355,6 +361,7 @@ function TabsList({
             type="button"
             aria-label={nextLabel}
             onClick={scrollEnd}
+            {...iconAnimationProps()}
             className="absolute end-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover-capable:hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
           >
             <ChevronRightIcon
@@ -393,6 +400,10 @@ function TabsTrigger({
   badge,
   onClick,
   onFocus,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   ...props
 }: TabsTriggerProps) {
   const { variant, size } = useContext(TabsStyleContext);
@@ -402,6 +413,7 @@ function TabsTrigger({
       data-variant={variant}
       data-size={size}
       onClick={(event) => {
+        if (!props.disabled) pulseChildIcons(event.currentTarget);
         triggerHaptic("selection");
         scrollTabIntoView(event.currentTarget);
         onClick?.(event);
@@ -410,6 +422,10 @@ function TabsTrigger({
         scrollTabIntoView(event.currentTarget);
         onFocus?.(event);
       }}
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        Boolean(props.disabled),
+      )}
       className={(state) =>
         cn(
           tabsTriggerVariants({ variant, size }),

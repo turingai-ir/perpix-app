@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@perpix/ui/components/dialog";
 import { Skeleton } from "@perpix/ui/components/skeleton";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -190,6 +191,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
               download
               aria-disabled={!downloadUrl || isDownloading}
               onClick={handleDownload}
+              {...iconAnimationProps(!downloadUrl || isDownloading)}
               className={cn(
                 buttonVariants({ variant: "tinted", size: "lg" }),
                 "h-11 px-5 text-base",

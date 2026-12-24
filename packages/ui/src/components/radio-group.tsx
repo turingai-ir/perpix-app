@@ -3,6 +3,7 @@ import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 type RadioGroupProps = RadioGroupPrimitive.Props & {
@@ -106,12 +107,25 @@ type RadioGroupCardProps = ComponentProps<"label">;
 /**
  * Clickable card container for a radio option with title and description.
  */
-function RadioGroupCard({ className, ...props }: RadioGroupCardProps) {
+function RadioGroupCard({
+  className,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
+  ...props
+}: RadioGroupCardProps) {
   return (
     // The radio control is passed as a child, so the label wraps it.
     // oxlint-disable-next-line jsx-a11y/label-has-associated-control
     <label
       data-slot="radio-group-card"
+      {...withIconAnimation({
+        onMouseEnter,
+        onMouseLeave,
+        onPointerDown,
+        onPointerCancel,
+      })}
       className={cn(
         "flex min-h-10 cursor-pointer items-start gap-3 rounded-control glass-subtle p-3 transition-[background-color,border-color] duration-(--duration-tap) select-none hover-capable:hover:bg-foreground/4 has-data-checked:border-primary/50 has-data-checked:bg-primary/8 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-55 motion-reduce:transition-none",
         className,

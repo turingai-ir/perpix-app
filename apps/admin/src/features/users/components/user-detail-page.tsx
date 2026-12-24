@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   UserIcon,
   PhoneIcon,
@@ -169,6 +170,7 @@ export function UserDetailPage() {
               type="button"
               onClick={() => handleCopy(session.uuid, session.uuid)}
               aria-label="کپی شناسه نشست"
+              {...iconAnimationProps()}
               className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {isCopied ? (
@@ -472,6 +474,7 @@ export function UserDetailPage() {
                       type="button"
                       onClick={() => handleCopy("phone", user.phone_number)}
                       aria-label="کپی شماره همراه"
+                      {...iconAnimationProps()}
                       className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "phone" ? (
@@ -518,6 +521,7 @@ export function UserDetailPage() {
                       type="button"
                       onClick={() => handleCopy("user_uuid", user.user_uuid)}
                       aria-label="کپی شناسه کاربری"
+                      {...iconAnimationProps()}
                       className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (
@@ -551,6 +555,7 @@ export function UserDetailPage() {
                           handleCopy("wallet", user.default_wallet_uuid!)
                         }
                         aria-label="کپی شناسه کیف پول"
+                        {...iconAnimationProps()}
                         className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                       >
                         {copiedField === "wallet" ? (
@@ -673,6 +678,7 @@ export function UserDetailPage() {
                   <Link
                     key={to}
                     to={to}
+                    {...iconAnimationProps()}
                     className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-card px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                   >
                     <span className="flex items-center gap-2">

@@ -2,6 +2,7 @@ import { CheckIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { useAppTranslate } from "@/shared/hooks";
 import {
   BACKGROUND_COLORS,
@@ -37,6 +38,7 @@ function Swatch({
       aria-label={label}
       aria-pressed={selected}
       onClick={onPick}
+      {...iconAnimationProps()}
       className="relative flex aspect-square items-center justify-center rounded-control shadow-inner ring-1 ring-border transition-transform active:scale-95 aria-pressed:ring-2 aria-pressed:ring-primary"
       style={{ background: backgroundCss(background) }}
     >

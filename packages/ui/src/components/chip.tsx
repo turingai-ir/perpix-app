@@ -15,6 +15,7 @@ import { CheckIcon, LoaderCircleIcon, XIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useDragScroll } from "@perpix/ui/hooks/use-drag-scroll";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 type ChipGroupType = "single" | "multiple";
@@ -431,6 +432,7 @@ function Chip({
         "aria-busy": loading ? "true" : undefined,
         disabled: isInteractive && !render ? isDisabled : undefined,
         onClick: isInteractive ? handleToggleOrClick : undefined,
+        ...(isInteractive ? iconAnimationProps(isDisabled) : {}),
         className: cn(
           chipVariants({
             variant: resolvedVariant,
@@ -483,6 +485,7 @@ function Chip({
             disabled={isDisabled}
             aria-pressed={isSelectable ? isSelected : undefined}
             onClick={handleToggleOrClick}
+            {...iconAnimationProps(isDisabled)}
             className="inline-flex pressable items-center gap-1 rounded-full focus-ring outline-none"
           >
             {leadingContent}
@@ -504,6 +507,7 @@ function Chip({
           disabled={isDisabled}
           aria-label={deleteLabel}
           onClick={handleDelete}
+          {...iconAnimationProps(isDisabled)}
           className="relative inline-flex size-6 shrink-0 pressable items-center justify-center rounded-full opacity-75 focus-ring transition-opacity duration-(--duration-tap) hover-capable:hover:bg-foreground/12 hover-capable:hover:opacity-100 motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
         >
           <XIcon className="size-4" aria-hidden="true" />

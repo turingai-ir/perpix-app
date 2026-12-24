@@ -6,7 +6,7 @@ import { cn } from "@perpix/ui/lib/utils";
 import { triggerHaptic, type HapticFeedbackType } from "@perpix/ui/lib/haptic";
 import {
   pulseChildIcons,
-  triggerChildIcons,
+  withIconAnimation,
 } from "@perpix/ui/lib/icon-animation";
 
 /*
@@ -131,26 +131,10 @@ function Button({
       disabled={isDisabled}
       focusableWhenDisabled={focusableWhenDisabled ?? loading}
       onClick={handleClick}
-      onMouseEnter={(event) => {
-        if (!isDisabled) triggerChildIcons(event.currentTarget, true);
-        onMouseEnter?.(event);
-      }}
-      onMouseLeave={(event) => {
-        triggerChildIcons(event.currentTarget, false);
-        onMouseLeave?.(event);
-      }}
-      onPointerDown={(event) => {
-        if (!isDisabled && event.pointerType !== "mouse") {
-          pulseChildIcons(event.currentTarget);
-        }
-        onPointerDown?.(event);
-      }}
-      onPointerCancel={(event) => {
-        if (event.pointerType !== "mouse") {
-          triggerChildIcons(event.currentTarget, false);
-        }
-        onPointerCancel?.(event);
-      }}
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        isDisabled,
+      )}
       className={cn(buttonVariants({ variant, shape, size }), className)}
       {...props}
     >

@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -129,6 +130,7 @@ export const ConnectToolPage: FC = () => {
     <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-block px-4 pt-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))] pb-24 md:px-6 lg:py-6">
       <Link
         to={APP_ROUTES_KEY.developers.connect.root.path}
+        {...iconAnimationProps()}
         className="flex min-h-touch items-center gap-1 self-start rounded-control text-footnote text-muted-foreground focus-ring hover:text-foreground"
       >
         <ChevronRightIcon

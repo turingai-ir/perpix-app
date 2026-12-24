@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   FileTextIcon,
   ImageIcon as ImageIcon,
@@ -100,6 +101,7 @@ export function FileDetailPage() {
               <a
                 href={presignedUrls.download_url}
                 download={file?.file_name}
+                {...iconAnimationProps()}
                 className={cn(
                   buttonVariants({ variant: "default", size: "sm" }),
                   "gap-1.5",
@@ -243,6 +245,7 @@ export function FileDetailPage() {
                     href={presignedUrls.preview_url}
                     target="_blank"
                     rel="noreferrer"
+                    {...iconAnimationProps()}
                     className={cn(
                       buttonVariants({ variant: "ghost", size: "sm" }),
                       "h-7 gap-1 text-xs",

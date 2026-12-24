@@ -1,6 +1,11 @@
 import { useRef, useState, type CSSProperties } from "react";
-import { ClapperboardIcon, PauseIcon, PlayIcon } from "@animateicons/react/lucide";
+import {
+  ClapperboardIcon,
+  PauseIcon,
+  PlayIcon,
+} from "@animateicons/react/lucide";
 import { useAnimationVisibility } from "@/shared/hooks/use-animation-visibility";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 
 import { useAppTranslate } from "@/shared/hooks";
 import styles from "./brand-cinema.module.css";
@@ -56,6 +61,7 @@ export function VideoBrandCinema({
           type="button"
           className={styles.motionToggle}
           onClick={() => setPaused(!paused)}
+          {...iconAnimationProps()}
           aria-label={t(
             paused
               ? "pages.generation.video.studio.resumeAnimation"

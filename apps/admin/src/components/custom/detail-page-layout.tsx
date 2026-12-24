@@ -6,6 +6,7 @@ import {
   CircleAlertIcon,
   LoaderCircleIcon,
 } from "@animateicons/react/lucide";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -83,6 +84,7 @@ export function DetailPageLayout({
         {backHref && (
           <Link
             to={backHref}
+            {...iconAnimationProps()}
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
               "gap-1 text-xs",

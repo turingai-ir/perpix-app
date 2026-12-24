@@ -8,6 +8,7 @@ import {
 import { Link } from "react-router";
 
 import { Card } from "@perpix/ui/components/card";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -39,7 +40,12 @@ export const AccountLinks: FC = () => {
   return (
     <Card padding="sm">
       {links.map((link) => (
-        <Link key={link.to} to={link.to} className={ROW_CLASS}>
+        <Link
+          key={link.to}
+          to={link.to}
+          {...iconAnimationProps()}
+          className={ROW_CLASS}
+        >
           <link.icon
             aria-hidden="true"
             className="size-5 text-muted-foreground"

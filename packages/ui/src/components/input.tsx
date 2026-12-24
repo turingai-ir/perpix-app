@@ -10,6 +10,7 @@ import { Input as InputPrimitive } from "@base-ui/react/input";
 import { EyeIcon, EyeOffIcon, CircleXIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 const inputVariants = cva(
@@ -190,6 +191,7 @@ function Input({
               event.currentTarget.parentElement?.querySelector("input")?.focus();
               onClear?.();
             }}
+            {...iconAnimationProps(Boolean(disabled))}
             className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none hover-capable:hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
           >
             <CircleXIcon aria-hidden="true" className="size-5" />
@@ -203,6 +205,7 @@ function Input({
               triggerHaptic("selection");
               setShowPassword((prev) => !prev);
             }}
+            {...iconAnimationProps(Boolean(disabled))}
             className="absolute end-3 flex pressable items-center justify-center rounded-full text-muted-foreground focus-ring transition-colors outline-none hover-capable:hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
           >
             {showPassword ? (

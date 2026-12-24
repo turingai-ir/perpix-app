@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   CreditCardIcon,
   UserIcon,
@@ -237,6 +238,7 @@ export function PaymentDetailPage() {
                       type="button"
                       onClick={() => handleCopy("user_uuid", payment.user_uuid)}
                       aria-label="کپی شناسه کاربر"
+                      {...iconAnimationProps()}
                       className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (
@@ -300,6 +302,7 @@ export function PaymentDetailPage() {
                       type="button"
                       onClick={() => handleCopy("uuid", payment.uuid)}
                       aria-label="کپی شناسه پرداخت"
+                      {...iconAnimationProps()}
                       className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "uuid" ? (

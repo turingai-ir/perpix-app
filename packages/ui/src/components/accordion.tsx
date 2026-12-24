@@ -2,10 +2,7 @@ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { ChevronDownIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
-import {
-  pulseChildIcons,
-  triggerChildIcons,
-} from "@perpix/ui/lib/icon-animation";
+import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 const accordionVariants = cva(
@@ -89,26 +86,10 @@ function AccordionTrigger({
           if (haptic) triggerHaptic("selection");
           onClick?.(event);
         }}
-        onMouseEnter={(event) => {
-          if (!props.disabled) triggerChildIcons(event.currentTarget, true);
-          onMouseEnter?.(event);
-        }}
-        onMouseLeave={(event) => {
-          triggerChildIcons(event.currentTarget, false);
-          onMouseLeave?.(event);
-        }}
-        onPointerDown={(event) => {
-          if (!props.disabled && event.pointerType !== "mouse") {
-            pulseChildIcons(event.currentTarget);
-          }
-          onPointerDown?.(event);
-        }}
-        onPointerCancel={(event) => {
-          if (event.pointerType !== "mouse") {
-            triggerChildIcons(event.currentTarget, false);
-          }
-          onPointerCancel?.(event);
-        }}
+        {...withIconAnimation(
+          { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+          Boolean(props.disabled),
+        )}
         className={cn(
           "group/accordion-trigger flex min-h-10 flex-1 cursor-default items-center justify-between gap-3 px-4 py-3 text-start text-subhead font-semibold text-foreground focus-ring transition-colors duration-(--duration-tap) outline-none select-none hover-capable:hover:bg-foreground/4 motion-reduce:transition-none pointer-coarse:min-h-touch-lg data-disabled:pointer-events-none data-disabled:opacity-60",
           className,

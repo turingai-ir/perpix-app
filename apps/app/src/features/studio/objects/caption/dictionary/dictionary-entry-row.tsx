@@ -2,6 +2,7 @@ import { ChevronRightIcon } from "@animateicons/react/lucide";
 
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { formatCount } from "../quota/quota-format";
 
 interface DictionaryEntryRowProps {
@@ -26,6 +27,7 @@ export function DictionaryEntryRow({
       type="button"
       disabled={disabled}
       onClick={onOpen}
+      {...iconAnimationProps(disabled)}
       className="duration-press flex w-full cursor-pointer items-center gap-group p-inset text-start transition-colors hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default disabled:opacity-50"
     >
       <span className="min-w-0 flex-1">

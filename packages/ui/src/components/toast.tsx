@@ -11,6 +11,7 @@ import {
 import { Button } from "@perpix/ui/components/button";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { cn } from "@perpix/ui/lib/utils";
+import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 
 const useToastManager = ToastPrimitive.useToastManager;
 const createToastManager = ToastPrimitive.createToastManager;
@@ -285,6 +286,10 @@ function ToastClose({
   closeLabel = "بستن",
   "aria-label": ariaLabel,
   onClick,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   ...props
 }: ToastCloseProps) {
   return (
@@ -295,6 +300,12 @@ function ToastClose({
         e.stopPropagation();
         onClick?.(e);
       }}
+      {...withIconAnimation({
+        onMouseEnter,
+        onMouseLeave,
+        onPointerDown,
+        onPointerCancel,
+      })}
       className={cn(
         "relative shrink-0 pressable rounded-control p-1 text-muted-foreground focus-ring transition-colors hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch",
         className,

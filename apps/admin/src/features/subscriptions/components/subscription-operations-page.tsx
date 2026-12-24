@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   HistoryIcon,
   CheckIcon,
@@ -155,6 +156,7 @@ export function SubscriptionOperationsPage() {
               type="button"
               onClick={() => handleCopy(item.user_uuid)}
               aria-label="کپی شناسه کاربر"
+              {...iconAnimationProps()}
               className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {copiedId === item.user_uuid ? (
@@ -180,6 +182,7 @@ export function SubscriptionOperationsPage() {
               type="button"
               onClick={() => handleCopy(item.actor_uuid)}
               aria-label="کپی شناسه مدیر"
+              {...iconAnimationProps()}
               className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {copiedId === item.actor_uuid ? (

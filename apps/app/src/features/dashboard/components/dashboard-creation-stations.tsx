@@ -6,10 +6,6 @@ import {
 
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
-import {
-  pulseChildIcons,
-  triggerChildIcons,
-} from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -90,9 +86,6 @@ export function DashboardCreationStations({
             data-dashboard-primary-action
             render={<button type="button" />}
             onClick={() => onEnter(mode)}
-            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
-            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
             className="relative w-full min-w-0 items-center justify-center gap-2 py-4 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-inset sm:py-4 sm:text-start"
           >
             <span

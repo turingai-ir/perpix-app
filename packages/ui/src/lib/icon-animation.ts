@@ -1,4 +1,4 @@
-import type { MouseEvent, PointerEvent } from "react";
+import type { MouseEventHandler, PointerEventHandler } from "react";
 
 const TAP_ANIMATION_MS = 750;
 const tapTimers = new WeakMap<HTMLElement, number>();
@@ -7,6 +7,13 @@ const frameTimers = new WeakMap<HTMLElement, number>();
 type ReactIconProps = {
   onMouseEnter?: (event: unknown) => void;
   onMouseLeave?: (event: unknown) => void;
+};
+
+type IconAnimationHandlers<T extends HTMLElement> = {
+  onMouseEnter?: MouseEventHandler<T>;
+  onMouseLeave?: MouseEventHandler<T>;
+  onPointerDown?: PointerEventHandler<T>;
+  onPointerCancel?: PointerEventHandler<T>;
 };
 
 function getReactProps(element: HTMLElement): ReactIconProps | null {
@@ -91,26 +98,41 @@ export function pulseChildIcons(container: HTMLElement | null): void {
 }
 
 /**
+ * Composes hover and touch-tap icon animation with existing event handlers on an
+ * interactive element, so consumer callbacks are preserved.
+ */
+export function withIconAnimation<T extends HTMLElement>(
+  handlers: IconAnimationHandlers<T> = {},
+  disabled = false,
+): Required<IconAnimationHandlers<T>> {
+  return {
+    onMouseEnter: (event) => {
+      if (!disabled) triggerChildIcons(event.currentTarget, true);
+      handlers.onMouseEnter?.(event);
+    },
+    onMouseLeave: (event) => {
+      triggerChildIcons(event.currentTarget, false);
+      handlers.onMouseLeave?.(event);
+    },
+    onPointerDown: (event) => {
+      if (!disabled && event.pointerType !== "mouse") {
+        pulseChildIcons(event.currentTarget);
+      }
+      handlers.onPointerDown?.(event);
+    },
+    onPointerCancel: (event) => {
+      if (event.pointerType !== "mouse") {
+        triggerChildIcons(event.currentTarget, false);
+      }
+      handlers.onPointerCancel?.(event);
+    },
+  };
+}
+
+/**
  * Returns hover and touch-tap event handlers that animate any `@animateicons/react`
  * child icons inside an interactive element.
  */
 export function iconAnimationProps<T extends HTMLElement>(disabled = false) {
-  return {
-    onMouseEnter: (event: MouseEvent<T>) => {
-      if (!disabled) triggerChildIcons(event.currentTarget, true);
-    },
-    onMouseLeave: (event: MouseEvent<T>) => {
-      triggerChildIcons(event.currentTarget, false);
-    },
-    onPointerDown: (event: PointerEvent<T>) => {
-      if (!disabled && event.pointerType !== "mouse") {
-        pulseChildIcons(event.currentTarget);
-      }
-    },
-    onPointerCancel: (event: PointerEvent<T>) => {
-      if (event.pointerType !== "mouse") {
-        triggerChildIcons(event.currentTarget, false);
-      }
-    },
-  };
+  return withIconAnimation<T>({}, disabled);
 }

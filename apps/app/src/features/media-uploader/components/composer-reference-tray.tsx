@@ -2,6 +2,7 @@ import { PlusIcon } from "@animateicons/react/lucide";
 import type { FC } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatLocalizedNumber } from "@/shared/utils";
 import { FileManagerUploadStatus } from "@/features/file-manager";
@@ -74,6 +75,7 @@ export const ComposerReferenceTray: FC<Props> = ({
           className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-primary outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={disabled || isFull}
           onClick={onAdd}
+          {...iconAnimationProps(disabled || isFull)}
         >
           <PlusIcon aria-hidden="true" className="size-4" />
           {isFull

@@ -1,10 +1,7 @@
 import { type FC } from "react";
 import { SendIcon } from "@animateicons/react/lucide";
 import { buttonVariants } from "@perpix/ui/components/button";
-import {
-  pulseChildIcons,
-  triggerChildIcons,
-} from "@perpix/ui/lib/icon-animation";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -25,9 +22,7 @@ const AppLayoutSidebarUserActions: FC = () => {
         href={supportUrl}
         rel="noreferrer"
         target="_blank"
-        onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
-        onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-        onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
+        {...iconAnimationProps()}
         className={cn(
           buttonVariants({ variant: "glass", size: "default" }),
           "w-full justify-start gap-2.5 rounded-control px-2.5 text-footnote font-semibold text-sidebar-foreground/90",

@@ -5,6 +5,7 @@ import {
 } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 import { Button, buttonVariants } from "@perpix/ui/components/button";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@/shared/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -38,6 +39,7 @@ export function GalleryHeader({
         <div className="mt-6 flex flex-wrap gap-3 max-md:mt-0 max-md:flex-none max-md:flex-nowrap max-md:gap-2 short:mt-0 short:flex-none short:flex-nowrap short:gap-2">
           <Link
             to="/"
+            {...iconAnimationProps()}
             className={cn(
               buttonVariants(),
               pill,

@@ -5,6 +5,7 @@ import {
   UserIcon,
   XIcon,
 } from "@animateicons/react/lucide";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { APP_ROUTES_KEY } from "@/router/routes";
@@ -30,6 +31,7 @@ export function EntityLink({
     <Link
       to={to}
       title={title ?? label}
+      {...iconAnimationProps()}
       className={cn(
         "inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline",
         mono && "font-mono",
@@ -55,6 +57,7 @@ export function UserLink({ userUuid, label, className }: UserLinkProps) {
     <Link
       to={generatePath(APP_ROUTES_KEY.users.detail.path, { userUuid })}
       title={userUuid}
+      {...iconAnimationProps()}
       className={cn(
         "inline-flex items-center gap-1 rounded-md bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary",
         !label && "font-mono",

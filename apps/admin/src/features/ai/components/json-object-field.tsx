@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDownIcon, CodeIcon } from "@animateicons/react/lucide";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { parseJsonObject } from "../model/json-object";
@@ -43,6 +44,7 @@ export function JsonObjectField({
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={isExpanded}
+            {...iconAnimationProps()}
             className="flex items-center gap-1.5 text-xs font-semibold text-foreground hover:text-primary"
           >
             <CodeIcon className="size-3.5 text-muted-foreground" />

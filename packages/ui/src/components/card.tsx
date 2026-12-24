@@ -3,6 +3,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 const cardVariants = cva(
@@ -94,6 +95,7 @@ function Card({
         "aria-disabled": disabled ? "true" : undefined,
         tabIndex: disabled ? -1 : tabIndex,
         onClick: handleClick,
+        ...(isInteractive ? iconAnimationProps(disabled) : {}),
         className: cn(
           cardVariants({
             variant: resolvedVariant,

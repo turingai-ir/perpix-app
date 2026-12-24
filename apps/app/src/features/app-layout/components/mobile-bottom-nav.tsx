@@ -10,10 +10,6 @@ import {
   BottomNavigationItem,
   BottomNavigationList,
 } from "@perpix/ui/components/bottom-navigation";
-import {
-  pulseChildIcons,
-  triggerChildIcons,
-} from "@perpix/ui/lib/icon-animation";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { preloadRoute } from "@/app/router/route-preload";
 import { useAppTranslate } from "@/shared/hooks";
@@ -68,12 +64,7 @@ export const MobileBottomNav: FC = () => {
             value={href}
             icon={<Icon aria-hidden />}
             label={t(label)}
-            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
-            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-            onPointerDown={(e) => {
-              pulseChildIcons(e.currentTarget);
-              preloadRoute(href);
-            }}
+            onPointerDown={() => preloadRoute(href)}
             render={<RouterLink to={href} prefetch="intent" viewTransition />}
           />
         ))}
@@ -82,9 +73,6 @@ export const MobileBottomNav: FC = () => {
           icon={<MenuIcon aria-hidden />}
           label={t("pages.app.layout.sidebar.toggle.menu")}
           aria-expanded={appLayoutState.isSidebarOpen}
-          onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
-          onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-          onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
           onClick={() =>
             setAppLayoutState((current) => ({
               ...current,

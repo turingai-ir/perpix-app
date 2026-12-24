@@ -8,6 +8,7 @@ import {
 import type { FC } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@/shared/lib/utils";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -53,10 +54,11 @@ export const DeleteButton: FC<{
       type="button"
       aria-label={label ?? t("features.mediaUploader.actions.remove")}
       className={cn(
-        "absolute top-1 end-1 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full outline-none after:absolute after:-inset-1.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-night-foreground",
+        "absolute end-1 top-1 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full outline-none after:absolute after:-inset-1.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-night-foreground",
         variant === "strong" ? "bg-destructive" : "bg-destructive/80",
       )}
       onClick={onClick}
+      {...iconAnimationProps()}
     >
       <XIcon aria-hidden="true" className="size-4 text-background" />
     </button>

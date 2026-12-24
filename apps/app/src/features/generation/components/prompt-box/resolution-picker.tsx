@@ -7,6 +7,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   FormControl,
   FormField,
@@ -107,6 +108,7 @@ export function ResolutionPicker({
                           key={optionValue}
                           type="button"
                           aria-pressed={selected}
+                          {...iconAnimationProps()}
                           className="flex min-h-15 items-center gap-3 rounded-xl px-3 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:bg-muted"
                           data-selected={selected}
                           onClick={() => {

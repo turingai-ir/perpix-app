@@ -8,6 +8,7 @@ import {
   AlertDescription,
 } from "@perpix/ui/components/alert";
 import { Button, buttonVariants } from "@perpix/ui/components/button";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import {
@@ -68,6 +69,7 @@ export const ConnectionsPanel: FC = () => {
         </div>
         <Link
           to={APP_ROUTES_KEY.developers.connect.root.path}
+          {...iconAnimationProps()}
           className={buttonVariants({ variant: "tinted" })}
         >
           <PlusIcon aria-hidden="true" size={16} />

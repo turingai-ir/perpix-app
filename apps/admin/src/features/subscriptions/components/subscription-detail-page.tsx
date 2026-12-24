@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   SparklesIcon,
   UserIcon,
@@ -197,6 +198,7 @@ export function SubscriptionDetailPage() {
                       type="button"
                       onClick={() => handleCopy("uuid", subscription.uuid)}
                       aria-label="کپی شناسه"
+                      {...iconAnimationProps()}
                       className="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "uuid" ? (
@@ -283,6 +285,7 @@ export function SubscriptionDetailPage() {
                         handleCopy("user_uuid", subscription.user_uuid)
                       }
                       aria-label="کپی شناسه کاربر"
+                      {...iconAnimationProps()}
                       className="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (

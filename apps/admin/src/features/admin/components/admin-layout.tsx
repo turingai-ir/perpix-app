@@ -42,6 +42,7 @@ import {
   XIcon,
 } from "@animateicons/react/lucide";
 import { useMutation } from "@tanstack/react-query";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { signOut } from "@/features/auth/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -281,6 +282,7 @@ export function AdminLayout() {
             type="button"
             onClick={() => setNavQuery("")}
             aria-label="پاک کردن جستجو"
+            {...iconAnimationProps()}
             className="absolute end-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground pointer-coarse:size-9"
           >
             <XIcon className="size-3.5" />
@@ -312,6 +314,7 @@ export function AdminLayout() {
                     type="button"
                     onClick={() => toggleSection(sectionKey)}
                     aria-expanded={!isCollapsed}
+                    {...iconAnimationProps()}
                     className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted/60 hover:text-foreground pointer-coarse:min-h-10"
                   >
                     <span>
@@ -335,6 +338,7 @@ export function AdminLayout() {
                         key={path}
                         to={path}
                         onClick={() => onNavigate?.()}
+                        {...iconAnimationProps()}
                         className={({ isActive }) =>
                           `flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors pointer-coarse:min-h-10 ${isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`
                         }

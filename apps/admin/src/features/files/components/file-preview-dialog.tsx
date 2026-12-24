@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { buttonVariants } from "@/components/ui/button";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { useFileDetail } from "../hooks/use-file-detail";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -135,6 +136,7 @@ export function FilePreviewDialog({
                   href={presignedUrls.preview_url}
                   target="_blank"
                   rel="noreferrer"
+                  {...iconAnimationProps()}
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
                     "gap-1.5 text-xs",
@@ -147,6 +149,7 @@ export function FilePreviewDialog({
                 <a
                   href={presignedUrls.download_url}
                   download={fileName}
+                  {...iconAnimationProps()}
                   className={cn(
                     buttonVariants({ variant: "default", size: "sm" }),
                     "gap-1.5 text-xs",

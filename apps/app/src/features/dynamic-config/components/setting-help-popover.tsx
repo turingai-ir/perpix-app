@@ -5,6 +5,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Popover, PopoverContent } from "@perpix/ui/components/popover";
+import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { useAppTranslate } from "@/shared/hooks";
 
 export function SettingHelpPopover({
@@ -61,6 +62,7 @@ export function SettingHelpPopover({
         onBlur={() => setFocused(false)}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
+        {...withIconAnimation()}
       >
         <CircleQuestionMarkIcon aria-hidden="true" className="size-4" />
         {t("pages.generation.image.studio.settings.guide")}

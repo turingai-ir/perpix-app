@@ -9,6 +9,7 @@ import {
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useWallet, useWalletChargeDialog } from "@/features/wallet";
 import { useAppTranslate } from "@/shared/hooks";
@@ -117,6 +118,7 @@ export const DevelopersPage: FC = () => {
             to={to}
             end={to === developers.path}
             viewTransition
+            {...iconAnimationProps()}
             className={TAB_LINK_CLASS}
           >
             <Icon aria-hidden="true" size={16} className="shrink-0" />

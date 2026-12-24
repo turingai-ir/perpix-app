@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   ReceiptIcon,
   CopyIcon,
@@ -138,6 +139,7 @@ export function TransactionsListPage() {
                 type="button"
                 onClick={() => handleCopy(tx.uuid)}
                 aria-label="کپی شناسه"
+                {...iconAnimationProps()}
                 className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (

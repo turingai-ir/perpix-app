@@ -4,7 +4,7 @@ import { useScrollEdgeFade } from "@perpix/ui/hooks/use-scroll-edge-fade";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import {
   pulseChildIcons,
-  triggerChildIcons,
+  withIconAnimation,
 } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
@@ -141,26 +141,10 @@ function ToolbarButton({
       aria-pressed={active || undefined}
       disabled={disabled}
       onClick={handleClick}
-      onMouseEnter={(event) => {
-        if (!disabled) triggerChildIcons(event.currentTarget, true);
-        onMouseEnter?.(event);
-      }}
-      onMouseLeave={(event) => {
-        triggerChildIcons(event.currentTarget, false);
-        onMouseLeave?.(event);
-      }}
-      onPointerDown={(event) => {
-        if (!disabled && event.pointerType !== "mouse") {
-          pulseChildIcons(event.currentTarget);
-        }
-        onPointerDown?.(event);
-      }}
-      onPointerCancel={(event) => {
-        if (event.pointerType !== "mouse") {
-          triggerChildIcons(event.currentTarget, false);
-        }
-        onPointerCancel?.(event);
-      }}
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        Boolean(disabled),
+      )}
       className={cn(
         toolbarButtonVariants({
           variant: variant ?? "plain",
@@ -190,10 +174,23 @@ function ToolbarSeparator({ className, ...props }: ToolbarSeparatorProps) {
 
 type ToolbarLinkProps = ToolbarPrimitive.Link.Props;
 
-function ToolbarLink({ className, ...props }: ToolbarLinkProps) {
+function ToolbarLink({
+  className,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
+  ...props
+}: ToolbarLinkProps) {
   return (
     <ToolbarPrimitive.Link
       data-slot="toolbar-link"
+      {...withIconAnimation({
+        onMouseEnter,
+        onMouseLeave,
+        onPointerDown,
+        onPointerCancel,
+      })}
       className={cn(
         "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-control px-2 text-footnote font-medium text-primary underline-offset-4 focus-ring hover-capable:hover:underline pointer-coarse:min-h-touch",
         className,

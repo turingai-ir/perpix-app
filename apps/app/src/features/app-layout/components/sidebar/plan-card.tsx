@@ -13,6 +13,7 @@ import { Card } from "@perpix/ui/components/card";
 import { Progress } from "@perpix/ui/components/progress";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import {
+  iconAnimationProps,
   pulseChildIcons,
   triggerChildIcons,
 } from "@perpix/ui/lib/icon-animation";
@@ -206,6 +207,7 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
         <button
           type="button"
           onClick={() => openPricingFeature({ kind: "core" })}
+          {...iconAnimationProps()}
           className="flex w-full cursor-pointer items-center justify-between px-1 text-caption font-medium text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-touch"
         >
           <span>{ctaLabel}</span>

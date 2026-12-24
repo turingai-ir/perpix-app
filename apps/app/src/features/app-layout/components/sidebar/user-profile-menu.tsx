@@ -5,10 +5,6 @@ import {
   LogOutIcon,
   UserRoundIcon,
 } from "@animateicons/react/lucide";
-import {
-  pulseChildIcons,
-  triggerChildIcons,
-} from "@perpix/ui/lib/icon-animation";
 import AppLayoutSidebarUserAvatar from "./user-avatar";
 import { IconTile } from "./sidebar-parts";
 
@@ -120,9 +116,6 @@ const AppLayoutSidebarUserProfileMenu: FC = () => {
           <DropdownMenuItem
             className={MENU_ITEM_CLASS}
             onClick={navigateToProfile}
-            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
-            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
           >
             <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
               <UserRoundIcon aria-hidden="true" />
@@ -133,9 +126,6 @@ const AppLayoutSidebarUserProfileMenu: FC = () => {
             <DropdownMenuItem
               className={MENU_ITEM_CLASS}
               onClick={handleOpenPricing}
-              onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
-              onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-              onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
             >
               <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
                 <CrownIcon aria-hidden="true" />
@@ -150,9 +140,6 @@ const AppLayoutSidebarUserProfileMenu: FC = () => {
             )}
             disabled={isSignOutPending}
             onClick={handleSignOut}
-            onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
-            onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-            onPointerDown={(e) => pulseChildIcons(e.currentTarget)}
           >
             <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
               <LogOutIcon aria-hidden="true" />

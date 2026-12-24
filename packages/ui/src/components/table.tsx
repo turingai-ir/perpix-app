@@ -20,6 +20,7 @@ import { Button } from "@perpix/ui/components/button";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 type TableDensity = "compact" | "default" | "comfortable";
@@ -300,6 +301,7 @@ function TableHead({
             triggerHaptic("selection");
             onSort?.();
           }}
+          {...iconAnimationProps()}
           className={cn(
             "inline-flex w-full pressable items-center gap-1 rounded-control font-semibold text-inherit focus-ring transition-colors duration-(--duration-tap) outline-none hover-capable:hover:text-foreground motion-reduce:transition-none pointer-coarse:min-h-touch",
             resolvedAlign === "center" && "justify-center",

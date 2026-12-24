@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   ShieldAlertIcon,
   RotateCcwIcon,
@@ -112,6 +113,7 @@ export function AuditEventsListPage() {
         cell: (item) => (
           <Link
             to={`/users/${item.actor_uuid}`}
+            {...iconAnimationProps()}
             className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
           >
             <UserIcon className="size-3.5 text-muted-foreground" />
@@ -127,6 +129,7 @@ export function AuditEventsListPage() {
         cell: (item) => (
           <Link
             to={`/users/${item.user_uuid}`}
+            {...iconAnimationProps()}
             className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
           >
             <UserIcon className="size-3.5 text-muted-foreground" />

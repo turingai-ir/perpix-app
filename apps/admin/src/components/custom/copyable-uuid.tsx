@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CheckIcon, CopyIcon } from "@animateicons/react/lucide";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@/lib/utils";
 
 interface CopyableUuidProps {
@@ -46,6 +47,7 @@ export function CopyableUuid({
         onClick={copy}
         aria-label="کپی شناسه"
         title="کپی شناسه"
+        {...iconAnimationProps()}
         className="flex size-6 shrink-0 items-center justify-center rounded transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-9"
       >
         {copied ? (

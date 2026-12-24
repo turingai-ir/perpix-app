@@ -14,6 +14,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 export type BottomNavigationLabelMode = "always" | "active" | "never";
@@ -433,6 +434,7 @@ function BottomNavigationItem({
         "aria-disabled": isDisabled ? "true" : undefined,
         tabIndex: isDisabled ? -1 : undefined,
         onClick: handleClick,
+        ...iconAnimationProps(isDisabled),
         ...(href && !isDisabled ? { href } : {}),
         className: cn(
           bottomNavigationItemVariants({ size, variant }),

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { SearchIcon, XIcon } from "@animateicons/react/lucide";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +67,7 @@ export function SearchInput({
           type="button"
           onClick={handleClear}
           aria-label="پاک کردن جستجو"
+          {...iconAnimationProps()}
           className="absolute end-1.5 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none pointer-coarse:size-9"
         >
           <XIcon className="size-3.5" />

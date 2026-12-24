@@ -6,6 +6,7 @@ import {
   SparklesIcon,
 } from "@animateicons/react/lucide";
 import { Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 
 import PreviewLogoStage from "./preview-logo-stage";
 
@@ -33,6 +34,7 @@ const PreviewHero: FC = () => {
           <Link
             data-preview-action
             to={APP_ROUTES_KEY.generation.image.path}
+            {...iconAnimationProps()}
             className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-(image:--brand-gradient) px-6 font-medium text-night-foreground shadow-overlay transition-opacity hover:opacity-90"
           >
             <ImageIcon className="size-5" aria-hidden="true" />
@@ -42,6 +44,7 @@ const PreviewHero: FC = () => {
           <Link
             data-preview-action
             to={APP_ROUTES_KEY.generation.video.path}
+            {...iconAnimationProps()}
             className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-foreground/5 px-6 font-medium transition-colors hover:bg-foreground/10"
           >
             <PlayIcon className="size-5" aria-hidden="true" />

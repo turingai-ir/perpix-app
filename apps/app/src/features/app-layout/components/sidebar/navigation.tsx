@@ -3,10 +3,7 @@ import { NavLink } from "react-router";
 
 import { edition } from "#edition";
 import { Badge } from "@perpix/ui/components/badge";
-import {
-  pulseChildIcons,
-  triggerChildIcons,
-} from "@perpix/ui/lib/icon-animation";
+import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { IconTile } from "./sidebar-parts";
 import { useAppTranslate } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
@@ -51,15 +48,10 @@ const AppLayoutSidebarNavigation: FC = () => {
               viewTransition
               data-tone={tone}
               className={NAV_LINK_CLASS}
-              onMouseEnter={(e) => {
-                triggerChildIcons(e.currentTarget, true);
-                preloadRoute(href);
-              }}
-              onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
-              onPointerDown={(e) => {
-                pulseChildIcons(e.currentTarget);
-                preloadRoute(href);
-              }}
+              {...withIconAnimation({
+                onMouseEnter: () => preloadRoute(href),
+                onPointerDown: () => preloadRoute(href),
+              })}
             >
               <IconTile className={NAV_ICON_CLASS}>
                 <Icon aria-hidden className="size-4.5" />

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
 import { APP_ROUTES_KEY } from "@/router/routes";
 import {
@@ -187,6 +188,7 @@ export function AiTasksListPage() {
           <div className="flex justify-end">
             <Link
               to={`/ai/tasks/${item.uuid}`}
+              {...iconAnimationProps()}
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
                 "h-8 gap-1 text-xs",

@@ -14,6 +14,7 @@ import {
 } from "@perpix/ui/hooks/use-select";
 import { useSelectTypeahead } from "@perpix/ui/hooks/use-select-typeahead";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { cn } from "@perpix/ui/lib/utils";
 
@@ -69,6 +70,10 @@ function SelectTrigger({
   children,
   variant = "default",
   error = false,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   "aria-invalid": ariaInvalid,
   ...props
 }: SelectTriggerProps) {
@@ -80,6 +85,10 @@ function SelectTrigger({
       data-variant={resolvedVariant}
       data-error={error ? "" : undefined}
       aria-invalid={ariaInvalid ?? (error ? true : undefined)}
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        Boolean(props.disabled),
+      )}
       className={cn(
         selectTriggerVariants({ variant: resolvedVariant }),
         error && "border-destructive bg-destructive/8",
@@ -158,10 +167,22 @@ function SelectContent({
 
 type SelectItemProps = SelectPrimitive.Item.Props;
 
-function SelectItem({ className, children, ...props }: SelectItemProps) {
+function SelectItem({
+  className,
+  children,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
+  ...props
+}: SelectItemProps) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        Boolean(props.disabled),
+      )}
       className={cn(
         "relative flex min-h-9 w-full cursor-default items-center rounded-control ps-3 pe-8 text-body focus-ring transition-[background-color,color,transform] duration-(--duration-tap) outline-none select-none active:scale-[0.98] active:bg-primary/15 data-highlighted:bg-primary/10 data-highlighted:text-primary motion-reduce:transition-none forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] pointer-coarse:min-h-touch data-selected:font-semibold data-disabled:pointer-events-none data-disabled:opacity-60",
         className,

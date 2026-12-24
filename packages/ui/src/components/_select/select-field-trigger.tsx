@@ -3,6 +3,7 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { ChevronDownIcon, LoaderCircleIcon, XIcon } from "@animateicons/react/lucide";
 import { Chip } from "@perpix/ui/components/chip";
 import type { SelectOption } from "@perpix/ui/hooks/use-select";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 interface SelectFieldTriggerProps<TValue extends string> {
@@ -120,6 +121,7 @@ export function SelectFieldTrigger<TValue extends string>({
                   onClear();
                   focusTrigger();
                 }}
+                {...iconAnimationProps(disabled)}
                 className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
               >
                 <XIcon className="size-4" aria-hidden="true" />
@@ -131,6 +133,7 @@ export function SelectFieldTrigger<TValue extends string>({
               disabled={disabled}
               aria-label={name}
               aria-labelledby={ariaLabelledBy}
+              {...iconAnimationProps(disabled)}
               className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground outline-none hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
             >
               <ChevronDownIcon
@@ -150,6 +153,7 @@ export function SelectFieldTrigger<TValue extends string>({
             disabled={disabled}
             aria-label={name}
             aria-labelledby={ariaLabelledBy}
+            {...iconAnimationProps(disabled)}
             className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 self-stretch bg-transparent py-1 text-start text-body outline-none"
           >
             {hasSelection ? (
@@ -191,6 +195,7 @@ export function SelectFieldTrigger<TValue extends string>({
                   onClear();
                   focusTrigger();
                 }}
+                {...iconAnimationProps(disabled)}
                 className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
               >
                 <XIcon className="size-4" aria-hidden="true" />
@@ -200,6 +205,7 @@ export function SelectFieldTrigger<TValue extends string>({
                 tabIndex={-1}
                 aria-hidden="true"
                 onClick={() => triggerBtnRef.current?.click()}
+                {...iconAnimationProps(disabled)}
                 className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground focus-ring outline-none hover-capable:hover:text-foreground"
               >
                 <ChevronDownIcon

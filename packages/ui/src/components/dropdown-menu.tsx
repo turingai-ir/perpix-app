@@ -3,10 +3,7 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { CheckIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
-import {
-  pulseChildIcons,
-  triggerChildIcons,
-} from "@perpix/ui/lib/icon-animation";
+import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { cn } from "@perpix/ui/lib/utils";
 
@@ -135,26 +132,10 @@ function DropdownMenuItem({
         if (haptic) triggerHaptic("selection");
         onClick?.(event);
       }}
-      onMouseEnter={(event) => {
-        if (!props.disabled) triggerChildIcons(event.currentTarget, true);
-        onMouseEnter?.(event);
-      }}
-      onMouseLeave={(event) => {
-        triggerChildIcons(event.currentTarget, false);
-        onMouseLeave?.(event);
-      }}
-      onPointerDown={(event) => {
-        if (!props.disabled && event.pointerType !== "mouse") {
-          pulseChildIcons(event.currentTarget);
-        }
-        onPointerDown?.(event);
-      }}
-      onPointerCancel={(event) => {
-        if (event.pointerType !== "mouse") {
-          triggerChildIcons(event.currentTarget, false);
-        }
-        onPointerCancel?.(event);
-      }}
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        Boolean(props.disabled),
+      )}
       className={cn(
         dropdownMenuItemVariants({ variant: resolvedVariant }),
         className,
@@ -174,6 +155,10 @@ function DropdownMenuCheckboxItem({
   children,
   haptic = true,
   onCheckedChange,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   ...props
 }: DropdownMenuCheckboxItemProps) {
   return (
@@ -183,6 +168,10 @@ function DropdownMenuCheckboxItem({
         if (haptic) triggerHaptic("selection");
         onCheckedChange?.(checked, event);
       }}
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        Boolean(props.disabled),
+      )}
       className={cn(
         dropdownMenuItemVariants({ variant: "default" }),
         "pe-8",

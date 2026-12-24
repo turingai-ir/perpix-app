@@ -7,6 +7,7 @@ import {
 import type { FC } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import type { MediaPreviewType, MediaUploadPresentation } from "../model/types";
 import {
   Tooltip,
@@ -52,6 +53,7 @@ export const MediaUploadPlaceholder: FC<MediaUploadPlaceholderProps> = ({
       )}
       disabled={disabled}
       onClick={onClick}
+      {...iconAnimationProps(disabled)}
       data-media-upload-trigger
       data-media-type={previewType}
     >

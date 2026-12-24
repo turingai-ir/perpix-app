@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
 import { APP_ROUTES_KEY } from "@/router/routes";
 import {
@@ -144,6 +145,7 @@ export function ApiTokensListPage() {
         cell: (item) => (
           <Link
             to={`/users/${item.user_uuid}`}
+            {...iconAnimationProps()}
             className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
           >
             <UserIcon className="size-3.5 text-muted-foreground" />

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   WalletIcon,
   UserIcon,
@@ -134,6 +135,7 @@ export function WalletDetailPage() {
                 handleCopy(tx.transaction_uuid, tx.transaction_uuid)
               }
               aria-label="کپی شناسه"
+              {...iconAnimationProps()}
               className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {isCopied ? (
@@ -345,6 +347,7 @@ export function WalletDetailPage() {
                       type="button"
                       onClick={() => handleCopy("user_uuid", wallet.user_uuid)}
                       aria-label="کپی شناسه کاربر"
+                      {...iconAnimationProps()}
                       className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (

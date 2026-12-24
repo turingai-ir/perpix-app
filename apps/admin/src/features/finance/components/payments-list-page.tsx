@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   CreditCardIcon,
   CopyIcon,
@@ -202,6 +203,7 @@ export function PaymentsListPage() {
                 type="button"
                 onClick={() => handleCopy(item.uuid)}
                 aria-label="کپی شناسه"
+                {...iconAnimationProps()}
                 className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
@@ -311,6 +313,7 @@ export function PaymentsListPage() {
         cell: (item) => (
           <Link
             to={`/finance/payments/${item.uuid}`}
+            {...iconAnimationProps()}
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
               "gap-1.5 text-xs",

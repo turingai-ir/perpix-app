@@ -1,5 +1,9 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
+import {
+  pulseChildIcons,
+  withIconAnimation,
+} from "@perpix/ui/lib/icon-animation";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
@@ -43,12 +47,25 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      onClick={(event) => {
+        if (!props.disabled) pulseChildIcons(event.currentTarget);
+        onClick?.(event);
+      }}
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        Boolean(props.disabled),
+      )}
       {...props}
     />
   );

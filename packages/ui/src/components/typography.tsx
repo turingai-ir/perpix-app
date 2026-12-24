@@ -4,6 +4,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { CheckIcon, CopyIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 const typographyVariants = cva("m-0", {
@@ -319,6 +320,7 @@ function TypographyCode({
         type="button"
         aria-label={copied ? (copiedLabel ?? copyLabel) : copyLabel}
         onClick={handleCopy}
+        {...iconAnimationProps()}
         className="relative inline-flex size-8 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors duration-(--duration-tap) hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
       >
         {copied ? (

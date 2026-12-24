@@ -1,6 +1,7 @@
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
 const toggleVariants = cva(
@@ -53,6 +54,10 @@ function Toggle({
   shape = "rounded",
   haptic = true,
   onPressedChange,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerCancel,
   ...props
 }: ToggleProps) {
   const resolvedVariant = variant ?? "default";
@@ -65,6 +70,10 @@ function Toggle({
         if (haptic) triggerHaptic("selection");
         onPressedChange?.(pressed, event);
       }}
+      {...withIconAnimation(
+        { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
+        Boolean(props.disabled),
+      )}
       className={cn(
         toggleVariants({ variant: resolvedVariant, size, shape }),
         className,
