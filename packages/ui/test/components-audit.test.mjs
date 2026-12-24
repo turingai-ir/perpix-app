@@ -10,6 +10,7 @@ const stylesDir = path.resolve(__dirname, "../src/styles");
 
 const REQUIRED_COMPONENTS = [
   "accordion.tsx",
+  "action-tile.tsx",
   "alert-dialog.tsx",
   "alert.tsx",
   "avatar.tsx",
@@ -27,6 +28,7 @@ const REQUIRED_COMPONENTS = [
   "dropdown-menu.tsx",
   "input.tsx",
   "link.tsx",
+  "list.tsx",
   "popover.tsx",
   "progress.tsx",
   "radio-group.tsx",

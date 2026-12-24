@@ -12,12 +12,14 @@ import {
   VolumeXIcon,
 } from "@animateicons/react/lucide";
 
+import { ActionTile } from "@perpix/ui/components/action-tile";
+import { List, ListButton, ListSwitch } from "@perpix/ui/components/list";
+import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import type { ClipActions } from "../hooks/use-clip-actions";
 import { canSplitAt } from "../model/clip-edits";
 import type { DesignObject } from "../objects/registry";
 import { ResponsivePanel } from "./responsive-panel";
-import { ToolRow, ToolTile } from "./tool-tile";
 
 interface EditToolsPanelProps {
   open: boolean;
@@ -36,7 +38,7 @@ interface EditToolsPanelProps {
   onDelete: () => void;
 }
 
-/** Everything that can be done to one object: the common tools as tiles, the exact ones as rows under them. */
+/** Everything that can be done to one object: actions as tiles, settings as rows, deleting apart. */
 export function EditToolsPanel({
   open,
   onOpenChange,
@@ -70,96 +72,110 @@ export function EditToolsPanel({
     >
       <div className="flex flex-col gap-block">
         {target ? (
-          <div className="grid grid-cols-3 gap-2">
-            <ToolTile
+          // As many columns as there are tiles, so no row is left half empty.
+          <div
+            className={cn("grid gap-2", video ? "grid-cols-4" : "grid-cols-3")}
+          >
+            <ActionTile
               icon={<ScissorsIcon aria-hidden />}
-              // The key is worth naming only where there is a keyboard.
-              label={t(
-                `features.studio.timeline.${md ? "split" : "splitShort"}`,
-              )}
               disabled={!canSplitAt(target, playheadTime)}
               onClick={closeThen(clipActions.split)}
-            />
-            <ToolTile
+            >
+              {/* The key is worth naming only where there is a keyboard. */}
+              {t(`features.studio.timeline.${md ? "split" : "splitShort"}`)}
+            </ActionTile>
+            <ActionTile
               icon={<CopyIcon aria-hidden />}
-              label={t("features.studio.timeline.duplicateShort")}
               onClick={closeThen(clipActions.duplicate)}
-            />
-            <ToolTile
+            >
+              {t("features.studio.timeline.duplicateShort")}
+            </ActionTile>
+            <ActionTile
               icon={<SparklesIcon aria-hidden />}
-              label={t("features.studio.animation.title")}
               onClick={closeThen(onOpenAnimation)}
-            />
-            {video?.hasAudio ? (
-              <ToolTile
-                icon={
-                  muted ? (
-                    <VolumeXIcon aria-hidden />
-                  ) : (
-                    <Volume2Icon aria-hidden />
-                  )
-                }
-                label={t(`features.studio.video.${muted ? "soundOn" : "mute"}`)}
-                active={muted}
-                onClick={closeThen(onToggleMute)}
-              />
-            ) : null}
+            >
+              {t("features.studio.animation.title")}
+            </ActionTile>
             {video ? (
-              <ToolTile
+              <ActionTile
                 icon={<MoveIcon aria-hidden />}
-                label={t("features.studio.video.moveShort")}
-                active={moving}
+                pressed={moving}
                 onClick={closeThen(onToggleMove)}
-              />
-            ) : null}
-            {video && clipActions.restore ? (
-              <ToolTile
-                icon={<RotateCcwIcon aria-hidden />}
-                label={t("features.studio.timeline.restoreShort")}
-                onClick={closeThen(clipActions.restore)}
-              />
+              >
+                {t("features.studio.video.moveShort")}
+              </ActionTile>
             ) : null}
           </div>
         ) : null}
-        <div className="flex flex-col">
-          {target ? (
-            <ToolRow
-              icon={<ClockIcon aria-hidden />}
-              label={t("features.studio.edit.timing")}
-              onClick={closeThen(onOpenTiming)}
-            />
+        <List variant="subtle">
+          {video?.hasAudio ? (
+            <ListSwitch
+              icon={
+                muted ? (
+                  <VolumeXIcon aria-hidden />
+                ) : (
+                  <Volume2Icon aria-hidden />
+                )
+              }
+              checked={!muted}
+              onCheckedChange={onToggleMute}
+            >
+              {t("features.studio.video.sound")}
+            </ListSwitch>
           ) : null}
-          <ToolRow
+          {target ? (
+            <ListButton
+              icon={<ClockIcon aria-hidden />}
+              navigates
+              onClick={closeThen(onOpenTiming)}
+            >
+              {t("features.studio.edit.timing")}
+            </ListButton>
+          ) : null}
+          <ListButton
             icon={<FilmIcon aria-hidden />}
-            label={t(
+            onClick={closeThen(onToggleTimeline)}
+          >
+            {t(
               `features.studio.${timelineOpen ? "timeline.close" : "edit.openTimeline"}`,
             )}
-            active={timelineOpen}
-            onClick={closeThen(onToggleTimeline)}
-          />
+          </ListButton>
           {target && clipActions.canRaise ? (
-            <ToolRow
+            <ListButton
               icon={<LayersIcon aria-hidden />}
-              label={t("features.studio.timeline.raise")}
               onClick={closeThen(clipActions.raise)}
-            />
+            >
+              {t("features.studio.timeline.raise")}
+            </ListButton>
           ) : null}
           {target && clipActions.canLower ? (
-            <ToolRow
+            <ListButton
               icon={<LayersIcon aria-hidden />}
-              label={t("features.studio.timeline.lower")}
               onClick={closeThen(clipActions.lower)}
-            />
+            >
+              {t("features.studio.timeline.lower")}
+            </ListButton>
           ) : null}
-          {target ? (
-            <ToolRow
+          {video && clipActions.restore ? (
+            <ListButton
+              icon={<RotateCcwIcon aria-hidden />}
+              onClick={closeThen(clipActions.restore)}
+            >
+              {t("features.studio.timeline.restoreShort")}
+            </ListButton>
+          ) : null}
+        </List>
+        {target ? (
+          <List variant="subtle">
+            <ListButton
               destructive
               icon={<TrashIcon aria-hidden />}
-              label={t("features.studio.editor.delete")}
               onClick={closeThen(onDelete)}
-            />
-          ) : null}
-        </div>
+            >
+              {t("features.studio.editor.delete")}
+            </ListButton>
+          </List>
+        ) : null}
       </div>
     </ResponsivePanel>
   );

@@ -149,7 +149,7 @@ test("a video whose file this device no longer has is picked again, and plays fr
   await expect(relink).toBeHidden();
   await expectKept(page, browserName, "m1");
   await openEditTools(page);
-  await expect(page.getByRole("button", { name: "بی‌صدا کردن" })).toBeVisible();
+  await expect(page.getByRole("switch", { name: "صدای ویدیو" })).toBeChecked();
 });
 
 test("picking a different video when re-selecting a missing file deletes the old video and adds the new one", async ({
@@ -193,7 +193,7 @@ test("picking a different video when re-selecting a missing file deletes the old
   await expect(relink).toBeHidden();
   await expect(page.getByText("این همان ویدیوی قبلی نیست.")).toHaveCount(0);
   await openEditTools(page);
-  await expect(page.getByRole("button", { name: "بی‌صدا کردن" })).toBeVisible();
+  await expect(page.getByRole("switch", { name: "صدای ویدیو" })).toBeChecked();
 
   await expect.poll(() => saved.length).toBeGreaterThan(0);
   const document = saved.at(-1)?.document as {
@@ -215,6 +215,21 @@ test("picking a different video when re-selecting a missing file deletes the old
   expect(document.objects[0]?.id).not.toBe("v1");
   expect(document.objects[0]?.mediaId).not.toBe("m1");
   await expectKept(page, browserName, String(document.objects[0]?.mediaId));
+});
+
+test("a video's sound is switched off and on in the edit menu, which stays open", async ({
+  page,
+}) => {
+  await openEditor(page);
+  await addVideo(page);
+  await openEditTools(page);
+  const sound = page.getByRole("switch", { name: "صدای ویدیو" });
+  await expect(sound).toBeChecked();
+  // The whole row can be tapped, not only the switch.
+  await page.getByText("صدای ویدیو").click();
+  await expect(sound).not.toBeChecked();
+  await sound.click();
+  await expect(sound).toBeChecked();
 });
 
 test("an export of a design with a video has the video's sound", async ({

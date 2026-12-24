@@ -144,6 +144,8 @@ export { Popover, PopoverContent, PopoverTrigger };
 
 | Component | Features & Complete Contract |
 |---|---|
+| `action-tile` | One action in a grid of a few (icon over a short name), all of the same weight. `pressed` only for a mode that stays on. A setting that is on or off is a `ListSwitch`, not a tile. |
+| `list` | Rows that belong together (`flat`/`subtle`): `ListButton` (`icon`, `description`, `navigates`, `destructive`) and `ListSwitch` (named after the setting, whole row tappable). |
 | `button` | Variants: `glass`, `tinted` (primary), `brand` (hero gradient), `success`, `destructive`, `outline`, `subtle`, `plain`. Shapes: `rounded`, `pill`. Sizes: `xs`–`xl`, `icon-xs`–`icon-xl`. Features: `loading`, `loadingText`, `haptic` (light/medium), coarse-pointer 40px hit targets. |
 | `card` | Solid (`default` `bg-card shadow-raised`), `subtle`, `outline`, `glass`/`flat` surfaces, compound parts (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardMedia`, `CardFooter`), `interactive`, `selected`, `disabled`, `useRender`. |
 | `toast` | Stacked deck collapse (`stacked`), pause on hover, visual countdown bar (`ToastProgress`), exit transitions (`data-[ending-style]`), drop-in `<Toaster />`, and imperative API: `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.promise()`, `toast.dismiss()`. |

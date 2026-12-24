@@ -5,9 +5,9 @@ import {
   VideoIcon,
 } from "@animateicons/react/lucide";
 
+import { ActionTile } from "@perpix/ui/components/action-tile";
 import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "./responsive-panel";
-import { ToolTile } from "./tool-tile";
 
 const KINDS = [
   { kind: "video", Icon: VideoIcon, label: "features.studio.add.video" },
@@ -43,15 +43,16 @@ export function AddToolsPanel({
     >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {KINDS.map(({ kind, Icon, label }) => (
-          <ToolTile
+          <ActionTile
             key={kind}
             icon={<Icon aria-hidden />}
-            label={t(label)}
             onClick={() => {
               onOpenChange(false);
               onAddKind(kind);
             }}
-          />
+          >
+            {t(label)}
+          </ActionTile>
         ))}
       </div>
     </ResponsivePanel>
