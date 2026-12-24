@@ -36,7 +36,11 @@ export const ChallengeStartForm: FC<ChallengeStartFormProps> = ({
       description={t("pages.auth.login.description")}
     >
       <Form {...form}>
-        <form ref={formElement} onSubmit={submit} className="space-y-8">
+        <form
+          ref={formElement}
+          onSubmit={submit}
+          className="flex flex-col gap-5 short:gap-3"
+        >
           <AuthField
             name="phone_number"
             label={t("features.auth.login.phoneLabel")}

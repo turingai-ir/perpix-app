@@ -65,7 +65,7 @@ export const LoginForm: FC<LoginFormProps> = ({
       }
     >
       <Form {...form}>
-        <form onSubmit={submit} className="space-y-8">
+        <form onSubmit={submit} className="flex flex-col gap-5 short:gap-3">
           <AuthField
             name="password"
             label={t("features.auth.login.passwordLabel")}

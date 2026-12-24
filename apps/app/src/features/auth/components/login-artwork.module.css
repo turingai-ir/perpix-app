@@ -2,7 +2,7 @@
 .artwork {
   position: absolute;
   inset: 0 0 auto;
-  height: clamp(300px, 33vw, 450px);
+  height: min(clamp(300px, 33vw, 450px), 39dvh);
   overflow: hidden;
   pointer-events: auto;
   perspective: 900px;

@@ -48,8 +48,8 @@ export function GalleryViewerFooter(props: Props) {
           className="min-w-18 text-center text-xs text-night-foreground/62 tabular-nums"
         >
           {t("pages.gallery.studio.position", {
-            current: props.index + 1,
-            total: props.total,
+            current: (props.index + 1).toLocaleString("fa-IR"),
+            total: props.total.toLocaleString("fa-IR"),
           })}
         </span>
         <Button

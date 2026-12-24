@@ -103,8 +103,8 @@ test("keeps the gallery brand inside its slot around the mobile breakpoint", asy
 
   for (const { width, visible } of [
     { width: 430, visible: false },
-    { width: 431, visible: true },
-    { width: 480, visible: true },
+    { width: 767, visible: false },
+    { width: 768, visible: true },
   ]) {
     await page.setViewportSize({ width, height: 812 });
 

@@ -50,13 +50,21 @@ export function StudioScreen({
   onBackdropPointerDown,
   children,
 }: StudioScreenProps) {
-  const { md } = useViewportBreakpoint();
+  const { md, short } = useViewportBreakpoint();
   const keyboard = useKeyboardViewport();
   /** A phone with the keyboard up: only the canvas and the field being typed in fit, so the bars step aside. */
-  const typing = fill && keyboard.open && !md;
+  const typing = fill && keyboard.open && (!md || short);
+  /** A phone on its side has little height and spare width: the dock stands beside the canvas, not under it. */
+  const sideDock = fill && short && !unifiedPanel;
+  /** The open timeline would leave the canvas no height there, so it takes the other side of the screen. */
+  const sideTray = fill && short && unifiedPanel && Boolean(panel);
   let paddingBottom: string | undefined;
   if (typing) {
     paddingBottom = "4.5rem";
+  } else if (sideDock) {
+    paddingBottom = `calc(env(safe-area-inset-bottom) + ${panel ? panelHeight + 16 : 12}px)`;
+  } else if (sideTray) {
+    paddingBottom = "calc(env(safe-area-inset-bottom) + 12px)";
   } else if (fill && panel) {
     paddingBottom = `calc(env(safe-area-inset-bottom) + 4.75rem + ${panelHeight + 8}px)`;
   }
@@ -70,13 +78,13 @@ export function StudioScreen({
       <header
         hidden={typing}
         className={cn(
-          "absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg",
+          "absolute inset-x-0 top-0 z-10 px-inset pt-[calc(env(safe-area-inset-top)+0.75rem)] md:px-inset-lg short:pt-[calc(env(safe-area-inset-top)+0.25rem)]",
           fill && "pointer-events-none",
         )}
       >
         <div
           className={cn(
-            "mx-auto flex max-w-6xl items-center gap-1.5 rounded-full glass p-1.5 sm:gap-block sm:px-3 sm:py-2",
+            "mx-auto flex max-w-6xl items-center gap-1.5 rounded-full glass p-1.5 sm:gap-block sm:px-3 sm:py-2 short:py-1",
             fill && "pointer-events-auto",
           )}
         >
@@ -116,7 +124,9 @@ export function StudioScreen({
           ...(typing ? { paddingTop: "0.5rem" } : null),
         }}
         className={cn(
-          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+4rem)] md:px-inset-lg md:pt-[calc(env(safe-area-inset-top)+5.25rem)]",
+          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+4rem)] md:px-inset-lg md:pt-[calc(env(safe-area-inset-top)+5.25rem)] short:pt-[calc(env(safe-area-inset-top)+3.75rem)]",
+          sideDock && "pe-28!",
+          sideTray && "pe-[calc(58%+1.5rem)]!",
           fill
             ? "overflow-clip pb-[calc(env(safe-area-inset-bottom)+4.75rem)]"
             : "overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",
@@ -130,14 +140,19 @@ export function StudioScreen({
         <footer
           hidden={typing}
           className={cn(
-            "absolute inset-x-0 bottom-0 z-10 px-inset pb-[calc(env(safe-area-inset-bottom)+0.75rem)]",
+            "absolute inset-x-0 bottom-0 z-10 px-inset pb-[calc(env(safe-area-inset-bottom)+0.75rem)] short:pb-[calc(env(safe-area-inset-bottom)+0.25rem)]",
             fill && "pointer-events-none",
             !fill && "md:hidden",
           )}
         >
           {fill ? (
             unifiedPanel && panel ? (
-              <div className="pointer-events-auto mx-auto flex max-w-6xl flex-col overflow-hidden rounded-panel glass shadow-popover">
+              <div
+                className={cn(
+                  "pointer-events-auto mx-auto flex max-w-6xl flex-col overflow-hidden rounded-panel glass shadow-popover",
+                  sideTray && "me-0 w-[58%]",
+                )}
+              >
                 {panel}
                 <div className="flex justify-center border-t border-foreground/[0.08] py-1">
                   {footer}
@@ -146,9 +161,19 @@ export function StudioScreen({
             ) : (
               <div className="mx-auto flex max-w-6xl flex-col gap-2">
                 {panel ? (
-                  <div className="pointer-events-auto">{panel}</div>
+                  <div
+                    className={cn("pointer-events-auto", sideDock && "me-28")}
+                  >
+                    {panel}
+                  </div>
                 ) : null}
-                <div className="flex justify-center">
+                <div
+                  className={
+                    sideDock
+                      ? "absolute end-inset bottom-[calc(env(safe-area-inset-bottom)+0.25rem)] flex max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-4rem)] overflow-y-auto overscroll-contain [&_[data-slot=toolbar]>div]:flex-col [&_[data-slot=toolbar]>div]:items-stretch"
+                      : "flex justify-center"
+                  }
+                >
                   <div className="pointer-events-auto inline-flex max-w-full">
                     {footer}
                   </div>

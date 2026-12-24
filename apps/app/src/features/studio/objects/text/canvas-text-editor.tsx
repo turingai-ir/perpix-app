@@ -72,7 +72,7 @@ export function CanvasTextEditor({
         ref={textareaRef}
         dir="auto"
         aria-label={t("features.studio.editor.textLabel")}
-        placeholder={t("features.studio.editor.saveText")}
+        placeholder={t("features.studio.editor.textPlaceholder")}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => finish(true)}

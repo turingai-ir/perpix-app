@@ -22,29 +22,31 @@ export const ProfileHeader: FC<ProfileHeaderProps> = ({ user }) => {
   const displayName = user.name?.trim() || t("pages.profile.settings.unnamed");
 
   return (
-    <Card padding="lg" className="flex-row items-center gap-4">
+    <Card className="flex-row items-center gap-4">
       <Avatar size="xl" name={displayName} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Typography variant="title-2" lineClamp={1} render={<p />}>
           {displayName}
         </Typography>
-        <Typography
-          variant="subhead"
-          tone="muted"
-          render={<p dir="ltr" className="text-start" />}
-        >
-          {user.phone_number}
-        </Typography>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Typography
+            variant="subhead"
+            tone="muted"
+            render={<p dir="ltr" className="text-start" />}
+          >
+            {user.phone_number}
+          </Typography>
+          {user.is_verified ? (
+            <Badge
+              variant="default"
+              className="border border-success/25 bg-success/15 text-success"
+            >
+              <BadgeCheckIcon aria-hidden="true" className="size-4" />
+              {t("pages.profile.settings.verified")}
+            </Badge>
+          ) : null}
+        </div>
       </div>
-      {user.is_verified ? (
-        <Badge
-          variant="default"
-          className="border border-success/25 bg-success/15 text-success"
-        >
-          <BadgeCheckIcon aria-hidden="true" className="size-4" />
-          {t("pages.profile.settings.verified")}
-        </Badge>
-      ) : null}
     </Card>
   );
 };

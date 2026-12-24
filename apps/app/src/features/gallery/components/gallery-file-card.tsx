@@ -72,9 +72,14 @@ export const GalleryFileCard = memo(function GalleryFileCard({
       <div
         className={cn(cardBodyClass, compact && "max-[430px]:justify-center")}
       >
-        <div className={cn("min-w-0", compact && "max-[430px]:hidden")}>
+        <div
+          className={cn(
+            "min-w-0 max-md:contents",
+            compact && "max-[430px]:hidden",
+          )}
+        >
           <h2
-            className="overflow-hidden text-subhead leading-[1.65] font-[620] text-ellipsis whitespace-nowrap text-foreground/92 max-[430px]:max-w-[16ch]"
+            className="overflow-hidden text-subhead leading-[1.65] font-[620] text-ellipsis whitespace-nowrap text-foreground/92 max-md:w-full"
             dir="auto"
             title={name}
           >

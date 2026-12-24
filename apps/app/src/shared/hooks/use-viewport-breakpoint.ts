@@ -6,6 +6,8 @@ const BREAKPOINTS = {
   lg: "(min-width: 64rem)",
   xl: "(min-width: 80rem)",
   "2xl": "(min-width: 96rem)",
+  /** A phone on its side; the same query as the `short:` variant in the UI kit. */
+  short: "(max-height: 30rem) and (orientation: landscape)",
 } as const;
 
 type BreakpointKey = keyof typeof BREAKPOINTS;
@@ -20,6 +22,7 @@ export function getViewportBreakpoints(): Record<BreakpointKey, boolean> {
       lg: false,
       xl: false,
       "2xl": false,
+      short: false,
     };
   }
 
@@ -28,6 +31,7 @@ export function getViewportBreakpoints(): Record<BreakpointKey, boolean> {
   const lg = window.matchMedia(BREAKPOINTS.lg).matches;
   const xl = window.matchMedia(BREAKPOINTS.xl).matches;
   const xxl = window.matchMedia(BREAKPOINTS["2xl"]).matches;
+  const short = window.matchMedia(BREAKPOINTS.short).matches;
 
   if (
     lastMatches &&
@@ -35,12 +39,13 @@ export function getViewportBreakpoints(): Record<BreakpointKey, boolean> {
     lastMatches.md === md &&
     lastMatches.lg === lg &&
     lastMatches.xl === xl &&
-    lastMatches["2xl"] === xxl
+    lastMatches["2xl"] === xxl &&
+    lastMatches.short === short
   ) {
     return lastMatches;
   }
 
-  lastMatches = { sm, md, lg, xl, "2xl": xxl };
+  lastMatches = { sm, md, lg, xl, "2xl": xxl, short };
   return lastMatches;
 }
 
@@ -50,6 +55,7 @@ const getServerSnapshots = () => ({
   lg: false,
   xl: false,
   "2xl": false,
+  short: false,
 });
 
 const subscribe = (callback: () => void) => {

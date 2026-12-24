@@ -122,7 +122,10 @@ export const ChallengeCompleteForm: FC<ChallengeCompleteFormProps> = ({
       }
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col gap-4"
+        >
           <OtpField />
           <NewPasswordFields
             passwordName="password"

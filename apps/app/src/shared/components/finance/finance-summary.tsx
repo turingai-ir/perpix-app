@@ -32,7 +32,7 @@ export function FinanceSummary({
 }) {
   return (
     <section
-      className={cn("grid gap-3 sm:grid-cols-3", className)}
+      className={cn("grid grid-cols-3 gap-2 sm:gap-3", className)}
       aria-label={items[0]?.label}
     >
       {items.map(({ label, value, unit, icon: Icon, tone }) => (
@@ -40,11 +40,11 @@ export function FinanceSummary({
           key={label}
           render={<article />}
           padding="sm"
-          className="min-w-0 flex-row items-center gap-3"
+          className="min-w-0 gap-2 sm:flex-row sm:items-center sm:gap-3"
         >
           <span
             className={cn(
-              "grid size-11 flex-none place-items-center rounded-control [&_svg]:size-5",
+              "grid size-8 flex-none place-items-center rounded-control sm:size-11 [&_svg]:size-4 sm:[&_svg]:size-5",
               TONE_ICON_CLASS[tone],
             )}
             aria-hidden="true"
@@ -52,8 +52,10 @@ export function FinanceSummary({
             <Icon />
           </span>
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="text-footnote text-muted-foreground">{label}</span>
-            <strong className="flex min-w-0 items-baseline gap-1.5 text-title-3 tabular-nums">
+            <span className="text-caption text-muted-foreground sm:text-footnote">
+              {label}
+            </span>
+            <strong className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-headline tabular-nums sm:text-title-3">
               <bdi className="wrap-anywhere">{value}</bdi>
               {unit ? (
                 <small className="text-footnote font-normal whitespace-nowrap text-muted-foreground">

@@ -21,10 +21,10 @@ const AppLayoutSidebarContent: FC<AppLayoutSidebarContentProps> = ({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <div className="relative z-1 flex h-full w-full min-w-0 flex-col gap-3 overflow-hidden p-3 [font-feature-settings:'ss01','ss02']">
+    <div className="relative z-1 flex h-full w-full min-w-0 flex-col gap-3 overflow-hidden p-3 [font-feature-settings:'ss01','ss02'] [@media(max-height:37.5rem)]:overflow-y-auto [@media(max-height:37.5rem)]:overscroll-contain">
       <nav
         aria-label={t("pages.app.layout.sidebar.toggle.menu")}
-        className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain"
+        className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain [@media(max-height:37.5rem)]:flex-none [@media(max-height:37.5rem)]:overflow-visible"
       >
         <div className="shrink-0">
           <AppLayoutSidebarNavigation />

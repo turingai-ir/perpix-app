@@ -33,5 +33,5 @@ export function GalleryCardShell({
 }
 
 export const cardBodyClass =
-  "flex min-h-16 min-w-0 items-center justify-between gap-2 py-[0.65rem] ps-[0.7rem] pe-[0.85rem] max-md:min-h-[3.6rem] max-md:p-2";
+  "flex min-h-16 min-w-0 items-center justify-between gap-2 py-[0.65rem] ps-[0.7rem] pe-[0.85rem] max-md:min-h-[3.6rem] max-md:flex-wrap max-md:gap-x-1 max-md:gap-y-0 max-md:p-2";
 export const cardFactsClass = "px-[0.7rem] pb-3";

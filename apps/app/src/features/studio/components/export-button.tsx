@@ -23,7 +23,7 @@ export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
         variant="tinted"
         shape="pill"
         aria-label={t("features.studio.export.start")}
-        className="shrink-0 gap-1.5 px-3.5"
+        className="shrink-0 gap-1.5 px-3.5 max-[22rem]:px-3 max-[22rem]:[&_svg]:hidden"
         onClick={onOpen}
       >
         <DownloadIcon aria-hidden />

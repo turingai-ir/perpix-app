@@ -47,7 +47,10 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator("[data-login-artwork]")).toBeVisible();
+    // A phone on its side only has room for the form.
+    await expect(page.locator("[data-login-artwork]")).toBeVisible({
+      visible: viewport.height > viewport.width || viewport.width > 1000,
+    });
     await expect(
       page.getByRole("textbox", { name: "شماره موبایل" }),
     ).toBeVisible();

@@ -31,11 +31,17 @@ export const OtpField: FC = () => {
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
+            containerClassName="w-full"
             {...field}
           >
-            <InputOTPGroup dir="ltr">
+            <InputOTPGroup dir="ltr" className="w-full">
               {OTP_SLOTS.map((index) => (
-                <InputOTPSlot key={index} index={index} data-otp-slot />
+                <InputOTPSlot
+                  key={index}
+                  index={index}
+                  data-otp-slot
+                  className="h-12 w-auto flex-1 border-foreground/25 bg-card text-title-3 font-semibold"
+                />
               ))}
             </InputOTPGroup>
           </InputOTP>

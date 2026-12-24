@@ -1,5 +1,16 @@
 /* Maps tokens to Tailwind utilities (@theme) and shared variants. */
 @custom-variant hover-capable (@media (hover: hover) and (pointer: fine));
+/*
+ * A phone on its side: wide enough for tablet breakpoints, but with room for one bar only. `html` makes it win
+ * over `sm:`/`md:`, which match there too.
+ */
+@custom-variant short {
+  @media (max-height: 30rem) and (orientation: landscape) {
+    html & {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);

@@ -101,7 +101,7 @@ export function TimelineHeader({
         <PlaybackSpeedButton playhead={playhead} />
       </div>
       <div className="flex min-w-0 items-center gap-1">
-        <div className="hidden items-center gap-1 sm:flex">
+        <div className="hidden items-center gap-1 sm:flex short:hidden">
           <Tool
             label={key("zoomOut")}
             disabled={zoom <= MIN_ZOOM}

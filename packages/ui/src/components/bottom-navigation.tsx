@@ -51,7 +51,7 @@ const bottomNavigationVariants = cva(
         flat: "rounded-full glass-flat shadow-overlay",
         solid: "rounded-full bg-card text-card-foreground shadow-raised",
         docked:
-          "max-w-none rounded-t-panel rounded-b-none border-b-0 glass px-2 shadow-overlay",
+          "max-w-none rounded-t-panel rounded-b-none border-b-0 glass px-2 shadow-overlay short:px-[max(env(safe-area-inset-left),0.5rem)]",
       },
       size: {
         xs: "p-0",
@@ -106,14 +106,14 @@ const bottomNavigationVariants = cva(
 );
 
 const bottomNavigationListVariants = cva(
-  "relative flex w-full items-stretch justify-center gap-0",
+  "relative mx-auto flex w-full max-w-md items-stretch justify-center gap-0",
   {
     variants: {
       size: {
         xs: "h-9 pointer-coarse:min-h-touch",
         sm: "h-10 pointer-coarse:min-h-touch",
         default: "h-12",
-        lg: "h-14",
+        lg: "h-14 short:h-10",
       },
     },
     defaultVariants: {
@@ -330,7 +330,7 @@ const bottomNavigationItemVariants = cva(
         xs: "min-h-9 gap-0 p-0 text-caption",
         sm: "min-h-10 gap-0 p-0 text-caption",
         default: "min-h-12 gap-0 p-0 text-caption",
-        lg: "min-h-14 gap-1 p-0 text-footnote",
+        lg: "min-h-14 gap-1 p-0 text-footnote short:min-h-10 short:flex-row short:gap-2",
       },
       variant: {
         glass: "",

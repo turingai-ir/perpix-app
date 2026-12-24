@@ -74,16 +74,19 @@ export function ResponsivePanel({
           closeLabel={label}
           size={size}
           scrim={!docked && !keepsCanvas}
-          className={
-            docked
-              ? "top-4 bottom-4 left-auto right-auto start-4 h-auto max-h-[calc(100dvh-2rem)] w-[min(25rem,calc(100vw-2rem))] max-w-none translate-x-0 translate-y-0"
-              : undefined
-          }
+          className={cn(
+            // A phone on its side: as much of the height as there is, for the body.
+            "short:max-h-[calc(100dvh-1rem)] short:max-w-2xl",
+            docked &&
+              "start-4 top-4 right-auto bottom-4 left-auto h-auto max-h-[calc(100dvh-2rem)] w-[min(25rem,calc(100vw-2rem))] max-w-none translate-x-0 translate-y-0",
+          )}
         >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description ? (
-              <DialogDescription>{description}</DialogDescription>
+              <DialogDescription className="short:sr-only">
+                {description}
+              </DialogDescription>
             ) : null}
           </DialogHeader>
           {children ? <DialogBody>{children}</DialogBody> : null}

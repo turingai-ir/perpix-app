@@ -39,7 +39,7 @@ export const AuthProgress: FC<AuthProgressProps> = ({
   isFirstStep,
 }) => (
   <div
-    className="mb-6 flex items-center gap-3 text-xs font-semibold"
+    className="mb-5 flex items-center gap-3 text-xs font-semibold short:hidden max-md:[@media(max-height:37.5rem)]:hidden [html[data-keyboard]_&]:max-lg:hidden"
     aria-label={label}
   >
     <Step state={isFirstStep ? "current" : "done"} {...firstStep} />
