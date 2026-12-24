@@ -37,9 +37,7 @@ export function GallerySortSelect({
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent
-          className="min-w-(--anchor-width) rounded-2xl border border-glass-edge bg-glass-strong bg-[linear-gradient(135deg,color-mix(in_oklch,var(--night-foreground)_10%,transparent),transparent_46%)] p-[0.3rem] shadow-modal inset-shadow-highlight"
-        >
+        <SelectContent className="min-w-(--anchor-width) rounded-2xl border border-glass-edge bg-glass-strong bg-[linear-gradient(135deg,color-mix(in_oklch,var(--night-foreground)_10%,transparent),transparent_46%)] p-[0.3rem] shadow-modal inset-shadow-highlight">
           {items.map((item) => (
             <SelectItem
               key={item.value}

@@ -24,7 +24,12 @@ export function LoginActions({
       >
         {t("features.auth.login.forgotPassword")}
       </Button>
-      <Button type="button" variant="plain" disabled={disabled} onClick={onBack}>
+      <Button
+        type="button"
+        variant="plain"
+        disabled={disabled}
+        onClick={onBack}
+      >
         {t("features.auth.login.changePhone")}
       </Button>
     </>

@@ -75,7 +75,7 @@ export function StudioAiHero({ onCreate }: StudioAiHeroProps) {
           </Button>
         </div>
 
-        <ul className="flex flex-wrap items-center justify-center gap-2 list-none p-0">
+        <ul className="flex list-none flex-wrap items-center justify-center gap-2 p-0">
           {CAPABILITIES.map(({ key, Icon }) => (
             <li
               key={key}

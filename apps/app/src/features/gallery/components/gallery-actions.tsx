@@ -74,9 +74,7 @@ export function GalleryActions({
         >
           <Trash2Icon />
         </DialogTrigger>
-        <DialogContent
-          size="default"
-        >
+        <DialogContent size="default">
           <DialogTitle>{t("pages.gallery.delete.title")}</DialogTitle>
           <DialogDescription>
             {t("pages.gallery.delete.description", {
