@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
+import type { ExportProgress } from "../hooks/use-export-progress";
 import { ExportButton } from "./export-button";
 import { SaveStatus } from "./save-status";
 
@@ -13,7 +14,7 @@ interface EditorActionsProps {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  exportPercent: number | null;
+  exportProgress: ExportProgress;
   onExport: () => void;
   onCancelExport: () => void;
 }
@@ -26,7 +27,7 @@ export function EditorActions({
   canRedo,
   onUndo,
   onRedo,
-  exportPercent,
+  exportProgress,
   onExport,
   onCancelExport,
 }: EditorActionsProps) {
@@ -59,7 +60,7 @@ export function EditorActions({
         </Button>
       </div>
       <ExportButton
-        percent={exportPercent}
+        progress={exportProgress}
         onOpen={onExport}
         onCancel={onCancelExport}
       />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 
 import type { EncodingSpeeds } from "../model/export-capability";
 import { freeStorage, probeDevice } from "../services/export-probe";
@@ -22,13 +22,14 @@ export function useExportCapabilities(
   useEffect(() => {
     if (!open) return;
     let current = true;
+    // The answer draws the whole editor: in slices, never in one long task.
     Promise.all([probeDevice(width, height), freeStorage()])
       .then(([speeds, freeBytes]) => {
-        if (current) setState({ speeds, freeBytes });
+        if (current) startTransition(() => setState({ speeds, freeBytes }));
       })
       .catch(() => {})
       .finally(() => {
-        if (current) setSettled(true);
+        if (current) startTransition(() => setSettled(true));
       });
     return () => {
       current = false;

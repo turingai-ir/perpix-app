@@ -1113,9 +1113,17 @@ const mp4Size = (bytes: Buffer) => {
   return null;
 };
 
+/** An export this small can be over before it is stopped: its worker is made to start late. */
+const slowExportStart = (page: Page) =>
+  page.route(/export\.worker/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.continue();
+  });
+
 test("the quality chosen for an export sets the size of the video", async ({
   page,
 }) => {
+  await slowExportStart(page);
   await openEditor(page);
   await openTextMenu(page);
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا");

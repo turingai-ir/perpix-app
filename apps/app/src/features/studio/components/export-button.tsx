@@ -4,18 +4,26 @@ import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatCount } from "@/shared/utils/persian-format";
+import {
+  useExportPercent,
+  type ExportProgress,
+} from "../hooks/use-export-progress";
 
 interface ExportButtonProps {
-  /** 0 to 100 while a video is being made, `null` when none is. */
-  percent: number | null;
+  progress: ExportProgress;
   /** Opens the panel where the video is made. */
   onOpen: () => void;
   onCancel: () => void;
 }
 
 /** The way to a video of the design; while one is made, its progress and the way to stop it. */
-export function ExportButton({ percent, onOpen, onCancel }: ExportButtonProps) {
+export function ExportButton({
+  progress,
+  onOpen,
+  onCancel,
+}: ExportButtonProps) {
   const { t } = useAppTranslate();
+  const percent = useExportPercent(progress);
 
   if (percent === null) {
     return (

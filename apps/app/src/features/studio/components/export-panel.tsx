@@ -18,6 +18,10 @@ import {
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatCount } from "@/shared/utils/persian-format";
+import {
+  useExportPercent,
+  type ExportProgress,
+} from "../hooks/use-export-progress";
 import { formatSize } from "../model/design-sizes";
 import {
   EXPORT_FPS_CHOICES,
@@ -55,8 +59,7 @@ interface ExportPanelProps {
   duration: number;
   /** Whether the video will carry sound. */
   hasSound: boolean;
-  /** 0 to 100 while a video is being made, `null` when none is. */
-  percent: number | null;
+  progress: ExportProgress;
   /** What this device can encode and how much room it has; `null` while that is measured. */
   capabilities: { speeds: EncodingSpeeds; freeBytes: number } | null;
   /** Measuring is over, whether it gave an answer or not. */
@@ -81,7 +84,7 @@ export function ExportPanel({
   height,
   duration,
   hasSound,
-  percent,
+  progress,
   capabilities,
   capabilitiesSettled,
   autoStart,
@@ -94,6 +97,7 @@ export function ExportPanel({
   onCancel,
 }: ExportPanelProps) {
   const { t } = useAppTranslate();
+  const percent = useExportPercent(progress);
   const making = percent !== null;
   const issueOf = (option: ExportQuality) => {
     if (!capabilities) return undefined;
@@ -140,7 +144,7 @@ export function ExportPanel({
     hasSound,
   );
 
-  const progress = t("features.studio.export.progress", {
+  const progressLabel = t("features.studio.export.progress", {
     percent: formatCount(percent ?? 0),
   });
 
@@ -173,14 +177,14 @@ export function ExportPanel({
       <div className="flex flex-col gap-group">
         {busy ? (
           <>
-            <Progress value={percent ?? 0} aria-label={progress} />
+            <Progress value={percent ?? 0} aria-label={progressLabel} />
             <Typography
               render={<output />}
               variant="footnote"
               numeric
               align="center"
             >
-              {progress}
+              {progressLabel}
             </Typography>
             <Typography variant="footnote" tone="muted" align="center">
               {t("features.studio.export.keepOpen")}

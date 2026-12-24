@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "@perpix/ui/components/toast";
 
 import { captureError } from "@/shared/lib/observability";
@@ -16,6 +16,7 @@ import {
 } from "../services/video-exporter";
 import type { ExportQuality } from "../model/export-quality";
 import type { ExportFormat } from "../workers/export-api";
+import { createExportProgress } from "./use-export-progress";
 
 /** A video of the design is not on this device, so the design cannot be made into a video yet. */
 class MediaMissing extends Error {
@@ -92,16 +93,18 @@ export interface ExportedVideo {
 const extensionOf = (format: ExportFormat) => format;
 
 /**
- * Exports the design as a video, in a worker: progress is a number from 0 to 100 while it runs and `null`
- * otherwise. Leaving the editor ends an export that is still running.
+ * Exports the design as a video, in a worker, and tells how far it is through `progress`. Leaving the editor
+ * ends an export that is still running.
  */
 export function useVideoExport() {
   const { t } = useAppTranslate();
-  const [percent, setPercent] = useState<number | null>(null);
+  const [progress] = useState(createExportProgress);
   const [result, setResult] = useState<ExportedVideo | null>(null);
   const running = useRef<VideoExport | null>(null);
   /** The export asked for last, from the tap on; cleared when it is cancelled before its worker has started. */
   const asked = useRef<symbol | null>(null);
+  /** The export stopped last: one that finishes at that very moment is not shown. */
+  const stopped = useRef<symbol | null>(null);
 
   useEffect(() => () => running.current?.cancel(), []);
 
@@ -114,10 +117,10 @@ export function useVideoExport() {
     const mine = Symbol("export");
     asked.current = mine;
     // Shown from the tap on: getting the files ready, clean sound included, can take a while.
-    setPercent(0);
+    progress.set(0);
     const giveUp = () => {
       asked.current = null;
-      setPercent(null);
+      progress.set(null);
     };
     let collected: Awaited<ReturnType<typeof collectMedia>>;
     try {
@@ -143,13 +146,13 @@ export function useVideoExport() {
         sound: collected.sound,
         fonts: collected.fonts,
       },
-      // Progress comes often and is not urgent: the editor draws it in slices, never in one long task.
-      (value) => startTransition(() => setPercent(value)),
+      progress.set,
     );
     running.current = job;
     const release = guardExport();
     try {
       const { blob, silent } = await job.result;
+      if (stopped.current === mine) return;
       setResult({ blob, name: `${source.title}.${extensionOf(format)}` });
       if (silent) toast.warning(t("features.studio.video.exportSilent"));
     } catch (error) {
@@ -173,14 +176,15 @@ export function useVideoExport() {
   };
 
   return {
-    percent,
+    progress,
     result,
     dismissResult: () => setResult(null),
     start,
     cancel: () => {
+      stopped.current = asked.current;
       if (running.current) return running.current.cancel();
       asked.current = null;
-      setPercent(null);
+      progress.set(null);
     },
   };
 }

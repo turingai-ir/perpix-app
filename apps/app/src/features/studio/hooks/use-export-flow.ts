@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { startTransition, useState } from "react";
 
 import type { Design } from "../model/design";
 import type { DesignDocument } from "../model/document";
@@ -32,7 +32,7 @@ export function useExportFlow(design: Design, document: DesignDocument) {
     setOpen,
     /** Opens the panel and makes the video with the suggested settings; one already being made is only shown. */
     begin: () => {
-      setAutoStart(videoExport.percent === null);
+      setAutoStart(videoExport.progress.get() === null);
       setOpen(true);
     },
     autoStart,
@@ -46,7 +46,8 @@ export function useExportFlow(design: Design, document: DesignDocument) {
     capabilities,
     capabilitiesSettled: settled,
     start: () => {
-      setAutoStart(false);
+      // Not urgent, and it draws the whole editor: in slices, never in one long task.
+      startTransition(() => setAutoStart(false));
       void videoExport.start({
         designId: design.uuid,
         title: design.title,

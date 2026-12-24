@@ -227,7 +227,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           canRedo={editing.canRedo}
           onUndo={undo}
           onRedo={redo}
-          exportPercent={videoExport.percent}
+          exportProgress={videoExport.progress}
           onExport={exporting.begin}
           onCancelExport={exporting.cancel}
         />
@@ -370,7 +370,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           (object) =>
             object.kind === "video" && object.hasAudio && object.volume > 0,
         )}
-        percent={videoExport.percent}
+        progress={videoExport.progress}
         capabilities={exporting.capabilities}
         capabilitiesSettled={exporting.capabilitiesSettled}
         autoStart={exporting.autoStart}
