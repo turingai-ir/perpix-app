@@ -55,7 +55,7 @@ async function seed(page: Page) {
   await leave(page, ENDED, Date.now() - DAY);
 }
 
-const listed = [design(A, "یکی"), design(B, "دیگری"), design(ENDED, "پایان")];
+const listed = [design(A, "یکی"), design(B, "دیگری")];
 
 test.describe("local data and the list", () => {
   test("the sweep removes a design the server no longer lists and one that has ended", async ({
@@ -74,6 +74,32 @@ test.describe("local data and the list", () => {
     await page.goto("/studio");
 
     await expect.poll(() => localDesigns(page)).toEqual([A, B, GONE]);
+  });
+
+  test("a design missing from an outdated list, or thought ended, stays while the server has it", async ({
+    page,
+  }) => {
+    await mockStudio(page, [
+      ...listed,
+      design(GONE, "تازه"),
+      design(ENDED, "تمدیدشده"),
+    ]);
+    // The list as it was before the newest design was made.
+    await page.route("**/api/v1/studio/designs?**", (route) =>
+      route.fulfill({ json: { items: [], has_next: false } }),
+    );
+    const asked = new Set<string>();
+    page.on("response", (response) => {
+      const id = new URL(response.url()).pathname.split("/").at(-1)!;
+      if (response.status() === 200 && [A, B, GONE, ENDED].includes(id)) {
+        asked.add(id);
+      }
+    });
+    await seed(page);
+    await page.goto("/studio");
+
+    await expect.poll(() => asked.size).toBe(4);
+    expect(await localDesigns(page)).toEqual([A, B, GONE, ENDED]);
   });
 
   test("deleting a design takes its local data at once", async ({ page }) => {

@@ -7,6 +7,11 @@ interface SweepContext {
   /** The designs the server listed, or `null` when the list was partial or failed. */
   serverDesigns: ReadonlySet<string> | null;
   serverListAt: number;
+  /**
+   * Asks the server about one design; true only when it answered that there is none. The list may come from a
+   * cache older than a design just made, and a design's videos exist nowhere but here.
+   */
+  isGone: (designId: string) => Promise<boolean>;
 }
 
 interface SweepReport {
@@ -161,9 +166,14 @@ async function removeBatches(
   }
 }
 
-async function purgeDesigns(designs: readonly string[], tally: Tally) {
+async function purgeDesigns(
+  designs: readonly string[],
+  isGone: SweepContext["isGone"],
+  tally: Tally,
+) {
   for (const id of designs) {
     try {
+      if (!(await isGone(id))) continue;
       await localStore.purgeDesign(id);
       tally.removed += 1;
     } catch {
@@ -176,7 +186,7 @@ async function purgeDesigns(designs: readonly string[], tally: Tally) {
 async function execute(context: SweepContext): Promise<SweepReport> {
   const plan = planSweep(await gather(context));
   const tally: Tally = { removed: 0, failed: 0 };
-  await purgeDesigns(plan.designs, tally);
+  await purgeDesigns(plan.designs, context.isGone, tally);
   await removeBatches(plan, tally);
   for (const step of plan.pressureSteps) {
     if ((await usage()) < PRESSURE_UNTIL) break;

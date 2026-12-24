@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 
+import { FetchHttpError } from "@/shared/utils/custom-fetch/fetch-errors";
 import type { DesignSummary } from "../model/design";
+import { getDesign } from "../services/designs";
 import { runSweep } from "../storage/janitor";
 import { localStore } from "../storage/local-store";
 
@@ -18,6 +20,14 @@ const whenIdle = (run: () => void): (() => void) => {
   const id = setTimeout(run, 2000);
   return () => clearTimeout(id);
 };
+
+/** No answer (offline, an error, a session that ended) is not a no: the design's files then stay. */
+const isGone = (designId: string) =>
+  getDesign(designId).then(
+    () => false,
+    (error: unknown) =>
+      error instanceof FetchHttpError && error.response.status === 404,
+  );
 
 /** Once the designs are listed, notes when each ends and sweeps the local data of the ones that are gone. */
 export function useStorageSweep({ designs, complete }: Listing) {
@@ -37,6 +47,7 @@ export function useStorageSweep({ designs, complete }: Listing) {
         await runSweep({
           serverDesigns: complete ? new Set(designs.map((d) => d.uuid)) : null,
           serverListAt: listedAt,
+          isGone,
         });
       })();
     });
