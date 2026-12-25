@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { DEFAULT_COLOR } from "../../model/palette";
+import { PALETTE } from "../../model/palette";
 import type { Timing } from "../../model/timeline";
 import { BASE_DEFAULTS, baseObjectSchema, type CanvasSize } from "../base";
 import { fitHeight } from "./text-layout";
@@ -41,21 +41,29 @@ export const heightFor = (
 ): number =>
   fitHeight(text, fontSize, width, measureIn(fontSize, weight, fontFamily));
 
-/** A new text is half the canvas wide, in the middle of it, in a size that grows with the canvas. */
+/** A new text's weight, and its outline as a share of its size: it has to read over any picture. */
+const NEW_WEIGHT = 800;
+const NEW_STROKE = 1 / 16;
+
+/** A new text is most of the canvas wide, in the middle of it: white with a dark outline, sized with the canvas. */
 export const createTextObject = (
   text: string,
   canvas: CanvasSize,
   timing: Timing,
 ): TextObject => {
   const fontSize = Math.round(Math.min(canvas.width, canvas.height) / 12);
-  const width = Math.round(canvas.width / 2);
-  const height = heightFor(text, fontSize, width);
+  const width = Math.round(canvas.width * 0.8);
+  const height = heightFor(text, fontSize, width, NEW_WEIGHT);
   return {
     id: crypto.randomUUID(),
     kind: "text",
     text,
     fontSize,
-    color: DEFAULT_COLOR,
+    color: PALETTE.white,
+    weight: NEW_WEIGHT,
+    align: "center",
+    strokeColor: "#000000",
+    strokeWidth: Math.min(24, Math.round(fontSize * NEW_STROKE)),
     x: canvas.width / 2,
     y: canvas.height / 2,
     width,

@@ -17,9 +17,9 @@ test("the background is picked from the dock, shows on the paper at once, and is
   await expect(paper).toHaveCSS("background-color", "rgb(255, 255, 255)");
 
   await openBackgroundMenu(page);
-  await page.getByRole("button", { name: "#3b82f6" }).click();
+  await page.getByRole("button", { name: "آبی", exact: true }).click();
   await expect(paper).toHaveCSS("background-color", "rgb(59, 130, 246)");
-  await expect(page.getByRole("button", { name: "#3b82f6" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "آبی", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );

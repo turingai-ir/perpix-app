@@ -98,6 +98,11 @@ export function CanvasTextEditor({
           fontWeight: object.weight ?? 400,
           lineHeight: LINE_HEIGHT,
           color: object.color,
+          // As it is painted: the outline behind the letters.
+          WebkitTextStroke: object.strokeWidth
+            ? `${object.strokeWidth * 2 * scale}px ${object.strokeColor ?? "#000000"}`
+            : undefined,
+          paintOrder: "stroke fill",
           textAlign,
           paddingInline: inset,
           backgroundColor: object.highlight ?? "transparent",

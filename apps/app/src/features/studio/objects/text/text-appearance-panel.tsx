@@ -185,7 +185,6 @@ export function TextAppearancePanel({
           <ColorInput
             value={object.color}
             aria-label={t("features.studio.background.custom")}
-            className="h-8 w-12"
             onChange={(event) =>
               onChange({ color: event.target.value }, "color")
             }

@@ -174,10 +174,6 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     (object): object is CaptionObject =>
       object.kind === "caption" && object.id === stylingCaptionId,
   );
-  useStylePreview(playhead, stylingCaption, !md);
-  let sheetHeight: string | undefined;
-  if (stylingCaption) sheetHeight = HALF_SHEET_HEIGHT;
-  else if (quickCaptionOpen && captioning) sheetHeight = PROGRESS_SHEET_HEIGHT;
   const editingCaption = document.objects.find(
     (object): object is CaptionObject =>
       object.kind === "caption" && object.id === editingCaptionId,
@@ -191,6 +187,12 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       object.kind === "icon" && object.id === coloringIconId,
   );
 
+  useStylePreview(playhead, stylingCaption, !md);
+  let sheetHeight: string | undefined;
+  // What is being styled stays in view above the sheet.
+  if (stylingCaption || stylingText)
+    sheetHeight = HALF_SHEET_HEIGHT;
+  else if (quickCaptionOpen && captioning) sheetHeight = PROGRESS_SHEET_HEIGHT;
   const hasVideo = document.objects.some((object) => object.kind === "video");
 
   const deselect = () => {
@@ -262,6 +264,13 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             setStylingCaptionId(caption.id);
           }}
           onEditText={handleEditText}
+          onStyleText={(id) => {
+            setEditingTextId(null);
+            setStylingTextId(id);
+          }}
+          onColorIcon={setColoringIconId}
+          onDelete={removeTarget}
+          onDone={deselect}
           onOpenAdd={() => setAddOpen(true)}
           onOpenEdit={() => setEditOpen(true)}
           embedded={timelineOpen}
@@ -307,7 +316,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         height={design.height}
         objects={document.objects}
         // On a phone a frame around the video would cover the caption whose style is being picked.
-        selected={stylingCaption && !md ? undefined : selected}
+        selected={(stylingCaption || stylingText) && !md ? undefined : selected}
         movingId={movingId}
         editingTextId={editingTextId}
         onEditText={handleEditText}

@@ -231,3 +231,34 @@ test("a video shows its frames, and stays in one row when it is cut", async ({
   );
   expect(first!.box.y).toBe(second!.box.y);
 });
+
+test("a selected text's tools are in the dock by name, not over the picture", async ({
+  page,
+}) => {
+  await load(page, [], 8);
+  const dock = page.getByRole("toolbar", { name: "ابزارهای ویدیو" });
+  await dock.getByRole("button", { name: "افزودن", exact: true }).tap();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "متن", exact: true })
+    .tap();
+  await page.getByRole("textbox").fill("سلام");
+  await page.getByRole("button", { name: /ذخیر.* متن/ }).tap();
+
+  await expect(
+    dock.getByRole("button", { name: "ویرایش متن" }),
+  ).toBeVisible();
+  // Nothing but the dock offers them.
+  await expect(page.getByRole("button", { name: "ظاهر متن" })).toHaveCount(1);
+  await dock.getByRole("button", { name: "ظاهر متن" }).tap();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toBeVisible();
+  // The canvas stays above the sheet, so the change is watched as it is made.
+  await expect
+    .poll(async () => {
+      const canvas = await page.getByTestId("design-canvas-area").boundingBox();
+      const panel = await sheet.boundingBox();
+      return canvas!.y + canvas!.height <= panel!.y + 1;
+    })
+    .toBe(true);
+});

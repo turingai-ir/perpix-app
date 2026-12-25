@@ -49,6 +49,9 @@ const CORNER_HANDLES = [
   ["bottom-right", 1, 1, "nwse-resize"],
 ] as const;
 
+/** Under this many pixels on screen a box has no handles on its top and bottom. */
+const LOW_BOX = 64;
+
 const EDGE_HANDLES = [
   ["top-center", 0.5, 0, true, "ns-resize"],
   ["bottom-center", 0.5, 1, true, "ns-resize"],
@@ -229,8 +232,14 @@ export function CanvasOverlay({
           ))}
           {!rules.keepRatio
             ? EDGE_HANDLES.map(([id, fx, fy, horiz, hCursor]) => {
-                const w = horiz ? (COARSE_POINTER ? 24 : 18) : 6;
-                const h = horiz ? 6 : COARSE_POINTER ? 24 : 18;
+                const tall = active.height * scale;
+                // On a low box they would lie over the corners and the words.
+                if (horiz && tall < LOW_BOX) return null;
+                const long = COARSE_POINTER ? 24 : 18;
+                const w = horiz ? long : 6;
+                const h = horiz
+                  ? 6
+                  : Math.max(10, Math.min(long, tall - handleSize - 4));
                 return (
                   <div
                     key={id}

@@ -13,7 +13,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Toolbar } from "@perpix/ui/components/toolbar";
-import { useAppTranslate } from "@/shared/hooks";
+import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { type Playhead } from "../hooks/use-playhead";
 import { resolveDockContext, type DockContext } from "../model/dock-context";
 import type { CanvasSize } from "../objects/base";
@@ -24,6 +24,7 @@ import { useMediaStatus } from "../objects/video/use-media-status";
 import { VideoRecoveryAction } from "../objects/video/video-recovery-action";
 import { DenoiseAction } from "../objects/video/denoise-action";
 import { DockAction } from "./dock-action";
+import { ObjectDock } from "./object-dock";
 
 interface DesignDockProps {
   designId: string;
@@ -39,6 +40,10 @@ interface DesignDockProps {
   onAutoCaption: (video: VideoObject) => void;
   onStyleCaption: (caption: CaptionObject) => void;
   onEditText?: (id: string) => void;
+  onStyleText: (id: string) => void;
+  onColorIcon: (id: string) => void;
+  onDelete: (object: DesignObject) => void;
+  onDone: () => void;
   onOpenAdd: () => void;
   onOpenEdit: () => void;
   /** Omits outer toolbar glass when unified inside the bottom editor tray. */
@@ -107,6 +112,11 @@ export function DesignDock({
   onAddVideo,
   onAutoCaption,
   onStyleCaption,
+  onEditText,
+  onStyleText,
+  onColorIcon,
+  onDelete,
+  onDone,
   onOpenAdd,
   onOpenEdit,
   embedded = false,
@@ -114,6 +124,7 @@ export function DesignDock({
   const { t } = useAppTranslate();
   const context = useDockContext(objects, selectedId, playhead, duration);
   const toolbarVariant = embedded ? "plain" : "glass";
+  const { md } = useViewportBreakpoint();
 
   const commonTools = (
     <>
@@ -129,6 +140,23 @@ export function DesignDock({
       />
     </>
   );
+
+  const { selected } = context;
+  if (!md && (selected?.kind === "text" || selected?.kind === "icon")) {
+    return (
+      <ObjectDock
+        object={selected}
+        variant={toolbarVariant}
+        onEditText={onEditText}
+        onStyleText={onStyleText}
+        onColorIcon={onColorIcon}
+        onDelete={onDelete}
+        onDone={onDone}
+        onOpenAdd={onOpenAdd}
+        onOpenEdit={onOpenEdit}
+      />
+    );
+  }
 
   if (context.activeVideo && context.activeCaption) {
     const caption = context.activeCaption;

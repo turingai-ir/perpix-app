@@ -15,7 +15,7 @@ export function PlaybackSpeedButton({ playhead }: { playhead: Playhead }) {
       size="xs"
       variant={rate === 1 ? "ghost" : "tinted"}
       shape="pill"
-      className="h-7 shrink-0 px-2 text-caption font-semibold tabular-nums"
+      className="h-10 min-w-10 shrink-0 px-2 text-caption font-semibold tabular-nums"
       aria-label={`${t("features.studio.timeline.speed")}: ${speed}`}
       title={t("features.studio.timeline.speed")}
       onClick={playhead.cycleRate}

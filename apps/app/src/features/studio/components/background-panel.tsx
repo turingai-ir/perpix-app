@@ -92,7 +92,7 @@ export function BackgroundPanel({
                 key={color}
                 background={choice}
                 selected={sameBackground(choice, background)}
-                label={color}
+                label={key(`shades.${color.slice(1)}`)}
                 onPick={() => onChange(choice)}
               />
             );

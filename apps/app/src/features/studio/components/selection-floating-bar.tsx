@@ -5,7 +5,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
-import { useAppTranslate } from "@/shared/hooks";
+import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import type { IconObject } from "../objects/icon/icon-model";
 import type { DesignObject } from "../objects/registry";
@@ -48,6 +48,9 @@ export function SelectionFloatingBar({
   onDeleteObject,
 }: SelectionFloatingBarProps) {
   const { t } = useAppTranslate();
+  const { md } = useViewportBreakpoint();
+  // On a phone a text's and an icon's tools are in the dock; here they would only cover the picture.
+  if (!md && (selected.kind === "text" || selected.kind === "icon")) return null;
 
   return (
     <div
