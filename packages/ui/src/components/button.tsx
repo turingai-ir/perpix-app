@@ -31,23 +31,25 @@ import {
  *  - icon-xs, icon-sm, icon, icon-lg, icon-xl
  */
 const buttonVariants = cva(
-  "relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center gap-2 align-middle text-body font-semibold whitespace-nowrap focus-ring backdrop-filter-none! transition-[filter,background-color,transform] duration-(--duration-press) select-none disabled:pointer-events-none disabled:not-data-loading:opacity-60 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:not-data-loading:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center gap-2 align-middle text-body font-semibold whitespace-nowrap focus-ring backdrop-filter-none! transition-[filter,background-color,transform] duration-(--duration-press) select-none disabled:pointer-events-none disabled:not-data-loading:opacity-60 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:not-data-loading:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 pointer-coarse:[&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
-        glass: "glass hover-capable:hover:brightness-105 active:brightness-95",
-        tinted: "glass-tinted hover-capable:hover:brightness-110 active:brightness-95",
-        brand: "glass-brand hover-capable:hover:brightness-110 active:brightness-95",
+        glass: "glass active:brightness-95 hover-capable:hover:brightness-105",
+        tinted:
+          "glass-tinted active:brightness-95 hover-capable:hover:brightness-110",
+        brand:
+          "glass-brand active:brightness-95 hover-capable:hover:brightness-110",
         success:
-          "glass-tinted glass-tint-success hover-capable:hover:brightness-110 active:brightness-95",
+          "glass-tinted glass-tint-success active:brightness-95 hover-capable:hover:brightness-110",
         destructive:
-          "glass-tinted glass-tint-destructive hover-capable:hover:brightness-110 active:brightness-95",
+          "glass-tinted glass-tint-destructive active:brightness-95 hover-capable:hover:brightness-110",
         outline: "glass-outline active:brightness-95",
         subtle: "glass-subtle active:brightness-95",
         ghost:
-          "text-muted-foreground hover-capable:hover:bg-foreground/8 hover-capable:hover:text-foreground active:bg-foreground/12 aria-pressed:bg-primary/14 aria-pressed:text-primary",
+          "text-muted-foreground active:bg-foreground/12 aria-pressed:bg-primary/14 aria-pressed:text-primary hover-capable:hover:bg-foreground/8 hover-capable:hover:text-foreground",
         plain:
-          "text-primary hover-capable:hover:bg-foreground/6 active:bg-foreground/10 forced-colors:text-[ButtonText]",
+          "text-primary active:bg-foreground/10 forced-colors:text-[ButtonText] hover-capable:hover:bg-foreground/6",
       },
       shape: {
         rounded: "rounded-control",
@@ -65,7 +67,7 @@ const buttonVariants = cva(
         icon: "size-9 pointer-coarse:size-touch",
         "icon-lg": "size-10 pointer-coarse:size-touch",
         "icon-xl":
-          "size-12 pointer-coarse:size-touch-lg [&_svg:not([class*='size-'])]:size-6",
+          "size-12 pointer-coarse:size-touch-lg [&_svg:not([class*='size-'])]:size-6 pointer-coarse:[&_svg:not([class*='size-'])]:size-6",
       },
     },
     defaultVariants: { variant: "glass", shape: "rounded", size: "default" },

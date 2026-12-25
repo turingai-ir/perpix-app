@@ -34,6 +34,10 @@ interface StudioScreenProps {
   children: ReactNode;
 }
 
+/** On a phone the dock takes the whole width, its actions sharing it evenly; on a wider screen it stays compact. */
+const BAR_FILLS =
+  "flex justify-center max-md:[&_[data-slot=toolbar]]:w-full max-md:[&_[data-slot=toolbar]>div]:flex-1";
+
 /**
  * A studio page: floating glass bars over the app backdrop, and solid content that scrolls
  * under them edge to edge.
@@ -73,7 +77,7 @@ export function StudioScreen({
   } else if (sideTray) {
     paddingBottom = "calc(env(safe-area-inset-bottom) + 12px)";
   } else if (fill && panel) {
-    paddingBottom = `calc(env(safe-area-inset-bottom) + 4.75rem + ${panelHeight + 8}px)`;
+    paddingBottom = `calc(env(safe-area-inset-bottom) + 5rem + ${panelHeight + 8}px)`;
   }
 
   return (
@@ -134,11 +138,11 @@ export function StudioScreen({
             : null),
         }}
         className={cn(
-          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+4rem)] md:px-inset-lg md:pt-[calc(env(safe-area-inset-top)+5.25rem)] short:pt-[calc(env(safe-area-inset-top)+3.75rem)]",
+          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+4.5rem)] md:px-inset-lg md:pt-[calc(env(safe-area-inset-top)+5.25rem)] short:pt-[calc(env(safe-area-inset-top)+3.75rem)]",
           sideDock && "pe-28!",
           sideTray && "pe-[calc(58%+1.5rem)]!",
           fill
-            ? "overflow-clip pb-[calc(env(safe-area-inset-bottom)+4.75rem)]"
+            ? "overflow-clip pb-[calc(env(safe-area-inset-bottom)+5rem)]"
             : "overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",
         )}
       >
@@ -164,7 +168,12 @@ export function StudioScreen({
                 )}
               >
                 {panel}
-                <div className="flex justify-center border-t border-foreground/[0.08] py-1">
+                <div
+                  className={cn(
+                    "border-t border-foreground/[0.08] py-1",
+                    BAR_FILLS,
+                  )}
+                >
                   {footer}
                 </div>
               </div>
@@ -181,10 +190,15 @@ export function StudioScreen({
                   className={
                     sideDock
                       ? "absolute end-inset bottom-[calc(env(safe-area-inset-bottom)+0.25rem)] flex max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-4rem)] overflow-y-auto overscroll-contain [&_[data-slot=toolbar]>div]:flex-col [&_[data-slot=toolbar]>div]:items-stretch"
-                      : "flex justify-center"
+                      : BAR_FILLS
                   }
                 >
-                  <div className="pointer-events-auto inline-flex max-w-full">
+                  <div
+                    className={cn(
+                      "pointer-events-auto inline-flex max-w-full",
+                      !sideDock && "max-md:w-full max-md:max-w-md",
+                    )}
+                  >
                     {footer}
                   </div>
                 </div>

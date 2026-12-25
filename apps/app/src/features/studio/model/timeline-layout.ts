@@ -7,10 +7,10 @@ export const RULER = COARSE_POINTER ? 28 : 24;
 /** The most rows shown before the tracks scroll. */
 export const MAX_VISIBLE_ROWS = 3;
 /** The panel's header height, and the padding under the tracks, in pixels. */
-const HEADER = 40;
+const HEADER = 44;
 const FOOTER = 4;
 /** The height of the row of tools that cut, trim, copy and delete. */
-export const TIMELINE_TOOLS = 52;
+export const TIMELINE_TOOLS = 56;
 
 /** The tracks' height for `rows` rows. */
 export const tracksHeight = (rows: number) =>

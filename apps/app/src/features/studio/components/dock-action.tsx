@@ -5,7 +5,7 @@ import { cn } from "@perpix/ui/lib/utils";
 
 /** Mobile-first vertical icon-over-label rhythm shared by every item in the bottom dock. */
 export const DOCK_ACTION_CLASS =
-  "h-auto min-w-12 flex-col gap-1 px-2 py-2 text-footnote pointer-coarse:px-2 sm:min-w-13 sm:px-2.5";
+  "h-auto min-h-14 min-w-12 flex-col gap-1 px-1 py-2 text-footnote pointer-coarse:px-1 max-md:flex-1 sm:min-w-14 sm:px-2.5 [&_svg:not([class*='size-'])]:size-6 pointer-coarse:[&_svg:not([class*='size-'])]:size-6";
 
 interface DockActionProps extends Omit<
   ComponentProps<typeof ToolbarButton>,

@@ -190,8 +190,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   useStylePreview(playhead, stylingCaption, !md);
   let sheetHeight: string | undefined;
   // What is being styled stays in view above the sheet.
-  if (stylingCaption || stylingText)
-    sheetHeight = HALF_SHEET_HEIGHT;
+  if (stylingCaption || stylingText) sheetHeight = HALF_SHEET_HEIGHT;
   else if (quickCaptionOpen && captioning) sheetHeight = PROGRESS_SHEET_HEIGHT;
   const hasVideo = document.objects.some((object) => object.kind === "video");
 
@@ -306,7 +305,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         timelineOpen
           ? timelinePanelHeight(lanesOf(clips).length)
           : document.objects.length > 0
-            ? 48
+            ? 52
             : 0
       }
     >

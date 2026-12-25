@@ -88,7 +88,7 @@ Pick a role, never a pixel value. The `cn` helper knows these roles, so a role p
 Nested radii must look concentric: an inner radius is the outer radius minus the padding.
 
 ### 2.3 Spacing, shadows and colour
-- **Size grid:** the base is 1rem, the browser's 16px root (the kit never overrides it); the unit is a quarter of it (`--spacing: 0.25rem`, 4px). Width, height, padding, margin, gap, inset and size are whole multiples of the unit (`p-4` = 1 base, `h-10` = 2.5 bases). No fractional steps (`p-1.5`, `size-3.5`: use `p-1`/`p-2`, `size-3`/`size-4`) and no `px`; arbitrary values (`w-[min(85vw,24rem)]`) use multiples of `0.25rem` or viewport, safe-area and CSS-variable terms. Only hairlines (borders, rings, 1-2px) are finer. Control heights share one ladder: 28 / 32 / 36 / 40 / 48px (`xs` / `sm` / default / `lg` / `xl`) for button, input, select, number-field and toggle, so controls in one row line up. Touch targets use `h-touch` / `min-h-touch` (10 units, 40px) and `touch-lg` (12 units, 48px), never `h-11`. They are deliberately compact for the dense studio: above WCAG 2.2 AA's 24px, below Apple's 44px advice for the default size (product owner's decision). `components-audit.test.mjs` enforces all of this.
+- **Size grid:** the base is 1rem, the browser's 16px root (the kit never overrides it); the unit is a quarter of it (`--spacing: 0.25rem`, 4px). Width, height, padding, margin, gap, inset and size are whole multiples of the unit (`p-4` = 1 base, `h-10` = 2.5 bases). No fractional steps (`p-1.5`, `size-3.5`: use `p-1`/`p-2`, `size-3`/`size-4`) and no `px`; arbitrary values (`w-[min(85vw,24rem)]`) use multiples of `0.25rem` or viewport, safe-area and CSS-variable terms. Only hairlines (borders, rings, 1-2px) are finer. Control heights share one ladder (mouse): 28 / 32 / 36 / 40 / 48px (`xs` / `sm` / default / `lg` / `xl`) for button, input, select, number-field and toggle, so controls in one row line up. Touch targets use `h-touch` / `min-h-touch` (11 units, 44px, Apple HIG) and `touch-lg` (12 units, 48px, Material 3), never a hand-written `h-11`. On touch, button and toolbar icons are 20px. Bottom bars (app navigation, studio dock) are full width on phones, 56px high with 24px icons over a `text-footnote` label; a secondary tool row above one uses 20px icons. `components-audit.test.mjs` enforces all of this.
 - **Spacing:** `p-inset-sm`, `p-inset`, `p-inset-lg` for padding; `gap-group` (related items), `gap-block` (inside a section), `gap-section` (between sections). Use logical spacing: `ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `inset-x-`.
 - **Shadows:** `shadow-raised`, `shadow-overlay`, `shadow-modal`. Glass utilities already add their own shadow.
 - **Colours:** semantic only: `primary`, `foreground`, `muted-foreground`, `destructive`, `border`, `card`, and the `accent-*` set for content tiles. A new colour becomes a token in `tokens.css` and is mapped in `theme.css`.
@@ -146,21 +146,21 @@ export { Popover, PopoverContent, PopoverTrigger };
 |---|---|
 | `action-tile` | One action in a grid of a few (icon over a short name), all of the same weight. `pressed` only for a mode that stays on. A setting that is on or off is a `ListSwitch`, not a tile. |
 | `list` | Rows that belong together (`flat`/`subtle`): `ListButton` (`icon`, `description`, `navigates`, `destructive`) and `ListSwitch` (named after the setting, whole row tappable). |
-| `button` | Variants: `glass`, `tinted` (primary), `brand` (hero gradient), `success`, `destructive`, `outline`, `subtle`, `plain`. Shapes: `rounded`, `pill`. Sizes: `xs`–`xl`, `icon-xs`–`icon-xl`. Features: `loading`, `loadingText`, `haptic` (light/medium), coarse-pointer 40px hit targets. |
+| `button` | Variants: `glass`, `tinted` (primary), `brand` (hero gradient), `success`, `destructive`, `outline`, `subtle`, `plain`. Shapes: `rounded`, `pill`. Sizes: `xs`–`xl`, `icon-xs`–`icon-xl`. Features: `loading`, `loadingText`, `haptic` (light/medium), coarse-pointer 44px hit targets. |
 | `card` | Solid (`default` `bg-card shadow-raised`), `subtle`, `outline`, `glass`/`flat` surfaces, compound parts (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardMedia`, `CardFooter`), `interactive`, `selected`, `disabled`, `useRender`. |
 | `toast` | Stacked deck collapse (`stacked`), pause on hover, visual countdown bar (`ToastProgress`), exit transitions (`data-[ending-style]`), drop-in `<Toaster />`, and imperative API: `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.promise()`, `toast.dismiss()`. |
 | `alert` | Semantic banners (`default`, `info`, `success`, `warning`, `destructive`), `solid` / `glass` surfaces, `AlertTitle`, `AlertDescription`, `AlertAction`, `dismissible` (`open`/`defaultOpen`/`onOpenChange`, `closeLabel`). |
-| `input` | Clearable button slot (`clearable`, `onClear`), password reveal eye toggle (`showPasswordToggle` on `type="password"`), neutral `helperText` alongside destructive `errorText`, symmetrical `startIcon` / `endIcon` slots, 40px touch targets. |
+| `input` | Clearable button slot (`clearable`, `onClear`), password reveal eye toggle (`showPasswordToggle` on `type="password"`), neutral `helperText` alongside destructive `errorText`, symmetrical `startIcon` / `endIcon` slots, 44px touch targets. |
 | `textarea` | `default` / `glass` variants, `sm`–`lg` sizes, cross-browser `autoResize`, `clearable` flex shell (`textarea-field`), localized `showCount`, `helperText` / `errorText`. |
 | `avatar` | Outer wrapper `rounded-full`, automatic initials generator (`name` prop) supporting Persian/Arabic and Latin, status dots (`online`, `busy`, `away`, `offline`), `AvatarGroup` with logical crescent overlap (`[&>*+*]:-ms-2.5`). |
 | `badge` | Non-interactive status dots (`dot`, `dotVariant`) and numeric `count` with localized Persian numerals and `overflowCount` (`+۹۹`). For interactive/deletable tags use `chip`. |
 | `chip` | Interactive filter/action/tag chips + `ChipGroup` (`single`/`multiple` selection), `glass`/`flat`/`solid`/`outline`/`tinted`/`success`/`destructive`, `avatar`/`icon` slots, `deletable` (`deleteLabel`), `useRender`. |
 | `dialog` | Centered glass modal, `glass-scrim`, `closeLabel`, dedicated `DialogBody` scroll container with pinned header/footer, `overscroll-contain`. |
-| `sheet` | `side`: `bottom` (mobile default), `top`, `inline-start`, `inline-end`. Dedicated `SheetBody`, swipe-to-dismiss grabber (`SheetGrabber` with 40px touch height). |
-| `tabs` | Sliding pill indicator (`TabsIndicator`), horizontal drag-to-scroll via `useDragScroll`, `snap-none` during active drag, frosted edge dissolution masks (`getMaskImage`), floating glass nav arrows, 40px touch targets. |
-| `checkbox` | Base UI checkbox, tactile haptics, tri-state indeterminate mode (`MinusIcon`), 40px coarse hit target. |
-| `switch` | Base UI switch, tactile haptics, sliding thumb with 40px coarse hit target expansion. |
-| `slider` | Base UI slider, live value bubble (`showValueBubble`), tactile step haptics, 40px coarse touch area. |
+| `sheet` | `side`: `bottom` (mobile default), `top`, `inline-start`, `inline-end`. Dedicated `SheetBody`, swipe-to-dismiss grabber (`SheetGrabber` with 44px touch height). |
+| `tabs` | Sliding pill indicator (`TabsIndicator`), horizontal drag-to-scroll via `useDragScroll`, `snap-none` during active drag, frosted edge dissolution masks (`getMaskImage`), floating glass nav arrows, 44px touch targets. |
+| `checkbox` | Base UI checkbox, tactile haptics, tri-state indeterminate mode (`MinusIcon`), 44px coarse hit target. |
+| `switch` | Base UI switch, tactile haptics, sliding thumb with 44px coarse hit target expansion. |
+| `slider` | Base UI slider, live value bubble (`showValueBubble`), tactile step haptics, 44px coarse touch area. |
 | `select` | Base UI select (`Select`, `SelectTrigger`, `SelectContent`, `SelectItem`) + `SelectField` (`useSelect` + `@base-ui/react/combobox`) supporting `multiple` chips, `searchable`, `clearable`, `selectAll`, `loading`, `errorText`. |
 | `dropdown-menu` | Base UI menu, items with icons, checked state (`DropdownMenuCheckboxItem`), destructive variant, shortcut slot (`DropdownMenuShortcut`). |
 | `popover` | Base UI popover, glass overlay with spring animation (`motion-pop`), collision padding. |
@@ -224,7 +224,7 @@ The product is mobile-first and must feel like a native app, not a website. Desi
 - **Titles:** large page titles (`text-large-title`) at the top of a screen. A compact title can stay pinned in the top bar while scrolling.
 
 ### 6.3 Touch and response
-- **Tap targets:** at least 40px on `pointer-coarse`, handled inside the component. Apps never hand-size targets.
+- **Tap targets:** at least 44px on `pointer-coarse`, handled inside the component. Apps never hand-size targets.
 - **Visible response:** every tap responds within 100ms. Use `pressable` on buttons, rows and cards; `active:` states, not `hover:`, carry the feedback.
 - **Hover:** never required. Anything shown on hover must also be reachable by tap.
 - **Gestures (always with a button equivalent):**

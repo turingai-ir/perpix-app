@@ -15,6 +15,10 @@ import { canSplitAt } from "../model/clip-edits";
 import { TIMELINE_TOOLS } from "../model/timeline-layout";
 import { DockAction } from "./dock-action";
 
+/** Smaller icons than the dock under them: these act on a clip, the dock on the whole video. */
+const TOOL_CLASS =
+  "[&_svg:not([class*='size-'])]:size-5 pointer-coarse:[&_svg:not([class*='size-'])]:size-5";
+
 interface TimelineToolsProps {
   playhead: Playhead;
   actions: ClipActions;
@@ -43,34 +47,39 @@ export function TimelineTools({ playhead, actions }: TimelineToolsProps) {
       // The timeline runs from left to right in every language, and "before" is on its left.
       dir="ltr"
       aria-label={key("tools")}
-      className="flex justify-center"
+      className="flex w-full justify-center [&>div]:flex-1 [&>div]:justify-center"
       style={{ height: TIMELINE_TOOLS }}
     >
       <DockAction
+        className={TOOL_CLASS}
         icon={<ArrowLeftToLineIcon aria-hidden />}
         label={key("trimBefore")}
         disabled={reach !== "cut"}
         onClick={actions.trimBefore}
       />
       <DockAction
+        className={TOOL_CLASS}
         icon={<ScissorsIcon aria-hidden />}
         label={key("splitShort")}
         disabled={reach !== "cut"}
         onClick={actions.split}
       />
       <DockAction
+        className={TOOL_CLASS}
         icon={<ArrowRightToLineIcon aria-hidden />}
         label={key("trimAfter")}
         disabled={reach !== "cut"}
         onClick={actions.trimAfter}
       />
       <DockAction
+        className={TOOL_CLASS}
         icon={<CopyIcon aria-hidden />}
         label={key("duplicateShort")}
         disabled={reach === "none"}
         onClick={actions.duplicate}
       />
       <DockAction
+        className={TOOL_CLASS}
         icon={<TrashIcon aria-hidden />}
         label={key("delete")}
         disabled={reach === "none"}
