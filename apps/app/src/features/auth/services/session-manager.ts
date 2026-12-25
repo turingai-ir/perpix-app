@@ -25,6 +25,8 @@ const EARLY_REFRESH_MS = 60_000;
 const MIN_REFRESH_DELAY_MS = 5_000;
 const SIGN_OUT_TIMEOUT_MS = 10_000;
 const REFRESH_TIMEOUT_MS = 10_000;
+// The first requests after opening often go nowhere: a radio or VPN still waking up, a cold connection.
+const BOOTSTRAP_RETRY_DELAYS_MS = [500, 1_500];
 
 let refreshInFlight: {
   cycle: number;
@@ -158,6 +160,19 @@ export function refreshSession(): Promise<RefreshOutcome> {
   return promise;
 }
 
+/** Asks again after a lost request, so opening the app does not stop at "no connection" for a passing failure. */
+async function restoreSession(cycle: number): Promise<RefreshOutcome> {
+  let outcome = await refreshSession();
+  for (const delay of BOOTSTRAP_RETRY_DELAYS_MS) {
+    if (outcome !== "unavailable") break;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    if (cycle !== sessionStore.getCycle()) break;
+    outcome = await refreshSession();
+  }
+
+  return outcome;
+}
+
 async function runBootstrap(): Promise<void> {
   stopListeningToTabs ??= listenForSessionChanges({
     ended: () => {
@@ -181,7 +196,7 @@ async function runBootstrap(): Promise<void> {
     return;
   }
   const cycle = sessionStore.getCycle();
-  const outcome = await refreshSession();
+  const outcome = await restoreSession(cycle);
   if (cycle === sessionStore.getCycle() && outcome === "unavailable") {
     sessionStore.setStatus("unavailable");
   }

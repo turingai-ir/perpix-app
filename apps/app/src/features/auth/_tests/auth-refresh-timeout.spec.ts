@@ -48,13 +48,24 @@ for (const endpoint of ["csrf", "refresh"]) {
       });
     }
     const started = page.waitForRequest(`**/api/v1/auth/${endpoint}`);
-    const bootstrap = page.evaluate(async (path) => {
-      const h: Harness = await import(path);
-      return h.manager.bootstrapSession();
-    }, modulePath);
+    let answered = false;
+    const bootstrap = page
+      .evaluate(async (path) => {
+        const h: Harness = await import(path);
+        return h.manager.bootstrapSession();
+      }, modulePath)
+      .finally(() => {
+        answered = true;
+      });
     try {
       await started;
-      await page.clock.fastForward(10_001);
+      // Each of the bootstrap attempts has its own deadline.
+      await expect
+        .poll(async () => {
+          await page.clock.fastForward(10_001);
+          return answered;
+        })
+        .toBe(true);
       expect(await bootstrap).toBe("unavailable");
       const held = await page.evaluate(
         async () => (await navigator.locks?.query())?.held?.length ?? 0,
@@ -110,7 +121,16 @@ test("bootstrap waiting for a browser lock has the same bounded budget", async (
         ),
       )
       .toBe(1);
-    await page.clock.fastForward(10_001);
+    let answered = false;
+    void pending.finally(() => {
+      answered = true;
+    });
+    await expect
+      .poll(async () => {
+        await page.clock.fastForward(10_001);
+        return answered;
+      })
+      .toBe(true);
     expect(await pending).toBe("unavailable");
     expect(
       await page.evaluate(

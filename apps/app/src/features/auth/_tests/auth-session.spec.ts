@@ -129,7 +129,8 @@ test("a failed session check offers a retry instead of showing the login form", 
   await page.route("**/api/v1/auth/csrf", (route) => {
     csrfRequests += 1;
 
-    return csrfRequests === 1
+    // Every attempt of the app's own opening check fails; only the button gets through.
+    return csrfRequests <= 3
       ? route.fulfill({ status: 503, json: errorBody("Unavailable", 900) })
       : route.fulfill({ json: { csrf_token: "csrf-1" } });
   });
