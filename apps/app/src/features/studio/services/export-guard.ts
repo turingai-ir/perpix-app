@@ -1,11 +1,11 @@
 /**
- * Keeps the page from being put to sleep while a video is made, as far as a page can: the screen stays on (the
+ * Keeps the page from being put to sleep while a video is made or recorded, as far as a page can: the screen stays on (the
  * browser lets go of the lock when the tab is hidden, so it is taken again when the tab is shown), a held Web
  * Lock keeps Chrome from freezing the tab in the background, and leaving the page asks first. What is finished is
  * kept on the device, so if the page is ended all the same, the next export goes on from there.
  * Returns what lets everything go.
  */
-export function guardExport(): () => void {
+export function guardExport(lock = "studio-v2-export"): () => void {
   let released = false;
   let wake: WakeLockSentinel | null = null;
 
@@ -27,10 +27,7 @@ export function guardExport(): () => void {
 
   let freeLock: () => void = () => {};
   navigator.locks
-    ?.request(
-      "studio-v2-export",
-      () => new Promise<void>((resolve) => (freeLock = resolve)),
-    )
+    ?.request(lock, () => new Promise<void>((resolve) => (freeLock = resolve)))
     .catch(() => {});
 
   holdScreen();

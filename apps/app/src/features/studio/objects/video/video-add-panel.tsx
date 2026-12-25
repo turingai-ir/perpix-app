@@ -9,6 +9,7 @@ import {
   importGalleryVideo,
   importLocalVideo,
 } from "../../services/video-media";
+import { RecordButton } from "../../recorder/record-button";
 import type { AddPanelProps } from "../base";
 import { VIDEO_ACCEPT, videoErrorKey } from "./video-errors";
 import { VideoGalleryList } from "./video-gallery-list";
@@ -81,6 +82,12 @@ export function VideoAddPanel({
             event.target.value = "";
             if (file) void add(() => importLocalVideo(designId, file));
           }}
+        />
+        <RecordButton
+          disabled={busy}
+          onRecorded={(file) =>
+            void add(() => importLocalVideo(designId, file))
+          }
         />
         <h3 className="text-sm font-medium">
           {t("features.studio.video.fromGallery")}

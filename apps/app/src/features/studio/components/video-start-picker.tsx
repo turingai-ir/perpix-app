@@ -16,6 +16,7 @@ import type { PickedCreateVideo } from "../hooks/use-create-video-design";
 import { fitCanvasSize, formatSize } from "../model/design-sizes";
 import { formatLength } from "@/shared/utils/persian-format";
 import { VIDEO_ACCEPT, videoErrorKey } from "../objects/video/video-errors";
+import { RecordButton } from "../recorder/record-button";
 import { VideoGalleryList } from "../objects/video/video-gallery-list";
 import {
   captureVideoPoster,
@@ -183,6 +184,10 @@ export function VideoStartPicker({
           event.target.value = "";
           void pickFile(file);
         }}
+      />
+      <RecordButton
+        disabled={disabled || probing}
+        onRecorded={(file) => void pickFile(file)}
       />
       <div className="gap-tight flex flex-col">
         <Typography variant="subhead">

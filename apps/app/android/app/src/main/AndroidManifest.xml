@@ -53,4 +53,12 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- navigator.vibrate: the light tap of buttons and tabs. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Recording a video in the studio; asked for when the user goes to the camera, and nothing else needs it. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- A device without these can still use everything else, so stores must not hide the app from it. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

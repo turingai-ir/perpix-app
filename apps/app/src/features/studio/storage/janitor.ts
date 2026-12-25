@@ -1,3 +1,4 @@
+import { forgetPrompterSettings } from "../recorder/prompter-settings";
 import { designKey, parseKey } from "./keys";
 import { localStore, type DesignMeta } from "./local-store";
 import { listNative } from "./native-media";
@@ -243,6 +244,7 @@ async function removeLegacyFiles(): Promise<void> {
 
 /** Sign-out: the next person on this device finds nothing of the last one. */
 export const purgeStudioData = async (): Promise<void> => {
+  forgetPrompterSettings();
   await Promise.all([localStore.purgeAll(), removeLegacyFiles()]).catch(
     () => undefined,
   );
