@@ -5,7 +5,10 @@ import { fileURLToPath } from "node:url";
 import { describe, test } from "vite-plus/test";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const theme = fs.readFileSync(path.resolve(here, "../src/styles/theme.css"), "utf8");
+const theme = fs.readFileSync(
+  path.resolve(here, "../src/styles/theme.css"),
+  "utf8",
+);
 
 /** Body of an `@utility <name> { ... }` block (top-level braces matched). */
 function utility(name) {
@@ -20,7 +23,7 @@ function utility(name) {
 }
 
 describe("lite visual tier", () => {
-  for (const name of ["glass", "glass-outline", "glass-subtle"]) {
+  for (const name of ["glass", "glass-subtle"]) {
     test(`${name} drops its blur under <html data-fx="lite">`, () => {
       const body = utility(name);
       assert.match(body, /\[data-fx="lite"\] &/);
@@ -28,7 +31,10 @@ describe("lite visual tier", () => {
   }
 
   test("the fluid backdrop falls back to the still mesh in the lite tier", () => {
-    const hook = fs.readFileSync(path.resolve(here, "../src/hooks/use-fluid-backdrop.ts"), "utf8");
+    const hook = fs.readFileSync(
+      path.resolve(here, "../src/hooks/use-fluid-backdrop.ts"),
+      "utf8",
+    );
     assert.match(hook, /dataset\.fx === "lite"/);
   });
 });

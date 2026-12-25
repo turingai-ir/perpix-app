@@ -14,59 +14,86 @@ description: The PerPix UI standard. Use before building, changing or reviewing 
 - One-off, business-specific UI (finance summary, tables bound to API data, typography used by one page) stays in the app. Promote it to the kit only by the Rule of Three.
 - Package exports: `globals.css`, `components/*`, `lib/*`, `hooks/*`, `dastkhat.css`. A new file is public once it is in one of these folders.
 
-## 1. Visual direction: simple Liquid Glass
+## 1. Visual direction: Liquid Glass, by Apple's rules
 
-### 1.1 Where glass goes
-- **Glass:** chrome that floats over content: top bars, tab bars, toolbars, menus, popovers, tooltips, dialogs, sheets, floating status cards and buttons.
-- **Glass-flat:** content surfaces (cards, rows, tiles, chips) use `glass-flat`/`Card variant="flat"`: the glass look without blur, directly on the Backdrop. **Solid:** dense data only: tables, form fields, media. Content runs edge to edge under the floating chrome. Pad scroll areas so the chrome does not cover the first or last item.
-- Never stack glass on glass more than one level. A button on a glass sheet is fine; a glass card inside a glass panel is not. Similarly, form tracks (`Switch`, `Slider`, `Checkbox`) that sit inside cards or panels must use neutral ink-alpha tracks (`bg-foreground/20–25 border-foreground/25–30`), never `glass` / `glass-flat`, so white thumbs stay legible in light mode.
+Glass is the layer of controls and navigation that floats above the content. It is not the look of everything.
 
-### 1.1a Performance budget (phones first)
+### 1.1 Rules
 
-- At most 3 blurred surfaces visible at once on mobile: floating header, bottom nav, one open overlay. Everything else (Button, Badge, Chip, Card, Tabs list, list items) is `glass-flat`. `Button`, `Badge` and `Chip` carry `backdrop-filter-none!` so a stray `glass` class cannot blur them.
-- The tier lives in `<html data-fx="full|lite">` (app `shared/lib/visual-quality`). The kit only reacts to it: `glass*` drop blur, `FluidBackdrop` stops, skeleton shimmer stops, decorative loops end after one pass.
-- Looping keyframes animate `transform`/`opacity` only; horizontal motion uses `--motion-dir`.
-- `packages/ui/test/glass-budget.test.mjs` enforces these rules.
+| # | Rule |
+|---|---|
+| R1 | Blur only on the floating layer: header, tab bar, toolbar, menu, popover, dialog, sheet, toast. |
+| R2 | Content (cards, rows, tiles, fields, tables, skeletons) is a standard material (`glass-flat` or solid): no blur, no specular edge. |
+| R3 | No glass on glass. Inside a glass surface a child is a plain fill (`glass` does this itself; mark a hand-made glass bar with `data-glass`). |
+| R4 | Regular glass everywhere. `glass-clear` only over photos and video, with bold light content. Never mix the two in one group. |
+| R5 | Tint (`brand`, `tinted`) is the primary action only: at most one per screen or sheet. `brand` only for paying or for making something with AI; every other primary is `tinted`. In a toolbar the next step is `accent` (its colour, no fill). |
+| R6 | On or chosen is not tint: `aria-pressed` (or `selected-state`), a soft fill with a primary ring. |
+| R7 | Destructive is never the primary action; a red fill only inside a confirmation. |
+| R8 | Symbols and labels on glass are monochrome; colour only for the primary action or a status. |
+| R9 | Capsule buttons, segmented controls, search and bars; circles for icon buttons; fields and tiles use `rounded-control`. |
+| R10 | Concentric: child radius = parent radius - padding. |
+| R11 | A partial-height sheet is inset and glassy; a full-height sheet meets the edges and is nearly solid. One sheet at a time. |
+| R12 | Content under a bar fades with one `scroll-edge-top`/`scroll-edge-bottom` per edge; bars have no second background. |
+| R13 | Cancel or close leads, confirm trails; a bottom sheet has a grabber. |
+| R14 | The tab bar navigates; it holds no actions. |
+| R15 | Reduced transparency: solid. More contrast: solid with a strong border. Reduced motion: fade. `lite` and busy canvas: no blur, fill of 94% or more. |
+| R16 | At most 3 blurred surfaces on a phone, blur of 24px or less, no displacement filter, blur is never animated. |
 
-### 1.2 Utilities (defined in `src/styles/theme.css`)
+### 1.2 Decisions changed with the owner (2026-12-26), and why
+
+| Before | Now | Reason |
+|---|---|---|
+| Content is glass too (`glass-flat` with the same edge and shine) | Content is a standard material | Apple HIG Materials: do not use Liquid Glass in the content layer; the two layers did not read apart |
+| Pill shapes rejected | Capsule buttons (R9); cards and fields stay moderate | Apple's control shapes (WWDC25 session 356) |
+| White hairline only | Also a faint ink ring (`--glass-rim`) in the shadow of floating glass | A white edge is invisible on a white page |
+| Saturation up to 140% | 160% light, 140% dark | Colour has to show through a 72% fill |
+| Panel radius 24px | 28px | 28 - 16 padding = 12, the control radius |
+
+Unchanged: the performance budget, no displacement or rainbow rims, 40px touch targets (buttons reach 48px of hit height through an invisible layer).
+
+### 1.3 Utilities (`src/styles/theme.css`)
 
 | Utility | Use |
 |---|---|
-| `glass` | Default floating surface: fill, hairline edge, shine, shadow, plus `backdrop-filter: blur() saturate()` |
-| `glass-flat` | The same surface without blur. Use over playing video, an active canvas, or long scrolling lists of glass items |
-| `glass-tinted` | Primary action. Brand-violet tint with `--liquid-tint-foreground` text |
-| `glass-tint-<color>` | Changes the tint, for example `glass-tint-destructive` |
-| `glass-scrim` | The dimmed backdrop behind modal dialogs and sheets |
+| `glass` | Floating chrome: fill, lit edge, shine, rim, shadow, blur |
+| `glass-thick` | Large surfaces over the page: sheet, dialog, menu, popover. Frostier, more blur, darker violet text |
+| `glass-flat` | Content material: no blur, no shine. Also over playing video |
+| `glass-clear` | Controls over photos and video. No blur. `Button variant="clear"` |
+| `glass-tinted`, `glass-tint-<color>`, `glass-brand` | The one primary action |
+| `selected-state` | On or chosen |
+| `glass-scrim` | Dim layer behind modal surfaces |
+| `scroll-edge-top`, `scroll-edge-bottom` | Fade under a floating bar (gradient) |
 
-For a plain floating container use `<Card variant="glass" | "flat">`. Never write `backdrop-filter`, `backdrop-blur-*` or `bg-white/xx` by hand.
+Never write `backdrop-filter`, `backdrop-blur-*` or `bg-white/xx` by hand.
 
-### 1.3 Approved values (tokens in `src/styles/tokens.css`)
+Sheets: `SheetContent detent="partial"` (default, inset) or `"full"` (edge to edge, nearly solid, no blur).
+
+### 1.4 Token values (`src/styles/tokens.css`; a test compares this table with the file)
 
 | Token | Light | Dark |
 |---|---|---|
-| `--liquid-fill` | card colour at 50% | same |
-| `--liquid-fill-flat` | card colour at 90% | same |
-| `--glass-blur` | 20px (12px on `pointer: coarse`) | same |
-| `--glass-saturate` | 125% | same |
-| `--glass-edge-light` | white at 40% | white at 14% |
-| `--glass-shine` | inset top line 55% white, bottom line 15% | 16% and 5% |
-| `--liquid-scrim` | night at 22% | night at 55% |
+| `--liquid-fill` | `var(--card) 64%` | `var(--card) 70%` |
+| `--liquid-fill-thick` | `var(--popover) 72%` | `var(--popover) 82%` |
+| `--liquid-fill-full` | `var(--popover)` | `var(--popover)` |
+| `--liquid-fill-flat` | `var(--card) 92%` | `var(--card) 82%` |
+| `--liquid-clear` | `var(--night) 60%` | `var(--night) 60%` |
+| `--glass-surface` | `var(--card) 97%` | `var(--card) 97%` |
+| `--liquid-scrim` | `var(--night) 20%` | `var(--night) 50%` |
+| `--glass-saturate` | `160%` | `140%` |
+| `--glass-edge-light` | `1 0 0 / 60%` | `1 0 0 / 12%` |
+| `--glass-nested-fill` | `var(--foreground) 7%` | `var(--foreground) 8%` |
 
-- Change the look only through these tokens, never inside a component. Before any change, check light and dark over a busy, colourful backdrop.
-- Glass overrides `--muted-foreground` to `foreground` at 80%, so secondary text stays readable. Use `text-muted-foreground` on glass; never hand-pick a grey.
+Blur: `--glass-blur` 20px, `--glass-blur-thick` 24px; on `pointer: coarse` 12px and 16px.
 
-### 1.4 Rejected: never reintroduce
-- Gradient or rainbow rims, conic borders, "liquid" distortion or SVG displacement filters.
-- Dark or grey borders on glass. The edge is a white hairline only.
-- Heavy saturation (over about 140%), blur over about 24px, or a fill under about 40%.
-- Large radii and pill shapes everywhere (see §2.2).
-- shadcn's default look (zinc palette, flat borders, `shadow-sm` cards). We use its structure, not its style.
+- Change the look only through tokens, never inside a component. Check light, dark and obsidian over a busy backdrop.
+- Glass sets `--muted-foreground` to `foreground` at 80%. Use `text-muted-foreground`; never hand-pick a grey.
+- Contrast: 4.5:1 for text over the worst backdrop (black under light glass, white under dark), 3:1 for icons and state cues.
 
-### 1.5 Fallbacks (already in the utilities)
-- `prefers-reduced-transparency`, `prefers-contrast: more` and no `backdrop-filter` support each give an opaque fill.
-- `forced-colors` gives system colours with a real border.
-- `[data-canvas-busy]` on an ancestor turns `glass` into `glass-flat`. The studio sets it while playing, scrubbing or dragging.
-- Do not override these with `!important` or inline styles.
+### 1.5 Never
+Gradient or rainbow rims, SVG displacement filters (unreliable outside Chromium and costly), blur over 24px, a fill under 60% on a blurred surface.
+
+### 1.6 Fallbacks (built into the utilities)
+`prefers-reduced-transparency`, `prefers-contrast: more`, no `backdrop-filter` support, `forced-colors`, `[data-fx="lite"]` and `[data-canvas-busy]`. Do not override them.
 
 ## 2. Design-language roles
 
@@ -79,11 +106,11 @@ Pick a role, never a pixel value. The `cn` helper knows these roles, so a role p
 
 | Class | Use |
 |---|---|
-| `rounded-control` | Buttons, inputs, chips, small icons in tiles |
+| `rounded-control` | Inputs, tiles that are buttons, small icons in tiles |
 | `rounded-card` | Cards, tiles; also menus and listboxes (dropdown, context, menubar, select), toolbars and toasts: their items and buttons are `rounded-control`, so the radius is the item radius plus the 4-6px padding |
 | `rounded-overlay` | Popover, dialog |
-| `rounded-panel` | Sheets and drawers (`rounded-t-panel` for bottom sheets) |
-| `rounded-full` | Only pill bars (tab bar, floating top bar), avatars and round icon buttons |
+| `rounded-panel` | Sheets and drawers (28px; all corners on an inset sheet, `rounded-t-panel` on a full one) |
+| `rounded-full` | Buttons (the default), segmented controls, chips, bars, search, avatars |
 
 Nested radii must look concentric: an inner radius is the outer radius minus the padding.
 
@@ -146,7 +173,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 |---|---|
 | `action-tile` | One action in a grid of a few (icon over a short name), all of the same weight. `pressed` only for a mode that stays on. A setting that is on or off is a `ListSwitch`, not a tile. |
 | `list` | Rows that belong together (`flat`/`subtle`): `ListButton` (`icon`, `description`, `navigates`, `destructive`) and `ListSwitch` (named after the setting, whole row tappable). |
-| `button` | Variants: `glass`, `tinted` (primary), `brand` (hero gradient), `success`, `destructive`, `outline`, `subtle`, `plain`. Shapes: `rounded`, `pill`. Sizes: `xs`–`xl`, `icon-xs`–`icon-xl`. Features: `loading`, `loadingText`, `haptic` (light/medium), coarse-pointer 40px hit targets. |
+| `button` | Variants: `glass`, `clear` (over media), `tinted` (primary), `brand` (hero gradient), `success`, `destructive`, `outline`, `subtle`, `ghost`, `plain`. `aria-pressed` shows the chosen state. Shapes: `pill` (default), `rounded` (tiles). Sizes: `xs`–`xl`, `icon-xs`–`icon-xl`. Features: `loading`, `loadingText`, `haptic` (light/medium), coarse-pointer 40px hit targets. |
 | `card` | Solid (`default` `bg-card shadow-raised`), `subtle`, `outline`, `glass`/`flat` surfaces, compound parts (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardMedia`, `CardFooter`), `interactive`, `selected`, `disabled`, `useRender`. |
 | `toast` | Stacked deck collapse (`stacked`), pause on hover, visual countdown bar (`ToastProgress`), exit transitions (`data-[ending-style]`), drop-in `<Toaster />`, and imperative API: `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.promise()`, `toast.dismiss()`. |
 | `alert` | Semantic banners (`default`, `info`, `success`, `warning`, `destructive`), `solid` / `glass` surfaces, `AlertTitle`, `AlertDescription`, `AlertAction`, `dismissible` (`open`/`defaultOpen`/`onOpenChange`, `closeLabel`). |
@@ -168,7 +195,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `table` | `Table` + `DataTable` (`default` / `plain` / `glass`), `density`, `striped`, `stickyHeader`, sortable `TableHead` (`aria-sort`), selectable rows (`aria-selected`), custom `cell` renderers, `TableToolbar`, `TablePagination` (`rtl:rotate-180`). |
 | `chart` | Canvas charts via `react-chartjs-2` + `chart.js`, `useChartTheme` (live `--chart-1..5`, light/dark, RTL, `prefers-reduced-motion`), `ChartLegend` toggle (`aria-pressed`), `loading`/`error`/`empty` states. |
 | `link` | `useRender` (`<a>` or React Router), `default`/`muted`/`foreground`/`destructive`/`plain`/`glass`, `underline`, `external` (`rel="noopener noreferrer"`, `ArrowUpRightIcon`), `disabled` (`aria-disabled`). |
-| `bottom-navigation` | Mobile bottom tab bar (`glass`/`flat`/`docked`), `safe-area-inset-bottom`, `value`/`defaultValue` or React Router `useRender`, `activeIcon`, `dot`/`badge`, `min-h-11` (`pointer-coarse:min-h-12`). |
+| `bottom-navigation` | Mobile bottom tab bar (`glass`/`flat`/`solid`), a floating capsule, `safe-area-inset-bottom`, `value`/`defaultValue` or React Router `useRender`, `activeIcon`, `dot`/`badge`, `min-h-11` (`pointer-coarse:min-h-12`). |
 | `typography` | Apple HIG roles (`large-title`–`caption`), `useRender`, `tone`, `align`, `numeric` (`tabular-nums`), `gradient`, `truncate`/`lineClamp`, plus `TypographyLead`, `TypographyBlockquote`, `TypographyList`, `TypographyCode` (`copyable`), `TypographyKbd`, `TypographyMark`. |
 | `progress` | Base UI progress, `brand` / `tinted` / `glass` / status variants, determinate & indeterminate states. |
 | `skeleton` | `glass` / `subtle` / `card` / `tinted`, `shimmer` / `pulse` / `none`, `SkeletonText` preset. |

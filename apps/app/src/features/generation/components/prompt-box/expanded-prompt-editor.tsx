@@ -122,7 +122,7 @@ export function ExpandedPromptEditor({
           />
           <DialogFooter className="bg-transparent p-0 pt-4">
             <Button
-              variant="brand"
+              variant="tinted"
               type="button"
               onClick={() => {
                 onChange(draft);

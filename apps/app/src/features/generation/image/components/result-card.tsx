@@ -20,7 +20,6 @@ import { mergeRequestConfig } from "../../model/retry-config";
 const ACTION_BASE_CLASS =
   "min-h-touch rounded-full transition-[color,background-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
 const OVERLAY_ACTION_CLASS = `${ACTION_BASE_CLASS} absolute end-2.5 shadow-overlay`;
-const PRIMARY_ACTION_CLASS = `${ACTION_BASE_CLASS} border border-[color-mix(in_srgb,var(--primary)_72%,white_12%)] bg-linear-135 from-[color-mix(in_srgb,var(--primary)_88%,var(--violet-brand))] to-[color-mix(in_srgb,var(--primary)_58%,var(--background))] px-3.5 text-primary-foreground shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_18%,transparent),0_0.65rem_1.8rem_color-mix(in_srgb,var(--primary)_22%,transparent)] hover-capable:hover:brightness-110`;
 const SECONDARY_ACTION_CLASS = `${ACTION_BASE_CLASS} px-3.5 text-muted-foreground hover-capable:hover:text-foreground`;
 
 function parseAspectRatio(value: unknown) {
@@ -149,17 +148,14 @@ export function ImageResultCard({
               <Button
                 type="button"
                 size="sm"
-                variant="tinted"
+                variant="clear"
                 aria-pressed={comparedImageIds?.has(fileId) ?? false}
                 disabled={
                   disabled ||
                   (missingIds.has(fileId) && !comparedImageIds?.has(fileId)) ||
                   (comparisonLimitReached && !comparedImageIds?.has(fileId))
                 }
-                className={cn(
-                  OVERLAY_ACTION_CLASS,
-                  "top-2.5 border-night-foreground/12 bg-night/80 hover-capable:hover:bg-night/90",
-                )}
+                className={cn(OVERLAY_ACTION_CLASS, "top-2.5")}
                 onClick={() => onToggleComparison(getComparisonItem(fileId))}
               >
                 {comparedImageIds?.has(fileId) ? (
@@ -178,7 +174,7 @@ export function ImageResultCard({
               <Button
                 type="button"
                 size="sm"
-                variant="tinted"
+                variant="clear"
                 disabled={disabled || missingIds.has(fileId)}
                 className={cn(OVERLAY_ACTION_CLASS, "bottom-2.5")}
                 onClick={() => onUseAsReference(fileId)}
@@ -194,9 +190,9 @@ export function ImageResultCard({
         {onUseAsReference && images[0] && images.length === 1 ? (
           <Button
             type="button"
-            variant="brand"
+            variant="glass"
             disabled={disabled || missingIds.has(images[0])}
-            className={PRIMARY_ACTION_CLASS}
+            className={cn(ACTION_BASE_CLASS, "px-3.5")}
             onClick={() => onUseAsReference(images[0])}
           >
             <ImagePlusIcon aria-hidden="true" />
@@ -206,7 +202,7 @@ export function ImageResultCard({
         {onToggleComparison && images[0] && images.length === 1 ? (
           <Button
             type="button"
-            variant="tinted"
+            variant="ghost"
             aria-pressed={comparedImageIds?.has(images[0]) ?? false}
             disabled={
               disabled ||

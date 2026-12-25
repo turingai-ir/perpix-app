@@ -183,10 +183,9 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
               <Button
                 key={amount}
                 type="button"
-                variant={
-                  selectedAmount === String(amount) ? "tinted" : "outline"
-                }
-                className="relative flex h-auto min-h-touch flex-col gap-0.5 py-2 transition-transform duration-150 active:scale-[0.97]"
+                variant="outline"
+                aria-pressed={selectedAmount === String(amount)}
+                className="relative flex h-auto min-h-touch flex-col gap-0.5 rounded-control py-2 transition-transform duration-150 active:scale-[0.97]"
                 onClick={() =>
                   form.setValue("amount", String(amount), {
                     shouldValidate: true,

@@ -164,7 +164,8 @@
   --radius-card: var(--radius-xl);
   --radius-overlay: var(--radius-2xl);
   /* Glass panels (dialog, sheet): one step rounder than cards; moderate for B2C and B2B alike. */
-  --radius-panel: var(--radius-2xl);
+  /* 28px: with 16px padding the controls inside are concentric with the panel (28 - 16 = 12). */
+  --radius-panel: calc(var(--radius) + 1rem);
 
   --shadow-raised: var(--elevation-raised);
   --shadow-overlay: var(--elevation-overlay);
@@ -215,8 +216,8 @@
 
 @utility glass-flat {
   background-color: var(--liquid-fill-flat);
-  border: 1px solid var(--glass-edge-light);
-  box-shadow: var(--glass-shine), var(--glass-flat-shadow);
+  border: 1px solid var(--material-edge);
+  box-shadow: var(--glass-flat-shadow);
   color: var(--foreground);
   /* Secondary text on translucent glass sits closer to the foreground so it keeps 4.5:1 over
      saturated backdrops. */
@@ -238,7 +239,8 @@
 }
 @utility glass {
   @apply glass-flat;
-  box-shadow: var(--glass-shine), var(--glass-shadow);
+  border-color: var(--glass-edge-light);
+  box-shadow: var(--glass-shine), var(--glass-rim), var(--glass-shadow);
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     background-color: var(--liquid-fill);
     -webkit-backdrop-filter: blur(var(--glass-blur))
@@ -252,6 +254,14 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  @media (prefers-contrast: more) {
+    border-color: var(--foreground);
+  }
+  @media (forced-colors: active) {
+    background-color: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
   /* Busy canvas or the lite visual tier (`<html data-fx>`, set by the app): no blur layer at all. */
   [data-canvas-busy] &,
   [data-fx="lite"] & {
@@ -259,6 +269,91 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  /* No glass on glass: inside a glass surface or a card this is a plain fill. Tinted and brand keep their colour. */
+  :where(
+      [data-slot="card"],
+      [data-slot="alert"],
+      [data-slot="sheet-content"],
+      [data-slot="dialog-content"]:not([data-variant="bare"]),
+      [data-slot="alert-dialog-content"],
+      [data-slot="popover-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="select-content"],
+      [data-slot="toolbar"]:not([data-variant="plain"]),
+      [data-slot="bottom-navigation"],
+      [data-glass]
+    )
+    & {
+    /* The no-blur rule above is stronger and reads this, so the plain fill holds there too. */
+    --glass-surface: var(--glass-nested-fill);
+    background-color: var(--glass-nested-fill);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* The glass of a large surface over the page (sheet, dialog, menu): frostier, with more blur. */
+@utility glass-thick {
+  @apply glass;
+  --liquid-fill: var(--liquid-fill-thick);
+  --glass-surface: var(--glass-surface-strong);
+  --glass-blur: var(--glass-blur-thick);
+  /* Coloured text on a see-through surface needs the darker step to keep 4.5:1. */
+  --primary: var(--primary-strong);
+}
+/* Clear glass, only over photos and video, with bold light content. No blur, so video stays cheap. */
+@utility glass-clear {
+  background-color: var(--liquid-clear);
+  border: 1px solid oklch(1 0 0 / 14%);
+  color: var(--night-foreground);
+  --muted-foreground: color-mix(
+    in oklch,
+    var(--night-foreground) 80%,
+    transparent
+  );
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background-color: var(--night);
+  }
+  @media (forced-colors: active) {
+    background-color: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}
+/*
+ * On, chosen, current: a soft fill, the primary colour and a 2px inner ring. The ring keeps 3:1 against
+ * the surface and does not rely on colour alone. Tint (a solid fill) stays for the primary action.
+ */
+@utility selected-state {
+  background-color: color-mix(in oklch, var(--primary) 16%, transparent);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
+  color: var(--primary);
+
+  @media (forced-colors: active) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+/* Content under a floating bar fades into the page. A gradient, not a blur. */
+@utility scroll-edge-top {
+  pointer-events: none;
+  background-image: linear-gradient(
+    to bottom,
+    var(--background),
+    color-mix(in oklch, var(--background) 82%, transparent) 55%,
+    transparent
+  );
+}
+@utility scroll-edge-bottom {
+  pointer-events: none;
+  background-image: linear-gradient(
+    to top,
+    var(--background),
+    color-mix(in oklch, var(--background) 82%, transparent) 55%,
+    transparent
+  );
 }
 /* Tinted glass for the primary action; glass-tint-{colour} swaps the tint (e.g. destructive). */
 @utility glass-tinted {
@@ -272,7 +367,7 @@
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     background-color: color-mix(
       in srgb,
-      var(--glass-tint, var(--liquid-tint)) 76%,
+      var(--glass-tint, var(--liquid-tint)) 92%,
       transparent
     );
   }
@@ -318,21 +413,12 @@
 /* Crisp crystal outline glass for secondary actions */
 @utility glass-outline {
   @apply glass-flat;
-  background-color: color-mix(in oklch, var(--card) 20%, transparent);
-  border: 1px solid var(--glass-edge-light);
-  box-shadow: var(--glass-outline-shine, inset 0 1px 0 oklch(1 0 0 / 20%));
+  background-color: transparent;
+  border: 1px solid var(--outline-edge);
+  box-shadow: none;
   color: var(--foreground);
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    -webkit-backdrop-filter: blur(var(--glass-blur))
-      saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  }
-  [data-fx="lite"] & {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
   &:hover {
-    background-color: color-mix(in oklch, var(--card) 45%, transparent);
+    background-color: var(--glass-nested-fill);
   }
 }
 /* Low-contrast frosted glass for inspector toolbars */
@@ -434,7 +520,8 @@
   }
 }
 @utility motion-sheet {
-  --sheet-from: translateY(100%);
+  /* The extra 1rem takes an inset sheet fully off the screen. */
+  --sheet-from: translateY(calc(100% + 1rem));
   /* `translate` carries the finger offset while dragging (useSheetDrag); `transform` the enter/exit. */
   transition:
     transform var(--duration-sheet) var(--ease-spring),
@@ -677,9 +764,30 @@
  * weak phone is not repainting idle scenes. Functional loops (spinners, cursor, progress) are kept;
  * opt another loop out with `data-keep-motion`.
  */
-[data-fx="lite"] *:not(.animate-spin, .animate-blink-cursor, [role="progressbar"], [data-keep-motion], [data-keep-motion] *),
-[data-fx="lite"] *:not(.animate-spin, .animate-blink-cursor, [role="progressbar"], [data-keep-motion], [data-keep-motion] *)::before,
-[data-fx="lite"] *:not(.animate-spin, .animate-blink-cursor, [role="progressbar"], [data-keep-motion], [data-keep-motion] *)::after {
+[data-fx="lite"]
+  *:not(
+    .animate-spin,
+    .animate-blink-cursor,
+    [role="progressbar"],
+    [data-keep-motion],
+    [data-keep-motion] *
+  ),
+[data-fx="lite"]
+  *:not(
+    .animate-spin,
+    .animate-blink-cursor,
+    [role="progressbar"],
+    [data-keep-motion],
+    [data-keep-motion] *
+  )::before,
+[data-fx="lite"]
+  *:not(
+    .animate-spin,
+    .animate-blink-cursor,
+    [role="progressbar"],
+    [data-keep-motion],
+    [data-keep-motion] *
+  )::after {
   animation-iteration-count: 1 !important;
 }
 

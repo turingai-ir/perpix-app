@@ -74,7 +74,7 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
   return (
     <section
       aria-label={t("pages.root.dashboard.onboarding.ariaLabel")}
-      className="glass-flat flex flex-col gap-3 rounded-card border border-primary/20 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3"
+      className="flex flex-col gap-3 rounded-card border glass-flat border-primary/20 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3"
     >
       <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-start">
         <div className="flex min-w-0 items-center gap-2">
@@ -96,7 +96,7 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
             <Badge
               variant="tinted"
               size="sm"
-              className="shrink-0 tabular-nums whitespace-nowrap"
+              className="shrink-0 whitespace-nowrap tabular-nums"
             >
               {completedCount}/{stations.length}
             </Badge>
@@ -137,18 +137,23 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
               type="button"
               size="sm"
               shape="pill"
-              variant={done ? "tinted" : id === nextStation.id ? "outline" : "flat"}
+              variant={!done && id === nextStation.id ? "outline" : "flat"}
               showCheckIcon={false}
               icon={
                 done ? (
-                  <CircleCheckIcon className="size-3 text-primary" aria-hidden />
+                  <CircleCheckIcon
+                    className="size-3 text-primary"
+                    aria-hidden
+                  />
                 ) : (
                   <Icon className="size-3" aria-hidden />
                 )
               }
               onClick={() => void navigate(path, { viewTransition: true })}
               className={cn(
-                id === nextStation.id && !done && "border-primary/40 text-foreground",
+                id === nextStation.id &&
+                  !done &&
+                  "border-primary/40 text-foreground",
               )}
             >
               {title}
@@ -156,7 +161,7 @@ export const DashboardOnboardingGuide: FC<DashboardOnboardingGuideProps> = ({
           ))}
 
           <Button
-            variant="tinted"
+            variant="glass"
             size="sm"
             shape="pill"
             onClick={() =>

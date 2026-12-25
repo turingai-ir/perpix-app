@@ -33,7 +33,7 @@ const ITEMS = [
 ];
 
 const LINK_CLASS =
-  "focus-ring flex min-h-touch min-w-0 items-center justify-center gap-2 rounded-control px-1 whitespace-nowrap sm:px-4 text-subhead font-semibold text-muted-foreground transition-colors duration-(--duration-press) hover-capable:hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-raised motion-reduce:transition-none";
+  "focus-ring flex min-h-touch min-w-0 items-center justify-center gap-2 rounded-full px-1 whitespace-nowrap sm:px-4 text-subhead font-semibold text-muted-foreground transition-colors duration-(--duration-press) hover-capable:hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-raised dark:aria-[current=page]:bg-foreground/14 motion-reduce:transition-none";
 
 /** Section switcher for the profile routes. */
 export const ProfileTabs: FC = () => {
@@ -41,7 +41,7 @@ export const ProfileTabs: FC = () => {
 
   return (
     <nav aria-label={t("pages.profile.navigationLabel")}>
-      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-panel glass-flat p-1 sm:flex">
+      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-full glass-flat p-1 sm:flex">
         {ITEMS.map((item) => (
           <Link
             key={item.to}

@@ -10,9 +10,11 @@ import {
 } from "@perpix/ui/lib/icon-animation";
 
 /*
- * Glass buttons (control radius: works for both B2C and dense B2B screens).
+ * Glass buttons, capsule by default (circle for icon sizes). `aria-pressed` is "on/chosen": a soft fill and a
+ * primary ring, never a solid tint, which is kept for the one primary action of a screen or sheet.
  * Variants:
  *  - glass: neutral translucent glass (default)
+ *  - clear: only over photos and video (no blur, light content on a dim layer)
  *  - tinted: primary action (brand violet liquid tint)
  *  - brand: hero gradient liquid glass
  *  - success: emerald positive action
@@ -23,31 +25,37 @@ import {
  *  - plain: text-only with hover tint
  *
  * Shapes:
- *  - rounded: control radius (default)
- *  - pill: full round radius (FAB, pill bars, media controls)
+ *  - pill: capsule (default)
+ *  - rounded: control radius, for tiles and dense grids
  *
  * Sizes:
  *  - xs, sm, default, lg, xl
  *  - icon-xs, icon-sm, icon, icon-lg, icon-xl
  */
 const buttonVariants = cva(
-  "relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center gap-2 align-middle text-body font-semibold whitespace-nowrap focus-ring backdrop-filter-none! transition-[filter,background-color,transform] duration-(--duration-press) select-none disabled:pointer-events-none disabled:not-data-loading:opacity-60 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:not-data-loading:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center gap-2 align-middle text-body font-semibold whitespace-nowrap focus-ring backdrop-filter-none! transition-[filter,background-color,transform] duration-(--duration-press) select-none disabled:pointer-events-none disabled:not-data-loading:opacity-60 motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1 pointer-coarse:before:rounded-[inherit] data-disabled:pointer-events-none data-disabled:not-data-loading:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        glass: "glass hover-capable:hover:brightness-105 active:brightness-95",
-        tinted: "glass-tinted hover-capable:hover:brightness-110 active:brightness-95",
-        brand: "glass-brand hover-capable:hover:brightness-110 active:brightness-95",
+        glass:
+          "glass active:brightness-95 aria-pressed:selected-state hover-capable:hover:brightness-105",
+        clear:
+          "glass-clear active:brightness-95 aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-inset",
+        tinted:
+          "glass-tinted active:brightness-95 hover-capable:hover:brightness-110",
+        brand:
+          "glass-brand active:brightness-95 hover-capable:hover:brightness-110",
         success:
-          "glass-tinted glass-tint-success hover-capable:hover:brightness-110 active:brightness-95",
+          "glass-tinted glass-tint-success active:brightness-95 hover-capable:hover:brightness-110",
         destructive:
-          "glass-tinted glass-tint-destructive hover-capable:hover:brightness-110 active:brightness-95",
-        outline: "glass-outline active:brightness-95",
-        subtle: "glass-subtle active:brightness-95",
+          "glass-tinted glass-tint-destructive active:brightness-95 hover-capable:hover:brightness-110",
+        outline:
+          "glass-outline active:brightness-95 aria-pressed:selected-state",
+        subtle: "glass-subtle active:brightness-95 aria-pressed:selected-state",
         ghost:
-          "text-muted-foreground hover-capable:hover:bg-foreground/8 hover-capable:hover:text-foreground active:bg-foreground/12 aria-pressed:bg-primary/14 aria-pressed:text-primary",
+          "text-muted-foreground active:bg-foreground/12 aria-pressed:selected-state hover-capable:hover:bg-foreground/8 hover-capable:hover:text-foreground",
         plain:
-          "text-primary hover-capable:hover:bg-foreground/6 active:bg-foreground/10 forced-colors:text-[ButtonText]",
+          "text-primary active:bg-foreground/10 aria-pressed:selected-state forced-colors:text-[ButtonText] hover-capable:hover:bg-foreground/6",
       },
       shape: {
         rounded: "rounded-control",
@@ -68,7 +76,7 @@ const buttonVariants = cva(
           "size-12 pointer-coarse:size-touch-lg [&_svg:not([class*='size-'])]:size-6",
       },
     },
-    defaultVariants: { variant: "glass", shape: "rounded", size: "default" },
+    defaultVariants: { variant: "glass", shape: "pill", size: "default" },
   },
 );
 
@@ -124,7 +132,7 @@ function Button({
     <ButtonPrimitive
       data-slot="button"
       data-variant={variant ?? "glass"}
-      data-shape={shape ?? "rounded"}
+      data-shape={shape ?? "pill"}
       data-size={size ?? "default"}
       data-loading={loading ? "" : undefined}
       aria-busy={loading ? "true" : undefined}

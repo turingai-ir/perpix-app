@@ -49,6 +49,8 @@
 
   /* Actions and emphasis. Step 9 is the solid fill, step 3 the soft fill, step 4 hover tint. */
   --primary: var(--violet-9);
+  /* For coloured text on see-through glass. */
+  --primary-strong: var(--violet-11);
   --primary-foreground: var(--neutral-1);
   --secondary: var(--violet-3);
   --secondary-foreground: var(--violet-12);
@@ -81,17 +83,30 @@
   --video-accent-soft: color-mix(in srgb, var(--video-accent) 12%, transparent);
 
   /* Glass: the card colour at partial opacity; edge and highlight derive from the neutral ramp. */
-  --glass-surface: color-mix(in oklch, var(--card) 85%, transparent);
-  --glass-surface-strong: var(--card);
+  --glass-surface: color-mix(in oklch, var(--card) 97%, transparent);
+  /* With no blur what is behind would show as a ghost, so a large surface is solid. */
+  --glass-surface-strong: var(--popover);
   /* Glass (glass / glass-flat / glass-tinted utilities): the card colour at partial opacity over a
      small fixed blur, a hairline edge, a lit top line and a soft shadow. Never animated. `flat` is the same look with
      no blur (cheap, for content); it stays translucent so the Backdrop shows through. */
-  --liquid-fill: color-mix(in oklch, var(--card) 60%, transparent);
-  --liquid-fill-flat: color-mix(in oklch, var(--card) 88%, transparent);
+  --liquid-fill: color-mix(in oklch, var(--card) 64%, transparent);
+  /* Sheets, dialogs, menus: a large surface is frostier; a full-height sheet is nearly solid. */
+  --liquid-fill-thick: color-mix(in oklch, var(--popover) 72%, transparent);
+  --liquid-fill-full: var(--popover);
+  /* Clear glass, only over photos and video: no blur, the dim layer carries the contrast. */
+  --liquid-clear: color-mix(in oklch, var(--night) 60%, transparent);
+  --liquid-fill-flat: color-mix(in oklch, var(--card) 92%, transparent);
   --glass-blur: 20px;
+  --glass-blur-thick: 24px;
   /* Light-catching edge (white hairline) and a gentle backdrop saturation lift. */
-  --glass-saturate: 135%;
-  --glass-edge-light: oklch(1 0 0 / 45%);
+  --glass-saturate: 160%;
+  --glass-edge-light: oklch(1 0 0 / 60%);
+  /* A faint ring outside floating glass: the white edge alone is lost on a white page. */
+  --glass-rim: 0 0 0 1px color-mix(in oklch, var(--shadow-ink) 6%, transparent);
+  /* The edge of content surfaces, which carry no shine. */
+  --material-edge: color-mix(in oklch, var(--foreground) 7%, transparent);
+  /* The edge is all an outline button has, so it is stronger than the edge of a card. */
+  --outline-edge: color-mix(in oklch, var(--foreground) 20%, transparent);
   --glass-shine:
     inset 0 1px 0 oklch(1 0 0 / 60%), inset 0 -1px 0 oklch(1 0 0 / 12%);
   --glass-tint-border: oklch(1 0 0 / 28%);
@@ -99,7 +114,6 @@
   --glass-brand-border: oklch(1 0 0 / 38%);
   --glass-brand-shine:
     inset 0 1px 0 oklch(1 0 0 / 50%), inset 0 -1px 0 oklch(0 0 0 / 22%);
-  --glass-outline-shine: inset 0 1px 0 oklch(1 0 0 / 30%);
   --glass-subtle-fill: color-mix(in oklch, var(--foreground) 5%, transparent);
   --glass-subtle-hover: color-mix(in oklch, var(--foreground) 9%, transparent);
   --glass-subtle-border: color-mix(
@@ -108,9 +122,11 @@
     transparent
   );
   --glass-subtle-shine: inset 0 1px 0 oklch(1 0 0 / 20%);
+  /* What a glass part becomes inside another glass surface: a plain fill, never a second blur. */
+  --glass-nested-fill: color-mix(in oklch, var(--foreground) 7%, transparent);
   --liquid-tint: var(--violet-brand);
   --liquid-tint-foreground: var(--night-foreground);
-  --liquid-scrim: color-mix(in oklch, var(--night) 24%, transparent);
+  --liquid-scrim: color-mix(in oklch, var(--night) 20%, transparent);
   /* Backdrop mesh: soft colour fields behind glass chrome, so the blur has something to refract. */
   --backdrop-mesh-1: color-mix(in oklch, var(--accent-pink) 50%, transparent);
   --backdrop-mesh-2: color-mix(in oklch, var(--accent-sky) 55%, transparent);
@@ -200,17 +216,20 @@
     0 18px 40px -12px oklch(0 0 0 / 48%), 0 2px 8px -2px oklch(0 0 0 / 28%);
   --glass-flat-shadow:
     0 1px 2px oklch(0 0 0 / 28%), 0 8px 20px -8px oklch(0 0 0 / 32%);
-  --liquid-fill: color-mix(in oklch, var(--card) 66%, transparent);
-  --liquid-fill-flat: color-mix(in oklch, var(--card) 72%, transparent);
-  --glass-saturate: 130%;
-  --glass-surface: color-mix(in oklch, var(--card) 88%, transparent);
-  --liquid-scrim: color-mix(in oklch, var(--night) 55%, transparent);
+  --liquid-fill: color-mix(in oklch, var(--card) 70%, transparent);
+  --liquid-fill-thick: color-mix(in oklch, var(--popover) 82%, transparent);
+  --liquid-fill-flat: color-mix(in oklch, var(--card) 82%, transparent);
+  --glass-saturate: 140%;
+  --liquid-scrim: color-mix(in oklch, var(--night) 50%, transparent);
+  --glass-rim: 0 0 0 1px oklch(0 0 0 / 35%);
+  --material-edge: color-mix(in oklch, var(--foreground) 9%, transparent);
+  --glass-nested-fill: color-mix(in oklch, var(--foreground) 8%, transparent);
   --backdrop-mesh-1: color-mix(in oklch, var(--accent-pink) 48%, transparent);
   --backdrop-mesh-2: color-mix(in oklch, var(--accent-blue) 46%, transparent);
   --backdrop-mesh-3: color-mix(in oklch, var(--accent-violet) 52%, transparent);
   --backdrop-mesh-4: color-mix(in oklch, var(--accent-teal) 34%, transparent);
   /* Refined whisper hairline edge and specular top shine for dark glass surfaces */
-  --glass-edge-light: oklch(1 0 0 / 10%);
+  --glass-edge-light: oklch(1 0 0 / 12%);
   --glass-shine:
     inset 0 1px 0 oklch(1 0 0 / 12%), inset 0 -1px 0 oklch(1 0 0 / 3%);
   --glass-tint-border: oklch(1 0 0 / 14%);
@@ -218,7 +237,6 @@
   --glass-brand-border: oklch(1 0 0 / 16%);
   --glass-brand-shine:
     inset 0 1px 0 oklch(1 0 0 / 18%), inset 0 -1px 0 oklch(0 0 0 / 35%);
-  --glass-outline-shine: inset 0 1px 0 oklch(1 0 0 / 10%);
   --glass-subtle-fill: color-mix(in oklch, var(--card) 45%, transparent);
   --glass-subtle-hover: color-mix(in oklch, var(--card) 65%, transparent);
   --glass-subtle-border: oklch(1 0 0 / 7%);
@@ -235,5 +253,6 @@
   :root,
   .dark {
     --glass-blur: 12px;
+    --glass-blur-thick: 16px;
   }
 }

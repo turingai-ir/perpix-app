@@ -50,7 +50,7 @@ export const MobileBottomNav: FC = () => {
   return (
     <BottomNavigation
       value={active}
-      variant="docked"
+      variant="glass"
       position="fixed"
       size="default"
       showLabels="always"

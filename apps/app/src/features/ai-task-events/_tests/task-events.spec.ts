@@ -20,8 +20,8 @@ test("task url points to the video or image studio with the message hash", () =>
 
   expect(web.getTaskUrl(video, "m")).toMatch(/video\/t#m$/);
   expect(web.getTaskUrl(image, "m")).toMatch(/image\/t#m$/);
-  // The studio edition has no generation pages; the file is in the gallery.
-  expect(studio.getTaskUrl(image, "m")).toBe("/gallery");
+  // The studio edition has neither generation pages nor a gallery.
+  expect(studio.getTaskUrl(image, "m")).toBe("/studio");
 });
 
 test("an event is processed once per status until it expires", () => {

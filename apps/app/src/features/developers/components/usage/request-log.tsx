@@ -52,8 +52,9 @@ const RequestList: FC<Props> = ({ keyName, modelLabel }) => {
           <Chip
             key={value ?? "ALL"}
             size="sm"
-            variant={status === value ? "tinted" : "flat"}
-            aria-pressed={status === value}
+            variant="flat"
+            selected={status === value}
+            showCheckIcon={false}
             onClick={() => {
               setStatus(value);
               setOffset(0);

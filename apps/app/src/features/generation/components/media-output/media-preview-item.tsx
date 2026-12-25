@@ -149,7 +149,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
       <DialogContent
         size="screen"
         variant="bare"
-        className="flex flex-col gap-3 bg-background/95 p-3"
+        className="flex flex-col gap-3 bg-background/95"
         closeLabel={t("common.close")}
       >
         <DialogTitle className="sr-only">{mediaLabel}</DialogTitle>

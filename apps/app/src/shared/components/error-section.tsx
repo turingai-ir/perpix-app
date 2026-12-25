@@ -18,7 +18,7 @@ const ErrorSection: FC<PropsWithChildren<Props>> = ({ children, onRetry }) => {
         {t("components.custom.errorSection.description")}
       </Typography>
       {onRetry ? (
-        <Button variant="brand" onClick={onRetry}>
+        <Button variant="glass" onClick={onRetry}>
           {t("components.custom.errorSection.retry")}
         </Button>
       ) : null}

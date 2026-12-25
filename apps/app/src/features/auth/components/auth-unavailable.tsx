@@ -51,7 +51,7 @@ export const AuthUnavailable: FC = () => {
       <Typography variant="body">
         {t("features.auth.bootstrap.unavailableDescription")}
       </Typography>
-      <Button variant="brand" onClick={retry} disabled={isRetrying}>
+      <Button variant="tinted" onClick={retry} disabled={isRetrying}>
         {t("features.auth.bootstrap.retry")}
       </Button>
     </main>

@@ -36,7 +36,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["glass", "flat", "solid", "docked"],
+      options: ["glass", "flat", "solid"],
     },
     size: {
       control: "select",
@@ -109,7 +109,7 @@ export const Playground: Story = {
 export const AllVariants: Story = {
   render: () => (
     <div className="flex flex-col gap-block">
-      {(["glass", "flat", "solid", "docked"] as const).map((variant) => (
+      {(["glass", "flat", "solid"] as const).map((variant) => (
         <div key={variant} className="flex flex-col gap-1.5">
           <span className="text-caption text-muted-foreground">{variant}</span>
           <BottomNavigation

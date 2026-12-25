@@ -139,8 +139,8 @@ export function VideoFormatControl({
                       <Button
                         key={option}
                         type="button"
-                        variant={option === value ? "tinted" : "outline"}
-                        className="h-auto min-h-16 flex-col gap-1 px-1 py-2 text-footnote tabular-nums pointer-coarse:h-auto"
+                        variant="outline"
+                        className="h-auto min-h-16 flex-col gap-1 rounded-control px-1 py-2 text-footnote tabular-nums pointer-coarse:h-auto"
                         data-selected={option === value}
                         aria-pressed={option === value}
                         onClick={() => {

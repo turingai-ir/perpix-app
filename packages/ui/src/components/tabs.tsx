@@ -53,7 +53,8 @@ const tabsListVariants = cva(
         tinted: "glass-flat",
         underline:
           "gap-4 rounded-none border-b border-border bg-transparent p-0 data-[orientation=vertical]:gap-0 data-[orientation=vertical]:rounded-none data-[orientation=vertical]:border-s data-[orientation=vertical]:border-b-0",
-        segmented: "w-full rounded-control border border-border/60 bg-foreground/8",
+        segmented:
+          "w-full rounded-full border border-border/60 bg-foreground/8",
       },
       size: {
         sm: "min-h-8 pointer-coarse:min-h-touch",
@@ -95,17 +96,17 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         glass:
-          "rounded-full border border-glass-edge-light bg-card shadow-raised",
+          "rounded-full border border-glass-edge-light bg-card shadow-raised dark:bg-foreground/14",
         subtle:
-          "rounded-full border border-glass-edge-light bg-card shadow-raised",
-        flat: "rounded-full border border-glass-edge-light/60 bg-card shadow-raised",
+          "rounded-full border border-glass-edge-light bg-card shadow-raised dark:bg-foreground/14",
+        flat: "rounded-full border border-glass-edge-light/60 bg-card shadow-raised dark:bg-foreground/14",
         ghost: "rounded-full bg-foreground/8",
         outline: "rounded-full border border-foreground/25 bg-transparent",
         tinted: "rounded-full bg-primary shadow-raised",
         underline:
           "top-[calc(var(--active-tab-top)+var(--active-tab-height)-2px)] left-[var(--active-tab-left)] h-[2px] w-[var(--active-tab-width)] rounded-full bg-primary group-data-[orientation=vertical]/tabs-list:top-[var(--active-tab-top)] group-data-[orientation=vertical]/tabs-list:h-[var(--active-tab-height)] group-data-[orientation=vertical]/tabs-list:w-1 rtl:group-data-[orientation=vertical]/tabs-list:left-[calc(var(--active-tab-left)+var(--active-tab-width)-2px)]",
         segmented:
-          "rounded-[calc(var(--radius-control)-4px)] border border-glass-edge-light bg-card shadow-raised",
+          "rounded-full border border-glass-edge-light bg-card shadow-raised dark:bg-foreground/14",
       },
     },
     compoundVariants: [
@@ -128,7 +129,7 @@ const tabsIndicatorVariants = cva(
 );
 
 const tabsTriggerVariants = cva(
-  "relative z-10 inline-flex shrink-0 pressable scroll-snap-center items-center justify-center gap-2 border border-transparent font-medium whitespace-nowrap text-muted-foreground focus-ring transition-colors duration-(--duration-press) outline-none group-data-[dragging]/tabs-list:cursor-grabbing group-data-[orientation=vertical]/tabs-list:justify-start hover-capable:hover:text-foreground group-data-[dragging]/tabs-list:active:scale-100 disabled:pointer-events-none disabled:opacity-60 data-disabled:pointer-events-none data-disabled:opacity-60 data-active:font-semibold data-active:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "relative z-10 inline-flex shrink-0 pressable scroll-snap-center items-center justify-center gap-2 border border-transparent font-medium whitespace-nowrap text-muted-foreground focus-ring transition-colors duration-(--duration-press) outline-none group-data-[dragging]/tabs-list:cursor-grabbing group-data-[orientation=vertical]/tabs-list:justify-start group-data-[dragging]/tabs-list:active:scale-100 disabled:pointer-events-none disabled:opacity-60 data-disabled:pointer-events-none data-disabled:opacity-60 data-active:font-semibold data-active:text-foreground hover-capable:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -144,7 +145,7 @@ const tabsTriggerVariants = cva(
         underline:
           "rounded-none px-1 group-data-[orientation=vertical]/tabs-list:px-4 data-active:text-primary data-active:shadow-[inset_0_-2px_0_var(--color-primary)] group-data-[orientation=vertical]/tabs-list:data-active:shadow-[inset_2px_0_0_var(--color-primary)]",
         segmented:
-          "flex-1 rounded-[calc(var(--radius-control)-4px)] data-active:border-glass-edge-light data-active:bg-card data-active:shadow-raised",
+          "flex-1 rounded-full data-active:border-glass-edge-light data-active:bg-card data-active:shadow-raised",
       },
       size: {
         sm: "px-3 py-1 text-footnote pointer-coarse:min-h-touch pointer-coarse:px-4 [&_svg:not([class*='size-'])]:size-4",
@@ -302,7 +303,7 @@ function TabsList({
             aria-label={previousLabel}
             onClick={scrollStart}
             {...iconAnimationProps()}
-            className="absolute start-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover-capable:hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
+            className="absolute start-1 z-20 flex size-7 items-center justify-center rounded-full glass-flat text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) active:scale-95 motion-reduce:transition-none pointer-coarse:hidden hover-capable:hover:scale-110"
           >
             <ChevronLeftIcon
               aria-hidden="true"
@@ -362,7 +363,7 @@ function TabsList({
             aria-label={nextLabel}
             onClick={scrollEnd}
             {...iconAnimationProps()}
-            className="absolute end-1 z-20 flex size-7 items-center justify-center rounded-full glass text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) hover-capable:hover:scale-110 active:scale-95 motion-reduce:transition-none pointer-coarse:hidden"
+            className="absolute end-1 z-20 flex size-7 items-center justify-center rounded-full glass-flat text-foreground shadow-raised focus-ring transition-[transform,opacity] duration-(--duration-press) active:scale-95 motion-reduce:transition-none pointer-coarse:hidden hover-capable:hover:scale-110"
           >
             <ChevronRightIcon
               aria-hidden="true"

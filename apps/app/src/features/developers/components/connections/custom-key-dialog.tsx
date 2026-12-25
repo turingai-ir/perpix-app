@@ -252,7 +252,9 @@ export const CustomKeyDialog: FC<Props> = ({
                     {KEY_EXPIRY_OPTIONS.map((days) => (
                       <Chip
                         key={days}
-                        variant={expiresInDays === days ? "tinted" : "flat"}
+                        variant="flat"
+                        selected={expiresInDays === days}
+                        showCheckIcon={false}
                         size="sm"
                         onClick={() => setExpiresInDays(days)}
                       >
@@ -277,7 +279,9 @@ export const CustomKeyDialog: FC<Props> = ({
                       return (
                         <Chip
                           key={group.id}
-                          variant={active ? "tinted" : "flat"}
+                          variant="flat"
+                          selected={active}
+                          showCheckIcon={false}
                           size="sm"
                           onClick={() => toggleGroup(group.id)}
                         >

@@ -160,7 +160,7 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
             </Button>
             {maxItems !== undefined && (
               <Button
-                variant="brand"
+                variant="tinted"
                 type="button"
                 disabled={disabled || isUploading || stagedIds.length === 0}
                 onClick={handleConfirm}

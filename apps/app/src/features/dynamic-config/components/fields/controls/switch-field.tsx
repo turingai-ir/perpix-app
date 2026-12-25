@@ -71,13 +71,9 @@ export const DynamicConfigSwitchField: FC<{
                       key={optionStr}
                       type="button"
                       aria-pressed={isSelected}
-                      variant={isSelected ? "tinted" : "ghost"}
+                      variant="ghost"
                       size="xs"
-                      className={`h-7 shrink-0 rounded-md px-3 text-xs transition-[color,background-color,border-color,box-shadow,opacity,transform] ${
-                        isSelected
-                          ? "bg-background font-semibold text-foreground shadow-xs dark:bg-muted"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
+                      className="h-7 shrink-0 px-3 text-xs transition-[color,background-color,border-color,box-shadow,opacity,transform]"
                       disabled={disabled}
                       onClick={() => {
                         field.onChange(coerceSelectValue(optionStr, options));

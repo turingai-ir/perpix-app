@@ -41,7 +41,7 @@ const tableVariants = cva(
           "rounded-card bg-card shadow-raised forced-colors:border forced-colors:border-[ButtonText]",
         plain: "bg-transparent",
         glass:
-          "rounded-card border glass border-glass-edge-light forced-colors:border-[ButtonText]",
+          "rounded-card border glass-flat border-glass-edge-light forced-colors:border-[ButtonText]",
       },
     },
     defaultVariants: {
@@ -226,7 +226,7 @@ function TableRow({
       className={cn(
         "transition-colors duration-(--duration-tap) motion-reduce:transition-none forced-colors:border-b forced-colors:border-[ButtonText]",
         isFocusableInteractive &&
-          "cursor-pointer focus-ring outline-none hover-capable:hover:bg-muted/30 active:bg-muted/50",
+          "cursor-pointer focus-ring outline-none active:bg-muted/50 hover-capable:hover:bg-muted/30",
         selected && "bg-primary/10 hover-capable:hover:bg-primary/15",
         disabled && "pointer-events-none opacity-55",
         className,
@@ -303,7 +303,7 @@ function TableHead({
           }}
           {...iconAnimationProps()}
           className={cn(
-            "inline-flex w-full pressable items-center gap-1 rounded-control font-semibold text-inherit focus-ring transition-colors duration-(--duration-tap) outline-none hover-capable:hover:text-foreground motion-reduce:transition-none pointer-coarse:min-h-touch",
+            "inline-flex w-full pressable items-center gap-1 rounded-control font-semibold text-inherit focus-ring transition-colors duration-(--duration-tap) outline-none motion-reduce:transition-none pointer-coarse:min-h-touch hover-capable:hover:text-foreground",
             resolvedAlign === "center" && "justify-center",
             resolvedAlign === "end" && "justify-end",
           )}
@@ -903,7 +903,7 @@ function DataTable<TData>({
       className={cn(
         "overflow-hidden rounded-card",
         variant === "glass"
-          ? "border glass border-glass-edge-light"
+          ? "border glass-flat border-glass-edge-light"
           : "bg-card shadow-raised",
       )}
     >

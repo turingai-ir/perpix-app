@@ -97,7 +97,7 @@ export function VideoOutputDialog({
             {t("pages.generation.video.output.screeningHint")}
           </VideoOutputHint>
           <Button
-            variant="brand"
+            variant="tinted"
             type="button"
             className="min-h-touch shrink-0 gap-2 self-center"
             disabled={!downloadUrl}

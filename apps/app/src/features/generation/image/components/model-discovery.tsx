@@ -90,7 +90,7 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
         initialFocus={() =>
           openedWithTouch.current ? popoverRef.current : true
         }
-        className="max-h-(--available-height) w-[min(460px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border p-1.5 shadow-2xl"
+        className="max-h-(--available-height) w-[min(460px,calc(100vw-2rem))] overflow-hidden p-1.5"
       >
         <Command className="h-auto min-h-0">
           <CommandInput

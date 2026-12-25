@@ -25,8 +25,9 @@ export const ModelChoice: FC<Props> = ({
         <Chip
           key={id}
           dir="ltr"
-          variant={id === value ? "tinted" : "flat"}
-          aria-pressed={id === value}
+          variant="flat"
+          selected={id === value}
+          showCheckIcon={false}
           size="sm"
           onClick={() => onChange(id)}
         >

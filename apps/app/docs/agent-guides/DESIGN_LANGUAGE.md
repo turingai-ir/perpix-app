@@ -1,7 +1,7 @@
 # PerPix Design Language
 
 Reference standard: **Apple Human Interface Guidelines** (roles, hierarchy, concentric shapes,
-Liquid Glass materials, 44 pt touch targets). Implementation: **shadcn base-nova + Tailwind 4 tokens**, following shadcn's
+Liquid Glass materials, touch targets). Implementation: **`@perpix/ui` (Base UI) + Tailwind 4 tokens**, following shadcn's
 theming conventions exactly: CSS variables in `:root`/`.dark`, `X` + `X-foreground` pairs, `@theme inline` mapping,
 alpha modifiers for soft fills (`bg-destructive/10`, `ring-foreground/10`). `src/shared/ui` is upstream shadcn code and exempt from the lint rules below.
 Audience: coding agents first, humans second. Every rule is meant to be checkable (lint, test or grep).
@@ -19,7 +19,7 @@ Tokens live in `packages/ui/src/styles/tokens.css` (values) and `theme.css` (Tai
 ## 1. Principles
 
 - **Clarity**: one primary action per surface; hierarchy comes from role, not from colour alone.
-- **Deference**: UI chrome yields to the user's media (images, video). The whole app speaks Liquid Glass: chrome is `glass` (blur), content is `glass-flat` (same look, no blur), dense data stays solid.
+- **Deference**: UI chrome yields to the user's media (images, video). Controls and navigation that float are Liquid Glass; content is a standard material, dense data solid.
 - **Depth**: layers are communicated by material and elevation level (section 5), not by ad-hoc shadows.
 - **Consistency over novelty**: a new screen must look like an existing one built from the same roles.
 - **Accessible by default**: RTL, dark, reduced motion, reduced transparency, coarse pointer all work without extra code.
@@ -89,41 +89,41 @@ Utilities: `text-large-title`, `text-title-1|2|3`, `text-headline`, `text-body`,
 Weights allowed: `normal`, `medium`, `semibold`, `bold`. `font-extrabold` (24× today) is only for `large-title`.
 Line-height and tracking belong to the role, not the call site. Use `text-balance` on titles. Persian digits via existing i18n helpers.
 
-## 4. Shape **[exists scale, new roles]**
+## 4. Shape **[exists]**
 
-Base `--radius: 0.75rem` (`theme.css`). Use named steps only:
+Base `--radius: 0.75rem`. Use the role, never a step:
 
-| Role | Class | Px (approx) |
+| Role | Class | Px |
 |---|---|---|
-| Inline chip, small control | `rounded-md` | 10 |
-| Control (button, input, select) | `rounded-control` (= `rounded-lg`) | 12 |
-| Card, tile, popover | `rounded-card` (= `rounded-xl`) | 16 |
-| Dialog, sheet, hero card | `rounded-overlay` (= `rounded-2xl`) | 22 |
-| Pill, avatar | `rounded-full` | — |
+| Field, tile, small icon | `rounded-control` | 12 |
+| Card, menu, toolbar, toast | `rounded-card` | 16 |
+| Popover | `rounded-overlay` | 24 |
+| Sheet, dialog | `rounded-panel` | 28 |
+| Button, segmented control, chip, bar, search, avatar | `rounded-full` | capsule |
 
-**Concentric rule (Apple):** child radius = parent radius − padding between them (never larger than parent). Use `rounded-[inherit]`
-only for overlays that must follow the parent. Today's arbitrary values map to: `14px`, `0.8rem`, `0.9rem` → `rounded-lg`/`xl`;
-`1.25rem` → `rounded-2xl`; `1.75rem` → `rounded-3xl`.
+**Concentric:** child radius = parent radius - padding between them (28 - 16 = 12).
 
-## 5. Elevation and materials **[exists: shadow tokens]**
+## 5. Elevation and materials **[exists]**
 
-Apple conveys depth with material, not heavy shadow. Five levels:
+Two layers. Glass is for controls and navigation that float; content is a standard material. The full rules (R1-R16),
+the reasons and the token values are in the `perpix-ui-kit` skill, section 1.
 
 | Level | Layer | Surface | Shadow |
 |---|---|---|---|
-| 0 | Page | `bg-background` | none |
-| 1 | Content card, tile, row | `glass-flat` (`Card variant="flat"`); dense data/tables: `bg-card` | none / hairline |
-| 2 | Floating chrome (nav, toolbar, composer) | glass (`glass-surface`, blur) | soft |
-| 3 | Popover, menu, tooltip | `bg-popover` (+ blur) | medium |
-| 4 | Dialog, sheet, toast | `bg-popover`/`card` solid-enough | large |
+| 0 | Page | `bg-background` or the backdrop | none |
+| 1 | Content card, tile, row, field | `glass-flat` (`Card variant="flat"`); dense data: `bg-card` | soft |
+| 2 | Floating chrome (header, tab bar, toolbar) | `glass` | glass |
+| 3 | Sheet, dialog, popover, menu | `glass-thick` | overlay / modal |
+| - | Over photos and video | `glass-clear` | none |
 
-Liquid Glass rules:
-- Chrome floating over content uses `glass`; content surfaces use `glass-flat` directly on the Backdrop. No glass on glass, at most ~3 blurred layers on screen, never animate blur. Tables and form fields stay solid.
-- Every glass surface must have a `reduced-transparency:` fallback (variant exists in `theme.css`, see `utilities.css`).
-- Shadows are **layered (ambient + direct)** tokens: `shadow-raised` (level 2), `shadow-overlay` (level 3), `shadow-modal` (level 4).
-  Values: `--elevation-*` in `tokens.css`, tinted by `--shadow-ink` (adapts to dark). No `shadow-[...]` in components.
+- No glass on glass, at most 3 blurred surfaces on a phone, never animate blur.
+- Shadows are tokens (`shadow-raised|overlay|modal`). No `shadow-[...]` in components.
 
-- **Glass edge:** `inset-shadow-highlight-sm|highlight|highlight-lg` (lit top edge) + one elevation level, e.g. `inset-shadow-highlight shadow-overlay`.
+### 5.1 Buttons
+- One primary action per screen or sheet: `brand` for paying or making with AI, `tinted` for the rest. A toolbar's next step is `accent`, without a fill. The one exception is "auto caption" in the studio dock. Everything else is `glass`, `outline`, `ghost` or `plain`.
+- On or chosen is `aria-pressed`, never a tint.
+- Capsule by default; a tile (icon over label) says `shape="rounded"` or `rounded-control`.
+- `destructive` only for the confirming step of something that deletes.
 
 ## 6. Spacing and layout **[exists: role spacing tokens]**
 
@@ -136,9 +136,9 @@ Liquid Glass rules:
 
 ## 7. Interaction [exists]
 
-- Touch targets: handled in `shared/ui` via `pointer-coarse:` (40 px default, compact by the product owner's choice). Never hand-size targets.
+- Touch targets: handled in `@perpix/ui` via `pointer-coarse:` (40 px default, compact by the product owner's choice). Never hand-size targets.
 - Focus: `focus-visible:` ring only (`ring` token). Never remove outline without replacement.
-- Press feedback: subtle (`active:translate-y-px` pattern in `button.tsx`). Disabled = `opacity-50`, not a new colour.
+- Press feedback: `pressable` (97%). Disabled = `opacity-50`, not a new colour.
 - Icon-only controls require `aria-label` (i18n). Async status uses polite live regions (toasts).
 - Don't pre-disable submit; show validation next to the field and focus the first error.
 
@@ -152,7 +152,7 @@ Liquid Glass rules:
 
 | Need | Use |
 |---|---|
-| Button, input, dialog, sheet, menu | `@/shared/ui` (shadcn base-nova) |
+| Button, input, dialog, sheet, menu | `@perpix/ui/components/*` |
 | Error / loading / list states | `@/shared/components` (`error-section`, `loading-section`, `profile-list-state`) |
 | Page header, section, surface, empty state, stat tile | **[new]** add to `shared/components` on the Rule of Three, not before |
 | Text with a role | **[new]** `Text`/typography with `variant` = section 3 roles (replaces `Heading1..5`) |

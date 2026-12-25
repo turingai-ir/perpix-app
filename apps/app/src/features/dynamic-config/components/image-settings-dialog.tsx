@@ -166,7 +166,7 @@ export function ImageSettingsDialog({
               {t("pages.generation.image.studio.settings.reset")}
             </Button>
             <Button
-              variant="brand"
+              variant="tinted"
               type="button"
               disabled={disabled || validating}
               onPointerDown={(event) => event.preventDefault()}

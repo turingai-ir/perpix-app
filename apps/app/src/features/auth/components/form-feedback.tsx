@@ -22,7 +22,7 @@ export const SubmitButton: FC<SubmitButtonProps> = ({
   lockedSeconds = 0,
 }) => (
   <Button
-    variant="brand"
+    variant="tinted"
     size="lg"
     className="w-full justify-between"
     type="submit"

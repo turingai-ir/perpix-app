@@ -60,7 +60,7 @@ function TooltipContent({
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Positioner
-        className="z-50"
+        className="z-70"
         side={side}
         align={align}
         sideOffset={sideOffset}

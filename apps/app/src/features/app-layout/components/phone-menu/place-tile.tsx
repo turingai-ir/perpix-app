@@ -7,7 +7,7 @@ import { preloadRoute } from "@/app/router/route-preload";
 
 const TILE_CLASS = [
   "flex min-h-24 w-full min-w-0 pressable flex-col items-center justify-center gap-2 rounded-card bg-foreground/6 px-1 py-3 text-center text-footnote font-semibold text-foreground no-underline focus-ring",
-  "active:bg-foreground/10 aria-[current=page]:bg-primary/14 aria-[current=page]:text-primary hover-capable:hover:bg-foreground/10",
+  "active:bg-foreground/10 aria-[current=page]:selected-state hover-capable:hover:bg-foreground/10",
   "forced-colors:border forced-colors:border-[LinkText]",
 ].join(" ");
 

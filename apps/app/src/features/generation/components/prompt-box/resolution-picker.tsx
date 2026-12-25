@@ -92,7 +92,7 @@ export function ResolutionPicker({
                 side="top"
                 align="center"
                 sideOffset={10}
-                className="w-[min(300px,calc(100vw-2rem))] rounded-2xl border border-border p-3 shadow-2xl"
+                className="w-[min(300px,calc(100vw-2rem))] p-3"
               >
                 <p className="px-1 pb-3 text-sm font-semibold">{label}</p>
                 <ScrollArea

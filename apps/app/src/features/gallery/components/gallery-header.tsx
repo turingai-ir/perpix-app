@@ -24,7 +24,7 @@ export function GalleryHeader({
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   return (
-    <header className="relative isolate grid min-h-68 grid-cols-[minmax(0,1fr)_clamp(10rem,22vw,18rem)] items-center gap-[clamp(18px,4vw,56px)] overflow-hidden rounded-[clamp(24px,3vw,34px)] border glass-flat border-border bg-card p-[clamp(24px,4vw,52px)] shadow-raised after:pointer-events-none after:absolute after:inset-[auto_-8%_-72%_24%] after:-z-10 after:h-[125%] after:rounded-[50%] after:bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_68%)] after:content-[''] contrast-more:border-foreground/44 max-[430px]:grid-cols-1 max-md:min-h-0 max-md:grid-cols-1 max-md:rounded-card max-md:p-3 max-md:shadow-none short:min-h-0 short:grid-cols-1 short:rounded-card short:p-3 short:shadow-none">
+    <header className="relative isolate grid min-h-68 grid-cols-[minmax(0,1fr)_clamp(10rem,22vw,18rem)] items-center gap-[clamp(18px,4vw,56px)] overflow-hidden rounded-[clamp(24px,3vw,34px)] border glass-flat border-border bg-card p-[clamp(24px,4vw,52px)] shadow-raised after:pointer-events-none after:absolute after:inset-[auto_-8%_-72%_24%] after:-z-10 after:h-[125%] after:rounded-[50%] after:bg-[radial-gradient(circle,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_68%)] after:content-[''] contrast-more:border-foreground/44 max-[430px]:grid-cols-1 max-md:min-h-0 max-md:grid-cols-1 max-md:rounded-card max-md:p-3 max-md:shadow-none max-md:after:hidden short:min-h-0 short:grid-cols-1 short:rounded-card short:p-3 short:shadow-none short:after:hidden">
       <div className="relative z-2 max-w-176 max-md:flex max-md:items-center max-md:justify-between max-md:gap-3 short:flex short:items-center short:justify-between short:gap-3">
         <div className="mb-4 inline-flex min-h-8 items-center gap-2 rounded-full border border-primary/24 bg-primary/8 px-3 text-xs font-[650] text-[color-mix(in_srgb,var(--foreground)_76%,var(--primary))] max-md:hidden short:hidden">
           <SparklesIcon className="size-4" aria-hidden="true" />
@@ -41,9 +41,9 @@ export function GalleryHeader({
             to="/"
             {...iconAnimationProps()}
             className={cn(
-              buttonVariants(),
+              buttonVariants({ variant: "tinted" }),
               pill,
-              "shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_20%,transparent),0_12px_36px_-18px_color-mix(in_srgb,var(--primary)_70%,transparent)] max-md:px-4 max-md:shadow-none max-[22rem]:px-3 short:px-4 short:shadow-none max-[22rem]:[&_svg]:hidden",
+              "shadow-overlay inset-shadow-highlight max-md:px-4 max-md:shadow-none max-[22rem]:px-3 short:px-4 short:shadow-none max-[22rem]:[&_svg]:hidden",
             )}
           >
             <span>{t("pages.gallery.studio.create")}</span>

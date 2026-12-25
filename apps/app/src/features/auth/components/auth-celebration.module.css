@@ -13,6 +13,10 @@
   text-align: center;
   backdrop-filter: blur(22px);
 }
+/* The lite tier never pays for a blur: the backdrop above is already nearly opaque. */
+:global([data-fx="lite"]) .celebration {
+  backdrop-filter: none;
+}
 .celebrationPanel {
   display: grid;
   justify-items: center;

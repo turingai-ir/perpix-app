@@ -142,7 +142,8 @@ function Typography({
           }),
           gradient &&
             "bg-linear-to-r from-magenta-brand via-violet-brand to-cyan-brand bg-clip-text text-transparent rtl:bg-linear-to-l forced-colors:bg-none forced-colors:text-[CanvasText]",
-          truncate && "truncate",
+          /* An inline span would not cut its text. */
+          truncate && "block truncate",
           numeric && "tabular-nums",
           italic && "italic",
           selectable ? "select-text" : "select-none",
@@ -321,7 +322,7 @@ function TypographyCode({
         aria-label={copied ? (copiedLabel ?? copyLabel) : copyLabel}
         onClick={handleCopy}
         {...iconAnimationProps()}
-        className="relative inline-flex size-8 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors duration-(--duration-tap) hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+        className="relative inline-flex size-8 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors duration-(--duration-tap) motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground"
       >
         {copied ? (
           <CheckIcon className="size-4 text-success" aria-hidden="true" />

@@ -12,7 +12,7 @@ const buttonGroupVariants = cva(
         vertical: "flex-col",
       },
       attached: {
-        true: "overflow-hidden [&>*:not([data-slot=button-group-separator])]:rounded-none! [&>*:not([data-slot=button-group-separator])]:border-0! [&>*:not([data-slot=button-group-separator])]:shadow-none! [&>*:not([data-slot=button-group-separator])]:focus-visible:-outline-offset-2!",
+        true: "overflow-hidden [&>*:not([data-slot=button-group-separator])]:rounded-none! [&>*:not([data-slot=button-group-separator])]:border-0! [&>*:not([data-slot=button-group-separator])]:focus-visible:-outline-offset-2! [&>*:not([data-slot=button-group-separator],[aria-pressed=true])]:shadow-none!",
         false: "gap-2",
       },
       shape: {
@@ -56,7 +56,7 @@ const buttonGroupVariants = cva(
     defaultVariants: {
       orientation: "horizontal",
       attached: true,
-      shape: "rounded",
+      shape: "pill",
       variant: "glass",
     },
   },
@@ -74,13 +74,13 @@ function ButtonGroup({
   className,
   orientation = "horizontal",
   attached = true,
-  shape = "rounded",
+  shape = "pill",
   variant = "glass",
   ...props
 }: ButtonGroupProps) {
   const resolvedOrientation = orientation ?? "horizontal";
   const resolvedAttached = attached ?? true;
-  const resolvedShape = shape ?? "rounded";
+  const resolvedShape = shape ?? "pill";
   const resolvedVariant = resolvedAttached ? (variant ?? "glass") : "none";
 
   return (

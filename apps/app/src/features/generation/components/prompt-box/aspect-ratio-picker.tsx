@@ -93,7 +93,7 @@ export function AspectRatioPicker({
                 align="center"
                 sideOffset={10}
                 collisionPadding={8}
-                className="max-h-(--available-height) w-[min(220px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border p-3 shadow-2xl"
+                className="max-h-(--available-height) w-[min(220px,calc(100vw-2rem))] overflow-hidden p-3"
               >
                 <p className="shrink-0 px-1 pb-3 text-sm font-semibold">
                   {label}

@@ -264,9 +264,10 @@ test.describe("App sidebar", () => {
 
     expect(dimensions.position).toBe("fixed");
     expect(isAboveOverlay).toBe(true);
-    expect(dimensions.bottom).toBe(dimensions.viewportHeight);
-    expect(dimensions.left).toBe(0);
-    expect(dimensions.right).toBe(dimensions.viewportWidth);
+    // A partial sheet floats 0.5rem in from the edges.
+    expect(dimensions.bottom).toBe(dimensions.viewportHeight - 8);
+    expect(dimensions.left).toBe(8);
+    expect(dimensions.right).toBe(dimensions.viewportWidth - 8);
     expect(dimensions.clientWidth).toBeLessThanOrEqual(
       dimensions.viewportWidth,
     );

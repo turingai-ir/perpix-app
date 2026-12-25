@@ -72,7 +72,7 @@ export function SettingHelpPopover({
         side="top"
         align="end"
         sideOffset={8}
-        className="w-[min(320px,calc(100vw-2rem))] gap-2 rounded-xl border border-border bg-popover p-4 shadow-2xl"
+        className="w-[min(320px,calc(100vw-2rem))] gap-2 p-4"
         initialFocus={false}
       >
         <div className="flex items-center gap-2 text-sm font-semibold">

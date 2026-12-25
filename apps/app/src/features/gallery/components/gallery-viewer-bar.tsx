@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 
-/** Frosted bar used for the viewer's header and footer. */
+/** Clear-glass bar (over media, so no blur) used for the viewer's header and footer. */
 const viewerBarClass =
-  "glass-blur relative z-3 flex min-w-0 flex-none items-center rounded-2xl border border-night-foreground/12 bg-night/62 bg-[linear-gradient(135deg,color-mix(in_oklch,var(--night-foreground)_9%,transparent),transparent_46%)] [--glass-fallback:var(--night)] [--glass-saturate:150%] inset-shadow-highlight shadow-modal contrast-more:border-night-foreground/46 contrast-more:bg-night/94 contrast-more:bg-none max-md:rounded-xl";
+  "glass-clear relative z-3 flex min-w-0 flex-none items-center rounded-panel inset-shadow-highlight shadow-modal contrast-more:border-night-foreground/46";
 
 /** Control styling for buttons and links that sit on the viewer's dark bars. */
 export const viewerControlClass =

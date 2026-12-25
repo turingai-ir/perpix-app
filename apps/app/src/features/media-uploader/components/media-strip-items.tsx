@@ -242,7 +242,7 @@ export const LocalMediaPreviewItem: FC<LocalMediaPreviewItemProps> = ({
       {previewType === "audio" ? <AudioPreviewButton file={item.file} /> : null}
 
       {isUploading && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 bg-night/45 text-night-foreground backdrop-blur-[1px]">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 bg-night/55 text-night-foreground">
           <LoaderCircleIcon className="h-5 w-5 animate-spin" />
           <span className="text-caption font-medium whitespace-nowrap">
             {t("common.uploading")}
@@ -251,7 +251,7 @@ export const LocalMediaPreviewItem: FC<LocalMediaPreviewItemProps> = ({
       )}
 
       {isError && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 bg-background/85 p-2 text-center backdrop-blur-[1px]">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 bg-background/92 p-2 text-center">
           <CircleAlertIcon className="h-5 w-5 text-destructive" />
           <span
             className="text-caption whitespace-normal text-destructive"

@@ -110,7 +110,7 @@ export const PersonalInfoForm: FC<PersonalInfoFormProps> = ({
           </div>
           <div className="flex justify-end">
             <Button
-              variant="brand"
+              variant="tinted"
               type="submit"
               disabled={isPending || !form.formState.isDirty}
             >

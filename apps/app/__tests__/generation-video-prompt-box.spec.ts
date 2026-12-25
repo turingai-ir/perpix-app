@@ -547,7 +547,8 @@ test("video studio stays usable on mobile with reduced motion", async ({
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(376);
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(813);
-  await expect(page.getByRole("dialog")).toHaveCSS("left", "0px");
+  // A partial sheet floats inset, as glass does.
+  await expect(page.getByRole("dialog")).toHaveCSS("left", "8px");
   await expect(page.getByRole("dialog")).toHaveCSS("transform", "none");
   await page.screenshot({ path: ".artifacts/video-studio-mobile-models.png" });
   await page.setViewportSize({ width: 320, height: 568 });
@@ -642,7 +643,8 @@ test.describe("video model picker on iPhone", () => {
     expect(placement.left).toBeGreaterThanOrEqual(placement.viewportLeft - 1);
     expect(placement.right).toBeLessThanOrEqual(placement.viewportRight + 1);
     expect(placement.bottom).toBeLessThanOrEqual(placement.viewportBottom + 1);
-    expect(placement.left).toBeLessThanOrEqual(1);
+    // A partial sheet floats 8px off the edges.
+    expect(placement.left).toBeLessThanOrEqual(8);
     await page.screenshot({ path: ".artifacts/video-model-picker-iphone.png" });
   });
 });

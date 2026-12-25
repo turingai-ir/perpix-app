@@ -338,9 +338,10 @@ test.describe("mobile menu", () => {
       await page.getByRole("button", { name: "منو", exact: true }).click();
       const menu = page.getByRole("dialog", { name: "منو" });
       await expect(planCard(page)).toBeVisible();
+      // A glass sheet floats 8px off the edges of the screen.
       await expect
         .poll(async () => (await menu.boundingBox())?.width)
-        .toBe(viewport.width);
+        .toBe(viewport.width - 16);
       const links = menu.getByRole("navigation").getByRole("link");
       // Gallery, API, wallet, payments, settings and support.
       await expect(links).toHaveCount(6);

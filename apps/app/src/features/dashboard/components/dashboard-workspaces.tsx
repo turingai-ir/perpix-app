@@ -202,7 +202,7 @@ export const DashboardWorkspaces: FC<DashboardWorkspacesProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <Button
               type="submit"
-              variant="tinted"
+              variant="glass"
               size="lg"
               className="w-full gap-2"
             >

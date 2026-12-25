@@ -27,6 +27,13 @@
 [data-plan-kind="caption"],
 [data-plan-kind="caption"] .dark {
   --plan-accent: var(--cyan-11);
+  /* The main button is blue here, so what is chosen or active is blue too. */
+  --primary: var(--blue-11);
+  --primary-strong: var(--blue-11);
+}
+[data-plan-kind="caption"].dark,
+[data-plan-kind="caption"] .dark {
+  --primary: var(--blue-9);
 }
 [data-plan-kind="core"],
 [data-plan-kind="core"] .dark {

@@ -97,7 +97,7 @@ const AppLayoutSidebarUserProfileMenu: FC = () => {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         positionerClassName="z-70"
-        className="z-70 w-(--anchor-width) min-w-56 rounded-card glass p-2 shadow-modal"
+        className="z-70 w-(--anchor-width) min-w-56 p-2"
         side="top"
         align="end"
         sideOffset={8}

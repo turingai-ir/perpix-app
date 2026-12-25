@@ -39,12 +39,11 @@ function DialogOverlay({ className, ...props }: DialogOverlayProps) {
 type DialogSize = "sm" | "default" | "lg" | "xl" | "full" | "screen";
 
 const dialogVariants = cva(
-  "has-[[data-slot=dialog-body]]:overflow-hidden fixed top-1/2 left-1/2 isolate z-65 flex max-h-[calc(100dvh-2*max(env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px),1.25rem))] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section overflow-y-auto overscroll-contain rounded-panel p-inset-lg focus-ring outline-none",
+  "fixed top-1/2 left-1/2 isolate z-65 flex max-h-[calc(100dvh-2*max(env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px),1.25rem))] w-[calc(100%-2rem)] motion-pop -translate-x-1/2 -translate-y-1/2 flex-col gap-section overflow-y-auto overscroll-contain rounded-panel p-inset-lg focus-ring outline-none has-[[data-slot=dialog-body]]:overflow-hidden",
   {
     variants: {
       variant: {
-        glass:
-          "glass [--glass-surface:var(--glass-surface-strong)] [--liquid-fill:color-mix(in_oklch,var(--card)_86%,transparent)]",
+        glass: "glass-thick",
         // Opaque: the translucent flat fill lets the page show through a floating surface.
         flat: "glass-flat bg-card",
         /** No surface of its own: the caller paints the background (immersive viewers). */
@@ -57,7 +56,7 @@ const dialogVariants = cva(
         xl: "max-w-xl",
         full: "max-w-[calc(100vw-2rem)] sm:max-w-3xl",
         screen:
-          "top-0 left-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none p-inset",
+          "top-0 left-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none p-inset pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]",
       },
     },
     defaultVariants: {
@@ -111,7 +110,8 @@ function DialogContent({
               <Button
                 variant="glass"
                 size="icon-sm"
-                className="absolute end-3 top-3 pointer-coarse:end-2 pointer-coarse:top-2"
+                // A dialog as large as the screen reaches under the phone's clock.
+                className="absolute end-3 top-3 pointer-coarse:end-2 pointer-coarse:top-2 [[data-size=screen]>&]:top-[calc(env(safe-area-inset-top,0px)+0.5rem)]"
               />
             }
           >

@@ -56,7 +56,7 @@ export function VideoOutputItem({ fileId, index = 0 }: Props) {
       <div
         role="group"
         aria-label={label}
-        className="min-w-0 overflow-hidden rounded-2xl border border-border bg-background shadow-[0_12px_30px] shadow-night/10"
+        className="min-w-0 overflow-hidden rounded-card glass-flat"
       >
         <VideoOutputHeader>
           <VideoOutputTitle>
@@ -108,7 +108,7 @@ export function VideoOutputItem({ fileId, index = 0 }: Props) {
             ) : null}
             <VideoOutputActions>
               <Button
-                variant="brand"
+                variant="tinted"
                 type="button"
                 className="min-h-touch gap-2"
                 disabled={!downloadUrl}

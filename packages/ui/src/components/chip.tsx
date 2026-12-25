@@ -206,29 +206,29 @@ const chipVariants = cva(
       },
     },
     compoundVariants: [
-      // The surface is chosen here, not in `variant`: `.glass-tinted` comes before `.glass` in the stylesheet, so a
-      // chip wearing both would show plain glass. A selected chip swaps the surface instead of adding to it.
+      // The surface is chosen here, not in `variant`, so a chip never wears two surfaces that depend on
+      // stylesheet order. A selected chip swaps the surface instead of adding to it.
       { variant: "glass", selected: false, className: "glass" },
       { variant: "flat", selected: false, className: "glass-flat" },
       {
         variant: "glass",
         selected: true,
-        className: "glass-tinted text-night-foreground",
+        className: "border selected-state",
       },
       {
         variant: "flat",
         selected: true,
-        className: "glass-tinted text-night-foreground",
+        className: "border selected-state",
       },
       {
         variant: "solid",
         selected: true,
-        className: "bg-primary text-primary-foreground hover-capable:hover:bg-primary/90",
+        className: "border selected-state",
       },
       {
         variant: "outline",
         selected: true,
-        className: "border-primary/40 bg-primary/12 text-primary",
+        className: "selected-state",
       },
       {
         variant: "info",
@@ -245,7 +245,7 @@ const chipVariants = cva(
       variant: "glass",
       selected: false,
       size: "default",
-      shape: "rounded",
+      shape: "pill",
     },
   },
 );
@@ -294,7 +294,7 @@ function Chip({
   className,
   variant = "glass",
   size = "default",
-  shape = "rounded",
+  shape = "pill",
   value,
   selected: controlledSelected,
   defaultSelected = false,
@@ -508,7 +508,7 @@ function Chip({
           aria-label={deleteLabel}
           onClick={handleDelete}
           {...iconAnimationProps(isDisabled)}
-          className="relative inline-flex size-6 shrink-0 pressable items-center justify-center rounded-full opacity-75 focus-ring transition-opacity duration-(--duration-tap) hover-capable:hover:bg-foreground/12 hover-capable:hover:opacity-100 motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+          className="relative inline-flex size-6 shrink-0 pressable items-center justify-center rounded-full opacity-75 focus-ring transition-opacity duration-(--duration-tap) motion-reduce:transition-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:bg-foreground/12 hover-capable:hover:opacity-100"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </button>

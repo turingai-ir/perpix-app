@@ -20,7 +20,7 @@ const inputVariants = cva(
       variant: {
         default:
           "border-foreground/20 bg-card/80 shadow-raised focus:border-primary/60 focus:bg-card",
-        glass: "glass border-glass-edge-light focus:bg-card/80",
+        glass: "glass-flat border-glass-edge-light focus:bg-card/80",
       },
       size: {
         default: "",
@@ -188,11 +188,13 @@ function Input({
             onClick={(event) => {
               triggerHaptic("selection");
               // The button leaves with the value, so hand focus back to the field first.
-              event.currentTarget.parentElement?.querySelector("input")?.focus();
+              event.currentTarget.parentElement
+                ?.querySelector("input")
+                ?.focus();
               onClear?.();
             }}
             {...iconAnimationProps(Boolean(disabled))}
-            className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none hover-capable:hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+            className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:text-foreground"
           >
             <CircleXIcon aria-hidden="true" className="size-5" />
           </button>
@@ -206,7 +208,7 @@ function Input({
               setShowPassword((prev) => !prev);
             }}
             {...iconAnimationProps(Boolean(disabled))}
-            className="absolute end-3 flex pressable items-center justify-center rounded-full text-muted-foreground focus-ring transition-colors outline-none hover-capable:hover:text-foreground disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+            className="absolute end-3 flex pressable items-center justify-center rounded-full text-muted-foreground focus-ring transition-colors outline-none disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:text-foreground"
           >
             {showPassword ? (
               <EyeOffIcon aria-hidden="true" className="size-4" />

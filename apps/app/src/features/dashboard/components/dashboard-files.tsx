@@ -204,7 +204,7 @@ export function DashboardFiles({
             </DialogBody>
             <DialogFooter>
               <Button
-                variant="brand"
+                variant="tinted"
                 render={
                   <RouterLink
                     to={APP_ROUTES_KEY.gallery.path}
@@ -240,7 +240,7 @@ export function DashboardFiles({
             </SheetBody>
             <SheetFooter>
               <Button
-                variant="brand"
+                variant="tinted"
                 className="w-full"
                 render={
                   <RouterLink

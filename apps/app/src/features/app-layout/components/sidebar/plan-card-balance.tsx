@@ -36,7 +36,7 @@ export const PlanCardBalance: FC<{ onOpenWalletCharge: () => void }> = ({
       </div>
       {isStoreBuild() ? null : (
         <Button
-          variant="brand"
+          variant="subtle"
           size="icon-sm"
           shape="pill"
           aria-label={t(`${PREFIX}.chargeWallet.title`)}

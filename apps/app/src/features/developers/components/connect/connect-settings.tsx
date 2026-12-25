@@ -42,8 +42,9 @@ export const ConnectSettings: FC<Props> = ({ settings, onChange }) => {
           {DAILY_CAP_OPTIONS.map((cap) => (
             <Chip
               key={cap ?? "none"}
-              variant={settings.dailyCap === cap ? "tinted" : "flat"}
-              aria-pressed={settings.dailyCap === cap}
+              variant="flat"
+              selected={settings.dailyCap === cap}
+              showCheckIcon={false}
               size="sm"
               onClick={() => onChange({ ...settings, dailyCap: cap })}
             >
@@ -80,10 +81,9 @@ export const ConnectSettings: FC<Props> = ({ settings, onChange }) => {
                   {KEY_EXPIRY_OPTIONS.map((days) => (
                     <Chip
                       key={days}
-                      variant={
-                        settings.expiresInDays === days ? "tinted" : "flat"
-                      }
-                      aria-pressed={settings.expiresInDays === days}
+                      variant="flat"
+                      selected={settings.expiresInDays === days}
+                      showCheckIcon={false}
                       size="sm"
                       onClick={() =>
                         onChange({ ...settings, expiresInDays: days })

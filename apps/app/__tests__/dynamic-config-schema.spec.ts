@@ -7,10 +7,12 @@ import {
   buildAjvResolver,
   buildDefaultValues,
   buildFieldMeta,
+} from "../src/features/dynamic-config/model/form-schema";
+import {
   getPrimaryType,
   type JsonConfigMeta,
   type JsonConfigSchema,
-} from "../src/features/dynamic-config/hooks/use-dynamic-config-form";
+} from "../src/features/dynamic-config/model/form-types";
 import { getModelDynamicConfig } from "../src/features/generation/model/model-dynamic-config";
 
 const klingVideoConfig = JSON.parse(

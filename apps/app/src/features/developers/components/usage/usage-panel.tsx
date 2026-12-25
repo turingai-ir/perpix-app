@@ -48,8 +48,9 @@ export const UsagePanel: FC<Props> = ({ allKeysById, now }) => {
           <Chip
             key={period}
             size="sm"
-            variant={days === period ? "tinted" : "flat"}
-            aria-pressed={days === period}
+            variant="flat"
+            selected={days === period}
+            showCheckIcon={false}
             onClick={() => setDays(period)}
           >
             {t(`pages.developers.usage.periods.${period}`)}

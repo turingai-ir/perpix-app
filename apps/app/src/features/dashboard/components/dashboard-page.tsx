@@ -92,7 +92,7 @@ export const DashboardPage: FC = () => {
           render={
             <RouterLink to={APP_ROUTES_KEY.developers.path} viewTransition />
           }
-          className="flex-row items-center gap-3 sm:p-inset"
+          className="min-w-0 flex-row items-center gap-3 sm:p-inset"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-primary/12 text-primary">
             <TerminalIcon className="size-5" aria-hidden="true" />

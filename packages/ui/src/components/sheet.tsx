@@ -9,30 +9,48 @@ import { cn } from "@perpix/ui/lib/utils";
 
 /* Sheet = a Base UI dialog that slides from an edge. `bottom` is the mobile default. */
 type SheetSide = "bottom" | "top" | "inline-start" | "inline-end";
+/** A bottom sheet's height: "partial" floats inset and glassy, "full" meets the edges and is nearly solid. */
+type SheetDetent = "partial" | "full";
 
 const sheetVariants = cva(
-  "has-[[data-slot=sheet-body]]:overflow-hidden fixed isolate z-50 flex motion-sheet flex-col gap-3 overflow-y-auto overscroll-contain p-inset focus-ring outline-none sm:gap-block sm:p-inset-lg",
+  "fixed isolate z-50 flex motion-sheet flex-col gap-3 overflow-y-auto overscroll-contain p-inset focus-ring outline-none has-[[data-slot=sheet-body]]:overflow-hidden data-nested:z-65 sm:gap-block sm:p-inset-lg",
   {
     variants: {
       variant: {
-        glass:
-          "glass [--glass-surface:var(--glass-surface-strong)] [--liquid-fill:color-mix(in_oklch,var(--card)_86%,transparent)]",
+        glass: "glass-thick",
         // Opaque: the translucent flat fill lets the page show through a floating surface.
         flat: "glass-flat bg-card",
       },
       side: {
-        bottom:
-          "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-panel pb-[max(env(safe-area-inset-bottom),1.5rem)]",
+        // Placed by its detent (compoundVariants), above the software keyboard when the app reports one.
+        bottom: "",
         top: "inset-x-0 top-0 max-h-[92dvh] rounded-b-panel pt-[max(env(safe-area-inset-top),1.5rem)]",
         "inline-start":
           "inset-y-0 start-0 w-[min(85vw,24rem)] rounded-e-panel pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]",
         "inline-end":
           "inset-y-0 end-0 w-[min(85vw,24rem)] rounded-s-panel pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]",
       },
+      detent: { partial: "", full: "" },
     },
+    compoundVariants: [
+      {
+        side: "bottom",
+        detent: "partial",
+        className:
+          "inset-x-[max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px),0.5rem)] bottom-[calc(var(--kb-inset,0px)+max(env(safe-area-inset-bottom,0px),0.5rem))] max-h-[calc(var(--vv-h,100dvh)*0.85)] rounded-panel short:max-h-[calc(var(--vv-h,100dvh)-1rem)] [html[data-keyboard]_&]:bottom-[calc(var(--kb-inset,0px)+0.5rem)]",
+      },
+      {
+        side: "bottom",
+        detent: "full",
+        // Nearly solid, so there is nothing to blur.
+        className:
+          "inset-x-0 bottom-[var(--kb-inset,0px)] max-h-[92dvh] rounded-t-panel bg-(--liquid-fill-full) pb-[max(env(safe-area-inset-bottom),1.5rem)] backdrop-filter-none! reduced-transparency:bg-popover",
+      },
+    ],
     defaultVariants: {
       variant: "glass",
       side: "bottom",
+      detent: "partial",
     },
   },
 );
@@ -70,6 +88,8 @@ function SheetOverlay({ className, ...props }: SheetOverlayProps) {
 type SheetContentProps = SheetPrimitive.Popup.Props &
   VariantProps<typeof sheetVariants> & {
     side?: SheetSide;
+    /** How tall a bottom sheet is meant to be. Default "partial". */
+    detent?: SheetDetent;
     /** Whether the page behind is dimmed; off for a sheet that leaves what it is about in view. Default on. */
     scrim?: boolean;
     /** Accessible, localized label for the corner close button; omit to hide the button (provide an explicit SheetClose instead). */
@@ -102,6 +122,7 @@ function SheetContent({
   children,
   variant = "glass",
   side = "bottom",
+  detent = "partial",
   scrim = true,
   closeLabel,
   ref,
@@ -110,6 +131,7 @@ function SheetContent({
   const sheetRef = useRef<HTMLDivElement>(null);
   const resolvedVariant = variant ?? "glass";
   const resolvedSide = side ?? "bottom";
+  const resolvedDetent = detent ?? "partial";
 
   const setRefs = (node: HTMLDivElement | null) => {
     sheetRef.current = node;
@@ -126,10 +148,15 @@ function SheetContent({
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={resolvedSide}
+        data-detent={resolvedSide === "bottom" ? resolvedDetent : undefined}
         data-variant={resolvedVariant}
         ref={setRefs}
         className={cn(
-          sheetVariants({ variant: resolvedVariant, side: resolvedSide }),
+          sheetVariants({
+            variant: resolvedVariant,
+            side: resolvedSide,
+            detent: resolvedDetent,
+          }),
           className,
         )}
         {...props}
@@ -240,6 +267,7 @@ export {
   sheetVariants,
   type SheetCloseProps,
   type SheetContentProps,
+  type SheetDetent,
   type SheetOverlayProps,
   type SheetProps,
   type SheetSide,

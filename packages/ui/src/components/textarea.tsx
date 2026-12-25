@@ -19,7 +19,7 @@ const SURFACE_BASE_CLASSES =
 
 const SURFACE_VARIANT_CLASSES = {
   default: "border-foreground/20 bg-card/80 shadow-raised",
-  glass: "glass border-glass-edge-light",
+  glass: "glass-flat border-glass-edge-light",
 } as const;
 
 const textareaInputVariants = cva(
@@ -288,7 +288,7 @@ function Textarea({
           aria-label={clearLabel}
           onClick={handleClear}
           {...iconAnimationProps(Boolean(disabled))}
-          className="relative ms-1 me-3 mt-3 flex shrink-0 pressable items-center justify-center self-start rounded-full text-muted-foreground focus-ring transition-colors outline-none hover-capable:hover:text-foreground disabled:pointer-events-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+          className="relative ms-1 me-3 mt-3 flex shrink-0 pressable items-center justify-center self-start rounded-full text-muted-foreground focus-ring transition-colors outline-none disabled:pointer-events-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:text-foreground"
         >
           <CircleXIcon aria-hidden="true" className="size-4" />
         </button>

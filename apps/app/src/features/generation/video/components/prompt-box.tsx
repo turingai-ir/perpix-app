@@ -86,7 +86,7 @@ export const GenerationVideoPromptBox: FC<Props> = (props) => {
               />
             </div>
             {studio.isPromptFieldVisible && (
-              <div className="grid min-w-0 gap-2.5 rounded-lg border border-border bg-background p-4 transition-[border-color,box-shadow] duration-150 focus-within:border-primary/60 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_12%,transparent)] motion-reduce:transition-none [&_label]:text-xs [&_label]:leading-relaxed [&_textarea]:max-h-55 [&_textarea]:min-h-28 [&_textarea]:resize-y [&_textarea]:rounded-none [&_textarea]:border-0 [&_textarea]:bg-transparent [&_textarea]:px-0 [&_textarea]:pt-2.5 [&_textarea]:pb-0 [&_textarea]:leading-loose [&_textarea]:caret-primary [&_textarea]:shadow-none [&_textarea:focus]:border-0 [&_textarea:focus]:shadow-none [&_textarea:focus-visible]:outline-0">
+              <div className="grid min-w-0 gap-2.5 rounded-card glass-flat p-4 transition-[border-color,box-shadow] duration-150 focus-within:border-primary/60 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_12%,transparent)] motion-reduce:transition-none [&_label]:text-xs [&_label]:leading-relaxed [&_textarea]:max-h-55 [&_textarea]:min-h-28 [&_textarea]:resize-y [&_textarea]:rounded-none [&_textarea]:border-0 [&_textarea]:bg-transparent [&_textarea]:px-0 [&_textarea]:pt-2.5 [&_textarea]:pb-0 [&_textarea]:leading-loose [&_textarea]:caret-primary [&_textarea]:shadow-none [&_textarea:focus]:border-0 [&_textarea:focus]:shadow-none [&_textarea:focus-visible]:outline-0">
                 <PromptTextarea
                   dynamicForm={dynamicForm}
                   disabled={isFormBusy}

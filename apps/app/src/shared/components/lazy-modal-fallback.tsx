@@ -9,7 +9,7 @@ export const LazyModalFallback: FC = () => (
     aria-busy="true"
     className="fixed inset-0 z-50 flex items-center justify-center glass-scrim p-4 motion-fade"
   >
-    <div className="w-full max-w-md rounded-panel glass p-5 shadow-popover">
+    <div className="w-full max-w-md rounded-panel glass-thick p-5">
       <LoadingSection variant="dialog" />
     </div>
   </div>

@@ -38,7 +38,7 @@ export function GenerationHistoryError({
       <div className="flex flex-wrap gap-3">
         {kind === "temporary" && (
           <Button
-            variant="brand"
+            variant="glass"
             disabled={isRetrying}
             onClick={() => onRetry()}
           >

@@ -37,12 +37,6 @@ interface BottomNavigationContextValue {
 const BottomNavigationContext =
   createContext<BottomNavigationContextValue | null>(null);
 
-/** With the sizes, not with the variant: the padding of a size would override the room for the phone's own bar. */
-const DOCKED_FLUSH =
-  "px-1 pt-0 pb-[max(env(safe-area-inset-bottom,0px),0.25rem)]";
-const DOCKED_PADDED =
-  "px-1 pt-1 pb-[max(env(safe-area-inset-bottom,0px),0.25rem)]";
-
 const bottomNavigationVariants = cva(
   "z-40 mx-auto flex w-full max-w-md items-stretch justify-center transition-[background-color,box-shadow,transform] duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none forced-colors:border forced-colors:border-[CanvasText]",
   {
@@ -51,8 +45,6 @@ const bottomNavigationVariants = cva(
         glass: "rounded-full glass shadow-overlay",
         flat: "rounded-full glass-flat shadow-overlay",
         solid: "rounded-full bg-card text-card-foreground shadow-raised",
-        docked:
-          "max-w-none rounded-t-panel rounded-b-none border-b-0 glass px-2 shadow-overlay short:px-[max(env(safe-area-inset-left),0.5rem)] [[data-fx=lite]_&]:bg-card",
       },
       size: {
         xs: "p-0",
@@ -62,42 +54,11 @@ const bottomNavigationVariants = cva(
       },
       position: {
         static: "relative",
-        sticky: "sticky bottom-3",
-        fixed: "fixed inset-x-0 bottom-3 px-3",
+        sticky: "sticky bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))]",
+        fixed:
+          "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] w-auto",
       },
     },
-    compoundVariants: [
-      {
-        variant: "docked",
-        size: "xs",
-        className: DOCKED_FLUSH,
-      },
-      {
-        variant: "docked",
-        size: "sm",
-        className: DOCKED_FLUSH,
-      },
-      {
-        variant: "docked",
-        size: "default",
-        className: DOCKED_PADDED,
-      },
-      {
-        variant: "docked",
-        size: "lg",
-        className: DOCKED_PADDED,
-      },
-      {
-        variant: "docked",
-        position: "sticky",
-        className: "bottom-0",
-      },
-      {
-        variant: "docked",
-        position: "fixed",
-        className: "bottom-0 px-2",
-      },
-    ],
     defaultVariants: {
       variant: "glass",
       size: "default",
@@ -310,11 +271,7 @@ function BottomNavigationList({
             height: `${pillRect.height}px`,
           }}
           className={cn(
-            "pointer-events-none absolute z-0 rounded-full transition-[transform,width,height,opacity] duration-(--duration-enter) ease-(--ease-spring) motion-reduce:transition-none forced-colors:border forced-colors:border-[Highlight]",
-            variant === "solid" || variant === "docked"
-              ? "bg-primary/14 dark:bg-primary/25"
-              : "border border-glass-edge-light bg-card shadow-raised dark:bg-primary/22",
-            variant === "docked" && "rounded-card",
+            "pointer-events-none absolute z-0 rounded-full bg-primary/14 transition-[transform,width,height,opacity] duration-(--duration-enter) ease-(--ease-spring) motion-reduce:transition-none dark:bg-primary/25 forced-colors:border forced-colors:border-[Highlight]",
           )}
         />
       ) : null}
@@ -333,16 +290,9 @@ const bottomNavigationItemVariants = cva(
         default: "min-h-12 gap-0 p-0 text-caption",
         lg: "min-h-14 gap-1 p-0 text-footnote short:min-h-10 short:flex-row short:gap-2",
       },
-      variant: {
-        glass: "",
-        flat: "",
-        solid: "",
-        docked: "rounded-card",
-      },
     },
     defaultVariants: {
       size: "default",
-      variant: "glass",
     },
   },
 );
@@ -395,7 +345,6 @@ function BottomNavigationItem({
   ...props
 }: BottomNavigationItemProps) {
   const ctx = useContext(BottomNavigationContext);
-  const variant = ctx?.variant ?? "glass";
   const size = ctx?.size ?? "default";
   const isDisabled = Boolean(ctx?.disabled || itemDisabled);
   const isActive = active ?? (value !== undefined && ctx?.value === value);
@@ -436,10 +385,7 @@ function BottomNavigationItem({
         onClick: handleClick,
         ...iconAnimationProps(isDisabled),
         ...(href && !isDisabled ? { href } : {}),
-        className: cn(
-          bottomNavigationItemVariants({ size, variant }),
-          className,
-        ),
+        className: cn(bottomNavigationItemVariants({ size }), className),
         children: (
           <>
             {renderedIcon ? (

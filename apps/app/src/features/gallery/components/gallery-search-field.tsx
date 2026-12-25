@@ -12,7 +12,7 @@ export function GallerySearchField({
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   return (
-    <div className="relative flex min-w-0 flex-1 items-center rounded-2xl border border-foreground/10 bg-background/56 transition-[border-color,box-shadow,background-color] duration-160 focus-within:border-primary/55 focus-within:bg-background/74 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_12%,transparent)] max-md:col-span-full">
+    <div className="relative flex min-w-0 flex-1 items-center rounded-full border border-foreground/15 bg-card/80 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20 max-md:col-span-full">
       <SearchIcon
         className="pointer-events-none absolute start-3 size-4 text-muted-foreground"
         aria-hidden="true"
@@ -29,7 +29,7 @@ export function GallerySearchField({
       {value && (
         <Button
           variant="ghost"
-          className="absolute end-0.5 size-touch rounded-lg"
+          className="absolute end-0.5 size-touch"
           aria-label={t("pages.gallery.studio.clear")}
           onClick={() => onChange("")}
         >

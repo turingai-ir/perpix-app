@@ -90,7 +90,7 @@ export function DashboardAccount({
         <Button
           size="xs"
           shape="pill"
-          variant="tinted"
+          variant="glass"
           onClick={() => openPricingFeature({ kind: "caption" })}
         >
           {t("pages.root.dashboard.account.captionPlanAction")}

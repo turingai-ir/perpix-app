@@ -50,7 +50,7 @@ const selectTriggerVariants = cva(
       variant: {
         default:
           "border-foreground/20 bg-card/80 shadow-raised hover-capable:hover:border-foreground/30",
-        glass: "glass border-glass-edge-light",
+        glass: "glass-flat border-glass-edge-light",
       },
     },
     defaultVariants: {
@@ -138,7 +138,7 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
-        className="z-50"
+        className="z-70"
         side={side}
         align={align}
         sideOffset={sideOffset}
@@ -148,7 +148,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "relative isolate flex max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop flex-col overflow-hidden overscroll-contain rounded-card glass p-1 shadow-modal focus-ring outline-none",
+            "relative isolate flex max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop flex-col overflow-hidden overscroll-contain rounded-card glass-thick p-1 shadow-modal focus-ring outline-none",
             className,
           )}
           {...props}

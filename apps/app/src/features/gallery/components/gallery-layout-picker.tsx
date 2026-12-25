@@ -12,10 +12,10 @@ export function GalleryLayoutPicker({
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   return (
-    <div className="flex flex-none gap-1 rounded-2xl border border-foreground/8 bg-muted/42 p-[0.2rem]">
+    <div className="flex flex-none gap-1 rounded-full border border-foreground/8 bg-muted/42 p-[0.2rem]">
       <Button
-        variant={compact ? "ghost" : "tinted"}
-        className="size-touch rounded-xl"
+        variant="ghost"
+        className="size-touch"
         aria-pressed={!compact}
         aria-label={t("pages.gallery.studio.exhibition")}
         onClick={() => onChange(false)}
@@ -23,8 +23,8 @@ export function GalleryLayoutPicker({
         <Grid2x2Icon aria-hidden="true" />
       </Button>
       <Button
-        variant={compact ? "tinted" : "ghost"}
-        className="size-touch rounded-xl"
+        variant="ghost"
+        className="size-touch"
         aria-pressed={compact}
         aria-label={t("pages.gallery.studio.compact")}
         onClick={() => onChange(true)}

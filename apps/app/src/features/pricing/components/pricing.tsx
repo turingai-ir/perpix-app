@@ -45,8 +45,9 @@ export const PricingFeature: FC = () => {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side="bottom"
+        detent="full"
         closeLabel={t("common.close")}
-        className="flex !h-dvh w-full flex-col overflow-hidden"
+        className="flex h-dvh w-full flex-col overflow-hidden"
       >
         <SheetHeader className="px-4 pt-4 pb-2 sm:px-6 sm:pt-5 sm:pb-3">
           <SheetTitle className="text-center text-xl sm:text-3xl">

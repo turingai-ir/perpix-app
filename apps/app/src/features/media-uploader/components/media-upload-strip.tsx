@@ -129,7 +129,7 @@ export const MediaUploadStrip: FC<MediaUploadStripProps> = ({
       {presentation === "default" && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 bottom-0 start-0 z-4 w-4 backdrop-blur-[2px]"
+          className="pointer-events-none absolute start-0 top-0 bottom-0 z-4 w-4 bg-linear-to-r from-background/80 to-transparent rtl:bg-linear-to-l"
         />
       )}
     </div>

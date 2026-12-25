@@ -107,7 +107,9 @@ export default function AppLayoutSidebarHistory({
       <header
         className={cn(
           "flex items-center justify-between py-1.5",
-          isRow ? "px-inset sm:px-0" : "sticky top-0 z-1 bg-sidebar/60 px-2",
+          isRow
+            ? "px-inset sm:px-0"
+            : "sticky top-0 z-1 bg-linear-to-b from-sidebar via-sidebar/85 to-transparent px-2",
         )}
       >
         <h2

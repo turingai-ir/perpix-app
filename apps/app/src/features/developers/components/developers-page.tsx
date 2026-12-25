@@ -47,7 +47,7 @@ const TABS = [
 ] as const;
 
 const TAB_LINK_CLASS =
-  "focus-ring flex min-h-touch flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control px-3 text-subhead font-semibold text-muted-foreground transition-colors duration-(--duration-press) hover-capable:hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-raised motion-reduce:transition-none sm:flex-none sm:px-4";
+  "focus-ring flex min-h-touch flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-subhead font-semibold text-muted-foreground transition-colors duration-(--duration-press) hover-capable:hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-raised dark:aria-[current=page]:bg-foreground/14 motion-reduce:transition-none sm:flex-none sm:px-4";
 
 const Balance: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -110,7 +110,7 @@ export const DevelopersPage: FC = () => {
 
       <nav
         aria-label={t("pages.developers.tabs.label")}
-        className="flex gap-1 overflow-x-auto rounded-card glass-flat p-1"
+        className="flex gap-1 overflow-x-auto rounded-full glass-flat p-1"
       >
         {TABS.map(({ to, labelKey, Icon }) => (
           <NavLink

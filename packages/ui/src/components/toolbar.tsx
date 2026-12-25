@@ -82,16 +82,20 @@ function ToolbarGroup({ className, ...props }: ToolbarGroupProps) {
 }
 
 const toolbarButtonVariants = cva(
-  "relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center gap-1 rounded-control text-footnote font-semibold whitespace-nowrap focus-ring transition-[background-color,color,transform] duration-(--duration-tap) select-none disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-60 forced-colors:data-active:bg-[Highlight] forced-colors:data-active:text-[HighlightText] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 pressable cursor-pointer items-center justify-center gap-1 rounded-full text-footnote font-semibold whitespace-nowrap focus-ring transition-[background-color,color,transform] duration-(--duration-tap) select-none disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-60 forced-colors:data-active:bg-[Highlight] forced-colors:data-active:text-[HighlightText] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         plain:
-          "text-foreground/80 hover-capable:hover:bg-foreground/8 hover-capable:hover:text-foreground active:bg-foreground/14 data-active:bg-primary/14 data-active:text-primary",
-        glass: "glass hover-capable:hover:brightness-105 data-active:glass-tinted",
+          "text-foreground/80 active:bg-foreground/14 aria-pressed:selected-state data-active:selected-state hover-capable:hover:bg-foreground/8 hover-capable:hover:text-foreground",
+        /* The next step in a bar of plain tools: its colour, no fill. The filled one is the screen's primary. */
+        accent:
+          "text-primary active:bg-primary/16 aria-pressed:selected-state data-active:selected-state hover-capable:hover:bg-primary/10",
+        glass:
+          "glass aria-pressed:selected-state data-active:selected-state hover-capable:hover:brightness-105",
         tinted: "glass-tinted hover-capable:hover:brightness-110",
         destructive:
-          "text-destructive hover-capable:hover:bg-destructive/12 data-active:bg-destructive/18",
+          "text-destructive data-active:bg-destructive/18 hover-capable:hover:bg-destructive/12",
       },
       size: {
         sm: "h-8 px-2 pointer-coarse:min-h-touch pointer-coarse:px-3",
@@ -192,7 +196,7 @@ function ToolbarLink({
         onPointerCancel,
       })}
       className={cn(
-        "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-control px-2 text-footnote font-medium text-primary underline-offset-4 focus-ring hover-capable:hover:underline pointer-coarse:min-h-touch",
+        "inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-control px-2 text-footnote font-medium text-primary underline-offset-4 focus-ring pointer-coarse:min-h-touch hover-capable:hover:underline",
         className,
       )}
       {...props}
@@ -207,7 +211,7 @@ function ToolbarInput({ className, ...props }: ToolbarInputProps) {
     <ToolbarPrimitive.Input
       data-slot="toolbar-input"
       className={cn(
-        "h-9 min-w-0 rounded-control glass-subtle px-2 text-footnote text-foreground tabular-nums focus-ring placeholder:text-muted-foreground pointer-coarse:min-h-touch pointer-coarse:text-base",
+        "h-9 min-w-0 rounded-control border border-border bg-foreground/6 px-2 text-footnote text-foreground tabular-nums focus-ring placeholder:text-muted-foreground pointer-coarse:min-h-touch pointer-coarse:text-base",
         className,
       )}
       {...props}

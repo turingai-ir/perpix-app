@@ -33,16 +33,16 @@ export function GallerySortSelect({
       >
         <SelectTrigger
           aria-label={t("pages.gallery.studio.sort")}
-          className="h-touch w-full justify-between rounded-2xl border border-foreground/10 bg-background/64 px-[0.85rem] text-subhead text-foreground outline-none focus-visible:border-ring focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ring)_20%,transparent)] data-[size=default]:h-touch max-md:min-w-0 max-md:text-base"
+          className="h-touch w-full justify-between rounded-full px-4 text-subhead data-[size=default]:h-touch max-md:min-w-0 max-md:text-base"
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="min-w-(--anchor-width) rounded-2xl border border-glass-edge bg-glass-strong bg-[linear-gradient(135deg,color-mix(in_oklch,var(--night-foreground)_10%,transparent),transparent_46%)] p-[0.3rem] shadow-modal inset-shadow-highlight">
+        <SelectContent className="min-w-(--anchor-width)">
           {items.map((item) => (
             <SelectItem
               key={item.value}
               value={item.value}
-              className="min-h-10 rounded-lg ps-3 pe-9 text-subhead max-md:min-h-touch max-md:text-base data-selected:bg-primary/16 data-selected:text-foreground"
+              className="min-h-10 ps-3 pe-9 text-subhead max-md:min-h-touch max-md:text-base data-selected:bg-primary/16 data-selected:text-foreground"
             >
               {item.label}
             </SelectItem>

@@ -120,7 +120,7 @@ export const VideoModeTabs: FC<Props> = ({ disabled, dynamicForm }) => {
               <Button
                 aria-pressed={activeGroup === group}
                 className="min-w-0 gap-1 px-2"
-                variant={activeGroup === group ? "tinted" : "ghost"}
+                variant="ghost"
                 size="sm"
                 disabled={disabled}
                 key={group}
@@ -152,8 +152,8 @@ export const VideoModeTabs: FC<Props> = ({ disabled, dynamicForm }) => {
               return (
                 <Button
                   aria-checked={selectedMode === option}
-                  className="h-auto min-h-18 min-w-0 flex-col gap-1 px-1 py-2 text-footnote whitespace-normal pointer-coarse:h-auto"
-                  variant={selectedMode === option ? "tinted" : "outline"}
+                  className="h-auto min-h-18 min-w-0 flex-col gap-1 rounded-control px-1 py-2 text-footnote whitespace-normal aria-checked:selected-state pointer-coarse:h-auto"
+                  variant="outline"
                   disabled={disabled}
                   key={option}
                   onClick={() => selectMode(option)}

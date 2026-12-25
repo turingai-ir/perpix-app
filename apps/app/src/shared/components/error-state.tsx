@@ -64,7 +64,7 @@ export const ErrorState: FC<ErrorStateProps> = ({
         {onRetry || onBack ? (
           <div className="flex w-full flex-col gap-2">
             {onRetry ? (
-              <Button variant="brand" onClick={onRetry}>
+              <Button variant={isPage ? "tinted" : "glass"} onClick={onRetry}>
                 <RefreshCwIcon aria-hidden />
                 {t("components.custom.errorState.retry")}
               </Button>

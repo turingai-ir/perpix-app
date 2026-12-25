@@ -47,6 +47,7 @@ needs no JavaScript for its enter and exit motion.
   `side="bottom"`. A sheet closes when it is dragged past 30% of its height (at least 80px) or flicked faster than
   0.5px/ms. Otherwise it springs back. Escape and the close button remain the keyboard and
   screen-reader path.
+- A sheet's `detent` changes its place and material, not its motion: partial and full both slide from the bottom.
 - **Carousels** use native `scroll-snap`. Sheet bodies use `overscroll-behavior: contain` so the
   page behind does not scroll.
 
