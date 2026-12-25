@@ -34,7 +34,7 @@ describe("lite visual tier", () => {
 });
 
 test("lite tier stops decorative looping animations but keeps spinners", () => {
-  const rule = theme.slice(theme.indexOf('[data-fx="lite"] *:not('));
+  const rule = theme.slice(theme.search(/\[data-fx="lite"\]\s+\*:not\(/));
   assert.match(rule, /animation-iteration-count: 1 !important/);
   assert.match(rule, /\.animate-spin/);
 });

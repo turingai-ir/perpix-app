@@ -129,11 +129,14 @@ export function useThumbnailCapture({
         isVisibleAt(object, 0, now.duration) &&
         !hasVideoPicture(object.id),
     );
-    if (waiting && tries < FRAME_TRIES) {
-      timer.current = window.setTimeout(
-        () => attempt(tries + 1),
-        FRAME_WAIT_MS,
-      );
+    // Without the frame the canvas is blank there: better to keep the last picture than to save that over it.
+    if (waiting) {
+      if (tries < FRAME_TRIES) {
+        timer.current = window.setTimeout(
+          () => attempt(tries + 1),
+          FRAME_WAIT_MS,
+        );
+      }
       return;
     }
     due.current = false;

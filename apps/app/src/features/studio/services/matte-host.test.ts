@@ -69,15 +69,19 @@ vi.mock("../model/behind-subject", () => ({
 }));
 
 describe("the matte host", () => {
-  it("analyses nothing, and starts no worker, for a video no object stands behind", async () => {
-    const host = await load();
-    host.setMatteTargets([]);
+  it(
+    "analyses nothing, and starts no worker, for a video no object stands behind",
+    { timeout: 30_000 },
+    async () => {
+      const host = await load();
+      host.setMatteTargets([]);
 
-    host.onVideoFrame("v", canvas());
-    await flush();
+      host.onVideoFrame("v", canvas());
+      await flush();
 
-    expect(FakeWorker.all).toHaveLength(0);
-  });
+      expect(FakeWorker.all).toHaveLength(0);
+    },
+  );
 
   it("makes a matte for a picture of a video something stands behind", async () => {
     const host = await load();

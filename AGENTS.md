@@ -16,6 +16,11 @@
 - Detailed architecture requirements are stored in:
   `docs/agent-guides/FRONTEND_ARCHITECTURE_FULL.md`
 
+## One look, web and app
+
+- The website and the Android app are one UI. A screen has one design; editions differ only in which features and menu items they have (`apps/app/src/app/edition/`, `apps/app/docs/EDITIONS.md`).
+- Platform checks (`isNativeCapacitor`) are for what the phone does (files, sharing, converting), never for how a screen looks.
+
 ## Local Development URL
 
 - Always run and share the app at `http://localhost:5173/`.

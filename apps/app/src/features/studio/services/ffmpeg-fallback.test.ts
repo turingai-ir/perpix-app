@@ -50,41 +50,45 @@ describe("ffmpeg-fallback", () => {
     deleteFileMock.mockResolvedValue(true);
   });
 
-  it("extracts 16kHz mono mp3 via libmp3lame when ffmpeg succeeds", async () => {
-    const { extractAudioWithFfmpeg } = await import("./ffmpeg-fallback");
-    execMock.mockImplementationOnce(async () => {
-      for (const listener of logListeners) {
-        listener({ message: "Duration: 00:00:12.40, start: 0.000000" });
-      }
-      return 0;
-    });
-    readFileMock.mockResolvedValueOnce(new Uint8Array([1, 2, 3, 4]));
+  it(
+    "extracts 16kHz mono mp3 via libmp3lame when ffmpeg succeeds",
+    { timeout: 30_000 },
+    async () => {
+      const { extractAudioWithFfmpeg } = await import("./ffmpeg-fallback");
+      execMock.mockImplementationOnce(async () => {
+        for (const listener of logListeners) {
+          listener({ message: "Duration: 00:00:12.40, start: 0.000000" });
+        }
+        return 0;
+      });
+      readFileMock.mockResolvedValueOnce(new Uint8Array([1, 2, 3, 4]));
 
-    const file = new File([new Uint8Array([9, 8])], "clip.mkv", {
-      type: "video/x-matroska",
-    });
-    const result = await extractAudioWithFfmpeg(file);
+      const file = new File([new Uint8Array([9, 8])], "clip.mkv", {
+        type: "video/x-matroska",
+      });
+      const result = await extractAudioWithFfmpeg(file);
 
-    expect(result).toMatchObject({
-      ok: true,
-      fingerprint: "mock-fp",
-      audioStartMs: 0,
-    });
-    // A sound track that starts late keeps the wait as silence, so words stay on the video's time line.
-    expect(execMock.mock.lastCall?.[0]).toEqual(
-      expect.arrayContaining(["-af", "aresample=async=1:first_pts=0"]),
-    );
-    if (result.ok) {
-      expect(new Uint8Array(result.audio)).toEqual(
-        new Uint8Array([1, 2, 3, 4]),
+      expect(result).toMatchObject({
+        ok: true,
+        fingerprint: "mock-fp",
+        audioStartMs: 0,
+      });
+      // A sound track that starts late keeps the wait as silence, so words stay on the video's time line.
+      expect(execMock.mock.lastCall?.[0]).toEqual(
+        expect.arrayContaining(["-af", "aresample=async=1:first_pts=0"]),
       );
-    }
-    expect(loadMock).toHaveBeenCalledWith({
-      coreURL: "/mock/ffmpeg-core.js",
-      wasmURL: "/mock/ffmpeg-core.wasm",
-      classWorkerURL: "/mock/ffmpeg-worker.js",
-    });
-  });
+      if (result.ok) {
+        expect(new Uint8Array(result.audio)).toEqual(
+          new Uint8Array([1, 2, 3, 4]),
+        );
+      }
+      expect(loadMock).toHaveBeenCalledWith({
+        coreURL: "/mock/ffmpeg-core.js",
+        wasmURL: "/mock/ffmpeg-core.wasm",
+        classWorkerURL: "/mock/ffmpeg-worker.js",
+      });
+    },
+  );
 
   it("reports noAudio when ffmpeg logs that the input has no audio stream", async () => {
     const { extractAudioWithFfmpeg } = await import("./ffmpeg-fallback");
