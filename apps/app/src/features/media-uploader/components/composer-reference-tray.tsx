@@ -72,7 +72,7 @@ export const ComposerReferenceTray: FC<Props> = ({
         </div>
         <button
           type="button"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-primary outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-touch items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-primary outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={disabled || isFull}
           onClick={onAdd}
           {...iconAnimationProps(disabled || isFull)}

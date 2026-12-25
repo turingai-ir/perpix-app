@@ -24,7 +24,7 @@ import { isStoreBuild } from "@/shared/lib/app-store";
 import { useSidebarUserProfile } from "../../hooks/use-sidebar-user-profile";
 
 const MENU_ITEM_CLASS =
-  "min-h-11 cursor-pointer gap-2.5 rounded-control px-2 py-1.5 text-footnote font-semibold data-highlighted:bg-primary/12 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
+  "min-h-touch cursor-pointer gap-2.5 rounded-control px-2 py-1.5 text-footnote font-semibold data-highlighted:bg-primary/12 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
 
 const MENU_ICON_CLASS =
   "size-8 rounded-control border-transparent bg-primary/10 text-primary";

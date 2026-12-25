@@ -24,12 +24,12 @@ export function GallerySearchField({
         placeholder={t("pages.gallery.studio.search")}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full min-w-0 rounded-[inherit] bg-transparent ps-10 pe-12 text-base outline-none focus-visible:underline [&::-webkit-search-cancel-button]:hidden"
+        className="h-touch w-full min-w-0 rounded-[inherit] bg-transparent ps-10 pe-12 text-base outline-none focus-visible:underline [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <Button
           variant="ghost"
-          className="absolute end-0.5 size-11 rounded-lg"
+          className="absolute end-0.5 size-touch rounded-lg"
           aria-label={t("pages.gallery.studio.clear")}
           onClick={() => onChange("")}
         >

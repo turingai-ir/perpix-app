@@ -74,7 +74,7 @@ export function AspectRatioPicker({
                       role="combobox"
                       aria-expanded={open}
                       disabled={disabled}
-                      className="h-11 min-w-24 gap-2 rounded-xl bg-muted/40 px-3"
+                      className="h-touch min-w-24 gap-2 rounded-xl bg-muted/40 px-3"
                     />
                   }
                 >

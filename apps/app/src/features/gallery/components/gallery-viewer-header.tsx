@@ -34,7 +34,7 @@ export function GalleryViewerHeader({
       </div>
       <Button
         variant="outline"
-        className="size-11 flex-none rounded-full border-night-foreground/12 bg-night-foreground/6 text-night-foreground"
+        className="size-touch flex-none rounded-full border-night-foreground/12 bg-night-foreground/6 text-night-foreground"
         aria-label={t("pages.gallery.studio.close")}
         onClick={onClose}
       >

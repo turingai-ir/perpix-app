@@ -110,7 +110,7 @@ export function VideoStudioFooter({
               )}
         </p>
       </div>
-      <div className="flex flex-none items-center gap-1 [&>button:not([type=submit])]:min-h-11 [&>button:not([type=submit])]:min-w-11 [&>button[type=submit]]:min-h-12 [&>button[type=submit]]:min-w-32 [&>button[type=submit]]:rounded-md [&>button[type=submit]]:px-2.5 [&>button[type=submit]]:text-subhead max-[700px]:[&>button[type=submit]]:flex-1">
+      <div className="flex flex-none items-center gap-1 [&>button:not([type=submit])]:min-h-touch [&>button:not([type=submit])]:min-w-touch [&>button[type=submit]]:min-h-12 [&>button[type=submit]]:min-w-32 [&>button[type=submit]]:rounded-md [&>button[type=submit]]:px-2.5 [&>button[type=submit]]:text-subhead max-[700px]:[&>button[type=submit]]:flex-1">
         <GenerationRulesDialog />
         <PromptSubmitButton
           dynamicForm={studio.dynamicForm}

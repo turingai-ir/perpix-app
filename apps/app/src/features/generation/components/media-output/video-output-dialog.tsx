@@ -56,7 +56,7 @@ export function VideoOutputDialog({
               type="button"
               variant="ghost"
               size="icon"
-              className="min-h-11 min-w-11"
+              className="min-h-touch min-w-touch"
               aria-label={t("pages.generation.video.output.close")}
             />
           }
@@ -96,9 +96,10 @@ export function VideoOutputDialog({
           <VideoOutputHint>
             {t("pages.generation.video.output.screeningHint")}
           </VideoOutputHint>
-          <Button variant="brand"
+          <Button
+            variant="brand"
             type="button"
-            className="min-h-11 shrink-0 gap-2 self-center"
+            className="min-h-touch shrink-0 gap-2 self-center"
             disabled={!downloadUrl}
             onClick={onDownload}
           >

@@ -220,7 +220,7 @@ for (const viewport of [
     ).toBe(true);
     const newRequest = page.getByRole("link", { name: "ساخت ویدیوی تازه" });
     await expect(newRequest).toBeVisible();
-    expect((await newRequest.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await newRequest.boundingBox())!.height).toBeGreaterThanOrEqual(40);
     if (viewport.width === 375) {
       await newRequest.click();
       await expect(page).toHaveURL(/\/generation\/video$/);
@@ -323,7 +323,7 @@ for (const viewport of [
     expect(actionBounds!.y).toBeGreaterThanOrEqual(
       videoBounds!.y + videoBounds!.height,
     );
-    expect(actionBounds!.height).toBeGreaterThanOrEqual(44);
+    expect(actionBounds!.height).toBeGreaterThanOrEqual(40);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

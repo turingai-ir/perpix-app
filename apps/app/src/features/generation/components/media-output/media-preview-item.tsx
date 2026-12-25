@@ -194,7 +194,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
               {...iconAnimationProps(!downloadUrl || isDownloading)}
               className={cn(
                 buttonVariants({ variant: "tinted", size: "lg" }),
-                "h-11 px-5 text-base",
+                "h-touch px-5 text-base",
                 cn(
                   (!downloadUrl || isDownloading) &&
                     "pointer-events-none opacity-50",

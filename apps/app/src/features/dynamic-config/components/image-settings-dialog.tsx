@@ -80,7 +80,7 @@ export function ImageSettingsDialog({
         type="button"
         variant="outline"
         disabled={disabled}
-        className="min-h-11 gap-2 rounded-xl bg-muted/35 aria-expanded:border-primary aria-expanded:bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))]"
+        className="min-h-touch gap-2 rounded-xl bg-muted/35 aria-expanded:border-primary aria-expanded:bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))]"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
@@ -110,7 +110,7 @@ export function ImageSettingsDialog({
           )}
         >
           <div className="flex items-center gap-3">
-            <span className="grid size-11 flex-none place-items-center rounded-lg border border-primary/28 bg-primary/12 text-primary shadow-[inset_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent),0_8px_24px_color-mix(in_srgb,var(--primary)_12%,transparent)] [&_svg]:size-5">
+            <span className="grid size-touch flex-none place-items-center rounded-lg border border-primary/28 bg-primary/12 text-primary shadow-[inset_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent),0_8px_24px_color-mix(in_srgb,var(--primary)_12%,transparent)] [&_svg]:size-5">
               <SlidersHorizontalIcon aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ export function ImageSettingsDialog({
             <Button
               type="button"
               variant="ghost"
-              className="size-11 shrink-0 rounded-full"
+              className="size-touch shrink-0 rounded-full"
               aria-label={t("pages.generation.image.studio.settings.close")}
               onClick={() => setOpen(false)}
             >
@@ -155,7 +155,7 @@ export function ImageSettingsDialog({
           <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
             {t("pages.generation.image.studio.settings.liveHint")}
           </p>
-          <div className="flex items-center justify-between gap-3 [&_button]:min-h-11 [&_button]:rounded-xl">
+          <div className="flex items-center justify-between gap-3 [&_button]:min-h-touch [&_button]:rounded-xl">
             <Button
               type="button"
               variant="ghost"

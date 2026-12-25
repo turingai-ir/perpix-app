@@ -59,7 +59,7 @@ export const UserFilesSection: FC<UserFilesSectionProps> = ({
           type="button"
           variant="ghost"
           size="icon"
-          className="size-11"
+          className="size-touch"
           aria-label={t("features.fileManager.details.refresh")}
           disabled={isFetching}
           onClick={onRefresh}
@@ -87,7 +87,10 @@ export const UserFilesSection: FC<UserFilesSectionProps> = ({
                 role="alert"
                 className="flex items-center gap-2 p-3 text-sm text-destructive"
               >
-                <CircleAlertIcon aria-hidden="true" className="size-5 shrink-0" />
+                <CircleAlertIcon
+                  aria-hidden="true"
+                  className="size-5 shrink-0"
+                />
                 <span>
                   {t(
                     userFiles.length

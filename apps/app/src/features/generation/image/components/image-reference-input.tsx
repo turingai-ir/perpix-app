@@ -55,7 +55,7 @@ export function ImageReferenceInput({
     >
       {hasReference ? (
         <div
-          className="flex min-h-11 flex-wrap items-center gap-2 rounded-xl border border-primary/20 bg-primary/8 px-3 py-2 text-xs text-foreground"
+          className="flex min-h-touch flex-wrap items-center gap-2 rounded-xl border border-primary/20 bg-primary/8 px-3 py-2 text-xs text-foreground"
           role="status"
         >
           <ImageIcon className="size-4 text-primary" aria-hidden="true" />

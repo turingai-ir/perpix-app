@@ -166,6 +166,8 @@ test("how to use it is said until the timeline is first touched", async ({
   await pull(page, -40);
   await expect(hint).toHaveCount(0);
   await page.reload();
+  // It opens closed every time.
+  await openTimeline(page);
   await expect(page.getByTestId("fixed-playhead")).toBeAttached();
   await expect(hint).toHaveCount(0);
 });

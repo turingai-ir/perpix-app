@@ -59,27 +59,6 @@ interface DesignEditorProps {
   restored?: DesignDocument;
 }
 
-const TIMELINE_KEY = "studio-v3:timeline";
-
-/** Full timeline starts collapsed so users begin with the touch scrubber; explicit opens persist. */
-const timelineWanted = () => {
-  try {
-    const chosen = localStorage.getItem(TIMELINE_KEY);
-    if (chosen) return chosen === "open";
-  } catch {
-    // Storage is not available: the default applies.
-  }
-  return false;
-};
-
-const rememberTimeline = (open: boolean) => {
-  try {
-    localStorage.setItem(TIMELINE_KEY, open ? "open" : "closed");
-  } catch {
-    // Storage is not available: the choice lasts until the page is left.
-  }
-};
-
 /** How much of a phone's screen the panel takes while it only shows that captions are being made. */
 const PROGRESS_SHEET_HEIGHT = "calc(env(safe-area-inset-bottom) + 14rem)";
 
@@ -128,7 +107,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [timingOpen, setTimingOpen] = useState(false);
   const [animationOpen, setAnimationOpen] = useState(false);
-  const [timelineOpen, setTimelineOpen] = useState(timelineWanted);
+  const [timelineOpen, setTimelineOpen] = useState(false);
   const [addTiming, setAddTiming] = useState<Timing>(() =>
     timingAt(0, document.duration),
   );
@@ -167,7 +146,6 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     setAdding,
     timelineOpen,
     setTimelineOpen,
-    rememberTimeline,
   });
 
   const stylingCaption = document.objects.find(

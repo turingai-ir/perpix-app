@@ -98,7 +98,7 @@ export function BackgroundPanel({
             );
           })}
         </div>
-        <label className="flex min-h-11 items-center justify-between gap-3">
+        <label className="flex min-h-touch items-center justify-between gap-3">
           <Typography variant="subhead">{key("custom")}</Typography>
           <ColorInput
             value={current}

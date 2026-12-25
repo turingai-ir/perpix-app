@@ -44,7 +44,7 @@ export function FinanceSummary({
         >
           <span
             className={cn(
-              "grid size-8 flex-none place-items-center rounded-control sm:size-11 [&_svg]:size-4 sm:[&_svg]:size-5",
+              "grid size-8 flex-none place-items-center rounded-control sm:size-touch [&_svg]:size-4 sm:[&_svg]:size-5",
               TONE_ICON_CLASS[tone],
             )}
             aria-hidden="true"

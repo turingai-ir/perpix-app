@@ -104,7 +104,8 @@ test("a font the user brings is added in the style sheet, applied to the caption
   // On the next visit the library still has the font (the test server keeps no document, so the caption itself starts over).
   await page.reload();
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
-  // The timeline stays open between visits.
+  // The timeline opens closed every time.
+  await openTimeline(page);
   await expect(page.getByTestId("timeline")).toBeVisible();
   await page.locator("[data-clip-id='c1']").click();
   await page

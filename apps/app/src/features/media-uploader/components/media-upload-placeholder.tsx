@@ -43,7 +43,7 @@ export const MediaUploadPlaceholder: FC<MediaUploadPlaceholderProps> = ({
       className={cn(
         "group flex shrink-0 items-center justify-center gap-2 border border-dashed border-muted-foreground/30 bg-background transition-colors select-none",
         presentation === "composer"
-          ? "size-11 rounded-xl bg-primary/8"
+          ? "size-touch rounded-xl bg-primary/8"
           : presentation === "video-dock"
             ? "h-24 w-full justify-start rounded-2xl px-4 text-start"
             : "h-24 w-24 flex-col rounded-lg",

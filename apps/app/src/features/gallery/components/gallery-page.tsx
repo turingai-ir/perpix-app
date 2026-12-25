@@ -76,7 +76,7 @@ export const GalleryPage: FC = () => {
           </p>
           <Button
             variant="outline"
-            className="h-11"
+            className="h-touch"
             disabled={userFilesState.isFetching}
             onClick={() => userFilesState.refetch()}
           >
@@ -116,7 +116,7 @@ export const GalleryPage: FC = () => {
         >
           <Button
             variant="outline"
-            className="h-11"
+            className="h-touch"
             disabled={userFilesState.isFetching}
             onClick={() => userFilesState.fetchNextPage()}
           >

@@ -11,7 +11,7 @@ import { preloadRoute } from "@/app/router/route-preload";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
 const NAV_LINK_CLASS = [
-  "group/link relative flex min-h-11 w-full min-w-0 items-center gap-3 overflow-hidden rounded-control border border-transparent px-2.5 py-2 text-muted-foreground no-underline",
+  "group/link relative flex min-h-touch w-full min-w-0 items-center gap-3 overflow-hidden rounded-control border border-transparent px-2.5 py-2 text-muted-foreground no-underline",
   "[--item-accent:var(--primary)] [--item-glow:color-mix(in_srgb,var(--primary)_18%,transparent)]",
   "data-[tone=image]:[--item-accent:var(--image-accent)] data-[tone=image]:[--item-glow:var(--image-accent-soft)]",
   "data-[tone=video]:[--item-accent:var(--video-accent)] data-[tone=video]:[--item-glow:var(--video-accent-soft)]",

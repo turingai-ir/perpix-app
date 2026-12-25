@@ -1,4 +1,8 @@
-import { CircleAlertIcon, CheckIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
+import {
+  CircleAlertIcon,
+  CheckIcon,
+  LoaderCircleIcon,
+} from "@animateicons/react/lucide";
 import type { FC } from "react";
 
 import { FileManagerUploadStatus } from "@/features/file-manager";
@@ -34,7 +38,10 @@ export const LocalUploadStatusItem: FC<{
           className="h-4 w-4 shrink-0 text-destructive"
         />
       ) : (
-        <CheckIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+        <CheckIcon
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 text-primary"
+        />
       )}
       <span
         className="min-w-0 flex-1 truncate text-xs"
@@ -62,7 +69,7 @@ export const LocalUploadStatusItem: FC<{
       item.errorKey !== "features.fileManager.errors.unknownUpload" ? (
         <button
           type="button"
-          className="flex min-h-11 shrink-0 items-center rounded-md px-2 text-xs underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-touch shrink-0 items-center rounded-md px-2 text-xs underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => onRetry(item.file)}
         >
           {t("features.fileManager.facts.retry")}

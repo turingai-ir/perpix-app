@@ -79,7 +79,7 @@ export function ColorSwatchesPanel({
             {swatches}
           </ToolbarGroup>
         </Toolbar>
-        <label className="flex min-h-11 items-center justify-between gap-3">
+        <label className="flex min-h-touch items-center justify-between gap-3">
           <Typography variant="subhead">
             {t("features.studio.background.custom")}
           </Typography>

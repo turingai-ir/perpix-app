@@ -149,8 +149,8 @@ for (const viewport of [
       );
       for (const box of boxes) {
         expect(box).not.toBeNull();
-        expect(box!.height).toBeGreaterThanOrEqual(44);
-        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(40);
+        expect(box!.width).toBeGreaterThanOrEqual(40);
         expect(Math.abs(box!.width - boxes[0]!.width)).toBeLessThan(1);
         expect(Math.abs(box!.y - boxes[0]!.y)).toBeLessThan(1);
       }

@@ -22,7 +22,7 @@ export function GalleryFilterRail({
         <Button
           key={filter.key}
           variant={active === filter.key ? "tinted" : "ghost"}
-          className="min-h-11 w-full min-w-0 px-2"
+          className="min-h-touch w-full min-w-0 px-2"
           aria-pressed={active === filter.key}
           onClick={() => onFilter(filter.key)}
         >

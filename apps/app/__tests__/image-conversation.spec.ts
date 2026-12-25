@@ -172,7 +172,7 @@ for (const viewport of [
       name: labels.editRequest,
     });
     expect((await editRequest.boundingBox())!.height).toBeGreaterThanOrEqual(
-      44,
+      40,
     );
     await editRequest.click();
     await expect(

@@ -79,10 +79,11 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
             ? successNextStep
             : null}
           {canRetry ? (
-            <Button variant="brand"
+            <Button
+              variant="brand"
               disabled={isRetrying}
               onClick={retryPayment}
-              className="h-11 w-full"
+              className="h-touch w-full"
             >
               {t("pages.payment.result.retry")}
             </Button>
@@ -91,7 +92,7 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
             to={APP_ROUTES_KEY.app.path}
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "h-11 w-full",
+              "h-touch w-full",
             )}
           >
             {t("pages.payment.result.return")}

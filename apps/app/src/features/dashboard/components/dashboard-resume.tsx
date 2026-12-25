@@ -53,7 +53,7 @@ export function DashboardResume({ task }: DashboardResumeProps) {
     >
       <span
         data-resume-orb
-        className="flex size-11 shrink-0 items-center justify-center rounded-card bg-primary/12 text-primary"
+        className="flex size-touch shrink-0 items-center justify-center rounded-card bg-primary/12 text-primary"
       >
         <MediaIcon className="size-5" aria-hidden="true" />
       </span>

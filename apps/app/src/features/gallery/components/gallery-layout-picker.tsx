@@ -15,7 +15,7 @@ export function GalleryLayoutPicker({
     <div className="flex flex-none gap-1 rounded-2xl border border-foreground/8 bg-muted/42 p-[0.2rem]">
       <Button
         variant={compact ? "ghost" : "tinted"}
-        className="size-11 rounded-xl"
+        className="size-touch rounded-xl"
         aria-pressed={!compact}
         aria-label={t("pages.gallery.studio.exhibition")}
         onClick={() => onChange(false)}
@@ -24,7 +24,7 @@ export function GalleryLayoutPicker({
       </Button>
       <Button
         variant={compact ? "tinted" : "ghost"}
-        className="size-11 rounded-xl"
+        className="size-touch rounded-xl"
         aria-pressed={compact}
         aria-label={t("pages.gallery.studio.compact")}
         onClick={() => onChange(true)}

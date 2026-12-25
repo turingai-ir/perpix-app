@@ -111,7 +111,7 @@ export function VideoFormatControl({
                       variant="outline"
                       disabled={disabled}
                       data-testid={`video-${fieldName}-control`}
-                      className="h-auto min-h-11 w-full justify-start px-3 py-1 text-start tabular-nums [&>span:nth-child(2)]:flex-1"
+                      className="h-auto min-h-touch w-full justify-start px-3 py-1 text-start tabular-nums [&>span:nth-child(2)]:flex-1"
                       aria-label={`${label}: ${optionLabel(value)}`}
                       onBlur={field.onBlur}
                     />

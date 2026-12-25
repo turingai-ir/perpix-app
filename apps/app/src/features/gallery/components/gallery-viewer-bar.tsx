@@ -7,7 +7,7 @@ const viewerBarClass =
 
 /** Control styling for buttons and links that sit on the viewer's dark bars. */
 export const viewerControlClass =
-  "min-h-11 border-night-foreground/11 bg-night-foreground/5 text-night-foreground active:not-disabled:scale-[0.97] disabled:bg-transparent disabled:text-night-foreground/30";
+  "min-h-touch border-night-foreground/11 bg-night-foreground/5 text-night-foreground active:not-disabled:scale-[0.97] disabled:bg-transparent disabled:text-night-foreground/30";
 
 export function GalleryViewerBar({
   as: Tag,

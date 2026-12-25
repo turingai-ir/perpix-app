@@ -1,4 +1,8 @@
-import { FileIcon, RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
+import {
+  FileIcon,
+  RefreshCwIcon,
+  TriangleAlertIcon,
+} from "@animateicons/react/lucide";
 import { Link } from "react-router";
 
 import { Button, buttonVariants } from "@perpix/ui/components/button";
@@ -62,7 +66,7 @@ export function MediaUnavailableState({
           type="button"
           variant="ghost"
           size="icon"
-          className="min-h-11 min-w-11"
+          className="min-h-touch min-w-touch"
           aria-label={t("pages.generation.mediaUnavailable.retry")}
           disabled={isRefreshing}
           onClick={onRetry}
@@ -103,7 +107,7 @@ export function MediaUnavailableState({
         <Button
           type="button"
           variant="tinted"
-          className="mt-1 min-h-11"
+          className="mt-1 min-h-touch"
           onClick={onAction}
         >
           {actionLabel}
@@ -114,7 +118,7 @@ export function MediaUnavailableState({
           to={actionTo}
           className={cn(
             buttonVariants({ variant: "tinted" }),
-            "mt-1 min-h-11",
+            "mt-1 min-h-touch",
           )}
         >
           {actionLabel}
@@ -124,7 +128,7 @@ export function MediaUnavailableState({
         <Button
           type="button"
           variant="outline"
-          className="mt-1 min-h-11 gap-2"
+          className="mt-1 min-h-touch gap-2"
           disabled={isRefreshing}
           onClick={onRetry}
         >

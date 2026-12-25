@@ -52,7 +52,7 @@ export function PaymentMobileList({ payments, onOpenDetails }: Props) {
               {formatJalaliDate(created_at)}
             </span>
           </div>
-          <div className="mt-4 grid grid-cols-1 gap-2 border-t border-border pt-3 [&>button]:mt-1 [&>button]:min-h-11">
+          <div className="mt-4 grid grid-cols-1 gap-2 border-t border-border pt-3 [&>button]:mt-1 [&>button]:min-h-touch">
             <span className="text-footnote text-muted-foreground">
               {t("pages.profile.finance.trackingId")}
             </span>

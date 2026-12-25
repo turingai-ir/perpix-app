@@ -102,7 +102,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
         onSubmit={form.handleSubmit(({ amount }) => props.onSubmit(amount))}
       >
         <header className="pe-12">
-          <div className="mb-4 flex size-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+          <div className="mb-4 flex size-touch items-center justify-center rounded-2xl bg-primary/12 text-primary">
             <WalletCardsIcon aria-hidden="true" className="size-5" />
           </div>
           <WalletChargeTitle className="text-xl font-semibold">
@@ -186,7 +186,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
                 variant={
                   selectedAmount === String(amount) ? "tinted" : "outline"
                 }
-                className="relative flex h-auto min-h-11 flex-col gap-0.5 py-2 transition-transform duration-150 active:scale-[0.97]"
+                className="relative flex h-auto min-h-touch flex-col gap-0.5 py-2 transition-transform duration-150 active:scale-[0.97]"
                 onClick={() =>
                   form.setValue("amount", String(amount), {
                     shouldValidate: true,
@@ -233,7 +233,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
         <Button
           variant="brand"
           type="submit"
-          className="h-12 w-full text-sm font-semibold transition-transform duration-150 active:scale-[0.98]"
+          className="h-touch w-full text-sm font-semibold transition-transform duration-150 active:scale-[0.98]"
           disabled={props.isPending}
         >
           {props.isPending ? (

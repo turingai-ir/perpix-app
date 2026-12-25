@@ -36,7 +36,7 @@ export function GalleryViewerFooter(props: Props) {
       <div className="flex items-center gap-[0.4rem] max-md:justify-center">
         <Button
           variant="outline"
-          className={cn(viewerControlClass, "size-11")}
+          className={cn(viewerControlClass, "size-touch")}
           disabled={props.index === 0}
           aria-label={t("pages.gallery.studio.previous")}
           onClick={() => props.onMove(-1)}
@@ -54,7 +54,7 @@ export function GalleryViewerFooter(props: Props) {
         </span>
         <Button
           variant="outline"
-          className={cn(viewerControlClass, "size-11")}
+          className={cn(viewerControlClass, "size-touch")}
           disabled={props.index === props.total - 1}
           aria-label={t("pages.gallery.studio.next")}
           onClick={() => props.onMove(1)}
@@ -66,7 +66,7 @@ export function GalleryViewerFooter(props: Props) {
         {isImage && (
           <Button
             variant="outline"
-            className={cn(viewerControlClass, "size-11")}
+            className={cn(viewerControlClass, "size-touch")}
             disabled={!props.previewUrl}
             aria-pressed={props.zoomed}
             aria-label={t(
@@ -81,7 +81,7 @@ export function GalleryViewerFooter(props: Props) {
         )}
         <Button
           variant="outline"
-          className={cn(viewerControlClass, "size-11")}
+          className={cn(viewerControlClass, "size-touch")}
           aria-label={t("common.download")}
           disabled={!props.downloadUrl}
           onClick={() => props.downloadUrl && downloadFile(props.downloadUrl)}

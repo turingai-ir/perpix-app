@@ -52,7 +52,7 @@ export function WalletNextStep({
         <p>{t(`${KEY}.description`)}</p>
         <Button
           variant="brand"
-          className="mt-3 h-11 w-full"
+          className="mt-3 h-touch w-full"
           onClick={() => {
             openWalletCharge();
             navigate(APP_ROUTES_KEY.app.path);

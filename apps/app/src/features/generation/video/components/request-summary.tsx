@@ -48,7 +48,7 @@ export function VideoRequestSummary({
           <Button
             type="button"
             variant="ghost"
-            className="mt-2 min-h-11 text-primary"
+            className="mt-2 min-h-touch text-primary"
             aria-expanded={expanded}
             aria-controls={promptId}
             onClick={() => setExpanded(!expanded)}

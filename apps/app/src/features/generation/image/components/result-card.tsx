@@ -18,7 +18,7 @@ import type { ImageComparisonItem } from "./image-comparison.types";
 import { mergeRequestConfig } from "../../model/retry-config";
 
 const ACTION_BASE_CLASS =
-  "min-h-11 rounded-full transition-[color,background-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "min-h-touch rounded-full transition-[color,background-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
 const OVERLAY_ACTION_CLASS = `${ACTION_BASE_CLASS} absolute end-2.5 shadow-overlay`;
 const PRIMARY_ACTION_CLASS = `${ACTION_BASE_CLASS} border border-[color-mix(in_srgb,var(--primary)_72%,white_12%)] bg-linear-135 from-[color-mix(in_srgb,var(--primary)_88%,var(--violet-brand))] to-[color-mix(in_srgb,var(--primary)_58%,var(--background))] px-3.5 text-primary-foreground shadow-[inset_0_1px_color-mix(in_oklch,var(--night-foreground)_18%,transparent),0_0.65rem_1.8rem_color-mix(in_srgb,var(--primary)_22%,transparent)] hover-capable:hover:brightness-110`;
 const SECONDARY_ACTION_CLASS = `${ACTION_BASE_CLASS} px-3.5 text-muted-foreground hover-capable:hover:text-foreground`;
@@ -89,7 +89,7 @@ export function ImageResultCard({
     });
   };
   return (
-    <article className="relative isolate me-auto mb-0 ms-0 w-full max-w-3xl origin-[50%_20%] animate-message-arrival motion-reduce:animate-none">
+    <article className="relative isolate ms-0 me-auto mb-0 w-full max-w-3xl origin-[50%_20%] animate-message-arrival motion-reduce:animate-none">
       <header
         className="mb-3 flex min-h-13 w-full flex-wrap items-center justify-between gap-2.5"
         dir="rtl"
@@ -158,7 +158,7 @@ export function ImageResultCard({
                 }
                 className={cn(
                   OVERLAY_ACTION_CLASS,
-                  "hover-capable:hover:bg-night/90 top-2.5 border-night-foreground/12 bg-night/80",
+                  "top-2.5 border-night-foreground/12 bg-night/80 hover-capable:hover:bg-night/90",
                 )}
                 onClick={() => onToggleComparison(getComparisonItem(fileId))}
               >
@@ -190,7 +190,7 @@ export function ImageResultCard({
           </div>
         ))}
       </div>
-      <footer className="mt-2.5 me-auto ms-0 flex flex-wrap items-center gap-1.5 max-sm:ms-0">
+      <footer className="ms-0 me-auto mt-2.5 flex flex-wrap items-center gap-1.5 max-sm:ms-0">
         {onUseAsReference && images[0] && images.length === 1 ? (
           <Button
             type="button"

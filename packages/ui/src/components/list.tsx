@@ -35,7 +35,7 @@ function List({ className, variant, ...props }: ListProps) {
 }
 
 const ROW =
-  "flex min-h-touch-lg w-full cursor-pointer items-center gap-3 px-inset py-3 text-start text-subhead font-medium select-none [&_svg]:pointer-events-none [&_svg]:shrink-0";
+  "flex min-h-touch-lg w-full cursor-pointer items-center gap-3 px-inset py-2 text-start text-subhead font-medium select-none [&_svg]:pointer-events-none [&_svg]:shrink-0";
 
 type ListRowProps = {
   icon?: ReactNode;

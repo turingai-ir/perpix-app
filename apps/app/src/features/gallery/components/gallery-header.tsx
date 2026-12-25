@@ -13,7 +13,7 @@ import { GalleryBrandEntrance } from "./gallery-brand-entrance";
 import { GalleryOrbit } from "./gallery-orbit";
 
 const pill =
-  "min-h-11 rounded-full px-[1.15rem] transition-[color,background-color,border-color,transform] duration-140 ease-out-quint active:scale-[0.97] hover:-translate-y-px motion-reduce:duration-[0.01ms] motion-reduce:hover:transform-none";
+  "min-h-touch rounded-full px-[1.15rem] transition-[color,background-color,border-color,transform] duration-140 ease-out-quint active:scale-[0.97] hover:-translate-y-px motion-reduce:duration-[0.01ms] motion-reduce:hover:transform-none";
 
 export function GalleryHeader({
   refreshing,

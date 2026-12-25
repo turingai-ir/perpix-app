@@ -62,7 +62,7 @@ for (const viewport of viewports) {
           (button) => button.parentElement!.getBoundingClientRect().width,
         );
       expect(Math.abs(ratio!.width - fieldWidth)).toBeLessThan(1);
-      expect(ratio!.height).toBeGreaterThanOrEqual(44);
+      expect(ratio!.height).toBeGreaterThanOrEqual(40);
       const settings = await page
         .getByRole("button", { name: /^تنظیمات تصویر/ })
         .boundingBox();

@@ -18,7 +18,7 @@ import { cn } from "@/shared/lib/utils";
 import { downloadFile } from "@/shared/utils";
 import type { GalleryFile } from "../model/types";
 
-const actionButton = "h-11 w-11 rounded-xl max-md:w-10";
+const actionButton = "h-touch min-w-touch rounded-xl";
 
 export function GalleryActions({
   file,
@@ -86,7 +86,7 @@ export function GalleryActions({
               render={
                 <Button
                   variant="outline"
-                  className="h-11"
+                  className="h-touch"
                   disabled={deleteFileState.isPending}
                 />
               }
@@ -95,7 +95,7 @@ export function GalleryActions({
             </DialogClose>
             <Button
               variant="destructive"
-              className="h-11"
+              className="h-touch"
               disabled={deleteFileState.isPending}
               onClick={remove}
             >

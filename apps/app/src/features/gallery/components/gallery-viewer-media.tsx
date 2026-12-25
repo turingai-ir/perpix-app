@@ -24,7 +24,7 @@ export function GalleryViewerMedia({ url, name, mediaType, zoomed }: Props) {
         {url && (
           <Button
             variant="outline"
-            className="h-11"
+            className="h-touch"
             onClick={() => {
               setFailed(false);
               setAttempt(attempt + 1);

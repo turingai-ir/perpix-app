@@ -107,9 +107,10 @@ export function VideoOutputItem({ fileId, index = 0 }: Props) {
               </VideoOutputHint>
             ) : null}
             <VideoOutputActions>
-              <Button variant="brand"
+              <Button
+                variant="brand"
                 type="button"
-                className="min-h-11 gap-2"
+                className="min-h-touch gap-2"
                 disabled={!downloadUrl}
                 onClick={download}
               >
@@ -121,7 +122,7 @@ export function VideoOutputItem({ fileId, index = 0 }: Props) {
                   <Button
                     type="button"
                     variant="tinted"
-                    className="min-h-11 gap-2"
+                    className="min-h-touch gap-2"
                     disabled={!previewUrl}
                   />
                 }

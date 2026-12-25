@@ -41,10 +41,10 @@ export function ImageComparison({
   return (
     <>
       <aside
-        className="glass-flat mx-auto mb-2.5 grid min-h-15 w-[calc(100%-1rem)] animate-card-arrival grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-3 rounded-card border border-border p-3 shadow-raised motion-reduce:animate-none contrast-more:border-foreground/30 min-[641px]:flex min-[641px]:items-center min-[641px]:gap-2.5 min-[641px]:px-2.5 min-[641px]:py-2"
+        className="mx-auto mb-2.5 grid min-h-15 w-[calc(100%-1rem)] animate-card-arrival grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-3 rounded-card border glass-flat border-border p-3 shadow-raised motion-reduce:animate-none contrast-more:border-foreground/30 min-[641px]:flex min-[641px]:items-center min-[641px]:gap-2.5 min-[641px]:px-2.5 min-[641px]:py-2"
         aria-live="polite"
       >
-        <span className="grid size-11 flex-none place-items-center rounded-xl bg-primary/15 text-primary min-[641px]:size-9 min-[641px]:rounded-xl [&_svg]:size-4.5 min-[641px]:[&_svg]:size-4">
+        <span className="grid size-touch flex-none place-items-center rounded-xl bg-primary/15 text-primary min-[641px]:size-9 min-[641px]:rounded-xl [&_svg]:size-4.5 min-[641px]:[&_svg]:size-4">
           <Columns2Icon aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1 py-1 min-[641px]:py-0 [&_span]:mt-0.5 [&_span]:block [&_span]:text-xs [&_span]:leading-relaxed [&_span]:text-muted-foreground [&_strong]:block [&_strong]:text-sm [&_strong]:leading-snug min-[641px]:[&_strong]:text-xs">
@@ -59,7 +59,7 @@ export function ImageComparison({
               : t("pages.generation.image.compare.ready")}
           </span>
         </div>
-        <div className="col-span-full grid w-full grid-cols-[minmax(0,1fr)_2.75rem] gap-2 rounded-2xl border border-foreground/8 bg-foreground/3 p-1.5 min-[641px]:flex min-[641px]:w-auto min-[641px]:flex-none min-[641px]:items-center min-[641px]:border-0 min-[641px]:bg-transparent min-[641px]:p-0 [&>button]:min-h-11 [&>button]:w-full [&>button]:touch-manipulation [&>button]:transition-transform motion-reduce:[&>button]:transition-none min-[641px]:[&>button]:w-auto [&>button:active:not(:disabled)]:scale-[0.97] motion-reduce:[&>button:active:not(:disabled)]:scale-100">
+        <div className="col-span-full grid w-full grid-cols-[minmax(0,1fr)_2.75rem] gap-2 rounded-2xl border border-foreground/8 bg-foreground/3 p-1.5 min-[641px]:flex min-[641px]:w-auto min-[641px]:flex-none min-[641px]:items-center min-[641px]:border-0 min-[641px]:bg-transparent min-[641px]:p-0 [&>button]:min-h-touch [&>button]:w-full [&>button]:touch-manipulation [&>button]:transition-transform motion-reduce:[&>button]:transition-none min-[641px]:[&>button]:w-auto [&>button:active:not(:disabled)]:scale-[0.97] motion-reduce:[&>button:active:not(:disabled)]:scale-100">
           <Button
             variant="brand"
             type="button"

@@ -69,7 +69,7 @@ export function WalletChargeSurface({
             size="icon"
             variant="ghost"
             aria-label={closeLabel}
-            className="absolute end-3 top-3 z-10 size-11 rounded-full transition-transform duration-150 active:scale-[0.96]"
+            className="absolute end-3 top-3 z-10 size-touch rounded-full transition-transform duration-150 active:scale-[0.96]"
             onClick={() => onOpenChange(false)}
           >
             <XIcon aria-hidden="true" />

@@ -33,7 +33,7 @@ export function GallerySortSelect({
       >
         <SelectTrigger
           aria-label={t("pages.gallery.studio.sort")}
-          className="h-12 w-full justify-between rounded-2xl border border-foreground/10 bg-background/64 px-[0.85rem] text-subhead text-foreground outline-none focus-visible:border-ring focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ring)_20%,transparent)] data-[size=default]:h-12 max-md:min-w-0 max-md:text-base"
+          className="h-touch w-full justify-between rounded-2xl border border-foreground/10 bg-background/64 px-[0.85rem] text-subhead text-foreground outline-none focus-visible:border-ring focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ring)_20%,transparent)] data-[size=default]:h-touch max-md:min-w-0 max-md:text-base"
         >
           <SelectValue />
         </SelectTrigger>
@@ -42,7 +42,7 @@ export function GallerySortSelect({
             <SelectItem
               key={item.value}
               value={item.value}
-              className="min-h-10 rounded-lg ps-3 pe-9 text-subhead max-md:min-h-11 max-md:text-base data-selected:bg-primary/16 data-selected:text-foreground"
+              className="min-h-10 rounded-lg ps-3 pe-9 text-subhead max-md:min-h-touch max-md:text-base data-selected:bg-primary/16 data-selected:text-foreground"
             >
               {item.label}
             </SelectItem>

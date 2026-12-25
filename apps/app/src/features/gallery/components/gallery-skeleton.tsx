@@ -29,7 +29,7 @@ export const GallerySkeleton = () => {
                 <Skeleton className="h-3 w-full animate-none" />
                 <Skeleton className="h-2.5 w-2/3 animate-none" />
               </div>
-              <div className="h-11 w-[5.5rem] shrink-0" />
+              <div className="h-touch w-[5.5rem] shrink-0" />
             </div>
             <div className={cardFactsClass}>
               <Skeleton className="h-2.5 w-2/5 animate-none" />

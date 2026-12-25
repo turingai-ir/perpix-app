@@ -15,7 +15,7 @@ export function ColorRow({ label, value, onChange }: ColorRowProps) {
   return (
     <label
       htmlFor={id}
-      className="flex min-h-11 cursor-pointer items-center justify-between gap-group p-inset"
+      className="flex min-h-touch cursor-pointer items-center justify-between gap-group p-inset"
     >
       <Typography render={<span />} variant="subhead" weight="medium">
         {label}

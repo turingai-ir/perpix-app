@@ -62,7 +62,7 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
             aria-label={t("common.chooseModel")}
             onPointerDown={handlePointerDown}
             onKeyDown={handleKeyDown}
-            className="h-11 w-full max-w-full justify-start gap-3 rounded-xl bg-muted/40 px-3 transition-colors hover:bg-muted/60"
+            className="h-touch w-full max-w-full justify-start gap-3 rounded-xl bg-muted/40 px-3 transition-colors hover:bg-muted/60"
           />
         }
       >
@@ -120,7 +120,7 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
                   onSelect={() => handleSelectModel(item.uuid)}
                   className="my-1 cursor-pointer gap-3 rounded-xl border border-transparent p-3 data-[selected=true]:border-primary/30 data-[selected=true]:bg-primary/5"
                 >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted">
+                  <span className="flex size-touch shrink-0 items-center justify-center rounded-xl bg-muted">
                     <ImageModelLogo
                       name={item.name}
                       displayName={item.display_name}

@@ -40,7 +40,6 @@ interface UseEditorActionsOptions {
   setAdding: Dispatch<SetStateAction<string | null>>;
   timelineOpen: boolean;
   setTimelineOpen: Dispatch<SetStateAction<boolean>>;
-  rememberTimeline: (open: boolean) => void;
 }
 
 /**
@@ -60,7 +59,6 @@ export function useEditorActions({
   setAdding,
   timelineOpen,
   setTimelineOpen,
-  rememberTimeline,
 }: UseEditorActionsOptions) {
   const { document, replace } = editing;
 
@@ -109,7 +107,6 @@ export function useEditorActions({
 
   const toggleTimeline = () => {
     playhead.pause();
-    rememberTimeline(!timelineOpen);
     setTimelineOpen(!timelineOpen);
   };
 

@@ -20,7 +20,7 @@ export function SubscriptionRequiredStep({
   return (
     <div className="space-y-6">
       <header className="pe-12">
-        <div className="mb-4 flex size-11 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+        <div className="mb-4 flex size-touch items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
           <CircleAlertIcon aria-hidden="true" className="size-5" />
         </div>
         <WalletChargeTitle className="text-xl font-semibold">
@@ -30,8 +30,9 @@ export function SubscriptionRequiredStep({
           {t(`${key}.description`)}
         </WalletChargeDescription>
       </header>
-      <Button variant="brand"
-        className="h-12 w-full font-semibold transition-transform duration-150 active:scale-[0.98]"
+      <Button
+        variant="brand"
+        className="h-touch w-full font-semibold transition-transform duration-150 active:scale-[0.98]"
         onClick={onOpenPricing}
       >
         {t(`${key}.cta`)}

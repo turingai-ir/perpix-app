@@ -36,11 +36,13 @@ export const PromptSubmitButton: FC<{
       variant="brand"
       className={
         label
-          ? "group h-11 w-full shrink-0 gap-2 rounded-xl px-5 font-semibold sm:w-auto sm:min-w-36"
+          ? "group h-touch w-full shrink-0 gap-2 rounded-xl px-5 font-semibold sm:w-auto sm:min-w-36"
           : "group flex h-8! w-8! cursor-pointer items-center justify-center rounded-full p-0!"
       }
       disabled={disabled || (!locked && isPromptInvalid)}
-      aria-label={locked && !label ? t("common.unlockWithSubscription") : undefined}
+      aria-label={
+        locked && !label ? t("common.unlockWithSubscription") : undefined
+      }
       onClick={() => triggerHaptic("medium")}
     >
       {label ? (

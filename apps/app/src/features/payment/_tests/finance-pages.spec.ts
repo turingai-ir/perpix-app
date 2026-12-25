@@ -390,7 +390,7 @@ for (const viewport of [
         true,
       );
       const button = record.getByRole("button", { name: "جزئیات رسید" });
-      expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(40);
     }
     await archive.screenshot({
       path: `.impeccable/review/payment-archive-${viewport.width}.png`,

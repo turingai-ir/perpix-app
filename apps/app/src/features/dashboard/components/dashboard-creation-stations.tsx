@@ -90,7 +90,7 @@ export function DashboardCreationStations({
           >
             <span
               className={cn(
-                "grid size-11 shrink-0 place-items-center rounded-card [&_svg]:size-5",
+                "grid size-touch shrink-0 place-items-center rounded-card [&_svg]:size-5",
                 mode === "image" &&
                   "border border-(--image-accent)/25 bg-(--image-accent-soft) text-(--image-accent) inset-shadow-highlight-sm",
                 mode === "video" &&
