@@ -11,14 +11,13 @@ import type { TimelineLatest } from "./timeline-latest";
 export function followPointer(
   latest: RefObject<TimelineLatest>,
   container: HTMLElement | null,
-  scroller: RefObject<HTMLDivElement | null>,
   onMove: (time: number, event: PointerEvent) => void,
   onEnd?: () => void,
 ) {
   if (!container) return;
-  const left = container.getBoundingClientRect().left;
+  // Measured at every move: the container goes along when the timeline scrolls, also in the middle of a drag.
   const timeAt = (clientX: number) =>
-    (clientX - left + (scroller.current?.scrollLeft ?? 0) - PAD) /
+    (clientX - container.getBoundingClientRect().left - PAD) /
     latest.current.pixelsPerSecond;
   // The resize cursor stays for the whole drag, even where the pointer has left the container.
   const releaseCursor = holdPageCursor("ew-resize");

@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import { expose, transfer } from "comlink";
 
 import type { PlaybackEvent } from "../model/playback-event";
@@ -6,7 +7,7 @@ import { VideoSession } from "../services/video-session";
 /** What the editor asks of a video's decoder in the Worker (see `WorkerVideoSession`). */
 export interface PreviewApi {
   open: (
-    file: Blob,
+    file: MediaFile,
     onFrame: (bitmap: ImageBitmap) => void,
     onError: () => void,
     onEvent: (event: PlaybackEvent) => void,

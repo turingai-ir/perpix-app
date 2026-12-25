@@ -1,8 +1,11 @@
+import { convertVideo } from "./convert-video";
 import { CanvasSink } from "mediabunny";
 
 import { loadPreview } from "@/features/file-manager";
 import type { VideoFacts, VideoObject } from "../objects/video/video-model";
+import { findNative, listNative, removeNative } from "../storage/native-media";
 import { listFiles, readFile, removeFile } from "../storage/opfs";
+import type { MediaFile } from "./media-file";
 import { openVideo } from "./media-input";
 import { dropDenoised } from "./denoise-media";
 import { dropProxy } from "./proxy-media";
@@ -22,13 +25,15 @@ const SAME_LENGTH = 0.25;
 
 const statuses = new Map<string, MediaStatus>();
 const listeners = new Set<() => void>();
-const loads = new Map<string, Promise<Blob | null>>();
+const loads = new Map<string, Promise<MediaFile | null>>();
 
 const keyOf = mediaKey;
 
 let version = 0;
 
 const setStatus = (key: string, status: MediaStatus) => {
+  // Saying the same again would send every listener to look again: a missing video would be looked for for ever.
+  if (statuses.get(key) === status) return;
   statuses.set(key, status);
   version++;
   listeners.forEach((listener) => listener());
@@ -49,6 +54,10 @@ export async function pruneMedia(
   inUse: ReadonlySet<string>,
 ): Promise<void> {
   const now = Date.now();
+  for (const { mediaId, modifiedAt } of await listNative(designId)) {
+    if (inUse.has(mediaId) || now - modifiedAt < ORPHAN_AGE) continue;
+    await removeNative(designId, mediaId);
+  }
   for (const kind of ["media", "proxy", "denoised"] as const) {
     for (const { name, file } of await listFiles(designId, kind)) {
       // A video's masks are kept as `<media id>.matte` next to its preview copy.
@@ -102,7 +111,7 @@ export async function storeLocalVideo(
   };
 }
 
-/** Probes a local video file and falls back to lazy ffmpeg.wasm conversion when the browser cannot decode it natively. */
+/** Probes a local video file and converts it (see `convertVideo`) when the browser cannot decode it natively. */
 export async function preparePlayableVideo(
   file: File,
 ): Promise<{ file: File; probed: ProbedVideo; converted: boolean }> {
@@ -110,9 +119,8 @@ export async function preparePlayableVideo(
     return { file, probed: await probeVideo(file), converted: false };
   } catch (error) {
     if (!(error instanceof VideoUnsupported)) throw error;
-    const { transcodeVideoWithFfmpeg } = await import("./ffmpeg-fallback");
     try {
-      const converted = await transcodeVideoWithFfmpeg(file, probeVideo);
+      const converted = await convertVideo(file);
       return { ...converted, converted: true };
     } catch {
       throw error;
@@ -170,7 +178,7 @@ export async function importGalleryVideo(
 
 /** Extracts a small upright data-URL thumbnail of the first frame for pre-creation previews. */
 export async function captureVideoPoster(
-  file: Blob,
+  file: MediaFile,
   maxSide = 192,
 ): Promise<string | null> {
   const input = openVideo(file);
@@ -198,21 +206,31 @@ export async function captureVideoPoster(
   }
 }
 
+/** Whether a design that is or was open in this visit reads this video. */
+export const isMediaInUse = (designId: string, mediaId: string) =>
+  loads.has(keyOf(designId, mediaId)) || memory.has(keyOf(designId, mediaId));
+
+/** Our copy of a video: in the app's own files, or in OPFS (every browser, and videos the app kept there before). */
+const keptFile = async (
+  designId: string,
+  mediaId: string,
+): Promise<MediaFile | null> =>
+  (await findNative(designId, mediaId).catch(() => null)) ??
+  (await readFile(designId, "media", mediaId).catch(() => null));
+
 async function load(
   designId: string,
   object: VideoObject,
-): Promise<Blob | null> {
-  const held = memory.get(keyOf(designId, object.mediaId));
+): Promise<MediaFile | null> {
+  const { mediaId, source } = object;
+  const held = memory.get(keyOf(designId, mediaId));
   if (held) return held;
-  const kept = await readFile(designId, "media", object.mediaId).catch(
-    () => null,
-  );
-  if (kept) return kept;
-  if (object.source.kind !== "gallery") return null;
+  const kept = await keptFile(designId, mediaId);
+  if (kept || source.kind !== "gallery") return kept;
   // The browser let the copy go; a gallery video is simply fetched again.
-  const blob = await downloadGallery(object.source.fileId);
-  await saveMedia(designId, object.mediaId, blob);
-  return blob;
+  const blob = await downloadGallery(source.fileId);
+  await saveMedia(designId, mediaId, blob);
+  return (await keptFile(designId, mediaId)) ?? blob;
 }
 
 /**
@@ -222,7 +240,7 @@ async function load(
 export function resolveMedia(
   designId: string,
   object: VideoObject,
-): Promise<Blob | null> {
+): Promise<MediaFile | null> {
   const key = keyOf(designId, object.mediaId);
   const known = loads.get(key);
   if (known) return known;

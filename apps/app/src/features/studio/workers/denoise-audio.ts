@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import {
   AudioSample,
@@ -14,11 +15,8 @@ import { DelayTrimmer } from "../model/denoise-trim";
 import { openVideo } from "../services/media-input";
 import { ClipReader, type AudioFeedHost } from "./audio-feed";
 import type { DenoiseResult } from "./denoise-api";
-import {
-  loadDenoiseEngine,
-  type DenoiseChannel,
-  type DenoiseEngine,
-} from "./denoise-engine";
+import { channelRunners, type ChannelRunner } from "./denoise-channels";
+import { loadDenoiseEngine, type DenoiseEngine } from "./denoise-engine";
 import { MIX_CHANNELS, MIX_RATE, feedFor } from "./export-audio";
 
 /** The sound is made a second at a time, so a long video never holds all its sound in memory. */
@@ -31,22 +29,6 @@ export class DenoiseCancelled extends Error {
   }
 }
 
-/** One channel through the engine, a whole frame at a time; what comes out is as long as what went in. */
-const denoiseChannel = (
-  engine: DenoiseEngine,
-  channel: DenoiseChannel,
-  samples: Float32Array,
-): Float32Array => {
-  const out = new Float32Array(samples.length);
-  const frame = new Float32Array(engine.frame);
-  for (let at = 0; at + engine.frame <= samples.length; at += engine.frame) {
-    frame.set(samples.subarray(at, at + engine.frame));
-    channel.process(frame);
-    out.set(frame, at);
-  }
-  return out;
-};
-
 /** `length` samples up to a whole number of frames. */
 const padded = (engine: DenoiseEngine, length: number) =>
   Math.ceil(length / engine.frame) * engine.frame;
@@ -57,7 +39,7 @@ const padded = (engine: DenoiseEngine, length: number) =>
  * adds is taken back out, so the result runs exactly with the picture of the file it came from.
  */
 export async function denoiseAudio(
-  file: Blob,
+  file: MediaFile,
   mediaId: string,
   onProgress: (percent: number) => void,
   isCancelled: () => boolean,
@@ -65,9 +47,7 @@ export async function denoiseAudio(
 ): Promise<DenoiseResult | null> {
   const input = openVideo(file);
   const engine = await loadDenoiseEngine();
-  const channels = Array.from({ length: MIX_CHANNELS }, () =>
-    engine.createChannel(),
-  );
+  let runners: ChannelRunner[] = [];
   let reader: ClipReader | null = null;
   try {
     const track = await input.getPrimaryAudioTrack();
@@ -91,9 +71,21 @@ export async function denoiseAudio(
     output.addAudioTrack(sound);
     await output.start();
 
+    // A recording with one channel fills both sides of the mix with the same sound: it is cleaned once.
+    const mono = (await track.getNumberOfChannels()) === 1;
+    runners = channelRunners(engine, mono ? 1 : MIX_CHANNELS);
+    const clean = async (mix: Float32Array[]) => {
+      const out = await Promise.all(
+        runners.map((runner, index) => runner.run(mix[index]!)),
+      );
+      return Array.from({ length: MIX_CHANNELS }, (_, i) => out[i] ?? out[0]!);
+    };
+
     reader = new ClipReader(openFeed, 0, duration, 1, MIX_RATE);
     const total = Math.round(duration * MIX_RATE);
-    const trimmers = channels.map(() => new DelayTrimmer(total, engine.delay));
+    const trimmers = Array.from({ length: MIX_CHANNELS }).map(
+      () => new DelayTrimmer(total, engine.delay),
+    );
     let read = 0;
     let written = 0;
     let lastPercent = -1;
@@ -126,11 +118,7 @@ export async function denoiseAudio(
         new Float32Array(padded(engine, count)),
       ];
       await reader.addInto(mix, 0, count);
-      await emit(
-        mix.map((samples, index) =>
-          denoiseChannel(engine, channels[index]!, samples),
-        ),
-      );
+      await emit(await clean(mix));
       read += count;
       const percent = Math.min(99, Math.floor((read / total) * 100));
       if (percent !== lastPercent) {
@@ -139,15 +127,8 @@ export async function denoiseAudio(
       }
     }
     // What the engine is still holding comes out when it is given silence.
-    await emit(
-      channels.map((channel) =>
-        denoiseChannel(
-          engine,
-          channel,
-          new Float32Array(padded(engine, engine.delay)),
-        ),
-      ),
-    );
+    const silence = new Float32Array(padded(engine, engine.delay));
+    await emit(await clean([silence, silence]));
 
     sound.close();
     await output.finalize();
@@ -157,7 +138,7 @@ export async function denoiseAudio(
     return { buffer, mimeType: "audio/mp4" };
   } finally {
     reader?.close();
-    for (const channel of channels) channel.destroy();
+    for (const runner of runners) runner.close();
     input.dispose();
   }
 }

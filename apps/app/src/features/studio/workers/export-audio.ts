@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import {
   AudioSample,
   type AudioSampleSource,
@@ -46,11 +47,11 @@ export async function feedFor(
 /** The sound of every video that has some, mixed into one stereo track, a second at a time. */
 export async function createAudioMixer(
   document: DesignDocument,
-  media: Readonly<Record<string, Blob>>,
+  media: Readonly<Record<string, MediaFile>>,
   /** The page, for the sound this worker cannot decode. */
   host: AudioFeedHost | null,
   /** The sound of videos whose noise is taken out, by `mediaId`. */
-  clean: Readonly<Record<string, Blob>> = {},
+  clean: Readonly<Record<string, MediaFile>> = {},
 ) {
   const clips: Clip[] = [];
   for (const object of document.objects) {

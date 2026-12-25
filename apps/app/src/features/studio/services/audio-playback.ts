@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { transfer } from "comlink";
 
 import {
@@ -12,7 +13,7 @@ import { ledger } from "./resource-ledger";
 
 /** A stretch of a video's sound on the design's time. */
 export interface AudioClip {
-  file: Blob;
+  file: MediaFile;
   /** When the clip starts and how long it runs, in design seconds. */
   start: number;
   duration: number;

@@ -4,15 +4,18 @@ import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import type { ClipActions } from "../hooks/use-clip-actions";
 import type { Playhead } from "../hooks/use-playhead";
-import {
-  DEFAULT_DURATION,
-  MAX_DURATION,
-  MIN_DURATION,
-  endOf,
-} from "../model/timeline";
+import { MAX_DURATION, MIN_DURATION, endOf } from "../model/timeline";
 import type { DesignObject } from "../objects/registry";
-import { MAX_ZOOM, ROW, clampZoom } from "../model/timeline-layout";
+import {
+  MAX_ZOOM,
+  ROW,
+  clampZoom,
+  fitZoom,
+  openingZoom,
+} from "../model/timeline-layout";
+import { FIXED_PLAYHEAD } from "../model/timeline-style";
 import { TimelineHeader } from "./timeline-header";
+import { TimelineTools } from "./timeline-tools";
 import { TimelineTracks } from "./timeline-tracks";
 
 interface TimelinePanelProps {
@@ -30,6 +33,17 @@ interface TimelinePanelProps {
   actions: ClipActions;
 }
 
+const HINT_KEY = "studio-v3:timeline-hint";
+
+const hintWanted = () => {
+  try {
+    return FIXED_PLAYHEAD && !localStorage.getItem(HINT_KEY);
+  } catch {
+    // Storage is not available: better no hint than one at every visit.
+    return false;
+  }
+};
+
 /** The timeline with its controls: zoom, fit, and the length of the design. */
 export function TimelinePanel({
   designId,
@@ -45,10 +59,18 @@ export function TimelinePanel({
   actions,
 }: TimelinePanelProps) {
   const { t } = useAppTranslate();
-  // It opens with the whole design in view, and never closer than five seconds across.
-  const [zoom, setZoom] = useState(() =>
-    clampZoom(Math.min(1, DEFAULT_DURATION / duration)),
-  );
+  // Pulling the timeline and holding a clip cannot be seen, so they are said until the timeline is first touched.
+  const [hinting, setHinting] = useState(hintWanted);
+  const learnt = () => {
+    if (!hinting) return;
+    setHinting(false);
+    try {
+      localStorage.setItem(HINT_KEY, "seen");
+    } catch {
+      // Storage is not available: the hint is gone until the page is left.
+    }
+  };
+  const [zoom, setZoom] = useState(() => openingZoom(duration));
   // The tracks say how close a design this long can be zoomed in, which depends on how wide they are.
   const [maxZoom, setMaxZoom] = useState(MAX_ZOOM);
   const shownZoom = Math.min(zoom, maxZoom);
@@ -60,7 +82,7 @@ export function TimelinePanel({
     );
     const length = Math.min(Math.max(end, MIN_DURATION), MAX_DURATION);
     if (length !== duration) onDurationChange(length);
-    setZoom(clampZoom(DEFAULT_DURATION / length, maxZoom));
+    setZoom(clampZoom(fitZoom(length), maxZoom));
   };
 
   return (
@@ -79,6 +101,7 @@ export function TimelinePanel({
         onClose={onClose}
         maxZoom={maxZoom}
       />
+      <TimelineTools playhead={playhead} actions={actions} />
       {/* The length of the design is pulled out by its handle; this is the way to it for the keyboard. */}
       <div className="sr-only">
         <button
@@ -97,7 +120,7 @@ export function TimelinePanel({
         </button>
       </div>
       {/* Without objects the ruler, the zoom and the end handle stay: the length of the design is still its own. */}
-      <div className="relative">
+      <div className="relative" onPointerDownCapture={learnt}>
         <TimelineTracks
           designId={designId}
           objects={objects}
@@ -113,6 +136,17 @@ export function TimelinePanel({
           onMoveToLayer={actions.moveTo}
           onResize={actions.resize}
         />
+        {hinting && objects.length ? (
+          // In the half that is empty while the design stands at its start.
+          <Typography
+            variant="caption"
+            tone="muted"
+            align="center"
+            className="pointer-events-none absolute inset-y-0 left-0 flex w-1/2 items-center px-3"
+          >
+            {t("features.studio.timeline.pullHint")}
+          </Typography>
+        ) : null}
         {objects.length ? null : (
           <Typography
             variant="footnote"

@@ -1,23 +1,14 @@
-import {
-  ALL_FORMATS,
-  BlobSource,
-  BufferTarget,
-  Conversion,
-  Input,
-  Mp3OutputFormat,
-  Output,
-} from "mediabunny";
+import { BufferTarget, Conversion, Mp3OutputFormat, Output } from "mediabunny";
 import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import type { LocalAudioResult } from "./local-audio";
 import { fingerprintVideo } from "./fingerprint-video";
+import type { MediaFile } from "./media-file";
+import { openVideo } from "./media-input";
 
 const MAX_SECONDS = 30 * 60;
 
-async function prepare(file: File): Promise<LocalAudioResult> {
-  const input = new Input({
-    source: new BlobSource(file),
-    formats: ALL_FORMATS,
-  });
+async function prepare(file: MediaFile): Promise<LocalAudioResult> {
+  const input = openVideo(file);
   try {
     const [track] = await input.getAudioTracks();
     if (!track) return { ok: false, reason: "noAudio" };
@@ -56,7 +47,7 @@ async function prepare(file: File): Promise<LocalAudioResult> {
   }
 }
 
-self.onmessage = (event: MessageEvent<File>) => {
+self.onmessage = (event: MessageEvent<MediaFile>) => {
   void prepare(event.data).then(
     (result) =>
       self.postMessage(

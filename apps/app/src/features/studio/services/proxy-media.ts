@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { BufferTarget, Conversion, Mp4OutputFormat, Output } from "mediabunny";
 
 import { WorkGate } from "../model/work-gate";
@@ -57,7 +58,7 @@ export async function dropProxy(designId: string, mediaId: string) {
   await removeFile(designId, "proxy", mediaId).catch(() => {});
 }
 
-async function convert(original: Blob): Promise<Blob | null> {
+async function convert(original: MediaFile): Promise<Blob | null> {
   const input = openGatedVideo(original, work);
   try {
     const track = await input.getPrimaryVideoTrack();
@@ -96,7 +97,7 @@ async function convert(original: Blob): Promise<Blob | null> {
 async function build(
   designId: string,
   mediaId: string,
-  original: Blob,
+  original: MediaFile,
 ): Promise<boolean> {
   try {
     const proxy = await convert(original);
@@ -119,7 +120,7 @@ async function build(
 export function ensureProxy(
   designId: string,
   mediaId: string,
-  original: Blob,
+  original: MediaFile,
 ): Promise<boolean> {
   const key = mediaKey(designId, mediaId);
   if (ready.has(key)) return Promise.resolve(true);

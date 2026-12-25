@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import {
   AudioBufferSink,
   BufferTarget,
@@ -90,7 +91,7 @@ async function* fallbackPieces(
  * has it, else by `decodeAudioData`, which needs a page (not a worker).
  */
 export async function* audioPieces(
-  file: Blob,
+  file: MediaFile,
   context: BaseAudioContext,
   from: number,
   to: number,

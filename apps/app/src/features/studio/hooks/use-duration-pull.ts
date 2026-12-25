@@ -8,7 +8,8 @@ import type { TimelineLatest } from "./timeline-latest";
 interface Input {
   duration: number;
   rulerRef: RefObject<HTMLDivElement | null>;
-  scroller: RefObject<HTMLDivElement | null>;
+  /** Set while something is dragged on the timeline: its scroll then does not move the time. */
+  carryingRef: RefObject<boolean>;
   readout: RefObject<ReadoutHandle | null>;
   /** The design made this many seconds long. */
   onDurationChange: (duration: number) => void;
@@ -21,8 +22,8 @@ interface Input {
 export function useDurationPull({
   duration,
   rulerRef,
-  scroller,
   readout,
+  carryingRef,
   onDurationChange,
 }: Input) {
   const [draftDuration, setDraftDuration] = useState<number | null>(null);
@@ -33,10 +34,10 @@ export function useDurationPull({
   ) => {
     event.stopPropagation();
     let pulled = duration;
+    carryingRef.current = true;
     followPointer(
       latest,
       rulerRef.current,
-      scroller,
       (time) => {
         pulled = Math.min(
           Math.max(roundTime(time), MIN_DURATION),
@@ -46,6 +47,7 @@ export function useDurationPull({
         readout.current?.show({ length: pulled });
       },
       () => {
+        carryingRef.current = false;
         setDraftDuration(null);
         readout.current?.show(null);
         if (pulled !== duration) onDurationChange(pulled);

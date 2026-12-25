@@ -8,14 +8,18 @@ import { mockStudio } from "./support/mock-studio";
 const DESIGN_ID = "6f1c2a8e-4b7d-4e2a-9c3f-1a2b3c4d5e6f";
 const CLIP = fileURLToPath(new URL("./fixtures/clip-8s.mp4", import.meta.url));
 
-const openWithVideo = async (page: Page) => {
+const STEREO = fileURLToPath(
+  new URL("./fixtures/clip-8s-stereo.mp4", import.meta.url),
+);
+
+const openWithVideo = async (page: Page, clip = CLIP) => {
   const studio = await mockStudio(page, [
     { uuid: DESIGN_ID, title: "ویدیو", width: 1080, height: 1350 },
   ]);
   await page.goto(`/studio/${DESIGN_ID}`);
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
   await page.getByRole("button", { name: "افزودن ویدیو" }).click();
-  await page.getByTestId("video-file-input").setInputFiles(CLIP);
+  await page.getByTestId("video-file-input").setInputFiles(clip);
   return studio;
 };
 
@@ -118,6 +122,24 @@ test("the panel says what it does before anything starts, then makes a clean sou
   await page.getByRole("button", { name: "برگشت به صدای اصلی" }).click();
   await expect.poll(() => denoiseOf(saved.at(-1)?.document)).toBe(false);
   expect(await keptClean(page, mediaId)).not.toBeNull();
+});
+
+test("the two channels of a stereo recording are cleaned side by side, as long as the video", async ({
+  page,
+}) => {
+  const { saved } = await openWithVideo(page, STEREO);
+  const threads: string[] = [];
+  page.on("worker", (worker) => threads.push(worker.url()));
+  await makeClean(page);
+  await expect.poll(() => denoiseOf(saved.at(-1)?.document)).toBe(true);
+  const document = saved.at(-1)?.document as
+    | { objects: Array<{ mediaId: string }> }
+    | undefined;
+  const clean = await keptClean(page, String(document?.objects[0]?.mediaId));
+  expect(Math.abs((clean?.duration ?? 0) - 8)).toBeLessThan(0.15);
+  expect(threads.filter((url) => url.includes("denoise-channel"))).toHaveLength(
+    2,
+  );
 });
 
 test("an export of a video whose noise is taken out still has its sound", async ({

@@ -1,5 +1,6 @@
 import { designKey, parseKey } from "./keys";
 import { localStore, type DesignMeta } from "./local-store";
+import { listNative } from "./native-media";
 import { listAllFiles, removePath } from "./opfs";
 import { planSweep, type JobStatus, type SweepInput } from "./sweep-plan";
 
@@ -118,6 +119,16 @@ async function gather(context: SweepContext): Promise<SweepInput> {
     if (meta) metas[id] = meta;
     if (keys.includes(designKey(id, "draft", "current")))
       unsyncedDrafts.add(id);
+  }
+  // The app's own files outlive the WebView's storage, so a design may have videos here and no record any more.
+  for (const { designId, modifiedAt } of await listNative().catch(() => [])) {
+    const known = metas[designId];
+    if (known && known.lastOpenedAt >= modifiedAt) continue;
+    metas[designId] = {
+      designId,
+      lastOpenedAt: modifiedAt,
+      expireAt: known?.expireAt ?? null,
+    };
   }
   return {
     now: Date.now(),

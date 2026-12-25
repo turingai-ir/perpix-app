@@ -137,11 +137,6 @@ export const replaceObject =
     if (index >= 0) draft.objects[index] = object;
   };
 
-export const removeObject = (id: string) => (draft: DesignDocument) => {
-  const index = draft.objects.findIndex((object) => object.id === id);
-  if (index >= 0) draft.objects.splice(index, 1);
-};
-
 export const setBackground =
   (background: Background) => (draft: DesignDocument) => {
     draft.background = background;

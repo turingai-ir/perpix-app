@@ -52,6 +52,8 @@ export const toPlanSettings = (
     transcriptMaxMinutes?: number;
     transcriptDailyMinutes?: number;
     transcriptMonthlyMinutes?: number;
+    exportMaxMinutes?: number;
+    exportDailyLimit?: number;
   },
 ): PlanSettings =>
   ({
@@ -63,6 +65,12 @@ export const toPlanSettings = (
         (studio.transcriptMaxMinutes ?? 0) * SECONDS_PER_MINUTE,
       transcript_daily_minutes_limit: studio.transcriptDailyMinutes ?? 0,
       transcript_monthly_minutes_limit: studio.transcriptMonthlyMinutes ?? 0,
+      // Left empty these are not sent: the app then keeps its own free and paid defaults. 0 is "no limit".
+      export_max_duration_seconds:
+        studio.exportMaxMinutes === undefined
+          ? undefined
+          : studio.exportMaxMinutes * SECONDS_PER_MINUTE,
+      export_daily_limit: studio.exportDailyLimit,
     },
   }) as PlanSettings;
 

@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { captureError } from "@/shared/lib/observability";
 import {
   decodeTrack,
@@ -75,7 +76,7 @@ async function save(designId: string, mediaId: string, track: MatteTrack) {
   }
 }
 
-function runWorker(file: Blob): Promise<MatteTrack> {
+function runWorker(file: MediaFile): Promise<MatteTrack> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(
       new URL("../workers/matte-build.worker.ts", import.meta.url),
@@ -104,7 +105,7 @@ function runWorker(file: Blob): Promise<MatteTrack> {
 export function ensureMatte(
   designId: string,
   mediaId: string,
-  source: Blob,
+  source: MediaFile,
 ): Promise<MatteTrack | null> {
   const key = mediaKey(designId, mediaId);
   const known = tracks.get(key);

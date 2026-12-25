@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import { expose } from "comlink";
 import { EncodedPacketSink, type InputAudioTrack } from "mediabunny";
 
@@ -6,7 +7,7 @@ import { openVideo } from "../services/media-input";
 import { ClipReader, nativeFeed, type AudioFeed } from "./audio-feed";
 
 export interface WorkerAudioClip {
-  file: Blob;
+  file: MediaFile;
   start: number;
   duration: number;
   offset: number;

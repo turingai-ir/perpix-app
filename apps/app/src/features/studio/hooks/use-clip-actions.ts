@@ -6,13 +6,18 @@ import { isTrimmed, restoreVideo } from "../objects/video/video-model";
 import type { Playhead } from "./use-playhead";
 
 interface ClipActionsOptions {
+  /** The clip the edit menu is about, as of the last render. */
   selected: DesignObject | undefined;
+  target: () => DesignObject | undefined;
   /** How many objects there are; the top layer is the last. */
   count: number;
   layerOf: (id: string) => number;
   playhead: Playhead;
   split: (id: string, time: number, newId: string) => void;
   duplicate: (id: string, newId: string) => void;
+  trimBefore: (object: DesignObject, time: number) => void;
+  trimAfter: (object: DesignObject, time: number) => void;
+  remove: (object: DesignObject) => void;
   moveToLayer: (id: string, layer: number, placed?: DesignObject) => void;
   resize: (object: DesignObject, ripple: boolean) => void;
   select: (id: string) => void;
@@ -22,10 +27,17 @@ interface ClipActionsOptions {
 
 /** What the timeline can do to the selected clip, and what is possible right now. */
 export interface ClipActions {
-  /** The selected clip, which the toolbar checks against the playhead to offer a cut. */
-  selected: DesignObject | undefined;
+  /**
+   * The clip the tools act on at this moment: the selected one, or else the video under the playhead. Asked when it
+   * is needed, because the playhead moves without a render.
+   */
+  target: () => DesignObject | undefined;
   split: () => void;
   duplicate: () => void;
+  /** Cuts off what the clip has before the playhead, or after it. */
+  trimBefore: () => void;
+  trimAfter: () => void;
+  remove: () => void;
   /** Gives a cut or trimmed video back its whole length; null when the selected clip is not one. */
   restore: (() => void) | null;
   canRaise: boolean;
@@ -51,18 +63,38 @@ export function useClipActions(options: ClipActionsOptions): ClipActions {
   const layer = selected ? layerOf(selected.id) : -1;
 
   const actions: ClipActions = {
-    selected,
+    target: options.target,
     split: () => {
-      if (!selected || !canSplitAt(selected, playhead.time)) return;
+      const target = options.target();
+      if (!target || !canSplitAt(target, playhead.time)) return;
       const id = crypto.randomUUID();
-      options.split(selected.id, playhead.time, id);
+      options.split(target.id, playhead.time, id);
       options.select(id);
     },
     duplicate: () => {
-      if (!selected) return;
+      const target = options.target();
+      if (!target) return;
       const id = crypto.randomUUID();
-      options.duplicate(selected.id, id);
+      options.duplicate(target.id, id);
       options.select(id);
+    },
+    trimBefore: () => {
+      const target = options.target();
+      if (!target || !canSplitAt(target, playhead.time)) return;
+      playhead.pause();
+      options.trimBefore(target, playhead.time);
+      // A video moves up to where it started, and the picture that was shown with it.
+      if (target.kind === "video") playhead.seek(target.start);
+    },
+    trimAfter: () => {
+      const target = options.target();
+      if (!target || !canSplitAt(target, playhead.time)) return;
+      playhead.pause();
+      options.trimAfter(target, playhead.time);
+    },
+    remove: () => {
+      const target = options.target();
+      if (target) options.remove(target);
     },
     restore:
       selected?.kind === "video" && isTrimmed(selected)

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type UIEvent } from "react";
 
+import { laneIndexOf } from "../model/lanes";
 import { MAX_VISIBLE_ROWS, ROW } from "../model/timeline-layout";
 import { OVERSCAN_ROWS } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
@@ -8,7 +9,7 @@ import type { DesignObject } from "../objects/registry";
  * Which rows of a long list are rendered. A selected object's row is brought into view.
  */
 export function useRowWindow(
-  rows: readonly DesignObject[],
+  rows: readonly (readonly DesignObject[])[],
   selectedId: string | null,
   ready: boolean,
 ) {
@@ -21,7 +22,7 @@ export function useRowWindow(
 
   useEffect(() => {
     const element = verticalScroller.current;
-    const index = rows.findIndex((object) => object.id === selectedId);
+    const index = laneIndexOf(rows, selectedId);
     if (!element || index < 0) return;
     const top = index * ROW;
     if (top < element.scrollTop) element.scrollTop = top;

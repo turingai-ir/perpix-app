@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import {
   useCallback,
   useEffect,
@@ -56,7 +57,7 @@ interface Entry {
   session: PreviewSession;
   mediaId: string;
   /** The original, which the sound is played from. */
-  file: Blob;
+  file: MediaFile;
   /** The session decodes the small preview copy, not the original. */
   proxy: boolean;
   decoding: boolean;
@@ -106,7 +107,7 @@ export function useVideoPlayback({
   const [proxyReady, setProxyReady] = useState(0);
   const playing = usePlaying(playhead);
   // The sound of each video that plays without its noise, by object id; the others play from their own file.
-  const sounds = useRef(new Map<string, Blob>());
+  const sounds = useRef(new Map<string, MediaFile>());
   const [soundVersion, setSoundVersion] = useState(0);
   const latest = useRef({ videos, timed, duration });
   useLayoutEffect(() => {
@@ -135,9 +136,9 @@ export function useVideoPlayback({
         changed = true;
       }
     }
-    const found = (id: string, blob: Blob | null) => {
-      if (cancelled || !blob) return;
-      sounds.current.set(id, blob);
+    const found = (id: string, file: MediaFile | null) => {
+      if (cancelled || !file) return;
+      sounds.current.set(id, file);
       setSoundVersion((count) => count + 1);
     };
     for (const video of videos) {

@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
 import { DecodeRecovery } from "../model/decode-recovery";
@@ -44,7 +45,7 @@ export class VideoSession implements PreviewSession {
   private readonly input;
 
   constructor(
-    file: Blob,
+    file: MediaFile,
     private readonly target: HTMLCanvasElement | OffscreenCanvas,
     private readonly onFrame: () => void,
     /** The browser could not decode the video after all (an HEVC file on a device without HEVC, say). */

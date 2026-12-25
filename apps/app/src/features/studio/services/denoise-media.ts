@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { callback, createWorkerPort } from "@/shared/lib/worker";
 import { readFile, removeFile } from "../storage/opfs";
 import type { DenoiseApi } from "../workers/denoise-api";
@@ -39,7 +40,7 @@ export async function dropDenoised(designId: string, mediaId: string) {
 async function build(
   designId: string,
   mediaId: string,
-  original: Blob,
+  original: MediaFile,
   onProgress: (percent: number) => void,
   signal?: AbortSignal,
 ): Promise<Blob | null> {
@@ -82,7 +83,7 @@ async function build(
 export function ensureDenoised(
   designId: string,
   mediaId: string,
-  original: Blob,
+  original: MediaFile,
   onProgress: (percent: number) => void = () => {},
   signal?: AbortSignal,
 ): Promise<Blob | null> {

@@ -22,6 +22,9 @@ import {
   useExportPercent,
   type ExportProgress,
 } from "../hooks/use-export-progress";
+import type { ExportLimits } from "@/features/pricing";
+import type { ExportGate } from "../model/export-gate";
+import { useLengthText } from "../hooks/use-length-text";
 import { formatSize } from "../model/design-sizes";
 import {
   EXPORT_FPS_CHOICES,
@@ -38,6 +41,7 @@ import {
   isExportQuality,
   type ExportQuality,
 } from "../model/export-quality";
+import { ExportPlanNotice } from "./export-plan-notice";
 import { ResponsivePanel } from "./responsive-panel";
 
 const MEGABYTE = 1024 * 1024;
@@ -66,6 +70,9 @@ interface ExportPanelProps {
   capabilitiesSettled: boolean;
   /** Makes the video as soon as the device is measured, with the best quality it can manage. */
   autoStart: boolean;
+  gate: ExportGate;
+  plan: { limits: ExportLimits | null; paid: ExportLimits | null };
+  onUpgrade: () => void;
   fps: ExportFps;
   onFpsChange: (fps: ExportFps) => void;
   quality: ExportQuality;
@@ -82,12 +89,15 @@ export function ExportPanel({
   onOpenChange,
   width,
   height,
-  duration,
+  duration: fullDuration,
   hasSound,
   progress,
   capabilities,
   capabilitiesSettled,
   autoStart,
+  gate,
+  plan,
+  onUpgrade,
   fps,
   onFpsChange,
   quality,
@@ -99,6 +109,9 @@ export function ExportPanel({
   const { t } = useAppTranslate();
   const percent = useExportPercent(progress);
   const making = percent !== null;
+  const lengthText = useLengthText();
+  // The size and the room it needs are of what will be made.
+  const duration = gate.cutTo ?? fullDuration;
   const issueOf = (option: ExportQuality) => {
     if (!capabilities) return undefined;
     const size = planExport(
@@ -168,8 +181,16 @@ export function ExportPanel({
             ) : null}
           </>
         ) : (
-          <Button variant="brand" onClick={onStart} disabled={noQuality}>
-            {t("features.studio.export.begin")}
+          <Button
+            variant="brand"
+            onClick={onStart}
+            disabled={noQuality || gate.spent}
+          >
+            {gate.cutTo === null
+              ? t("features.studio.export.begin")
+              : t("features.studio.export.plan.beginCut", {
+                  length: lengthText(gate.cutTo),
+                })}
           </Button>
         )
       }
@@ -192,6 +213,12 @@ export function ExportPanel({
           </>
         ) : (
           <>
+            <ExportPlanNotice
+              gate={gate}
+              limits={plan.limits}
+              paid={plan.paid}
+              onUpgrade={onUpgrade}
+            />
             <Card
               variant="subtle"
               padding="sm"

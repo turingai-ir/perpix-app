@@ -1,4 +1,5 @@
 import { COARSE_POINTER } from "./pointer";
+import { DEFAULT_DURATION } from "./timeline";
 
 /** The height of a row on the timeline, kept compact so the video canvas stays large on phones. */
 export const ROW = COARSE_POINTER ? 40 : 36;
@@ -8,6 +9,8 @@ export const MAX_VISIBLE_ROWS = 3;
 /** The panel's header height, and the padding under the tracks, in pixels. */
 const HEADER = 40;
 const FOOTER = 4;
+/** The height of the row of tools that cut, trim, copy and delete. */
+export const TIMELINE_TOOLS = 52;
 
 /** The tracks' height for `rows` rows. */
 export const tracksHeight = (rows: number) =>
@@ -15,7 +18,7 @@ export const tracksHeight = (rows: number) =>
 
 /** How tall the whole panel is for `rows` objects, so the screen can leave room for it. */
 export const timelinePanelHeight = (rows: number) =>
-  HEADER + RULER + tracksHeight(rows) + FOOTER;
+  HEADER + TIMELINE_TOOLS + RULER + tracksHeight(rows) + FOOTER;
 
 export const TIMELINE_HEADER = HEADER;
 
@@ -28,6 +31,24 @@ export const MAX_ZOOM = 8;
 export const ZOOM_STEP = 1.5;
 export const clampZoom = (zoom: number, max = MAX_ZOOM) =>
   Math.min(Math.max(zoom, MIN_ZOOM), max);
+
+/**
+ * The zoom that shows all of a design of `duration`. With a finger the playhead stands in the middle, so the design
+ * gets half of the width: it is then in view whole wherever the playhead is.
+ */
+export const fitZoom = (duration: number) =>
+  DEFAULT_DURATION / duration / (COARSE_POINTER ? 2 : 1);
+
+/** On a phone a long design opens with ten seconds across: squeezed into the width its clips are too small to touch. */
+const TOUCH_OPENING_ZOOM = 0.5;
+
+/** The zoom the timeline opens with: the whole design in view, and never closer than five seconds across. */
+export const openingZoom = (duration: number) =>
+  clampZoom(
+    COARSE_POINTER
+      ? Math.max(TOUCH_OPENING_ZOOM, Math.min(1, fitZoom(duration)))
+      : Math.min(1, fitZoom(duration)),
+  );
 
 /**
  * The widest the tracks' canvases may get. A canvas much wider than this is more than a phone's browser can hold,

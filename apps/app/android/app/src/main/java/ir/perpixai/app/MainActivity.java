@@ -20,10 +20,16 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DeviceFilesPlugin.class);
         registerPlugin(CookieStorePlugin.class);
         registerPlugin(ExternalBrowserPlugin.class);
+        registerPlugin(MediaLibraryPlugin.class);
+        registerPlugin(VideoConverterPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         getBridge().getWebView().setWebChromeClient(new FullscreenChromeClient(getBridge()));
         getBridge().addWebViewListener(new RestartWithNewWebView());
+        MediaLibrary media = MediaLibrary.of(this);
+        MediaLibrary work = MediaLibrary.workOf(this);
+        getBridge().setWebViewClient(new MediaWebViewClient(getBridge(), media, work));
+        MediaWriter.attach(getBridge().getWebView(), getBridge().getLocalUrl(), media, work);
     }
 
     /** Android may end the WebView's process to free memory. Unhandled, that closes the whole app. */

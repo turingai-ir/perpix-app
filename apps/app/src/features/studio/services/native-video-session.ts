@@ -1,6 +1,7 @@
 import type { PlaybackEvent } from "../model/playback-event";
 import { SyncMeter, type FrameQuality } from "../model/sync-meter";
 import { VideoFollower } from "../model/video-follower";
+import type { MediaFile } from "./media-file";
 import type { PreviewSession } from "./preview-session";
 
 /** How long a loaded video may take to present its first frame before it is shown anyway. */
@@ -43,7 +44,7 @@ export class NativeVideoSession implements PreviewSession {
   private readonly copyFrames: () => boolean;
 
   constructor(
-    file: Blob,
+    file: MediaFile,
     private readonly target: HTMLCanvasElement,
     private readonly onFrame: () => void,
     private readonly onError: () => void = () => {},
@@ -52,7 +53,7 @@ export class NativeVideoSession implements PreviewSession {
   ) {
     this.onElement = onElement;
     this.copyFrames = copyFrames;
-    this.url = URL.createObjectURL(file);
+    this.url = file instanceof Blob ? URL.createObjectURL(file) : file.url;
     const { video } = this;
     video.muted = true;
     video.playsInline = true;

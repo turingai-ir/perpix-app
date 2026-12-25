@@ -1,6 +1,7 @@
 import { commandsRecipe, type DesignCommand } from "../model/design-command";
 import { duplicateObject, moveToLayer, splitObject } from "../model/clip-edits";
 import { followVideos } from "../model/caption-link";
+import { removeClosingGap, trimAfter, trimBefore } from "../model/gap-edits";
 import { placeRippled } from "../model/ripple";
 import type { Background } from "../model/background";
 import type { CanvasSize } from "../objects/base";
@@ -12,7 +13,6 @@ import type { Design } from "../model/design";
 import {
   addObject,
   parseDocument,
-  removeObject,
   setBackground,
   replaceObject,
   setDuration,
@@ -98,7 +98,11 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
       apply(replaceObject(object), key),
     swap: (oldId: string, object: DesignObject) =>
       apply(swapObject(oldId, object)),
-    remove: (id: string) => apply(removeObject(id)),
+    remove: (id: string) => apply(removeClosingGap(id)),
+    trimBefore: (object: DesignObject, time: number) =>
+      apply(trimBefore(object, time)),
+    trimAfter: (object: DesignObject, time: number) =>
+      apply(trimAfter(object, time)),
     resize: (object: DesignObject, ripple: boolean) =>
       apply(placeRippled(object, ripple)),
     changeDuration: (duration: number) => apply(setDuration(duration)),

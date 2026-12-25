@@ -10,6 +10,7 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.webkit.URLUtil;
 import androidx.annotation.RequiresApi;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -25,6 +26,32 @@ import java.io.OutputStream;
 public class DeviceFilesPlugin extends Plugin {
 
     private static final String ALBUM = "/PerPix";
+
+    /**
+     * Gives a file of the work folder its own name in the outbox, from where it is saved or shared. Only the last one
+     * is kept there.
+     */
+    @PluginMethod
+    public void stage(PluginCall call) {
+        String path = call.getString("path");
+        String name = call.getString("name");
+        if (path == null || name == null || !new File(name).getName().equals(name) || name.startsWith(".")) {
+            call.reject("path and a plain name are required");
+            return;
+        }
+        try {
+            File file = MediaLibrary.workOf(getContext()).file(path);
+            File outbox = new File(getContext().getCacheDir(), "outbox");
+            File[] before = outbox.listFiles();
+            if (before != null) for (File old : before) old.delete();
+            if (!outbox.isDirectory() && !outbox.mkdirs()) throw new IOException("No outbox");
+            File staged = new File(outbox, name);
+            if (!file.renameTo(staged)) throw new IOException("Could not name the file");
+            call.resolve(new JSObject().put("uri", Uri.fromFile(staged).toString()));
+        } catch (IOException error) {
+            call.reject("Could not stage the file", error);
+        }
+    }
 
     /** Copies a file of the app's cache to the phone: a video to the gallery, anything else to Downloads. */
     @PluginMethod

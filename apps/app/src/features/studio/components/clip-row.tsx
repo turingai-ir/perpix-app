@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, type PointerEvent } from "react";
 
 import type { Filmstrip } from "../hooks/use-filmstrips";
+import { COARSE_POINTER } from "../model/pointer";
 import { ROW } from "../model/timeline-layout";
 import type { Timing } from "../model/timeline";
 import {
@@ -46,6 +47,7 @@ interface ClipRowProps {
   filmstrip?: Filmstrip;
 }
 
+const EDGES = ["start", "end"] as const;
 const NO_REACH = { side: 0, above: 0 };
 
 /** One object's clip, rendered on a lightweight Canvas 2D inside a positioned DOM container. */
@@ -110,8 +112,9 @@ export const ClipRow = memo(function ClipRow({
         zIndex: selected ? 1 : undefined,
       }}
       onPointerDown={(event) => {
-        controller.select(object.id);
+        // A finger may only be pulling the timeline; a tap or a hold selects (see `startTimelinePan`).
         if (event.pointerType === "touch") return;
+        controller.select(object.id);
         event.stopPropagation();
         if (rowRef.current) {
           controller.startMove(
@@ -141,7 +144,8 @@ export const ClipRow = memo(function ClipRow({
         className="pointer-events-none block"
         style={{ width, height: BAR_HEIGHT }}
       />
-      {(["start", "end"] as const).map((edge) => (
+      {/* With a finger only the selected clip has edges to pull: others would be resized by pulling the timeline. */}
+      {(selected || !COARSE_POINTER ? EDGES : []).map((edge) => (
         <div
           key={edge}
           data-clip-edge={edge}

@@ -1,3 +1,5 @@
+import { fingerprintVideo as fingerprintMedia } from "./fingerprint-video";
+import { soundFromPhone } from "./convert-video";
 import {
   AudioBufferSource,
   BufferTarget,
@@ -6,12 +8,13 @@ import {
 } from "mediabunny";
 import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import { computeBlobFingerprint as fingerprintVideo } from "@/shared/lib/worker/media-utility-client";
+import { toBlob, type MediaFile } from "./media-file";
 
 export type LocalAudioResult =
   | { ok: true; audio: ArrayBuffer; fingerprint: string; audioStartMs: number }
   | { ok: false; reason: "noAudio" | "tooLong" | "encoding" };
 
-function extractInWorker(file: File): Promise<LocalAudioResult> {
+function extractInWorker(file: MediaFile): Promise<LocalAudioResult> {
   const worker = new Worker(
     new URL("./local-audio.worker.ts", import.meta.url),
     { type: "module" },
@@ -65,9 +68,23 @@ async function fallbackDecodeAudio(file: File): Promise<LocalAudioResult> {
   }
 }
 
-export async function extractLocalAudio(file: File): Promise<LocalAudioResult> {
-  const result = await extractInWorker(file);
+/** The sound of a video as a small audio file; `name` is the video's own, whose ending ffmpeg goes by. */
+export async function extractLocalAudio(
+  media: MediaFile,
+  name: string,
+): Promise<LocalAudioResult> {
+  const result = await extractInWorker(media);
   if (result.ok || result.reason !== "encoding") return result;
+  const sound = await soundFromPhone(media);
+  if (sound) {
+    const converted = await extractInWorker(sound);
+    // The same video is known by the bytes of the video, not of its converted sound.
+    if (converted.ok) {
+      return { ...converted, fingerprint: await fingerprintMedia(media) };
+    }
+  }
+  const blob = await toBlob(media);
+  const file = new File([blob], name, { type: blob.type });
   const decoded = await fallbackDecodeAudio(file);
   if (decoded.ok || decoded.reason !== "encoding") return decoded;
   const { extractAudioWithFfmpeg } = await import("./ffmpeg-fallback");

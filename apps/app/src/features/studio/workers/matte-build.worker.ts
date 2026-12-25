@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import { CanvasSink } from "mediabunny";
 
 import { MATTE_FPS, type MatteTrack } from "../matte/matte-track";
@@ -5,7 +6,7 @@ import { createSegmenter, MATTE_SIZE } from "../matte/segmenter";
 import { openVideo } from "../services/media-input";
 
 export interface MatteBuildRequest {
-  file: Blob;
+  file: MediaFile;
 }
 
 export type MatteBuildReply =
@@ -20,7 +21,7 @@ const reply = (message: MatteBuildReply, transfer: Transferable[] = []) =>
  * Finds the people in a whole video, one picture every `1 / MATTE_FPS` seconds, and answers with all the masks
  * at once. The editor then plays from them instead of analysing while the video plays.
  */
-async function build(file: Blob) {
+async function build(file: MediaFile) {
   const input = openVideo(file);
   const segmenter = await createSegmenter();
   try {

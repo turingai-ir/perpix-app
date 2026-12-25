@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { callback, createWorkerPort } from "@/shared/lib/worker";
 import type { PlaybackEvent } from "../model/playback-event";
 import type { PreviewApi } from "../workers/video-preview.worker";
@@ -20,7 +21,7 @@ export class WorkerVideoSession implements PreviewSession {
   private seekPromise: Promise<void> | null = null;
 
   constructor(
-    file: Blob,
+    file: MediaFile,
     private readonly target: HTMLCanvasElement,
     private readonly onFrame: () => void,
     private readonly onError: () => void = () => {},

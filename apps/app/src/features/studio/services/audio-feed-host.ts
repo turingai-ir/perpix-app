@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { transfer } from "comlink";
 
 import type { AudioFeedHost, PcmPiece } from "../workers/audio-feed";
@@ -21,7 +22,7 @@ const toPcm = ({ buffer, timestamp, offset }: AudioPiece): PcmPiece => {
  * worker has no `decodeAudioData`), and hands it over a piece at a time.
  */
 export function createAudioFeedHost(
-  media: Readonly<Record<string, Blob>>,
+  media: Readonly<Record<string, MediaFile>>,
 ): AudioFeedHost & { dispose: () => void } {
   const feeds = new Map<number, AsyncGenerator<AudioPiece, void, unknown>>();
   let context: OfflineAudioContext | null = null;

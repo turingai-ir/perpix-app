@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import type { AudioFeedHost } from "./audio-feed";
 
 export interface DenoiseResult {
@@ -13,7 +14,7 @@ export interface DenoiseApi {
    * percent. `audioHost` is the page, which decodes the sound this worker cannot (Safari before 26).
    */
   denoise: (
-    file: Blob,
+    file: MediaFile,
     mediaId: string,
     onProgress: (percent: number) => void,
     audioHost: AudioFeedHost,

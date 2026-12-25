@@ -114,6 +114,20 @@ function PlanFormContent({
   const [transcriptMonthlyMinutes, setTranscriptMonthlyMinutes] = useState(
     String(initialMinutes?.transcript_monthly_minutes_limit ?? ""),
   );
+  // Nor the export limits.
+  const initialExport = initialPlan?.settings.studio as
+    | {
+        export_max_duration_seconds?: number | null;
+        export_daily_limit?: number | null;
+      }
+    | undefined;
+  const [exportMaxMinutes, setExportMaxMinutes] = useState(() => {
+    const seconds = initialExport?.export_max_duration_seconds;
+    return seconds == null ? "" : String(Math.ceil(seconds / 60));
+  });
+  const [exportDailyLimit, setExportDailyLimit] = useState(
+    String(initialExport?.export_daily_limit ?? ""),
+  );
   const [isActive, setIsActive] = useState(initialPlan?.is_active ?? true);
   const [isRecommended, setIsRecommended] = useState(
     initialPlan?.is_recommended ?? false,
@@ -152,6 +166,11 @@ function PlanFormContent({
     const parsedMonthlyMinutes = parseLimitField(transcriptMonthlyMinutes);
     if (parsedMonthlyMinutes === null) return;
 
+    const parsedExportMinutes = parseLimitField(exportMaxMinutes);
+    if (parsedExportMinutes === null) return;
+    const parsedExportLimit = parseLimitField(exportDailyLimit);
+    if (parsedExportLimit === null) return;
+
     const scopes = parseScopes(scopesStr);
 
     const settings = toPlanSettings(initialPlan?.settings, {
@@ -160,6 +179,8 @@ function PlanFormContent({
       transcriptMaxMinutes: parsedMaxMinutes,
       transcriptDailyMinutes: parsedDailyMinutes,
       transcriptMonthlyMinutes: parsedMonthlyMinutes,
+      exportMaxMinutes: parsedExportMinutes,
+      exportDailyLimit: parsedExportLimit,
     });
 
     const allowedModels = parseModelNames(allowedModelsStr);
@@ -443,6 +464,62 @@ function PlanFormContent({
                 "این محدودیت‌ها برای استفاده داخل برنامه است. فراخوانی از طریق API با کیف پول انجام می‌شود (۵۰ رونویسی در روز، حداکثر ۳۰ دقیقه برای هر فایل).",
             })}
           </p>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.exportMaxMinutes",
+                {
+                  defaultValue: "حداکثر طول خروجی ویدیو (دقیقه)",
+                },
+              )}
+            </label>
+            <Input
+              type="number"
+              min={0}
+              step={1}
+              value={exportMaxMinutes}
+              onChange={(e) => setExportMaxMinutes(e.target.value)}
+              dir="ltr"
+            />
+            <p className="text-xs text-muted-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.exportMaxMinutesHint",
+                {
+                  defaultValue:
+                    "خالی: پیش‌فرض اپ (رایگان ۱ دقیقه، پولی ۱۰ دقیقه). صفر یعنی نامحدود.",
+                },
+              )}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.exportDailyLimit",
+                {
+                  defaultValue: "سقف روزانه خروجی ویدیو",
+                },
+              )}
+            </label>
+            <Input
+              type="number"
+              min={0}
+              step={1}
+              value={exportDailyLimit}
+              onChange={(e) => setExportDailyLimit(e.target.value)}
+              dir="ltr"
+            />
+            <p className="text-xs text-muted-foreground">
+              {t(
+                "features.subscriptions.plans.settings.studio.exportDailyLimitHint",
+                {
+                  defaultValue:
+                    "خالی: پیش‌فرض اپ (رایگان ۵، پولی ۵۰). صفر یعنی نامحدود.",
+                },
+              )}
+            </p>
+          </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">

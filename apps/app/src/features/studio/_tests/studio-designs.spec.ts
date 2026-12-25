@@ -647,45 +647,49 @@ test("an object is on the canvas only while the playhead is within its clip", as
   await expect.poll(() => iconShown(page)).toBe(true);
 });
 
-test("a clip can be moved and have its length changed, and both are saved", async ({
-  page,
-}) => {
-  const { saved } = await openEditor(page);
-  await openTimeline(page);
-  await addIcon(page, "heart");
-  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
-  const pps = await pixelsPerSecond(page);
-  const tracks = tracksCanvas(page);
-  const box = await tracks.boundingBox();
-  if (!box) throw new Error("no tracks");
-  const row = box.y + 18;
+test.describe("with a mouse", () => {
+  test.use({ hasTouch: false });
 
-  // Dragged a second to the right by its middle.
-  const middle = box.x + TIMELINE_PAD + 1.5 * pps;
-  await page.mouse.move(middle, row);
-  await page.mouse.down();
-  await page.mouse.move(middle + pps, row, { steps: 8 });
-  await page.mouse.up();
-  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
-  const moved = saved.at(-1)?.document.objects as Array<{
-    start: number;
-    duration: number;
-  }>;
-  expect(moved[0]?.start).toBeCloseTo(1, 0);
-  expect(moved[0]?.duration).toBeCloseTo(3, 1);
+  test("a clip can be moved and have its length changed, and both are saved", async ({
+    page,
+  }) => {
+    const { saved } = await openEditor(page);
+    await openTimeline(page);
+    await addIcon(page, "heart");
+    await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+    const pps = await pixelsPerSecond(page);
+    const tracks = tracksCanvas(page);
+    const box = await tracks.boundingBox();
+    if (!box) throw new Error("no tracks");
+    const row = box.y + 18;
 
-  // Its right end pulled a second further, which is as far as the design goes (1 + 3 = 4 of 5 seconds).
-  const end = box.x + TIMELINE_PAD + 4 * pps - 8;
-  await page.mouse.move(end, row);
-  await page.mouse.down();
-  await page.mouse.move(end + pps, row, { steps: 8 });
-  await page.mouse.up();
-  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
-  const longer = saved.at(-1)?.document.objects as Array<{
-    start: number;
-    duration: number;
-  }>;
-  expect(longer[0]?.start + longer[0]?.duration).toBeCloseTo(5, 0);
+    // Dragged a second to the right by its middle.
+    const middle = box.x + TIMELINE_PAD + 1.5 * pps;
+    await page.mouse.move(middle, row);
+    await page.mouse.down();
+    await page.mouse.move(middle + pps, row, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+    const moved = saved.at(-1)?.document.objects as Array<{
+      start: number;
+      duration: number;
+    }>;
+    expect(moved[0]?.start).toBeCloseTo(1, 0);
+    expect(moved[0]?.duration).toBeCloseTo(3, 1);
+
+    // Its right end pulled a second further, which is as far as the design goes (1 + 3 = 4 of 5 seconds).
+    const end = box.x + TIMELINE_PAD + 4 * pps - 8;
+    await page.mouse.move(end, row);
+    await page.mouse.down();
+    await page.mouse.move(end + pps, row, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+    const longer = saved.at(-1)?.document.objects as Array<{
+      start: number;
+      duration: number;
+    }>;
+    expect(longer[0]?.start + longer[0]?.duration).toBeCloseTo(5, 0);
+  });
 });
 
 test("making the design shorter fits the clips into it", async ({ page }) => {
@@ -756,30 +760,34 @@ const openWithClip = async (page: Page) => {
   return { saved, pps, box, clip, row: box.y + 18 };
 };
 
-test("pulling a clip's right end changes its length and never moves its start", async ({
-  page,
-}) => {
-  const { pps, box, clip, row } = await openWithClip(page);
-  const end = box.x + TIMELINE_PAD + 3 * pps - 8;
+test.describe("with a mouse", () => {
+  test.use({ hasTouch: false });
 
-  // Longer.
-  await page.mouse.move(end, row);
-  await page.mouse.down();
-  await page.mouse.move(end + 1.5 * pps, row, { steps: 10 });
-  await page.mouse.up();
-  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
-  expect(clip().start).toBe(0);
-  expect(clip().duration).toBeCloseTo(4.5, 0);
+  test("pulling a clip's right end changes its length and never moves its start", async ({
+    page,
+  }) => {
+    const { pps, box, clip, row } = await openWithClip(page);
+    const end = box.x + TIMELINE_PAD + 3 * pps - 8;
 
-  // And shorter.
-  const longEnd = box.x + TIMELINE_PAD + clip().duration * pps - 8;
-  await page.mouse.move(longEnd, row);
-  await page.mouse.down();
-  await page.mouse.move(longEnd - 2 * pps, row, { steps: 10 });
-  await page.mouse.up();
-  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
-  expect(clip().start).toBe(0);
-  expect(clip().duration).toBeCloseTo(2.5, 0);
+    // Longer.
+    await page.mouse.move(end, row);
+    await page.mouse.down();
+    await page.mouse.move(end + 1.5 * pps, row, { steps: 10 });
+    await page.mouse.up();
+    await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+    expect(clip().start).toBe(0);
+    expect(clip().duration).toBeCloseTo(4.5, 0);
+
+    // And shorter.
+    const longEnd = box.x + TIMELINE_PAD + clip().duration * pps - 8;
+    await page.mouse.move(longEnd, row);
+    await page.mouse.down();
+    await page.mouse.move(longEnd - 2 * pps, row, { steps: 10 });
+    await page.mouse.up();
+    await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+    expect(clip().start).toBe(0);
+    expect(clip().duration).toBeCloseTo(2.5, 0);
+  });
 });
 
 test("pulling a clip's left end changes its length and never moves its end", async ({
@@ -848,31 +856,37 @@ const timeUnder = (page: Page, offset: number) =>
       [offset, TIMELINE_PAD],
     );
 
-test("the wheel with Ctrl held zooms around the pointer, and without it does not zoom", async ({
-  page,
-}) => {
-  await openEditor(page);
-  await openTimeline(page);
-  await addIcon(page, "heart");
-  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
-  const fitted = await pixelsPerSecond(page);
-  const box = await page
-    .getByTestId("timeline")
-    .locator(".overflow-x-auto")
-    .boundingBox();
-  if (!box) throw new Error("no timeline");
-  const offset = 150;
-  await page.mouse.move(box.x + offset, box.y + box.height / 2);
+test.describe("with a mouse", () => {
+  test.use({ hasTouch: false });
 
-  await page.mouse.wheel(0, -100);
-  expect(await pixelsPerSecond(page)).toBe(fitted);
+  test("the wheel with Ctrl held zooms around the pointer, and without it does not zoom", async ({
+    page,
+  }) => {
+    await openEditor(page);
+    await openTimeline(page);
+    await addIcon(page, "heart");
+    await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+    const fitted = await pixelsPerSecond(page);
+    const box = await page
+      .getByTestId("timeline")
+      .locator(".overflow-x-auto")
+      .boundingBox();
+    if (!box) throw new Error("no timeline");
+    const offset = 150;
+    await page.mouse.move(box.x + offset, box.y + box.height / 2);
 
-  const before = await timeUnder(page, offset);
-  await page.keyboard.down("Control");
-  await page.mouse.wheel(0, -100);
-  await page.keyboard.up("Control");
-  await expect.poll(() => pixelsPerSecond(page)).toBeGreaterThan(fitted * 1.2);
-  expect(await timeUnder(page, offset)).toBeCloseTo(before, 1);
+    await page.mouse.wheel(0, -100);
+    expect(await pixelsPerSecond(page)).toBe(fitted);
+
+    const before = await timeUnder(page, offset);
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, -100);
+    await page.keyboard.up("Control");
+    await expect
+      .poll(() => pixelsPerSecond(page))
+      .toBeGreaterThan(fitted * 1.2);
+    expect(await timeUnder(page, offset)).toBeCloseTo(before, 1);
+  });
 });
 
 test("two fingers spread on the timeline zoom it in", async ({ page }) => {

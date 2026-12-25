@@ -8,9 +8,7 @@ describe("cleanPersianText", () => {
   });
 
   it("removes spaces before punctuation and after opening guillemet", () => {
-    expect(cleanPersianText("سلام ، خوبي ؟ « تست »")).toBe(
-      "سلام، خوبی؟ «تست»",
-    );
+    expect(cleanPersianText("سلام ، خوبي ؟ « تست »")).toBe("سلام، خوبی؟ «تست»");
   });
 
   it("joins detached Persian prefixes and plural suffixes with ZWNJ", () => {

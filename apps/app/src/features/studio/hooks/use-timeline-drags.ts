@@ -6,6 +6,7 @@ import {
   type SetStateAction,
 } from "react";
 
+import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import type { ClipController } from "../components/clip-row";
 import type { ReadoutHandle } from "../components/gesture-readout";
 import { holdPageCursor } from "../components/stage-cursor";
@@ -21,21 +22,20 @@ import {
   snapTime,
   type Timing,
 } from "../model/timeline";
+import { layerForRow, lanesOf } from "../model/lanes";
 import { ROW } from "../model/timeline-layout";
 import { rippleOf } from "../model/ripple";
 import {
   BAR_INSET,
+  FIXED_PLAYHEAD,
   PAD,
   SNAP_DISTANCE,
   timeToX,
 } from "../model/timeline-style";
 import { withTiming, type DesignObject } from "../objects/registry";
+import { followEdge } from "./edge-scroll";
 import { followPointer } from "./follow-pointer";
 import type { TimelineLatest } from "./timeline-latest";
-
-/** How near the edge of the view a dragged clip makes the timeline scroll, and by how much each move. */
-const EDGE = 40;
-const SCROLL_STEP = 12;
 
 /**
  * The clip whose length is being dragged, and what it carries along until it is let go: the new starts of the
@@ -60,6 +60,8 @@ interface DragOptions {
   setDraft: Dispatch<SetStateAction<ClipDraft>>;
   guide: RefObject<HTMLDivElement | null>;
   scroller: RefObject<HTMLDivElement | null>;
+  /** Set while something is dragged on the timeline: its scroll then does not move the time. */
+  carryingRef: RefObject<boolean>;
 }
 
 /** What the timeline's clips and playhead can be dragged to do. The controller keeps its identity. */
@@ -70,6 +72,7 @@ export function useTimelineDrags({
   setDraft,
   guide,
   scroller,
+  carryingRef,
 }: DragOptions) {
   const scrub = (
     container: HTMLDivElement | null,
@@ -77,20 +80,35 @@ export function useTimelineDrags({
   ) => {
     const { playhead } = latest.current;
     if (playhead.playing) playhead.pause();
-    const timeAt = followPointer(latest, container, scroller, (time) =>
+    const timeAt = followPointer(latest, container, (time) =>
       playhead.seek(roundTime(time)),
     );
     if (timeAt) playhead.seek(roundTime(timeAt(event.clientX)));
   };
 
   const controller = useMemo<ClipController>(() => {
+    /** What was carried is let go: under a playhead that stands still, the time is now where the view got to. */
+    const settle = () => {
+      carryingRef.current = false;
+      const { playhead, pixelsPerSecond } = latest.current;
+      const view = scroller.current;
+      if (!FIXED_PLAYHEAD || !view) return;
+      const time = view.scrollLeft / pixelsPerSecond;
+      if (Math.abs(time - playhead.time) * pixelsPerSecond > 1) {
+        playhead.seek(time);
+      }
+    };
     const move: { base: number | null; shown: number | null } = {
       base: null,
       shown: null,
     };
+    const locked: { at: number | null } = { at: null };
     const showGuide = (time: number | null) => {
       const line = guide.current;
       if (!line) return;
+      // A finger covers the line it locks onto, so the lock is felt too.
+      if (time !== null && time !== locked.at) triggerHaptic("selection");
+      locked.at = time;
       if (time === null) {
         line.style.display = "none";
       } else {
@@ -120,18 +138,6 @@ export function useTimelineDrags({
           length: timing.duration,
         },
       );
-
-    const autoScroll = (clientX: number) => {
-      const element = scroller.current;
-      if (!element) return 0;
-      const { left, right } = element.getBoundingClientRect();
-      let step = 0;
-      if (clientX < left + EDGE) step = -SCROLL_STEP;
-      else if (clientX > right - EDGE) step = SCROLL_STEP;
-      const before = element.scrollLeft;
-      element.scrollBy({ left: step });
-      return element.scrollLeft - before;
-    };
 
     const snapMove = (object: DesignObject, start: number, free: boolean) => {
       const lines = free ? [] : linesFor(object.id);
@@ -166,9 +172,8 @@ export function useTimelineDrags({
       showSpan(null);
       showGuide(null);
       const placed = withTiming(object, timing);
-      const layer = objects.length - 1 - row;
-      const current = objects.findIndex(({ id }) => id === object.id);
-      if (layer === current) latest.current.onResize(placed, false);
+      const layer = layerForRow(objects, object.id, row);
+      if (layer === null) latest.current.onResize(placed, false);
       else latest.current.onMoveToLayer(object.id, layer, placed);
     };
 
@@ -178,19 +183,30 @@ export function useTimelineDrags({
         const pps = latest.current.pixelsPerSecond;
         const startLeft = PAD + object.start * pps;
         const startTop = index * ROW + BAR_INSET;
-        const lowest = (latest.current.objects.length - 1) * ROW + BAR_INSET;
+        const lowest =
+          (lanesOf(latest.current.objects).length - 1) * ROW + BAR_INSET;
         const furthest =
           PAD + Math.max(0, MAX_DURATION - object.duration) * pps;
         let currentStart = object.start;
         let currentTop = startTop;
         let scrollOffset = 0;
+        carryingRef.current = true;
         const releaseCursor = holdPageCursor("grabbing");
         element.style.zIndex = "10";
         element.style.transform = "scale(1.03)";
         element.style.filter = "drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4))";
 
+        let last: PointerEvent | null = null;
+        const edge = followEdge(scroller, startClientX, (by) => {
+          scrollOffset += by;
+          if (last) carry(last);
+        });
         const onMove = (pointer: PointerEvent) => {
-          scrollOffset += autoScroll(pointer.clientX);
+          last = pointer;
+          edge.moveTo(pointer.clientX);
+          carry(pointer);
+        };
+        const carry = (pointer: PointerEvent) => {
           const dx = pointer.clientX - startClientX + scrollOffset;
           const dy = pointer.clientY - startClientY;
           const rawLeft = Math.min(Math.max(startLeft + dx, PAD), furthest);
@@ -205,7 +221,9 @@ export function useTimelineDrags({
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onEnd);
           window.removeEventListener("pointercancel", onEnd);
+          edge.stop();
           releaseCursor();
+          settle();
           element.style.zIndex = "";
           element.style.transform = "";
           element.style.filter = "";
@@ -225,30 +243,42 @@ export function useTimelineDrags({
         const { objects, duration } = latest.current;
         const ripple = edge === "end";
         let result: DesignObject | null = null;
-        followPointer(
+        carryingRef.current = true;
+        const pull = (time: number, pointer: PointerEvent) => {
+          const at = snapShown(time, pointer.altKey ? [] : lines);
+          const raw =
+            edge === "start"
+              ? resizeClipStart(object, at)
+              : resizeClipEnd(object, at, MAX_DURATION);
+          const next = withTiming(object, raw);
+          result = next;
+          const rippled = rippleOf(objects, duration, next, ripple);
+          setDraft({
+            others: rippled.starts,
+            total: rippled.duration,
+            id: object.id,
+            start: next.start,
+            duration: next.duration,
+            offset: next.kind === "video" ? next.offset : undefined,
+          });
+          showSpan(next);
+        };
+        let last: PointerEvent | null = null;
+        // The clip's end is under the pointer: as the timeline scrolls, it is at another time.
+        const rim = followEdge(scroller, event.clientX, () => {
+          if (last && timeAt) pull(timeAt(last.clientX), last);
+        });
+        const timeAt = followPointer(
           latest,
           tracksRef.current,
-          scroller,
           (time, pointer) => {
-            const at = snapShown(time, pointer.altKey ? [] : lines);
-            const raw =
-              edge === "start"
-                ? resizeClipStart(object, at)
-                : resizeClipEnd(object, at, MAX_DURATION);
-            const next = withTiming(object, raw);
-            result = next;
-            const rippled = rippleOf(objects, duration, next, ripple);
-            setDraft({
-              others: rippled.starts,
-              total: rippled.duration,
-              id: object.id,
-              start: next.start,
-              duration: next.duration,
-              offset: next.kind === "video" ? next.offset : undefined,
-            });
-            showSpan(next);
+            last = pointer;
+            rim.moveTo(pointer.clientX);
+            pull(time, pointer);
           },
           () => {
+            rim.stop();
+            settle();
             setDraft(null);
             showSpan(null);
             showGuide(null);
@@ -257,7 +287,7 @@ export function useTimelineDrags({
         );
       },
     };
-  }, [latest, readout, tracksRef, setDraft, guide, scroller]);
+  }, [latest, readout, tracksRef, setDraft, guide, scroller, carryingRef]);
 
   return { controller, scrub };
 }

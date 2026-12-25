@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import { clampZoom } from "../model/timeline-layout";
-import { PAD } from "../model/timeline-style";
+import { FIXED_PLAYHEAD, PAD } from "../model/timeline-style";
 import type { TimelineLatest } from "./timeline-latest";
 
 interface ZoomOptions {
@@ -36,6 +36,8 @@ export function useTimelineZoom({
     const element = scroller.current;
     const before = previous.current;
     previous.current = { pixelsPerSecond, width, zoom };
+    // Around a playhead that stands in the middle the time itself keeps the place (see `usePlayheadNodes`).
+    if (FIXED_PLAYHEAD) return;
     // Nothing to keep in place before the first measurement, or when nothing was scaled.
     if (
       !element ||

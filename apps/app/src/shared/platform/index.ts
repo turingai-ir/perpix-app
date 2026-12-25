@@ -3,6 +3,7 @@ import { isNativeCapacitor } from "@/shared/lib/platform";
 import type { AppLinkHandlers } from "./native-links";
 
 export type { FileDelivery } from "./native-files";
+export type { NativeMediaEntry } from "./native-media";
 
 /**
  * What the app does through the phone instead of the browser. `@capacitor/*` is imported only in this folder, and
@@ -25,6 +26,31 @@ export const openInBrowser = async (url: string) =>
 export async function persistCookies() {
   if (!isNativeCapacitor()) return;
   await (await import("./native-cookies")).persistCookies();
+}
+
+type AppWindow = Window & {
+  perpixMedia?: unknown;
+  Capacitor?: { isPluginAvailable?: (name: string) => boolean };
+};
+
+/** The app's own files for the user's media, or null in a browser and in an app older than the library. */
+export async function loadNativeMedia() {
+  if (!isNativeCapacitor()) return null;
+  const { Capacitor } = window as AppWindow;
+  if (!Capacitor?.isPluginAvailable?.("MediaLibrary")) return null;
+  return import("./native-media");
+}
+
+/** Whether the phone's WebView can hand the library a file's bytes; an old one cannot. */
+export const canWriteNativeMedia = () =>
+  isNativeCapacitor() && (window as AppWindow).perpixMedia !== undefined;
+
+/** The phone's own video codecs, or null where only the browser's are there. */
+export async function loadNativeConverter() {
+  if (!canWriteNativeMedia()) return null;
+  const { Capacitor } = window as AppWindow;
+  if (!Capacitor?.isPluginAvailable?.("VideoConverter")) return null;
+  return import("./native-converter");
 }
 
 /** The Android release to offer the user, or null when this one is the latest. */

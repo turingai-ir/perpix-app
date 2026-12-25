@@ -130,13 +130,30 @@ export function useEditorActions({
 
   useDeleteKey(() => removeTarget(selected));
 
+  /** What the timeline's tools act on now; never a clip that is neither selected nor under the playhead. */
+  const targetNow = () => {
+    const { targetObject: target, selected: picked } = resolveDockContext(
+      document.objects,
+      selectedId,
+      playhead.time,
+      document.duration,
+    );
+    if (!target) return undefined;
+    const shown = isVisibleAt(target, playhead.time, document.duration);
+    return picked || shown ? target : undefined;
+  };
+
   const clipActions = useClipActions({
     selected: targetObject ?? undefined,
+    target: targetNow,
     count: document.objects.length,
     layerOf: (id) => document.objects.findIndex((object) => object.id === id),
     playhead,
     split: editing.split,
     duplicate: editing.duplicate,
+    trimBefore: editing.trimBefore,
+    trimAfter: editing.trimAfter,
+    remove: removeTarget,
     moveToLayer: editing.moveToLayer,
     resize: editing.resize,
     select: setSelectedId,

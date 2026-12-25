@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { CanvasSink } from "mediabunny";
 
 import { BAR_HEIGHT } from "../model/timeline-style";
@@ -19,7 +20,7 @@ export interface StripFrames {
 
 /** Decodes the frames of a strip; `null` when the browser cannot decode the video. Runs anywhere mediabunny does. */
 export async function decodeStripFrames(
-  file: Blob,
+  file: MediaFile,
 ): Promise<StripFrames | null> {
   const input = openVideo(file);
   try {

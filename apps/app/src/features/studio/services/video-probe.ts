@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { canDecodeAudio } from "./audio-buffers";
 import { openVideo } from "./media-input";
 
@@ -29,9 +30,9 @@ export interface ProbedVideo {
 }
 
 /** What the video is, read from its header and checked against what this browser can decode. */
-export async function probeVideo(blob: Blob): Promise<ProbedVideo> {
+export async function probeVideo(file: MediaFile): Promise<ProbedVideo> {
   if (typeof VideoDecoder === "undefined") throw new VideoBrowserUnsupported();
-  const input = openVideo(blob);
+  const input = openVideo(file);
   try {
     const video = await input.getPrimaryVideoTrack();
     if (!video || !(await video.canDecode())) throw new VideoUnsupported();

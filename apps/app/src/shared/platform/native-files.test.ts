@@ -3,12 +3,17 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 const mocks = vi.hoisted(() => ({
   save: vi.fn(),
   share: vi.fn(),
+  stage: vi.fn(),
+  writeWork: vi.fn(),
+  canWrite: vi.fn(),
   written: [] as string[],
 }));
 
 vi.mock("@capacitor/core", () => ({
-  registerPlugin: () => ({ save: mocks.save }),
+  registerPlugin: () => ({ save: mocks.save, stage: mocks.stage }),
 }));
+vi.mock("./index", () => ({ canWriteNativeMedia: mocks.canWrite }));
+vi.mock("./native-media", () => ({ writeWork: mocks.writeWork }));
 vi.mock("@capacitor/share", () => ({ Share: { share: mocks.share } }));
 vi.mock("@capacitor/filesystem", () => ({
   Directory: { Cache: "CACHE" },
@@ -45,11 +50,27 @@ const video = new Blob([bytes], { type: "video/mp4" });
 
 beforeEach(() => {
   vi.stubGlobal("FileReader", NodeFileReader);
+  mocks.written = [];
+  mocks.canWrite.mockReset().mockReturnValue(false);
+  mocks.writeWork.mockReset().mockResolvedValue(undefined);
+  mocks.stage.mockReset().mockResolvedValue({ uri: "file:///cache/outbox/x" });
   mocks.save.mockReset().mockResolvedValue(undefined);
   mocks.share.mockReset().mockResolvedValue({});
 });
 
 describe("native files", () => {
+  it("hands the bytes over as they are where the WebView can, and names the file after", async () => {
+    mocks.canWrite.mockReturnValue(true);
+    expect(await saveNativeFile(video, "a/b.mp4")).toBe("saved");
+    expect(mocks.writeWork).toHaveBeenCalledWith(expect.any(String), video);
+    const path = mocks.writeWork.mock.calls[0]?.[0];
+    expect(mocks.stage).toHaveBeenCalledWith({ path, name: "a-b.mp4" });
+    expect(mocks.save).toHaveBeenCalledWith(
+      expect.objectContaining({ uri: "file:///cache/outbox/x" }),
+    );
+    expect(mocks.written).toHaveLength(0);
+  });
+
   it("writes every byte of a large video, in pieces, and saves it", async () => {
     expect(await saveNativeFile(video, "ویدیو.mp4")).toBe("saved");
     expect(mocks.written).toHaveLength(3);

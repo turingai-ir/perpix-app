@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import { expose, transfer } from "comlink";
 
 import { decodeStripFrames } from "../services/filmstrip-frames";
@@ -10,7 +11,7 @@ export interface StripBitmaps {
 }
 
 export interface FilmstripApi {
-  decode: (file: Blob) => Promise<StripBitmaps | null>;
+  decode: (file: MediaFile) => Promise<StripBitmaps | null>;
 }
 
 const api: FilmstripApi = {

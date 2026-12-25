@@ -14,6 +14,7 @@ import {
   END_HANDLE,
   GRID,
   RULER_TEXT,
+  leadOf,
   timeToX,
 } from "../model/timeline-style";
 
@@ -38,14 +39,28 @@ interface TicksProps {
   duration: number;
   pixelsPerSecond: number;
   viewWidth: number;
+  /** How wide the timeline is, from its start to its end. */
+  width: number;
   scroller: RefObject<HTMLDivElement | null>;
 }
+
+/** How far into the timeline a canvas of the view's size stands: it sticks to the view, within the timeline's own ends. */
+const canvasLeft = (
+  scroller: RefObject<HTMLDivElement | null>,
+  viewWidth: number,
+  width: number,
+) =>
+  Math.min(
+    Math.max((scroller.current?.scrollLeft ?? 0) - leadOf(viewWidth), 0),
+    Math.max(0, width - viewWidth),
+  );
 
 /** The ruler's marks and labels, painted on a viewport-sized Canvas 2D synced with horizontal scroll. */
 export const RulerTicks = memo(function RulerTicks({
   duration,
   pixelsPerSecond,
   viewWidth,
+  width,
   scroller,
   fontFamily,
 }: TicksProps & { fontFamily: string }) {
@@ -61,7 +76,7 @@ export const RulerTicks = memo(function RulerTicks({
     canvas.height = Math.max(1, Math.round(RULER * dpr));
 
     const draw = () => {
-      const scrollLeft = scroller.current?.scrollLeft ?? 0;
+      const scrollLeft = canvasLeft(scroller, viewWidth, width);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       context.clearRect(0, 0, viewWidth, RULER);
       context.translate(-scrollLeft, 0);
@@ -102,7 +117,7 @@ export const RulerTicks = memo(function RulerTicks({
     const el = scroller.current;
     el?.addEventListener("scroll", draw, { passive: true });
     return () => el?.removeEventListener("scroll", draw);
-  }, [duration, pixelsPerSecond, viewWidth, scroller, fontFamily]);
+  }, [duration, pixelsPerSecond, viewWidth, width, scroller, fontFamily]);
 
   return (
     <canvas
@@ -122,7 +137,7 @@ export const GridLines = memo(function GridLines({
   width,
   viewWidth,
   scroller,
-}: TicksProps & { height: number; width: number }) {
+}: TicksProps & { height: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -135,7 +150,7 @@ export const GridLines = memo(function GridLines({
     canvas.height = Math.max(1, Math.round(height * dpr));
 
     const draw = () => {
-      const scrollLeft = scroller.current?.scrollLeft ?? 0;
+      const scrollLeft = canvasLeft(scroller, viewWidth, width);
       const end = timeToX(duration, pixelsPerSecond);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       context.clearRect(0, 0, viewWidth, height);

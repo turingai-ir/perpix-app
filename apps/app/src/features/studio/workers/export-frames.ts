@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
 import { behindOf } from "../model/behind-subject";
@@ -25,7 +26,7 @@ interface Track {
  */
 export async function createFrameFeeder(
   document: DesignDocument,
-  media: Readonly<Record<string, Blob>>,
+  media: Readonly<Record<string, MediaFile>>,
   /** How much the design is scaled in the export: frames are decoded no bigger than they are shown. */
   scale: number,
 ) {

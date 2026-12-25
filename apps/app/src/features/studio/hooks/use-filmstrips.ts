@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import { useEffect, useState } from "react";
 
 import { createWorkerPort } from "@/shared/lib/worker";
@@ -60,7 +61,7 @@ function toFilmstrip({ frames, step, width, height }: StripFrames): StripEntry {
 }
 
 /** In Chromium the frames are decoded in a Worker, and come back as bitmaps; elsewhere on this thread. */
-async function decodeFilmstrip(file: Blob): Promise<StripEntry | null> {
+async function decodeFilmstrip(file: MediaFile): Promise<StripEntry | null> {
   if (!decodesInWorker()) {
     const strip = await decodeStripFrames(file);
     return strip && toFilmstrip(strip);

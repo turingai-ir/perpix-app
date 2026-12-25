@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 import { toast } from "@perpix/ui/components/toast";
-import { SubscriptionNudge } from "@/features/pricing";
+import { SubscriptionNudge, usePricingFeature } from "@/features/pricing";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { useDesignDocument } from "../hooks/use-design-document";
 import { useEditorActions } from "../hooks/use-editor-actions";
@@ -9,6 +9,7 @@ import { useHistoryKeys } from "../hooks/use-history-keys";
 import { usePlayhead, usePlaying } from "../hooks/use-playhead";
 import { useDocumentFonts } from "../hooks/use-document-fonts";
 import { useExportFlow } from "../hooks/use-export-flow";
+import { lanesOf } from "../model/lanes";
 import type { Design } from "../model/design";
 import type { DesignDocument } from "../model/document";
 import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
@@ -96,6 +97,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const { document, replace, undo, redo } = editing;
   useHistoryKeys({ undo, redo });
   const exporting = useExportFlow(design, document);
+  const { openPricingFeature } = usePricingFeature();
   useDocumentFonts(document.objects);
   const { videoExport } = exporting;
   const playhead = usePlayhead(document.duration);
@@ -293,7 +295,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       }
       panelHeight={
         timelineOpen
-          ? timelinePanelHeight(clips.length)
+          ? timelinePanelHeight(lanesOf(clips).length)
           : document.objects.length > 0
             ? 48
             : 0
@@ -378,6 +380,12 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         capabilities={exporting.capabilities}
         capabilitiesSettled={exporting.capabilitiesSettled}
         autoStart={exporting.autoStart}
+        gate={exporting.gate}
+        plan={exporting.plan}
+        onUpgrade={() => {
+          exporting.setOpen(false);
+          openPricingFeature({ kind: "caption" });
+        }}
         fps={exporting.fps}
         onFpsChange={exporting.setFps}
         quality={exporting.quality}

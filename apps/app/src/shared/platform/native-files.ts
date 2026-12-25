@@ -2,9 +2,14 @@ import { registerPlugin } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 
+import { canWriteNativeMedia } from "./index";
+import { writeWork } from "./native-media";
+
 interface DeviceFilesPlugin {
   /** Copies a file from the app's cache to the phone: a video to the gallery, anything else to Downloads. */
   save(options: { uri: string; name: string; mimeType: string }): Promise<void>;
+  /** Names a file of the work folder and moves it to the outbox. */
+  stage(options: { path: string; name: string }): Promise<{ uri: string }>;
   /** Downloads an https address to Downloads, with a notification. */
   download(options: { url: string }): Promise<void>;
 }
@@ -12,7 +17,7 @@ interface DeviceFilesPlugin {
 const DeviceFiles = registerPlugin<DeviceFilesPlugin>("DeviceFiles");
 
 const OUTBOX = "outbox";
-/** The bridge takes text only, so a video crosses it in pieces that stay small in memory. */
+/** Here the bridge takes text only, so a video crosses it in pieces that stay small in memory. */
 const CHUNK_BYTES = 1024 * 1024;
 
 function toBase64(blob: Blob): Promise<string> {
@@ -39,6 +44,15 @@ export function safeFileName(name: string): string {
 
 /** Writes `blob` to the app's cache and returns its `file://` address. Only the last file is kept there. */
 async function writeToCache(blob: Blob, name: string): Promise<string> {
+  if (!canWriteNativeMedia()) return writeAsText(blob, name);
+  const path = `${crypto.randomUUID()}/file`;
+  await writeWork(path, blob);
+  const { uri } = await DeviceFiles.stage({ path, name: safeFileName(name) });
+  return uri;
+}
+
+/** The slow way, for a WebView that cannot take raw bytes. */
+async function writeAsText(blob: Blob, name: string): Promise<string> {
   const directory = Directory.Cache;
   const path = `${OUTBOX}/${safeFileName(name)}`;
   await Filesystem.rmdir({ path: OUTBOX, directory, recursive: true }).catch(

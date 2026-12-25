@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 
 import { useElementWidth } from "../hooks/use-element-width";
 import { usePlayheadNodes } from "../hooks/use-playhead-nodes";
@@ -7,17 +7,18 @@ import { useTimelineLatest } from "../hooks/timeline-latest";
 import { useDurationPull } from "../hooks/use-duration-pull";
 import { useTimelineDrags } from "../hooks/use-timeline-drags";
 import type { ClipDraft } from "../hooks/use-timeline-drags";
-import { startTouchPan } from "../hooks/use-timeline-pan";
+import { startTimelinePan } from "../hooks/use-timeline-pan";
 import { useTimelineZoom } from "../hooks/use-timeline-zoom";
 import { useFilmstrips } from "../hooks/use-filmstrips";
 import type { Playhead } from "../hooks/use-playhead";
 import { DEFAULT_DURATION, roundTime } from "../model/timeline";
-import { ROW, tracksHeight, zoomLimit } from "../model/timeline-layout";
-import { PAD, PAD_END } from "../model/timeline-style";
+import { ROW, RULER, tracksHeight, zoomLimit } from "../model/timeline-layout";
+import { lanesOf } from "../model/lanes";
+import { FIXED_PLAYHEAD, PAD, PAD_END, leadOf } from "../model/timeline-style";
 import type { DesignObject } from "../objects/registry";
 import { ClipList } from "./clip-list";
 import { GestureReadout, type ReadoutHandle } from "./gesture-readout";
-import { RulerStage, TracksStage } from "./timeline-stages";
+import { PlayheadMark, RulerStage, TracksStage } from "./timeline-stages";
 
 interface TimelineTracksProps {
   designId: string;
@@ -64,12 +65,13 @@ export function TimelineTracks({
   const rulerHead = useRef<HTMLDivElement>(null);
   const tracksHead = useRef<HTMLDivElement>(null);
   const guide = useRef<HTMLDivElement>(null);
+  const carryingRef = useRef(false);
   const filmstrips = useFilmstrips(designId, objects);
   const { draftDuration, pullDuration } = useDurationPull({
     duration,
     rulerRef,
-    scroller,
     readout,
+    carryingRef,
     onDurationChange,
   });
   const [draft, setDraft] = useState<ClipDraft>(null);
@@ -86,7 +88,12 @@ export function TimelineTracks({
   const pixelsPerSecond = basePps * Math.min(zoom, limit);
   useEffect(() => onZoomLimit(limit), [limit, onZoomLimit]);
   const contentWidth = Math.max(width, total * pixelsPerSecond + PAD + PAD_END);
-  const rows = useMemo(() => [...objects].reverse(), [objects]);
+  const lead = leadOf(width);
+  // Kept as wide as the design was while a drag makes it shorter: a scroll cut short would pull the clip away.
+  const scrollWidth = FIXED_PLAYHEAD
+    ? Math.max(total, duration) * pixelsPerSecond + width
+    : contentWidth;
+  const rows = useMemo(() => lanesOf(objects), [objects]);
   const viewportHeight = tracksHeight(rows.length);
   const contentHeight = Math.max(rows.length, 1) * ROW;
 
@@ -117,14 +124,18 @@ export function TimelineTracks({
     setDraft,
     guide,
     scroller,
+    carryingRef,
   });
   usePlayheadNodes({
     playhead,
     pixelsPerSecond,
     contentWidth,
+    width,
+    objects,
     scroller,
     rulerHead,
     tracksHead,
+    carryingRef,
   });
   const { verticalScroller, onScroll, from, shown } = useRowWindow(
     rows,
@@ -141,6 +152,27 @@ export function TimelineTracks({
     scroller,
   };
 
+  const pull = (event: PointerEvent<HTMLDivElement>) => {
+    if (!FIXED_PLAYHEAD && event.pointerType !== "touch") return false;
+    // A second finger zooms; it must not pull as well.
+    if (!event.isPrimary) return true;
+    if (playhead.playing) playhead.pause();
+    const { clientX } = event;
+    startTimelinePan(event, {
+      scroller,
+      verticalScroller,
+      objects,
+      controller,
+      onTap: () => {
+        const left = tracksRef.current?.getBoundingClientRect().left ?? 0;
+        playhead.seek(
+          roundTime((clientX - left - PAD) / latest.current.pixelsPerSecond),
+        );
+      },
+    });
+    return true;
+  };
+
   return (
     <div
       ref={boxRef}
@@ -151,13 +183,23 @@ export function TimelineTracks({
     >
       <GestureReadout handle={readout} />
       {width > 0 ? (
-        <div ref={scroller} className="overflow-x-auto" {...pinch}>
-          <div style={{ width: contentWidth }}>
+        <div
+          ref={scroller}
+          className="overflow-x-auto overscroll-contain"
+          {...pinch}
+        >
+          <div
+            className="overflow-clip"
+            style={{ width: scrollWidth, paddingLeft: lead }}
+          >
             <RulerStage
               {...scale}
               rulerRef={rulerRef}
               headRef={rulerHead}
-              onScrub={(event) => scrub(rulerRef.current, event)}
+              onScrub={(event) => {
+                if (!FIXED_PLAYHEAD) scrub(rulerRef.current, event);
+                else pull(event);
+              }}
               onDurationPointerDown={(event) => pullDuration(event, latest)}
             />
             <div
@@ -180,35 +222,22 @@ export function TimelineTracks({
                 draft={draft}
                 controller={controller}
                 onScrub={(event) => scrub(tracksRef.current, event)}
-                onTouch={(event) =>
-                  startTouchPan(event, {
-                    scroller,
-                    verticalScroller,
-                    objects: rows,
-                    controller,
-                    onTap: () => {
-                      const left =
-                        tracksRef.current?.getBoundingClientRect().left ?? 0;
-                      const { playhead: head, pixelsPerSecond: pps } =
-                        latest.current;
-                      head.seek(
-                        roundTime(
-                          (event.clientX -
-                            left +
-                            (scroller.current?.scrollLeft ?? 0) -
-                            PAD) /
-                            pps,
-                        ),
-                      );
-                    },
-                  })
-                }
+                onPull={pull}
               />
             </div>
           </div>
         </div>
       ) : null}
-      <ClipList objects={rows} onSelect={onSelect} />
+      {FIXED_PLAYHEAD && width > 0 ? (
+        <div
+          data-testid="fixed-playhead"
+          className="pointer-events-none absolute top-0"
+          style={{ left: width / 2 }}
+        >
+          <PlayheadMark height={RULER + viewportHeight} />
+        </div>
+      ) : null}
+      <ClipList objects={[...objects].reverse()} onSelect={onSelect} />
     </div>
   );
 }

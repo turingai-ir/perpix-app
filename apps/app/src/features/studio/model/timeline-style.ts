@@ -16,7 +16,15 @@ export const HANDLE_REACH = COARSE_POINTER
 /** The touch target of the design's end handle. */
 export const DURATION_HANDLE = COARSE_POINTER ? 44 : 28;
 /** How close, in screen pixels, a clip's edge has to come to a line to lock onto it. */
-export const SNAP_DISTANCE = 4;
+export const SNAP_DISTANCE = COARSE_POINTER ? 8 : 4;
+/**
+ * With a finger the playhead stands still in the middle and the timeline is pulled under it, as in every phone's video
+ * editor: the finger never covers the moment it is looking for. A mouse keeps the playhead that moves.
+ */
+export const FIXED_PLAYHEAD = COARSE_POINTER;
+/** Room before the start (and after the end) so that both can come under a playhead that stands in the middle. */
+export const leadOf = (viewWidth: number) =>
+  FIXED_PLAYHEAD ? Math.max(0, viewWidth / 2 - PAD) : 0;
 /** Rows drawn beyond the ones in view, so a scroll never shows an empty row. */
 export const OVERSCAN_ROWS = 2;
 

@@ -1,3 +1,4 @@
+import type { MediaFile } from "./media-file";
 import { maskToImage, type SubjectMask } from "@perpix/caption-renderer";
 
 import { behindOf } from "../model/behind-subject";
@@ -50,7 +51,7 @@ export const isMatteBusy = () => busy.size > 0 || isMatteBuilding();
 /** Where each video's file is, so its masks can be made in the background: video id to design, media and file. */
 const sources = new Map<
   string,
-  { designId: string; mediaId: string; file: Blob }
+  { designId: string; mediaId: string; file: MediaFile }
 >();
 const latestCanvas = new Map<string, HTMLCanvasElement>();
 const latestTime = new Map<string, number>();
@@ -87,7 +88,7 @@ export const registerMatteSource = (
   id: string,
   designId: string,
   mediaId: string,
-  file: Blob,
+  file: MediaFile,
 ) => {
   sources.set(id, { designId, mediaId, file });
   buildTrack(id);

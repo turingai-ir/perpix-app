@@ -1,3 +1,4 @@
+import type { MediaFile } from "../services/media-file";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@perpix/ui/components/toast";
 
@@ -31,11 +32,11 @@ async function collectMedia(
   designId: string,
   document: DesignDocument,
 ): Promise<{
-  media: Record<string, Blob>;
-  sound: Record<string, Blob>;
+  media: Record<string, MediaFile>;
+  sound: Record<string, MediaFile>;
   fonts: Record<string, ArrayBuffer>;
 }> {
-  const media: Record<string, Blob> = {};
+  const media: Record<string, MediaFile> = {};
   for (const object of document.objects) {
     if (object.kind !== "video" || media[object.mediaId]) continue;
     const file = await resolveMedia(designId, object).catch(() => null);
@@ -44,7 +45,7 @@ async function collectMedia(
   }
   // The clean sound of the videos that ask for it, made now if the device does not have it; a sound that cannot be
   // made leaves the video as recorded.
-  const sound: Record<string, Blob> = {};
+  const sound: Record<string, MediaFile> = {};
   for (const object of document.objects) {
     if (object.kind !== "video" || !object.denoise || sound[object.mediaId]) {
       continue;
@@ -96,7 +97,7 @@ const extensionOf = (format: ExportFormat) => format;
  * Exports the design as a video, in a worker, and tells how far it is through `progress`. Leaving the editor
  * ends an export that is still running.
  */
-export function useVideoExport() {
+export function useVideoExport(onMade?: () => void) {
   const { t } = useAppTranslate();
   const [progress] = useState(createExportProgress);
   const [result, setResult] = useState<ExportedVideo | null>(null);
@@ -153,6 +154,7 @@ export function useVideoExport() {
     try {
       const { blob, silent } = await job.result;
       if (stopped.current === mine) return;
+      onMade?.();
       setResult({ blob, name: `${source.title}.${extensionOf(format)}` });
       if (silent) toast.warning(t("features.studio.video.exportSilent"));
     } catch (error) {

@@ -1,5 +1,7 @@
+import { captureError } from "@/shared/lib/observability";
 import { createWorkerPort } from "@/shared/lib/worker";
-import { writeFileFromPage } from "../storage/opfs";
+import { removeNative, writeNative } from "../storage/native-media";
+import { removeFile, writeFileFromPage } from "../storage/opfs";
 import type { MediaStoreApi } from "../workers/media-store-api";
 import { ledger } from "./resource-ledger";
 
@@ -14,7 +16,7 @@ export class MediaStorageFull extends Error {
 /** Room left over a video's size, for the rest of what the design keeps. */
 const HEADROOM = 1.1;
 
-/** Files of this visit, by design and media id: what could not be kept in OPFS is still here until a reload. */
+/** Files that could not be kept on the device, by design and media id: they are here until a reload. */
 export const memory = new Map<string, Blob>();
 
 async function hasRoomFor(size: number): Promise<boolean> {
@@ -31,21 +33,44 @@ const isQuotaError = (error: unknown) =>
   error instanceof DOMException && error.name === "QuotaExceededError";
 
 /**
- * Keeps `file` on the device for the design. A worker's sync access handle is tried first (every browser with
- * OPFS has it, iOS Safari from 15.2), then `createWritable` from the page. A browser that can do neither (a
- * private window, Firefox's private mode, a broken OPFS) keeps the file only for this visit: the answer is false,
- * and the user picks it again next time.
+ * Keeps our own copy of `file` for the design, and reads it from there from then on: the user may delete the file they
+ * picked. In the Android app the copy goes to the app's own files, which only go with the app; the WebView may drop
+ * its whole OPFS when the phone runs out of room. Elsewhere, and if that fails, it goes to OPFS (see `saveFile`).
  */
 export async function saveMedia(
   designId: string,
   name: string,
   file: Blob,
 ): Promise<boolean> {
-  memory.set(mediaKey(designId, name), file);
-  return saveFile(designId, "media", name, file);
+  const key = mediaKey(designId, name);
+  memory.set(key, file);
+  const kept =
+    (await saveNative(designId, name, file)) ||
+    (await saveFile(designId, "media", name, file));
+  if (kept) memory.delete(key);
+  return kept;
 }
 
-/** Writes `file` to the design's folder of `kind`; see `saveMedia` for what the answer means. */
+/** Whether the app's own files took it. The place not written to must not keep an older copy that is found first. */
+async function saveNative(designId: string, name: string, file: Blob) {
+  try {
+    if (!(await writeNative(designId, name, file))) return false;
+  } catch (error) {
+    if (isQuotaError(error)) throw new MediaStorageFull();
+    captureError(error);
+    await removeNative(designId, name).catch(() => {});
+    return false;
+  }
+  await removeFile(designId, "media", name).catch(() => {});
+  return true;
+}
+
+/**
+ * Writes `file` to the design's folder of `kind` in OPFS. A worker's sync access handle is tried first (every browser with
+ * OPFS has it, iOS Safari from 15.2), then `createWritable` from the page. A browser that can do neither (a
+ * private window, Firefox's private mode, a broken OPFS) keeps the file only for this visit: the answer is false,
+ * and the user picks it again next time.
+ */
 export async function saveFile(
   designId: string,
   kind: "media" | "proxy" | "denoised",

@@ -9,6 +9,7 @@ import {
   type DesignKind,
   type GlobalName,
 } from "./keys";
+import { purgeNative, removeNative } from "./native-media";
 import { removeAllFiles, removeDesignFolder } from "./opfs";
 import { DB_NAME, closeStudioDb, studioStore } from "./store";
 
@@ -123,15 +124,20 @@ export const localStore = {
     return [...new Set(ids.filter((id) => id !== undefined))];
   },
 
-  /** IndexedDB first, then OPFS; a browser without OPFS is not an error. */
+  /** IndexedDB first, then the files; a browser without OPFS is not an error. */
   async purgeDesign(designId: string) {
     await delMany(await withPrefix(designPrefix(designId)), studioStore);
     await removeDesignFolder(designId).catch(() => undefined);
+    await removeNative(designId);
   },
 
   async purgeAll() {
-    await deleteDatabase();
-    await removeAllFiles().catch(() => undefined);
+    // Apart from each other: one that fails must not leave the last user's videos to the next.
+    await Promise.allSettled([
+      deleteDatabase(),
+      removeAllFiles(),
+      purgeNative(),
+    ]);
   },
 
   putGlobal: (name: GlobalName, value: unknown) =>

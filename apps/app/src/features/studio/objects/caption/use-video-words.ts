@@ -49,12 +49,10 @@ export function useVideoWords(designId: string) {
     }
     const sent = sentSound.get(`${designId}:${sourceKey(video)}`);
     if (sent && Date.now() - sent.sentAt < SENT_SOUND_LIFETIME_MS) return sent;
-    const blob = await resolveMedia(designId, video);
-    if (!blob) throw new AudioUnavailable("missing");
+    const media = await resolveMedia(designId, video);
+    if (!media) throw new AudioUnavailable("missing");
     setStage("extracting");
-    const encoded = await extractLocalAudio(
-      new File([blob], video.source.name, { type: blob.type }),
-    );
+    const encoded = await extractLocalAudio(media, video.source.name);
     if (!encoded.ok) throw new AudioUnavailable(encoded.reason);
     signal.throwIfAborted();
     setStage("uploading");

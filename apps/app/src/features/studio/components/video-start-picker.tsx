@@ -99,7 +99,7 @@ export function VideoStartPicker({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Typography variant="subhead" truncate>
-            {name}
+            <bdi>{name}</bdi>
           </Typography>
           <div className="flex flex-wrap items-center gap-1.5">
             {size ? (
