@@ -34,10 +34,10 @@ describe("FallbackVideoSession", () => {
   it("uses the primary session until it fails", () => {
     const { session, primary, fallback, fallbackErrors } = setup();
     void session.seek(1);
-    void session.play(2);
+    void session.play(2, 1.5, 0.5);
     session.release();
     expect(primary.seek).toHaveBeenCalledWith(1);
-    expect(primary.play).toHaveBeenCalledWith(2);
+    expect(primary.play).toHaveBeenCalledWith(2, 1.5, 0.5);
     expect(primary.release).toHaveBeenCalled();
     expect(fallbackErrors).toHaveLength(0);
     expect(fallback.seek).not.toHaveBeenCalled();
@@ -46,10 +46,10 @@ describe("FallbackVideoSession", () => {
   it("swaps to the fallback on the first error and repeats the last play", () => {
     const { session, primary, fallback, errors, onError } = setup();
     void session.seek(1);
-    void session.play(3.5);
+    void session.play(3.5, 2, 3);
     errors[0]();
     expect(primary.dispose).toHaveBeenCalled();
-    expect(fallback.play).toHaveBeenCalledWith(3.5);
+    expect(fallback.play).toHaveBeenCalledWith(3.5, 2, 3);
     expect(onError).not.toHaveBeenCalled();
   });
 
@@ -64,8 +64,8 @@ describe("FallbackVideoSession", () => {
   it("sends later calls to the fallback", () => {
     const { session, primary, fallback, errors } = setup();
     errors[0]();
-    void session.play(7);
-    expect(fallback.play).toHaveBeenCalledWith(7);
+    void session.play(7, 1, 0);
+    expect(fallback.play).toHaveBeenCalledWith(7, 1, 0);
     expect(primary.play).not.toHaveBeenCalled();
   });
 

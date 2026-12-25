@@ -8,7 +8,12 @@ import {
 import { retimeWithOffset } from "../../model/offset-clip";
 import type { Timing } from "../../model/timeline";
 import { liftHighlight } from "./highlight/baked";
-import { BASE_DEFAULTS, baseObjectSchema, type CanvasSize } from "../base";
+import {
+  BASE_DEFAULTS,
+  baseObjectSchema,
+  skipsSchema,
+  type CanvasSize,
+} from "../base";
 
 const wordSchema: z.ZodType<CaptionWord> = z.object({
   text: z.string(),
@@ -77,6 +82,8 @@ const captionShape = baseObjectSchema.extend({
   latinWords: z.boolean().optional(),
   /** Where in the words' time the clip starts, in seconds. */
   offset: z.number().min(0).default(0),
+  /** What its video leaves out, which its words jump over too. */
+  skips: skipsSchema.optional(),
   /** The style it was picked from, to show which one is in use; the template is what is drawn. */
   preset: z.string().optional(),
   words: z.array(wordSchema),

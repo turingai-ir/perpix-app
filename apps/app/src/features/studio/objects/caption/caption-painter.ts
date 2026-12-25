@@ -3,6 +3,7 @@ import {
   type CaptionPageHit,
 } from "@perpix/caption-renderer/offscreen";
 
+import { clipMediaAt, clipTimeOf } from "../../model/skips";
 import type { ObjectPainter } from "../base";
 import { loadTextFont } from "../text/text-font";
 import {
@@ -104,7 +105,7 @@ export const captionActivePage = (
   time: number,
 ): CaptionPageHit | null => {
   const drawing = drawingOf(object);
-  const timeMs = (object.offset + Math.max(0, time - object.start)) * 1000;
+  const timeMs = clipMediaAt(object, time) * 1000;
   const hit = drawing.captions.activePage(timeMs);
   if (!hit) return null;
   const offsetX = object.x - object.width / 2;
@@ -133,11 +134,11 @@ export const captionPageBand = (
   to: number;
 } | null => {
   const drawing = drawingOf(object);
-  const timeMs = (object.offset + Math.max(0, time - object.start)) * 1000;
+  const timeMs = clipMediaAt(object, time) * 1000;
   const box = drawing.captions.blockBox(timeMs);
   const range = drawing.captions.pageRangeAt(timeMs);
   if (!box || !range) return null;
-  const toDesign = (ms: number) => object.start + ms / 1000 - object.offset;
+  const toDesign = (ms: number) => clipTimeOf(object, ms / 1000);
   return {
     from: toDesign(range.startMs),
     to: toDesign(range.endMs),
@@ -152,7 +153,7 @@ export const captionBlockBox = (
   time: number,
 ): { x: number; y: number; width: number; height: number } | null => {
   const drawing = drawingOf(object);
-  const timeMs = (object.offset + Math.max(0, time - object.start)) * 1000;
+  const timeMs = clipMediaAt(object, time) * 1000;
   const local = drawing.captions.blockBox(timeMs);
   if (!local) return null;
   const offsetX = object.x - object.width / 2;
@@ -170,7 +171,7 @@ export const captionPainter: ObjectPainter<CaptionObject> = {
   live: true,
   load: loadTextFont,
   paint: (painter, object, time) => {
-    const timeMs = (object.offset + Math.max(0, time - object.start)) * 1000;
+    const timeMs = clipMediaAt(object, time) * 1000;
     painter.drawImage(
       imageAt(drawingOf(object), timeMs),
       0,

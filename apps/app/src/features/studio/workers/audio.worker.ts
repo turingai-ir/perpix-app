@@ -99,11 +99,12 @@ async function openFeedFor(
   return (from, to) => fallbackFeed(track, from, to, decodeBytes);
 }
 
+type OpenFeed = (from: number, to: number) => AudioFeed;
+
 interface OpenedClip {
   clip: WorkerAudioClip;
-  openFeed: (from: number, to: number) => AudioFeed;
+  openFeed: OpenFeed;
   reader: ClipReader | null;
-  dispose: () => void;
 }
 
 const api: AudioWorkerApi = {
@@ -136,24 +137,31 @@ const api: AudioWorkerApi = {
     };
 
     const opened: OpenedClip[] = [];
+    // The stretches of one video share its file: it is opened once for all of them.
+    const files = new Map<
+      MediaFile,
+      { openFeed: OpenFeed | null; dispose: () => void }
+    >();
+    const openFile = async (file: MediaFile) => {
+      const known = files.get(file);
+      if (known) return known;
+      const input = openVideo(file);
+      const entry = {
+        openFeed: null as OpenFeed | null,
+        dispose: () => input.dispose(),
+      };
+      files.set(file, entry);
+      const track = await input.getPrimaryAudioTrack();
+      entry.openFeed = track ? await openFeedFor(track, decodeBytes) : null;
+      return entry;
+    };
     try {
       for (const clip of clips) {
         if (activeGeneration !== generation) return;
         if (clip.start + clip.duration <= fromTime || clip.volume === 0)
           continue;
-        const input = openVideo(clip.file);
-        const track = await input.getPrimaryAudioTrack();
-        const openFeed = track ? await openFeedFor(track, decodeBytes) : null;
-        if (!openFeed) {
-          input.dispose();
-          continue;
-        }
-        opened.push({
-          clip,
-          openFeed,
-          reader: null,
-          dispose: () => input.dispose(),
-        });
+        const { openFeed } = await openFile(clip.file);
+        if (openFeed) opened.push({ clip, openFeed, reader: null });
       }
       if (opened.length === 0 || activeGeneration !== generation) return;
 
@@ -202,6 +210,8 @@ const api: AudioWorkerApi = {
             sampleRate,
           );
           await item.reader.addInto(mix, first - mixed, last - first);
+          // Read to its end: its decoder is let go, as a phone has only a few.
+          if (last < mixed + count) item.reader.close();
           if (activeGeneration !== generation) break;
         }
         if (activeGeneration !== generation) break;
@@ -226,10 +236,8 @@ const api: AudioWorkerApi = {
         mixed += count;
       }
     } finally {
-      for (const item of opened) {
-        item.reader?.close();
-        item.dispose();
-      }
+      for (const item of opened) item.reader?.close();
+      for (const file of files.values()) file.dispose();
       if (activeGeneration === generation) {
         wakeWaiter = null;
       }

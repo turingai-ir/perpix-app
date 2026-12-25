@@ -1,4 +1,5 @@
 import type { TimeRange } from "../../hooks/use-playhead";
+import { clipTimeOf } from "../../model/skips";
 import type { CaptionObject } from "./caption-model";
 
 /** A silence this long between two words ends the sentence. */
@@ -14,16 +15,20 @@ const TAIL = 0.3;
  * `time`, else the next one, else the first. Null when none of its words fall inside the clip.
  */
 export function previewRange(
-  caption: Pick<CaptionObject, "words" | "start" | "duration" | "offset">,
+  caption: Pick<
+    CaptionObject,
+    "words" | "start" | "duration" | "offset" | "skips"
+  >,
   time: number,
 ): TimeRange | null {
   const clipEnd = caption.start + caption.duration;
   const sentences: TimeRange[] = [];
   let lastEndMs = -Infinity;
   for (const word of caption.words) {
-    const start = caption.start + word.startMs / 1000 - caption.offset;
-    const end = caption.start + word.endMs / 1000 - caption.offset;
-    if (end <= caption.start || start >= clipEnd) continue;
+    const start = clipTimeOf(caption, word.startMs / 1000);
+    const end = clipTimeOf(caption, word.endMs / 1000);
+    // A word in what the video leaves out takes no time.
+    if (end <= caption.start || start >= clipEnd || end <= start) continue;
     const current = sentences.at(-1);
     if (
       current &&

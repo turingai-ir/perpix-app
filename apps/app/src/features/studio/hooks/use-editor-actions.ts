@@ -12,6 +12,7 @@ import {
   timingAt,
   type Timing,
 } from "../model/timeline";
+import { clipTimeOf } from "../model/skips";
 import { editedWords } from "../objects/caption/caption-edits";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import {
@@ -20,7 +21,7 @@ import {
 } from "../objects/caption/caption-words";
 import { withTiming, type DesignObject } from "../objects/registry";
 import { createTextObject, heightFor } from "../objects/text/text-model";
-import type { VideoObject } from "../objects/video/video-model";
+import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
 import type { CaptionPageTarget } from "../components/design-canvas";
 import { useClipActions } from "./use-clip-actions";
 import { useDeleteKey } from "./use-delete-key";
@@ -117,6 +118,19 @@ export function useEditorActions({
     if (!isVisibleAt(next, playhead.time, document.duration)) {
       playhead.seek(timing.start);
     }
+  };
+
+  /** Leaves other parts out of a video; the playhead stays on the moment of the video it was on. */
+  const skipParts = (next: VideoObject) => {
+    playhead.pause();
+    const before = document.objects.find((object) => object.id === next.id);
+    editing.skip(next);
+    if (before?.kind !== "video") return;
+    const { time } = playhead;
+    if (time <= before.start || time >= endOf(before)) return;
+    playhead.seek(
+      Math.min(endOf(next), clipTimeOf(next, mediaTimeAt(before, time))),
+    );
   };
 
   const removeTarget = (target: DesignObject | undefined = selected) => {
@@ -270,6 +284,7 @@ export function useEditorActions({
     toggleTimeline,
     nudgeTarget,
     removeTarget,
+    skipParts,
     clipActions,
     openAddPanel,
     commitText,

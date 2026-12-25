@@ -6,6 +6,7 @@ import {
   replacePageWords,
   setWordText,
   wordDesignTime,
+  wordsAsPlayed,
   editPageWords,
   setWordEmoji,
 } from "./caption-words";
@@ -50,6 +51,22 @@ describe("caption words", () => {
     expect(
       wordDesignTime({ startMs: 12000 }, { start: 5, duration: 4, offset: 3 }),
     ).toBe(9);
+  });
+
+  it("times the words by the finished video when parts of it are left out", () => {
+    const clip = { start: 1, duration: 4, offset: 0 };
+    expect(wordsAsPlayed(words, clip)).toBe(words);
+    expect(wordsAsPlayed(words, undefined)).toBe(words);
+    const spoken = [
+      { text: "یک", startMs: 500, endMs: 1000 },
+      { text: "دو", startMs: 2200, endMs: 2600 },
+      { text: "سه", startMs: 4000, endMs: 4500 },
+      { text: "چهار", startMs: 9000, endMs: 9500 },
+    ];
+    expect(wordsAsPlayed(spoken, { ...clip, skips: [[2, 3]] })).toEqual([
+      { text: "یک", startMs: 1500, endMs: 2000 },
+      { text: "سه", startMs: 4000, endMs: 4500 },
+    ]);
   });
 
   it("replaces a page preserving timing when word count matches", () => {

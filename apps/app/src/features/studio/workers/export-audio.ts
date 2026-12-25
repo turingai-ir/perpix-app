@@ -7,6 +7,7 @@ import {
 
 import { cleanKey } from "../model/clean-sound";
 import type { DesignDocument } from "../model/document";
+import { straightClips } from "../model/skips";
 import { endOf } from "../model/timeline";
 import type { VideoObject } from "../objects/video/video-model";
 import { openVideo } from "../services/media-input";
@@ -27,7 +28,6 @@ interface Clip {
   video: VideoObject;
   openFeed: (from: number, to: number) => AudioFeed;
   reader: ClipReader | null;
-  dispose: () => void;
 }
 
 /** How a clip's sound is read: decoded here if this worker can, else by the page, else not at all. */
@@ -54,6 +54,7 @@ export async function createAudioMixer(
   clean: Readonly<Record<string, MediaFile>> = {},
 ) {
   const clips: Clip[] = [];
+  const inputs: Array<{ dispose: () => void }> = [];
   for (const object of document.objects) {
     if (object.kind !== "video" || !object.hasAudio || object.volume === 0)
       continue;
@@ -71,12 +72,10 @@ export async function createAudioMixer(
       input.dispose();
       continue;
     }
-    clips.push({
-      video: object,
-      openFeed,
-      reader: null,
-      dispose: () => input.dispose(),
-    });
+    inputs.push(input);
+    for (const video of straightClips(object)) {
+      clips.push({ video, openFeed, reader: null });
+    }
   }
   const total = Math.round(document.duration * MIX_RATE);
   let mixed = 0;
@@ -99,6 +98,7 @@ export async function createAudioMixer(
         video.volume,
       );
       await clip.reader.addInto(mix, first - mixed, last - first);
+      if (last < mixed + count) clip.reader.close();
     }
     const data = new Float32Array(count * MIX_CHANNELS);
     for (let index = 0; index < count; index++) {
@@ -126,10 +126,8 @@ export async function createAudioMixer(
       while (mixed < until) await mixChunk(source);
     },
     dispose: () => {
-      for (const clip of clips) {
-        clip.reader?.close();
-        clip.dispose();
-      }
+      for (const clip of clips) clip.reader?.close();
+      for (const input of inputs) input.dispose();
     },
   };
 }

@@ -17,9 +17,9 @@ import type { VideoObject } from "../objects/video/video-model";
 
 /** A video's frames at even steps through its file, and where they go along a clip. */
 export interface Filmstrip {
-  /** The frames to draw along a clip that starts `offset` seconds into the file and lasts `duration`. */
+  /** The frames to draw along a clip that lasts `duration`; `mediaAt` says which moment of the file each second of it is. */
   place: (
-    offset: number,
+    mediaAt: (seconds: number) => number,
     duration: number,
     pixelsPerSecond: number,
   ) => { image: CanvasImageSource; x: number; width: number }[];
@@ -39,10 +39,10 @@ function toFilmstrip({ frames, step, width, height }: StripFrames): StripEntry {
   const tile = (BAR_HEIGHT * width) / height;
   return {
     strip: {
-      place: (offset, duration, pixelsPerSecond) => {
+      place: (mediaAt, duration, pixelsPerSecond) => {
         const placed = [];
         for (let x = 0; x < duration * pixelsPerSecond; x += tile) {
-          const time = offset + x / pixelsPerSecond;
+          const time = mediaAt(x / pixelsPerSecond);
           const index = Math.min(frames.length - 1, Math.floor(time / step));
           placed.push({ image: frames[index]!, x, width: tile });
         }

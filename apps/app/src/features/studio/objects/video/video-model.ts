@@ -1,8 +1,14 @@
 import { z } from "zod";
 
 import { retimeWithOffset } from "../../model/offset-clip";
+import { clipMediaAt } from "../../model/skips";
 import { roundTime, type Timing } from "../../model/timeline";
-import { BASE_DEFAULTS, baseObjectSchema, type CanvasSize } from "../base";
+import {
+  BASE_DEFAULTS,
+  baseObjectSchema,
+  skipsSchema,
+  type CanvasSize,
+} from "../base";
 
 /**
  * Where a video came from. A video from the user's device is never uploaded: it is kept in the browser's own
@@ -34,6 +40,8 @@ export const videoObjectSchema = baseObjectSchema.extend({
   mediaDuration: z.number().positive(),
   /** Where in the video the clip starts, in seconds: trimming the clip's start moves it. */
   offset: z.number().min(0).default(0),
+  /** What is left out of the video (the pauses in its speech), as stretches of its file, in order. */
+  skips: skipsSchema.optional(),
   hasAudio: z.boolean().default(false),
   /** 0 is silent, 1 is as recorded. */
   volume: z.number().min(0).max(1).default(1),
@@ -58,7 +66,7 @@ export interface VideoFacts {
 
 /** The moment of the video shown at design time `time`. */
 export const mediaTimeAt = (object: VideoObject, time: number): number =>
-  object.offset + Math.max(0, time - object.start);
+  clipMediaAt(object, time);
 
 /**
  * A new video fills as much of the canvas as it can without being cut, in the middle, from `timing.start` for
@@ -95,7 +103,9 @@ export const createVideoObject = (
 
 /** Whether the clip is only a part of its video: it was cut or trimmed. */
 export const isTrimmed = (object: VideoObject): boolean =>
-  object.offset > 0.05 || object.duration < object.mediaDuration - 0.05;
+  Boolean(object.skips?.length) ||
+  object.offset > 0.05 ||
+  object.duration < object.mediaDuration - 0.05;
 
 /**
  * The clip as it was before any cutting: the whole video, in the place it had when its first moment was where it
@@ -106,6 +116,7 @@ export const restoreVideo = (object: VideoObject): VideoObject => {
   const offset = roundTime(object.offset - (object.start - start));
   return {
     ...object,
+    skips: undefined,
     start,
     offset,
     duration: roundTime(object.mediaDuration - offset),

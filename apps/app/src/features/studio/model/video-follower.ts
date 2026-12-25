@@ -22,6 +22,8 @@ const FROZEN_MS = 150;
 const SEEK_DRIFT = 1;
 /** After a seek lands, the next one waits this long: the speed works meanwhile, so seeks never chain. */
 const SEEK_GAP_MS = 1000;
+/** This far before the part being played, the video shows what is left out before it, in seconds. */
+const BEFORE_CUT = 0.05;
 /** A gap is closed over about this many seconds. */
 const CATCH_UP_SECONDS = 2;
 const MIN_RATE = 0.8;
@@ -53,7 +55,11 @@ export class VideoFollower {
     return this.latency;
   }
 
-  next(clock: number, video: VideoPosition, now: number): FollowStep {
+  /**
+   * `from` is where the part being played starts in the video, when something is left out before it. That must not
+   * be seen, so a video still before it jumps, however short the way is and even right after another jump.
+   */
+  next(clock: number, video: VideoPosition, now: number, from = 0): FollowStep {
     if (clock !== this.lastClock) {
       this.lastClock = clock;
       this.clockMovedAt = now;
@@ -62,10 +68,13 @@ export class VideoFollower {
     }
     if (video.seeking) return { kind: "wait" };
     const drift = video.time - clock;
+    const leftOut = clock >= from && video.time < from - BEFORE_CUT;
     const canSeek =
       this.seekStartedAt === null &&
-      (this.seekDoneAt === null || now - this.seekDoneAt >= SEEK_GAP_MS);
-    if (Math.abs(drift) >= SEEK_DRIFT && canSeek) {
+      (leftOut ||
+        this.seekDoneAt === null ||
+        now - this.seekDoneAt >= SEEK_GAP_MS);
+    if ((leftOut || Math.abs(drift) >= SEEK_DRIFT) && canSeek) {
       this.seekStartedAt = now;
       return { kind: "seek", to: Math.max(0, clock + this.latency) };
     }

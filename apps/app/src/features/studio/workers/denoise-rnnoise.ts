@@ -10,6 +10,23 @@ const DELAY = 960;
 /** RNNoise takes sound as 16-bit samples: what is held as -1 to 1 is scaled to that and back. */
 const PCM_SCALE = 32768;
 
+/** Says of each frame of sound how likely someone is speaking in it, from 0 to 1. The frame is not changed. */
+export async function loadSpeechMeter() {
+  const rnnoise = await Rnnoise.load();
+  const state = rnnoise.createDenoiseState();
+  const scaled = new Float32Array(rnnoise.frameSize);
+  return {
+    frame: rnnoise.frameSize,
+    chanceOf: (samples: Float32Array): number => {
+      for (let index = 0; index < scaled.length; index++) {
+        scaled[index] = samples[index]! * PCM_SCALE;
+      }
+      return state.processFrame(scaled);
+    },
+    destroy: () => state.destroy(),
+  };
+}
+
 /** RNNoise: small (about 3 MB), quick, and good on steady noise; it can blur a voice that was clean to begin with. */
 export async function loadRnnoise(): Promise<DenoiseEngine> {
   const rnnoise = await Rnnoise.load();

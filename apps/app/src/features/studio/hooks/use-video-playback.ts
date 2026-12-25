@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { audioSignature } from "../model/audio-signature";
+import { straightClips, stretchStart } from "../model/skips";
 import { isVisibleAt } from "../model/timeline";
 import type { DesignObject } from "../objects/registry";
 import {
@@ -210,7 +211,7 @@ export function useVideoPlayback({
             const shown = current.find((item) => item.id === video.id) ?? video;
             const at = following
               ? mediaTimeAt(shown, playhead.time)
-              : shown.offset;
+              : mediaTimeAt(shown, shown.start);
             onVideoFrame(video.id, canvas, at);
           };
           registerMatteSource(video.id, designId, video.mediaId, source);
@@ -325,11 +326,13 @@ export function useVideoPlayback({
         if (!entry.decoding && decodingCount >= limit) continue;
         entry.decoding = true;
         if (!following) {
-          void entry.session.seek(video.offset);
+          void entry.session.seek(mediaTimeAt(video, video.start));
         } else {
           const at = mediaTimeAt(video, time);
-          if (playhead.playing) void entry.session.play(at, playhead.rate);
-          else void entry.session.seek(at);
+          if (playhead.playing) {
+            const from = stretchStart(video.skips, at);
+            void entry.session.play(at, playhead.rate, from);
+          } else void entry.session.seek(at);
         }
       }
     },
@@ -340,7 +343,16 @@ export function useVideoPlayback({
       latest.current.videos.flatMap((video) => {
         const entry = sessions.current.get(video.id);
         if (!entry || !video.hasAudio) return [];
-        return [{ ...video, file: sounds.current.get(video.id) ?? entry.file }];
+        const file = sounds.current.get(video.id) ?? entry.file;
+        return straightClips(video).map(
+          ({ start, duration, offset, volume }) => ({
+            start,
+            duration,
+            offset,
+            volume,
+            file,
+          }),
+        );
       }),
     [],
   );

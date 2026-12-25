@@ -29,6 +29,7 @@ import {
   setWordEmphasis,
   setWordText,
   wordDesignTime,
+  wordsAsPlayed,
 } from "./caption-words";
 import { wordCorrections } from "./dictionary/corrections";
 import { overlayWords } from "./highlight/overlay";
@@ -79,7 +80,7 @@ interface CaptionEditPanelProps {
   words: readonly CaptionWord[];
   /** Shown with the words; the edits are made to the words themselves. */
   highlight?: CaptionHighlight;
-  caption?: Pick<CaptionObject, "start" | "duration" | "offset">;
+  caption?: Pick<CaptionObject, "start" | "duration" | "offset" | "skips">;
   playhead?: Playhead;
   onChange: (words: CaptionWord[]) => void;
   /** Puts the words back as they were made; absent when they are still so. */
@@ -173,7 +174,9 @@ export function CaptionEditPanel({
   const saveSubtitles = async () => {
     setDownloading(true);
     try {
-      const delivery = await downloadSrt(latest.current);
+      const delivery = await downloadSrt(
+        wordsAsPlayed(latest.current, caption),
+      );
       if (delivery === "saved") {
         toast.success(t("features.studio.caption.downloaded"));
       }

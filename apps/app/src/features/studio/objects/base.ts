@@ -11,6 +11,9 @@ import { animationSchema } from "../model/animation/animation";
 import { DEFAULT_CLIP, type Timing } from "../model/timeline";
 import type { DesignObject } from "./design-object";
 
+/** What a video leaves out of its file, and its caption with it: see `model/skips`. */
+export const skipsSchema = z.array(z.tuple([z.number(), z.number()]));
+
 /** What every object on the canvas has, whatever it is: where it is, how big, how turned. */
 export const baseObjectSchema = z.object({
   id: z.string(),

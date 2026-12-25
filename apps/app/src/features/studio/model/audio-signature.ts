@@ -5,6 +5,7 @@ interface SoundOf {
   start: number;
   duration: number;
   offset: number;
+  skips?: ReadonlyArray<readonly [number, number]>;
   volume: number;
   hasAudio: boolean;
   /** A video whose noise is taken out sounds different, and must start its sound again. */
@@ -20,7 +21,7 @@ export const audioSignature = (videos: readonly SoundOf[]): string =>
     .filter((video) => video.hasAudio)
     .map(
       (video) =>
-        `${video.id}|${video.mediaId}|${video.start}|${video.duration}|${video.offset}|${video.volume}|${video.denoise ? 1 : 0}`,
+        `${video.id}|${video.mediaId}|${video.start}|${video.duration}|${video.offset}|${video.volume}|${video.denoise ? 1 : 0}|${video.skips?.join(" ") ?? ""}`,
     )
     .sort()
     .join(";");

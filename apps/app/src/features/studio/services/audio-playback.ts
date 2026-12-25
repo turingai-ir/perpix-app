@@ -237,6 +237,14 @@ export class AudioPlayback {
     gain.connect(context.destination);
     const from = clip.offset + Math.max(0, time - clip.start);
     const to = clip.offset + clip.duration;
+    // A clip far ahead is not decoded yet: a video with its pauses left out is many of them.
+    while (
+      generation === this.generation &&
+      this.base + (clip.start - time) / rate - context.currentTime > AHEAD * 2
+    ) {
+      await sleep(WAIT);
+    }
+    if (generation !== this.generation) return;
     const pieces = audioPieces(clip.file, context, from, to);
     try {
       for await (const { buffer, timestamp, offset } of pieces) {

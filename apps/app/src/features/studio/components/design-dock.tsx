@@ -23,6 +23,7 @@ import type { VideoObject } from "../objects/video/video-model";
 import { useMediaStatus } from "../objects/video/use-media-status";
 import { VideoRecoveryAction } from "../objects/video/video-recovery-action";
 import { DenoiseAction } from "../objects/video/denoise-action";
+import { PausesAction } from "../objects/video/pauses-action";
 import { DockAction } from "./dock-action";
 import { ObjectDock } from "./object-dock";
 
@@ -36,6 +37,8 @@ interface DesignDockProps {
   playhead: Playhead;
   onSwap: (oldId: string, object: DesignObject) => void;
   onChange: (object: DesignObject, key?: string) => void;
+  /** Leaves other parts out of a video (its pauses). */
+  onSkip: (video: VideoObject) => void;
   onAddVideo: () => void;
   onAutoCaption: (video: VideoObject) => void;
   onStyleCaption: (caption: CaptionObject) => void;
@@ -109,6 +112,7 @@ export function DesignDock({
   playhead,
   onSwap,
   onChange,
+  onSkip,
   onAddVideo,
   onAutoCaption,
   onStyleCaption,
@@ -182,6 +186,12 @@ export function DesignDock({
           video={context.activeVideo}
           onChange={(patch) => onChange({ ...context.activeVideo!, ...patch })}
         />
+        <PausesAction
+          key={context.activeVideo.id}
+          designId={designId}
+          video={context.activeVideo}
+          onSkip={onSkip}
+        />
         {commonTools}
       </Toolbar>
     );
@@ -196,6 +206,7 @@ export function DesignDock({
         onSwap={onSwap}
         onAutoCaption={onAutoCaption}
         onDenoise={(patch) => onChange({ ...context.activeVideo!, ...patch })}
+        onSkip={onSkip}
         toolbarVariant={toolbarVariant}
         commonTools={commonTools}
       />
@@ -225,6 +236,7 @@ function UncaptionedVideoDock({
   onSwap,
   onAutoCaption,
   onDenoise,
+  onSkip,
   toolbarVariant = "glass",
   commonTools,
 }: {
@@ -234,6 +246,7 @@ function UncaptionedVideoDock({
   onSwap: (oldId: string, object: DesignObject) => void;
   onAutoCaption: (video: VideoObject) => void;
   onDenoise: (patch: { denoise: boolean }) => void;
+  onSkip: (video: VideoObject) => void;
   toolbarVariant?: "glass" | "plain";
   commonTools: ReactNode;
 }) {
@@ -257,12 +270,25 @@ function UncaptionedVideoDock({
           variant="tinted"
           className="glass-brand hover:brightness-110 active:brightness-95"
           icon={<SparklesIcon aria-hidden />}
-          label={t("features.studio.caption.auto")}
+          label={t("features.studio.caption.autoShort")}
+          aria-label={t("features.studio.caption.auto")}
           onClick={() => onAutoCaption(video)}
         />
       ) : null}
       {unavailable ? null : (
-        <DenoiseAction designId={designId} video={video} onChange={onDenoise} />
+        <>
+          <DenoiseAction
+            designId={designId}
+            video={video}
+            onChange={onDenoise}
+          />
+          <PausesAction
+            key={video.id}
+            designId={designId}
+            video={video}
+            onSkip={onSkip}
+          />
+        </>
       )}
       {commonTools}
     </Toolbar>

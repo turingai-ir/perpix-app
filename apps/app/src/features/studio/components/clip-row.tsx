@@ -3,6 +3,7 @@ import { memo, useEffect, useRef, type PointerEvent } from "react";
 import type { Filmstrip } from "../hooks/use-filmstrips";
 import { COARSE_POINTER } from "../model/pointer";
 import { ROW } from "../model/timeline-layout";
+import { clipMediaAt, playedUntil } from "../model/skips";
 import type { Timing } from "../model/timeline";
 import {
   BAR_HEIGHT,
@@ -71,11 +72,17 @@ export const ClipRow = memo(function ClipRow({
   const reach =
     object.kind === "video" && selected
       ? {
-          x: -offset * pixelsPerSecond,
-          width: object.mediaDuration * pixelsPerSecond,
+          x: -playedUntil(object.skips, offset) * pixelsPerSecond,
+          width:
+            playedUntil(object.skips, object.mediaDuration) * pixelsPerSecond,
         }
       : null;
-  const frames = filmstrip?.place(offset, timing.duration, pixelsPerSecond);
+  const skips = object.kind === "video" ? object.skips : undefined;
+  const frames = filmstrip?.place(
+    (seconds) => clipMediaAt({ start: 0, offset, skips }, seconds),
+    timing.duration,
+    pixelsPerSecond,
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;

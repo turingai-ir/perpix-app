@@ -1,0 +1,98 @@
+import type { Timing } from "./timeline";
+
+/** A stretch of a video, in seconds of its file. */
+export type Span = [from: number, to: number];
+
+/** A clip that plays a stretch of something longer, leaving out what is in `skips`. */
+export interface SkippingClip extends Timing {
+  /** Where in the file the clip starts, in seconds. */
+  offset: number;
+  /** What is left out, in the file's time, in order and apart from one another. Absent: nothing is. */
+  skips?: Span[];
+}
+
+type Start = Pick<SkippingClip, "start" | "offset" | "skips">;
+
+/** Float sums land a hair off an edge; this close counts as on it. */
+const HAIR = 1e-6;
+/** A clip's length is kept to a tenth, so it may end this little before what is left out after it. */
+const END_SLACK = 0.1;
+
+/** How much is played of a file up to its moment `media`: that moment, less what is left out before it. */
+export const playedUntil = (
+  skips: readonly Span[] | undefined,
+  media: number,
+): number => {
+  let played = media;
+  for (const [from, to] of skips ?? []) {
+    if (from >= media) break;
+    played -= Math.min(to, media) - from;
+  }
+  return played;
+};
+
+/** The moment of the file reached after playing `played` seconds of it; on a cut, what comes after the cut. */
+export const mediaAfter = (
+  skips: readonly Span[] | undefined,
+  played: number,
+): number => {
+  let media = played;
+  for (const [from, to] of skips ?? []) {
+    if (from > media + HAIR) break;
+    media += to - from;
+  }
+  return media;
+};
+
+/** The moment of the file a clip shows at design time `time`. */
+export const clipMediaAt = (clip: Start, time: number): number => {
+  const into = Math.max(0, time - clip.start);
+  if (!clip.skips?.length) return clip.offset + into;
+  return mediaAfter(clip.skips, playedUntil(clip.skips, clip.offset) + into);
+};
+
+/** Where the part of the file that has the moment `media` starts: after the last thing left out before it, or 0. */
+export const stretchStart = (
+  skips: readonly Span[] | undefined,
+  media: number,
+): number =>
+  Math.max(
+    0,
+    ...(skips ?? []).filter(([, to]) => to <= media + HAIR).map(([, to]) => to),
+  );
+
+/** When in the design a clip shows the file's moment `media`; one that is left out is at its cut. */
+export const clipTimeOf = (clip: Start, media: number): number =>
+  clip.start +
+  playedUntil(clip.skips, media) -
+  playedUntil(clip.skips, clip.offset);
+
+/** The moment of the file a clip runs to, with what is left out right after its end. */
+export const clipMediaEnd = (clip: SkippingClip): number => {
+  const { skips } = clip;
+  if (!skips?.length) return clip.offset + clip.duration;
+  const end = clipMediaAt(clip, clip.start + clip.duration);
+  const next = skips.find(
+    ([from]) => from >= end - HAIR && from <= end + END_SLACK,
+  );
+  return next ? next[1] : end;
+};
+
+/** The clip as clips that leave nothing out, one after another, for what plays a file straight through (the sound). */
+export const straightClips = <T extends SkippingClip>(clip: T): T[] => {
+  if (!clip.skips?.length) return [clip];
+  const pieces: T[] = [];
+  const end = clip.start + clip.duration;
+  let start = clip.start;
+  while (start < end - HAIR) {
+    const offset = clipMediaAt(clip, start);
+    const next = clip.skips.find(([from]) => from > offset + HAIR);
+    const duration = Math.min(
+      end - start,
+      next ? next[0] - offset : Number.POSITIVE_INFINITY,
+    );
+    pieces.push({ ...clip, start, offset, duration, skips: undefined });
+    start += duration;
+  }
+  return pieces;
+};

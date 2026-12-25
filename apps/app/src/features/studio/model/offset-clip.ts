@@ -1,3 +1,4 @@
+import { mediaAfter, playedUntil, type Span } from "./skips";
 import { roundTime, type Timing } from "./timeline";
 
 /**
@@ -6,7 +7,33 @@ import { roundTime, type Timing } from "./timeline";
  * same. An edge cannot be pulled past the first or last moment of `mediaDuration`: what is dragged beyond them
  * carries the whole clip along instead.
  */
-export const retimeWithOffset = <T extends Timing & { offset: number }>(
+export const retimeWithOffset = <
+  T extends Timing & { offset: number; skips?: Span[] },
+>(
+  object: T,
+  timing: Timing,
+  mediaDuration: number,
+): T => {
+  const { skips } = object;
+  if (!skips?.length) return retimeStraight(object, timing, mediaDuration);
+  // What is left out is not there to be trimmed: the clip is timed by what is played of the file, then put back.
+  const played = playedUntil(skips, object.offset);
+  const next = retimeStraight(
+    { ...object, offset: played },
+    timing,
+    playedUntil(skips, mediaDuration),
+  );
+  const trimmed = next.offset - roundTime(played);
+  return {
+    ...next,
+    offset:
+      Math.abs(trimmed) < 0.05
+        ? object.offset
+        : mediaAfter(skips, Math.max(0, played + trimmed)),
+  };
+};
+
+const retimeStraight = <T extends Timing & { offset: number }>(
   object: T,
   timing: Timing,
   mediaDuration: number,

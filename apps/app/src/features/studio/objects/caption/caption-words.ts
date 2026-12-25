@@ -6,6 +6,7 @@ import {
   type PagingStyle,
 } from "@perpix/caption-renderer";
 
+import { clipTimeOf, type SkippingClip } from "../../model/skips";
 import { retimeSlice } from "./caption-retime";
 
 /** The shortest a word may be shown, so a word cannot be shrunk away by nudging. */
@@ -120,13 +121,34 @@ export const phraseRanges = (
 /** Maps a word's timestamp (ms in source video time) into clamped design timeline seconds. */
 export const wordDesignTime = (
   word: Pick<CaptionWord, "startMs">,
-  caption: { start: number; duration: number; offset: number },
-): number => {
-  const inClip = word.startMs / 1000 - caption.offset;
-  return Math.min(
+  caption: SkippingClip,
+): number =>
+  Math.min(
     caption.start + caption.duration,
-    Math.max(caption.start, caption.start + inClip),
+    Math.max(caption.start, clipTimeOf(caption, word.startMs / 1000)),
   );
+
+/** The words as the finished video says them: in a video with parts left out, without those and at their new times. */
+export const wordsAsPlayed = (
+  words: readonly CaptionWord[],
+  caption: SkippingClip | undefined,
+): readonly CaptionWord[] => {
+  if (!caption?.skips?.length) return words;
+  const end = caption.start + caption.duration;
+  const timeOf = (ms: number) =>
+    Math.min(end, Math.max(caption.start, clipTimeOf(caption, ms / 1000)));
+  return words.flatMap((word) => {
+    const from = timeOf(word.startMs);
+    const to = timeOf(word.endMs);
+    if (to <= from) return [];
+    return [
+      {
+        ...word,
+        startMs: Math.round(from * 1000),
+        endMs: Math.round(to * 1000),
+      },
+    ];
+  });
 };
 
 /**

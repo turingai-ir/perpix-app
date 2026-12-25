@@ -127,6 +127,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     toggleTimeline,
     nudgeTarget,
     removeTarget,
+    skipParts,
     clipActions,
     openAddPanel,
     commitText,
@@ -227,6 +228,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           playhead={playhead}
           onSwap={swap}
           onChange={replace}
+          onSkip={skipParts}
           onAddVideo={() => openAddPanel("video")}
           onAutoCaption={(video) => {
             // Named by selecting it only when there is another it could be; the frame would cover the picture.

@@ -80,6 +80,23 @@ describe("VideoFollower", () => {
     expect(follower.next(3.02, at(3.2), 216).kind).toBe("play");
   });
 
+  it("jumps over a short part the video leaves out instead of showing it quickly", () => {
+    const follower = new VideoFollower();
+    follower.next(5, at(5), 0);
+    expect(follower.next(5.6, at(5.02), 16).kind).toBe("play");
+    expect(follower.next(5.6, at(5.02), 32, 5.55).kind).toBe("seek");
+  });
+
+  it("jumps over a cut right after another one, once the first jump has landed", () => {
+    const follower = new VideoFollower();
+    follower.next(5.6, at(5.02), 0, 5.55);
+    expect(follower.next(6.3, at(5.02, true), 16, 6.25).kind).toBe("wait");
+    follower.seekDone(150);
+    expect(follower.next(6.4, at(5.85), 166, 6.25).kind).toBe("seek");
+    follower.seekDone(300);
+    expect(follower.next(6.6, at(6.5), 316, 6.25).kind).toBe("play");
+  });
+
   it("starts counting afresh after a reset", () => {
     const follower = new VideoFollower();
     follower.next(3, at(3), 0);

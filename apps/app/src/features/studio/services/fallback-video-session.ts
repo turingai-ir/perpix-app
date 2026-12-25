@@ -10,7 +10,10 @@ export class FallbackVideoSession implements PreviewSession {
   private current: PreviewSession;
   private usingFallback = false;
   private disposed = false;
-  private last: { kind: "seek" | "play"; time: number } | null = null;
+  private last:
+    | { kind: "seek"; time: number }
+    | { kind: "play"; time: number; rate?: number; from?: number }
+    | null = null;
 
   constructor(
     primary: Make,
@@ -31,8 +34,9 @@ export class FallbackVideoSession implements PreviewSession {
     this.current = this.fallback(() => this.onError());
     const { last } = this;
     if (!last) return;
-    if (last.kind === "play") void this.current.play(last.time);
-    else void this.current.seek(last.time);
+    if (last.kind === "play") {
+      void this.current.play(last.time, last.rate, last.from);
+    } else void this.current.seek(last.time);
   }
 
   seek(time: number) {
@@ -40,9 +44,9 @@ export class FallbackVideoSession implements PreviewSession {
     return this.current.seek(time);
   }
 
-  play(time: number) {
-    this.last = { kind: "play", time };
-    return this.current.play(time);
+  play(time: number, rate?: number, from?: number) {
+    this.last = { kind: "play", time, rate, from };
+    return this.current.play(time, rate, from);
   }
 
   release() {

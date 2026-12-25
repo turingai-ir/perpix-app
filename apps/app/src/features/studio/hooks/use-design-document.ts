@@ -2,6 +2,7 @@ import { commandsRecipe, type DesignCommand } from "../model/design-command";
 import { duplicateObject, moveToLayer, splitObject } from "../model/clip-edits";
 import { followVideos } from "../model/caption-link";
 import { removeClosingGap, trimAfter, trimBefore } from "../model/gap-edits";
+import { applySkips } from "../model/pauses";
 import { placeRippled } from "../model/ripple";
 import type { Background } from "../model/background";
 import type { CanvasSize } from "../objects/base";
@@ -20,6 +21,7 @@ import {
   type DesignDocument,
 } from "../model/document";
 import type { DesignObject } from "../objects/registry";
+import type { VideoObject } from "../objects/video/video-model";
 import { localStore } from "../storage/local-store";
 import { useDesignAutosave } from "./use-design-autosave";
 
@@ -105,6 +107,8 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
       apply(trimAfter(object, time)),
     resize: (object: DesignObject, ripple: boolean) =>
       apply(placeRippled(object, ripple)),
+    /** The video with other parts left out of it (its pauses), and what is over and after it moved along. */
+    skip: (video: VideoObject) => apply(applySkips(video)),
     changeDuration: (duration: number) => apply(setDuration(duration)),
     /** With a `key`, a run of changes (a colour being dragged in a picker) is undone as one step. */
     changeBackground: (background: Background, key?: string) =>

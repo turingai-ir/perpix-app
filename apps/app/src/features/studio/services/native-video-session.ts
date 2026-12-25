@@ -157,7 +157,7 @@ export class NativeVideoSession implements PreviewSession {
   }
 
   /** Called on every tick of the playhead with the clock's time in the video: one step of following it. */
-  async play(time: number, rate = 1) {
+  async play(time: number, rate = 1, from = 0) {
     if (this.disposed) return;
     const { video } = this;
     this.seekToken++;
@@ -171,6 +171,7 @@ export class NativeVideoSession implements PreviewSession {
       time,
       { time: video.currentTime, seeking: video.seeking },
       now,
+      from,
     );
     const first = !this.following;
     this.following = true;
