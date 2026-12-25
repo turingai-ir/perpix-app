@@ -1,4 +1,4 @@
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { CanvasSink } from "mediabunny";
 
 import { BAR_HEIGHT } from "../model/timeline-style";

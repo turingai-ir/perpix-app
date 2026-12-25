@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { fingerprintVideo } from "./fingerprint-video";
+import { fingerprintVideo } from "../services/fingerprint-video";
 import { readBytes, toBlob } from "./media-file";
 
 const bytes = new Uint8Array(5 * 1024 * 1024).map((_, index) => index % 251);

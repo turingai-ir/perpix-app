@@ -1,4 +1,4 @@
-import type { MediaFile } from "../services/media-file";
+import type { MediaFile } from "../storage/media-file";
 import { CanvasSink } from "mediabunny";
 
 import { MATTE_FPS, type MatteTrack } from "../matte/matte-track";

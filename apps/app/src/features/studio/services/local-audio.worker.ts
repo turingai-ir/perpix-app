@@ -2,7 +2,7 @@ import { BufferTarget, Conversion, Mp3OutputFormat, Output } from "mediabunny";
 import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import type { LocalAudioResult } from "./local-audio";
 import { fingerprintVideo } from "./fingerprint-video";
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { openVideo } from "./media-input";
 
 const MAX_SECONDS = 30 * 60;

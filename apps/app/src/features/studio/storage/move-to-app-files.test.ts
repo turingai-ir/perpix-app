@@ -13,10 +13,10 @@ const opfs = vi.hoisted(() => ({
 const app = vi.hoisted(() => ({ canWriteNativeMedia: vi.fn() }));
 const media = vi.hoisted(() => ({ isMediaInUse: vi.fn() }));
 const captureError = vi.hoisted(() => vi.fn());
-vi.mock("../storage/native-media", () => native);
-vi.mock("../storage/opfs", () => opfs);
+vi.mock("./native-media", () => native);
+vi.mock("./opfs", () => opfs);
 vi.mock("@/shared/platform", () => app);
-vi.mock("./video-media", () => media);
+vi.mock("../services/video-media", () => media);
 vi.mock("@/shared/lib/observability", () => ({ captureError }));
 
 import { moveVideosToAppFiles } from "./move-to-app-files";

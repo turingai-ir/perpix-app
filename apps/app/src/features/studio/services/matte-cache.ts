@@ -1,4 +1,4 @@
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { captureError } from "@/shared/lib/observability";
 import {
   decodeTrack,
@@ -10,7 +10,7 @@ import type {
   MatteBuildRequest,
 } from "../workers/matte-build.worker";
 import { readFile } from "../storage/opfs";
-import { mediaKey, saveFile } from "./media-store";
+import { mediaKey, saveFile } from "../storage/media-store";
 
 /** The masks of a video are kept next to its preview copy, under the media's name and this ending. */
 const fileName = (mediaId: string) => `${mediaId}.matte`;

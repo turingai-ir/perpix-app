@@ -1,4 +1,4 @@
-import type { MediaFile } from "../services/media-file";
+import type { MediaFile } from "../storage/media-file";
 import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
 import { behindOf } from "../model/behind-subject";

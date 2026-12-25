@@ -1,6 +1,6 @@
 import { captureError } from "@/shared/lib/observability";
 import { loadNativeConverter } from "@/shared/platform";
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { probeVideo, type ProbedVideo } from "./video-probe";
 
 const mp4Name = (name: string) => `${name.replace(/\.[^.]*$/, "")}.mp4`;

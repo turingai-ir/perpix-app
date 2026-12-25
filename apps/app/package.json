@@ -1,6 +1,6 @@
 {
   "name": "perpix-app",
-  "version": "0.7.77",
+  "version": "0.7.78",
   "private": true,
   "type": "module",
   "imports": {

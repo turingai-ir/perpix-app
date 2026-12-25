@@ -1,4 +1,4 @@
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { canDecodeAudio } from "./audio-buffers";
 import { openVideo } from "./media-input";
 

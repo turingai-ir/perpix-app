@@ -1,6 +1,6 @@
 import { ALL_FORMATS, BlobSource, CustomSource, Input } from "mediabunny";
 
-import { streamBytes, type MediaFile } from "./media-file";
+import { streamBytes, type MediaFile } from "../storage/media-file";
 
 /** What reading ahead may hold in memory for one open video of the app's files. */
 const NATIVE_CACHE = 16 * 1024 * 1024;

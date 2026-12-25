@@ -1,7 +1,7 @@
 import type { PlaybackEvent } from "../model/playback-event";
 import { SyncMeter, type FrameQuality } from "../model/sync-meter";
 import { VideoFollower } from "../model/video-follower";
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import type { PreviewSession } from "./preview-session";
 
 /** How long a loaded video may take to present its first frame before it is shown anyway. */

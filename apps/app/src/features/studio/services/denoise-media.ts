@@ -1,9 +1,9 @@
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { callback, createWorkerPort } from "@/shared/lib/worker";
 import { readFile, removeFile } from "../storage/opfs";
 import type { DenoiseApi } from "../workers/denoise-api";
 import { createAudioFeedHost } from "./audio-feed-host";
-import { mediaKey, saveFile } from "./media-store";
+import { mediaKey, saveFile } from "../storage/media-store";
 import { ledger } from "./resource-ledger";
 
 /** What this visit has made, by design and media id: a sound the browser could not keep is still here until a reload. */

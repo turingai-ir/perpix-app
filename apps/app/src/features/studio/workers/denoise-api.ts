@@ -1,4 +1,4 @@
-import type { MediaFile } from "../services/media-file";
+import type { MediaFile } from "../storage/media-file";
 import type { AudioFeedHost } from "./audio-feed";
 
 export interface DenoiseResult {

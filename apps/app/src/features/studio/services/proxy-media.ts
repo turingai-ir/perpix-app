@@ -1,10 +1,10 @@
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { BufferTarget, Conversion, Mp4OutputFormat, Output } from "mediabunny";
 
 import { WorkGate } from "../model/work-gate";
 import { readFile, removeFile } from "../storage/opfs";
 import { openGatedVideo } from "./gated-source";
-import { mediaKey, saveFile } from "./media-store";
+import { mediaKey, saveFile } from "../storage/media-store";
 
 /** The short side of the preview copy: sharp enough for a phone's canvas, light enough for a weak phone to decode. */
 export const PROXY_SHORT_SIDE = 360;

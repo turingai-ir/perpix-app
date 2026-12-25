@@ -1,4 +1,4 @@
-import type { MediaFile } from "../services/media-file";
+import type { MediaFile } from "../storage/media-file";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@perpix/ui/components/toast";
 

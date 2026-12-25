@@ -5,14 +5,14 @@ import { loadPreview } from "@/features/file-manager";
 import type { VideoFacts, VideoObject } from "../objects/video/video-model";
 import { findNative, listNative, removeNative } from "../storage/native-media";
 import { listFiles, readFile, removeFile } from "../storage/opfs";
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { openVideo } from "./media-input";
 import { dropDenoised } from "./denoise-media";
 import { dropProxy } from "./proxy-media";
-import { mediaKey, memory, saveMedia } from "./media-store";
+import { mediaKey, memory, saveMedia } from "../storage/media-store";
 import { probeVideo, VideoUnsupported, type ProbedVideo } from "./video-probe";
 
-export { MediaStorageFull } from "./media-store";
+export { MediaStorageFull } from "../storage/media-store";
 
 export type MediaStatus = "loading" | "ready" | "missing" | "unsupported";
 

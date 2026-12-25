@@ -1,4 +1,4 @@
-import type { MediaFile } from "../services/media-file";
+import type { MediaFile } from "../storage/media-file";
 import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import {
   AudioSample,

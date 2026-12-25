@@ -1,9 +1,9 @@
 import { captureError } from "@/shared/lib/observability";
 import { canWriteNativeMedia } from "@/shared/platform";
-import { findNative, removeNative, writeNative } from "../storage/native-media";
-import { listAllFiles, readFile, removeFile } from "../storage/opfs";
-import { fingerprintVideo } from "./fingerprint-video";
-import { isMediaInUse } from "./video-media";
+import { findNative, removeNative, writeNative } from "./native-media";
+import { listAllFiles, readFile, removeFile } from "./opfs";
+import { fingerprintVideo } from "../services/fingerprint-video";
+import { isMediaInUse } from "../services/video-media";
 
 /** The videos kept in OPFS, as [design id, media id]. */
 const videosInOpfs = async (): Promise<[string, string][]> =>

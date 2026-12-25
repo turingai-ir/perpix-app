@@ -3,7 +3,7 @@ import {
   loadNativeMedia,
   type NativeMediaEntry,
 } from "@/shared/platform";
-import type { NativeFile } from "../services/media-file";
+import type { NativeFile } from "./media-file";
 
 /**
  * Copies a video into the Android app's own files. False where there is no such place (every browser): it then

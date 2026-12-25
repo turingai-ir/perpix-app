@@ -1,4 +1,4 @@
-import type { MediaFile } from "../services/media-file";
+import type { MediaFile } from "../storage/media-file";
 import { expose } from "comlink";
 import { EncodedPacketSink, type InputAudioTrack } from "mediabunny";
 

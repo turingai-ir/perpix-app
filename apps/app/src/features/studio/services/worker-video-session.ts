@@ -1,4 +1,4 @@
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { callback, createWorkerPort } from "@/shared/lib/worker";
 import type { PlaybackEvent } from "../model/playback-event";
 import type { PreviewApi } from "../workers/video-preview.worker";

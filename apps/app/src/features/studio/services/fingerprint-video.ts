@@ -1,4 +1,4 @@
-import { readBytes, type MediaFile } from "./media-file";
+import { readBytes, type MediaFile } from "../storage/media-file";
 
 // Hash every byte while keeping each read and digest bounded.
 const CHUNK_BYTES = 4 * 1024 * 1024;

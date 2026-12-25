@@ -8,7 +8,7 @@ import {
 } from "mediabunny";
 import { registerMp3Encoder } from "@mediabunny/mp3-encoder";
 import { computeBlobFingerprint as fingerprintVideo } from "@/shared/lib/worker/media-utility-client";
-import { toBlob, type MediaFile } from "./media-file";
+import { toBlob, type MediaFile } from "../storage/media-file";
 
 export type LocalAudioResult =
   | { ok: true; audio: ArrayBuffer; fingerprint: string; audioStartMs: number }

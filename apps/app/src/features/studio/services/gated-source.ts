@@ -1,7 +1,7 @@
 import { ALL_FORMATS, CustomSource, Input } from "mediabunny";
 
 import type { WorkGate } from "../model/work-gate";
-import { readBytes, type MediaFile } from "./media-file";
+import { readBytes, type MediaFile } from "../storage/media-file";
 
 /** Reads `file` in pieces, each one only once `gate` is open. */
 export const gatedReader = (file: MediaFile, gate: WorkGate) => ({

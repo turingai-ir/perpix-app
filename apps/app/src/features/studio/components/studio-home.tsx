@@ -24,6 +24,7 @@ import { DeleteDesignPanel } from "./delete-design-panel";
 import { DesignGrid, DesignGridSkeleton } from "./design-grid";
 import { DesignsError } from "./designs-error";
 import { DesignsEmpty } from "./designs-empty";
+import { HomeScreenNotice } from "./home-screen-notice";
 import { RenameDesignPanel } from "./rename-design-panel";
 
 /** Studio v2's home: the user's designs, newest change first. */
@@ -93,6 +94,9 @@ export function StudioHome() {
           </Button>
         )}
       </div>
+      {designs.isSuccess ? (
+        <HomeScreenNotice hasDesigns={designs.data.length > 0} />
+      ) : null}
       {designs.isPending ? <DesignGridSkeleton /> : null}
       {designs.isError ? (
         <DesignsError onRetry={() => void designs.refetch()} />

@@ -1,4 +1,4 @@
-import type { MediaFile } from "../services/media-file";
+import type { MediaFile } from "../storage/media-file";
 import type { DesignDocument } from "../model/document";
 import type { AudioFeedHost } from "./audio-feed";
 

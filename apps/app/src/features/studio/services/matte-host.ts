@@ -1,4 +1,4 @@
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { maskToImage, type SubjectMask } from "@perpix/caption-renderer";
 
 import { behindOf } from "../model/behind-subject";

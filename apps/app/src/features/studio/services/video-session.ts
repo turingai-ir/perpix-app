@@ -1,4 +1,4 @@
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { CanvasSink, type WrappedCanvas } from "mediabunny";
 
 import { DecodeRecovery } from "../model/decode-recovery";

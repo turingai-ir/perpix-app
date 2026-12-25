@@ -1,4 +1,4 @@
-import type { MediaFile } from "./media-file";
+import type { MediaFile } from "../storage/media-file";
 import { transfer } from "comlink";
 
 import type { AudioFeedHost, PcmPiece } from "../workers/audio-feed";

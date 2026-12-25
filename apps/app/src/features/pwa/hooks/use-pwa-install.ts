@@ -98,6 +98,8 @@ export function usePwaInstall() {
 
   return {
     canInstall,
+    /** An iPhone or iPad looking at the site in the browser, not at the Home Screen app. */
+    isIosBrowser: isIos && !isInstalled,
     isInstallPending,
     isIosGuideOpen,
     requestInstall,

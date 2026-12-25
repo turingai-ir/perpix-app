@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { FetchHttpError } from "@/shared/utils/custom-fetch/fetch-errors";
 import type { DesignSummary } from "../model/design";
 import { getDesign } from "../services/designs";
-import { moveVideosToAppFiles } from "../services/move-to-app-files";
+import { moveVideosToAppFiles } from "../storage/move-to-app-files";
 import { runSweep } from "../storage/janitor";
 import { localStore } from "../storage/local-store";
 

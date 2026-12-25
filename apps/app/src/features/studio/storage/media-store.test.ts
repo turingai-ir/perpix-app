@@ -8,8 +8,8 @@ const opfs = vi.hoisted(() => ({
   writeFileFromPage: vi.fn(),
   removeFile: vi.fn(),
 }));
-vi.mock("../storage/native-media", () => native);
-vi.mock("../storage/opfs", () => opfs);
+vi.mock("./native-media", () => native);
+vi.mock("./opfs", () => opfs);
 vi.mock("@/shared/lib/observability", () => ({ captureError: vi.fn() }));
 
 import { MediaStorageFull, mediaKey, memory, saveMedia } from "./media-store";

@@ -1,9 +1,9 @@
 import { captureError } from "@/shared/lib/observability";
 import { createWorkerPort } from "@/shared/lib/worker";
-import { removeNative, writeNative } from "../storage/native-media";
-import { removeFile, writeFileFromPage } from "../storage/opfs";
+import { removeNative, writeNative } from "./native-media";
+import { removeFile, writeFileFromPage } from "./opfs";
 import type { MediaStoreApi } from "../workers/media-store-api";
-import { ledger } from "./resource-ledger";
+import { ledger } from "../services/resource-ledger";
 
 /** There is not room on the device for a copy of the video. */
 export class MediaStorageFull extends Error {
