@@ -313,14 +313,52 @@ test.describe("mobile menu", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "منو", exact: true }).click();
     const nav = page.getByRole("dialog");
-    await expect(nav.getByRole("link", { name: "ساخت عکس" })).toBeVisible();
     await expect(planCard(page)).toBeVisible();
-    await nav.getByRole("link", { name: "ساخت عکس" }).click();
-    await expect(page).toHaveURL(/\/generation\/image/);
+    // What the tab bar already has is not said twice.
+    await expect(nav.getByRole("link", { name: "ساخت عکس" })).toHaveCount(0);
+    await nav.getByRole("link", { name: "گالری" }).click();
+    await expect(page).toHaveURL(/\/gallery/);
     // The overlay sheet must close after navigating on mobile.
     await expect(page.locator('[data-slot="sheet-content"]')).toBeHidden();
     expect(errors).toEqual([]);
   });
+
+  for (const viewport of [
+    { width: 360, height: 740 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 844, height: 390 },
+  ]) {
+    test(`is as wide as the screen, with every place in view, at ${viewport.width}x${viewport.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await mockShell(page);
+      await page.goto("/");
+      await page.getByRole("button", { name: "منو", exact: true }).click();
+      const menu = page.getByRole("dialog", { name: "منو" });
+      await expect(planCard(page)).toBeVisible();
+      await expect
+        .poll(async () => (await menu.boundingBox())?.width)
+        .toBe(viewport.width);
+      const links = menu.getByRole("navigation").getByRole("link");
+      // Gallery, API, wallet, payments, settings and support.
+      await expect(links).toHaveCount(6);
+      await expect(
+        menu.getByRole("link", { name: /پروفایل من/ }),
+      ).toBeInViewport({ ratio: 1 });
+      const cut = await links.evaluateAll((all) =>
+        all
+          .flatMap((link) => [...link.querySelectorAll("span")])
+          .filter((label) => label.scrollWidth > label.clientWidth + 1)
+          .map((label) => label.textContent),
+      );
+      expect(cut).toEqual([]);
+      for (const link of await links.all()) {
+        await expect(link).toBeInViewport({ ratio: 1 });
+      }
+    });
+  }
 
   test("plan card still opens pricing from the mobile sheet", async ({
     page,

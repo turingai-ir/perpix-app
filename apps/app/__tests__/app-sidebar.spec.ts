@@ -228,7 +228,7 @@ test.describe("App sidebar", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
-  test("renders the mobile sidebar above its overlay inside the iPhone viewport", async ({
+  test("renders the phone menu above its overlay, as wide as the iPhone screen", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 440, height: 956 });
@@ -248,26 +248,25 @@ test.describe("App sidebar", () => {
       position: getComputedStyle(element).position,
       left: element.getBoundingClientRect().left,
       right: element.getBoundingClientRect().right,
-      top: element.getBoundingClientRect().top,
+      bottom: element.getBoundingClientRect().bottom,
+      viewportHeight: window.innerHeight,
       clientWidth: element.clientWidth,
       overflowX: getComputedStyle(element).overflowX,
       scrollWidth: element.scrollWidth,
       viewportWidth: window.innerWidth,
     }));
-    const layers = await Promise.all([
-      sidebarSheet.evaluate((element) =>
-        Number(getComputedStyle(element).zIndex),
-      ),
-      sidebarOverlay.evaluate((element) =>
-        Number(getComputedStyle(element).zIndex),
-      ),
-    ]);
+    const isAboveOverlay = await sidebarOverlay.evaluate((overlay) => {
+      const sheet = document.querySelector('[data-slot="sheet-content"]')!;
+      const { x, y, width } = sheet.getBoundingClientRect();
+      const top = document.elementFromPoint(x + width / 2, y + 40);
+      return sheet.contains(top) && !overlay.contains(top);
+    });
 
     expect(dimensions.position).toBe("fixed");
-    expect(layers[0]).toBeGreaterThan(layers[1]);
-    expect(dimensions.top).toBe(0);
-    expect(dimensions.left).toBeGreaterThanOrEqual(0);
-    expect(dimensions.right).toBeLessThanOrEqual(dimensions.viewportWidth);
+    expect(isAboveOverlay).toBe(true);
+    expect(dimensions.bottom).toBe(dimensions.viewportHeight);
+    expect(dimensions.left).toBe(0);
+    expect(dimensions.right).toBe(dimensions.viewportWidth);
     expect(dimensions.clientWidth).toBeLessThanOrEqual(
       dimensions.viewportWidth,
     );
@@ -291,12 +290,15 @@ test.describe("App sidebar", () => {
         await page.getByRole("button", { name: "منو", exact: true }).click();
       }
 
-      const sidebar =
-        viewport.width < 1024
-          ? page.locator('[data-slot="sheet-content"]')
-          : page.locator("aside");
-      await sidebar.locator('[data-slot="dropdown-menu-trigger"]').click();
-      await page.getByRole("menuitem", { name: "مدیریت حساب" }).click();
+      if (viewport.width < 1024) {
+        await page
+          .getByRole("dialog", { name: "منو" })
+          .getByRole("link", { name: /پروفایل من/ })
+          .click();
+      } else {
+        await page.locator('aside [data-slot="dropdown-menu-trigger"]').click();
+        await page.getByRole("menuitem", { name: "مدیریت حساب" }).click();
+      }
 
       await expect(page).toHaveURL(/\/profile\/settings$/);
       const profileNav = page.getByRole("navigation", {
@@ -325,20 +327,10 @@ test.describe("App sidebar", () => {
       await page.goto("/");
       await page.getByRole("button", { name: "منو", exact: true }).tap();
 
-      const profileButton = page.locator(
-        '[data-slot="sheet-content"] [data-slot="dropdown-menu-trigger"]',
-      );
-      await profileButton.tap();
-      const profileMenu = page.locator('[data-slot="dropdown-menu-content"]');
-      const sheet = page.locator('[data-slot="sheet-content"]');
-      const [menuLayer, sheetLayer] = await Promise.all([
-        profileMenu.evaluate((element) =>
-          Number(getComputedStyle(element).zIndex),
-        ),
-        sheet.evaluate((element) => Number(getComputedStyle(element).zIndex)),
-      ]);
-      expect(menuLayer).toBeGreaterThan(sheetLayer);
-      await page.getByRole("menuitem", { name: "مدیریت حساب" }).tap();
+      await page
+        .getByRole("dialog", { name: "منو" })
+        .getByRole("link", { name: /پروفایل من/ })
+        .tap();
 
       await expect(page).toHaveURL(/\/profile\/settings$/);
     });

@@ -1,6 +1,6 @@
 /* Shared Tailwind class strings for the sidebar. */
 
-/** Translucent Liquid Glass surface shared by the desktop aside and mobile sheet. */
+/** Translucent Liquid Glass surface of the desktop sidebar. */
 export const SIDEBAR_SHELL_CLASS = [
   "glass isolate overflow-hidden border-glass-edge-light bg-sidebar/32",
   "bg-[radial-gradient(ellipse_at_88%_-6%,var(--ambient-brand),transparent_48%),radial-gradient(ellipse_at_-24%_58%,var(--ambient-media),transparent_54%)]",

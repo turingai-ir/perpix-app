@@ -11,6 +11,8 @@ export type EditionNavItem = {
   key: string;
   href: string;
   label: string;
+  /** For where the full name does not fit, such as a tile of the phone menu. */
+  shortLabel?: string;
   Icon: ComponentType<{ "aria-hidden"?: boolean; className?: string }>;
   tone?: "neutral" | "image" | "video";
   badge?: string;

@@ -5,21 +5,16 @@ import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { isStoreBuild } from "@/shared/lib/app-store";
-import { supportMailto } from "@/features/legal";
+import { supportLink } from "../../model/support-link";
 
 const AppLayoutSidebarUserActions: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  // The stores do not accept a messenger as the way to get service.
-  const isStore = isStoreBuild();
-  const supportUrl = isStore
-    ? supportMailto()
-    : import.meta.env.VITE_APP_TELEGRAM_SUPPORT;
+  const support = supportLink();
 
   return (
     <div className="flex w-full flex-col gap-2">
       <a
-        href={supportUrl}
+        href={support.href}
         rel="noreferrer"
         target="_blank"
         {...iconAnimationProps()}
@@ -29,9 +24,7 @@ const AppLayoutSidebarUserActions: FC = () => {
         )}
       >
         <SendIcon aria-hidden="true" className="size-4 text-accent-sky" />
-        {isStore
-          ? t("pages.legal.settings.support")
-          : t("pages.app.layout.sidebar.user.telegramSupport")}
+        {t(support.label)}
       </a>
     </div>
   );

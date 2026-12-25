@@ -55,6 +55,7 @@ export const edition: Edition = {
     {
       key: "developers",
       label: "pages.developers.navLabel",
+      shortLabel: "pages.app.layout.phoneMenu.developers",
       href: developers.path,
       Icon: TerminalIcon,
     },

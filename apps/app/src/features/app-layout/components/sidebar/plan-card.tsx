@@ -31,11 +31,14 @@ const PREFIX = "pages.app.layout.sidebar.user.plan";
 type AppLayoutSidebarPlanCardProps = {
   /** Left out where nothing is paid for from the wallet; then the balance is not shown either. */
   onOpenWalletCharge?: () => void;
+  /** `flat` on a surface that is glass already, such as a sheet. */
+  surface?: "glass" | "flat";
 };
 
 /** One account card: token balance with top-up, then the plan with its time left. */
 const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
   onOpenWalletCharge,
+  surface = "glass",
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { openPricingFeature } = usePricingFeature();
@@ -62,14 +65,23 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
     (!isPaid(mainKind) &&
       edition.planKinds.some((kind) => states[kind].isLoading));
   if (isWaiting) {
+    if (!onOpenWalletCharge) {
+      return (
+        <Skeleton className="h-38 w-full rounded-2xl" aria-hidden="true" />
+      );
+    }
+    // The balance does not depend on the plans, so a slow answer about them must not hide it.
     return (
-      <Skeleton className="h-[9.5rem] w-full rounded-2xl" aria-hidden="true" />
+      <Card render={<section />} variant={surface} padding="default">
+        <PlanCardBalance onOpenWalletCharge={onOpenWalletCharge} />
+        <Skeleton className="h-24 w-full rounded-control" aria-hidden="true" />
+      </Card>
     );
   }
   if (!tiers) {
     if (!onOpenWalletCharge) return null;
     return (
-      <Card render={<section />} variant="glass" padding="default">
+      <Card render={<section />} variant={surface} padding="default">
         <PlanCardBalance onOpenWalletCharge={onOpenWalletCharge} />
       </Card>
     );
@@ -104,7 +116,7 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
   return (
     <Card
       render={<section />}
-      variant="glass"
+      variant={surface}
       padding="default"
       data-tone={tone}
       className="group/plan gap-2.5 overflow-hidden bg-[radial-gradient(120%_90%_at_90%_0%,color-mix(in_srgb,var(--plan-accent)_18%,transparent),transparent_62%)] data-[tone=top]:border-plan-ring"

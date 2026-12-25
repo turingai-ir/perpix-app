@@ -1343,6 +1343,10 @@
           "brand": "پرپیکس",
           "promise": "می‌تونه!"
         },
+        "phoneMenu": {
+          "developers": "API",
+          "support": "پشتیبانی"
+        },
         "mobileNav": {
           "label": "ناوبری اصلی",
           "image": "عکس",

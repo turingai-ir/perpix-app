@@ -1,5 +1,3 @@
-import { XIcon } from "@animateicons/react/lucide";
-import { Button } from "@perpix/ui/components/button";
 import { useAtom, useAtomValue } from "jotai";
 import {
   memo,
@@ -12,33 +10,23 @@ import {
 
 import appLayoutAtom from "../../model/app-layout-state";
 
+import { edition } from "#edition";
+import { PhoneMenu } from "../phone-menu";
 import AppLayoutSidebarContent from "./content";
 import { SIDEBAR_SHELL_CLASS } from "./sidebar-styles";
 
 import { cn } from "@/shared/lib/utils";
 import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
-import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { useViewportBreakpoint } from "@/shared/hooks";
 import { useBackDismiss } from "@/shared/hooks/use-back-dismiss";
-import { APP_I18_KEYS } from "@/shared/i18n";
-import {
-  pricingFeatureAtom,
-  usePricingFeature,
-} from "@/features/pricing";
+import { pricingFeatureAtom, usePricingFeature } from "@/features/pricing";
 import {
   useWallet,
   useWalletChargeDialog,
   WalletChargeFlow,
 } from "@/features/wallet";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@perpix/ui/components/sheet";
 
 const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
-  const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
   const breakpoints = useViewportBreakpoint();
   const walletState = useWallet();
@@ -64,7 +52,10 @@ const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
     if (breakpoints.lg) closeMobileSidebar();
   }, [breakpoints.lg, closeMobileSidebar]);
 
-  useBackDismiss(!breakpoints.lg && appLayoutState.isSidebarOpen, closeMobileSidebar);
+  useBackDismiss(
+    !breakpoints.lg && appLayoutState.isSidebarOpen,
+    closeMobileSidebar,
+  );
 
   // The menu Sheet and a dialog are both modal; never let them stack on small screens.
   const hasOverlayOpen = isPricingOpen || isWalletChargeOpen;
@@ -82,10 +73,6 @@ const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
     }
     openWalletCharge();
   }, [breakpoints.lg, openWalletCharge, setAppLayoutState]);
-
-  const sidebarContent = (
-    <AppLayoutSidebarContent onOpenWalletCharge={handleOpenWalletCharge} />
-  );
 
   const walletChargeFlow = isWalletChargeOpen ? (
     <Suspense fallback={<LazyModalFallback />}>
@@ -112,10 +99,12 @@ const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
           style={
             {
               "--sidebar-width": sidebarWidth,
-            } as React.CSSProperties
+            } as CSSProperties
           }
         >
-          {sidebarContent}
+          <AppLayoutSidebarContent
+            onOpenWalletCharge={handleOpenWalletCharge}
+          />
         </aside>
         {walletChargeFlow}
       </>
@@ -123,42 +112,18 @@ const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
   }
   return (
     <>
-      <Sheet
-        open={appLayoutState.isSidebarOpen}
-        onOpenChange={(open) =>
-          setAppLayoutState((current) => ({
-            ...current,
-            isSidebarOpen: open,
-          }))
-        }
-      >
-        <SheetContent
-          dir="rtl"
-          side="inline-start"
-          className={cn(
-            SIDEBAR_SHELL_CLASS,
-            "fixed z-60 h-dvh max-h-dvh w-[min(var(--sidebar-width),100dvw)] max-w-full min-w-0 overflow-x-hidden overscroll-contain bg-sidebar/92 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
-          )}
-          style={
-            {
-              "--sidebar-width": sidebarWidth,
-            } as CSSProperties
+      {edition.hasPhoneMenu ? (
+        <PhoneMenu
+          open={appLayoutState.isSidebarOpen}
+          onOpenChange={(open) =>
+            setAppLayoutState((current) => ({
+              ...current,
+              isSidebarOpen: open,
+            }))
           }
-        >
-          <SheetHeader className="flex-row items-center justify-between px-4 pe-4 pt-3">
-            <SheetTitle className="text-headline">
-              {t("pages.app.layout.sidebar.toggle.menu")}
-            </SheetTitle>
-            <SheetClose
-              aria-label={t("common.close")}
-              render={<Button variant="glass" size="icon-sm" />}
-            >
-              <XIcon aria-hidden="true" />
-            </SheetClose>
-          </SheetHeader>
-          {sidebarContent}
-        </SheetContent>
-      </Sheet>
+          onOpenWalletCharge={handleOpenWalletCharge}
+        />
+      ) : null}
       {walletChargeFlow}
     </>
   );

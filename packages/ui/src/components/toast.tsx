@@ -178,7 +178,7 @@ function ToastViewport({
       data-slot="toast-viewport"
       data-stacked={stacked ? "" : undefined}
       className={cn(
-        "group/toast-viewport has-([[data-slot=toast]]:pointer-events-auto) pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-100 flex flex-col-reverse gap-2 sm:start-auto sm:w-full sm:max-w-104",
+        "group/toast-viewport pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-100 flex flex-col-reverse gap-2 sm:start-auto sm:w-full sm:max-w-104",
         stacked
           ? "h-20 focus-within:h-auto hover-capable:hover:h-auto data-expanded:h-auto"
           : "max-h-dvh",
