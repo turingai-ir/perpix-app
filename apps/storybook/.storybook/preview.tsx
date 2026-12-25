@@ -41,6 +41,18 @@ const preview: Preview = {
     theme: {
       toolbar: { title: "Theme", items: ["light", "dark"], dynamicTitle: true },
     },
+    /** What the app sets on <html> for the user's plan (plan-themes.css). */
+    plan: {
+      toolbar: {
+        title: "Plan",
+        items: ["free", "caption", "core", "dual"].flatMap((kind) =>
+          kind === "free"
+            ? ["free free"]
+            : [`${kind} active`, `${kind} top`, `${kind} top obsidian`],
+        ),
+        dynamicTitle: true,
+      },
+    },
     backdrop: {
       toolbar: {
         title: "Backdrop",
@@ -62,6 +74,7 @@ const preview: Preview = {
   },
   initialGlobals: {
     theme: "light",
+    plan: "free free",
     backdrop: "mesh",
     direction: i18n.getTextDirection(),
   },
@@ -76,6 +89,11 @@ const preview: Preview = {
       /* Theme and direction live on <html> (as in the apps) so portalled popups inherit them. */
       const root = document.documentElement;
       root.classList.toggle("dark", globals.theme === "dark");
+      const [kind, tier, surface] = String(globals.plan).split(" ");
+      root.dataset.planKind = kind;
+      root.dataset.planTier = tier;
+      if (surface) root.dataset.surface = surface;
+      else delete root.dataset.surface;
       root.dir = globals.direction;
       root.lang = i18n.getLocale();
       return (

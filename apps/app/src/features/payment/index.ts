@@ -13,3 +13,4 @@ export {
   PaymentRedirectPortal,
   usePaymentRedirect,
 } from "./components/payment-redirect-portal";
+export { isPaymentAffectedQueryKey } from "./model/payment-events";

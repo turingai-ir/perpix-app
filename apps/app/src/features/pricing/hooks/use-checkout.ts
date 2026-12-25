@@ -10,6 +10,7 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 import { setAnalyticsTag, trackEvent } from "@/shared/lib/analytics";
 import { loadPageSafely } from "@/features/auth";
 import { usePaymentRedirect } from "@/features/payment";
+import { rememberPlanPurchase } from "@/shared/lib/plan-purchase";
 import {
   useActiveSubscription,
   usePurchaseSubscription,
@@ -76,6 +77,7 @@ export function useCheckout() {
     if (!plan) return;
     trackEvent("checkout_pay");
     const res = await purchaseState.purchase(plan.uuid);
+    rememberPlanPurchase({ executionUuid: res.execution_uuid, kind });
     if (res.payment_url) {
       openPaymentUrl(res);
       return;

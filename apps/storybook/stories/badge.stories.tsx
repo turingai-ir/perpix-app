@@ -46,6 +46,7 @@ const meta = {
         "destructive",
         "outline",
         "subtle",
+        "plan",
       ],
     },
     shape: {

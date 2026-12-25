@@ -12,6 +12,7 @@ import type {
 } from "@/shared/api";
 import { loadPageSafely } from "@/features/auth";
 import { usePaymentRedirect } from "@/features/payment";
+import { rememberPlanPurchase } from "@/shared/lib/plan-purchase";
 import {
   useActiveSubscription,
   usePurchaseSubscription,
@@ -187,6 +188,7 @@ export function usePricing() {
   const handlePurchasePlan = useCallback(
     async (planId: string) => {
       const res = await purchaseSubscriptionState.purchase(planId);
+      rememberPlanPurchase({ executionUuid: res.execution_uuid, kind });
       if (res.payment_url) {
         closePricingFeature();
         openPaymentUrl(res);
@@ -194,7 +196,7 @@ export function usePricing() {
         void loadPageSafely(`/payment/verify/${res.execution_uuid}`);
       }
     },
-    [purchaseSubscriptionState, openPaymentUrl, closePricingFeature],
+    [purchaseSubscriptionState, openPaymentUrl, closePricingFeature, kind],
   );
 
   const handleOpenChange = useCallback(

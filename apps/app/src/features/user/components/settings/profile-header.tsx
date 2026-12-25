@@ -23,7 +23,7 @@ export const ProfileHeader: FC<ProfileHeaderProps> = ({ user }) => {
 
   return (
     <Card className="flex-row items-center gap-4">
-      <Avatar size="xl" name={displayName} />
+      <Avatar size="xl" name={displayName} className="plan-ring" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Typography variant="title-2" lineClamp={1} render={<p />}>
           {displayName}

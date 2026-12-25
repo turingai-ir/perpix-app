@@ -11,6 +11,8 @@ export const THEMES = {
   SYSTEM: "system",
   LIGHT: "light",
   DARK: "dark",
+  /** Dark with deeper surfaces, for subscribers; without a plan it is the plain dark theme. */
+  OBSIDIAN: "obsidian",
 } as const;
 export type Theme = (typeof THEMES)[keyof typeof THEMES];
 

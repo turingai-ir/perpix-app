@@ -10,6 +10,38 @@ const QUALITY = {
 /** `<html data-fx="lite">` (set by the app) means no live backdrop: the still mesh is used instead. */
 const isLiteTier = () => document.documentElement.dataset.fx === "lite";
 
+interface Look {
+  tint: [number, number, number];
+  amount: number;
+  dim: number;
+}
+
+/** The `--fluid-*` tokens as numbers. A colour comes in any CSS form, so a one-pixel canvas turns it into RGB. */
+function readLook(host: HTMLElement): Look {
+  const styles = getComputedStyle(host);
+  const number = (name: string, fallback: number) => {
+    const value = Number.parseFloat(styles.getPropertyValue(name));
+    return Number.isFinite(value) ? value : fallback;
+  };
+  const none: Look = { tint: [1, 1, 1], amount: 0, dim: 1 };
+  const pixel = document.createElement("canvas");
+  pixel.width = 1;
+  pixel.height = 1;
+  const context = pixel.getContext("2d");
+  const colour = styles.getPropertyValue("--fluid-tint").trim();
+  if (!context || !colour || !CSS.supports("color", colour)) return none;
+  context.fillStyle = colour;
+  context.fillRect(0, 0, 1, 1);
+  const [r = 255, g = 255, b = 255] = context.getImageData(0, 0, 1, 1).data;
+  return {
+    tint: [r / 255, g / 255, b / 255],
+    amount: number("--fluid-tint-amount", 0),
+    dim: number("--fluid-dim", 1),
+  };
+}
+
+const ease = (from: number, to: number) => from + (to - from) * 0.07;
+
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -73,18 +105,32 @@ export function useFluidBackdrop(
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
     const uniform = (name: string) => gl.getUniformLocation(program, name);
-    const [uResolution, uTime, uMouse, uVelocity, uTheme] = [
+    const [
+      uResolution,
+      uTime,
+      uMouse,
+      uVelocity,
+      uTheme,
+      uTint,
+      uTintAmount,
+      uDim,
+    ] = [
       "u_resolution",
       "u_time",
       "u_mouse",
       "u_velocity",
       "u_theme",
+      "u_tint",
+      "u_tint_amount",
+      "u_dim",
     ].map(uniform);
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const isDark = () => host.closest(".dark") !== null;
     let theme = isDark() ? 0 : 1;
     let themeTarget = theme;
+    let look = readLook(host);
+    let lookTarget = look;
     let target = { x: 0.5, y: 0.5 };
     let current = { x: 0.5, y: 0.5 };
     let velocity = 0;
@@ -108,6 +154,9 @@ export function useFluidBackdrop(
       gl.uniform2f(uMouse, current.x, current.y);
       gl.uniform1f(uVelocity, velocity);
       gl.uniform1f(uTheme, theme);
+      gl.uniform3f(uTint, ...look.tint);
+      gl.uniform1f(uTintAmount, look.amount);
+      gl.uniform1f(uDim, look.dim);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
 
@@ -124,7 +173,16 @@ export function useFluidBackdrop(
       const dy = target.y - current.y;
       current = { x: current.x + dx * 0.065, y: current.y + dy * 0.065 };
       velocity += (Math.min(Math.hypot(dx, dy) * 8, 1.5) - velocity) * 0.1;
-      theme += (themeTarget - theme) * 0.07;
+      theme = ease(theme, themeTarget);
+      look = {
+        tint: [
+          ease(look.tint[0], lookTarget.tint[0]),
+          ease(look.tint[1], lookTarget.tint[1]),
+          ease(look.tint[2], lookTarget.tint[2]),
+        ],
+        amount: ease(look.amount, lookTarget.amount),
+        dim: ease(look.dim, lookTarget.dim),
+      };
       draw();
       frame = requestAnimationFrame(tick);
     };
@@ -144,10 +202,15 @@ export function useFluidBackdrop(
       };
     };
 
-    const sync = () => {
-      themeTarget = isDark() ? 0 : 1;
+    /** Class changes come from the whole page, so the costly part runs only when the theme or the plan changed. */
+    const sync = (planChanged = false) => {
+      const next = isDark() ? 0 : 1;
+      if (next === themeTarget && !planChanged) return;
+      themeTarget = next;
+      lookTarget = readLook(host);
       if (motion.matches) {
         theme = themeTarget;
+        look = lookTarget;
         draw();
       }
     };
@@ -157,7 +220,7 @@ export function useFluidBackdrop(
       visible = entry?.isIntersecting ?? true;
       run();
     });
-    const themes = new MutationObserver(sync);
+    const themes = new MutationObserver(() => sync());
     // The scroll monitor can drop the page to the lite tier later; stop drawing at once.
     const tiers = new MutationObserver(() => {
       if (!isLiteTier()) return;
@@ -176,6 +239,12 @@ export function useFluidBackdrop(
       attributeFilter: ["class"],
       subtree: true,
     });
+    // The plan's look sits on <html> alone.
+    const looks = new MutationObserver(() => sync(true));
+    looks.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-plan-kind", "data-plan-tier", "data-surface"],
+    });
     window.addEventListener("pointermove", onPointer, { passive: true });
     document.addEventListener("visibilitychange", run);
     motion.addEventListener("change", run);
@@ -187,6 +256,7 @@ export function useFluidBackdrop(
       sizes.disconnect();
       seen.disconnect();
       themes.disconnect();
+      looks.disconnect();
       tiers.disconnect();
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", run);

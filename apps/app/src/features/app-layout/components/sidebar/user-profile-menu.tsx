@@ -32,7 +32,8 @@ const MENU_ICON_CLASS =
 type ProfileTextProps = {
   title: string;
   subtitle: string;
-  badge?: boolean;
+  /** Shown as a badge: in the plan's colours, or plain for a free user. */
+  badge?: "plan" | "subtle";
   loading?: boolean;
 };
 
@@ -47,8 +48,9 @@ const ProfileText: FC<ProfileTextProps> = ({
     {loading ? (
       <Skeleton className="mt-0.5 h-3.5 w-20 rounded-full" />
     ) : badge ? (
-      <Badge variant="tinted" size="sm" className="max-w-full">
-        {subtitle}
+      <Badge variant={badge} size="sm" className="max-w-full">
+        {badge === "plan" ? <CrownIcon aria-hidden="true" /> : null}
+        <span className="truncate">{subtitle}</span>
       </Badge>
     ) : (
       <small className="w-full truncate text-caption text-muted-foreground">
@@ -63,6 +65,7 @@ const AppLayoutSidebarUserProfileMenu: FC = () => {
     t,
     isPlanLoading,
     planName,
+    hasPaidPlan,
     navigateToProfile,
     handleOpenPricing,
     handleSignOut,
@@ -106,7 +109,7 @@ const AppLayoutSidebarUserProfileMenu: FC = () => {
               <ProfileText
                 title={t("pages.app.layout.sidebar.user.membership")}
                 subtitle={planName}
-                badge
+                badge={hasPaidPlan ? "plan" : "subtle"}
                 loading={isPlanLoading}
               />
             </div>

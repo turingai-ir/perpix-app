@@ -7,6 +7,8 @@ import {
   clearUploadSession,
 } from "@/features/file-manager";
 import { clearUserAppStorage } from "@/shared/lib/app-storage";
+import { clearPlanLook } from "@/shared/lib/plan-look";
+import { forgetPlanPurchase } from "@/shared/lib/plan-purchase";
 import { purgeStudioData } from "@/features/studio/session";
 
 /**
@@ -21,6 +23,7 @@ onSessionEnded((reason) => {
   clearPaymentSession();
   clearUploadSession();
   clearPendingUploads();
+  clearPlanLook();
   // The next person on this device must not find the last one's drafts. A refresh that expired or a new
   // session in another tab is the same person, so their drafts stay.
   if (
@@ -29,5 +32,7 @@ onSessionEnded((reason) => {
     reason === "credentials-changed"
   ) {
     void purgeStudioData();
+    // Kept through an expired session: the user may be on the way back from the bank.
+    forgetPlanPurchase();
   }
 });

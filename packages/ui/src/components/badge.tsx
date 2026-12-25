@@ -17,6 +17,8 @@ const badgeVariants = cva(
         destructive: "glass-tinted glass-tint-destructive",
         outline: "border border-border bg-transparent text-foreground",
         subtle: "glass-subtle text-muted-foreground",
+        /** The user's plan: its colours come from `<html data-plan-*>` (plan-themes.css). */
+        plan: "border border-plan-ring bg-plan-soft text-plan [&_svg]:text-plan-crown",
       },
       shape: {
         rounded: "rounded-md",

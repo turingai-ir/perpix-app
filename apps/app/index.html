@@ -40,6 +40,15 @@
             !window.matchMedia("(prefers-color-scheme: dark)").matches)
             ? "light"
             : "dark";
+        if (saved === "obsidian") {
+          document.documentElement.dataset.surface = saved;
+        }
+        // The plan's colours as last seen (shared/lib/plan-look); the app corrects them once it has asked.
+        var look = JSON.parse(localStorage.getItem("perpix:plan-look") || "null");
+        if (look) {
+          document.documentElement.dataset.planKind = look.kind;
+          document.documentElement.dataset.planTier = look.tier;
+        }
         var color = resolved === "light" ? "#f5f6fb" : "#08090d";
         document.documentElement.style.colorScheme = resolved;
         if (resolved === "light") {

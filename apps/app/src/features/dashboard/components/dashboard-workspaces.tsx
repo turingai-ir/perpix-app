@@ -3,7 +3,6 @@ import { Link as RouterLink, useNavigate } from "react-router";
 import {
   ArrowUpLeftIcon,
   CoinsIcon,
-  CrownIcon,
   ImageIcon,
   SparklesIcon,
   UploadIcon,
@@ -11,7 +10,6 @@ import {
   WandSparklesIcon,
 } from "@animateicons/react/lucide";
 
-import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Input } from "@perpix/ui/components/input";
@@ -88,13 +86,7 @@ export const DashboardWorkspaces: FC<DashboardWorkspacesProps> = ({
 
             {isSubscriptionLoading ? (
               <Skeleton className="h-6 w-20 rounded-full" />
-            ) : hasCaptionPlan ? (
-              <Badge variant="tinted" size="sm" className="gap-1">
-                <CrownIcon className="size-3" aria-hidden />
-                {captionSubscription?.plan.display_name ||
-                  t("pages.root.dashboard.workspaces.studio.planActive")}
-              </Badge>
-            ) : (
+            ) : hasCaptionPlan ? null : (
               <Button
                 type="button"
                 variant="subtle"

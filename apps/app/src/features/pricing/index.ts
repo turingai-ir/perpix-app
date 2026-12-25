@@ -12,9 +12,13 @@ export * from "./model/studio-benefits";
 export * from "./model/export-limits";
 export * from "./model/upgrade-required";
 export * from "./hooks/use-plan-tiers";
+export * from "./hooks/use-paid-plans";
+export * from "./hooks/use-plan-look";
 export * from "./hooks/pricing-state";
 export * from "./model/types";
 
 export const PricingFeature = lazy(() => loadRouteModule(loadPricingDialog));
 export * from "./hooks/paid-action-guard";
+export { PlanBadges } from "./components/plan-badges";
+export { PlanWelcome } from "./components/plan-welcome";
 export { SubscriptionNudge } from "./components/subscription-nudge";

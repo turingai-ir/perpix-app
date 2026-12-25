@@ -1,12 +1,10 @@
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
-import { CrownIcon } from "@animateicons/react/lucide";
 
-import { Badge } from "@perpix/ui/components/badge";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
-import { usePricingFeature } from "@/features/pricing";
+import { PlanBadges, usePricingFeature } from "@/features/pricing";
 import type {
   SchemaAiTaskResponse,
   SchemaFileManagerUserFilesResponse,
@@ -35,7 +33,6 @@ interface DashboardHeroHeaderProps {
   isOnline: boolean;
   isUserLoading: boolean;
   isWalletLoading: boolean;
-  isSubscriptionLoading: boolean;
   isWorking: boolean;
 }
 
@@ -49,7 +46,6 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
   isOnline,
   isUserLoading,
   isWalletLoading,
-  isSubscriptionLoading,
   isWorking,
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -98,14 +94,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
           </Typography>
         )}
 
-        {isSubscriptionLoading ? (
-          <Skeleton className="h-5 w-16 rounded-full" />
-        ) : isPaidPlan ? (
-          <Badge variant="tinted" size="sm" className="gap-1">
-            <CrownIcon className="size-3" aria-hidden />
-            {subscription?.plan.display_name}
-          </Badge>
-        ) : null}
+        <PlanBadges />
 
         {!isUserLoading && !hasName && (
           <RouterLink

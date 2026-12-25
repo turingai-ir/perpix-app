@@ -2,6 +2,7 @@ import { useNavigate, useParams } from "react-router";
 import { loadPageSafely } from "@/features/auth";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { movePlanPurchase } from "@/shared/lib/plan-purchase";
 import { isNativeCapacitor } from "@/shared/lib/platform";
 import { isSafeExternalUrl } from "@/shared/utils/safe-external-url";
 import { usePaymentStatus, useRetryPayment } from "./payment-queries";
@@ -36,6 +37,7 @@ export function usePaymentResult() {
           payment_url?: string | null;
           execution_uuid: string;
         }) => {
+          movePlanPurchase(paymentUuid, result.execution_uuid);
           const resultPath = `/payment/verify/${result.execution_uuid}`;
           if (!result.payment_url || !isSafeExternalUrl(result.payment_url)) {
             void loadPageSafely(resultPath);

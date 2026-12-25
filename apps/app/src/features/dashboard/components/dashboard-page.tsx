@@ -73,7 +73,6 @@ export const DashboardPage: FC = () => {
           isOnline={isOnline}
           isUserLoading={isUserLoading}
           isWalletLoading={isWalletLoading}
-          isSubscriptionLoading={isSubscriptionLoading}
           isWorking={isWorking}
         />
 

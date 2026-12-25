@@ -1,0 +1,166 @@
+/*
+ * The look of the user's plan. The app sets three attributes on <html>:
+ *  - data-plan-kind: free | caption | core | dual
+ *  - data-plan-tier: free | active | top
+ *  - data-surface="obsidian": the subscribers' deeper dark theme, which only counts while a plan is active
+ * Only colours change here: no blur, no layout. Without the attributes every token keeps its default.
+ * Text on `--plan-cta-gradient` is `--night-foreground`: every stop must keep 4.5:1 with it
+ * (test/plan-themes.test.mjs), so the light brand primitives are mixed with `--night`.
+ */
+:root {
+  --plan-accent: var(--primary);
+  --plan-cta-gradient: var(--brand-gradient);
+  /* Tint of the WebGL backdrop, which cannot read the mesh tokens: colour, amount (0..1) and brightness. */
+  --fluid-tint: var(--violet-brand);
+  --fluid-tint-amount: 0;
+  --fluid-dim: 1;
+}
+
+/* Derived once per theme scope, so a `.dark` part of a light page follows its own ramps. */
+:root,
+.dark {
+  --plan-accent-soft: color-mix(in oklch, var(--plan-accent) 12%, transparent);
+  --plan-ring: color-mix(in oklch, var(--plan-accent) 45%, transparent);
+  --plan-crown: var(--plan-accent);
+}
+
+[data-plan-kind="caption"],
+[data-plan-kind="caption"] .dark {
+  --plan-accent: var(--cyan-11);
+}
+[data-plan-kind="core"],
+[data-plan-kind="core"] .dark {
+  --plan-accent: var(--magenta-11);
+}
+[data-plan-kind="dual"],
+[data-plan-kind="dual"] .dark {
+  --plan-accent: var(--violet-11);
+}
+
+/* Gold only where it is tiny: the crown and hairlines. */
+[data-plan-tier="top"],
+[data-plan-tier="top"] .dark {
+  --plan-crown: var(--amber-11);
+  --plan-ring: color-mix(in oklch, var(--amber-9) 60%, transparent);
+}
+
+:root[data-plan-kind="caption"] {
+  --plan-cta-gradient: linear-gradient(
+    120deg,
+    var(--violet-brand),
+    var(--blue-brand) 45%,
+    color-mix(in oklch, var(--cyan-brand) 70%, var(--night))
+  );
+  --liquid-tint: var(--blue-brand);
+  --backdrop-mesh-1: color-mix(in oklch, var(--accent-blue) 44%, transparent);
+  --backdrop-mesh-2: color-mix(in oklch, var(--accent-sky) 66%, transparent);
+  --backdrop-mesh-3: color-mix(in oklch, var(--accent-teal) 34%, transparent);
+  --backdrop-mesh-4: color-mix(in oklch, var(--accent-violet) 24%, transparent);
+  --fluid-tint: var(--cyan-brand);
+  --fluid-tint-amount: 0.42;
+}
+:root[data-plan-kind="core"] {
+  --plan-cta-gradient: linear-gradient(
+    120deg,
+    color-mix(in oklch, var(--magenta-brand) 78%, var(--night)),
+    var(--violet-brand) 60%,
+    color-mix(in oklch, var(--violet-brand) 82%, var(--night))
+  );
+  /* As dark as the default violet, half way to the magenta above. */
+  --liquid-tint: color-mix(
+    in oklch,
+    var(--violet-brand) 50%,
+    color-mix(in oklch, var(--magenta-brand) 78%, var(--night))
+  );
+  --backdrop-mesh-1: color-mix(in oklch, var(--accent-pink) 64%, transparent);
+  --backdrop-mesh-2: color-mix(in oklch, var(--accent-violet) 40%, transparent);
+  --backdrop-mesh-3: color-mix(in oklch, var(--accent-violet) 52%, transparent);
+  --backdrop-mesh-4: color-mix(in oklch, var(--accent-pink) 30%, transparent);
+  --fluid-tint: var(--magenta-brand);
+  --fluid-tint-amount: 0.34;
+}
+:root[data-plan-kind="dual"] {
+  --plan-cta-gradient: linear-gradient(
+    120deg,
+    color-mix(in oklch, var(--magenta-brand) 78%, var(--night)),
+    var(--violet-brand) 42%,
+    var(--blue-brand) 72%,
+    color-mix(in oklch, var(--cyan-brand) 70%, var(--night))
+  );
+  --backdrop-mesh-1: color-mix(in oklch, var(--accent-pink) 60%, transparent);
+  --backdrop-mesh-2: color-mix(in oklch, var(--accent-sky) 64%, transparent);
+  --backdrop-mesh-3: color-mix(in oklch, var(--accent-violet) 50%, transparent);
+  --backdrop-mesh-4: color-mix(in oklch, var(--accent-blue) 34%, transparent);
+  --fluid-tint: var(--violet-brand);
+  --fluid-tint-amount: 0.22;
+}
+
+/* A slightly crisper top edge on the main button; warm on the highest plan. */
+:root[data-plan-tier="active"] {
+  --glass-brand-shine:
+    inset 0 1px 0 oklch(1 0 0 / 58%), inset 0 -1px 0 oklch(0 0 0 / 22%);
+}
+:root[data-plan-tier="top"] {
+  --glass-brand-shine:
+    inset 0 1px 0 color-mix(in oklch, var(--accent-gold) 80%, transparent),
+    inset 0 -1px 0 oklch(0 0 0 / 22%);
+}
+.dark[data-plan-tier="active"] {
+  --glass-brand-shine:
+    inset 0 1px 0 oklch(1 0 0 / 28%), inset 0 -1px 0 oklch(0 0 0 / 35%);
+}
+.dark[data-plan-tier="top"] {
+  --glass-brand-shine:
+    inset 0 1px 0 color-mix(in oklch, var(--accent-gold) 48%, transparent),
+    inset 0 -1px 0 oklch(0 0 0 / 35%);
+}
+
+/* Obsidian: near-black neutral surfaces with a silver light. Ends by itself when the plan does. */
+.dark[data-surface="obsidian"]:is(
+    [data-plan-tier="active"],
+    [data-plan-tier="top"]
+  ) {
+  --background: oklch(0.12 0.004 285);
+  --card: oklch(0.165 0.005 285);
+  --popover: oklch(0.2 0.006 285);
+  --muted: oklch(0.24 0.007 285);
+  --sidebar: var(--card);
+  --backdrop-mesh-1: color-mix(in oklch, var(--neutral-11) 16%, transparent);
+  --backdrop-mesh-2: color-mix(in oklch, var(--neutral-10) 14%, transparent);
+  --backdrop-mesh-3: color-mix(in oklch, var(--neutral-11) 10%, transparent);
+  --backdrop-mesh-4: color-mix(in oklch, var(--plan-accent) 10%, transparent);
+  --fluid-tint: var(--neutral-11);
+  --fluid-tint-amount: 0.9;
+  --fluid-dim: 0.55;
+}
+
+/*
+ * One light sweep over a subscriber's main button on hover: transform and opacity only, for a mouse, in the
+ * full visual tier, without reduced motion. A phone has no hover, so it never pays for it.
+ */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-fx="full"]:is([data-plan-tier="active"], [data-plan-tier="top"])
+    [data-slot="button"][data-variant="brand"] {
+    overflow: clip;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(calc(var(--motion-dir) * -100%));
+      background: linear-gradient(
+        100deg,
+        transparent 30%,
+        color-mix(in oklch, var(--night-foreground) 26%, transparent) 50%,
+        transparent 70%
+      );
+    }
+    &:hover::after {
+      opacity: 1;
+      transform: translateX(calc(var(--motion-dir) * 100%));
+      transition: transform 700ms var(--ease-out-quint);
+    }
+  }
+}

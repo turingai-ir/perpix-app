@@ -38,6 +38,10 @@
   --color-accent-gold: var(--accent-gold);
   --color-accent-orange: var(--accent-orange);
   --color-accent-sky: var(--accent-sky);
+  --color-plan: var(--plan-accent);
+  --color-plan-soft: var(--plan-accent-soft);
+  --color-plan-ring: var(--plan-ring);
+  --color-plan-crown: var(--plan-crown);
   --color-accent-blue: var(--accent-blue);
   --color-accent-rose: var(--accent-rose);
   --color-accent-emerald: var(--accent-emerald);
@@ -296,7 +300,7 @@
 /* Brand gradient hero glass with specular top sheen */
 @utility glass-brand {
   @apply glass;
-  background-image: var(--brand-gradient);
+  background-image: var(--plan-cta-gradient, var(--brand-gradient));
   color: var(--night-foreground);
   border-color: var(--glass-brand-border, oklch(1 0 0 / 26%));
   box-shadow:
@@ -353,6 +357,15 @@
 /* Dimming layer behind modal glass (dialog, sheet). */
 @utility glass-scrim {
   background-color: var(--liquid-scrim);
+}
+
+/* The ring around a subscriber's avatar; nothing for everyone else. */
+@utility plan-ring {
+  [data-plan-tier="active"] &,
+  [data-plan-tier="top"] & {
+    outline: 2px solid var(--plan-ring);
+    outline-offset: 2px;
+  }
 }
 
 /* A still, colourful field for glass to refract; content stays solid on top of it. */
@@ -495,6 +508,22 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --ease-spring: var(--spring-curve, var(--ease-out-quint));
   --animate-card-arrival: card-arrival 260ms var(--ease-out-quint) both;
+  /* A halo that opens once behind a new plan's crown and stays, faintly. */
+  --animate-plan-halo: plan-halo 900ms var(--ease-out-quint) both;
+
+  @keyframes plan-halo {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.6;
+      transform: none;
+    }
+  }
 
   @keyframes card-arrival {
     from {

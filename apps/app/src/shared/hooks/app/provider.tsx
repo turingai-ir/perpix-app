@@ -16,14 +16,18 @@ const CHROME_COLOR = { dark: "#08090d", light: "#f5f6fb" } as const;
 const themeAtom = selectAtom(globalAtom, (val) => val.theme);
 
 const resolveTheme = (theme: Theme): "light" | "dark" => {
+  if (theme === "obsidian") return "dark";
   if (theme !== "system") return theme;
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
 };
 
-const applyTheme = (resolved: "light" | "dark") => {
+const applyTheme = (theme: Theme) => {
+  const resolved = resolveTheme(theme);
   const root = window.document.documentElement;
+  if (theme === "obsidian") root.dataset.surface = theme;
+  else delete root.dataset.surface;
   root.classList.remove("light", "dark");
   root.classList.add(resolved);
   root.style.background = "var(--background)";
@@ -39,10 +43,10 @@ const AppContextProvider: FC<PropsWithChildren<AppProviderProps>> = ({
   const [myTheme] = useAtom(themeAtom);
 
   useEffect(() => {
-    applyTheme(resolveTheme(myTheme));
+    applyTheme(myTheme);
     if (myTheme !== "system") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => applyTheme(media.matches ? "dark" : "light");
+    const onChange = () => applyTheme(myTheme);
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, [myTheme]);
@@ -50,9 +54,7 @@ const AppContextProvider: FC<PropsWithChildren<AppProviderProps>> = ({
   const contextValue = useMemo(() => ({ apiHook: rqClient }), []);
 
   return (
-    <appContext.Provider value={contextValue}>
-      {children}
-    </appContext.Provider>
+    <appContext.Provider value={contextValue}>{children}</appContext.Provider>
   );
 };
 

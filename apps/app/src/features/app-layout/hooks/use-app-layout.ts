@@ -7,7 +7,7 @@ import { THEMES, type Theme } from "@/shared/utils/consts-only";
 import { readWebAppSettings, useUser } from "@/features/user";
 
 const isTheme = (value: unknown): value is Theme =>
-  value === THEMES.SYSTEM || value === THEMES.LIGHT || value === THEMES.DARK;
+  Object.values<unknown>(THEMES).includes(value);
 
 export function useAppLayout() {
   const setGlobal = useSetAtom(globalAtom);

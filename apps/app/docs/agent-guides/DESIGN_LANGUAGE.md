@@ -56,6 +56,7 @@ Change a colour by editing its **step**, never by adding a literal elsewhere. Co
 | Always-dark surfaces (composer, hero buttons, scrims over media) | `night`, `night-foreground` |
 | Always-dark glass widgets only | `accent-violet … accent-teal`, `on-accent` |
 | Charts | `chart-1 … chart-5` |
+| The user's plan (`<html data-plan-kind data-plan-tier>`, `plan-themes.css`) | `plan`, `plan-soft`, `plan-ring`, `plan-crown`, `--plan-cta-gradient`; `Badge variant="plan"`, `plan-ring` utility |
 | Brand (invariant) | `--brand-gradient`, `--*-brand` (logo colours) |
 
 Surface model (Apple grouped background): light = white `card` on tinted `background`; dark = `background` < `card` < `popover` by lightness (elevation).

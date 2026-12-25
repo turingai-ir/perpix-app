@@ -1,5 +1,6 @@
 /** GLSL for `FluidBackdrop`: a two-stage domain-warped pigment mesh with a cursor swirl. Colours live here
- * because a shader cannot read CSS tokens; `u_theme` blends the dark palette (0) into the light one (1). */
+ * because a shader cannot read CSS tokens; `u_theme` blends the dark palette (0) into the light one (1), and
+ * `u_tint*`/`u_dim` carry the `--fluid-*` tokens of the user's plan (plan-themes.css). */
 export const FLUID_VERTEX = `
 attribute vec2 a_position;
 void main() { gl_Position = vec4(a_position, 0.0, 1.0); }
@@ -12,6 +13,9 @@ uniform float u_time;
 uniform vec2 u_mouse;
 uniform float u_velocity;
 uniform float u_theme;
+uniform vec3 u_tint;
+uniform float u_tint_amount;
+uniform float u_dim;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 
@@ -84,6 +88,12 @@ void main() {
   lightCol = mix(vec3(0.87, 0.885, 0.935), lightCol, 0.42);
 
   vec3 col = mix(darkCol, lightCol, u_theme);
+  // The plan's colour changes the hue only: the brightness stays, so text on top keeps its contrast.
+  const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+  float luma = dot(col, LUMA);
+  vec3 hue = mix(vec3(1.0), u_tint / max(dot(u_tint, LUMA), 0.001), mix(1.0, 0.16, u_theme));
+  vec3 tinted = luma * hue / max(dot(hue, LUMA), 0.001);
+  col = mix(col, tinted, u_tint_amount) * u_dim;
   col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.014;
   gl_FragColor = vec4(col, 1.0);
 }

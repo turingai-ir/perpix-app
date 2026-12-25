@@ -23,6 +23,7 @@ import {
 } from "@/shared/components/route-loading";
 import { scheduleIdleRoutePreload } from "@/app/router/route-preload";
 import { PaymentRedirectPortal } from "@/features/payment";
+import { usePlanLook } from "@/features/pricing";
 import { AiTaskEventsProvider } from "@/features/ai-task-events";
 
 import { ShellPullRefresh } from "./shell-pull-refresh";
@@ -53,6 +54,7 @@ const AppLayoutOutlet: FC = () => {
 
 export const AppLayout: FC = () => {
   const { scrollAreaRef, userState } = useAppLayout();
+  usePlanLook();
 
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
