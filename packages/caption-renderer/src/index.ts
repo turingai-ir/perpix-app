@@ -3,6 +3,7 @@ export * from "./normalize";
 export * from "./animators";
 export * from "./roles";
 export * from "./words";
+export { textDirection, captionDirection } from "./caption-bidi";
 export * from "./renderer";
 export * from "./fonts";
 export * from "./samples";

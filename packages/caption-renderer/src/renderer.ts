@@ -1,3 +1,4 @@
+import { captionDirection } from "./caption-bidi";
 import type { Command } from "./display-list";
 import { evaluateFrame, type FrameWordInput } from "./frame-state";
 import { buildScene, type PageScene } from "./page-scene";
@@ -84,6 +85,9 @@ export class CaptionRenderer {
   private words: readonly CaptionWord[] = [];
   private gap: PageGap | null = null;
 
+  /** Which way the whole caption reads, so no page of it turns round on its own. */
+  private direction: "ltr" | "rtl" = "ltr";
+
   constructor(
     template: CaptionTemplate,
     private readonly measure: MeasureText = canvasTextMeasure,
@@ -107,6 +111,7 @@ export class CaptionRenderer {
   setWords(words: readonly CaptionWord[]) {
     if (words === this.words) return;
     this.words = words;
+    this.direction = captionDirection(words.map((word) => word.text));
     this.paginate();
     this.built = null;
   }
@@ -323,6 +328,7 @@ export class CaptionRenderer {
           height,
           this.measure,
           gap,
+          this.direction,
         ),
       };
     }

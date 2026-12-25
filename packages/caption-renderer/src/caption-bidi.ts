@@ -7,12 +7,25 @@ function firstLetterDirection(text: string): Direction | undefined {
   if (letter) return isRtl(letter) ? "rtl" : "ltr";
 }
 
-export function captionDirection(words: readonly string[]): Direction {
-  for (const word of words) {
+/**
+ * Which way a text reads. As its first letter says, except that a text which starts with a Latin word and is
+ * mostly Persian ("iPhone رو خریدم") reads right to left.
+ */
+export function textDirection(text: string): Direction {
+  let first: Direction | undefined;
+  let rtlLead = 0;
+  for (const word of text.split(/\s+/)) {
     const direction = firstLetterDirection(word);
-    if (direction) return direction;
+    if (!direction) continue;
+    first ??= direction;
+    rtlLead += direction === "rtl" ? 1 : -1;
   }
+  if (first === "rtl" || rtlLead > 0) return "rtl";
   return "ltr";
+}
+
+export function captionDirection(words: readonly string[]): Direction {
+  return textDirection(words.join(" "));
 }
 
 /** Visual order for separate Persian and Latin word runs on one caption line. */
@@ -28,12 +41,15 @@ export function visualWordOrder(
   };
 
   let previous = base;
+  // A number goes the way of the last letters before it (UAX#9 W2, W7 and N1).
+  let strong = base;
   let nextIndex = 0;
   for (let index = 0; index < words.length; index++) {
     const text = words[index];
+    const letters = firstLetterDirection(text);
+    if (letters) strong = letters;
     const direction =
-      firstLetterDirection(text) ??
-      (/\p{Number}/u.test(text) ? "ltr" : undefined);
+      letters ?? (/\p{Number}/u.test(text) ? strong : undefined);
     if (!direction) continue;
     const neutral = previous === direction ? direction : base;
     while (nextIndex < index) append(nextIndex++, neutral);

@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react.tsx",
-    "./offscreen": "./src/offscreen.ts"
+    "./offscreen": "./src/offscreen.ts",
+    "./bidi": "./src/caption-bidi.ts"
   },
   "scripts": {
     "typecheck": "tsrs -p tsconfig.json --noEmit",

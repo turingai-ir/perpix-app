@@ -151,8 +151,6 @@ export const layoutPage = ({
     template,
     height,
   );
-  const rtl = direction === "rtl";
-
   // Greedy line breaking on the measured widths.
   const space = fontSize * SPACE_RATIO;
   const reels = layout.safeZone === "reels" && height > width;
@@ -225,7 +223,8 @@ export const layoutPage = ({
         : base.text.align === "left"
           ? 0
           : free;
-    let cursor = rtl ? free - shift : shift;
+    // The template's left and right are the screen's, whichever way the words run.
+    let cursor = shift;
     const order = visualWordOrder(
       indices.map((index) => texts[index] ?? ""),
       direction,

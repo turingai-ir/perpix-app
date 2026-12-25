@@ -110,11 +110,15 @@ export const buildScene = (
   height: number,
   measure: MeasureText,
   gap?: PageGap | null,
+  /** Which way the whole caption reads; the page's own words say when it is not given. */
+  direction = captionDirection(page.words.map((word) => word.text)),
 ): PageScene => {
-  if (!gap) return sceneOf(template, page, width, height, measure, null);
+  const laidOut = (look: CaptionTemplate, around: PageGap | null) =>
+    sceneOf(look, page, width, height, measure, around, direction);
+  if (!gap) return laidOut(template, null);
   let current = template;
   for (let step = 0; step <= SHRINK_STEPS; step++) {
-    const scene = sceneOf(current, page, width, height, measure, gap);
+    const scene = laidOut(current, gap);
     if (scene.layout.gapFits) return scene;
     current = {
       ...current,
@@ -124,8 +128,15 @@ export const buildScene = (
       },
     };
   }
-  return sceneOf(template, page, width, height, measure, null);
+  return laidOut(template, null);
 };
+
+/** Sentence marks at the end of a word, which belong to the sentence and not to the word's own letters. */
+const END_MARKS = /[.!?…:;,]+$/;
+
+/** Whether the word after goes on in left-to-right letters, or digits, so a mark before it stays between them. */
+const goesOnLeftToRight = (next: CaptionWord | undefined) =>
+  next !== undefined && !isRtl(next.text) && /[\p{L}\p{N}]/u.test(next.text);
 
 const sceneOf = (
   template: CaptionTemplate,
@@ -134,11 +145,11 @@ const sceneOf = (
   height: number,
   measure: MeasureText,
   gap: PageGap | null,
+  direction: "ltr" | "rtl",
 ): PageScene => {
   const { base, emoji } = template;
   const { scale, fontSize } = pageMetrics(template, height);
   const stroke = base.stroke.width;
-  const direction = captionDirection(page.words.map((word) => word.text));
   const rtl = direction === "rtl";
   const hasChars = template.animators.some((x) => x.select.scope === "char");
   const margin = 60 * scale;
@@ -156,7 +167,12 @@ const sceneOf = (
     const font = `${italic ? "italic " : ""}${weight} ${size}px ${
       roleStyle.family ?? base.font.family
     }`;
-    const wordDirection = wordRtl ? "rtl" : "ltr";
+    // In a right-to-left sentence the mark after its last English word stands on the far left.
+    const marks =
+      rtl && !wordRtl && !goesOnLeftToRight(page.words[index + 1])
+        ? (END_MARKS.exec(word.text)?.[0] ?? "")
+        : "";
+    const wordDirection = wordRtl || marks ? "rtl" : "ltr";
     // Letter spacing would break the joined letters of Arabic script.
     const spacing = wordRtl ? 0 : base.text.letterSpacing * scale;
     const shown = (content: string) =>
@@ -185,12 +201,22 @@ const sceneOf = (
         width: widthOf(letter),
       }));
       w = letters.reduce((sum, letter) => sum + letter.width, 0);
+      // The pieces keep their reading order; only where the end marks stand changes.
+      const body = letters.length - marks.length;
+      const places = [
+        ...letters.slice(body).reverse(),
+        ...letters.slice(0, body),
+      ];
+      const restX = new Map<(typeof letters)[number], number>();
       let cursor = -w / 2;
-      pieces = letters.map((letter) => {
-        const piece = { ...letter, restX: cursor + letter.width / 2 };
+      for (const letter of places) {
+        restX.set(letter, cursor + letter.width / 2);
         cursor += letter.width;
-        return piece;
-      });
+      }
+      pieces = letters.map((letter) => ({
+        ...letter,
+        restX: restX.get(letter)!,
+      }));
     } else {
       w = widthOf(word.text);
       pieces = [{ text: shown(word.text), width: w, restX: 0 }];
@@ -204,7 +230,7 @@ const sceneOf = (
         startMs: word.startMs,
         w,
         h,
-        rtl,
+        rtl: wordRtl,
         scale,
         text: {
           text: shown(word.text),
