@@ -305,7 +305,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         timelineOpen
           ? timelinePanelHeight(lanesOf(clips).length)
           : document.objects.length > 0
-            ? 52
+            ? 48
             : 0
       }
     >

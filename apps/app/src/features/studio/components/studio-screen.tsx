@@ -77,7 +77,7 @@ export function StudioScreen({
   } else if (sideTray) {
     paddingBottom = "calc(env(safe-area-inset-bottom) + 12px)";
   } else if (fill && panel) {
-    paddingBottom = `calc(env(safe-area-inset-bottom) + 5rem + ${panelHeight + 8}px)`;
+    paddingBottom = `calc(env(safe-area-inset-bottom) + 4.5rem + ${panelHeight + 8}px)`;
   }
 
   return (
@@ -138,11 +138,11 @@ export function StudioScreen({
             : null),
         }}
         className={cn(
-          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+4.5rem)] md:px-inset-lg md:pt-[calc(env(safe-area-inset-top)+5.25rem)] short:pt-[calc(env(safe-area-inset-top)+3.75rem)]",
+          "min-h-0 flex-1 px-inset pt-[calc(env(safe-area-inset-top)+4rem)] md:px-inset-lg md:pt-[calc(env(safe-area-inset-top)+5.25rem)] short:pt-[calc(env(safe-area-inset-top)+3.75rem)]",
           sideDock && "pe-28!",
           sideTray && "pe-[calc(58%+1.5rem)]!",
           fill
-            ? "overflow-clip pb-[calc(env(safe-area-inset-bottom)+5rem)]"
+            ? "overflow-clip pb-[calc(env(safe-area-inset-bottom)+4.5rem)]"
             : "overflow-y-auto overscroll-contain pb-28 md:pb-inset-lg",
         )}
       >

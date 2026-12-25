@@ -36,7 +36,7 @@ function ActionTile({
         Boolean(disabled),
       )}
       className={cn(
-        "flex min-h-20 min-w-0 pressable cursor-pointer flex-col items-center justify-center gap-2 rounded-card bg-foreground/6 px-1 py-3 text-center text-footnote font-medium text-foreground focus-ring select-none active:bg-muted data-pressed:bg-primary/14 data-pressed:text-primary forced-colors:border forced-colors:border-[ButtonText] data-disabled:pointer-events-none data-disabled:opacity-45 hover-capable:hover:bg-muted [&_svg]:pointer-events-none [&_svg]:size-6 [&_svg]:shrink-0",
+        "flex min-h-16 min-w-0 pressable cursor-pointer flex-col items-center justify-center gap-2 rounded-card bg-foreground/6 px-1 py-2 text-center text-footnote font-medium text-foreground focus-ring select-none active:bg-muted data-pressed:bg-primary/14 data-pressed:text-primary forced-colors:border forced-colors:border-[ButtonText] data-disabled:pointer-events-none data-disabled:opacity-45 hover-capable:hover:bg-muted [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
         className,
       )}
       {...props}

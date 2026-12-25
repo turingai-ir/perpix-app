@@ -36,7 +36,7 @@ export function DesignPage() {
       aria-label={t("features.studio.back")}
       className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground/85 ring-1 ring-foreground/[0.08] transition-colors hover:bg-foreground/12 hover:text-foreground active:bg-foreground/16 pointer-coarse:size-touch"
     >
-      <ArrowRightIcon className="size-5 ltr:rotate-180" aria-hidden />
+      <ArrowRightIcon className="size-4 ltr:rotate-180" aria-hidden />
     </Link>
   );
 

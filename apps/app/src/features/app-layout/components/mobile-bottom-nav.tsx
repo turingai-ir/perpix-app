@@ -52,7 +52,7 @@ export const MobileBottomNav: FC = () => {
       value={active}
       variant="docked"
       position="fixed"
-      size="lg"
+      size="default"
       showLabels="always"
       aria-label={t("pages.app.layout.mobileNav.label")}
       className="lg:hidden [html[data-keyboard]_&]:hidden"
@@ -62,7 +62,7 @@ export const MobileBottomNav: FC = () => {
           <BottomNavigationItem
             key={key}
             value={href}
-            icon={<Icon aria-hidden />}
+            icon={<Icon aria-hidden className="[&_svg]:size-5" />}
             label={t(label)}
             onPointerDown={() => preloadRoute(href)}
             render={<RouterLink to={href} prefetch="intent" viewTransition />}
@@ -71,7 +71,7 @@ export const MobileBottomNav: FC = () => {
         {edition.hasPhoneMenu ? (
           <BottomNavigationItem
             value={MENU_VALUE}
-            icon={<MenuIcon aria-hidden />}
+            icon={<MenuIcon aria-hidden className="[&_svg]:size-5" />}
             label={t("pages.app.layout.sidebar.toggle.menu")}
             aria-expanded={appLayoutState.isSidebarOpen}
             onClick={() =>

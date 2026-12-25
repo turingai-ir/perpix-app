@@ -135,7 +135,7 @@ Liquid Glass rules:
 
 ## 7. Interaction [exists]
 
-- Touch targets: handled in `shared/ui` via `pointer-coarse:` (44 px default, matches Apple). Never hand-size targets.
+- Touch targets: handled in `shared/ui` via `pointer-coarse:` (40 px default, compact by the product owner's choice). Never hand-size targets.
 - Focus: `focus-visible:` ring only (`ring` token). Never remove outline without replacement.
 - Press feedback: subtle (`active:translate-y-px` pattern in `button.tsx`). Disabled = `opacity-50`, not a new colour.
 - Icon-only controls require `aria-label` (i18n). Async status uses polite live regions (toasts).

@@ -178,10 +178,11 @@
    */
   --spacing: 0.25rem;
   /*
-   * The touch scale, after Apple's HIG (44pt) and Material 3 (48dp): touch = 11 units (44px) for every control,
-   * touch-lg = 12 units (48px) for the main action of a screen. Bottom bars are 56px with 24px icons.
+   * Touch targets are deliberately compact (the studio is a dense tool): touch = 10 units (40px, the desktop
+   * default control) and touch-lg = 12 units (48px, the desktop large control). That clears WCAG 2.2 AA (24px)
+   * but is below Apple's 44px advice for the default size; a decision of the product owner, see perpix-ui-kit.
    */
-  --spacing-touch: 2.75rem;
+  --spacing-touch: 2.5rem;
   --spacing-touch-lg: 3rem;
   --spacing-inset-sm: 0.75rem;
   --spacing-inset: 1rem;
@@ -647,30 +648,9 @@
  * weak phone is not repainting idle scenes. Functional loops (spinners, cursor, progress) are kept;
  * opt another loop out with `data-keep-motion`.
  */
-[data-fx="lite"]
-  *:not(
-    .animate-spin,
-    .animate-blink-cursor,
-    [role="progressbar"],
-    [data-keep-motion],
-    [data-keep-motion] *
-  ),
-[data-fx="lite"]
-  *:not(
-    .animate-spin,
-    .animate-blink-cursor,
-    [role="progressbar"],
-    [data-keep-motion],
-    [data-keep-motion] *
-  )::before,
-[data-fx="lite"]
-  *:not(
-    .animate-spin,
-    .animate-blink-cursor,
-    [role="progressbar"],
-    [data-keep-motion],
-    [data-keep-motion] *
-  )::after {
+[data-fx="lite"] *:not(.animate-spin, .animate-blink-cursor, [role="progressbar"], [data-keep-motion], [data-keep-motion] *),
+[data-fx="lite"] *:not(.animate-spin, .animate-blink-cursor, [role="progressbar"], [data-keep-motion], [data-keep-motion] *)::before,
+[data-fx="lite"] *:not(.animate-spin, .animate-blink-cursor, [role="progressbar"], [data-keep-motion], [data-keep-motion] *)::after {
   animation-iteration-count: 1 !important;
 }
 

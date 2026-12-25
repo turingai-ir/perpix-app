@@ -1260,8 +1260,8 @@ describe("PerPix Component Audit - 6 Pillars", () => {
       );
       assert.match(
         theme,
-        /--spacing-touch:\s*2\.75rem/,
-        "theme.css must define --spacing-touch as 11 units (44px)",
+        /--spacing-touch:\s*2\.5rem/,
+        "theme.css must define --spacing-touch as 10 units (40px)",
       );
       assert.match(
         theme,

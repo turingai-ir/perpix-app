@@ -17,7 +17,7 @@ import { DockAction } from "./dock-action";
 
 /** Smaller icons than the dock under them: these act on a clip, the dock on the whole video. */
 const TOOL_CLASS =
-  "[&_svg:not([class*='size-'])]:size-5 pointer-coarse:[&_svg:not([class*='size-'])]:size-5";
+  "[&_svg:not([class*='size-'])]:size-4 pointer-coarse:[&_svg:not([class*='size-'])]:size-4";
 
 interface TimelineToolsProps {
   playhead: Playhead;
