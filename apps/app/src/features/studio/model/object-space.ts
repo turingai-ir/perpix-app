@@ -1,7 +1,12 @@
 import type { DesignObject } from "../objects/registry";
-import { poseAt } from "./animation/pose";
+import { REST_POSE, poseAt } from "./animation/pose";
+import { isLinked } from "./caption-link";
 
 type Point = [number, number];
+
+/** A caption moves with its video, so between the two the video's own animation changes nothing. */
+const moveTogether = (a: DesignObject, b: DesignObject) =>
+  isLinked(a) && a.videoId === b.id;
 
 /**
  * A function that takes a point in the pixels of object `from` (its own top-left is 0, 0) to the same place in
@@ -12,8 +17,8 @@ export function objectSpaceMap(
   to: DesignObject,
   time: number,
 ): (x: number, y: number) => Point {
-  const a = poseAt(from, time);
-  const b = poseAt(to, time);
+  const a = moveTogether(to, from) ? REST_POSE : poseAt(from, time);
+  const b = moveTogether(from, to) ? REST_POSE : poseAt(to, time);
   const fromAngle = (from.rotation * Math.PI) / 180;
   const toAngle = (-to.rotation * Math.PI) / 180;
   return (x, y) => {

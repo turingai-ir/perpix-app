@@ -2,7 +2,7 @@ import type { BaseObject } from "../../objects/base";
 import type { Effect } from "./animation";
 
 /** How far an animation has moved an object from where it rests. */
-interface Pose {
+export interface Pose {
   dx: number;
   dy: number;
   scale: number;

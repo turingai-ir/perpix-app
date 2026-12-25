@@ -15,6 +15,7 @@ const video = (patch: Partial<VideoObject> = {}) =>
     start: 0,
     duration: 10,
     offset: 0,
+    animation: {},
     ...patch,
   }) as unknown as VideoObject;
 
@@ -26,6 +27,7 @@ const caption = (patch: Record<string, unknown> = {}) =>
     start: 0,
     duration: 10,
     offset: 0,
+    animation: {},
     words: [{ text: "سلام", startMs: 0, endMs: 500 }],
     ...patch,
   }) as unknown as DesignObject;
@@ -65,6 +67,17 @@ describe("captions that follow a video", () => {
       ["v2", 4, 6, 4],
     ]);
     expect(captions[1]?.id).not.toBe("c1");
+  });
+
+  it("a cut leaves the entrance to the first part and the exit to the second", () => {
+    const fade = { preset: "fade", duration: 1, ease: "linear" } as const;
+    const animation = { in: fade, out: fade };
+    const draft = doc(video({ animation }), caption({ animation }));
+    splitObject("v1", 4, "v2")(draft);
+    for (const object of draft.objects) {
+      const first = object.id === "v1" || object.id === "c1";
+      expect(object.animation).toEqual(first ? { in: fade } : { out: fade });
+    }
   });
 
   it("cutting the caption cuts the video", () => {

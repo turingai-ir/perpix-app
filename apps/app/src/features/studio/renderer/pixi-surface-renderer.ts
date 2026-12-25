@@ -1,7 +1,7 @@
 import type { Application, FillGradient, ImageSource, Sprite } from "pixi.js";
 
 import { captionPreview } from "../objects/caption/caption-preview";
-import { poseAt } from "../model/animation/pose";
+import { shownPoseAt } from "../model/animation/shown-pose";
 import type { Background } from "../model/background";
 import type { LiveObjectOverride } from "../model/canvas-geometry";
 import { isVisibleAt } from "../model/timeline";
@@ -355,7 +355,9 @@ export async function createPixiSurfaceRenderer(
           override && override.id === object.id
             ? { ...object, ...override }
             : object;
-        const pose = playing ? poseAt(effective, time) : null;
+        const pose = playing
+          ? shownPoseAt(effective, currentObjects, time)
+          : null;
         const dx = pose?.dx ?? 0;
         const dy = pose?.dy ?? 0;
         const poseScale = pose?.scale ?? 1;

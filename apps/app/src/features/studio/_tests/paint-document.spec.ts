@@ -108,3 +108,26 @@ test("objects off their clip are skipped and the rest are drawn bottom first", a
   );
   expect(result.drawn).toEqual(["first", "second"]);
 });
+
+test("a caption comes in together with the video it follows", async ({
+  page,
+}) => {
+  const result = await paint(
+    page,
+    [
+      { id: "v", kind: "video", animation: effect("zoom") },
+      { id: "c", kind: "caption", videoId: "v", y: 300 },
+    ],
+    0.5,
+  );
+  // Half way in, both are at three quarters of their size, around the video's centre.
+  const scales = result.calls.filter((c) => c.name === "scale");
+  expect(scales.map((c) => c.args)).toEqual([
+    [0.75, 0.75],
+    [0.75, 0.75],
+  ]);
+  expect(result.alphas).toEqual([0.5, 0.5]);
+  expect(
+    result.calls.filter((c) => c.name === "translate").map((c) => c.args),
+  ).toContainEqual([100, 275]);
+});

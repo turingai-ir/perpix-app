@@ -9,6 +9,7 @@ import { prepareCaptionGaps } from "./caption-gaps";
 import { pendingLift } from "./caption-pending";
 import type { DesignDocument } from "./document";
 import { poseAt } from "./animation/pose";
+import { shownPoseAt } from "./animation/shown-pose";
 import { isVisibleAt } from "./timeline";
 import { DEFAULT_BACKGROUND, paintBackground } from "./background";
 
@@ -74,7 +75,7 @@ export function paintObjects(
   prepareCaptionGaps(objects, time, duration, allVisible);
   for (const object of objects) {
     if (!allVisible && !isVisibleAt(object, time, duration)) continue;
-    const pose = poseAt(object, time);
+    const pose = shownPoseAt(object, objects, time);
     painter.save();
     painter.globalAlpha = object.opacity * pose.opacity;
     painter.translate(

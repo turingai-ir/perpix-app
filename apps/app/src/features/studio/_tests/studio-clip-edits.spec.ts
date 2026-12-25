@@ -10,7 +10,11 @@ const edit = (page: Page, objects: object[], body: string) =>
   page.evaluate(
     async ([objects, body]) => {
       const edits = await import("/src/features/studio/model/clip-edits.ts");
-      const draft = { version: 2, duration: 10, objects };
+      const draft = {
+        version: 2,
+        duration: 10,
+        objects: objects.map((object) => ({ animation: {}, ...object })),
+      };
       new Function("edits", "draft", body)(edits, draft);
       return draft.objects as Clip[];
     },

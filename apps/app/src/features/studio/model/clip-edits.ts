@@ -20,6 +20,7 @@ export const canSplitAt = (object: DesignObject, time: number): boolean => {
 /**
  * Cuts the clip of `id` in two at `time`: the first part keeps the object, the second is a copy with `newId`,
  * just above it. A video's second part goes on from where the first stopped in its file, and so do its words.
+ * The entrance stays with the first part and the exit with the second, so nothing moves at the cut itself.
  */
 export const splitObject =
   (clipId: string, time: number, newId: string) => (draft: DesignDocument) => {
@@ -46,6 +47,12 @@ export const splitObject =
     object.duration = roundTime(at - object.start);
     draft.objects.splice(index + 1, 0, second);
     copyCaptions(draft, id, newId, index + 2);
+    // Read from the draft again: what was just put in it is only reached through it.
+    for (const part of draft.objects) {
+      const owner = subjectOf(draft.objects, part).id;
+      if (owner === id) delete part.animation.out;
+      else if (owner === newId) delete part.animation.in;
+    }
   };
 
 /** A copy of `id` with `newId`, just above it, and right after it on the timeline when there is room. */
