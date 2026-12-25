@@ -34,6 +34,8 @@ export const CLIP_COLORS: Record<string, string> = {
   text: "rgba(124, 58, 237, 0.72)",
   icon: "rgba(13, 148, 136, 0.72)",
   video: "#1e293b",
+  card: "rgba(180, 83, 9, 0.78)",
+  image: "rgba(2, 132, 199, 0.72)",
 };
 export const CLIP_FALLBACK = "#475569";
 export const CLIP_OUTLINE = "#ffffff";

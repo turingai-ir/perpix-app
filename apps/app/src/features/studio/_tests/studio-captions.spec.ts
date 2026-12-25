@@ -233,13 +233,13 @@ test("on a phone, the style sheet leaves the video in view, the dock stays compa
   // Nothing covers the caption while its look is picked.
   await expect(page.getByTestId("selection-frame")).toHaveCount(0);
 
-  // Closing style sheet leaves a compact dock (<= 5 actions) with the style, adding and editing even when deselected.
+  // Closing style sheet leaves a compact dock (<= 6 actions) with the style, the video's text, adding and editing even when deselected.
   await page.getByRole("button", { name: "تمام" }).click();
   await page.getByRole("figure").click({ position: { x: 4, y: 4 } });
   const dockButtons = page
     .getByRole("toolbar", { name: "ابزارهای ویدیو" })
     .getByRole("button");
-  expect(await dockButtons.count()).toBeLessThanOrEqual(5);
+  expect(await dockButtons.count()).toBeLessThanOrEqual(6);
   await expect(
     page.getByRole("button", { name: "زیرنویس", exact: true }),
   ).toBeVisible();

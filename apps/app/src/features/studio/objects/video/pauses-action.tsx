@@ -3,6 +3,7 @@ import { ScissorsIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { DockAction } from "../../components/dock-action";
+import { pausesOf } from "../../model/pauses";
 import { canDenoise } from "../../services/denoise-media";
 import { PausesPanel } from "./pauses-panel";
 import type { VideoObject } from "./video-model";
@@ -19,7 +20,7 @@ export function PausesAction({ designId, video, onSkip }: PausesActionProps) {
   const [open, setOpen] = useState(false);
   // It hears the sound with the noise remover's engine, so it runs where that does.
   if (!video.hasAudio || !canDenoise()) return null;
-  const on = Boolean(video.skips?.length);
+  const on = pausesOf(video).length > 0;
 
   return (
     <>
@@ -27,7 +28,6 @@ export function PausesAction({ designId, video, onSkip }: PausesActionProps) {
         icon={<ScissorsIcon aria-hidden />}
         label={t("features.studio.pauses.dock")}
         aria-label={t("features.studio.pauses.title")}
-        variant={on ? "tinted" : "plain"}
         aria-pressed={on}
         onClick={() => setOpen(true)}
       />

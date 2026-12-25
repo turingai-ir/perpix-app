@@ -8,11 +8,12 @@ import {
 } from "react";
 
 import { SearchIcon } from "@animateicons/react/lucide";
-import type { CaptionWord } from "@perpix/caption-renderer";
+import { captionDirection, type CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
+import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatCount } from "@/shared/utils/persian-format";
 import { ResponsivePanel } from "../../components/responsive-panel";
@@ -20,6 +21,7 @@ import { useKeyboardViewport } from "@/shared/hooks/use-keyboard-viewport";
 import type { Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
 import type { CaptionHighlight, CaptionObject } from "./caption-model";
+import { audibleWords } from "./audible-words";
 import { CaptionWordTools } from "./caption-word-tools";
 import {
   nudgeWord,
@@ -46,6 +48,8 @@ interface WordChipProps {
   emoji?: string;
   emphasis?: boolean;
   selected: boolean;
+  /** Cut from the video: struck through, as in «متن ویدیو», which is where it comes back. */
+  cut?: boolean;
   onPick: (index: number) => void;
 }
 
@@ -56,15 +60,17 @@ const WordChip = memo(function WordChip({
   emoji,
   emphasis,
   selected,
+  cut,
   onPick,
 }: WordChipProps) {
   return (
     <Button
       size="sm"
-      variant={selected ? "tinted" : "outline"}
-      className={
-        !selected && emphasis ? "border-primary/40 text-primary" : undefined
-      }
+      variant="outline"
+      className={cn(
+        !selected && emphasis && "border-primary/40 text-primary",
+        cut && "line-through opacity-50",
+      )}
       aria-pressed={selected}
       onClick={() => onPick(index)}
     >
@@ -125,6 +131,8 @@ export function CaptionEditPanel({
     () => overlayWords(words, highlight),
     [words, highlight],
   );
+  // The chips are the user's words: they run the caption's way, not the interface's.
+  const direction = captionDirection(words.map((item) => item.text));
   const needle = normalizeSearch(query);
   const visiblePhrases = useMemo(() => {
     if (!needle) return phrases;
@@ -135,6 +143,11 @@ export function CaptionEditPanel({
     );
   }, [phrases, displayWords, needle]);
   const word = displayWords[selected];
+  const skips = caption?.skips;
+  const heard = useMemo(
+    () => new Set(audibleWords([...words], skips)),
+    [words, skips],
+  );
 
   const seekWord = (index: number, startPlaying = false) => {
     const target = words[index];
@@ -252,7 +265,7 @@ export function CaptionEditPanel({
               </div>
             ) : null}
             <Button
-              variant="brand"
+              variant="tinted"
               onClick={() => {
                 void offerTerms();
                 onOpenChange(false);
@@ -312,7 +325,7 @@ export function CaptionEditPanel({
               >
                 {formatTime((words[from]?.startMs ?? 0) / 1000)}
               </Typography>
-              <div className="flex flex-wrap gap-1.5">
+              <div dir={direction} className="flex flex-wrap gap-1.5">
                 {displayWords.slice(from, to).map((item, offset) => (
                   <WordChip
                     key={from + offset}
@@ -321,6 +334,7 @@ export function CaptionEditPanel({
                     emoji={item.emoji}
                     emphasis={item.emphasis}
                     selected={from + offset === selected}
+                    cut={!heard.has(words[from + offset]!)}
                     onPick={selectWord}
                   />
                 ))}

@@ -30,7 +30,7 @@ export function ChoiceRow<T extends string | number>({
             key={choice.value}
             size="sm"
             className="flex-1"
-            variant={choice.value === value ? "tinted" : "plain"}
+            variant="plain"
             aria-pressed={choice.value === value}
             onClick={() => onChoose(choice.value)}
           >

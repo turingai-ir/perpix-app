@@ -12,7 +12,6 @@ import {
 } from "../objects/caption/caption-painter";
 import type { IconObject } from "../objects/icon/icon-model";
 import { definitionOf, type DesignObject } from "../objects/registry";
-import type { TextObject } from "../objects/text/text-model";
 import type { CaptionPageTarget } from "./design-canvas";
 import type { LiveObjectOverride } from "./play-surface";
 import { SelectionFloatingBar } from "./selection-floating-bar";
@@ -34,7 +33,7 @@ interface CanvasOverlayProps {
   onObjectChange: (object: DesignObject) => void;
   onLiveTransform: (override: LiveObjectOverride | null) => void;
   onEditText?: (id: string) => void;
-  onStyleText?: (text: TextObject) => void;
+  onStyleText?: (object: { id: string }) => void;
   onColorIcon?: (icon: IconObject) => void;
   onEditCaption?: (caption: CaptionObject) => void;
   onStyleCaption?: (caption: CaptionObject) => void;

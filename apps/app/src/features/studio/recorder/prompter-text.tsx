@@ -14,7 +14,7 @@ interface PrompterTextProps {
   script: string;
   size: TextSize;
   box: RefObject<HTMLElement | null>;
-  text: RefObject<HTMLParagraphElement | null>;
+  text: RefObject<HTMLDivElement | null>;
 }
 
 /** The script at the top of the screen, next to the lens, so the eyes stay near the camera. */
@@ -26,18 +26,22 @@ export function PrompterText({ script, size, box, text }: PrompterTextProps) {
       aria-label={t("features.studio.recorder.script")}
       tabIndex={0}
       data-testid="prompter"
-      className="mx-auto no-scrollbar h-2/5 w-full max-w-xl overflow-y-auto overscroll-contain rounded-card bg-night/65 px-inset pt-6 focus-ring short:h-1/2"
+      className="mx-auto no-scrollbar h-2/5 min-h-20 w-full max-w-xl shrink overflow-y-auto overscroll-contain rounded-card bg-night/65 px-inset pt-6 focus-ring short:h-1/2"
     >
-      <p
+      <div
         ref={text}
-        dir="auto"
         className={cn(
           "leading-relaxed font-bold wrap-break-word whitespace-pre-wrap text-night-foreground",
           SIZES[size],
         )}
       >
-        {script}
-      </p>
+        {script.split("\n").map((paragraph, index) => (
+          // Each paragraph takes its direction from its own words: Persian and English lines both read right.
+          <p key={index} dir="auto">
+            {paragraph || "\u00a0"}
+          </p>
+        ))}
+      </div>
       {/* Lets the last line come up to where the first one was read. */}
       <div aria-hidden className="h-full" />
     </section>

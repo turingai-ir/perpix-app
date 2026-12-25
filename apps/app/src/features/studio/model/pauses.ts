@@ -6,6 +6,7 @@ import {
   clipMediaEnd,
   clipTimeOf,
   playedUntil,
+  unionSpans,
   type Span,
 } from "./skips";
 import {
@@ -35,6 +36,8 @@ const LEVELS: Record<
 
 /** A cut that saves less than this is only a jump in the picture. */
 const WORTH = 0.12;
+/** A stretch kept between two cuts that is shorter than this is only a flicker, and goes too. */
+const SLIVER = 0.12;
 /** How close two times are to count as the same: half of the timeline's step. */
 const SAME = 0.05;
 
@@ -70,9 +73,21 @@ export function pausesBetween(
   ]);
 }
 
+/**
+ * The moment of its file a clip really runs to. A clip's length is kept to a tenth, so it ends a little short of it
+ * after a cut; the length of the stretch is rounded back up, or every change of what is left out would lose that
+ * little again.
+ */
+export const mediaEndOf = (video: VideoObject): number => {
+  const end = clipMediaEnd(video);
+  if (video.mediaDuration - end < TIME_STEP + 1e-6) return video.mediaDuration;
+  const whole = Math.ceil((end - video.offset) / TIME_STEP - 1e-3) * TIME_STEP;
+  return Math.min(video.mediaDuration, video.offset + whole);
+};
+
 /** The video with `skips` left out of the part of its file it covers; with none, that part whole again. */
 export function withSkips(video: VideoObject, skips: Span[]): VideoObject {
-  const end = Math.min(clipMediaEnd(video), video.mediaDuration);
+  const end = mediaEndOf(video);
   const played = playedUntil(skips, end) - playedUntil(skips, video.offset);
   // Down to a tenth: a longer clip would show the first moment of what is left out after it.
   const duration = Math.floor(played / TIME_STEP + 1e-6) * TIME_STEP;
@@ -84,15 +99,38 @@ export function withSkips(video: VideoObject, skips: Span[]): VideoObject {
 }
 
 /** What a level would do to a video: what it leaves out, and how much shorter that makes the clip. */
+/** What the pause trimmer left out: in a video with nothing cut from its text, all that is left out. */
+export const pausesOf = (video: VideoObject): Span[] =>
+  (video.cuts?.length ? video.pauses : video.skips) ?? [];
+
+/**
+ * The video with what the pause trimmer and the text cuts leave out; what is not given stays. `skips`, which
+ * everything that plays the video reads, is both together. Without text cuts it is stored as before them.
+ */
+export function composeSkips(
+  video: VideoObject,
+  change: { pauses?: Span[]; cuts?: Span[] },
+): VideoObject {
+  const pauses = change.pauses ?? pausesOf(video);
+  const cuts = change.cuts ?? video.cuts ?? [];
+  const skips = cuts.length ? unionSpans([...pauses, ...cuts], SLIVER) : pauses;
+  return {
+    ...withSkips(video, skips),
+    cuts: cuts.length > 0 ? cuts : undefined,
+    pauses: cuts.length > 0 && pauses.length > 0 ? pauses : undefined,
+  };
+}
+
 export function planPauses(
   video: VideoObject,
   speech: readonly Span[],
   level: PauseLevel,
 ) {
-  const end = Math.min(clipMediaEnd(video), video.mediaDuration);
-  const skips = pausesBetween(speech, video.offset, end, level);
-  const whole = withSkips(video, []);
-  const cut = withSkips(video, skips);
+  const skips = pausesBetween(speech, video.offset, mediaEndOf(video), level);
+  // Both keep what the user cut from the text: the figures are what the pauses alone change.
+  const whole = composeSkips(video, { pauses: [] });
+  const cut = composeSkips(video, { pauses: skips });
+  const current = pausesOf(video);
   return {
     level,
     skips,
@@ -100,19 +138,21 @@ export function planPauses(
     after: cut.duration,
     /** Whether the video is cut this way already. */
     applied:
-      skips.length > 0 && JSON.stringify(skips) === JSON.stringify(video.skips),
+      skips.length > 0 && JSON.stringify(skips) === JSON.stringify(current),
   };
 }
 export type PausePlan = ReturnType<typeof planPauses>;
 
 /**
- * Puts `next`, the same video with other `skips`, in its place. What starts after the video moves up with its end,
+ * Puts `next`, the same video with other `skips`, in its place (where it now starts, which skips never change). What starts after the video moves up with its end,
  * and a text or an icon over it stays with the words it was put on. One step to undo.
  */
-export const applySkips = (next: VideoObject) => (draft: DesignDocument) => {
-  const index = draft.objects.findIndex(({ id }) => id === next.id);
+export const applySkips = (changed: VideoObject) => (draft: DesignDocument) => {
+  const index = draft.objects.findIndex(({ id }) => id === changed.id);
   const before = draft.objects[index];
   if (before?.kind !== "video") return;
+  // One step may change several videos, and an earlier one moves the later ones.
+  const next = { ...changed, start: before.start };
   const oldStart = before.start;
   const oldEnd = endOf(before);
   const newEnd = endOf(next);

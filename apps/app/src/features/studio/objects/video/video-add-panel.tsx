@@ -67,7 +67,11 @@ export function VideoAddPanel({
       }
     >
       <div className="flex flex-col gap-block" aria-busy={busy}>
-        <Button disabled={busy} onClick={() => picker.current?.click()}>
+        <Button
+          variant="tinted"
+          disabled={busy}
+          onClick={() => picker.current?.click()}
+        >
           <SmartphoneIcon aria-hidden />
           {t("features.studio.video.fromDevice")}
         </Button>

@@ -223,6 +223,24 @@ test("changes made in a burst are sent once, and the next save moves on from the
   expect(coloured.color).toBe("#22c55e");
 });
 
+test("a reload opens what the server has, not the copy an earlier visit left on the device", async ({
+  page,
+}) => {
+  const { designs, saved } = await openEditor(page);
+  await addIcon(page, "heart");
+  await expect(page.locator("[data-save-status='saved']")).toBeVisible();
+  // Kept on the device a moment after the save; only then is there an old copy to be fooled by.
+  await page.waitForTimeout(800);
+
+  // Meanwhile the design is saved from another device.
+  Object.assign(designs[0]!, { revision: 7, document: { objects: [] } });
+  await page.reload();
+  await addIcon(page, "heart");
+  await expect.poll(() => saved.length).toBe(2);
+  expect(saved[1]?.revision).toBe(7);
+  expect(saved[1]?.document.objects).toHaveLength(1);
+});
+
 test("a save that fails says so and can be retried", async ({ page }) => {
   const { saved } = await openEditor(page, { save: 1 });
 
@@ -1248,7 +1266,7 @@ test("a design made by a newer editor is not opened and is never saved over", as
   page,
 }) => {
   const { saved } = await mockStudio(page, [
-    { uuid: "a", title: "پوستر", width: 1080, height: 1350, schema_version: 3 },
+    { uuid: "a", title: "پوستر", width: 1080, height: 1350, schema_version: 4 },
   ]);
   await page.goto("/studio/a");
 

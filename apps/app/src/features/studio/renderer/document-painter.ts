@@ -8,6 +8,7 @@ import {
 import { isVisibleAt } from "../model/timeline";
 import type { Painter } from "../objects/base";
 import { paintOf } from "../objects/painters";
+import { drawEpoch } from "../objects/draw-epoch";
 import type { DesignObject } from "../objects/registry";
 
 interface DocumentPainter {
@@ -91,7 +92,8 @@ export function createDocumentPainter(
   };
 
   const layerFor = (still: readonly DesignObject[], time: number) => {
-    const key = keyOf(still);
+    // A font or picture that arrived makes a layer drawn without it stale.
+    const key = `${drawEpoch()}:${keyOf(still)}`;
     return layers.find((layer) => layer.key === key) ?? build(key, still, time);
   };
 

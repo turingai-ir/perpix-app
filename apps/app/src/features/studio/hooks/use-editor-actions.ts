@@ -19,6 +19,7 @@ import {
   editPageWords,
   type EmojiPicks,
 } from "../objects/caption/caption-words";
+import { editHeard } from "../objects/caption/audible-words";
 import { withTiming, type DesignObject } from "../objects/registry";
 import { createTextObject, heightFor } from "../objects/text/text-model";
 import { mediaTimeAt, type VideoObject } from "../objects/video/video-model";
@@ -121,10 +122,10 @@ export function useEditorActions({
   };
 
   /** Leaves other parts out of a video; the playhead stays on the moment of the video it was on. */
-  const skipParts = (next: VideoObject) => {
+  const skipParts = (next: VideoObject, key?: string) => {
     playhead.pause();
     const before = document.objects.find((object) => object.id === next.id);
-    editing.skip(next);
+    editing.skip(next, key);
     if (before?.kind !== "video") return;
     const { time } = playhead;
     if (time <= before.start || time >= endOf(before)) return;
@@ -252,12 +253,8 @@ export function useEditorActions({
         object.kind === "caption" && object.id === captionId,
     );
     if (!caption) return;
-    const words = editPageWords(
-      caption.words,
-      startIndex,
-      count,
-      trimmed,
-      emojis,
+    const words = editHeard(caption.words, caption.skips, (heard) =>
+      editPageWords(heard, startIndex, count, trimmed, emojis),
     );
     replace({ ...caption, ...editedWords(caption, words) });
   };

@@ -28,14 +28,13 @@ export function CaptionProperties({
   return (
     <ToolbarGroup aria-label={t("features.studio.caption.label")}>
       <DockAction
-        variant="tinted"
+        variant="accent"
         icon={<NotebookPenIcon aria-hidden />}
         label={t("features.studio.caption.editShort")}
         aria-label={t("features.studio.caption.edit")}
         onClick={() => setEditing(true)}
       />
       <DockAction
-        variant="tinted"
         icon={<PaletteIcon aria-hidden />}
         label={t("features.studio.caption.style")}
         aria-label={t("features.studio.caption.style")}

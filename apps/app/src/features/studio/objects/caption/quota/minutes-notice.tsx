@@ -31,7 +31,7 @@ export function MinutesNotice({
           )}
         </Typography>
         {onUpgrade ? (
-          <Button size="sm" variant="tinted" onClick={onUpgrade}>
+          <Button size="sm" variant="glass" onClick={onUpgrade}>
             {t("features.studio.caption.quota.upgrade")}
           </Button>
         ) : null}

@@ -9,6 +9,7 @@ them without one of the reasons below.
 | -------------------------------- | ---------------------------------- | -------------------------------------------------------------------- |
 | Videos                           | OPFS (`media-store.ts`, `opfs.ts`) | App's own files (`native-media.ts`), which the system does not evict |
 | Drafts, thumbnails, export state | IndexedDB (`local-store.ts`)       | IndexedDB                                                            |
+| Brand kit (`brand-kit.ts`), fonts | IndexedDB, under `meta/`          | IndexedDB                                                            |
 
 `media-file.ts` reads either kind. `move-to-app-files.ts` moves videos an older app version left in OPFS, and removes
 the old copy only after the new one is proven equal.

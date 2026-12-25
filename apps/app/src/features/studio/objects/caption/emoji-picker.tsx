@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@perpix/ui/components/button";
+import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import { EMOJI_CATEGORIES } from "./emoji-choices";
 
@@ -52,10 +53,10 @@ export function EmojiStrip({
               aria-selected={selected}
               aria-label={category.label}
               title={category.label}
-              variant={selected ? "tinted" : "ghost"}
+              variant="ghost"
               size="icon-xs"
               shape="pill"
-              className="shrink-0 text-base"
+              className={cn("shrink-0 text-base", selected && "selected-state")}
               onClick={() => setActiveId(category.id)}
             >
               {category.icon}
@@ -71,7 +72,7 @@ export function EmojiStrip({
           <Button
             key={emoji}
             type="button"
-            variant={emoji === value ? "tinted" : "plain"}
+            variant="plain"
             size="icon-sm"
             className="w-full text-title-3"
             aria-pressed={emoji === value}
@@ -106,9 +107,9 @@ export function EmojiPicker({
     <div className="flex flex-col gap-group">
       <div className="flex gap-group">
         <Button
-          variant={value ? "tinted" : "outline"}
+          variant="outline"
           size="sm"
-          className="flex-1"
+          className={cn("flex-1", value && "selected-state")}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >

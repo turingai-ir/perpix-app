@@ -112,9 +112,9 @@ export function ResponsivePanel({
         initialFocus={initialFocus}
         closeLabel={label}
         scrim={!keepsCanvas}
+        detent={detent === "tall" ? "full" : "partial"}
         style={detent === "half" ? { maxHeight: HALF_SHEET_HEIGHT } : undefined}
         className={cn(
-          "bottom-[var(--kb-inset,0px)]",
           detent === "tall" &&
             "h-[min(90dvh,calc(var(--vv-h,100dvh)*0.9))] max-h-[min(90dvh,calc(var(--vv-h,100dvh)*0.9))]",
         )}

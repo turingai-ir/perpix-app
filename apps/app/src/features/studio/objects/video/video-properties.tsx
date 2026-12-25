@@ -108,7 +108,7 @@ export function VideoProperties({
       {object.hasAudio && !captioned ? (
         <>
           <DockAction
-            variant="tinted"
+            variant="accent"
             icon={<CaptionsIcon aria-hidden />}
             label={t("features.studio.caption.auto")}
             onClick={() => setCaptioning(true)}
@@ -127,7 +127,7 @@ export function VideoProperties({
       <DockAction
         icon={<MoveIcon aria-hidden />}
         label={t("features.studio.video.moveShort")}
-        variant={moving ? "tinted" : "plain"}
+        variant="plain"
         aria-pressed={moving}
         aria-label={t("features.studio.video.move")}
         onClick={onToggleMove}
@@ -142,7 +142,7 @@ export function VideoProperties({
               ? "features.studio.video.soundOn"
               : "features.studio.video.mute",
           )}
-          variant={muted ? "tinted" : "plain"}
+          variant="plain"
           aria-pressed={muted}
           aria-label={t("features.studio.video.mute")}
           onClick={() => onChange({ volume: muted ? 1 : 0 })}

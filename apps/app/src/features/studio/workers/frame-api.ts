@@ -9,6 +9,8 @@ export interface FrameRequest {
   time: number;
   /** The longest side of the picture to make; the design is drawn smaller to fit. */
   maxSide: number;
+  /** The fonts the design draws with that the worker does not have, by family, as the font files' bytes. */
+  fonts?: Record<string, ArrayBuffer>;
 }
 
 /** What the render worker offers. The `ImageBitmap` is transferred to the caller, not copied. */

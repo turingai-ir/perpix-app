@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import { toast } from "@perpix/ui/components/toast";
 import { SubscriptionNudge, usePricingFeature } from "@/features/pricing";
@@ -30,6 +30,8 @@ import { CaptionStylePanel } from "../objects/caption/caption-style-panel";
 import { useStylePreview } from "../objects/caption/use-style-preview";
 import { useCaptionNudge } from "../objects/caption/quota/use-caption-nudge";
 import type { IconObject } from "../objects/icon/icon-model";
+import { CardEditPanel } from "../objects/card/card-edit-panel";
+import type { CardObject } from "../objects/card/card-model";
 import { TextAppearancePanel } from "../objects/text/text-appearance-panel";
 import type { TextObject } from "../objects/text/text-model";
 import type { CaptionPageTarget } from "./design-canvas";
@@ -50,6 +52,13 @@ import { HALF_SHEET_HEIGHT } from "./responsive-panel";
 import { StudioScreen } from "./studio-screen";
 import { TimelinePanel } from "./timeline-panel";
 import { TimingPanel } from "./timing-panel";
+import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
+
+const BrandPanel = lazy(() =>
+  import("./brand/brand-panel").then((module) => ({
+    default: module.BrandPanel,
+  })),
+);
 
 interface DesignEditorProps {
   design: Design;
@@ -114,6 +123,9 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [movingId, setMovingId] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
+  /** Kept in place after the first use, so the panel can also animate away. */
+  const [brandUsed, setBrandUsed] = useState(false);
+  if (adding === "brand" && !brandUsed) setBrandUsed(true);
 
   const {
     uncaptionedVideos,
@@ -161,6 +173,11 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     (object): object is TextObject =>
       object.kind === "text" && object.id === stylingTextId,
   );
+  // A card's look and words open the same way a text's do.
+  const editingCard = document.objects.find(
+    (object): object is CardObject =>
+      object.kind === "card" && object.id === stylingTextId,
+  );
   const coloringIcon = document.objects.find(
     (object): object is IconObject =>
       object.kind === "icon" && object.id === coloringIconId,
@@ -203,6 +220,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       onBackdropPointerDown={deselect}
       action={
         <EditorActions
+          isEmpty={document.objects.length === 0}
           status={editing.status}
           onRetry={editing.retry}
           canUndo={editing.canUndo}
@@ -229,6 +247,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           onSwap={swap}
           onChange={replace}
           onSkip={skipParts}
+          onUndo={undo}
           onAddVideo={() => openAddPanel("video")}
           onAutoCaption={(video) => {
             // Named by selecting it only when there is another it could be; the frame would cover the picture.
@@ -395,6 +414,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         designId={design.uuid}
         canvas={design}
         timing={addTiming}
+        total={document.duration}
         onCreate={create}
         background={document.background}
         onBackgroundChange={editing.changeBackground}
@@ -504,6 +524,24 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
               key && `${key}:${stylingText.id}`,
             )
           }
+        />
+      ) : null}
+      {brandUsed ? (
+        <Suspense fallback={<LazyModalFallback />}>
+          <BrandPanel
+            open={adding === "brand"}
+            onOpenChange={(open) => setAdding(open ? "brand" : null)}
+            canvas={design}
+            objects={document.objects}
+            onEdit={editing.edit}
+          />
+        </Suspense>
+      ) : null}
+      {editingCard ? (
+        <CardEditPanel
+          card={editingCard}
+          onClose={() => setStylingTextId(null)}
+          onChange={replace}
         />
       ) : null}
       {coloringIcon ? (

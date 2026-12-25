@@ -38,11 +38,12 @@ export function CollapsedTransport({
     <div
       dir="ltr"
       data-testid="collapsed-transport"
-      className="flex w-full items-center gap-2 rounded-panel glass px-2 py-2 sm:gap-3 sm:px-3"
+      data-glass
+      className="flex w-full items-center gap-2 rounded-full glass px-2 py-2 sm:gap-3 sm:px-3"
     >
       <Button
         size="icon-sm"
-        variant="tinted"
+        variant="glass"
         shape="pill"
         className="shrink-0"
         aria-label={t(
@@ -78,7 +79,7 @@ export function CollapsedTransport({
       <PlaybackSpeedButton playhead={playhead} />
       <Button
         size="icon-sm"
-        variant={timelineOpen ? "tinted" : "ghost"}
+        variant="ghost"
         shape="pill"
         className="shrink-0"
         aria-label={t("features.studio.timeline.toggle")}

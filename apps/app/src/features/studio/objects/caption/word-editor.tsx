@@ -14,6 +14,7 @@ import {
 
 import type { CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
+import { cn } from "@perpix/ui/lib/utils";
 import { Input } from "@perpix/ui/components/input";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
@@ -119,7 +120,8 @@ function PlayWordButton({
   const playing = usePlaying(playhead);
   return (
     <Button
-      variant={playing ? "tinted" : "outline"}
+      variant="outline"
+      className={cn(playing && "selected-state")}
       size="icon"
       aria-label={t(
         playing
@@ -167,6 +169,7 @@ export function WordEditor({
         </Button>
         <Input
           className="h-9 flex-1"
+          dir="auto"
           aria-label={t("features.studio.caption.word", {
             number: formatCount(index + 1),
           })}
@@ -201,7 +204,7 @@ export function WordEditor({
 
       <div className="flex items-center gap-1.5">
         <Button
-          variant={word.emphasis ? "tinted" : "outline"}
+          variant="outline"
           size="sm"
           className="flex-1 gap-1.5"
           aria-pressed={word.emphasis === true}
@@ -212,9 +215,12 @@ export function WordEditor({
         </Button>
         <div className="flex flex-1 items-center gap-1">
           <Button
-            variant={word.emoji || emojiOpen ? "tinted" : "outline"}
+            variant="outline"
             size="sm"
-            className="flex-1 gap-1.5"
+            className={cn(
+              "flex-1 gap-1.5",
+              (word.emoji || emojiOpen) && "selected-state",
+            )}
             aria-expanded={emojiOpen}
             onClick={() => {
               setEmojiOpen((open) => !open);
@@ -236,9 +242,12 @@ export function WordEditor({
           ) : null}
         </div>
         <Button
-          variant={timingOpen ? "tinted" : "outline"}
+          variant="outline"
           size="icon-sm"
-          className="[html[data-keyboard]_&]:hidden"
+          className={cn(
+            "[html[data-keyboard]_&]:hidden",
+            timingOpen && "selected-state",
+          )}
           aria-expanded={timingOpen}
           aria-label={t("features.studio.caption.exactTiming")}
           title={t("features.studio.caption.exactTiming")}

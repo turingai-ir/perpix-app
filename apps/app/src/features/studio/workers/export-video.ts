@@ -25,6 +25,7 @@ import {
   QUALITY_MAX_SIDE,
 } from "../model/export-quality";
 import { registerFonts } from "../objects/caption/font-registry";
+import { registerImages } from "../objects/image/image-registry";
 import { loadPainterResources } from "../objects/painters";
 import { createDocumentPainter } from "../renderer/document-painter";
 import type { ExportRequest, ExportResult } from "./export-api";
@@ -114,6 +115,7 @@ export async function exportVideo(
 
   await registerFonts(request.fonts);
   await loadPainterResources();
+  await registerImages(request.document.objects);
   const canvas = new OffscreenCanvas(plan.width, plan.height);
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) throw new ExportUnsupported();

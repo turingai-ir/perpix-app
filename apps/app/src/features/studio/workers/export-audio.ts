@@ -7,7 +7,7 @@ import {
 
 import { cleanKey } from "../model/clean-sound";
 import type { DesignDocument } from "../model/document";
-import { straightClips } from "../model/skips";
+import { straightClips, type Piece } from "../model/skips";
 import { endOf } from "../model/timeline";
 import type { VideoObject } from "../objects/video/video-model";
 import { openVideo } from "../services/media-input";
@@ -25,7 +25,7 @@ export const MIX_CHANNELS = 2;
 const CHUNK = MIX_RATE;
 
 interface Clip {
-  video: VideoObject;
+  video: Piece<VideoObject>;
   openFeed: (from: number, to: number) => AudioFeed;
   reader: ClipReader | null;
 }
@@ -96,6 +96,8 @@ export async function createAudioMixer(
         video.offset + (first / MIX_RATE - video.start),
         video.offset + video.duration,
         video.volume,
+        MIX_RATE,
+        { in: video.fadeIn, out: video.fadeOut },
       );
       await clip.reader.addInto(mix, first - mixed, last - first);
       if (last < mixed + count) clip.reader.close();

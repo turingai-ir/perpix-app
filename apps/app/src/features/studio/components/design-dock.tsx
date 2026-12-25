@@ -1,6 +1,9 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useRef,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -24,8 +27,16 @@ import { useMediaStatus } from "../objects/video/use-media-status";
 import { VideoRecoveryAction } from "../objects/video/video-recovery-action";
 import { DenoiseAction } from "../objects/video/denoise-action";
 import { PausesAction } from "../objects/video/pauses-action";
+import { TextEditAction } from "../objects/video/text-edit/text-edit-action";
 import { DockAction } from "./dock-action";
 import { ObjectDock } from "./object-dock";
+import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
+
+const TextEditPanel = lazy(() =>
+  import("../objects/video/text-edit/text-edit-panel").then((module) => ({
+    default: module.TextEditPanel,
+  })),
+);
 
 interface DesignDockProps {
   designId: string;
@@ -37,8 +48,9 @@ interface DesignDockProps {
   playhead: Playhead;
   onSwap: (oldId: string, object: DesignObject) => void;
   onChange: (object: DesignObject, key?: string) => void;
-  /** Leaves other parts out of a video (its pauses). */
-  onSkip: (video: VideoObject) => void;
+  /** Leaves other parts out of a video (its pauses, or words cut from its text). */
+  onSkip: (video: VideoObject, key?: string) => void;
+  onUndo: () => void;
   onAddVideo: () => void;
   onAutoCaption: (video: VideoObject) => void;
   onStyleCaption: (caption: CaptionObject) => void;
@@ -52,6 +64,9 @@ interface DesignDockProps {
   /** Omits outer toolbar glass when unified inside the bottom editor tray. */
   embedded?: boolean;
 }
+
+/** The kinds that have their own dock on a phone, once selected. */
+const OWN_DOCK = new Set<string>(["text", "icon", "card", "image"]);
 
 const NOOP_UNSUBSCRIBE = () => {};
 
@@ -100,10 +115,38 @@ function useDockContext(
 }
 
 /**
+ * The dock and the video's text sheet. The sheet is kept beside the dock, not in it: picking a word moves the
+ * playhead, which can change what the dock shows.
+ */
+export function DesignDock(props: DesignDockProps) {
+  const [textOpen, setTextOpen] = useState(false);
+  return (
+    <>
+      <DockTools {...props} onOpenText={() => setTextOpen(true)} />
+      {textOpen ? (
+        <Suspense fallback={<LazyModalFallback />}>
+          <TextEditPanel
+            designId={props.designId}
+            canvas={props.canvas}
+            objects={props.objects}
+            playhead={props.playhead}
+            onSkip={props.onSkip}
+            onUndo={props.onUndo}
+            onWriteWords={props.onAutoCaption}
+            onClose={() => setTextOpen(false)}
+          />
+        </Suspense>
+      ) : null}
+    </>
+  );
+}
+
+/**
  * Context-aware thumb dock: the next step for the video on screen, then adding and editing. Only re-renders when dock mode or target objects change,
  * avoiding 10Hz playhead re-renders during playback.
  */
-export function DesignDock({
+function DockTools({
+  onOpenText,
   designId,
   canvas,
   objects,
@@ -124,7 +167,7 @@ export function DesignDock({
   onOpenAdd,
   onOpenEdit,
   embedded = false,
-}: DesignDockProps) {
+}: DesignDockProps & { onOpenText: () => void }) {
   const { t } = useAppTranslate();
   const context = useDockContext(objects, selectedId, playhead, duration);
   const toolbarVariant = embedded ? "plain" : "glass";
@@ -146,7 +189,7 @@ export function DesignDock({
   );
 
   const { selected } = context;
-  if (!md && (selected?.kind === "text" || selected?.kind === "icon")) {
+  if (!md && selected && OWN_DOCK.has(selected.kind)) {
     return (
       <ObjectDock
         object={selected}
@@ -176,7 +219,7 @@ export function DesignDock({
           onSwap={onSwap}
         />
         <DockAction
-          variant="tinted"
+          variant="accent"
           icon={<CaptionsIcon aria-hidden />}
           label={t("features.studio.caption.style")}
           onClick={() => onStyleCaption(caption)}
@@ -186,6 +229,7 @@ export function DesignDock({
           video={context.activeVideo}
           onChange={(patch) => onChange({ ...context.activeVideo!, ...patch })}
         />
+        <TextEditAction video={context.activeVideo} onOpen={onOpenText} />
         <PausesAction
           key={context.activeVideo.id}
           designId={designId}
@@ -207,6 +251,7 @@ export function DesignDock({
         onAutoCaption={onAutoCaption}
         onDenoise={(patch) => onChange({ ...context.activeVideo!, ...patch })}
         onSkip={onSkip}
+        onOpenText={onOpenText}
         toolbarVariant={toolbarVariant}
         commonTools={commonTools}
       />
@@ -219,7 +264,7 @@ export function DesignDock({
       aria-label={t("features.studio.editor.tools")}
     >
       <DockAction
-        variant="tinted"
+        variant="accent"
         icon={<VideoIcon aria-hidden />}
         label={t("features.studio.editor.addVideo")}
         onClick={onAddVideo}
@@ -237,6 +282,7 @@ function UncaptionedVideoDock({
   onAutoCaption,
   onDenoise,
   onSkip,
+  onOpenText,
   toolbarVariant = "glass",
   commonTools,
 }: {
@@ -247,6 +293,7 @@ function UncaptionedVideoDock({
   onAutoCaption: (video: VideoObject) => void;
   onDenoise: (patch: { denoise: boolean }) => void;
   onSkip: (video: VideoObject) => void;
+  onOpenText: () => void;
   toolbarVariant?: "glass" | "plain";
   commonTools: ReactNode;
 }) {
@@ -282,6 +329,7 @@ function UncaptionedVideoDock({
             video={video}
             onChange={onDenoise}
           />
+          <TextEditAction video={video} onOpen={onOpenText} />
           <PausesAction
             key={video.id}
             designId={designId}

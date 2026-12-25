@@ -13,6 +13,8 @@ export interface MockDesign {
   expire_at?: string;
   /** What the server has saved; an empty design when left out. */
   document?: Record<string, unknown>;
+  /** Goes up with every save; 1 unless a test says otherwise. */
+  revision?: number;
 }
 
 const NOW = () => new Date().toISOString();
@@ -27,7 +29,7 @@ const full = (design: MockDesign) => ({
   ...summary(design),
   document: design.document ?? {},
   schema_version: design.schema_version ?? 1,
-  revision: 1,
+  revision: design.revision ?? 1,
 });
 
 export interface Failures {
@@ -106,16 +108,14 @@ export async function mockStudio(
       }
       const save = request.postDataJSON() as {
         document: Record<string, unknown>;
+        schema_version: number;
         revision: number;
       };
       saved.push(save);
-      return route.fulfill({
-        json: {
-          ...full(design),
-          document: save.document,
-          revision: save.revision + 1,
-        },
-      });
+      design.document = save.document;
+      design.schema_version = save.schema_version;
+      design.revision = save.revision + 1;
+      return route.fulfill({ json: full(design) });
     }
     if (method === "PATCH" && body) {
       design.title = body.title;

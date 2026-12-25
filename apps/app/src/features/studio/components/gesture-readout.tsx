@@ -29,7 +29,7 @@ export function GestureReadout({ handle }: { handle: Ref<ReadoutHandle> }) {
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-1 z-10 flex justify-center">
-      <output className="rounded-full glass px-3 py-0.5 text-caption text-foreground tabular-nums">
+      <output className="rounded-full glass-flat px-3 py-0.5 text-caption text-foreground tabular-nums">
         {value.start === undefined
           ? t("features.studio.timeline.readoutLength", { length })
           : t("features.studio.timeline.readoutSpan", {

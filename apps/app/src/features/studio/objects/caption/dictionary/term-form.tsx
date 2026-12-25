@@ -87,7 +87,7 @@ export function TermForm() {
           }}
         />
       </div>
-      <Button type="submit" variant="brand" loading={save.isPending}>
+      <Button type="submit" variant="glass" loading={save.isPending}>
         {t("features.studio.caption.dictionary.add")}
       </Button>
     </form>

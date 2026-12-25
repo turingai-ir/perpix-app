@@ -3,10 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { FetchHttpError } from "@/shared/utils/custom-fetch/fetch-errors";
 import { HttpStatus } from "@/shared/utils";
-import {
-  DOCUMENT_SCHEMA_VERSION,
-  type DesignDocument,
-} from "../model/document";
+import { versionOf, type DesignDocument } from "../model/document";
 import { saveDesign } from "../services/designs";
 import { clearDraft, saveDraft } from "../storage/draft";
 import { localStore } from "../storage/local-store";
@@ -57,7 +54,7 @@ export function useDesignAutosave({
         try {
           const saved = await saveDesign(uuid, {
             document,
-            schema_version: DOCUMENT_SCHEMA_VERSION,
+            schema_version: versionOf(document),
             revision: revisionRef.current,
           });
           revisionRef.current = saved.revision;

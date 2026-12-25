@@ -61,7 +61,7 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
       footer={
         <div className="flex w-full flex-col gap-2 sm:flex-row-reverse">
           <Button
-            variant="brand"
+            variant="tinted"
             className="gap-2 sm:flex-1"
             disabled={busy}
             onClick={() =>

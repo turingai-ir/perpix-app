@@ -42,6 +42,12 @@ export const videoObjectSchema = baseObjectSchema.extend({
   offset: z.number().min(0).default(0),
   /** What is left out of the video (the pauses in its speech), as stretches of its file, in order. */
   skips: skipsSchema.optional(),
+  /** What the user cut from the video's text. `skips` holds it too; see `model/pauses`. */
+  cuts: skipsSchema.optional(),
+  /** What the pause trimmer left out, kept apart only while there are text cuts. */
+  pauses: skipsSchema.optional(),
+  /** Every other stretch between cuts is drawn a little closer, so a jump in the picture reads as an edit. */
+  punch: z.boolean().optional(),
   hasAudio: z.boolean().default(false),
   /** 0 is silent, 1 is as recorded. */
   volume: z.number().min(0).max(1).default(1),
@@ -117,6 +123,9 @@ export const restoreVideo = (object: VideoObject): VideoObject => {
   return {
     ...object,
     skips: undefined,
+    cuts: undefined,
+    pauses: undefined,
+    punch: undefined,
     start,
     offset,
     duration: roundTime(object.mediaDuration - offset),

@@ -102,6 +102,8 @@ export interface AddPanelProps<T extends KindedObject> {
   canvas: CanvasSize;
   /** When the object should appear and for how long: from the playhead, for as long as there is room. */
   timing: Timing;
+  /** How long the design runs, for an object that should not make it longer. */
+  total?: number;
   onCreate: (object: T) => void;
 }
 

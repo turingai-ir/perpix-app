@@ -1,3 +1,5 @@
+import { textDirection } from "@perpix/caption-renderer/bidi";
+
 /** The space one line takes, as a multiple of the font size. */
 export const LINE_HEIGHT = 1.5;
 export const FONT_NAME = "Dastkhat";
@@ -18,14 +20,8 @@ export const fontOf = (
   return `${weight} ${fontSize}px ${family}`;
 };
 
-const RTL_LETTER = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
-const ANY_LETTER = /\p{L}/u;
-
-/** Whether the text reads right to left: decided by its first letter, as a browser would. */
-export const isRtl = (text: string): boolean => {
-  const first = [...text].find((char) => ANY_LETTER.test(char));
-  return first !== undefined && RTL_LETTER.test(first);
-};
+/** Whether the text reads right to left, by the same rule as the captions. */
+export const isRtl = (text: string): boolean => textDirection(text) === "rtl";
 
 /**
  * Breaks `text` into lines no wider than `maxWidth`, at spaces. A new line in the text stays a new line, and a

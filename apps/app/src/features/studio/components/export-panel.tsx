@@ -182,7 +182,7 @@ export function ExportPanel({
           </>
         ) : (
           <Button
-            variant="brand"
+            variant="tinted"
             onClick={onStart}
             disabled={noQuality || gate.spent}
           >
@@ -320,7 +320,7 @@ export function ExportPanel({
                         {EXPORT_FPS_CHOICES.map((choice) => (
                           <Button
                             key={choice}
-                            variant={fps === choice ? "tinted" : "plain"}
+                            variant="plain"
                             aria-pressed={fps === choice}
                             className="flex-1"
                             onClick={() => onFpsChange(choice)}

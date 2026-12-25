@@ -293,9 +293,7 @@ export function AutoCaptionPanel({
                         key={candidate.id}
                         size="sm"
                         shape="pill"
-                        variant={
-                          candidate.id === video.id ? "tinted" : "outline"
-                        }
+                        variant="outline"
                         aria-pressed={candidate.id === video.id}
                         className="shrink-0"
                         onClick={() => onSelectVideo(candidate)}

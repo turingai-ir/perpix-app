@@ -6,13 +6,15 @@ import { isStudioFont } from "./studio-fonts";
 
 const captionFamilyList = (objects: readonly DesignObject[]): string[] => [
   ...new Set(
-    objects.flatMap((object) =>
-      object.kind === "caption" ? captionFamilies(object.template) : [],
-    ),
+    objects.flatMap((object) => {
+      if (object.kind === "caption") return captionFamilies(object.template);
+      if (object.kind !== "card" && object.kind !== "text") return [];
+      return object.fontFamily ? [object.fontFamily] : [];
+    }),
   ),
 ];
 
-/** The fonts the user brought that the captions of a design draw with, each once, in order. */
+/** The fonts the user brought that the captions, cards and texts of a design draw with, each once, in order. */
 export const userFontsOf = (objects: readonly DesignObject[]): string[] =>
   captionFamilyList(objects).filter(isUserFont);
 

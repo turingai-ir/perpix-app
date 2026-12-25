@@ -1,3 +1,4 @@
+import { textDirection } from "@perpix/caption-renderer/bidi";
 import {
   BAR_HEIGHT,
   BAR_TEXT,
@@ -63,7 +64,15 @@ export function paintClip(context: CanvasRenderingContext2D, paint: ClipPaint) {
     context.fillStyle = BAR_TEXT;
     context.font = `500 12px ${fontFamily}`;
     context.textBaseline = "middle";
-    context.fillText(label, inset, BAR_HEIGHT / 2);
+    // The timeline runs left to right; a Persian label still starts, and is cut, from its own side.
+    const direction = textDirection(label);
+    context.direction = direction;
+    context.textAlign = direction === "rtl" ? "right" : "left";
+    context.fillText(
+      label,
+      direction === "rtl" ? width - inset : inset,
+      BAR_HEIGHT / 2,
+    );
     context.restore();
   }
 

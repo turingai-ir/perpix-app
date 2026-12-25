@@ -6,6 +6,7 @@ import {
   createWorkerPort,
   type WorkerPort,
 } from "@/shared/lib/worker";
+import { CUT_FADE } from "../workers/audio-feed";
 import { AudioClock } from "../model/audio-clock";
 import type { AudioWorkerApi, DecodedPcm } from "../workers/audio.worker";
 import { audioPieces } from "./audio-buffers";
@@ -20,6 +21,9 @@ export interface AudioClip {
   /** Where in the video the clip starts, in seconds. */
   offset: number;
   volume: number;
+  /** An end that is a cut, where the sound is faded. */
+  fadeIn?: boolean;
+  fadeOut?: boolean;
 }
 
 /** How far ahead of the clock the fallback path schedules nodes. */
@@ -235,6 +239,20 @@ export class AudioPlayback {
     const gain = context.createGain();
     gain.gain.value = clip.volume;
     gain.connect(context.destination);
+    // Eased in and out where the clip was cut, so the join does not click.
+    const moment = (at: number) => Math.max(0, this.base + (at - time) / rate);
+    if (clip.fadeIn) {
+      gain.gain.setValueAtTime(0, moment(clip.start));
+      gain.gain.linearRampToValueAtTime(
+        clip.volume,
+        moment(clip.start) + CUT_FADE,
+      );
+    }
+    if (clip.fadeOut) {
+      const end = moment(clip.start + clip.duration);
+      gain.gain.setValueAtTime(clip.volume, Math.max(0, end - CUT_FADE));
+      gain.gain.linearRampToValueAtTime(0, end);
+    }
     const from = clip.offset + Math.max(0, time - clip.start);
     const to = clip.offset + clip.duration;
     // A clip far ahead is not decoded yet: a video with its pauses left out is many of them.

@@ -21,11 +21,23 @@ export function useDesigns() {
   });
 }
 
+/**
+ * One design, to be opened in the editor. The editor keeps the document it was opened with, so an old copy must
+ * never open while a newer one is on its way: what an earlier visit left on the device is always asked for
+ * again, and `isRefreshing` says to wait for the answer. With no connection the copy is what there is.
+ */
 export function useDesign(uuid: string) {
-  return useQuery({
+  const design = useQuery({
     queryKey: designKey(uuid),
     queryFn: ({ signal }) => getDesign(uuid, signal),
-    staleTime: 30_000,
+    staleTime: ({ state }) =>
+      state.dataUpdatedAt < performance.timeOrigin ? 0 : 30_000,
+    refetchOnReconnect: false,
     retry: false,
   });
+  return {
+    ...design,
+    isRefreshing:
+      design.isSuccess && design.fetchStatus === "fetching" && design.isStale,
+  };
 }

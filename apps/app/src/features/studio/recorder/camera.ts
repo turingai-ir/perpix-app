@@ -21,20 +21,34 @@ export const canRecord = (): boolean =>
   typeof navigator.mediaDevices?.getUserMedia === "function" &&
   recordingType() !== undefined;
 
+interface Wanted {
+  facing: Facing;
+  /** A camera chosen by name instead of by where it faces. */
+  cameraId?: string | null;
+  micId?: string | null;
+}
+
 /**
  * The camera and the microphone. The picture is asked for lying down, as the sensor is: held upright, a phone turns it
  * by itself, and iOS gives an unturned picture when an upright one is asked for.
  */
-export const openCamera = (facing: Facing): Promise<MediaStream> =>
+export const openStream = ({
+  facing,
+  cameraId,
+  micId,
+}: Wanted): Promise<MediaStream> =>
   navigator.mediaDevices.getUserMedia({
     video: {
-      facingMode: { ideal: facing },
+      ...(cameraId
+        ? { deviceId: { exact: cameraId } }
+        : { facingMode: { ideal: facing } }),
       width: { ideal: 1920 },
       height: { ideal: 1080 },
       frameRate: { ideal: 30, max: 30 },
     },
     // Nothing is played while recording, so there is no echo to take out, and taking it out dulls the voice.
     audio: {
+      ...(micId ? { deviceId: { ideal: micId } } : {}),
       echoCancellation: false,
       noiseSuppression: true,
       autoGainControl: true,

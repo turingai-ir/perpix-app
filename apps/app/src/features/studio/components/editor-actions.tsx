@@ -8,6 +8,7 @@ import { ExportButton } from "./export-button";
 import { SaveStatus } from "./save-status";
 
 interface EditorActionsProps {
+  isEmpty: boolean;
   status: ComponentProps<typeof SaveStatus>["status"];
   onRetry: () => void;
   canUndo: boolean;
@@ -21,6 +22,7 @@ interface EditorActionsProps {
 
 /** The editor's trailing header actions: save status, undo/redo, and export/share. */
 export function EditorActions({
+  isEmpty,
   status,
   onRetry,
   canUndo,
@@ -60,6 +62,7 @@ export function EditorActions({
         </Button>
       </div>
       <ExportButton
+        isEmpty={isEmpty}
         progress={exportProgress}
         onOpen={onExport}
         onCancel={onCancelExport}

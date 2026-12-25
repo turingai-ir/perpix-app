@@ -17,7 +17,8 @@ import { PALETTE, PALETTE_NAMES } from "../../model/palette";
 import { CaptionFontPicker } from "../caption/caption-font-picker";
 import { ColorRow } from "../caption/style-panel/color-row";
 import { SwitchRow } from "../caption/style-panel/switch-row";
-import { FONT_NAME } from "./text-layout";
+import { alignPatch, sideOf } from "./align";
+import { FONT_NAME, isRtl } from "./text-layout";
 import {
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
@@ -30,9 +31,9 @@ const SIZE_STEP = 1.15;
 const MAX_STROKE = 16;
 const WEIGHTS = { light: 300, regular: 400, bold: 800 } as const;
 const ALIGNS = [
-  { value: "start", Icon: AlignRightIcon },
+  { value: "left", Icon: AlignLeftIcon },
   { value: "center", Icon: AlignCenterIcon },
-  { value: "end", Icon: AlignLeftIcon },
+  { value: "right", Icon: AlignRightIcon },
 ] as const;
 
 interface TextAppearancePanelProps {
@@ -43,11 +44,22 @@ interface TextAppearancePanelProps {
   onChange: (patch: Partial<TextObject>, key?: string) => void;
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  dir,
+  children,
+}: {
+  title: string;
+  /** For a row that stands for the screen's own sides, not the reading order. */
+  dir?: "ltr";
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-2">
       <h3 className="text-subhead font-semibold">{title}</h3>
-      <div className="flex flex-wrap gap-2">{children}</div>
+      <div dir={dir} className="flex flex-wrap gap-2">
+        {children}
+      </div>
     </section>
   );
 }
@@ -62,7 +74,8 @@ export function TextAppearancePanel({
   const { t } = useAppTranslate();
   const key = (name: string) => t(`features.studio.textStyle.${name}`);
   const weight = object.weight ?? WEIGHTS.regular;
-  const align = object.align ?? "start";
+  const rtl = isRtl(object.text);
+  const align = sideOf(object, rtl);
 
   const setFontSize = (nextSize: number, key?: string) => {
     const fontSize = Math.min(
@@ -170,7 +183,7 @@ export function TextAppearancePanel({
             <Button
               key={name}
               size="icon-sm"
-              variant={object.color === PALETTE[name] ? "tinted" : "subtle"}
+              variant="subtle"
               aria-pressed={object.color === PALETTE[name]}
               aria-label={t(`features.studio.colors.${name}`)}
               onClick={() => onChange({ color: PALETTE[name] })}
@@ -195,7 +208,7 @@ export function TextAppearancePanel({
           {Object.entries(WEIGHTS).map(([name, value]) => (
             <Button
               key={name}
-              variant={weight === value ? "tinted" : "subtle"}
+              variant="subtle"
               aria-pressed={weight === value}
               className="flex-1"
               onClick={() =>
@@ -218,15 +231,15 @@ export function TextAppearancePanel({
           ))}
         </Section>
 
-        <Section title={key("align")}>
+        <Section title={key("align")} dir="ltr">
           {ALIGNS.map(({ value, Icon }) => (
             <Button
               key={value}
-              variant={align === value ? "tinted" : "subtle"}
+              variant="subtle"
               aria-pressed={align === value}
               aria-label={key(`aligns.${value}`)}
               className="flex-1"
-              onClick={() => onChange({ align: value })}
+              onClick={() => onChange(alignPatch(value, rtl))}
             >
               <Icon aria-hidden />
             </Button>
@@ -236,7 +249,7 @@ export function TextAppearancePanel({
         <Section title={key("highlight")}>
           <Button
             size="icon-sm"
-            variant={!object.highlight ? "tinted" : "subtle"}
+            variant="subtle"
             aria-pressed={!object.highlight}
             aria-label={key("none")}
             onClick={() => onChange({ highlight: undefined })}
@@ -247,7 +260,7 @@ export function TextAppearancePanel({
             <Button
               key={name}
               size="icon-sm"
-              variant={object.highlight === PALETTE[name] ? "tinted" : "subtle"}
+              variant="subtle"
               aria-pressed={object.highlight === PALETTE[name]}
               aria-label={`${key("highlight")} ${t(`features.studio.colors.${name}`)}`}
               onClick={() => onChange({ highlight: PALETTE[name] })}

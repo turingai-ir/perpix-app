@@ -12,6 +12,9 @@ export interface WorkerAudioClip {
   duration: number;
   offset: number;
   volume: number;
+  /** An end that is a cut, where the sound is faded. */
+  fadeIn?: boolean;
+  fadeOut?: boolean;
 }
 
 export interface DecodedPcm {
@@ -208,6 +211,7 @@ const api: AudioWorkerApi = {
             clip.offset + clip.duration,
             clip.volume,
             sampleRate,
+            { in: clip.fadeIn, out: clip.fadeOut },
           );
           await item.reader.addInto(mix, first - mixed, last - first);
           // Read to its end: its decoder is let go, as a phone has only a few.

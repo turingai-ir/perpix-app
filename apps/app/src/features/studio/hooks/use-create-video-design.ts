@@ -8,9 +8,9 @@ import type { Design } from "../model/design";
 import { designErrorKey } from "../model/design-error";
 import { fitCanvasSize } from "../model/design-sizes";
 import {
-  DOCUMENT_SCHEMA_VERSION,
   EMPTY_DOCUMENT,
   addObject,
+  versionOf,
   type DesignDocument,
 } from "../model/document";
 import { createVideoObject } from "../objects/video/video-model";
@@ -82,7 +82,7 @@ export function useCreateVideoDesign() {
       try {
         latest = await saveDesign(made.uuid, {
           document: document as unknown as Record<string, unknown>,
-          schema_version: DOCUMENT_SCHEMA_VERSION,
+          schema_version: versionOf(document),
           revision: made.revision,
         });
       } catch {

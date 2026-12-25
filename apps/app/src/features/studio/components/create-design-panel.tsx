@@ -136,7 +136,7 @@ export function CreateDesignPanel({
       footer={
         <>
           <Button
-            variant="brand"
+            variant="tinted"
             disabled={!canSubmit}
             loading={pending}
             onClick={() => submit()}

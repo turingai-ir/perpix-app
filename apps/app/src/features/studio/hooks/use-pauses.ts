@@ -30,7 +30,7 @@ export function usePauses(designId: string, video: VideoObject, open: boolean) {
       setHeard({ state: "finding", percent: 0 });
       try {
         const file = await resolveMedia(designId, video);
-        const speech =
+        const found =
           file &&
           (await findSpeech(
             designId,
@@ -42,7 +42,11 @@ export function usePauses(designId: string, video: VideoObject, open: boolean) {
             signal,
           ));
         if (signal.aborted) return;
-        setHeard(speech ? { state: "found", speech } : { state: "failed" });
+        setHeard(
+          found
+            ? { state: "found", speech: found.speech }
+            : { state: "failed" },
+        );
       } catch (error) {
         if (signal.aborted) return;
         captureError(error);

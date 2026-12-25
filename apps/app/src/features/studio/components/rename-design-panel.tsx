@@ -40,7 +40,7 @@ export function RenameDesignPanel({
       title={t("features.studio.rename.heading")}
       closeLabel={t("features.studio.close")}
       footer={
-        <Button variant="brand" disabled={!trimmed} onClick={save}>
+        <Button variant="tinted" disabled={!trimmed} onClick={save}>
           {t("features.studio.rename.save")}
         </Button>
       }

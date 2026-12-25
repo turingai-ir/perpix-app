@@ -95,7 +95,7 @@ export function AnimationPanel({
             {(["in", "out"] as const).map((side) => (
               <Button
                 key={side}
-                variant={end === side ? "tinted" : "plain"}
+                variant="plain"
                 aria-pressed={end === side}
                 className="flex-1"
                 onClick={() => setEnd(side)}

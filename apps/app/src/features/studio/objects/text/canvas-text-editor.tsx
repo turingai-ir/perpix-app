@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { CheckIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import { textDirection } from "@perpix/caption-renderer";
 import { useAppTranslate } from "@/shared/hooks";
+import { sideOf } from "./align";
 import { FONT_NAME, LINE_HEIGHT, sideInset } from "./text-layout";
 import { heightFor, type TextObject } from "./text-model";
 
@@ -53,7 +55,9 @@ export function CanvasTextEditor({
     object.fontFamily,
   );
   const inset = sideInset(object.fontSize) * scale;
-  const textAlign = object.align ?? "start";
+  // Set outright, not `auto`: that gives each line its own direction, which the canvas does not.
+  const direction = draft.trim() ? textDirection(draft) : undefined;
+  const textAlign = sideOf(object, direction !== "ltr");
   const placeControlsAbove = object.y > canvasHeight * 0.72;
 
   return (
@@ -70,7 +74,7 @@ export function CanvasTextEditor({
     >
       <textarea
         ref={textareaRef}
-        dir="auto"
+        dir={direction}
         aria-label={t("features.studio.editor.textLabel")}
         placeholder={t("features.studio.editor.textPlaceholder")}
         value={draft}
@@ -88,7 +92,7 @@ export function CanvasTextEditor({
             finish(true);
           }
         }}
-        className="block w-full resize-none overflow-hidden border-2 border-primary bg-transparent p-0 outline-none focus-visible:ring-0"
+        className="block w-full resize-none overflow-hidden bg-transparent p-0 outline-2 outline-primary outline-solid focus-visible:ring-0"
         style={{
           height: liveHeight * scale,
           fontFamily: object.fontFamily

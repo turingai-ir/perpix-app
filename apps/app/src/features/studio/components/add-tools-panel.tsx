@@ -1,6 +1,8 @@
 import {
   PaintBucketIcon,
   ShapesIcon,
+  StoreIcon,
+  TagIcon,
   TypeIcon,
   VideoIcon,
 } from "@animateicons/react/lucide";
@@ -13,6 +15,8 @@ const KINDS = [
   { kind: "video", Icon: VideoIcon, label: "features.studio.add.video" },
   { kind: "text", Icon: TypeIcon, label: "features.studio.add.text" },
   { kind: "icon", Icon: ShapesIcon, label: "features.studio.add.icon" },
+  { kind: "brand", Icon: StoreIcon, label: "features.studio.brand.tool" },
+  { kind: "card", Icon: TagIcon, label: "features.studio.card.tool" },
   {
     kind: "background",
     Icon: PaintBucketIcon,
@@ -41,7 +45,7 @@ export function AddToolsPanel({
       title={t("features.studio.add.title")}
       closeLabel={t("features.studio.close")}
     >
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {KINDS.map(({ kind, Icon, label }) => (
           <ActionTile
             key={kind}

@@ -78,10 +78,34 @@ export const clipMediaEnd = (clip: SkippingClip): number => {
   return next ? next[1] : end;
 };
 
+/** The spans in order, those that overlap or are closer than `gap` made one. */
+export const unionSpans = (spans: readonly Span[], gap = 0): Span[] => {
+  const union: Span[] = [];
+  for (const [from, to] of [...spans].sort((a, b) => a[0] - b[0])) {
+    if (to <= from) continue;
+    const last = union.at(-1);
+    if (last && from - last[1] <= gap + HAIR) last[1] = Math.max(last[1], to);
+    else union.push([from, to]);
+  }
+  return union;
+};
+
+/** The spans without what is inside `hole`. */
+export const subtractSpan = (spans: readonly Span[], hole: Span): Span[] =>
+  spans.flatMap(([from, to]) => {
+    const left: Span[] = [];
+    if (from < hole[0]) left.push([from, Math.min(to, hole[0])]);
+    if (to > hole[1]) left.push([Math.max(from, hole[1]), to]);
+    return left;
+  });
+
+/** A piece of a clip with cuts, and which of its edges is one, where the sound is faded so it does not click. */
+export type Piece<T> = T & { fadeIn?: boolean; fadeOut?: boolean };
+
 /** The clip as clips that leave nothing out, one after another, for what plays a file straight through (the sound). */
-export const straightClips = <T extends SkippingClip>(clip: T): T[] => {
+export const straightClips = <T extends SkippingClip>(clip: T): Piece<T>[] => {
   if (!clip.skips?.length) return [clip];
-  const pieces: T[] = [];
+  const pieces: Piece<T>[] = [];
   const end = clip.start + clip.duration;
   let start = clip.start;
   while (start < end - HAIR) {
@@ -91,7 +115,15 @@ export const straightClips = <T extends SkippingClip>(clip: T): T[] => {
       end - start,
       next ? next[0] - offset : Number.POSITIVE_INFINITY,
     );
-    pieces.push({ ...clip, start, offset, duration, skips: undefined });
+    pieces.push({
+      ...clip,
+      start,
+      offset,
+      duration,
+      skips: undefined,
+      fadeIn: pieces.length > 0,
+      fadeOut: start + duration < end - HAIR,
+    });
     start += duration;
   }
   return pieces;

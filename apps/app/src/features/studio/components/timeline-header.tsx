@@ -111,6 +111,8 @@ export function TimelineHeader({
           </Tool>
           {/* The slider runs on the zoom's logarithm, so each stretch of it zooms by the same factor. */}
           <Slider
+            // Time and its zoom run left to right, like the buttons beside it.
+            dir="ltr"
             className="w-28"
             aria-label={key("zoom")}
             min={Math.log(MIN_ZOOM)}

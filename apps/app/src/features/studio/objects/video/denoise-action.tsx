@@ -40,7 +40,7 @@ export function DenoiseAction({
             : t("features.studio.denoise.dock")
         }
         aria-label={t("features.studio.denoise.title")}
-        variant={state === "off" ? "plain" : "tinted"}
+        active={state !== "off"}
         aria-pressed={state === "on"}
         aria-busy={state === "working"}
         onClick={() => setOpen(true)}

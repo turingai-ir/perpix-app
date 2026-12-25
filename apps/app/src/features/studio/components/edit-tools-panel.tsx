@@ -38,6 +38,16 @@ interface EditToolsPanelProps {
   onDelete: () => void;
 }
 
+const OWN_TITLES: Partial<Record<DesignObject["kind"], string>> = {
+  card: "features.studio.card.editTitle",
+  image: "features.studio.brand.editLogo",
+};
+
+const titleKeyOf = (target: DesignObject | null) => {
+  const kind = target?.kind ?? "video";
+  return OWN_TITLES[kind] ?? `features.studio.edit.titles.${kind}`;
+};
+
 /** Everything that can be done to one object: actions as tiles, settings as rows, deleting apart. */
 export function EditToolsPanel({
   open,
@@ -67,7 +77,7 @@ export function EditToolsPanel({
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      title={t(`features.studio.edit.titles.${target?.kind ?? "video"}`)}
+      title={t(titleKeyOf(target))}
       closeLabel={t("features.studio.close")}
     >
       <div className="flex flex-col gap-block">

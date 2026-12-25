@@ -76,7 +76,7 @@ export function PausesPanel({
     }
     return (
       <Button
-        variant="brand"
+        variant="tinted"
         disabled={!canApply}
         onClick={() => plan && put(plan.skips)}
       >

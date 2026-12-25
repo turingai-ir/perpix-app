@@ -11,6 +11,7 @@ interface AddObjectPanelsProps {
   onAddingChange: (kind: string | null) => void;
   canvas: CanvasSize;
   timing: Timing;
+  total?: number;
   onCreate: (object: DesignObject) => void;
   /** The design's background, whose panel opens as the kind "background". */
   background: Background;
@@ -24,6 +25,7 @@ export function AddObjectPanels({
   onAddingChange,
   canvas,
   timing,
+  total,
   onCreate,
   background,
   onBackgroundChange,
@@ -38,6 +40,7 @@ export function AddObjectPanels({
       onOpenChange={(open) => onAddingChange(open ? kind : null)}
       canvas={canvas}
       timing={timing}
+      total={total}
       onCreate={onCreate}
     />
   ));

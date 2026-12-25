@@ -12,8 +12,10 @@ import {
   type Background,
 } from "./background";
 
-/** The version of the document format the editor writes; the backend only stores it next to the document. */
-export const DOCUMENT_SCHEMA_VERSION = 2;
+/** The newest version of the document format the editor reads; the backend only stores it next to the document. */
+export const DOCUMENT_SCHEMA_VERSION = 3;
+/** What a document with nothing newer in it is saved as, so older apps still open it. */
+const BASE_VERSION = 2;
 const ALLOWED_FPS = [24, 30, 60] as const;
 const DEFAULT_FPS = 30;
 type DocumentFps = (typeof ALLOWED_FPS)[number];
@@ -23,6 +25,7 @@ type Raw = Record<string, unknown>;
 /** What turns a document of version `n` into one of version `n + 1`. */
 const MIGRATIONS: Record<number, (raw: Raw) => Raw> = {
   1: (raw) => ({ ...raw, fps: DEFAULT_FPS }),
+  2: (raw) => raw,
 };
 
 /** Versions newer than the editor's are not opened: saving them would drop what this editor does not know. */
@@ -37,6 +40,24 @@ export function migrate(raw: Raw, from: number): Raw {
   }
   return current;
 }
+
+/**
+ * What only a version 3 editor reads: an older one would drop it when it saved. A new kind of object or field that
+ * must not be lost is one more line here.
+ */
+const NEEDS_VERSION_3: readonly ((object: DesignObject) => boolean)[] = [
+  (object) =>
+    object.kind === "video" && Boolean(object.cuts?.length || object.punch),
+  (object) => object.kind === "image" || object.kind === "card",
+];
+
+/** The version a document is saved as: the oldest one that keeps all of it. */
+export const versionOf = (document: DesignDocument): number =>
+  document.objects.some((object) =>
+    NEEDS_VERSION_3.some((needs) => needs(object)),
+  )
+    ? DOCUMENT_SCHEMA_VERSION
+    : BASE_VERSION;
 
 /** What is on the canvas and when: its frame rate, how long the design runs, and its objects, bottom first. */
 export type DesignDocument = {

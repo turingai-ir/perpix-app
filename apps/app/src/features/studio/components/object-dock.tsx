@@ -23,7 +23,7 @@ export interface ObjectDockActions {
 }
 
 /**
- * The dock of a selected text or icon, on a phone: what can be done to it, by name and where the thumb is, rather
+ * The dock of a selected text, icon, card or logo, on a phone: what can be done to it, by name and where the thumb is, rather
  * than in small icons over the picture.
  */
 export function ObjectDock({
@@ -53,23 +53,33 @@ export function ObjectDock({
           onClick={() => onEditText?.(object.id)}
         />
       ) : null}
-      <DockAction
-        variant="tinted"
-        icon={<PaletteIcon aria-hidden />}
-        label={t(
-          text
-            ? "features.studio.dock.appearance"
-            : "features.studio.editor.color",
-        )}
-        aria-label={t(
-          text
-            ? "features.studio.textAppearance.title"
-            : "features.studio.editor.color",
-        )}
-        onClick={() =>
-          text ? onStyleText(object.id) : onColorIcon(object.id)
-        }
-      />
+      {object.kind === "card" ? (
+        <DockAction
+          variant="accent"
+          icon={<NotebookPenIcon aria-hidden />}
+          label={t("features.studio.card.edit")}
+          onClick={() => onStyleText(object.id)}
+        />
+      ) : null}
+      {text || object.kind === "icon" ? (
+        <DockAction
+          variant="accent"
+          icon={<PaletteIcon aria-hidden />}
+          label={t(
+            text
+              ? "features.studio.dock.appearance"
+              : "features.studio.editor.color",
+          )}
+          aria-label={t(
+            text
+              ? "features.studio.textAppearance.title"
+              : "features.studio.editor.color",
+          )}
+          onClick={() =>
+            text ? onStyleText(object.id) : onColorIcon(object.id)
+          }
+        />
+      ) : null}
       <DockAction
         icon={<TrashIcon aria-hidden />}
         label={t("features.studio.dock.delete")}

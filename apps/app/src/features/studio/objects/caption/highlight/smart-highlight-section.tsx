@@ -54,7 +54,7 @@ export function SmartHighlightSection({
                   key={density}
                   size="sm"
                   className="flex-1"
-                  variant={highlight.density === density ? "tinted" : "plain"}
+                  variant="plain"
                   aria-pressed={highlight.density === density}
                   disabled={highlight.working}
                   onClick={() => highlight.setDensity(density)}

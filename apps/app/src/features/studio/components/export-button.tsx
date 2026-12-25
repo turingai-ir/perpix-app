@@ -10,6 +10,8 @@ import {
 } from "../hooks/use-export-progress";
 
 interface ExportButtonProps {
+  /** Nothing on the design yet: adding a video is the primary action, not this. */
+  isEmpty: boolean;
   progress: ExportProgress;
   /** Opens the panel where the video is made. */
   onOpen: () => void;
@@ -18,6 +20,7 @@ interface ExportButtonProps {
 
 /** The way to a video of the design; while one is made, its progress and the way to stop it. */
 export function ExportButton({
+  isEmpty,
   progress,
   onOpen,
   onCancel,
@@ -29,7 +32,7 @@ export function ExportButton({
     return (
       <Button
         size="sm"
-        variant="tinted"
+        variant={isEmpty ? "glass" : "tinted"}
         shape="pill"
         className="shrink-0 gap-1.5 px-3.5 max-[22rem]:px-3 max-[22rem]:[&_svg]:hidden"
         onClick={onOpen}

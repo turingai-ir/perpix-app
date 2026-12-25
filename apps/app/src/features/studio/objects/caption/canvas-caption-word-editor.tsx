@@ -86,7 +86,7 @@ export function CanvasCaptionWordEditor({
       data-testid="canvas-caption-word-editor"
       className={
         md
-          ? "pointer-events-auto absolute z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-group rounded-panel border border-primary bg-background/95 px-2.5 py-1.5 shadow-popover backdrop-blur-md"
+          ? "pointer-events-auto absolute z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-group rounded-panel border border-primary bg-popover px-2.5 py-1.5 shadow-popover"
           : "pointer-events-auto fixed inset-x-0 bottom-[var(--kb-inset,0px)] z-50 flex flex-col gap-group border-t border-primary/40 bg-background px-inset py-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-popover"
       }
       style={

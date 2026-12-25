@@ -31,6 +31,11 @@ describe("prompter settings", () => {
       wordsPerMinute: 150,
       textSize: "large",
       followsVoice: false,
+      mirrorSelfie: false,
+      countdown: 10,
+      guides: true,
+      screenLight: true,
+      micId: "headset",
     } as const;
     keepPrompterSettings(settings);
     expect(readPrompterSettings()).toEqual(settings);
@@ -41,13 +46,25 @@ describe("prompter settings", () => {
   it("takes the defaults for what makes no sense", () => {
     kept.set(
       "studio-v2:prompter",
-      JSON.stringify({ script: 4, wordsPerMinute: 9000, textSize: "huge" }),
+      JSON.stringify({
+        script: 4,
+        wordsPerMinute: 9000,
+        textSize: "huge",
+        countdown: 7,
+        mirrorSelfie: "no",
+        micId: 4,
+      }),
     );
     expect(readPrompterSettings()).toEqual({
       script: "",
       wordsPerMinute: 120,
       textSize: "medium",
       followsVoice: true,
+      mirrorSelfie: true,
+      countdown: 3,
+      guides: false,
+      screenLight: false,
+      micId: null,
     });
     kept.set("studio-v2:prompter", "{");
     expect(readPrompterSettings().wordsPerMinute).toBe(120);

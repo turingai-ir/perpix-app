@@ -61,7 +61,7 @@ export function VideoRecoveryAction({
     return (
       <>
         <DockAction
-          variant="tinted"
+          variant="accent"
           icon={<UploadIcon aria-hidden />}
           label={t("features.studio.video.relink")}
           disabled={busy}
@@ -85,7 +85,7 @@ export function VideoRecoveryAction({
   if (status === "missing" && video.source.kind === "gallery") {
     return (
       <DockAction
-        variant="tinted"
+        variant="accent"
         icon={<RotateCwIcon aria-hidden />}
         label={t("features.studio.video.retry")}
         aria-label={t("features.studio.video.retry")}

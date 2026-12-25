@@ -345,7 +345,9 @@ export function useVideoPlayback({
         if (!entry || !video.hasAudio) return [];
         const file = sounds.current.get(video.id) ?? entry.file;
         return straightClips(video).map(
-          ({ start, duration, offset, volume }) => ({
+          ({ start, duration, offset, volume, fadeIn, fadeOut }) => ({
+            fadeIn,
+            fadeOut,
             start,
             duration,
             offset,

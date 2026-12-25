@@ -30,7 +30,6 @@ export function BehindSubjectAction({
 
   return (
     <DockAction
-      variant="tinted"
       icon={<LayersIcon aria-hidden />}
       label={t("features.studio.behindSubject.label")}
       aria-label={t("features.studio.behindSubject.aria")}

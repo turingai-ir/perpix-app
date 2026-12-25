@@ -71,7 +71,8 @@ export function StudioScreen({
   if (typing) {
     paddingBottom = "4.5rem";
   } else if (underSheet) {
-    paddingBottom = `calc(${sheetHeight} + 0.75rem)`;
+    // The sheet floats: its own gap to the bottom edge counts too.
+    paddingBottom = `calc(${sheetHeight} + 0.75rem + max(env(safe-area-inset-bottom, 0px), 0.5rem))`;
   } else if (sideDock) {
     paddingBottom = `calc(env(safe-area-inset-bottom) + ${panel ? panelHeight + 16 : 12}px)`;
   } else if (sideTray) {
@@ -94,6 +95,7 @@ export function StudioScreen({
         )}
       >
         <div
+          data-glass
           className={cn(
             "mx-auto flex max-w-6xl items-center gap-1.5 rounded-full glass p-1.5 sm:gap-block sm:px-3 sm:py-2 short:py-1",
             fill && "pointer-events-auto",
@@ -162,18 +164,14 @@ export function StudioScreen({
           {fill ? (
             unifiedPanel && panel ? (
               <div
+                data-glass
                 className={cn(
                   "pointer-events-auto mx-auto flex max-w-6xl flex-col overflow-hidden rounded-panel glass shadow-popover",
                   sideTray && "me-0 w-[58%]",
                 )}
               >
                 {panel}
-                <div
-                  className={cn(
-                    "border-t border-foreground/[0.08] py-1",
-                    BAR_FILLS,
-                  )}
-                >
+                <div className={cn("border-t border-border py-1", BAR_FILLS)}>
                   {footer}
                 </div>
               </div>
@@ -205,7 +203,9 @@ export function StudioScreen({
               </div>
             )
           ) : (
-            <div className="rounded-full glass p-1">{footer}</div>
+            <div data-glass className="rounded-full glass p-1">
+              {footer}
+            </div>
           )}
         </footer>
       ) : null}

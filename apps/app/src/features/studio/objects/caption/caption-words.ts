@@ -7,6 +7,7 @@ import {
 } from "@perpix/caption-renderer";
 
 import { clipTimeOf, type SkippingClip } from "../../model/skips";
+import { audibleWords } from "./audible-words";
 import { retimeSlice } from "./caption-retime";
 
 /** The shortest a word may be shown, so a word cannot be shrunk away by nudging. */
@@ -137,7 +138,7 @@ export const wordsAsPlayed = (
   const end = caption.start + caption.duration;
   const timeOf = (ms: number) =>
     Math.min(end, Math.max(caption.start, clipTimeOf(caption, ms / 1000)));
-  return words.flatMap((word) => {
+  return audibleWords([...words], caption.skips).flatMap((word) => {
     const from = timeOf(word.startMs);
     const to = timeOf(word.endMs);
     if (to <= from) return [];

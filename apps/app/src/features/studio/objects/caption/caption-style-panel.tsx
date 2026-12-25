@@ -57,7 +57,7 @@ export function CaptionStylePanel({
               {t("features.studio.caption.editWordsAction")}
             </Button>
           ) : null}
-          <Button variant="brand" onClick={() => onOpenChange(false)}>
+          <Button variant="tinted" onClick={() => onOpenChange(false)}>
             {t("features.studio.caption.done")}
           </Button>
         </div>

@@ -15,6 +15,8 @@ export const textObjectSchema = baseObjectSchema.extend({
   /** Older texts have none of these: regular, aligned to where the text starts, with nothing behind it. */
   weight: z.number().min(100).max(900).optional(),
   align: z.enum(["start", "center", "end"]).optional(),
+  /** The side of the screen picked for the lines; it wins over `align` (see `align.ts`). */
+  alignSide: z.enum(["left", "center", "right"]).optional(),
   /** A colour behind the text, as on a caption. */
   highlight: z.string().optional(),
   /** Optional font family override; defaults to the built-in studio font. */

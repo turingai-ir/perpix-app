@@ -43,7 +43,11 @@ const api: SpeechApi = {
         }
         onProgress(Math.min(99, Math.floor(((read + count) / total) * 100)));
       }
-      return speechSpans(chances, loudness, frame / MIX_RATE);
+      // A frame of the meter is 480 samples at 48 kHz, the envelope's step.
+      return {
+        speech: speechSpans(chances, loudness, frame / MIX_RATE),
+        envelope: Float32Array.from(loudness),
+      };
     } finally {
       reader?.close();
       meter?.destroy();

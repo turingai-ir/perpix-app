@@ -1,6 +1,8 @@
 import type { ObjectPainter } from "./base";
 import { captionPainter } from "./caption/caption-painter";
+import { cardPainter } from "./card/card-painter";
 import { iconPainter } from "./icon/icon-painter";
+import { imagePainter } from "./image/image-painter";
 import type { DesignObject } from "./design-object";
 import { textPainter } from "./text/text-painter";
 import { videoPainter } from "./video/video-painter";
@@ -17,6 +19,8 @@ type Painters = {
  */
 export const OBJECT_PAINTERS: Painters = {
   caption: captionPainter,
+  card: cardPainter,
+  image: imagePainter,
   icon: iconPainter,
   text: textPainter,
   video: videoPainter,

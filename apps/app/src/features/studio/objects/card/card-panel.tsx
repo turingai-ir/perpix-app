@@ -1,0 +1,128 @@
+import { useMemo } from "react";
+
+import { Button } from "@perpix/ui/components/button";
+import { useAppTranslate } from "@/shared/hooks";
+import { PaintPreview } from "../../components/brand/paint-preview";
+import { useBrand } from "../../components/brand/use-brand";
+import { ResponsivePanel } from "../../components/responsive-panel";
+import type { DesignDocument } from "../../model/document";
+import { CardFields } from "./card-form";
+import { cardColors, cardSize, type CardObject } from "./card-model";
+import { useCardForm } from "./use-card-form";
+
+export type CardDraft = Pick<
+  CardObject,
+  "variant" | "title" | "price" | "oldPrice" | "text" | "unit" | "offLabel"
+> &
+  Partial<Pick<CardObject, "fill" | "ink" | "accent" | "fontFamily">>;
+
+interface CardPanelProps {
+  onOpenChange: (open: boolean) => void;
+  /** The card being changed; none for a new one. */
+  initial?: CardObject;
+  /** `seconds` is how long a new card stays. */
+  onConfirm: (draft: CardDraft, seconds: number) => void;
+}
+
+/** The sheet of a card: its words and look, with the card as it will be. */
+export function CardPanel({
+  onOpenChange,
+  initial,
+  onConfirm,
+}: CardPanelProps) {
+  const { t } = useAppTranslate();
+  const key = (name: string) => t(`features.studio.card.${name}`);
+  const { kit } = useBrand(true);
+  const form = useCardForm(initial, {
+    unit: key("unit"),
+    offLabel: key("off"),
+  });
+
+  // A new card is in the brand's font; a changed one keeps its own unless the brand's look is picked.
+  let colors: Partial<CardDraft> = {};
+  if (form.look) {
+    colors = cardColors(form.look, kit?.colors);
+    if (!initial || form.look === "brand") {
+      colors = { ...colors, fontFamily: kit?.fontFamily };
+    }
+  }
+  const draft: CardDraft = { ...form.content, ...colors };
+
+  const shown = JSON.stringify([draft, initial]);
+  const preview = useMemo(() => {
+    const [content] = JSON.parse(shown) as [CardDraft];
+    // Before a price is typed the card shows a zero, so its shape is seen.
+    const filled = {
+      ...content,
+      price: content.price ?? 0,
+      text: content.text || "@yourshop",
+    };
+    const size = cardSize(filled, 1);
+    const card: CardObject = {
+      ...cardColors("brand"),
+      ...(initial && {
+        fill: initial.fill,
+        ink: initial.ink,
+        accent: initial.accent,
+        fontFamily: initial.fontFamily,
+      }),
+      ...filled,
+      ...size,
+      id: "preview",
+      kind: "card",
+      x: size.width / 2,
+      y: size.height / 2,
+      rotation: 0,
+      start: 0,
+      duration: 1,
+      opacity: 1,
+      animation: {},
+    };
+    const document: DesignDocument = {
+      fps: 30,
+      duration: 1,
+      background: {
+        kind: "gradient",
+        from: "#334155",
+        to: "#94a3b8",
+        angle: 160,
+      },
+      objects: [card],
+    };
+    return { document, size };
+  }, [shown, initial]);
+
+  return (
+    <ResponsivePanel
+      open
+      onOpenChange={onOpenChange}
+      detent="tall"
+      title={key(initial ? "editTitle" : "title")}
+      closeLabel={t("features.studio.close")}
+      footer={
+        <Button
+          variant="tinted"
+          shape="pill"
+          disabled={kit === undefined}
+          onClick={() => {
+            if (!form.check()) return;
+            onConfirm(draft, form.length);
+            onOpenChange(false);
+          }}
+        >
+          {key(initial ? "save" : "add")}
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-block">
+        <PaintPreview
+          document={preview.document}
+          size={preview.size}
+          label={key("preview")}
+          className="mx-auto max-h-48 w-auto max-w-full rounded-card"
+        />
+        <CardFields form={form} adding={!initial} />
+      </div>
+    </ResponsivePanel>
+  );
+}

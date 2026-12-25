@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { CaptionWord } from "@perpix/caption-renderer";
+import { captionDirection, type CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
 
 import { EmojiPicker } from "./emoji-picker";
@@ -22,13 +22,17 @@ export function PageEmojiPicker({ words, onPick }: PageEmojiPickerProps) {
   return (
     <div className="flex min-w-0 flex-col gap-group">
       {words.length > 1 ? (
-        <div className="flex gap-1 overflow-x-auto">
+        <div
+          // The words run their own way, not the interface's.
+          dir={captionDirection(words.map((word) => word.text))}
+          className="flex gap-1 overflow-x-auto"
+        >
           {words.map((word, index) => (
             <Button
               key={index}
               size="sm"
               className="shrink-0"
-              variant={index === place ? "tinted" : "outline"}
+              variant="outline"
               aria-pressed={index === place}
               onClick={() => setPicked(index)}
             >

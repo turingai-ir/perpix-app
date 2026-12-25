@@ -92,6 +92,8 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
     retry,
     canUndo,
     canRedo,
+    /** Any edit of the document, as one step. */
+    edit: (recipe: (draft: DesignDocument) => void) => apply(recipe),
     undo: () => store.set(history.undoAtom),
     redo: () => store.set(history.redoAtom),
     add: (object: DesignObject) => apply(addObject(object)),
@@ -108,7 +110,8 @@ export function useDesignDocument(design: Design, restored?: DesignDocument) {
     resize: (object: DesignObject, ripple: boolean) =>
       apply(placeRippled(object, ripple)),
     /** The video with other parts left out of it (its pauses), and what is over and after it moved along. */
-    skip: (video: VideoObject) => apply(applySkips(video)),
+    /** With a `key`, several videos changed one after another are undone as one step. */
+    skip: (video: VideoObject, key?: string) => apply(applySkips(video), key),
     changeDuration: (duration: number) => apply(setDuration(duration)),
     /** With a `key`, a run of changes (a colour being dragged in a picker) is undone as one step. */
     changeBackground: (background: Background, key?: string) =>

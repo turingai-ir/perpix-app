@@ -78,7 +78,7 @@ export function CaptionFontPicker({
       <Button
         size="sm"
         shape="pill"
-        variant={family === chipFamily ? "tinted" : "outline"}
+        variant="outline"
         aria-pressed={family === chipFamily}
         onClick={() => onSelect(chipFamily)}
       >

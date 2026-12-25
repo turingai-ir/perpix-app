@@ -60,9 +60,9 @@ test.describe("parseDocument", () => {
   test("only versions up to the editor's are supported", async ({ page }) => {
     const result = await evaluate<boolean[]>(
       page,
-      `return [1, 2, 3, 0].map(doc.isSupportedVersion);`,
+      `return [1, 2, 3, 4, 0].map(doc.isSupportedVersion);`,
     );
-    expect(result).toEqual([true, true, false, false]);
+    expect(result).toEqual([true, true, true, false, false]);
   });
 });
 

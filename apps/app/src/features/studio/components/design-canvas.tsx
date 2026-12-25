@@ -34,6 +34,7 @@ import { useThumbnailCapture } from "../hooks/use-thumbnail-capture";
 import { useVideoPlayback } from "../hooks/use-video-playback";
 import { setCaptionPreview } from "../objects/caption/caption-preview";
 import { fontEpoch, subscribeFonts } from "../objects/caption/font-registry";
+import { imageEpoch, subscribeImages } from "../objects/image/image-registry";
 import { deviceTier, previewCaptionFps } from "../services/engine-capability";
 import { LOW_TIER_SIDE } from "../model/engine-tier";
 import { CanvasOverlay } from "./canvas-overlay";
@@ -43,6 +44,7 @@ import {
   type PlaySurfaceHandle,
 } from "./play-surface";
 import { SafeZoneOverlay } from "./safe-zone-overlay";
+import { audibleWords } from "../objects/caption/audible-words";
 
 export interface CaptionPageTarget {
   captionId: string;
@@ -62,7 +64,13 @@ const captionPage = (
       object.kind === "caption" && object.id === captionId,
   );
   return {
-    words: caption?.words.slice(startIndex, startIndex + count) ?? [],
+    // The page's place is counted among the words still heard, as the canvas draws them.
+    words: caption
+      ? audibleWords(caption.words, caption.skips).slice(
+          startIndex,
+          startIndex + count,
+        )
+      : [],
     highlight: caption?.highlight,
   };
 };
@@ -92,7 +100,7 @@ interface DesignCanvasProps {
   onCancelEditCaptionPage?: () => void;
   onEditCaption?: (caption: CaptionObject) => void;
   onStyleCaption?: (caption: CaptionObject) => void;
-  onStyleText?: (text: TextObject) => void;
+  onStyleText?: (object: { id: string }) => void;
   onColorIcon?: (icon: IconObject) => void;
   onDeleteObject?: (object: DesignObject) => void;
   onSelect: (id: string | null) => void;
@@ -171,9 +179,10 @@ export function DesignCanvas({
 
   // A font that became drawable (one the user brought) shows on the captions at once.
   const fonts = useSyncExternalStore(subscribeFonts, fontEpoch);
+  const images = useSyncExternalStore(subscribeImages, imageEpoch);
   useEffect(() => {
     surfaceRef.current?.repaint();
-  }, [fonts]);
+  }, [fonts, images]);
 
   // Captions are drawn at the size they are shown at, and no more often than the playback draws them.
   useLayoutEffect(() => {
@@ -285,7 +294,7 @@ export function DesignCanvas({
           {showSafeZone && height > width ? <SafeZoneOverlay /> : null}
           {activeVideo && videoStatus === "missing" ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-              <div className="flex max-w-xs flex-col items-center gap-2 rounded-card glass px-4 py-3 text-center shadow-popover">
+              <div className="flex max-w-xs flex-col items-center gap-2 rounded-card glass-flat px-4 py-3 text-center shadow-popover">
                 <TriangleAlertIcon
                   className="size-6 text-warning"
                   aria-hidden
@@ -359,7 +368,7 @@ export function DesignCanvas({
       ) : null}
       {objects.length === 0 && emptyAction ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-          <div className="pointer-events-auto flex flex-col items-center gap-2 rounded-card glass px-5 py-4 text-center shadow-popover">
+          <div className="pointer-events-auto flex flex-col items-center gap-2 rounded-card glass-flat px-5 py-4 text-center shadow-popover">
             <Typography variant="subhead" weight="medium">
               {emptyAction.title}
             </Typography>

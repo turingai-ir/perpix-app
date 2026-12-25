@@ -4,6 +4,8 @@ import {
   type CaptionWord,
 } from "@perpix/caption-renderer";
 
+import type { Span } from "../../../model/skips";
+import { audibleWords } from "../audible-words";
 import type { CaptionHighlight } from "../caption-model";
 import { withEmojiShown } from "../caption-words";
 import { withKeyRole } from "./key-words";
@@ -69,11 +71,18 @@ const kept = new WeakMap<CaptionWord[], Kept>();
  * while it is on. A style that hides emojis still shows the ones on the words, without being changed itself.
  */
 export const shownCaption = ({
-  words,
+  words: all,
+  skips,
   template,
   highlight,
   textScale = 1,
-}: Shown & { highlight?: CaptionHighlight; textScale?: number }): Shown => {
+}: Shown & {
+  skips?: readonly Span[];
+  highlight?: CaptionHighlight;
+  textScale?: number;
+}): Shown => {
+  // What was cut from the video is not said any more, and is not shown beside its neighbours.
+  const words = audibleWords(all, skips);
   const picks = highlight?.on ? highlight.picks : undefined;
   const asSaved = textScale === 1 && !picks;
   if (asSaved && withEmojiShown(template, words) === template) {

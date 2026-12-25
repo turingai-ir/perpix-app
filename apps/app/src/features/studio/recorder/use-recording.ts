@@ -1,60 +1,76 @@
 import { useEffect, useRef, useState } from "react";
 
 import { captureError } from "@/shared/lib/observability";
-import { finishRecording } from "./finish-recording";
 import { startRecording, type Recording } from "./start-recording";
+import type { Countdown } from "./prompter-settings";
+import type { OpenPart } from "./use-take";
 
-type RecordingPhase = "ready" | "countdown" | "recording" | "finishing";
+export type RecordingPhase = "ready" | "countdown" | "recording";
 
-const COUNT_FROM = 3;
+interface RecordingOptions {
+  stream: MediaStream | null;
+  countdown: Countdown;
+  /** Seconds that may still be recorded. */
+  remaining: number;
+  /** A part is about to be recorded. */
+  onBegin: () => OpenPart;
+  /** Where the script is, when a part ends. */
+  scrollPosition: () => number;
+  /** The longest a video may be was reached. */
+  onFull: () => void;
+  onFail: () => void;
+}
 
-/** Records the stream after a short countdown, and gives the file to `onDone` however the recording ended. */
-export function useRecording(
-  stream: MediaStream | null,
-  onDone: (file: File) => void,
-  onFail: () => void,
-) {
+/** Records one part after the countdown, and hands it on however it ended. */
+export function useRecording(options: RecordingOptions) {
   const [phase, setPhase] = useState<RecordingPhase>("ready");
-  const [count, setCount] = useState(COUNT_FROM);
+  const [count, setCount] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const countdown = useRef<ReturnType<typeof setInterval>>(undefined);
   const recording = useRef<Recording | null>(null);
-  const left = useRef(false);
-
+  // The countdown ends seconds after the tap: it must use what there is then.
+  const latest = useRef(options);
   useEffect(() => {
-    left.current = false;
-    return () => {
-      left.current = true;
+    latest.current = options;
+  });
+
+  useEffect(
+    () => () => {
       clearInterval(countdown.current);
       recording.current?.discard();
-    };
-  }, []);
+    },
+    [],
+  );
 
   const fail = (error: unknown) => {
     captureError(error);
-    if (left.current) return;
     setPhase("ready");
-    onFail();
+    latest.current.onFail();
   };
 
-  const finish = async (recorded: Blob) => {
-    recording.current = null;
-    setPhase("finishing");
+  const record = () => {
+    const { stream, remaining, onBegin } = latest.current;
+    if (!stream) return setPhase("ready");
     try {
-      if (recorded.size === 0) throw new Error("Nothing was recorded");
-      const file = await finishRecording(recorded);
-      if (!left.current) onDone(file);
-    } catch (error) {
-      fail(error);
-    }
-  };
-
-  const record = (source: MediaStream) => {
-    try {
-      recording.current = startRecording(source, {
+      let part: OpenPart | null = null;
+      recording.current = startRecording(stream, {
+        limit: remaining,
         onTime: setElapsed,
-        onEnd: (recorded) => void finish(recorded),
+        // The first piece comes a second on, when the part is long open.
+        onChunk: (chunk) => part?.chunk(chunk),
+        onEnd: (blob, duration, full) => {
+          recording.current = null;
+          setPhase("ready");
+          setElapsed(0);
+          if (blob.size === 0 || !part) {
+            return fail(new Error("Nothing was recorded"));
+          }
+          part.end(blob, duration, latest.current.scrollPosition());
+          if (full) latest.current.onFull();
+        },
       });
+      part = onBegin();
+      setElapsed(0);
       setPhase("recording");
     } catch (error) {
       fail(error);
@@ -62,19 +78,20 @@ export function useRecording(
   };
 
   const start = () => {
-    if (!stream || phase !== "ready") return;
-    let remaining = COUNT_FROM;
-    setElapsed(0);
-    setCount(remaining);
+    if (!latest.current.stream || phase !== "ready") return;
+    let left: number = latest.current.countdown;
+    if (left === 0) return record();
+    setCount(left);
     setPhase("countdown");
     countdown.current = setInterval(() => {
-      remaining -= 1;
-      if (remaining > 0) return setCount(remaining);
+      left -= 1;
+      if (left > 0) return setCount(left);
       clearInterval(countdown.current);
-      record(stream);
+      record();
     }, 1000);
   };
 
+  /** Ends the part being recorded, or takes the countdown back. */
   const stop = () => {
     clearInterval(countdown.current);
     if (phase === "countdown") setPhase("ready");

@@ -3,6 +3,7 @@ import { SearchIcon } from "@animateicons/react/lucide";
 
 import { sampleDurationMs, type PresetTag } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
+import { cn } from "@perpix/ui/lib/utils";
 import { Chip, ChipGroup } from "@perpix/ui/components/chip";
 import { Input } from "@perpix/ui/components/input";
 import { Skeleton } from "@perpix/ui/components/skeleton";
@@ -121,9 +122,9 @@ export function TemplatesTab({ object, onChange }: TemplatesTabProps) {
         {total >= SEARCH_FROM ? (
           <Button
             size="icon-sm"
-            variant={searching ? "tinted" : "ghost"}
+            variant="ghost"
             shape="pill"
-            className="shrink-0"
+            className={cn("shrink-0", searching && "selected-state")}
             aria-label={t("features.studio.caption.searchStyles")}
             aria-expanded={searching}
             onClick={() => {

@@ -80,6 +80,9 @@ const joinPcm = (a: Float32Array, b: Float32Array) => {
   return joined;
 };
 
+/** How long the sound takes to come up after a cut and to go down before one, in seconds: enough not to click. */
+export const CUT_FADE = 0.008;
+
 /**
  * Reads one clip's sound as stereo at `mixRate`, in order. There is no `AudioContext` in a worker, so the
  * sound is resampled here by straight-line steps between samples, which is plenty for a video's sound.
@@ -93,6 +96,8 @@ export class ClipReader {
   private step = 1;
   private ended = false;
   private started = false;
+  /** Frames handed out, which says how far into the clip a frame is. */
+  private given = 0;
 
   constructor(
     private readonly openFeed: (from: number, to: number) => AudioFeed,
@@ -100,7 +105,20 @@ export class ClipReader {
     private readonly to: number,
     private readonly volume: number,
     private readonly mixRate = 48_000,
+    /** Which ends of the clip are cuts. */
+    private readonly fade: { in?: boolean; out?: boolean } = {},
   ) {}
+
+  private gain(): number {
+    const ramp = CUT_FADE * this.mixRate;
+    let gain = 1;
+    if (this.fade.in) gain = Math.min(gain, this.given / ramp);
+    if (this.fade.out) {
+      const left = (this.to - this.from) * this.mixRate - this.given;
+      gain = Math.min(gain, Math.max(0, left) / ramp);
+    }
+    return this.volume * gain;
+  }
 
   private async fill(): Promise<boolean> {
     this.feed ??= this.openFeed(this.from, this.to);
@@ -131,12 +149,12 @@ export class ClipReader {
       if (whole >= this.left.length) return;
       const next = Math.min(whole + 1, this.left.length - 1);
       const part = this.position - whole;
+      const gain = this.gain();
+      this.given += 1;
       mix[0][at + index]! +=
-        (this.left[whole]! * (1 - part) + this.left[next]! * part) *
-        this.volume;
+        (this.left[whole]! * (1 - part) + this.left[next]! * part) * gain;
       mix[1][at + index]! +=
-        (this.right[whole]! * (1 - part) + this.right[next]! * part) *
-        this.volume;
+        (this.right[whole]! * (1 - part) + this.right[next]! * part) * gain;
       this.position += this.step;
     }
     // What has been read is let go.

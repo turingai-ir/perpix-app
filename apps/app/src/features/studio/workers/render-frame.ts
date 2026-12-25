@@ -1,3 +1,5 @@
+import { registerFonts } from "../objects/caption/font-registry";
+import { registerImages } from "../objects/image/image-registry";
 import { loadPainterResources } from "../objects/painters";
 import { paintDocument } from "../model/paint-document";
 import type { FrameRequest } from "./frame-api";
@@ -14,7 +16,9 @@ const frameSize = ({ width, height, maxSide }: FrameRequest) => {
 
 /** Paints one frame onto an `OffscreenCanvas` and returns it as a bitmap. Runs on any thread. */
 export async function renderFrame(request: FrameRequest): Promise<ImageBitmap> {
+  await registerFonts(request.fonts);
   await loadPainterResources();
+  await registerImages(request.document.objects);
   const { width, height, scale } = frameSize(request);
   const canvas = new OffscreenCanvas(width, height);
   const context = canvas.getContext("2d");

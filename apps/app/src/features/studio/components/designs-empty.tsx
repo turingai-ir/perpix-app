@@ -14,7 +14,7 @@ export function DesignsEmpty({ onCreate }: { onCreate: () => void }) {
       <Typography variant="title-3" className="text-balance">
         {t("features.studio.list.empty")}
       </Typography>
-      <Button variant="brand" shape="pill" size="lg" onClick={onCreate}>
+      <Button variant="tinted" shape="pill" size="lg" onClick={onCreate}>
         {t("features.studio.list.emptyCta")}
       </Button>
     </div>

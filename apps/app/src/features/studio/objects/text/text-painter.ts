@@ -1,4 +1,5 @@
 import type { ObjectPainter } from "../base";
+import { sideOf, type Side } from "./align";
 import { loadTextFont } from "./text-font";
 import {
   LINE_HEIGHT,
@@ -30,19 +31,10 @@ const cachedWrapLines = (
   return lines;
 };
 
-/** Where a line is anchored in the box and which way it runs from there, for the text's direction. */
-const anchorOf = (
-  align: TextObject["align"],
-  rtl: boolean,
-  width: number,
-  inset: number,
-): { x: number; textAlign: CanvasTextAlign } => {
-  if (align === "center") return { x: width / 2, textAlign: "center" };
-  // The start of a right-to-left text is on the right.
-  const right = (align === "end") !== rtl;
-  return right
-    ? { x: width - inset, textAlign: "right" }
-    : { x: inset, textAlign: "left" };
+/** Where a line is anchored in the box for the side its lines stand on. */
+const anchorOf = (side: Side, width: number, inset: number): number => {
+  if (side === "center") return width / 2;
+  return side === "right" ? width - inset : inset;
 };
 
 export const textPainter: ObjectPainter<TextObject> = {
@@ -68,13 +60,9 @@ export const textPainter: ObjectPainter<TextObject> = {
     painter.font = font;
     painter.fillStyle = object.color;
     painter.direction = rtl ? "rtl" : "ltr";
-    const { x, textAlign } = anchorOf(
-      object.align,
-      rtl,
-      object.width,
-      sideInset(object.fontSize),
-    );
-    painter.textAlign = textAlign;
+    const side = sideOf(object, rtl);
+    const x = anchorOf(side, object.width, sideInset(object.fontSize));
+    painter.textAlign = side;
     painter.textBaseline = "middle";
     const lines = cachedWrapLines(
       object.text,

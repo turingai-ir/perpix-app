@@ -29,7 +29,9 @@ export function TimeReadout({
       className={cn("min-w-0 flex-1 truncate ps-1", className)}
       dir="ltr"
     >
-      {formatTime(tenths / 10)} / {formatTime(duration)}
+      {formatTime(tenths / 10)}
+      {/* On the narrowest phones the slider needs the room more than the length does. */}
+      <span className="max-[22rem]:hidden"> / {formatTime(duration)}</span>
     </Typography>
   );
 }

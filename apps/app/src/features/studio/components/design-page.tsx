@@ -21,7 +21,7 @@ export function DesignPage() {
   const { designUuid = "" } = useParams();
   const design = useDesign(designUuid);
   const resources = useObjectResources();
-  const draft = useDesignDraft(design.data);
+  const draft = useDesignDraft(design.isRefreshing ? undefined : design.data);
   const errorKey = design.isError ? designErrorKey(design.error) : null;
 
   let title: ReactNode = <Skeleton className="h-5 w-40 rounded-control" />;
@@ -45,7 +45,13 @@ export function DesignPage() {
     design.isSuccess && !isSupportedVersion(design.data.schema_version);
 
   // Loaded, the editor takes over the whole screen, bars included.
-  if (design.isSuccess && resources.isSuccess && !draft.isPending && !tooNew) {
+  if (
+    design.isSuccess &&
+    !design.isRefreshing &&
+    resources.isSuccess &&
+    !draft.isPending &&
+    !tooNew
+  ) {
     return (
       <DesignEditor
         key={design.data.uuid}

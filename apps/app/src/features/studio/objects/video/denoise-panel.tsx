@@ -38,7 +38,7 @@ export function DenoisePanel({
 
   const footer = {
     off: (
-      <Button variant="brand" onClick={onStart}>
+      <Button variant="tinted" onClick={onStart}>
         <SparklesIcon aria-hidden />
         {key("start")}
       </Button>

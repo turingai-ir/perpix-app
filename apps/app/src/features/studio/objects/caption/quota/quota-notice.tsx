@@ -59,7 +59,7 @@ export function QuotaNotice({ quota, status, onUpgrade }: QuotaNoticeProps) {
       ) : null}
       {onUpgrade ? (
         <Button
-          variant="tinted"
+          variant="glass"
           size="sm"
           className="self-start"
           onClick={onUpgrade}

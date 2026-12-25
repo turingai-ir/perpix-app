@@ -88,7 +88,7 @@ export function StudioHome() {
         </Typography>
         {/* The empty page has its own button. */}
         {isEmpty ? null : (
-          <Button variant="brand" shape="pill" size="sm" onClick={startCreate}>
+          <Button variant="tinted" shape="pill" size="sm" onClick={startCreate}>
             <PlusIcon aria-hidden />
             {t("features.studio.list.create")}
           </Button>

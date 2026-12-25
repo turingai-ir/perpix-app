@@ -1,7 +1,9 @@
 import type { Timing } from "../model/timeline";
 import type { ObjectDefinition } from "./base";
 import { captionObjectDefinition } from "./caption/caption-object";
+import { cardObjectDefinition } from "./card/card-object";
 import { iconObjectDefinition } from "./icon/icon-object";
+import { imageObjectDefinition } from "./image/image-object";
 import type { DesignObject } from "./design-object";
 import { textObjectDefinition } from "./text/text-object";
 import { videoObjectDefinition } from "./video/video-object";
@@ -16,6 +18,8 @@ type Definitions = {
 
 export const OBJECT_DEFINITIONS: Definitions = {
   caption: captionObjectDefinition,
+  card: cardObjectDefinition,
+  image: imageObjectDefinition,
   icon: iconObjectDefinition,
   text: textObjectDefinition,
   video: videoObjectDefinition,

@@ -22,10 +22,17 @@ interface ScriptStepProps {
   settings: PrompterSettings;
   onChange: (patch: Partial<PrompterSettings>) => void;
   onNext: () => void;
+  /** Opens the last video that was recorded, while the device still has it. */
+  onLastTake?: () => void;
 }
 
 /** What the user is going to say, and how the text will move by while they say it. */
-export function ScriptStep({ settings, onChange, onNext }: ScriptStepProps) {
+export function ScriptStep({
+  settings,
+  onChange,
+  onNext,
+  onLastTake,
+}: ScriptStepProps) {
   const { t } = useAppTranslate();
   const id = useId();
   const key = (name: string, values?: Record<string, string>) =>
@@ -48,6 +55,8 @@ export function ScriptStep({ settings, onChange, onNext }: ScriptStepProps) {
             id={`${id}-script`}
             rows={8}
             dir="auto"
+            // Each paragraph takes its own direction: a script may mix Persian and English lines.
+            className="[unicode-bidi:plaintext]"
             maxLength={LONGEST_SCRIPT}
             value={script}
             placeholder={key("placeholder")}
@@ -102,9 +111,16 @@ export function ScriptStep({ settings, onChange, onNext }: ScriptStepProps) {
           />
         </div>
       </div>
-      <Button variant="brand" size="lg" onClick={onNext}>
-        {key("toCamera")}
-      </Button>
+      <div className="flex shrink-0 flex-col gap-group">
+        <Button variant="tinted" size="lg" onClick={onNext}>
+          {key("toCamera")}
+        </Button>
+        {onLastTake ? (
+          <Button variant="plain" onClick={onLastTake}>
+            {key("lastTake")}
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

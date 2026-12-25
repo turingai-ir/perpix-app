@@ -1,13 +1,13 @@
 import type { Application, FillGradient, ImageSource, Sprite } from "pixi.js";
 
 import { captionPreview } from "../objects/caption/caption-preview";
-import { shownPoseAt } from "../model/animation/shown-pose";
+import { punchScaleAt, shownPoseAt } from "../model/animation/shown-pose";
 import type { Background } from "../model/background";
 import type { LiveObjectOverride } from "../model/canvas-geometry";
 import { isVisibleAt } from "../model/timeline";
 import { paintOf } from "../objects/painters";
 import type { DesignObject } from "../objects/registry";
-import { fontEpoch } from "../objects/caption/font-registry";
+import { drawEpoch } from "../objects/draw-epoch";
 import {
   displayCanvas,
   displaySource,
@@ -27,7 +27,7 @@ interface ObjectEntry {
   appearanceKey: string;
   /** What a caption's picture was made from: a new template or new words ask for a new picture. */
   captionLook: readonly [unknown, unknown] | null;
-  /** The fonts that were drawable when its picture was made. */
+  /** The fonts and pictures that were drawable when its picture was made. */
   fonts: number;
   lastCaptionMs: number;
 }
@@ -69,6 +69,10 @@ export interface PixiSurfaceRenderer {
 const appearanceKeyOf = (object: DesignObject): string => {
   if (object.kind === "video") return object.id;
   if (object.kind === "caption") return `${object.width}x${object.height}`;
+  // The picture's own data is long: its end and length tell one from another.
+  if (object.kind === "image") {
+    return `${object.width}x${object.height}:${object.src.length}:${object.src.slice(-64)}`;
+  }
   const {
     x: _x,
     y: _y,
@@ -242,7 +246,7 @@ export async function createPixiSurfaceRenderer(
           resource,
           appearanceKey: key,
           captionLook: captionLookOf(object),
-          fonts: fontEpoch(),
+          fonts: drawEpoch(),
           lastCaptionMs: -1,
         };
         entries.set(object.id, entry);
@@ -335,8 +339,8 @@ export async function createPixiSurfaceRenderer(
           const timeMs =
             stepMs > 0 ? Math.floor(asked / stepMs) * stepMs : asked;
           // A font that became drawable since the picture was made: it is drawn again, at the same time.
-          if (entry.fonts !== fontEpoch()) {
-            entry.fonts = fontEpoch();
+          if (entry.fonts !== drawEpoch()) {
+            entry.fonts = drawEpoch();
             entry.lastCaptionMs = -1;
           }
           if (entry.lastCaptionMs !== timeMs) {
@@ -351,6 +355,17 @@ export async function createPixiSurfaceRenderer(
           }
         }
 
+        // A picture or a font that arrived after the still picture of an object was made.
+        if (
+          object.kind !== "video" &&
+          object.kind !== "caption" &&
+          entry.fonts !== drawEpoch()
+        ) {
+          entry.fonts = drawEpoch();
+          paintOffscreenObject(entry.canvas, object, 0, Math.max(1, scale));
+          syncSource(entry);
+        }
+
         const effective =
           override && override.id === object.id
             ? { ...object, ...override }
@@ -360,7 +375,8 @@ export async function createPixiSurfaceRenderer(
           : null;
         const dx = pose?.dx ?? 0;
         const dy = pose?.dy ?? 0;
-        const poseScale = pose?.scale ?? 1;
+        // Animations rest while paused; the closer framing after a cut does not, so what is shown is what is exported.
+        const poseScale = pose?.scale ?? punchScaleAt(effective, time);
         const poseOpacity = pose?.opacity ?? 1;
 
         entry.sprite.position.set(effective.x + dx, effective.y + dy);
