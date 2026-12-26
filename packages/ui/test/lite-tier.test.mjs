@@ -23,12 +23,13 @@ function utility(name) {
 }
 
 describe("lite visual tier", () => {
-  for (const name of ["glass", "glass-subtle"]) {
-    test(`${name} drops its blur under <html data-fx="lite">`, () => {
-      const body = utility(name);
-      assert.match(body, /\[data-fx="lite"\] &/);
-    });
-  }
+  test('glass drops its blur under <html data-fx="lite">', () => {
+    assert.match(utility("glass"), /\[data-fx="lite"\] &/);
+  });
+
+  test("glass-subtle is content material and never blurs", () => {
+    assert.doesNotMatch(utility("glass-subtle"), /backdrop-filter/);
+  });
 
   test("the fluid backdrop falls back to the still mesh in the lite tier", () => {
     const hook = fs.readFileSync(

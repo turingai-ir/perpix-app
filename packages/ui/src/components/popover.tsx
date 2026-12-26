@@ -85,14 +85,15 @@ function PopoverContent({
           data-variant={resolvedVariant}
           className={cn(
             popoverVariants({ variant: resolvedVariant }),
-            closeLabel && "pe-10",
+            closeLabel && "ps-10",
             className,
           )}
           {...props}
         >
           <ScrollArea
-            className="flex min-h-0 flex-1 flex-col"
-            viewportClassName="h-auto min-h-0 flex-1"
+            // Room for the focus outline of a full-width field, which the scroller would clip.
+            className="-m-1 flex min-h-0 flex-1 flex-col"
+            viewportClassName="h-auto min-h-0 flex-1 p-1"
           >
             {children}
           </ScrollArea>
@@ -104,7 +105,7 @@ function PopoverContent({
                 <Button
                   variant="plain"
                   size="icon-xs"
-                  className="absolute end-3 top-3 text-muted-foreground pointer-coarse:end-2 pointer-coarse:top-2"
+                  className="absolute start-3 top-3 text-muted-foreground pointer-coarse:start-2 pointer-coarse:top-2"
                 />
               }
             >

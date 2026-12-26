@@ -34,7 +34,7 @@ const alertVariants = cva(
       {
         variant: "default",
         surface: "glass",
-        className: "border-glass-edge-light bg-transparent shadow-overlay",
+        className: "border-glass-edge-light shadow-overlay",
       },
       {
         variant: "info",

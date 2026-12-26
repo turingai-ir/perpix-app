@@ -13,8 +13,8 @@ const toolbarVariants = cva(
   {
     variants: {
       variant: {
-        glass: "glass shadow-popover",
-        flat: "glass-flat shadow-popover",
+        glass: "glass",
+        flat: "glass-flat",
         plain: "bg-transparent p-0",
       },
     },
@@ -54,7 +54,8 @@ function Toolbar({
         ref={horizontal ? fade.ref : undefined}
         style={horizontal ? fade.style : undefined}
         className={cn(
-          "flex min-w-0 gap-1",
+          // The padding keeps the focus outline inside the scroller, which would otherwise clip it.
+          "-m-1 flex min-w-0 gap-1 p-1",
           horizontal
             ? "items-center overflow-x-auto"
             : "flex-col items-stretch",

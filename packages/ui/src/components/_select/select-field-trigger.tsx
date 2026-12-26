@@ -1,6 +1,10 @@
 import { useRef, type RefObject } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
-import { ChevronDownIcon, LoaderCircleIcon, XIcon } from "@animateicons/react/lucide";
+import {
+  ChevronDownIcon,
+  LoaderCircleIcon,
+  XIcon,
+} from "@animateicons/react/lucide";
 import { Chip } from "@perpix/ui/components/chip";
 import type { SelectOption } from "@perpix/ui/hooks/use-select";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
@@ -19,6 +23,8 @@ interface SelectFieldTriggerProps<TValue extends string> {
   loading: boolean;
   disabled: boolean;
   error: boolean;
+  /** The id of the error or helper text under the field. */
+  describedBy?: string;
   isOpen: boolean;
   onClear: () => void;
   onRemoveValue: (value: TValue) => void;
@@ -39,6 +45,7 @@ export function SelectFieldTrigger<TValue extends string>({
   loading,
   disabled,
   error,
+  describedBy,
   isOpen,
   onClear,
   onRemoveValue,
@@ -60,7 +67,6 @@ export function SelectFieldTrigger<TValue extends string>({
       data-open={isOpen ? "true" : undefined}
       data-error={error ? "true" : undefined}
       data-disabled={disabled ? "true" : undefined}
-      aria-invalid={error ? true : undefined}
       onClick={(event) => {
         if (disabled || !multiple || !hasSelection) return;
         const target = event.target as HTMLElement;
@@ -122,7 +128,7 @@ export function SelectFieldTrigger<TValue extends string>({
                   focusTrigger();
                 }}
                 {...iconAnimationProps(disabled)}
-                className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+                className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground"
               >
                 <XIcon className="size-4" aria-hidden="true" />
               </button>
@@ -133,8 +139,10 @@ export function SelectFieldTrigger<TValue extends string>({
               disabled={disabled}
               aria-label={name}
               aria-labelledby={ariaLabelledBy}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={describedBy}
               {...iconAnimationProps(disabled)}
-              className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground outline-none hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+              className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted-foreground outline-none pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:text-foreground"
             >
               <ChevronDownIcon
                 className={cn(
@@ -153,6 +161,8 @@ export function SelectFieldTrigger<TValue extends string>({
             disabled={disabled}
             aria-label={name}
             aria-labelledby={ariaLabelledBy}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
             {...iconAnimationProps(disabled)}
             className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 self-stretch bg-transparent py-1 text-start text-body outline-none"
           >
@@ -196,7 +206,7 @@ export function SelectFieldTrigger<TValue extends string>({
                   focusTrigger();
                 }}
                 {...iconAnimationProps(disabled)}
-                className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+                className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring transition-colors pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground"
               >
                 <XIcon className="size-4" aria-hidden="true" />
               </button>

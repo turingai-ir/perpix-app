@@ -87,7 +87,9 @@ export function useSheetDrag(
     drag.current = null;
     sheet.removeAttribute("data-dragging");
     const delta = event.clientY - state.startY;
-    const flicked = delta > 12 && state.velocity > DISMISS_VELOCITY;
+    // A finger that stopped before lifting is not a flick.
+    const moving = performance.now() - state.lastTime < 100;
+    const flicked = moving && delta > 12 && state.velocity > DISMISS_VELOCITY;
     const distance = Math.max(
       sheet.offsetHeight * DISMISS_RATIO,
       MIN_DISMISS_DISTANCE,

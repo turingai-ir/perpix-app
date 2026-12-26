@@ -155,118 +155,125 @@ function Input({
     />
   );
 
-  const content =
-    // A clearable input keeps its wrapper while empty; swapping it would remount and drop focus.
-    !hasStart && !hasEnd && !clearable ? (
-      inputElement
-    ) : (
-      <div
-        dir={props.dir}
-        className="relative isolate flex w-full items-center"
-      >
-        {hasStart ? (
-          <span
-            ref={startRef}
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute start-3 flex items-center justify-center [&_svg]:size-4",
-              isTextAddon && "text-footnote font-medium whitespace-nowrap",
-              error ? "text-destructive" : "text-muted-foreground",
-            )}
-          >
-            {isTextAddon ? <bdi>{startIcon}</bdi> : startIcon}
-          </span>
-        ) : null}
+  // The wrappers are always rendered and only become boxes when they hold something: adding one later (an error
+  // or an end icon that appears while typing) would remount the input, losing focus and the typed value.
+  const hasAdornment = hasStart || hasEnd || Boolean(clearable);
+  const content = (
+    <div
+      dir={props.dir}
+      className={
+        hasAdornment ? "relative isolate flex w-full items-center" : "contents"
+      }
+    >
+      {hasStart ? (
+        <span
+          ref={startRef}
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute start-3 flex items-center justify-center [&_svg]:size-4",
+            isTextAddon && "text-footnote font-medium whitespace-nowrap",
+            error ? "text-destructive" : "text-muted-foreground",
+          )}
+        >
+          {isTextAddon ? <bdi>{startIcon}</bdi> : startIcon}
+        </span>
+      ) : null}
 
-        {inputElement}
+      {inputElement}
 
-        {showClear ? (
-          <button
-            type="button"
-            disabled={disabled}
-            aria-label={clearLabel}
-            onClick={(event) => {
-              triggerHaptic("selection");
-              // The button leaves with the value, so hand focus back to the field first.
-              event.currentTarget.parentElement
-                ?.querySelector("input")
-                ?.focus();
-              onClear?.();
-            }}
-            {...iconAnimationProps(Boolean(disabled))}
-            className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:text-foreground"
-          >
-            <CircleXIcon aria-hidden="true" className="size-5" />
-          </button>
-        ) : hasPasswordToggle ? (
-          <button
-            type="button"
-            disabled={disabled}
-            aria-label={showPassword ? hidePasswordLabel : showPasswordLabel}
-            onClick={() => {
-              triggerHaptic("selection");
-              setShowPassword((prev) => !prev);
-            }}
-            {...iconAnimationProps(Boolean(disabled))}
-            className="absolute end-3 flex pressable items-center justify-center rounded-full text-muted-foreground focus-ring transition-colors outline-none disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:text-foreground"
-          >
-            {showPassword ? (
-              <EyeOffIcon aria-hidden="true" className="size-4" />
-            ) : (
-              <EyeIcon aria-hidden="true" className="size-4" />
-            )}
-          </button>
-        ) : endIcon ? (
-          <span className="absolute end-3 flex items-center justify-center text-muted-foreground [&_svg]:size-4">
-            {endIcon}
-          </span>
-        ) : null}
-      </div>
-    );
+      {showClear ? (
+        <button
+          type="button"
+          disabled={disabled}
+          aria-label={clearLabel}
+          onClick={(event) => {
+            triggerHaptic("selection");
+            // The button leaves with the value, so hand focus back to the field first.
+            const input =
+              event.currentTarget.parentElement?.querySelector("input");
+            input?.focus();
+            // An uncontrolled field holds its own text: empty it the way typing would, so onChange fires.
+            if (input && value === undefined) {
+              Object.getOwnPropertyDescriptor(
+                HTMLInputElement.prototype,
+                "value",
+              )?.set?.call(input, "");
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            onClear?.();
+          }}
+          {...iconAnimationProps(Boolean(disabled))}
+          className="absolute end-3 flex pressable items-center justify-center rounded-full text-foreground/60 focus-ring transition-colors outline-none disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:text-foreground"
+        >
+          <CircleXIcon aria-hidden="true" className="size-5" />
+        </button>
+      ) : hasPasswordToggle ? (
+        <button
+          type="button"
+          disabled={disabled}
+          aria-label={showPassword ? hidePasswordLabel : showPasswordLabel}
+          onClick={() => {
+            triggerHaptic("selection");
+            setShowPassword((prev) => !prev);
+          }}
+          {...iconAnimationProps(Boolean(disabled))}
+          className="absolute end-3 flex pressable items-center justify-center rounded-full text-muted-foreground focus-ring transition-colors outline-none disabled:pointer-events-none disabled:opacity-45 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:text-foreground"
+        >
+          {showPassword ? (
+            <EyeOffIcon aria-hidden="true" className="size-4" />
+          ) : (
+            <EyeIcon aria-hidden="true" className="size-4" />
+          )}
+        </button>
+      ) : endIcon ? (
+        <span className="absolute end-3 flex items-center justify-center text-muted-foreground [&_svg]:size-4">
+          {endIcon}
+        </span>
+      ) : null}
+    </div>
+  );
 
-  if (hasFieldWrapper) {
-    return (
-      <div className="flex w-full flex-col gap-1">
-        {label ? (
-          <label
-            htmlFor={resolvedId}
-            data-slot="input-label"
-            className={cn(
-              "ps-1 text-footnote font-medium text-foreground select-none",
-              disabled && "opacity-55",
-              error && "text-destructive",
-            )}
-          >
-            {label}
-            {required ? (
-              <span aria-hidden="true" className="ms-1 text-destructive">
-                *
-              </span>
-            ) : null}
-          </label>
-        ) : null}
-        {content}
-        {errorText ? (
-          <span
-            id={messageId}
-            role="alert"
-            className="ps-1 text-caption font-medium text-destructive"
-          >
-            {errorText}
-          </span>
-        ) : helperText ? (
-          <span
-            id={messageId}
-            className="ps-1 text-caption text-muted-foreground"
-          >
-            {helperText}
-          </span>
-        ) : null}
-      </div>
-    );
-  }
-
-  return content;
+  return (
+    <div
+      className={hasFieldWrapper ? "flex w-full flex-col gap-1" : "contents"}
+    >
+      {label ? (
+        <label
+          htmlFor={resolvedId}
+          data-slot="input-label"
+          className={cn(
+            "ps-1 text-footnote font-medium text-foreground select-none",
+            disabled && "opacity-55",
+            error && "text-destructive",
+          )}
+        >
+          {label}
+          {required ? (
+            <span aria-hidden="true" className="ms-1 text-destructive">
+              *
+            </span>
+          ) : null}
+        </label>
+      ) : null}
+      {content}
+      {errorText ? (
+        <span
+          id={messageId}
+          role="alert"
+          className="ps-1 text-caption font-medium text-destructive"
+        >
+          {errorText}
+        </span>
+      ) : helperText ? (
+        <span
+          id={messageId}
+          className="ps-1 text-caption text-muted-foreground"
+        >
+          {helperText}
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 export { Input, inputVariants, type InputProps };

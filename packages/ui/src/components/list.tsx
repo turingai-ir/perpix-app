@@ -112,7 +112,7 @@ function ListButton({
       )}
       className={cn(
         ROW,
-        "focus-ring -outline-offset-2 active:bg-foreground/10 data-destructive:text-destructive data-disabled:pointer-events-none data-disabled:opacity-45 hover-capable:hover:bg-foreground/5",
+        "focus-ring-inset active:bg-foreground/10 data-destructive:text-destructive data-disabled:pointer-events-none data-disabled:opacity-45 hover-capable:hover:bg-foreground/5",
         className,
       )}
       {...props}

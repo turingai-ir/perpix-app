@@ -1,4 +1,4 @@
-import { useRef, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { ChevronDownIcon, CheckIcon } from "@animateicons/react/lucide";
@@ -148,7 +148,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "relative isolate flex max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop flex-col overflow-hidden overscroll-contain rounded-card glass-thick p-1 shadow-modal focus-ring outline-none",
+            "relative isolate flex max-h-[min(20rem,var(--available-height,20rem))] max-w-[calc(100vw-1.5rem)] min-w-(--anchor-width) motion-pop flex-col overflow-hidden overscroll-contain rounded-card glass-thick p-1 focus-ring outline-none",
             className,
           )}
           {...props}
@@ -397,6 +397,8 @@ function SelectField<
     selectedValue: selectedValues[0],
     onSelect: (next) => handleComboboxChange(next),
   });
+  const messageId = useId();
+  const hasMessage = Boolean(errorText || helperText);
   const resolvedVariant = variant ?? "default";
   const resolvedPopupVariant = popupVariant ?? "glass";
 
@@ -415,6 +417,8 @@ function SelectField<
         inputValue={searchable ? searchQuery : undefined}
         onInputValueChange={searchable ? setSearchQuery : undefined}
         filter={null}
+        // What is on screen, so arrow keys do not walk over options the search has hidden.
+        filteredItems={filteredOptions.map((opt) => opt.value)}
         itemToStringLabel={(val) =>
           options.find((opt) => opt.value === val)?.label ?? String(val ?? "")
         }
@@ -437,6 +441,7 @@ function SelectField<
           loading={loading}
           disabled={disabled}
           error={error || Boolean(errorText)}
+          describedBy={hasMessage ? messageId : undefined}
           isOpen={isOpen}
           onClear={clearAll}
           onRemoveValue={removeValue}
@@ -490,6 +495,8 @@ function SelectField<
 
       {errorText ? (
         <p
+          id={messageId}
+          role="alert"
           data-slot="select-field-error"
           className="m-0 text-footnote text-destructive"
         >
@@ -497,6 +504,7 @@ function SelectField<
         </p>
       ) : helperText ? (
         <p
+          id={messageId}
           data-slot="select-field-helper"
           className="m-0 text-footnote text-muted-foreground"
         >

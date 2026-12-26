@@ -309,7 +309,7 @@ function Chip({
   loading = false,
   deletable,
   onDelete,
-  deleteLabel,
+  deleteLabel = "حذف",
   disabled: chipDisabled = false,
   haptic = true,
   render,
@@ -417,13 +417,16 @@ function Chip({
     ) : null;
 
   // Called before the delete-layout early return so hooks run in the same order on every render.
+  // With a delete button the chip is a box around two targets, and this element is the main one inside it:
+  // the caller's ref, id, aria attributes, handlers and `render` all belong to it.
+  const restTag = hasDelete ? "span" : "div";
   const rendered = useRender({
-    defaultTagName: isInteractive ? "button" : "div",
+    defaultTagName: isInteractive ? "button" : restTag,
     render,
     props: mergeProps<"button">(
       {
         type: isInteractive && !render ? "button" : undefined,
-        "data-slot": "chip",
+        "data-slot": hasDelete ? "chip-action" : "chip",
         "data-variant": resolvedVariant,
         "data-selected": isSelected ? "true" : undefined,
         "data-disabled": isDisabled ? "true" : undefined,
@@ -433,18 +436,23 @@ function Chip({
         disabled: isInteractive && !render ? isDisabled : undefined,
         onClick: isInteractive ? handleToggleOrClick : undefined,
         ...(isInteractive ? iconAnimationProps(isDisabled) : {}),
-        className: cn(
-          chipVariants({
-            variant: resolvedVariant,
-            selected: isSelected,
-            size,
-            shape,
-          }),
-          isInteractive &&
-            "pressable cursor-pointer focus-ring active:scale-[0.97]",
-          isDisabled && "pointer-events-none opacity-60",
-          className,
-        ),
+        className: hasDelete
+          ? cn(
+              "inline-flex items-center gap-1 rounded-full",
+              isInteractive && "pressable cursor-pointer focus-ring outline-none",
+            )
+          : cn(
+              chipVariants({
+                variant: resolvedVariant,
+                selected: isSelected,
+                size,
+                shape,
+              }),
+              isInteractive &&
+                "pressable cursor-pointer focus-ring active:scale-[0.97]",
+              isDisabled && "pointer-events-none opacity-60",
+              className,
+            ),
         children: (
           <>
             {leadingContent}
@@ -458,7 +466,7 @@ function Chip({
     ),
   });
 
-  if (hasDelete && !render) {
+  if (hasDelete) {
     return (
       <div
         data-slot="chip"
@@ -479,28 +487,7 @@ function Chip({
           className,
         )}
       >
-        {isInteractive ? (
-          <button
-            type="button"
-            disabled={isDisabled}
-            aria-pressed={isSelectable ? isSelected : undefined}
-            onClick={handleToggleOrClick}
-            {...iconAnimationProps(isDisabled)}
-            className="inline-flex pressable items-center gap-1 rounded-full focus-ring outline-none"
-          >
-            {leadingContent}
-            <span>{children}</span>
-            {trailingCount}
-            {endIcon}
-          </button>
-        ) : (
-          <span className="inline-flex items-center gap-1">
-            {leadingContent}
-            <span>{children}</span>
-            {trailingCount}
-            {endIcon}
-          </span>
-        )}
+        {rendered}
         <button
           type="button"
           data-slot="chip-delete"

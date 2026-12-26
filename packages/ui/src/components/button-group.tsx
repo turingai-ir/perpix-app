@@ -40,17 +40,17 @@ const buttonGroupVariants = cva(
       {
         attached: true,
         variant: "glass",
-        className: "border border-glass-edge-light shadow-glass",
+        className: "border border-glass-edge-light shadow-raised",
       },
       {
         attached: true,
         variant: "tinted",
-        className: "border border-white/22 shadow-glass",
+        className: "border border-white/22 shadow-raised",
       },
       {
         attached: true,
         variant: "outline",
-        className: "border border-border/70 shadow-glass",
+        className: "border border-border/70 shadow-raised",
       },
     ],
     defaultVariants: {

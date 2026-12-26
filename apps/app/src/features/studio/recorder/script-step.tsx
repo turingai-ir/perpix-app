@@ -42,7 +42,7 @@ export function ScriptStep({
 
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col gap-section">
-      <div className="flex flex-col gap-group pe-12">
+      <div className="flex flex-col gap-group ps-12">
         <DialogTitle>{key("title")}</DialogTitle>
         <DialogDescription>{key("intro")}</DialogDescription>
       </div>

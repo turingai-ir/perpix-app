@@ -174,7 +174,7 @@ function SheetContent({
                 variant="glass"
                 size="icon-sm"
                 className={cn(
-                  "absolute end-4 pointer-coarse:end-2",
+                  "absolute start-4 pointer-coarse:start-2",
                   resolvedSide === "top"
                     ? "top-[max(env(safe-area-inset-top),1rem)]"
                     : "top-4 pointer-coarse:top-2",
@@ -194,7 +194,10 @@ function SheetHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex shrink-0 flex-col gap-group pe-8", className)}
+      className={cn(
+        "flex shrink-0 flex-col gap-group [[data-slot=sheet-content]:has(>[data-slot=sheet-close])_&]:ps-10 pointer-coarse:[[data-slot=sheet-content][data-side=bottom]:has(>[data-slot=sheet-close])_&]:ps-0",
+        className,
+      )}
       {...props}
     />
   );

@@ -107,8 +107,10 @@
   --material-edge: color-mix(in oklch, var(--foreground) 7%, transparent);
   /* The edge is all an outline button has, so it is stronger than the edge of a card. */
   --outline-edge: color-mix(in oklch, var(--foreground) 20%, transparent);
+  /* The last layer is a soft light held inside the edge: it gives the pane some thickness at no blur cost. */
   --glass-shine:
-    inset 0 1px 0 oklch(1 0 0 / 60%), inset 0 -1px 0 oklch(1 0 0 / 12%);
+    inset 0 1px 0 oklch(1 0 0 / 60%), inset 0 -1px 0 oklch(1 0 0 / 12%),
+    inset 0 0 12px oklch(1 0 0 / 28%);
   --glass-tint-border: oklch(1 0 0 / 28%);
   --glass-tint-shine: inset 0 1px 0 oklch(1 0 0 / 38%);
   --glass-brand-border: oklch(1 0 0 / 38%);
@@ -231,7 +233,8 @@
   /* Refined whisper hairline edge and specular top shine for dark glass surfaces */
   --glass-edge-light: oklch(1 0 0 / 12%);
   --glass-shine:
-    inset 0 1px 0 oklch(1 0 0 / 12%), inset 0 -1px 0 oklch(1 0 0 / 3%);
+    inset 0 1px 0 oklch(1 0 0 / 12%), inset 0 -1px 0 oklch(1 0 0 / 3%),
+    inset 0 0 12px oklch(1 0 0 / 4%);
   --glass-tint-border: oklch(1 0 0 / 14%);
   --glass-tint-shine: inset 0 1px 0 oklch(1 0 0 / 16%);
   --glass-brand-border: oklch(1 0 0 / 16%);

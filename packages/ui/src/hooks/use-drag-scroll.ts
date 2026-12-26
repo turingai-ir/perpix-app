@@ -191,6 +191,12 @@ export function useDragScroll(
       const el = ref.current;
       if (!state || !el || state.pointerId !== event.pointerId) return;
 
+      // Released outside the list before the drag began: there is no pointerup to end it.
+      if (!state.hasMoved && !(event.buttons & 1)) {
+        dragInfo.current = null;
+        return;
+      }
+
       const deltaX = event.clientX - state.startX;
 
       if (!state.hasMoved) {

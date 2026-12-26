@@ -111,7 +111,7 @@ function DialogContent({
                 variant="glass"
                 size="icon-sm"
                 // A dialog as large as the screen reaches under the phone's clock.
-                className="absolute end-3 top-3 pointer-coarse:end-2 pointer-coarse:top-2 [[data-size=screen]>&]:top-[calc(env(safe-area-inset-top,0px)+0.5rem)]"
+                className="absolute start-3 top-3 pointer-coarse:start-2 pointer-coarse:top-2 [[data-size=screen]>&]:top-[calc(env(safe-area-inset-top,0px)+0.5rem)]"
               />
             }
           >
@@ -127,7 +127,10 @@ function DialogHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex shrink-0 flex-col gap-group pe-8", className)}
+      className={cn(
+        "flex shrink-0 flex-col gap-group [[data-slot=dialog-content]:has(>[data-slot=dialog-close])_&]:ps-10",
+        className,
+      )}
       {...props}
     />
   );

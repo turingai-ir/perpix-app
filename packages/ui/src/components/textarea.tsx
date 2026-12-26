@@ -156,11 +156,8 @@ function Textarea({
 
   useLayoutEffect(() => {
     const el = internalRef.current;
-    if (!el) return;
-    if (!autoResize) {
-      el.style.height = "";
-      return;
-    }
+    // Without autoResize the height belongs to the user's resize handle: leave it alone.
+    if (!el || !autoResize) return;
 
     const syncHeight = () => {
       el.style.height = "auto";
@@ -186,6 +183,15 @@ function Textarea({
     ro.observe(el);
     return () => ro.disconnect();
   }, [autoResize, value, uncontrolledLength, resolvedSize, showClear]);
+
+  // Drop the measured height only when autoResize is switched off.
+  useLayoutEffect(() => {
+    const el = internalRef.current;
+    if (!el || !autoResize) return;
+    return () => {
+      el.style.height = "";
+    };
+  }, [autoResize]);
 
   const setRefs = (node: HTMLTextAreaElement | null) => {
     internalRef.current = node;
@@ -296,10 +302,12 @@ function Textarea({
     </div>
   );
 
-  if (hasMessage || showCount) {
-    return (
-      <div className="flex w-full flex-col gap-1">
-        {fieldArea}
+  // Always wrapped, so a message that appears while typing does not remount the field.
+  const hasFooter = hasMessage || Boolean(showCount);
+  return (
+    <div className={hasFooter ? "flex w-full flex-col gap-1" : "contents"}>
+      {fieldArea}
+      {hasFooter ? (
         <div className="flex items-start justify-between gap-group px-1">
           {errorText ? (
             <span
@@ -331,11 +339,9 @@ function Textarea({
             </span>
           ) : null}
         </div>
-      </div>
-    );
-  }
-
-  return fieldArea;
+      ) : null}
+    </div>
+  );
 }
 
 export { Textarea, textareaVariants, type TextareaProps };

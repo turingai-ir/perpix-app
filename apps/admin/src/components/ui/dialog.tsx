@@ -40,7 +40,7 @@ const DialogPopup = React.forwardRef<
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close className="absolute end-3 top-3 flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:ring-2 focus:ring-ring focus:outline-none pointer-coarse:size-10 sm:end-4 sm:top-4">
+          <DialogPrimitive.Close className="absolute start-3 top-3 flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:ring-2 focus:ring-ring focus:outline-none pointer-coarse:size-10 sm:start-4 sm:top-4">
             <XIcon className="size-4" />
             <span className="sr-only">بستن</span>
           </DialogPrimitive.Close>
@@ -57,7 +57,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "mb-4 flex flex-col space-y-2 pe-9 text-start",
+      "mb-4 flex flex-col space-y-2 ps-9 text-start",
       className,
     )}
     {...props}

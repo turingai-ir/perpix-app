@@ -59,6 +59,8 @@ function ToggleGroup({
     <ToggleGroupContext.Provider value={contextValue}>
       <ToggleGroupPrimitive
         data-slot="toggle-group"
+        // Glass items inside a glass group would blur twice (R3).
+        data-glass={resolvedVariant === "glass" ? "" : undefined}
         data-variant={resolvedVariant}
         orientation={resolvedOrientation}
         className={cn(
@@ -93,10 +95,7 @@ function ToggleGroupItem({
       variant={variant ?? ctx.variant ?? "default"}
       size={size ?? ctx.size ?? "default"}
       shape={shape ?? ctx.shape ?? "rounded"}
-      className={cn(
-        "data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-raised dark:data-pressed:bg-foreground/14",
-        className,
-      )}
+      className={className}
       {...props}
     />
   );

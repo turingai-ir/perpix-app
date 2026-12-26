@@ -19,7 +19,7 @@ export function SelectFieldDropdown({
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
         anchor={anchorRef}
-        className="z-50"
+        className="z-70"
         side="bottom"
         align="start"
         sideOffset={6}
@@ -29,7 +29,7 @@ export function SelectFieldDropdown({
           data-slot="select-field-dropdown"
           data-variant={variant}
           className={cn(
-            "relative isolate flex max-h-[min(calc(100dvh-2.5rem),var(--available-height,20rem))] w-(--anchor-width) max-w-[calc(100vw-1.5rem)] min-w-56 motion-pop flex-col overflow-hidden rounded-card shadow-modal focus-ring outline-none forced-colors:border forced-colors:border-[CanvasText]",
+            "relative isolate flex max-h-[min(calc(100dvh-2.5rem),var(--available-height,20rem))] w-(--anchor-width) max-w-[calc(100vw-1.5rem)] min-w-56 motion-pop flex-col overflow-hidden rounded-card focus-ring outline-none forced-colors:border forced-colors:border-[CanvasText]",
             // Without blur the popup must be opaque, or the text behind it shows through.
             variant === "flat" ? "glass-flat bg-card" : "glass",
             className,

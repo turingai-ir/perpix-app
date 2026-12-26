@@ -120,7 +120,7 @@ function SliderInner({
               data-slot="slider-thumb"
               aria-label={ariaLabel}
               aria-labelledby={ariaLabelledBy}
-              className="relative block size-5 pressable cursor-grab rounded-full border border-foreground/15 bg-night-foreground shadow-raised focus-ring transition-transform duration-(--duration-press) ease-(--ease-spring) hover-capable:hover:scale-105 active:cursor-grabbing motion-reduce:transition-none dark:border-glass-edge-light forced-colors:bg-[ButtonText] pointer-coarse:size-7 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch pointer-coarse:before:content-[''] data-disabled:cursor-not-allowed data-disabled:hover:scale-100"
+              className="relative block size-5 pressable cursor-grab rounded-full border border-foreground/15 bg-night-foreground shadow-raised focus-ring transition-transform duration-(--duration-press) ease-(--ease-spring) active:cursor-grabbing motion-reduce:transition-none dark:border-glass-edge-light forced-colors:bg-[ButtonText] pointer-coarse:size-7 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch pointer-coarse:before:content-[''] data-disabled:cursor-not-allowed data-disabled:hover:scale-100 hover-capable:hover:scale-105"
             >
               {showValueBubble ? (
                 <span

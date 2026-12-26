@@ -8,8 +8,8 @@ const switchVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-foreground/30 bg-foreground/25",
-        glass: "border-foreground/25 bg-foreground/18 shadow-raised",
+        default: "border-transparent bg-foreground/50",
+        glass: "border-transparent bg-foreground/50 shadow-raised",
       },
       size: {
         sm: "h-5 w-9 pointer-coarse:h-7 pointer-coarse:w-13",

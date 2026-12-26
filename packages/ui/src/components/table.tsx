@@ -33,7 +33,8 @@ const TableContext = createContext<{ density: TableDensity }>({
 });
 
 const tableVariants = cva(
-  "relative w-full overflow-x-auto overscroll-x-contain",
+  // `overflow-hidden` keeps the scrolling content inside the rounded corners; the scroller is a child.
+  "relative w-full overflow-hidden",
   {
     variants: {
       variant: {
@@ -87,6 +88,9 @@ type TableProps = ComponentProps<"table"> &
     containerClassName?: string;
   };
 
+const ROW_CONTROLS =
+  "a, button, input, select, textarea, label, [role=button], [role=checkbox], [role=switch], [role=menuitem]";
+
 function Table({
   className,
   containerClassName,
@@ -104,31 +108,38 @@ function Table({
 
   return (
     <TableContext.Provider value={{ density: resolvedDensity }}>
+      {/* The surface and its shadow stay out here: the edge fade is a mask and would dissolve them. */}
       <div
-        ref={fade.ref}
-        style={fade.style}
-        data-slot="table-container"
+        data-slot="table-surface"
         data-variant={resolvedVariant}
-        data-density={resolvedDensity}
-        className={cn(
-          tableVariants({ variant: resolvedVariant }),
-          containerClassName,
-        )}
+        className={tableVariants({ variant: resolvedVariant })}
       >
-        <table
-          data-slot="table"
+        <div
+          ref={fade.ref}
+          style={fade.style}
+          data-slot="table-container"
           data-variant={resolvedVariant}
           data-density={resolvedDensity}
-          data-striped={striped ? "" : undefined}
-          data-sticky-header={stickyHeader ? "" : undefined}
-          data-loading={loading ? "" : undefined}
-          aria-busy={ariaBusy ?? (loading ? true : undefined)}
           className={cn(
-            "group/table w-full caption-bottom border-collapse text-start text-body text-foreground",
-            className,
+            "w-full overflow-x-auto overscroll-x-contain",
+            containerClassName,
           )}
-          {...props}
-        />
+        >
+          <table
+            data-slot="table"
+            data-variant={resolvedVariant}
+            data-density={resolvedDensity}
+            data-striped={striped ? "" : undefined}
+            data-sticky-header={stickyHeader ? "" : undefined}
+            data-loading={loading ? "" : undefined}
+            aria-busy={ariaBusy ?? (loading ? true : undefined)}
+            className={cn(
+              "group/table w-full caption-bottom border-collapse text-start text-body text-foreground",
+              className,
+            )}
+            {...props}
+          />
+        </div>
       </div>
     </TableContext.Provider>
   );
@@ -282,6 +293,7 @@ function TableHead({
   return (
     <th
       data-slot="table-head"
+      data-sticky={sticky}
       aria-sort={resolvedAriaSort}
       className={cn(
         "align-middle font-semibold whitespace-nowrap text-muted-foreground",
@@ -349,6 +361,7 @@ function TableCell({
   return (
     <td
       data-slot="table-cell"
+      data-sticky={sticky}
       className={cn(
         "align-middle text-foreground",
         wrap ? "whitespace-normal" : "whitespace-nowrap",
@@ -766,7 +779,10 @@ function DataTable<TData>({
   };
 
   const toggleAll = () => {
-    updateSelection(allSelected ? [] : selectableRowKeys);
+    // Only the rows on screen change; keys selected on other pages stay.
+    const visible = new Set(selectableRowKeys);
+    const others = activeSelectedKeys.filter((key) => !visible.has(key));
+    updateSelection(allSelected ? others : [...others, ...selectableRowKeys]);
   };
 
   const toggleRow = (key: string) => {
@@ -850,7 +866,18 @@ function DataTable<TData>({
                 selected={rowSelected}
                 interactive={Boolean(onRowClick)}
                 disabled={rowDisabled}
-                onClick={onRowClick ? () => onRowClick(row, index) : undefined}
+                onClick={
+                  onRowClick
+                    ? (event) => {
+                        // A control in a cell (or in a menu portalled out of it) keeps its own click.
+                        const target = event.target as Element;
+                        const control = target.closest(ROW_CONTROLS);
+                        if (!event.currentTarget.contains(target)) return;
+                        if (control && control !== event.currentTarget) return;
+                        onRowClick(row, index);
+                      }
+                    : undefined
+                }
               >
                 {selectable ? (
                   <TableCell

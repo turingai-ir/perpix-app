@@ -46,7 +46,7 @@ export function SelectFieldSearch({
             onClear();
           }}
           {...iconAnimationProps()}
-          className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch"
+          className="relative flex size-6 shrink-0 pressable items-center justify-center rounded-control text-muted-foreground focus-ring pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:min-h-touch pointer-coarse:before:min-w-touch hover-capable:hover:bg-foreground/10 hover-capable:hover:text-foreground"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </button>

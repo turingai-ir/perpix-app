@@ -412,7 +412,7 @@ export function AdminLayout() {
           <SheetDescription className="sr-only">
             {t("overview.brand")}
           </SheetDescription>
-          <div className="flex min-h-full flex-col">{sidebarBody(() => setOpen(false))}</div>
+          <div className="flex min-h-full flex-col pt-10">{sidebarBody(() => setOpen(false))}</div>
         </SheetContent>
       </Sheet>
 

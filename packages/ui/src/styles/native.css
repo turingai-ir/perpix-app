@@ -100,8 +100,8 @@
 }
 
 @utility scroll-snap-center {
+  /* No snap-stop: it would end every swipe on the very next tab. */
   scroll-snap-align: center;
-  scroll-snap-stop: always;
 }
 
 @utility scroll-snap-start {

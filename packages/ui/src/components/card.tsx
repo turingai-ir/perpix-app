@@ -1,4 +1,4 @@
-import type { ComponentProps, MouseEvent } from "react";
+import type { ComponentProps, KeyboardEvent, MouseEvent } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -24,7 +24,7 @@ const cardVariants = cva(
         lg: "p-inset-lg",
       },
       interactive: {
-        true: "pressable cursor-pointer focus-ring select-none hover-capable:hover:shadow-overlay data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-60 pointer-coarse:min-h-touch",
+        true: "pressable cursor-pointer focus-ring select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-60 pointer-coarse:min-h-touch hover-capable:hover:shadow-overlay",
         false: "",
       },
       selected: {
@@ -82,6 +82,15 @@ function Card({
     onClick?.(event);
   };
 
+  // A clickable card with no element of its own (`render`) has to act as a button for the keyboard too.
+  const actsAsButton = isInteractive && Boolean(onClick) && !render;
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    event.currentTarget.click();
+  };
+
   return useRender({
     defaultTagName: "div",
     render,
@@ -93,7 +102,9 @@ function Card({
         "data-selected": selected ? "true" : undefined,
         "data-disabled": disabled ? "true" : undefined,
         "aria-disabled": disabled ? "true" : undefined,
-        tabIndex: disabled ? -1 : tabIndex,
+        role: actsAsButton ? "button" : undefined,
+        tabIndex: disabled ? -1 : (tabIndex ?? (actsAsButton ? 0 : undefined)),
+        onKeyDown: actsAsButton ? handleKeyDown : undefined,
         onClick: handleClick,
         ...(isInteractive ? iconAnimationProps(disabled) : {}),
         className: cn(

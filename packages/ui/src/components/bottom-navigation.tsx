@@ -42,7 +42,7 @@ const bottomNavigationVariants = cva(
   {
     variants: {
       variant: {
-        glass: "rounded-full glass shadow-overlay",
+        glass: "rounded-full glass",
         flat: "rounded-full glass-flat shadow-overlay",
         solid: "rounded-full bg-card text-card-foreground shadow-raised",
       },
@@ -351,8 +351,7 @@ function BottomNavigationItem({
   const showLabels = ctx?.showLabels ?? "always";
   const labelContent = label ?? children;
   const shouldShowLabel =
-    Boolean(labelContent) &&
-    (showLabels === "always" || (showLabels === "active" && isActive));
+    showLabels === "always" || (showLabels === "active" && isActive);
   const renderedIcon = isActive && activeIcon ? activeIcon : icon;
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -411,11 +410,13 @@ function BottomNavigationItem({
                 ) : null}
               </span>
             ) : null}
-            {shouldShowLabel ? (
+            {labelContent ? (
               <span
                 className={cn(
                   "max-w-full truncate leading-tight",
                   isActive && "font-semibold",
+                  // A hidden label still names the button for screen readers.
+                  !shouldShowLabel && "sr-only",
                 )}
               >
                 {labelContent}

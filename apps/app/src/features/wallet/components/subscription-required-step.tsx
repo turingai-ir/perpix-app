@@ -19,7 +19,7 @@ export function SubscriptionRequiredStep({
 
   return (
     <div className="space-y-6">
-      <header className="pe-12">
+      <header className="ps-12">
         <div className="mb-4 flex size-touch items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
           <CircleAlertIcon aria-hidden="true" className="size-5" />
         </div>

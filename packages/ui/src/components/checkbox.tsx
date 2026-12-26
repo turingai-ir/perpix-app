@@ -11,8 +11,8 @@ const checkboxVariants = cva(
     variants: {
       variant: {
         default:
-          "border-foreground/45 bg-foreground/10 hover-capable:hover:border-foreground/60",
-        glass: "glass-flat border-glass-edge-light",
+          "border-foreground/50 bg-foreground/5 hover-capable:hover:border-foreground/70",
+        glass: "glass-flat border-foreground/50",
       },
       size: {
         sm: "size-4 pointer-coarse:size-6",
@@ -79,10 +79,16 @@ function Checkbox({
       >
         {/* The icon wrapper sets its own `display`, so visibility is toggled one level up. */}
         <span className="flex [[data-indeterminate]_&]:hidden">
-          <CheckIcon aria-hidden="true" className="size-3 pointer-coarse:size-4" />
+          <CheckIcon
+            aria-hidden="true"
+            className="size-3 pointer-coarse:size-4"
+          />
         </span>
         <span className="hidden [[data-indeterminate]_&]:flex">
-          <MinusIcon aria-hidden="true" className="size-3 pointer-coarse:size-4" />
+          <MinusIcon
+            aria-hidden="true"
+            className="size-3 pointer-coarse:size-4"
+          />
         </span>
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

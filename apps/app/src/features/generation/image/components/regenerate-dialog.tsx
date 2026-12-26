@@ -3,6 +3,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
 } from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
@@ -22,12 +23,14 @@ export function RegenerateImageDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent closeLabel={t("common.close")} size="default">
-        <DialogTitle>
-          {t("pages.generation.image.chat.regenerateConfirmTitle")}
-        </DialogTitle>
-        <DialogDescription>
-          {t("pages.generation.image.chat.regenerateConfirmDescription")}
-        </DialogDescription>
+        <DialogHeader>
+          <DialogTitle>
+            {t("pages.generation.image.chat.regenerateConfirmTitle")}
+          </DialogTitle>
+          <DialogDescription>
+            {t("pages.generation.image.chat.regenerateConfirmDescription")}
+          </DialogDescription>
+        </DialogHeader>
         <div className="mt-4 flex justify-end gap-2">
           <Button
             type="button"

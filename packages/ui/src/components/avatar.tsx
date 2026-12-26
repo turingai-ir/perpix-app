@@ -9,7 +9,7 @@ const avatarVariants = cva(
     variants: {
       variant: {
         default: "border-foreground/15 bg-muted",
-        glass: "glass border-glass-edge-light",
+        glass: "glass-flat border-glass-edge-light",
       },
       size: {
         xs: "size-6 text-caption",

@@ -339,8 +339,16 @@ function ChartCanvas<TType extends ChartType = ChartType>({
 
       return {
         ...dataset,
+        // A hidden slice of a segmented chart keeps its place with no value.
+        ...(isSegmented
+          ? {
+              data: dataset.data.map((value, slice) =>
+                hiddenDatasets.includes(slice) ? null : value,
+              ),
+            }
+          : {}),
         hidden:
-          hiddenDatasets.includes(idx) ||
+          (!isSegmented && hiddenDatasets.includes(idx)) ||
           Boolean((dataset as { hidden?: boolean }).hidden),
         backgroundColor: dataset.backgroundColor ?? defaultBg,
         borderColor: dataset.borderColor ?? defaultBorder,
@@ -348,7 +356,23 @@ function ChartCanvas<TType extends ChartType = ChartType>({
       };
     });
 
-    const items: ChartLegendItem[] = nextDatasets.map((ds, idx) => {
+    const sliceItems: ChartLegendItem[] = (data.labels ?? []).map(
+      (label, idx) => {
+        const colors = data.datasets[0]?.backgroundColor;
+        const own = Array.isArray(colors) ? colors[idx] : undefined;
+        return {
+          label: config?.[String(idx)]?.label ?? String(label),
+          color:
+            typeof own === "string"
+              ? own
+              : theme.palette[idx % theme.palette.length],
+          datasetIndex: idx,
+          hidden: hiddenDatasets.includes(idx),
+        };
+      },
+    );
+
+    const datasetItems: ChartLegendItem[] = nextDatasets.map((ds, idx) => {
       const bg = ds.borderColor;
       const swatch =
         typeof bg === "string" ? bg : theme.palette[idx % theme.palette.length];
@@ -365,7 +389,7 @@ function ChartCanvas<TType extends ChartType = ChartType>({
         ...data,
         datasets: nextDatasets,
       } as ChartData<TType>,
-      derivedLegendItems: items,
+      derivedLegendItems: isSegmented ? sliceItems : datasetItems,
     };
   }, [data, type, theme.palette, theme.card, config, hiddenDatasets]);
 
@@ -610,7 +634,7 @@ function ChartLegend({
             aria-pressed={!item.hidden}
             onClick={handleClick}
             className={cn(
-              "relative inline-flex pressable items-center gap-1 rounded-control px-2 py-1 text-footnote font-medium text-foreground focus-ring transition-[opacity,background-color] duration-(--duration-press) ease-(--ease-spring) hover-capable:hover:bg-muted/60 motion-reduce:transition-none pointer-coarse:min-h-touch",
+              "relative inline-flex pressable items-center gap-1 rounded-control px-2 py-1 text-footnote font-medium text-foreground focus-ring transition-[opacity,background-color] duration-(--duration-press) ease-(--ease-spring) motion-reduce:transition-none pointer-coarse:min-h-touch hover-capable:hover:bg-muted/60",
               item.hidden && "text-muted-foreground line-through opacity-50",
             )}
           >

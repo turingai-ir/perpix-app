@@ -28,8 +28,9 @@ function useScrollEdgeFade<T extends HTMLElement>(): {
       // scrollLeft is 0 at the logical start and runs negative in RTL; its size is the distance scrolled.
       const scrolled = Math.abs(node.scrollLeft);
       setEdges({
-        toStart: scrolled > 1,
-        toEnd: scrolled < max - 1,
+        // A pinned column already marks its edge, and a fade there would dissolve the column itself.
+        toStart: scrolled > 1 && !node.querySelector("[data-sticky=start]"),
+        toEnd: scrolled < max - 1 && !node.querySelector("[data-sticky=end]"),
         rtl: getComputedStyle(node).direction === "rtl",
       });
     };

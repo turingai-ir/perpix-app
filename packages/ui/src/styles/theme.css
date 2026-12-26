@@ -13,6 +13,8 @@
 }
 
 @theme inline {
+  --color-selection: var(--selection);
+  --color-selection-foreground: var(--selection-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -212,6 +214,10 @@
  */
 @utility border-glass-edge-light {
   border-color: var(--glass-edge-light);
+  /* A white hairline disappears on white. */
+  @media (prefers-contrast: more) {
+    border-color: var(--foreground);
+  }
 }
 
 @utility glass-flat {
@@ -241,6 +247,10 @@
   @apply glass-flat;
   border-color: var(--glass-edge-light);
   box-shadow: var(--glass-shine), var(--glass-rim), var(--glass-shadow);
+  /* A pressed pane catches the light. Instant, so nothing is animated. */
+  &:where(button, a):active {
+    filter: brightness(1.08);
+  }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     background-color: var(--liquid-fill);
     -webkit-backdrop-filter: blur(var(--glass-blur))
@@ -421,22 +431,13 @@
     background-color: var(--glass-nested-fill);
   }
 }
-/* Low-contrast frosted glass for inspector toolbars */
+/* A quiet fill for secondary controls. Content material, so no blur. */
 @utility glass-subtle {
   background-color: var(--glass-subtle-fill);
   border: 1px solid var(--glass-subtle-border, oklch(1 0 0 / 10%));
   box-shadow: var(--glass-subtle-shine, inset 0 1px 0 oklch(1 0 0 / 12%));
-  color: var(--muted-foreground);
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.75));
-    backdrop-filter: blur(calc(var(--glass-blur) * 0.75));
-  }
-  [data-fx="lite"] & {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  color: var(--foreground);
   &:hover {
-    color: var(--foreground);
     background-color: var(--glass-subtle-hover);
   }
 }
@@ -567,6 +568,14 @@
   &:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+}
+
+/* The same ring drawn inside, for full-width rows in a container that clips (lists, accordions). */
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
   }
 }
 
@@ -769,6 +778,7 @@
     .animate-spin,
     .animate-blink-cursor,
     [role="progressbar"],
+    [role="progressbar"] *,
     [data-keep-motion],
     [data-keep-motion] *
   ),
@@ -777,6 +787,7 @@
     .animate-spin,
     .animate-blink-cursor,
     [role="progressbar"],
+    [role="progressbar"] *,
     [data-keep-motion],
     [data-keep-motion] *
   )::before,
@@ -785,6 +796,7 @@
     .animate-spin,
     .animate-blink-cursor,
     [role="progressbar"],
+    [role="progressbar"] *,
     [data-keep-motion],
     [data-keep-motion] *
   )::after {

@@ -68,9 +68,8 @@ export function useSelectTypeahead<TValue extends string>({
         (option) => option.value === selectedValue,
       );
       const next = cycling
-        ? (matches.find(
-            (option) => enabledOptions.indexOf(option) > start,
-          ) ?? matches[0])
+        ? (matches.find((option) => enabledOptions.indexOf(option) > start) ??
+          matches[0])
         : matches[0];
       if (next && next.value !== selectedValue) onSelect(next.value);
       return;
@@ -83,7 +82,9 @@ export function useSelectTypeahead<TValue extends string>({
         '[data-slot="select-field-option"]:not([data-disabled])',
       ),
     ];
-    const current = items.findIndex((item) => item.hasAttribute("data-highlighted"));
+    const current = items.findIndex((item) =>
+      item.hasAttribute("data-highlighted"),
+    );
     const matchValues = new Set<string>(matches.map((option) => option.value));
     const candidates = items
       .map((item, index) => ({ index, value: item.dataset.value ?? "" }))
@@ -95,13 +96,17 @@ export function useSelectTypeahead<TValue extends string>({
 
     const targetValue = next.value;
     const highlighted = () =>
-      popup
-        .querySelector<HTMLElement>('[data-slot="select-field-option"][data-highlighted]')
-        ?.dataset.value;
+      popup.querySelector<HTMLElement>(
+        '[data-slot="select-field-option"][data-highlighted]',
+      )?.dataset.value;
     // Base UI keeps the highlight in React state, so step once per frame and re-read the DOM.
     let remaining = items.length + 1;
     const step = () => {
-      if (!popup.isConnected || highlighted() === targetValue || remaining <= 0) {
+      if (
+        !popup.isConnected ||
+        highlighted() === targetValue ||
+        remaining <= 0
+      ) {
         return;
       }
       remaining -= 1;

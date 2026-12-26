@@ -367,7 +367,7 @@ function TypographyMark({ className, ...props }: TypographyMarkProps) {
     <mark
       data-slot="typography-mark"
       className={cn(
-        "bg-selection text-selection-foreground rounded-control px-2 py-1 select-text",
+        "rounded-control bg-selection px-2 py-1 text-selection-foreground select-text",
         className,
       )}
       {...props}

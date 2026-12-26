@@ -13,17 +13,17 @@ const linkVariants = cva(
     variants: {
       variant: {
         default:
-          "text-primary hover-capable:hover:text-primary/85 active:opacity-80 forced-colors:text-[LinkText]",
+          "text-primary active:opacity-80 forced-colors:text-[LinkText] hover-capable:hover:text-primary/85",
         muted:
-          "text-muted-foreground hover-capable:hover:text-foreground active:opacity-80 forced-colors:text-[LinkText]",
+          "text-muted-foreground active:opacity-80 forced-colors:text-[LinkText] hover-capable:hover:text-foreground",
         foreground:
-          "text-foreground hover-capable:hover:text-primary active:opacity-80 forced-colors:text-[LinkText]",
+          "text-foreground active:opacity-80 forced-colors:text-[LinkText] hover-capable:hover:text-primary",
         destructive:
-          "text-destructive hover-capable:hover:text-destructive/85 active:opacity-80 forced-colors:text-[LinkText]",
+          "text-destructive active:opacity-80 forced-colors:text-[LinkText] hover-capable:hover:text-destructive/85",
         plain:
-          "text-inherit hover-capable:hover:opacity-80 active:opacity-65 forced-colors:text-[LinkText]",
+          "text-inherit active:opacity-65 forced-colors:text-[LinkText] hover-capable:hover:opacity-80",
         glass:
-          "pressable glass-subtle px-3 py-1 text-foreground hover-capable:hover:bg-foreground/10 forced-colors:border forced-colors:border-[LinkText] forced-colors:text-[LinkText] pointer-coarse:min-h-touch",
+          "pressable glass-subtle px-3 py-1 text-foreground forced-colors:border forced-colors:border-[LinkText] forced-colors:text-[LinkText] pointer-coarse:min-h-touch hover-capable:hover:bg-foreground/10",
       },
       underline: {
         hover: "no-underline underline-offset-4 hover-capable:hover:underline",
@@ -31,7 +31,8 @@ const linkVariants = cva(
         none: "no-underline",
       },
       size: {
-        inherit: "text-inherit",
+        // Nothing to add: `text-inherit` counts as a colour in `cn` and would remove the variant's colour.
+        inherit: "",
         xs: "text-caption [&_svg:not([class*='size-'])]:size-3",
         sm: "text-footnote [&_svg:not([class*='size-'])]:size-3",
         default: "text-body",

@@ -101,7 +101,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
         className="space-y-6"
         onSubmit={form.handleSubmit(({ amount }) => props.onSubmit(amount))}
       >
-        <header className="pe-12">
+        <header className="ps-12">
           <div className="mb-4 flex size-touch items-center justify-center rounded-2xl bg-primary/12 text-primary">
             <WalletCardsIcon aria-hidden="true" className="size-5" />
           </div>

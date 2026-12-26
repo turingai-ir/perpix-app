@@ -164,7 +164,6 @@ function MobileAppExperienceView() {
       <main className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 pb-28">
         {/* Hero Video Preview Card */}
         <Card
-          variant="glass"
           className="space-y-3 overflow-hidden p-4 shadow-raised"
         >
           <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-control bg-neutral-900">
@@ -247,7 +246,7 @@ function MobileAppExperienceView() {
           </h3>
           <div className="-mx-4 flex scroll-snap-x gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1">
             <Button
-              variant="glass"
+              variant="outline"
               className="h-16 min-w-[130px] shrink-0 scroll-snap-start flex-col items-center justify-center gap-1 rounded-control text-footnote"
               onClick={() => triggerHaptic("light")}
             >
@@ -255,7 +254,7 @@ function MobileAppExperienceView() {
               <span>{m["mobileNative.trimSilences"]()}</span>
             </Button>
             <Button
-              variant="glass"
+              variant="outline"
               className="h-16 min-w-[155px] shrink-0 scroll-snap-start flex-col items-center justify-center gap-1 rounded-control text-footnote"
               onClick={() => triggerHaptic("light")}
             >
@@ -263,7 +262,7 @@ function MobileAppExperienceView() {
               <span>{m["mobileNative.verticalFrame"]()}</span>
             </Button>
             <Button
-              variant="glass"
+              variant="outline"
               className="h-16 min-w-[130px] shrink-0 scroll-snap-start flex-col items-center justify-center gap-1 rounded-control text-footnote"
               onClick={() => triggerHaptic("light")}
             >
@@ -293,7 +292,6 @@ function MobileAppExperienceView() {
             },
           ].map((item, idx) => (
             <Card
-              variant="glass"
               key={idx}
               className="flex items-start gap-3 p-3 text-body"
             >

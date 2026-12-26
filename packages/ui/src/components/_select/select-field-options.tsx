@@ -53,7 +53,7 @@ export function SelectFieldOptions<TValue extends string>({
             data-slot="select-field-select-all"
             onClick={onToggleSelectAll}
             {...iconAnimationProps()}
-            className="mb-1 flex min-h-9 w-full cursor-default items-center gap-2 rounded-control border-b border-foreground/10 px-3 pb-2 text-start text-subhead font-medium text-foreground focus-ring transition-colors hover-capable:hover:bg-primary/10 pointer-coarse:min-h-touch"
+            className="mb-1 flex min-h-9 w-full cursor-default items-center gap-2 rounded-control border-b border-foreground/10 px-3 pb-2 text-start text-subhead font-medium text-foreground focus-ring transition-colors pointer-coarse:min-h-touch hover-capable:hover:bg-primary/10"
           >
             <Checkbox
               checked={allSelected}
