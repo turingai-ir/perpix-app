@@ -2212,7 +2212,8 @@ export interface components {
       | "VIDU"
       | "IDEOGRAM"
       | "X_AI"
-      | "ANTHROPIC";
+      | "ANTHROPIC"
+      | "DEEP_SEEK";
     /** AiRegistryModelProviderLinkCreateRequest */
     readonly AiRegistryModelProviderLinkCreateRequest: {
       /**
@@ -10297,6 +10298,7 @@ export const aiRegistryModelOwnerEnumValues: ReadonlyArray<
   "IDEOGRAM",
   "X_AI",
   "ANTHROPIC",
+  "DEEP_SEEK",
 ];
 export const aiRegistryModelSupportedTypesEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AiRegistryModelSupportedTypesEnum"]
@@ -10507,6 +10509,7 @@ export const AiRegistryModelOwnerEnumMap = {
   IDEOGRAM: "IDEOGRAM",
   X_AI: "X_AI",
   ANTHROPIC: "ANTHROPIC",
+  DEEP_SEEK: "DEEP_SEEK",
 } as const;
 export type AiRegistryModelOwnerEnumKey =
   keyof typeof AiRegistryModelOwnerEnumMap;
