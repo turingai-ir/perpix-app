@@ -18,6 +18,7 @@ interface Props {
   optimisticTurn?: OptimisticGenerationTurn;
   onRetryOptimistic?: (turn: OptimisticGenerationTurn) => void;
   onUseAsReference?: (fileId: string) => void;
+  onAnimateToVideo?: (fileId: string, prompt?: string) => void;
   onEditRequest?: (message: SchemaAiTaskMessageResponse) => void;
   onRegenerate?: (message: SchemaAiTaskMessageResponse) => void;
   comparedImageIds?: ReadonlySet<string>;
@@ -40,6 +41,7 @@ export const GenerationImageChats: FC<Props> = ({
   optimisticTurn,
   onRetryOptimistic,
   onUseAsReference,
+  onAnimateToVideo,
   onEditRequest,
   onRegenerate,
   comparedImageIds,
@@ -94,6 +96,7 @@ export const GenerationImageChats: FC<Props> = ({
               message={message}
               requestMessage={requestMessage}
               onUseAsReference={onUseAsReference}
+              onAnimateToVideo={onAnimateToVideo}
               onEditRequest={onEditRequest}
               onRegenerate={onRegenerate}
               disabled={isRetrying}

@@ -31,6 +31,7 @@ const GenerationImageSession: FC = () => {
     handleRemoveComparison,
     handleClearComparison,
     handleUseAsReference,
+    handleAnimateToVideo,
     handleEditRequest,
     focusPhase,
     lastTaskStatus,
@@ -91,6 +92,7 @@ const GenerationImageSession: FC = () => {
               onRetry={handleRetry}
               optimisticTurn={optimisticTurn}
               onUseAsReference={handleUseAsReference}
+              onAnimateToVideo={handleAnimateToVideo}
               onEditRequest={handleEditRequest}
               onRegenerate={handleRetry}
             />

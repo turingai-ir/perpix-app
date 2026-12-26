@@ -48,7 +48,7 @@ export function ImagePromptActions({
 }: PromptActionsSectionProps) {
   const { t } = useAppTranslate();
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2 max-[899px]:items-stretch [&>button[type=submit]]:max-[899px]:min-h-12 [&>button[type=submit]]:max-[899px]:w-full [&>button[type=submit]]:max-[899px]:rounded-2xl">
+    <div className="flex min-w-0 flex-wrap items-center gap-2 max-[899px]:items-stretch [&>button[type=submit]]:max-[899px]:min-h-12 [&>button[type=submit]]:max-[899px]:w-full">
       <div className="flex min-w-0 flex-[1_1_28rem] flex-nowrap items-center gap-2 max-[899px]:grid max-[899px]:w-full max-[899px]:flex-none max-[899px]:grid-cols-1 max-[899px]:flex-wrap max-[899px]:justify-start">
         {(modelSelectionContent || !hideModelSelector) && (
           <div

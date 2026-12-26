@@ -33,4 +33,6 @@ export interface GenerationComposerIntent {
   /** Replace the whole draft instead of only setting the given fields. */
   replace?: boolean;
   requiredFields?: readonly string[];
+  /** Alternate image field used when the primary image field is absent from the schema. */
+  fallbackImageField?: string;
 }

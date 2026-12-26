@@ -70,8 +70,34 @@ export function useGenerationComposerIntent({
     const config = intent.replace
       ? withInferredMode(intent.config, dynamicForm.configSchema)
       : intent.config;
-    const entries = Object.entries(config)
-      .filter(([fieldName]) => dynamicForm.properties[fieldName])
+    const modeOptions = dynamicForm.getFieldMeta("mode")?.options;
+    const rawEntries = Object.entries(config).flatMap(
+      ([fieldName, nextValue]): Array<[string, unknown]> => {
+        if (fieldName === "mode") {
+          if (!dynamicForm.properties.mode) return [];
+          if (
+            modeOptions?.length &&
+            typeof nextValue === "string" &&
+            !modeOptions.includes(nextValue)
+          ) {
+            return [];
+          }
+          return [[fieldName, nextValue]];
+        }
+        if (dynamicForm.properties[fieldName]) {
+          return [[fieldName, nextValue]];
+        }
+        if (
+          intent.fallbackImageField &&
+          (fieldName === "frame_images" || fieldName === "reference_images") &&
+          dynamicForm.properties[intent.fallbackImageField]
+        ) {
+          return [[intent.fallbackImageField, nextValue]];
+        }
+        return [];
+      },
+    );
+    const entries = rawEntries
       // Mode first, so the fields it reveals accept their values.
       .sort(([left]) => (left === "mode" ? -1 : 0));
     if (!entries.length) return;

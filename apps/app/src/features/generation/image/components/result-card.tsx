@@ -5,6 +5,7 @@ import {
   ImagePlusIcon,
   NotebookPenIcon,
   RotateCcwIcon,
+  VideoIcon,
 } from "@animateicons/react/lucide";
 
 import { MediaPreviewItem } from "@/features/generation/components/media-output/media-preview-item";
@@ -37,6 +38,7 @@ export function ImageResultCard({
   message,
   requestMessage,
   onUseAsReference,
+  onAnimateToVideo,
   onEditRequest,
   onRegenerate,
   comparedImageIds,
@@ -49,6 +51,7 @@ export function ImageResultCard({
   message: SchemaAiTaskMessageResponse;
   requestMessage?: SchemaAiTaskMessageResponse;
   onUseAsReference?: (fileId: string) => void;
+  onAnimateToVideo?: (fileId: string, prompt?: string) => void;
   onEditRequest?: (message: SchemaAiTaskMessageResponse) => void;
   onRegenerate?: (message: SchemaAiTaskMessageResponse) => void;
   comparedImageIds?: ReadonlySet<string>;
@@ -170,33 +173,62 @@ export function ImageResultCard({
                 )}
               </Button>
             ) : null}
-            {onUseAsReference && images.length > 1 ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="clear"
-                disabled={disabled || missingIds.has(fileId)}
-                className={cn(OVERLAY_ACTION_CLASS, "bottom-2.5")}
-                onClick={() => onUseAsReference(fileId)}
-              >
-                <ImagePlusIcon aria-hidden="true" />
-                {t("pages.generation.image.chat.useAsReference")}
-              </Button>
+            {(onUseAsReference || onAnimateToVideo) && images.length > 1 ? (
+              <div className="absolute inset-x-2 bottom-2 flex flex-wrap items-center justify-end gap-2">
+                {onUseAsReference ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="clear"
+                    disabled={disabled || missingIds.has(fileId)}
+                    className={cn(ACTION_BASE_CLASS, "shadow-overlay")}
+                    onClick={() => onUseAsReference(fileId)}
+                  >
+                    <ImagePlusIcon aria-hidden="true" />
+                    {t("pages.generation.image.chat.useAsReference")}
+                  </Button>
+                ) : null}
+                {onAnimateToVideo ? (
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="clear"
+                    disabled={disabled || missingIds.has(fileId)}
+                    aria-label={t("pages.generation.image.chat.animateToVideo")}
+                    className={cn(ACTION_BASE_CLASS, "shadow-overlay")}
+                    onClick={() => onAnimateToVideo(fileId, prompt)}
+                  >
+                    <VideoIcon aria-hidden="true" />
+                  </Button>
+                ) : null}
+              </div>
             ) : null}
           </div>
         ))}
       </div>
-      <footer className="ms-0 me-auto mt-2.5 flex flex-wrap items-center gap-1.5 max-sm:ms-0">
+      <footer className="ms-0 me-auto mt-2 flex flex-wrap items-center gap-2 max-sm:ms-0">
         {onUseAsReference && images[0] && images.length === 1 ? (
           <Button
             type="button"
             variant="glass"
             disabled={disabled || missingIds.has(images[0])}
-            className={cn(ACTION_BASE_CLASS, "px-3.5")}
+            className={cn(ACTION_BASE_CLASS, "px-3")}
             onClick={() => onUseAsReference(images[0])}
           >
             <ImagePlusIcon aria-hidden="true" />
             {t("pages.generation.image.chat.useAsReference")}
+          </Button>
+        ) : null}
+        {onAnimateToVideo && images[0] && images.length === 1 ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={disabled || missingIds.has(images[0])}
+            className={cn(ACTION_BASE_CLASS, "px-3")}
+            onClick={() => onAnimateToVideo(images[0], prompt)}
+          >
+            <VideoIcon aria-hidden="true" />
+            {t("pages.generation.image.chat.animateToVideo")}
           </Button>
         ) : null}
         {onToggleComparison && images[0] && images.length === 1 ? (

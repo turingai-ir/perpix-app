@@ -13,6 +13,8 @@ import { APP_ROUTES_KEY } from "@/app/router/routes";
 const GenerationVideoSession: FC = () => {
   const {
     t,
+    composerIntent,
+    setComposerIntent,
     focusPhase,
     lastTaskStatus,
     displayedMessages,
@@ -85,6 +87,7 @@ const GenerationVideoSession: FC = () => {
               <GenerationFocusState phase={focusPhase} media="video" />
             ) : null}
             <GenerationVideoPromptBox
+              composerIntent={composerIntent}
               failedRequest={failedRequest}
               isLoading={isBusy}
               lastMessageConfig={
@@ -96,6 +99,11 @@ const GenerationVideoSession: FC = () => {
                 lastAssistantMessage?.ai_model_uuid
               }
               lastMessageStatus={lastTaskStatus}
+              onComposerIntentApplied={(intentId) => {
+                setComposerIntent((current) =>
+                  current?.id === intentId ? undefined : current,
+                );
+              }}
               onSubmit={handleForm}
               successfulMessageClearKey={successfulMessageClearKey}
             />

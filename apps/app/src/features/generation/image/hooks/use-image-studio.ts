@@ -1,4 +1,5 @@
 import { startTransition, useState } from "react";
+import { useNavigate } from "react-router";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -25,6 +26,7 @@ function getFocusPhase(
 
 export function useImageStudio() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const navigate = useNavigate();
   const [composerIntent, setComposerIntent] =
     useState<GenerationComposerIntent>();
   const [comparisonItems, setComparisonItems] = useState<ImageComparisonItem[]>(
@@ -79,6 +81,13 @@ export function useImageStudio() {
     appEventBus.emit("SCROLL_APP_LAYOUT_UNTIL_END", { force: true });
   };
 
+  const handleAnimateToVideo = (fileId: string, prompt?: string) => {
+    const params = new URLSearchParams({ image: fileId });
+    const trimmedPrompt = prompt?.trim();
+    if (trimmedPrompt) params.set("prompt", trimmedPrompt);
+    void navigate(`${APP_ROUTES_KEY.generation.video.path}?${params.toString()}`);
+  };
+
   const handleEditRequest = (message: SchemaAiTaskMessageResponse) => {
     const { config, modelUuid } = generationPage.resolveMessageRequest(message);
     if (!modelUuid) return;
@@ -102,6 +111,7 @@ export function useImageStudio() {
     handleRemoveComparison,
     handleClearComparison,
     handleUseAsReference,
+    handleAnimateToVideo,
     handleEditRequest,
     focusPhase,
     isReviewing: isUnderReview(generationPage.lastAssistantMessage),

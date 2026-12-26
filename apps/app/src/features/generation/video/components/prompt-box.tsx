@@ -15,7 +15,9 @@ import { AiRegistryModelSupportedTypesEnumMap } from "@/shared/api";
 
 type Props = Pick<
   GenerationPromptBoxProps,
+  | "composerIntent"
   | "failedRequest"
+  | "onComposerIntentApplied"
   | "onSubmit"
   | "isLoading"
   | "lastMessageConfig"
