@@ -1,9 +1,19 @@
 import { useState } from "react";
-import { ScrollArea } from "@perpix/ui/components/scroll-area";
-import { CheckIcon, ChevronDownIcon } from "@animateicons/react/lucide";
+import { CheckIcon, ChevronDownIcon, XIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import {
+  ResponsivePicker,
+  ResponsivePickerBody,
+  ResponsivePickerClose,
+  ResponsivePickerContent,
+  ResponsivePickerDescription,
+  ResponsivePickerHeader,
+  ResponsivePickerTitle,
+  ResponsivePickerTrigger,
+} from "@perpix/ui/components/responsive-picker";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
+import { cn } from "@perpix/ui/lib/utils";
 import {
   FormControl,
   FormField,
@@ -11,13 +21,15 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@perpix/ui/components/popover";
 import { useAppTranslate } from "@/shared/hooks";
 import type { DynamicConfigForm } from "../../../dynamic-config";
+
+const RATIO_HINTS: Record<string, string> = {
+  "9:16": "ریلز / استوری",
+  "4:5": "پست اینستا",
+  "1:1": "مربع / فروشگاه",
+  "16:9": "یوتیوب / افقی",
+};
 
 function RatioShape({
   ratio,
@@ -64,80 +76,104 @@ export function AspectRatioPicker({
         return (
           <FormItem>
             <FormLabel className="sr-only">{label}</FormLabel>
-            <Popover open={open} onOpenChange={setOpen}>
+            <ResponsivePicker open={open} onOpenChange={setOpen}>
               <FormControl>
-                <PopoverTrigger
+                <ResponsivePickerTrigger
                   render={
                     <Button
                       type="button"
                       variant="outline"
-                      role="combobox"
-                      aria-expanded={open}
                       disabled={disabled}
-                      className="h-touch min-w-24 gap-2 rounded-xl bg-muted/40 px-3"
+                      className="h-touch min-w-24 gap-group rounded-control bg-muted/40 px-inset-sm"
                     />
                   }
                 >
                   <RatioShape ratio={value} />
-                  <bdi dir="ltr" className="font-semibold">
+                  <bdi dir="ltr" className="font-semibold tabular-nums">
                     {value}
                   </bdi>
                   <ChevronDownIcon
                     aria-hidden="true"
                     className="ms-auto size-4 text-muted-foreground"
                   />
-                </PopoverTrigger>
+                </ResponsivePickerTrigger>
               </FormControl>
-              <PopoverContent
+              <ResponsivePickerContent
                 side="top"
                 align="center"
                 sideOffset={10}
                 collisionPadding={8}
-                className="max-h-(--available-height) w-[min(220px,calc(100vw-2rem))] overflow-hidden p-3"
+                className="flex flex-col gap-block md:w-72"
               >
-                <p className="shrink-0 px-1 pb-3 text-sm font-semibold">
-                  {label}
-                </p>
-                <ScrollArea
-                  className="max-h-120 min-h-0"
-                  viewportClassName="max-h-[inherit]"
-                >
-                  <div className="flex flex-col gap-1">
+                <ResponsivePickerHeader className="flex-row items-center justify-between gap-group">
+                  <div className="min-w-0">
+                    <ResponsivePickerTitle className="text-headline font-semibold">
+                      {label}
+                    </ResponsivePickerTitle>
+                    <ResponsivePickerDescription className="sr-only">
+                      {label}
+                    </ResponsivePickerDescription>
+                  </div>
+                  <ResponsivePickerClose
+                    render={<Button variant="plain" size="icon-sm" />}
+                    aria-label={t("common.close")}
+                  >
+                    <XIcon aria-hidden="true" />
+                  </ResponsivePickerClose>
+                </ResponsivePickerHeader>
+                <ResponsivePickerBody>
+                  <div className="grid grid-cols-2 gap-group">
                     {options.map((option) => {
                       const optionValue = String(option);
                       const selected = optionValue === value;
+                      const hint = RATIO_HINTS[optionValue];
                       return (
                         <button
                           key={optionValue}
                           type="button"
                           aria-pressed={selected}
-                          {...iconAnimationProps()}
-                          className="flex min-h-14 items-center gap-3 rounded-xl px-3 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:bg-muted"
                           data-selected={selected || undefined}
+                          {...iconAnimationProps()}
+                          className={cn(
+                            "relative flex min-h-touch flex-col items-center justify-center gap-group rounded-control border p-inset-sm text-center pressable focus-ring outline-none transition-colors duration-150 motion-reduce:transition-none",
+                            selected
+                              ? "selected-state"
+                              : "border-border glass-flat text-foreground hover:bg-muted/50",
+                          )}
                           onClick={() => {
                             field.onChange(option);
                             setOpen(false);
                           }}
                         >
-                          <span className="grid size-8 shrink-0 place-items-center text-muted-foreground">
-                            <RatioShape ratio={optionValue} large />
-                          </span>
-                          <bdi dir="ltr" className="font-medium">
-                            {optionValue}
-                          </bdi>
                           {selected && (
                             <CheckIcon
                               aria-hidden="true"
-                              className="ms-auto size-4 text-primary"
+                              className="absolute end-2 top-2 size-4 text-primary"
                             />
                           )}
+                          <span className="grid size-8 shrink-0 place-items-center text-current">
+                            <RatioShape ratio={optionValue} large />
+                          </span>
+                          <span className="flex flex-col items-center gap-1">
+                            <bdi
+                              dir="ltr"
+                              className="text-headline leading-tight font-semibold tabular-nums"
+                            >
+                              {optionValue}
+                            </bdi>
+                            {hint ? (
+                              <span className="text-caption text-muted-foreground">
+                                {hint}
+                              </span>
+                            ) : null}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
-                </ScrollArea>
-              </PopoverContent>
-            </Popover>
+                </ResponsivePickerBody>
+              </ResponsivePickerContent>
+            </ResponsivePicker>
             <FormMessage />
           </FormItem>
         );

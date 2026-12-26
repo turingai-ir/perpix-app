@@ -4,9 +4,21 @@ import {
   ChevronDownIcon,
   LoaderCircleIcon,
   LockKeyholeIcon,
+  XIcon,
 } from "@animateicons/react/lucide";
 import { ImageModelLogo } from "./model-logo";
 import { Button } from "@perpix/ui/components/button";
+import {
+  ResponsivePicker,
+  ResponsivePickerBody,
+  ResponsivePickerClose,
+  ResponsivePickerContent,
+  ResponsivePickerDescription,
+  ResponsivePickerHeader,
+  ResponsivePickerTitle,
+  ResponsivePickerTrigger,
+} from "@perpix/ui/components/responsive-picker";
+import { cn } from "@perpix/ui/lib/utils";
 import {
   Command,
   CommandInput,
@@ -14,11 +26,6 @@ import {
   CommandEmpty,
   CommandItem,
 } from "@/shared/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@perpix/ui/components/popover";
 import type { useModel } from "@/features/generation/hooks/use-model";
 import { isModelAllowed } from "@/features/generation/model/model-access";
 import { getTierPriceUsdmicroRange } from "@/features/generation/model/model-pricing";
@@ -68,19 +75,17 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
   } = useModelDiscovery(model);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
+    <ResponsivePicker open={open} onOpenChange={setOpen}>
+      <ResponsivePickerTrigger
         render={
           <Button
             type="button"
             variant="outline"
             disabled={disabled || loading}
-            role="combobox"
-            aria-expanded={open}
             aria-label={t("common.chooseModel")}
             onPointerDown={handlePointerDown}
             onKeyDown={handleKeyDown}
-            className="h-touch w-full max-w-full justify-start gap-3 rounded-xl bg-muted/40 px-3 transition-colors hover:bg-muted/60"
+            className="h-touch w-full max-w-full justify-start gap-3 rounded-control bg-muted/40 px-inset-sm transition-colors hover:bg-muted/60"
           />
         }
       >
@@ -97,8 +102,8 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
           {selected?.display_name ?? selected?.name ?? t("common.chooseModel")}
         </span>
         <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
-      </PopoverTrigger>
-      <PopoverContent
+      </ResponsivePickerTrigger>
+      <ResponsivePickerContent
         ref={popoverRef}
         tabIndex={-1}
         side="top"
@@ -108,81 +113,110 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
         initialFocus={() =>
           openedWithTouch.current ? popoverRef.current : true
         }
-        className="max-h-(--available-height) w-[min(460px,calc(100vw-2rem))] overflow-hidden p-1.5"
+        className="flex flex-col gap-group overflow-hidden p-2 md:w-[min(29rem,calc(100vw-2rem))]"
       >
-        <Command className="h-auto min-h-0">
-          <CommandInput
-            placeholder={t("pages.generation.image.studio.searchModels")}
-          />
-          <CommandList className="max-h-[min(440px,calc(100dvh-12rem))] min-h-0 flex-1">
-            <CommandEmpty>
-              {t(
-                isModelsError
-                  ? "pages.generation.image.studio.modelError"
-                  : "pages.generation.image.studio.noResults",
-              )}
-            </CommandEmpty>
-            {models.map((item) => {
-              const active = item.uuid === model.currentModel;
-              const allowed = isModelAllowed(item, allowedModelNames);
-              const strength = getModelStrength(
-                item.description,
-                item.name,
-                item.display_name,
-              );
-              const priceRange = getTierPriceUsdmicroRange([
-                { price_usdmicro: item.min_cost },
-                { price_usdmicro: item.max_cost },
-              ]);
-              const priceLabel = formatCompactRange(priceRange, t);
-              return (
-                <CommandItem
-                  key={item.uuid}
-                  value={`${item.display_name} ${item.name}`}
-                  disabled={disabled}
-                  onSelect={() => handleSelectModel(item.uuid)}
-                  className="my-1 cursor-pointer gap-3 rounded-xl border border-transparent p-3 data-[selected=true]:border-primary/30 data-[selected=true]:bg-primary/5"
-                >
-                  <span className="flex size-touch shrink-0 items-center justify-center rounded-xl bg-muted">
-                    <ImageModelLogo
-                      name={item.name}
-                      displayName={item.display_name}
-                      iconUrl={item.icon_url}
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1 text-start">
-                    <span dir="ltr" className="block text-start font-semibold">
-                      {item.display_name ?? item.name}
+        <ResponsivePickerHeader className="flex-row items-center justify-between gap-group px-2 pt-1">
+          <div className="min-w-0">
+            <ResponsivePickerTitle className="text-headline font-semibold">
+              {t("common.chooseModel")}
+            </ResponsivePickerTitle>
+            <ResponsivePickerDescription className="sr-only">
+              {t("pages.generation.image.studio.searchModels")}
+            </ResponsivePickerDescription>
+          </div>
+          <ResponsivePickerClose
+            render={<Button variant="plain" size="icon-sm" />}
+            aria-label={t("common.close")}
+          >
+            <XIcon aria-hidden="true" />
+          </ResponsivePickerClose>
+        </ResponsivePickerHeader>
+        <ResponsivePickerBody>
+          <Command className="h-auto min-h-0">
+            <CommandInput
+              placeholder={t("pages.generation.image.studio.searchModels")}
+            />
+            <CommandList className="max-h-[min(28rem,calc(100dvh-12rem))] min-h-0 flex-1">
+              <CommandEmpty>
+                {t(
+                  isModelsError
+                    ? "pages.generation.image.studio.modelError"
+                    : "pages.generation.image.studio.noResults",
+                )}
+              </CommandEmpty>
+              {models.map((item) => {
+                const active = item.uuid === model.currentModel;
+                const allowed = isModelAllowed(item, allowedModelNames);
+                const strength = getModelStrength(
+                  item.description,
+                  item.name,
+                  item.display_name,
+                );
+                const priceRange = getTierPriceUsdmicroRange([
+                  { price_usdmicro: item.min_cost },
+                  { price_usdmicro: item.max_cost },
+                ]);
+                const priceLabel = formatCompactRange(priceRange, t);
+                return (
+                  <CommandItem
+                    key={item.uuid}
+                    value={`${item.display_name} ${item.name}`}
+                    disabled={disabled}
+                    onSelect={() => handleSelectModel(item.uuid)}
+                    className={cn(
+                      "my-1 min-h-touch cursor-pointer gap-3 rounded-card border p-inset-sm",
+                      active
+                        ? "selected-state"
+                        : "border-transparent data-[selected=true]:border-border data-[selected=true]:bg-muted/60",
+                    )}
+                  >
+                    <span className="flex size-touch shrink-0 items-center justify-center rounded-control bg-muted">
+                      <ImageModelLogo
+                        name={item.name}
+                        displayName={item.display_name}
+                        iconUrl={item.icon_url}
+                      />
                     </span>
-                    <span className="mt-1 block text-xs leading-5 text-muted-foreground sm:whitespace-nowrap">
-                      {t(
-                        `pages.generation.image.studio.modelStrengths.${strength}`,
+                    <span className="min-w-0 flex-1 text-start">
+                      <span
+                        dir="ltr"
+                        className="block text-start text-headline font-semibold"
+                      >
+                        {item.display_name ?? item.name}
+                      </span>
+                      <span className="mt-1 block text-footnote text-muted-foreground sm:whitespace-nowrap">
+                        {t(
+                          `pages.generation.image.studio.modelStrengths.${strength}`,
+                        )}
+                      </span>
+                      {priceLabel ? (
+                        <span className="mt-1 block text-caption text-muted-foreground tabular-nums">
+                          {priceLabel}
+                        </span>
+                      ) : null}
+                      {!allowed && (
+                        <span className="mt-1 flex items-center gap-1 text-caption font-medium text-warning">
+                          <LockKeyholeIcon
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{t("common.upgradeRequired")}</span>
+                        </span>
                       )}
                     </span>
-                    {priceLabel ? (
-                      <span className="mt-0.5 block text-caption text-muted-foreground tabular-nums">
-                        {priceLabel}
-                      </span>
-                    ) : null}
-                    {!allowed && (
-                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <LockKeyholeIcon className="size-3" />
-                        {t("common.upgradeRequired")}
-                      </span>
+                    {active && (
+                      <CheckIcon
+                        className="size-4 shrink-0 text-primary"
+                        aria-label={t("pages.generation.image.studio.selected")}
+                      />
                     )}
-                  </span>
-                  {active && (
-                    <CheckIcon
-                      className="size-4 shrink-0 text-primary"
-                      aria-label={t("pages.generation.image.studio.selected")}
-                    />
-                  )}
-                </CommandItem>
-              );
-            })}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
+                  </CommandItem>
+                );
+              })}
+            </CommandList>
+          </Command>
+        </ResponsivePickerBody>
+      </ResponsivePickerContent>
+    </ResponsivePicker>
   );
 };

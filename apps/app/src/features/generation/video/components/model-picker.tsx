@@ -1,8 +1,17 @@
 import { useState } from "react";
-import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Button } from "@perpix/ui/components/button";
-import { Card } from "@perpix/ui/components/card";
 import { Input } from "@perpix/ui/components/input";
+import {
+  ResponsivePicker,
+  ResponsivePickerBody,
+  ResponsivePickerClose,
+  ResponsivePickerContent,
+  ResponsivePickerDescription,
+  ResponsivePickerHeader,
+  ResponsivePickerTitle,
+  ResponsivePickerTrigger,
+} from "@perpix/ui/components/responsive-picker";
+import { cn } from "@perpix/ui/lib/utils";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -12,23 +21,6 @@ import {
 } from "@animateicons/react/lucide";
 
 import { ModelIcon } from "./model-icon";
-import { useIsMobile } from "@/shared/hooks/use-mobile";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "@perpix/ui/components/sheet";
-import {
-  Dialog,
-  DialogClose,
-  DialogDescription,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/shared/hooks";
 import type { useGenerationPromptBox } from "@/features/generation/hooks";
 import { isModelAllowed } from "@/features/generation/model/model-access";
@@ -61,15 +53,8 @@ export function VideoModelPicker({
   disabled: boolean;
 }) {
   const { t } = useAppTranslate();
-  const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const Root = isMobile ? Sheet : Dialog;
-  const Trigger = isMobile ? SheetTrigger : DialogTrigger;
-  const Content = isMobile ? SheetContent : DialogContent;
-  const Title = isMobile ? SheetTitle : DialogTitle;
-  const Description = isMobile ? SheetDescription : DialogDescription;
-  const Close = isMobile ? SheetClose : DialogClose;
   const models = model.modelsListState.data ?? [];
   const current = models.find((item) => item.uuid === model.currentModel);
   const name =
@@ -80,17 +65,17 @@ export function VideoModelPicker({
       .includes(query.trim().toLocaleLowerCase()),
   );
   return (
-    <Root
+    <ResponsivePicker
       open={open}
       onOpenChange={(value) => {
         setOpen(value);
         if (!value) setQuery("");
       }}
     >
-      <Trigger
+      <ResponsivePickerTrigger
         type="button"
         disabled={disabled}
-        className="hover-capable:hover:bg-accent flex min-h-18 w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-muted px-3.5 py-3 text-start transition-[background-color,border-color] duration-150 disabled:cursor-wait disabled:opacity-55 motion-reduce:transition-none [&>svg:last-child]:ms-auto [&>svg:last-child]:flex-none"
+        className="hover-capable:hover:bg-muted/60 flex min-h-touch w-full cursor-pointer items-center gap-3 rounded-control border border-border glass-flat px-inset-sm py-2 text-start pressable focus-ring outline-none transition-colors duration-150 disabled:cursor-wait disabled:opacity-55 motion-reduce:transition-none [&>svg:last-child]:ms-auto [&>svg:last-child]:flex-none"
         aria-label={`${t("common.chooseModel")} ${name}`}
       >
         <ModelIcon
@@ -99,65 +84,71 @@ export function VideoModelPicker({
           name={name}
           modelId={current?.name}
         />
-        <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-          <small className="text-xs leading-normal text-muted-foreground">
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          <small className="text-footnote text-muted-foreground">
             {t("pages.generation.video.studio.model")}
           </small>
           <strong
             dir="auto"
-            className="text-headline leading-normal font-semibold wrap-anywhere"
+            className="text-headline font-semibold wrap-anywhere"
           >
             {name}
           </strong>
         </span>
-        <ChevronDownIcon size={18} aria-hidden="true" />
-      </Trigger>
-      <Content
-        className={
-          isMobile
-            ? "flex max-h-[90dvh] flex-col gap-4 overflow-hidden pb-[max(20px,env(safe-area-inset-bottom))]"
-            : "max-h-[min(720px,86dvh)] gap-4 overflow-hidden sm:max-w-180"
-        }
-        {...(isMobile ? { side: "bottom" as const } : { size: "full" as const })}
+        <ChevronDownIcon
+          className="size-4 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
+      </ResponsivePickerTrigger>
+      <ResponsivePickerContent
+        side="top"
+        align="center"
+        sideOffset={10}
+        collisionPadding={12}
+        className="flex flex-col gap-block overflow-hidden md:max-h-[min(45rem,86dvh)] md:w-[min(45rem,calc(100vw-2rem))]"
       >
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <Title>{t("common.chooseModel")}</Title>
-            <Description className="mt-1 leading-relaxed text-muted-foreground">
+        <ResponsivePickerHeader className="flex-row items-start justify-between gap-group">
+          <div className="min-w-0">
+            <ResponsivePickerTitle>
+              {t("common.chooseModel")}
+            </ResponsivePickerTitle>
+            <ResponsivePickerDescription className="mt-1">
               {t("pages.generation.video.studio.modelHint")}
-            </Description>
+            </ResponsivePickerDescription>
           </div>
-          <Close
-            render={<Button variant="glass" size="icon-lg" shape="pill" />}
+          <ResponsivePickerClose
+            render={<Button variant="plain" size="icon-sm" />}
             aria-label={t("common.close")}
           >
             <XIcon aria-hidden="true" />
-          </Close>
-        </div>
+          </ResponsivePickerClose>
+        </ResponsivePickerHeader>
         <Input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           aria-label={t("pages.generation.video.studio.modelSearch")}
           placeholder={t("pages.generation.video.studio.modelSearch")}
-          startIcon={<SearchIcon size={18} aria-hidden="true" />}
+          startIcon={<SearchIcon className="size-4" aria-hidden="true" />}
         />
-        <ScrollArea
-          className="max-h-[min(58dvh,500px)] min-h-0"
-          viewportClassName="max-h-[inherit]"
-        >
-          <div className="grid grid-cols-2 gap-2.5 p-px pe-1 max-[720px]:grid-cols-1">
+        <ResponsivePickerBody>
+          <div className="grid grid-cols-1 gap-group md:grid-cols-2">
             {matches.map((item) => {
               const modelName = item.display_name || item.name;
+              const selected = item.uuid === model.currentModel;
               return (
-                <Card
-                  render={<button type="button" />}
-                  interactive
-                  selected={item.uuid === model.currentModel}
+                <button
                   key={item.uuid}
-                  className="grid min-h-37 w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 text-start max-[720px]:min-h-30"
+                  type="button"
                   aria-label={modelName}
-                  aria-pressed={item.uuid === model.currentModel}
+                  aria-pressed={selected}
+                  data-selected={selected || undefined}
+                  className={cn(
+                    "relative grid min-h-touch w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-card border p-inset-sm text-start pressable focus-ring outline-none transition-colors duration-150 motion-reduce:transition-none",
+                    selected
+                      ? "selected-state"
+                      : "border-border glass-flat text-foreground hover:bg-muted/50",
+                  )}
                   onClick={() => {
                     model.setCurrentModel(item.uuid);
                     setOpen(false);
@@ -165,50 +156,53 @@ export function VideoModelPicker({
                   }}
                 >
                   <ModelIcon
-                    className="size-13 rounded-lg"
+                    className="size-12 rounded-control"
                     key={`${modelName}-${item.icon_url ?? ""}`}
                     url={item.icon_url}
                     name={modelName}
                     modelId={item.name}
                   />
-                  <span className="flex min-w-0 flex-1 flex-col items-start gap-2.5">
-                    <span className="flex min-w-0 flex-col items-start">
-                      <strong
-                        dir="auto"
-                        className="text-headline leading-snug font-semibold wrap-anywhere"
-                      >
-                        {modelName}
-                      </strong>
-                    </span>
-                    <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-group">
+                    <strong
+                      dir="auto"
+                      className={cn(
+                        "text-headline leading-snug font-semibold wrap-anywhere",
+                        selected && "pe-8",
+                      )}
+                    >
+                      {modelName}
+                    </strong>
+                    <span className="line-clamp-2 text-footnote text-muted-foreground">
                       {getModelDescription(modelName, t)}
                     </span>
                     {!isModelAllowed(item, model.allowedModelNames) && (
-                      <small className="flex max-w-full items-center gap-1 truncate text-xs text-accent-gold">
-                        <LockKeyholeIcon size={12} />
-                        {t("common.upgradeRequired")}
+                      <small className="flex max-w-full items-center gap-1 text-caption font-medium text-warning">
+                        <LockKeyholeIcon
+                          className="size-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">
+                          {t("common.upgradeRequired")}
+                        </span>
                       </small>
                     )}
                   </span>
-                  {item.uuid === model.currentModel && (
-                    <span className="absolute end-2.5 top-2.5 grid size-6.5 place-items-center rounded-full border border-primary/30 bg-primary/20 text-primary">
-                      <CheckIcon size={15} aria-hidden="true" />
+                  {selected && (
+                    <span className="absolute end-2 top-2 grid size-6 place-items-center rounded-full border border-primary/30 bg-primary/15 text-primary">
+                      <CheckIcon className="size-4" aria-hidden="true" />
                     </span>
                   )}
-                </Card>
+                </button>
               );
             })}
             {!matches.length && (
-              <p
-                role="status"
-                className="col-span-full px-3 py-8 text-center text-muted-foreground"
-              >
+              <output className="col-span-full block px-inset-sm py-8 text-center text-footnote text-muted-foreground">
                 {t("pages.generation.video.studio.noSearchResults")}
-              </p>
+              </output>
             )}
           </div>
-        </ScrollArea>
-      </Content>
-    </Root>
+        </ResponsivePickerBody>
+      </ResponsivePickerContent>
+    </ResponsivePicker>
   );
 }

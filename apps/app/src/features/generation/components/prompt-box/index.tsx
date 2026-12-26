@@ -77,6 +77,7 @@ export const GenerationPromptBox: FC<GenerationPromptBoxProps> = ({
     <Card
       ref={cardRef}
       data-generation-composer-card
+      data-glass={primaryActionLabel ? "" : undefined}
       variant={primaryActionLabel ? "glass" : "flat"}
       className={
         primaryActionLabel
@@ -91,12 +92,9 @@ export const GenerationPromptBox: FC<GenerationPromptBoxProps> = ({
           onSubmit={promptBox.handleFormSubmit}
         >
           {primaryActionLabel && promptBox.composerIntentBlocked && (
-            <div
-              className="rounded-xl border border-primary/25 bg-primary/7 px-3 py-2 text-sm leading-6 text-foreground"
-              role="status"
-            >
+            <output className="block rounded-control border border-primary/25 bg-primary/7 px-3 py-2 text-subhead leading-6 text-foreground">
               {t("pages.generation.image.chat.referenceNeedsModel")}
-            </div>
+            </output>
           )}
           {fieldGroups.hasModeField &&
             (showModeSection || !primaryActionLabel) && (
@@ -115,7 +113,7 @@ export const GenerationPromptBox: FC<GenerationPromptBoxProps> = ({
           {promptBox.isPromptFieldVisible && primaryActionLabel && (
             <div
               data-generation-prompt-surface
-              className="flex min-w-0 flex-wrap items-start gap-3 rounded-2xl border border-border/70 bg-muted/15 px-3 py-2 transition-colors focus-within:border-primary/45 focus-within:bg-muted/25 focus-within:ring-2 focus-within:ring-primary/10"
+              className="flex min-w-0 flex-wrap items-start gap-3 rounded-card border border-border/70 bg-foreground/4 px-3 py-2 transition-colors focus-within:border-primary/45 focus-within:bg-foreground/6 focus-within:ring-2 focus-within:ring-primary/10"
             >
               {extraContent?.({
                 dynamicForm: promptBox.dynamicForm,

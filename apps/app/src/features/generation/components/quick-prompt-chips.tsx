@@ -19,8 +19,14 @@ const CHIP_KEYS = {
   ],
 } as const;
 
-export const QuickPromptChips: FC<{ media: "IMAGE" | "VIDEO" }> = ({
+interface QuickPromptChipsProps {
+  media: "IMAGE" | "VIDEO";
+  onPickPrompt?: (prompt: string) => void;
+}
+
+export const QuickPromptChips: FC<QuickPromptChipsProps> = ({
   media,
+  onPickPrompt,
 }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const navigate = useNavigate();
@@ -30,7 +36,7 @@ export const QuickPromptChips: FC<{ media: "IMAGE" | "VIDEO" }> = ({
       : APP_ROUTES_KEY.generation.video.path;
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+    <div className="flex max-w-full snap-x flex-nowrap items-center justify-start gap-2 overflow-x-auto overscroll-x-contain pt-1 sm:flex-wrap sm:justify-center sm:overflow-visible">
       {CHIP_KEYS[media].map((key) => {
         const label = t(`${key}.label`);
         const prompt = t(`${key}.prompt`);
@@ -43,12 +49,16 @@ export const QuickPromptChips: FC<{ media: "IMAGE" | "VIDEO" }> = ({
             variant="flat"
             icon={<SparklesIcon className="size-3 text-primary" aria-hidden />}
             onClick={() => {
+              if (onPickPrompt) {
+                onPickPrompt(prompt);
+                return;
+              }
               void navigate(
                 `${basePath}?prompt=${encodeURIComponent(prompt)}`,
                 { replace: true },
               );
             }}
-            className="hover-capable:hover:border-primary/40 hover-capable:hover:bg-primary/10"
+            className="min-h-touch shrink-0 snap-start hover-capable:hover:border-primary/40 hover-capable:hover:bg-primary/10"
           >
             {label}
           </Chip>
