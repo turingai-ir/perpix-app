@@ -10,7 +10,6 @@ import { NumericFormat } from "react-number-format";
 import z from "zod";
 
 import { Alert, AlertDescription } from "@perpix/ui/components/alert";
-import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import {
   Form,
@@ -24,8 +23,7 @@ import { Input } from "@perpix/ui/components/input";
 import { LegalLink, SUPPORT_EMAIL, supportMailto } from "@/features/legal";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { formatLocalizedNumber, formatTomanAmount } from "@/shared/utils";
-import { usePublicExchangeRate } from "../hooks/wallet-queries";
+import { formatLocalizedNumber } from "@/shared/utils";
 import { TopupDiscountHint } from "./topup-discount-hint";
 import {
   WalletChargeDescription,
@@ -34,16 +32,10 @@ import {
 
 const PRESET_AMOUNTS = [500, 2_000, 5_000, 10_000] as const;
 
-type TopupTier = {
-  from_amount_usdmicro: number;
-  discount_percent: number;
-};
-
 type TokenAmountStepProps = {
   balance: string;
   /** The charge range the server allows, in micro-USD. */
   limits: { minUsdmicro: number; maxUsdmicro: number };
-  tiers?: readonly TopupTier[];
   initialAmount: string;
   isError: boolean;
   isPending: boolean;
@@ -52,24 +44,6 @@ type TokenAmountStepProps = {
   onRetry: () => void;
   onSubmit: (amount: string) => Promise<void>;
 };
-
-function tierDiscountForTokens(
-  amountTokens: number,
-  tiers?: readonly TopupTier[],
-): number {
-  if (!tiers?.length) return 0;
-  const amountUsdmicro = amountTokens * 1000;
-  let best = 0;
-  for (const tier of tiers) {
-    if (
-      amountUsdmicro >= tier.from_amount_usdmicro &&
-      tier.discount_percent > best
-    ) {
-      best = tier.discount_percent;
-    }
-  }
-  return best;
-}
 
 export function TokenAmountStep(props: TokenAmountStepProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
@@ -96,23 +70,21 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
     mode: "onBlur",
   });
   const selectedAmount = useWatch({ control: form.control, name: "amount" });
-  const exchangeRate = usePublicExchangeRate();
-  const irrPerUsd = exchangeRate.data?.irr_per_usd;
 
   return (
     <Form {...form}>
       <form
-        className="space-y-6"
+        className="space-y-5"
         onSubmit={form.handleSubmit(({ amount }) => props.onSubmit(amount))}
       >
-        <header className="ps-12">
-          <div className="mb-4 flex size-touch items-center justify-center rounded-2xl bg-primary/12 text-primary">
+        <header className="pe-12">
+          <div className="mb-3 flex size-touch items-center justify-center rounded-2xl bg-primary/12 text-primary">
             <WalletCardsIcon aria-hidden="true" className="size-5" />
           </div>
           <WalletChargeTitle className="text-xl font-semibold">
             {t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
           </WalletChargeTitle>
-          <WalletChargeDescription className="mt-2 leading-6">
+          <WalletChargeDescription className="mt-1.5 leading-6">
             {t(
               "pages.app.layout.sidebar.balanceCard.chargeWallet.amountDescription",
             )}
@@ -126,12 +98,12 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             <AlertDescription>{props.notice}</AlertDescription>
           </Alert>
         ) : null}
-        <div className="rounded-2xl border bg-muted/30 px-4 py-3 text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border bg-muted/30 px-4 py-3 text-sm">
           <span className="text-muted-foreground">
             {t(
               "pages.app.layout.sidebar.balanceCard.chargeWallet.currentBalance",
             )}
-          </span>{" "}
+          </span>
           <strong className="text-foreground tabular-nums">
             {props.balance} {t("common.token")}
           </strong>
@@ -169,55 +141,34 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
                   range,
                 )}
               </p>
+              <FormMessage />
               <TopupDiscountHint
                 amount={field.value}
                 minUsdmicro={props.limits.minUsdmicro}
                 maxUsdmicro={props.limits.maxUsdmicro}
               />
-              <FormMessage />
             </FormItem>
           )}
         />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PRESET_AMOUNTS.filter(
             (amount) => amount >= minTokens && amount <= maxTokens,
-          ).map((amount) => {
-            const discount = tierDiscountForTokens(amount, props.tiers);
-            const approxIrr = irrPerUsd
-              ? Math.round((amount * irrPerUsd) / 10_000) * 10
-              : null;
-            return (
-              <Button
-                key={amount}
-                type="button"
-                variant="outline"
-                aria-pressed={selectedAmount === String(amount)}
-                className="relative flex h-auto min-h-touch flex-col gap-0.5 rounded-control py-2 transition-transform duration-150 active:scale-[0.97]"
-                onClick={() =>
-                  form.setValue("amount", String(amount), {
-                    shouldValidate: true,
-                  })
-                }
-              >
-                <span className="tabular-nums">
-                  {formatLocalizedNumber({ value: amount })} {t("common.token")}
-                </span>
-                {approxIrr !== null && approxIrr > 0 ? (
-                  <span className="text-caption font-normal text-muted-foreground tabular-nums">
-                    {t(
-                      "pages.app.layout.sidebar.balanceCard.chargeWallet.presetToman",
-                      { amount: formatTomanAmount(approxIrr) },
-                    )}
-                  </span>
-                ) : null}
-                {discount > 0 ? (
-                  <Badge variant="success" size="sm">
-                    {formatLocalizedNumber({ value: discount })}٪
-                  </Badge>
-                ) : null}
-              </Button>
-            );
-          })}
+          ).map((amount) => (
+            <Button
+              key={amount}
+              type="button"
+              variant="outline"
+              aria-pressed={selectedAmount === String(amount)}
+              className="h-touch rounded-control px-2 text-sm whitespace-nowrap tabular-nums transition-transform duration-150 active:scale-[0.97]"
+              onClick={() =>
+                form.setValue("amount", String(amount), {
+                  shouldValidate: true,
+                })
+              }
+            >
+              {formatLocalizedNumber({ value: amount })} {t("common.token")}
+            </Button>
+          ))}
         </div>
         {props.isError ? (
           <div
