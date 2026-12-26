@@ -24,12 +24,10 @@ export type EditionNavItem = {
  */
 export type Edition = {
   sidebar: EditionNavItem[];
-  /** Phone tabs, before the menu button if there is one. */
+  /** Phone tabs, before the menu button. */
   tabs: EditionNavItem[];
   /** Screens a phone shows without a back button. */
   rootPaths: string[];
-  /** A menu button beside the phone tabs. Without it, the account page holds what the menu would. */
-  hasPhoneMenu: boolean;
   /** Its products are paid for from the wallet, so the balance and its history are shown. */
   hasWallet: boolean;
   hasTaskHistory: boolean;

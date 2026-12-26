@@ -93,7 +93,6 @@ export const edition: Edition = {
     generation.video.path,
     studio.path,
   ],
-  hasPhoneMenu: true,
   hasWallet: true,
   hasTaskHistory: true,
   planKinds: ["core", "caption"],

@@ -68,20 +68,18 @@ export const MobileBottomNav: FC = () => {
             render={<RouterLink to={href} prefetch="intent" viewTransition />}
           />
         ))}
-        {edition.hasPhoneMenu ? (
-          <BottomNavigationItem
-            value={MENU_VALUE}
-            icon={<MenuIcon aria-hidden className="[&_svg]:size-5" />}
-            label={t("pages.app.layout.sidebar.toggle.menu")}
-            aria-expanded={appLayoutState.isSidebarOpen}
-            onClick={() =>
-              setAppLayoutState((current) => ({
-                ...current,
-                isSidebarOpen: !current.isSidebarOpen,
-              }))
-            }
-          />
-        ) : null}
+        <BottomNavigationItem
+          value={MENU_VALUE}
+          icon={<MenuIcon aria-hidden className="[&_svg]:size-5" />}
+          label={t("pages.app.layout.sidebar.toggle.menu")}
+          aria-expanded={appLayoutState.isSidebarOpen}
+          onClick={() =>
+            setAppLayoutState((current) => ({
+              ...current,
+              isSidebarOpen: !current.isSidebarOpen,
+            }))
+          }
+        />
       </BottomNavigationList>
     </BottomNavigation>
   );

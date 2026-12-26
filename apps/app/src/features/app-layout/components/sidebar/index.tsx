@@ -10,7 +10,6 @@ import {
 
 import appLayoutAtom from "../../model/app-layout-state";
 
-import { edition } from "#edition";
 import { PhoneMenu } from "../phone-menu";
 import AppLayoutSidebarContent from "./content";
 import { SIDEBAR_SHELL_CLASS } from "./sidebar-styles";
@@ -112,18 +111,16 @@ const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
   }
   return (
     <>
-      {edition.hasPhoneMenu ? (
-        <PhoneMenu
-          open={appLayoutState.isSidebarOpen}
-          onOpenChange={(open) =>
-            setAppLayoutState((current) => ({
-              ...current,
-              isSidebarOpen: open,
-            }))
-          }
-          onOpenWalletCharge={handleOpenWalletCharge}
-        />
-      ) : null}
+      <PhoneMenu
+        open={appLayoutState.isSidebarOpen}
+        onOpenChange={(open) =>
+          setAppLayoutState((current) => ({
+            ...current,
+            isSidebarOpen: open,
+          }))
+        }
+        onOpenWalletCharge={handleOpenWalletCharge}
+      />
       {walletChargeFlow}
     </>
   );

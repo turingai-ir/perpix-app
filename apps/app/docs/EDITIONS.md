@@ -10,7 +10,9 @@ One code base, chosen when building:
 
 `VITE_APP_EDITION` (`web`, `studio`) sets the products and `VITE_APP_STORE` (`bazaar`, `myket`) the sales. A store build is always `studio`.
 
-The studio build has two places, "my videos" and "my account". It has no gallery and no wallet: their addresses lead to the studio and to the account page. What the website keeps in the phone menu (plan, support, sign out) is on the account page there.
+The studio build is the website with fewer pages and sections: no dashboard, image or video generation, developers, gallery or wallet. Their addresses lead to the studio or the account page. Everything it does have (tabs, phone menu, side menu, account page) is the website's own code.
+
+A difference between the builds is either a page or section one does not have, or logic the phone or a store requires (files, updates, buying). Never a second layout or label.
 
 ## How it works
 
@@ -27,6 +29,7 @@ The studio build has two places, "my videos" and "my account". It has no gallery
 
 - To add or remove a page or menu item for one edition, edit its folder in `src/app/edition/`. Pages every edition has stay in `src/app/router/`.
 - **An `if` does not remove a page from the bundle.** `cond ? [] : [{ lazy: () => import(page) }]` hides the route, but the page still ships. Swap the file.
+- Only the files listed in `scripts/edition-boundary.test.ts` may check the edition, the store or the phone. A new one fails that test until it is added with its reason.
 - Shared code must not import `features/generation`, `features/dashboard` or `features/developers`. The build stops with the file names when one of them reaches the wrong edition.
 
 Test: start the dev server with `VITE_APP_EDITION=studio`, then run `src/app/edition/_tests/studio-edition.spec.ts` with the same variable.

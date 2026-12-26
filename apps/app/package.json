@@ -34,6 +34,7 @@
     "build": "perpix-i18n compile && tsrs -b && vp build",
     "lint": "vp lint .",
     "preview": "vp preview",
+    "test": "vp test run scripts/edition",
     "android:sync": "VITE_APP_EDITION=studio pnpm build && cap sync android",
     "android:apk": "pnpm android:sync && cd android && ./gradlew assembleDebug",
     "android:release": "pnpm android:sync && cd android && ./gradlew assembleRelease",

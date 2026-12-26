@@ -1,33 +1,19 @@
-import { UserRoundIcon, VideoIcon } from "@animateicons/react/lucide";
-
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 
 import type { Edition, EditionNavItem } from "../types";
+import { edition as web } from "../web";
 
-const { profile, studio } = APP_ROUTES_KEY;
+const { studio } = APP_ROUTES_KEY;
 
-const PLACES: EditionNavItem[] = [
-  {
-    key: "studio",
-    label: "pages.app.layout.mobileNav.myVideos",
-    href: studio.path,
-    Icon: VideoIcon,
-    tone: "video",
-  },
-  {
-    key: "account",
-    label: "pages.app.layout.mobileNav.account",
-    href: profile.root.path,
-    Icon: UserRoundIcon,
-  },
-];
+/** The website's menu items for the pages this app has, so an item is written once. */
+const onlyStudio = (items: EditionNavItem[]) =>
+  items.filter(({ href }) => href === studio.path);
 
-/** The Android app: the user's videos and their account. */
+/** The Android app: the website with the studio as its only product. */
 export const edition: Edition = {
-  sidebar: PLACES,
-  tabs: PLACES,
-  rootPaths: [studio.path, profile.settings.path, profile.payments.path],
-  hasPhoneMenu: false,
+  sidebar: onlyStudio(web.sidebar),
+  tabs: onlyStudio(web.tabs),
+  rootPaths: [studio.path],
   hasWallet: false,
   hasTaskHistory: false,
   planKinds: ["caption"],

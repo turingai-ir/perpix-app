@@ -30,19 +30,18 @@ for (const path of [
   });
 }
 
-test("the phone tabs are the videos and the account, with no menu behind them", async ({
+test("the phone has the website's tabs and menu, without what this app does not have", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openApp(page, "/");
   const tabs = page.getByRole("navigation", { name: "ناوبری اصلی" });
-  await expect(tabs.getByRole("link")).toHaveText(["ویدیوهای من", "حساب من"]);
-  await expect(tabs.getByRole("button")).toHaveCount(0);
-  await tabs.getByRole("link", { name: "حساب من" }).click();
-  await expect(page).toHaveURL(/\/profile\/settings$/);
-  // What the menu held is on the account page.
-  await expect(page.getByRole("button", { name: "خروج" })).toBeVisible();
-  await expect(page.getByText("کیف پول")).toHaveCount(0);
+  await expect(tabs.getByRole("link")).toHaveText(["استودیو"]);
+  await tabs.getByRole("button", { name: "منو" }).click();
+  const menu = page.getByRole("dialog");
+  await expect(menu.getByRole("button", { name: "خروج" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "پشتیبانی" })).toBeVisible();
+  await expect(menu.getByText("کیف پول")).toHaveCount(0);
 });
 
 for (const [path, target] of [
@@ -58,11 +57,9 @@ for (const [path, target] of [
   });
 }
 
-test("the side menu has the same places", async ({ page }) => {
+test("the side menu has only the studio", async ({ page }) => {
   await openApp(page, "/");
-  const links = page.locator("nav ul a");
-  await expect(links).toHaveCount(2);
-  await expect(links).toHaveText(["ویدیوهای من", "حساب من"]);
+  await expect(page.locator("nav ul a")).toHaveText([/استودیو/]);
 });
 
 test("our own APK can buy: the plans open", async ({ page }) => {

@@ -10,13 +10,15 @@ import { APP_ROUTES_KEY } from "@/app/router/routes";
 
 const { profile } = APP_ROUTES_KEY;
 
+const WALLET_PLACE: EditionNavItem = {
+  key: "wallet",
+  label: "pages.profile.walletTransactions.navLabel",
+  href: profile.walletTransactions.path,
+  Icon: WalletIcon,
+};
+
 const ACCOUNT_PLACES: EditionNavItem[] = [
-  {
-    key: "wallet",
-    label: "pages.profile.walletTransactions.navLabel",
-    href: profile.walletTransactions.path,
-    Icon: WalletIcon,
-  },
+  ...(edition.hasWallet ? [WALLET_PLACE] : []),
   {
     key: "payments",
     label: "pages.profile.payments.title",
