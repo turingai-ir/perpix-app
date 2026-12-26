@@ -6,8 +6,9 @@ import { PaintPreview } from "../../components/brand/paint-preview";
 import { useBrand } from "../../components/brand/use-brand";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import type { DesignDocument } from "../../model/document";
+import { cardLook } from "../../model/look";
 import { CardFields } from "./card-form";
-import { cardColors, cardSize, type CardObject } from "./card-model";
+import { cardSize, type CardObject } from "./card-model";
 import { useCardForm } from "./use-card-form";
 
 export type CardDraft = Pick<
@@ -21,7 +22,9 @@ export type CardDraft = Pick<
   | "unit"
   | "offLabel"
 > &
-  Partial<Pick<CardObject, "fill" | "ink" | "accent" | "fontFamily">>;
+  Partial<
+    Pick<CardObject, "fill" | "ink" | "accent" | "fontFamily" | "look" | "fx">
+  >;
 
 interface CardPanelProps {
   onOpenChange: (open: boolean) => void;
@@ -48,8 +51,8 @@ export function CardPanel({
   // A new card is in the brand's font; a changed one keeps its own unless the brand's look is picked.
   let colors: Partial<CardDraft> = {};
   if (form.look) {
-    colors = cardColors(form.look, kit?.colors);
-    if (!initial || form.look === "brand") {
+    colors = cardLook(form.look, kit?.colors);
+    if (!initial || form.look === "mine") {
       colors = { ...colors, fontFamily: kit?.fontFamily };
     }
   }
@@ -69,12 +72,14 @@ export function CardPanel({
     };
     const size = cardSize(filled, 1);
     const card: CardObject = {
-      ...cardColors("brand"),
+      ...cardLook("mine"),
       ...(initial && {
         fill: initial.fill,
         ink: initial.ink,
         accent: initial.accent,
         fontFamily: initial.fontFamily,
+        look: initial.look,
+        fx: initial.fx,
       }),
       ...filled,
       ...size,
@@ -131,7 +136,7 @@ export function CardPanel({
           label={key("preview")}
           className="mx-auto max-h-48 w-auto max-w-full rounded-card"
         />
-        <CardFields form={form} adding={!initial} />
+        <CardFields form={form} adding={!initial} brand={kit?.colors} />
       </div>
     </ResponsivePanel>
   );

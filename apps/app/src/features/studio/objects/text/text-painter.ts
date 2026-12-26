@@ -1,4 +1,5 @@
-import type { ObjectPainter } from "../base";
+import type { ObjectPainter, Painter } from "../base";
+import { across, paintGlass } from "../paint-look";
 import { sideOf, type Side } from "./align";
 import { loadTextFont } from "./text-font";
 import {
@@ -37,24 +38,53 @@ const anchorOf = (side: Side, width: number, inset: number): number => {
   return side === "right" ? width - inset : inset;
 };
 
+/** One colour behind the whole text: solid, a gradient, glass or a sticker's. A marker follows the lines. */
+const paintBehind = (painter: Painter, object: TextObject) => {
+  const { highlight, fx } = object;
+  if (!highlight || fx?.marker) return;
+  const pad = object.fontSize * HIGHLIGHT_PAD;
+  const box = {
+    x: -pad,
+    y: -pad / 2,
+    width: object.width + pad * 2,
+    height: object.height + pad,
+  };
+  const path = () => {
+    painter.beginPath();
+    painter.roundRect(box.x, box.y, box.width, box.height, pad);
+  };
+  if (fx?.glass) {
+    paintGlass(painter, path, box, highlight);
+    return;
+  }
+  painter.save();
+  if (fx?.sticker) {
+    // Lifted off the video, as a sticker is.
+    const { a, b } = painter.getTransform();
+    painter.shadowColor = "rgba(0, 0, 0, 0.4)";
+    painter.shadowBlur = pad * 0.8 * Math.hypot(a, b);
+    painter.shadowOffsetY = pad * 0.3 * Math.hypot(a, b);
+  }
+  painter.fillStyle = fx?.fill2
+    ? across(painter, box, highlight, fx.fill2)
+    : highlight;
+  path();
+  painter.fill();
+  if (fx?.sticker) {
+    painter.shadowColor = "transparent";
+    painter.strokeStyle = "#ffffff";
+    painter.lineWidth = pad * 0.6;
+    painter.stroke();
+  }
+  painter.restore();
+};
+
 export const textPainter: ObjectPainter<TextObject> = {
   kind: "text",
   load: loadTextFont,
   paint: (painter, object) => {
     const rtl = isRtl(object.text);
-    if (object.highlight) {
-      const pad = object.fontSize * HIGHLIGHT_PAD;
-      painter.fillStyle = object.highlight;
-      painter.beginPath();
-      painter.roundRect(
-        -pad,
-        -pad / 2,
-        object.width + pad * 2,
-        object.height + pad,
-        pad,
-      );
-      painter.fill();
-    }
+    paintBehind(painter, object);
     const font = fontOf(object.fontSize, object.weight, object.fontFamily);
     painter.save();
     painter.font = font;
@@ -83,11 +113,38 @@ export const textPainter: ObjectPainter<TextObject> = {
       painter.lineJoin = "round";
       painter.miterLimit = 2;
     }
+    const { fx } = object;
     const step = object.fontSize * LINE_HEIGHT;
+    if (fx?.marker && object.highlight) {
+      painter.save();
+      painter.shadowColor = "transparent";
+      painter.fillStyle = object.highlight;
+      const pad = object.fontSize * HIGHLIGHT_PAD;
+      lines.forEach((line, index) => {
+        const wide = painter.measureText(line).width;
+        let left = x;
+        if (side === "center") left = x - wide / 2;
+        if (side === "right") left = x - wide;
+        const top = step * index + step * 0.08;
+        painter.fillRect(left - pad, top, wide + pad * 2, step * 0.84);
+      });
+      painter.restore();
+    }
+    if (fx?.ink2) {
+      const box = { x: 0, y: 0, width: object.width, height: object.height };
+      painter.fillStyle = across(painter, box, object.color, fx.ink2);
+    }
+    if (fx?.glow) {
+      const { a, b } = painter.getTransform();
+      painter.shadowColor = fx.glow;
+      painter.shadowBlur = object.fontSize * 0.4 * Math.hypot(a, b);
+    }
     lines.forEach((line, index) => {
       const y = step * (index + 0.5);
       if (strokeWidth > 0) painter.strokeText(line, x, y);
       painter.fillText(line, x, y);
+      // Twice, so the light is strong enough to see.
+      if (fx?.glow) painter.fillText(line, x, y);
     });
     painter.restore();
   },

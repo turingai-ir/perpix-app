@@ -12,7 +12,10 @@ import { Button } from "@perpix/ui/components/button";
 import { Slider } from "@perpix/ui/components/slider";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { useBrand } from "../../components/brand/use-brand";
+import { LookPicker } from "../../components/look-picker";
 import { ResponsivePanel } from "../../components/responsive-panel";
+import { textLook } from "../../model/look";
 import { PALETTE, PALETTE_NAMES } from "../../model/palette";
 import { CaptionFontPicker } from "../caption/caption-font-picker";
 import { ColorRow } from "../caption/style-panel/color-row";
@@ -76,6 +79,21 @@ export function TextAppearancePanel({
   const weight = object.weight ?? WEIGHTS.regular;
   const rtl = isRtl(object.text);
   const align = sideOf(object, rtl);
+  const { kit } = useBrand(open);
+  // A colour picked by hand replaces what the look did to it.
+  const inked = (color: string) => ({
+    color,
+    fx: object.fx && { ...object.fx, ink2: undefined },
+  });
+  const behind = (highlight: string | undefined) => ({
+    highlight,
+    fx: object.fx && {
+      ...object.fx,
+      fill2: undefined,
+      glass: undefined,
+      sticker: undefined,
+    },
+  });
 
   const setFontSize = (nextSize: number, key?: string) => {
     const fontSize = Math.min(
@@ -112,6 +130,11 @@ export function TextAppearancePanel({
       }
     >
       <div className="flex flex-col gap-block">
+        <LookPicker
+          value={object.look}
+          brand={kit?.colors}
+          onPick={(id) => onChange(textLook(id, kit?.colors))}
+        />
         <div className="flex flex-col gap-group rounded-card glass-flat p-inset">
           <div className="flex items-center justify-between gap-3">
             <Typography variant="subhead" weight="semibold">
@@ -186,7 +209,7 @@ export function TextAppearancePanel({
               variant="subtle"
               aria-pressed={object.color === PALETTE[name]}
               aria-label={t(`features.studio.colors.${name}`)}
-              onClick={() => onChange({ color: PALETTE[name] })}
+              onClick={() => onChange(inked(PALETTE[name]))}
             >
               <span
                 className="size-5 rounded-full border border-foreground/20"
@@ -198,9 +221,7 @@ export function TextAppearancePanel({
           <ColorInput
             value={object.color}
             aria-label={t("features.studio.background.custom")}
-            onChange={(event) =>
-              onChange({ color: event.target.value }, "color")
-            }
+            onChange={(event) => onChange(inked(event.target.value), "color")}
           />
         </Section>
 
@@ -252,7 +273,7 @@ export function TextAppearancePanel({
             variant="subtle"
             aria-pressed={!object.highlight}
             aria-label={key("none")}
-            onClick={() => onChange({ highlight: undefined })}
+            onClick={() => onChange(behind(undefined))}
           >
             <BanIcon aria-hidden />
           </Button>
@@ -263,7 +284,7 @@ export function TextAppearancePanel({
               variant="subtle"
               aria-pressed={object.highlight === PALETTE[name]}
               aria-label={`${key("highlight")} ${t(`features.studio.colors.${name}`)}`}
-              onClick={() => onChange({ highlight: PALETTE[name] })}
+              onClick={() => onChange(behind(PALETTE[name]))}
             >
               <span
                 className="size-5 rounded-full border border-foreground/20"

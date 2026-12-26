@@ -105,6 +105,10 @@ export function PlaySurface({
   const repaintRef = useRef<() => void>(() => {});
   const pixiRef = useRef<PixiSurfaceRenderer | null>(null);
   const [fallback2d, setFallback2d] = useState(false);
+  // The GPU draws each object in a box of its own, where glass sees nothing behind it and a glow is cut off:
+  // a design with either is drawn on one canvas, as its export is.
+  const flat =
+    fallback2d || objects.some((object) => "fx" in object && object.fx);
   const [pixiReady, setPixiReady] = useState(0);
   const playing = usePlaying(playhead);
   const pixelWidth = Math.max(1, Math.round(paper.width * pixelRatio));
@@ -150,7 +154,7 @@ export function PlaySurface({
 
   // Initialize PixiJS v8 on a dedicated canvas per effect lifecycle (safe under React StrictMode).
   useEffect(() => {
-    if (fallback2d) return;
+    if (flat) return;
     const host = hostRef.current;
     if (!host) return;
     const canvas = document.createElement("canvas");
@@ -190,7 +194,7 @@ export function PlaySurface({
       if (canvasRef.current === canvas) canvasRef.current = null;
       canvas.remove();
     };
-  }, [fallback2d]);
+  }, [flat]);
 
   // The videos some object stands behind are the ones whose people are looked for.
   useEffect(() => {
@@ -201,7 +205,7 @@ export function PlaySurface({
   // PixiJS render loop & document sync.
   useEffect(() => {
     const renderer = pixiRef.current;
-    if (!renderer || fallback2d) return;
+    if (!renderer || flat) return;
     renderer.resize(pixelWidth, pixelHeight, width);
     renderer.setDocument(objects, background, duration, timed);
 
@@ -247,7 +251,7 @@ export function PlaySurface({
     };
   }, [
     pixiReady,
-    fallback2d,
+    flat,
     objects,
     background,
     duration,
@@ -263,7 +267,7 @@ export function PlaySurface({
 
   // Automatic Canvas 2D fallback when WebGL is unavailable (e.g., headless environments).
   useEffect(() => {
-    if (!fallback2d) return;
+    if (!flat) return;
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d", { alpha: false });
     if (!canvas || !context) return;
@@ -325,7 +329,7 @@ export function PlaySurface({
       painter.dispose();
     };
   }, [
-    fallback2d,
+    flat,
     objects,
     background,
     duration,
@@ -339,7 +343,7 @@ export function PlaySurface({
     liveOverrideRef,
   ]);
 
-  if (!fallback2d) {
+  if (!flat) {
     return (
       <div
         ref={hostRef}

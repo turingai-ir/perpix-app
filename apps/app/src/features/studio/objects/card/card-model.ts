@@ -2,11 +2,7 @@ import { z } from "zod";
 
 import { BASE_DEFAULTS, baseObjectSchema, type CanvasSize } from "../base";
 import type { Timing } from "../../model/timeline";
-import { BLACK, WHITE, readableOn } from "../../model/color";
-import {
-  DEFAULT_BRAND_COLORS,
-  type BrandColors,
-} from "../../model/brand-colors";
+import { LOOK_IDS, fxSchema } from "../../model/look";
 import { layoutCard } from "./card-layout";
 
 const price = z.number().int().nonnegative();
@@ -29,6 +25,8 @@ export const cardObjectSchema = baseObjectSchema.extend({
   ink: z.string(),
   accent: z.string(),
   fontFamily: z.string().optional(),
+  look: z.enum(LOOK_IDS).optional(),
+  fx: fxSchema.optional(),
   /** What "ready to sell" put here, so putting it again replaces it. */
   role: z.enum(["handle", "order", "price"]).optional(),
 });
@@ -47,27 +45,7 @@ export type CardContent = Pick<
 
 export const MIN_CARD_SIZE = 64;
 
-export const CARD_LOOKS = ["brand", "light", "dark"] as const;
-export type CardLook = (typeof CARD_LOOKS)[number];
 type CardColors = Pick<CardObject, "fill" | "ink" | "accent">;
-
-/** The three looks a card can have, each from the brand's colours. */
-export const cardColors = (
-  look: CardLook,
-  brand: BrandColors = DEFAULT_BRAND_COLORS,
-): CardColors => {
-  if (look === "light") {
-    return { fill: WHITE, ink: BLACK, accent: brand.accent };
-  }
-  if (look === "dark") {
-    return { fill: BLACK, ink: WHITE, accent: brand.accent };
-  }
-  return {
-    fill: brand.primary,
-    ink: readableOn(brand.primary),
-    accent: brand.accent,
-  };
-};
 
 /** How many canvas pixels one unit of a card's layout takes on a canvas of this size. */
 export const cardUnit = (canvas: CanvasSize): number => {
@@ -95,12 +73,12 @@ export const withContent = (
 /** A new price card, in the upper part of the frame, clear of the logo's corner and the apps' buttons. */
 export const createCardObject = (
   content: CardContent,
-  look: CardColors & { fontFamily?: string },
+  look: CardColors & Pick<CardObject, "look" | "fx" | "fontFamily">,
   canvas: CanvasSize,
   timing: Timing,
 ): CardObject => {
   const size = cardSize(content, cardUnit(canvas));
-  const { fill, ink, accent, fontFamily } = look;
+  const { fill, ink, accent, fontFamily, look: id, fx } = look;
   return {
     id: crypto.randomUUID(),
     kind: "card",
@@ -109,6 +87,8 @@ export const createCardObject = (
     ink,
     accent,
     fontFamily,
+    look: id,
+    fx,
     x: canvas.width / 2,
     y: Math.max(canvas.height * 0.24, canvas.height * 0.14 + size.height / 2),
     ...size,

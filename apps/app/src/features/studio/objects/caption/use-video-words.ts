@@ -87,7 +87,9 @@ export function useVideoWords(designId: string) {
     signal: AbortSignal,
   ): Promise<SpokenWord[]> => {
     const soundKey =
-      video.source.kind === "gallery" ? null : `${designId}:${sourceKey(video)}`;
+      video.source.kind === "gallery"
+        ? null
+        : `${designId}:${sourceKey(video)}`;
     try {
       const file = await fileOf(video, signal, soundKey);
       signal.throwIfAborted();

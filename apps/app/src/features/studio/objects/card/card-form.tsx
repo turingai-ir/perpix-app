@@ -4,8 +4,9 @@ import {
   ToggleGroupItem,
 } from "@perpix/ui/components/toggle-group";
 import { useAppTranslate } from "@/shared/hooks";
+import { LookPicker } from "../../components/look-picker";
+import type { BrandColors } from "../../model/brand-colors";
 import { percentOff } from "../../model/price";
-import { CARD_LOOKS } from "./card-model";
 import type { CardForm } from "./use-card-form";
 
 const KINDS = ["price", "discount"] as const;
@@ -14,8 +15,10 @@ const KINDS = ["price", "discount"] as const;
 export function CardFields({
   form,
   adding,
+  brand,
 }: {
   form: CardForm;
+  brand?: BrandColors;
   /** A new card also asks how long it stays. */
   adding: boolean;
 }) {
@@ -132,21 +135,7 @@ export function CardFields({
           ) : null}
         </>
       ) : null}
-      <ToggleGroup
-        variant="default"
-        aria-label={key("look")}
-        value={form.look ? [form.look] : []}
-        onValueChange={(value) => {
-          const next = CARD_LOOKS.find((look) => look === value[0]);
-          if (next) form.setLook(next);
-        }}
-      >
-        {CARD_LOOKS.map((look) => (
-          <ToggleGroupItem key={look} value={look}>
-            {key(`looks.${look}`)}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      <LookPicker value={form.look} brand={brand} onPick={form.setLook} />
       {adding ? (
         <Input
           {...numeric}

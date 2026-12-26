@@ -1,5 +1,6 @@
 import type { AddPanelProps } from "../base";
-import { cardColors, createCardObject, type CardObject } from "./card-model";
+import { cardLook } from "../../model/look";
+import { createCardObject, type CardObject } from "./card-model";
 import { CardPanel } from "./card-panel";
 
 /** A new card, from the playhead for the seconds asked, never past the end of the design. */
@@ -20,12 +21,10 @@ export function CardAddPanel({
         const duration = Math.min(seconds, total ?? seconds);
         const start = Math.min(timing.start, (total ?? Infinity) - duration);
         onCreate(
-          createCardObject(
-            draft,
-            { ...cardColors("brand"), ...draft },
-            canvas,
-            { start: Math.max(0, start), duration },
-          ),
+          createCardObject(draft, { ...cardLook("mine"), ...draft }, canvas, {
+            start: Math.max(0, start),
+            duration,
+          }),
         );
       }}
     />

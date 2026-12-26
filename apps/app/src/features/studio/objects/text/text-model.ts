@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { LOOK_IDS, fxSchema } from "../../model/look";
 import { PALETTE } from "../../model/palette";
 import type { Timing } from "../../model/timeline";
 import { BASE_DEFAULTS, baseObjectSchema, type CanvasSize } from "../base";
@@ -26,6 +27,8 @@ export const textObjectSchema = baseObjectSchema.extend({
   strokeWidth: z.number().min(0).max(24).optional(),
   /** Soft drop shadow behind the text for legibility over bright footage. */
   shadow: z.boolean().optional(),
+  look: z.enum(LOOK_IDS).optional(),
+  fx: fxSchema.optional(),
 });
 export type TextObject = z.infer<typeof textObjectSchema>;
 

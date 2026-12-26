@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { EMPTY_DOCUMENT } from "../../model/document";
+import { cardLook } from "../../model/look";
 import type { Painter } from "../base";
 import { CARD_MARGIN, layoutCard } from "./card-layout";
 import {
-  cardColors,
   cardObjectSchema,
   createCardObject,
   withContent,
@@ -21,7 +21,7 @@ const discount: CardContent = {
   ...words,
 };
 const make = (content: CardContent) =>
-  createCardObject(content, cardColors("brand"), EMPTY_CANVAS, {
+  createCardObject(content, cardLook("mine"), EMPTY_CANVAS, {
     start: 1,
     duration: 4,
   });

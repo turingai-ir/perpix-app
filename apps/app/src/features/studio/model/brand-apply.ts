@@ -2,7 +2,6 @@ import { REELS_SAFE, type CaptionTemplate } from "@perpix/caption-renderer";
 
 import { BASE_DEFAULTS, type CanvasSize } from "../objects/base";
 import {
-  cardColors,
   cardSize,
   createCardObject,
   withContent,
@@ -13,6 +12,7 @@ import type { ImageObject } from "../objects/image/image-model";
 import type { BrandKit } from "../storage/brand-kit";
 import { DEFAULT_BRAND_COLORS } from "./brand-colors";
 import type { DesignDocument } from "./document";
+import { cardLook } from "./look";
 
 /** A stretch down the canvas that captions take, in canvas pixels. */
 export interface Band {
@@ -143,6 +143,15 @@ const overlaps = (bands: readonly Band[], y: number, height: number) =>
 
 const GAP = 0.02;
 
+/** The shop's look, unless the user picked another for this card. */
+const lookFor = (before: CardObject | undefined, kit: BrandKit) => {
+  if (!before?.look || before.look === "mine") {
+    return cardLook("mine", kit.colors);
+  }
+  const { look, fill, ink, accent, fx } = before;
+  return { look, fill, ink, accent, fx };
+};
+
 const orderObject = (
   plan: ReadyPlan,
   duration: number,
@@ -175,7 +184,7 @@ const orderObject = (
     kind: "card",
     role: "order",
     ...content,
-    ...cardColors("brand", kit.colors),
+    ...lookFor(before, kit),
     fontFamily: kit.fontFamily,
     ...size,
     x: before?.x ?? canvas.width / 2,
@@ -203,7 +212,7 @@ const priceObject = (
     offLabel: words.offLabel,
   };
   const look = {
-    ...cardColors("brand", kit.colors),
+    ...lookFor(before, kit),
     fontFamily: kit.fontFamily,
   };
   const whole = { role: "price" as const, start: 0, duration };

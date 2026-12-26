@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { formatPrice, parsePrice } from "../../model/price";
 import { parseSide } from "../../model/design-sizes";
-import type { CardContent, CardLook, CardObject } from "./card-model";
+import type { LookId } from "../../model/look";
+import type { CardContent, CardObject } from "./card-model";
 
 const DEFAULT_SECONDS = 4;
 const MAX_SECONDS = 60;
@@ -26,7 +27,7 @@ export function useCardForm(initial: CardObject | undefined, words: Words) {
   const [text, setText] = useState(initial?.text ?? "");
   const [note, setNote] = useState(initial?.note ?? "");
   // Null leaves a card being changed in the colours it has.
-  const [look, setLook] = useState<CardLook | null>(initial ? null : "brand");
+  const [look, setLook] = useState<LookId | null>(initial ? null : "mine");
   const [seconds, setSeconds] = useState(formatPrice(DEFAULT_SECONDS));
   const [error, setError] = useState<CardError | null>(null);
 

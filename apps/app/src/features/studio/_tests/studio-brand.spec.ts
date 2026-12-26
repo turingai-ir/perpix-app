@@ -140,9 +140,9 @@ test("a shop and a price are set up, applied once however often, exported and wi
 
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
   await page.getByRole("button", { name: "ساخت خروجی" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "ویدیوت آماده‌ست" }),
-  ).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("export-preview")).toBeVisible({
+    timeout: 90_000,
+  });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: /ذخیره در گوشی|دانلود ویدیو/ }).click(),
