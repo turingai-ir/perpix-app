@@ -55,6 +55,24 @@ export function useOverview() {
     { params: { query: { ...range, limit: 100 } } },
     options,
   );
+  const paymentStatuses = api.useQuery(
+    "get",
+    "/api/admin/v1/payment/reports/statuses",
+    { params: { query: { ...range, limit: 100 } } },
+    options,
+  );
+  const planBreakdown = api.useQuery(
+    "get",
+    "/api/admin/v1/subscription/reports/plans",
+    { params: { query: { ...range, limit: 100 } } },
+    options,
+  );
+  const llmUsage = api.useQuery(
+    "get",
+    "/api/admin/v1/llm-gateway/usage",
+    { params: { query: { days } } },
+    options,
+  );
   const queries = [
     users,
     payments,
@@ -64,6 +82,9 @@ export function useOverview() {
     sessions,
     daily,
     statuses,
+    paymentStatuses,
+    planBreakdown,
+    llmUsage,
   ];
   return {
     days,
@@ -76,6 +97,9 @@ export function useOverview() {
     sessions,
     daily,
     statuses,
+    paymentStatuses,
+    planBreakdown,
+    llmUsage,
     fetching: queries.some((query) => query.isFetching),
     refresh: () => {
       queries.forEach((query) => {

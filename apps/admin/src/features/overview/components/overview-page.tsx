@@ -11,7 +11,9 @@ import {
 } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 import { useOverview } from "../hooks/use-overview";
+import { FunnelSnapshot } from "./funnel-snapshot";
 import { ReportPanel } from "./report-panel";
+import type { components } from "@/services/api/api";
 import { useAppTranslate } from "@/hooks";
 import { SelectField } from "@perpix/ui/components/select";
 import { Button } from "@/components/ui/button";
@@ -130,6 +132,27 @@ export function OverviewPage() {
             </Button>
           </div>
         </div>
+        <FunnelSnapshot
+          usersCount={data.users.data?.total_count ?? 0}
+          usersLoading={data.users.isPending}
+          usersError={data.users.isError}
+          paymentsCount={data.payments.data?.total_count ?? 0}
+          paymentsLoading={data.payments.isPending}
+          paymentsError={data.payments.isError}
+          paymentStatuses={Array.from(
+            data.paymentStatuses.data?.items ?? [],
+          )}
+          paymentStatusesLoading={data.paymentStatuses.isPending}
+          paymentStatusesError={data.paymentStatuses.isError}
+          planBreakdown={Array.from(data.planBreakdown.data?.items ?? [])}
+          llmUsage={
+            data.llmUsage.data as
+              | components["schemas"]["LlmUsageReportSchema"]
+              | undefined
+          }
+          llmUsageLoading={data.llmUsage.isPending}
+          llmUsageError={data.llmUsage.isError}
+        />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map(({ key, icon: Icon, query, color, href }) => {
             const content = (

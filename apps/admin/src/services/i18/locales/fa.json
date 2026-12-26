@@ -1558,6 +1558,20 @@
     "targetLabels": {
       "wallet_topup": "شارژ کیف پول",
       "subscription": "اشتراک"
+    },
+    "funnel": {
+      "title": "قیف فروش و تبدیل",
+      "subtitle": "مقایسه کاربران جدید، تراکنش‌های ثبت‌شده، پرداخت‌های موفق و مصرف API در بازه انتخاب‌شده (آمار زیرنویس هنوز در پنل ادمین endpoint ندارد).",
+      "viewPayments": "مشاهده پرداخت‌ها",
+      "signups": "۱. کاربران جدید",
+      "intents": "۲. تراکنش‌های ثبت‌شده",
+      "ofSignups": "{{rate}} نسبت به کاربران جدید",
+      "succeeded": "۳. پرداخت‌های موفق",
+      "succeededMeta": "{{rate}} از تراکنش‌ها · {{toman}} تومان",
+      "llmRequests": "۴. درخواست‌های API (LLM)",
+      "failed": "ناموفق: {{count}}",
+      "pending": "در انتظار/پردازش: {{count}}",
+      "topPlans": "پلن‌ها:"
     }
   },
   "navigation": {
