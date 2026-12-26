@@ -88,7 +88,8 @@ export const GenerationChats: FC<Props> = ({
           item.error?.message || item.message || failureFallbackDescription;
         const hintKey = isFailed ? getFailureHintKey(item.error) : undefined;
         const failureTitleKey = isFailed ? getFailureTitleKey(item) : undefined;
-        const requestMessage = [...messages.slice(0, messageIndex)]
+        const requestMessage = messages
+          .slice(0, messageIndex)
           .reverse()
           .find((message) => message.role === AiTaskRuleEnumMap.USER);
         const assistantResult =

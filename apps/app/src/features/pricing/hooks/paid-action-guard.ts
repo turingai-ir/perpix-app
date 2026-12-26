@@ -22,7 +22,7 @@ export enum PaidActionScope {
   SUPERADMIN_MANAGE = "superadmin:manage",
 }
 
-type AsyncAction = (...args: any[]) => Promise<unknown>;
+type AsyncAction = (...args: never[]) => Promise<unknown>;
 
 const normalizeScopes = (value: unknown): string[] =>
   Array.isArray(value)

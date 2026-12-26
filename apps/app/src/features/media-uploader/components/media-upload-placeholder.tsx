@@ -1,6 +1,6 @@
 import {
   AudioLinesIcon,
-  ImageIcon as ImageIcon,
+  ImageIcon,
   PlusIcon,
   VideoIcon,
 } from "@animateicons/react/lucide";

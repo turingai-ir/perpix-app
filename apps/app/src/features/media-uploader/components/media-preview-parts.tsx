@@ -1,7 +1,7 @@
 import {
   CircleAlertIcon,
   AudioLinesIcon,
-  ImageIcon as ImageIcon,
+  ImageIcon,
   VideoIcon,
   XIcon,
 } from "@animateicons/react/lucide";

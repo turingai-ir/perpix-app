@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAppTranslate } from "@/shared/hooks";
-import { sessionStore } from "@/features/auth/session";
+import { sessionStore } from "@/features/auth";
 import { transferFile, type UploadDestination } from "../services/transfers";
 import { uploadKey } from "../services/upload-session";
 import { validateUpload } from "../services/validate-upload";

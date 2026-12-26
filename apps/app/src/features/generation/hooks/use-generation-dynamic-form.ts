@@ -51,8 +51,8 @@ export function useGenerationDynamicForm({
   ]);
   const configDefaults = useMemo(() => {
     return {
-      ...(modelDynamicConfig.configDefaults ?? {}),
-      ...(lastMessageDefaults ?? {}),
+      ...modelDynamicConfig.configDefaults,
+      ...lastMessageDefaults,
     };
   }, [lastMessageDefaults, modelDynamicConfig.configDefaults]);
   const dynamicForm = useDynamicConfigForm({

@@ -23,7 +23,7 @@ interface ChatBubbleProps {
   sender: Sender;
   images?: (string | ReactNode)[];
   videos?: (string | ReactNode)[];
-  status?: any;
+  status?: string;
   copyMessage?: boolean;
 }
 

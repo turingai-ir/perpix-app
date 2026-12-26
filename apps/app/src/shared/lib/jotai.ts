@@ -5,16 +5,14 @@ import { LocalStorageAdapter, type WebStorage } from "./web-storage";
 
 type SyncStorage<Value> = ReturnType<typeof createJSONStorage<Value>>;
 
-type AtomConfig<T = any> = {
-  atom: ReturnType<typeof atomWithStorage<T>>;
-  key: string;
-  defaultValue: T;
-  storage: SyncStorage<T>;
+type AtomConfig = {
+  atom: unknown;
+  bootstrap: (store: ReturnType<typeof createStore>) => void;
 };
 
 const atomConfigs = new Map<string, AtomConfig>();
 
-const storageCache = new WeakMap<WebStorage, SyncStorage<any>>();
+const storageCache = new WeakMap<WebStorage, SyncStorage<unknown>>();
 
 const getDefaultStorage = <Value>(): SyncStorage<Value> => {
   const defaultAdapter = new LocalStorageAdapter();
@@ -55,11 +53,11 @@ export const createSyncJotaiStorage = <Value>(
     },
   }));
 
-  storageCache.set(storage, jotaiStorage);
+  storageCache.set(storage, jotaiStorage as SyncStorage<unknown>);
   return jotaiStorage;
 };
 
-function isObject(value: unknown): value is Record<string, any> {
+function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -74,24 +72,7 @@ export function bootstrapJotai() {
   const store = createStore();
 
   for (const [key, config] of atomConfigs) {
-    try {
-      const storedValue = config.storage.getItem(key, config.defaultValue);
-
-      if (storedValue === null || storedValue === undefined) {
-        store.set(config.atom, config.defaultValue);
-        atomConfigs.delete(key);
-        continue;
-      }
-
-      if (isObject(config.defaultValue) && isObject(storedValue)) {
-        const mergedValue = shallowMerge(config.defaultValue, storedValue);
-        store.set(config.atom, mergedValue);
-      } else {
-        store.set(config.atom, storedValue);
-      }
-    } catch {
-      store.set(config.atom, config.defaultValue);
-    }
+    config.bootstrap(store);
     atomConfigs.delete(key);
   }
 
@@ -103,8 +84,9 @@ export const atomWithSyncStorage = <Value>(
   defaultValue: Value,
   storage: SyncStorage<Value> = getDefaultStorage<Value>(),
 ): ReturnType<typeof atomWithStorage<Value>> => {
-  if (atomConfigs.has(key)) {
-    return atomConfigs.get(key)!.atom;
+  const existing = atomConfigs.get(key);
+  if (existing) {
+    return existing.atom as ReturnType<typeof atomWithStorage<Value>>;
   }
 
   const storageAtom = atomWithStorage(key, defaultValue, storage, {
@@ -113,9 +95,22 @@ export const atomWithSyncStorage = <Value>(
 
   atomConfigs.set(key, {
     atom: storageAtom,
-    key,
-    defaultValue,
-    storage,
+    bootstrap: (store) => {
+      try {
+        const storedValue = storage.getItem(key, defaultValue);
+        if (storedValue === null || storedValue === undefined) {
+          store.set(storageAtom, defaultValue);
+          return;
+        }
+        if (isObject(defaultValue) && isObject(storedValue)) {
+          store.set(storageAtom, shallowMerge(defaultValue, storedValue));
+        } else {
+          store.set(storageAtom, storedValue);
+        }
+      } catch {
+        store.set(storageAtom, defaultValue);
+      }
+    },
   });
 
   return storageAtom;

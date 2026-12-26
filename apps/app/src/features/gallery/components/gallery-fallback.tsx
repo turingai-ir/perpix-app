@@ -2,7 +2,7 @@ import type { FC } from "react";
 import {
   FileMusicIcon,
   FilmIcon,
-  ImageIcon as ImageIcon,
+  ImageIcon,
 } from "@animateicons/react/lucide";
 
 import type { GalleryMediaType } from "../model/types";

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { apiClient } from "@/shared/api";
-import { sessionStore } from "@/features/auth/session";
+import { sessionStore } from "@/features/auth";
 import { fileIdSchema } from "../model/contracts";
 import {
   FileError,

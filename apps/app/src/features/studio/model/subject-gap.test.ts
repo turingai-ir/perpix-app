@@ -6,7 +6,7 @@ import type { DesignObject } from "../objects/registry";
 import { GAP_KEEP, newGapState, stepGap, subjectSpan } from "./subject-gap";
 
 const columns = (n: number, runs: Array<[number, number]>) => {
-  const out = new Array<number>(n).fill(0);
+  const out = Array.from({ length: n }, () => 0);
   for (const [from, to] of runs) for (let i = from; i < to; i++) out[i] = 1;
   return out;
 };

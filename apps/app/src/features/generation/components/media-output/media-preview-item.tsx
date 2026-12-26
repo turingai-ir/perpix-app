@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import {
   DownloadIcon,
-  ImageIcon as ImageIcon,
+  ImageIcon,
   VideoIcon,
 } from "@animateicons/react/lucide";
 
