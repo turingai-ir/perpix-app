@@ -48,6 +48,7 @@ export function useGenerationPromptBox(input: Input) {
     });
   const submitState = useGenerationFormSubmit({
     dynamicForm,
+    estimatedCostUsdmicro,
     isLoading: input.isLoading,
     isUploadingMedia,
     model,

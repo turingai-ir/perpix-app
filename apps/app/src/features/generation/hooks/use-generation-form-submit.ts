@@ -61,6 +61,7 @@ export function isGenerationPromptInvalid({
 
 type Input = Pick<GenerationPromptBoxProps, "isLoading" | "onSubmit"> & {
   dynamicForm: DynamicConfigForm;
+  estimatedCostUsdmicro?: number | null;
   isUploadingMedia: boolean;
   model: ReturnType<typeof useModel>;
   validationErrorTitle: string;
@@ -69,6 +70,7 @@ type Input = Pick<GenerationPromptBoxProps, "isLoading" | "onSubmit"> & {
 
 export function useGenerationFormSubmit({
   dynamicForm,
+  estimatedCostUsdmicro,
   isLoading,
   isUploadingMedia,
   model,
@@ -98,6 +100,21 @@ export function useGenerationFormSubmit({
     model.modelState.isError ||
     model.modelsListState.isError ||
     model.activeSubscriptionState.isError;
+
+  const suggestedAmountTokens = () => {
+    if (
+      typeof estimatedCostUsdmicro !== "number" ||
+      !Number.isFinite(estimatedCostUsdmicro) ||
+      estimatedCostUsdmicro <= 0
+    ) {
+      return undefined;
+    }
+    const balance = walletState.data?.balance_usdmicro ?? 0;
+    const shortfallUsdmicro = Math.max(0, estimatedCostUsdmicro - balance);
+    return shortfallUsdmicro > 0
+      ? String(Math.ceil(shortfallUsdmicro / 1000))
+      : undefined;
+  };
 
   const handleFormSubmit: SubmitEventHandler<HTMLFormElement> = async (
     event,
@@ -132,7 +149,7 @@ export function useGenerationFormSubmit({
       // A subscription unlocks models, but generations are paid from the
       // wallet and the backend rejects new ones while it is in debt.
       event.preventDefault();
-      openWalletCharge("insufficientBalance");
+      openWalletCharge("insufficientBalance", suggestedAmountTokens());
       return;
     }
 
@@ -155,7 +172,10 @@ export function useGenerationFormSubmit({
             onFieldErrors: () => explain(),
             onUnmappedApplicationError: async (detail, code) => {
               if (code === INSUFFICIENT_BALANCE_ERROR_CODE) {
-                openWalletCharge("insufficientBalance");
+                openWalletCharge(
+                  "insufficientBalance",
+                  suggestedAmountTokens(),
+                );
                 return;
               }
               const messageKey = getGenerationErrorMessageKey(code);

@@ -68,6 +68,9 @@ const PricingPlanPrice: FC<PricingPlanPriceProps> = ({
           </span>
         ) : null}
       </div>
+      <span className="text-caption text-muted-foreground">
+        {t("features.pricing.plusTax")}
+      </span>
       {hasDiscount ? (
         <div className="flex flex-wrap items-center gap-2.5 text-sm text-muted-foreground">
           <s className="whitespace-nowrap decoration-1">

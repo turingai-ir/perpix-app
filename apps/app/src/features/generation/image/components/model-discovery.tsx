@@ -21,6 +21,8 @@ import {
 } from "@perpix/ui/components/popover";
 import type { useModel } from "@/features/generation/hooks/use-model";
 import { isModelAllowed } from "@/features/generation/model/model-access";
+import { getTierPriceUsdmicroRange } from "@/features/generation/model/model-pricing";
+import { formatTokenAmount } from "@/shared/utils";
 import { getModelStrength } from "../model/model-strength";
 import { useModelDiscovery } from "../hooks/use-model-discovery";
 
@@ -28,6 +30,22 @@ interface ImageModelDiscoveryProps {
   disabled: boolean;
   model: ReturnType<typeof useModel>;
 }
+
+const formatCompactRange = (
+  priceRange: { min: number; max: number } | null,
+  t: ReturnType<typeof useModelDiscovery>["t"],
+): string | null => {
+  if (!priceRange) return null;
+  if (priceRange.min === priceRange.max) {
+    return t("pages.generation.modelTokenPrice.compactSingle", {
+      amount: formatTokenAmount(priceRange.min),
+    });
+  }
+  return t("pages.generation.modelTokenPrice.compactRange", {
+    min: formatTokenAmount(priceRange.min),
+    max: formatTokenAmount(priceRange.max),
+  });
+};
 
 export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
   disabled,
@@ -112,6 +130,11 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
                 item.name,
                 item.display_name,
               );
+              const priceRange = getTierPriceUsdmicroRange([
+                { price_usdmicro: item.min_cost },
+                { price_usdmicro: item.max_cost },
+              ]);
+              const priceLabel = formatCompactRange(priceRange, t);
               return (
                 <CommandItem
                   key={item.uuid}
@@ -136,6 +159,11 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
                         `pages.generation.image.studio.modelStrengths.${strength}`,
                       )}
                     </span>
+                    {priceLabel ? (
+                      <span className="mt-0.5 block text-caption text-muted-foreground tabular-nums">
+                        {priceLabel}
+                      </span>
+                    ) : null}
                     {!allowed && (
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <LockKeyholeIcon className="size-3" />

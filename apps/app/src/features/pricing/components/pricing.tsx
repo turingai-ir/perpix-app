@@ -4,6 +4,7 @@ import type { FC } from "react";
 import { Button } from "@perpix/ui/components/button";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Tabs, TabsList, TabsTrigger } from "@perpix/ui/components/tabs";
+import { LegalLink, SUPPORT_EMAIL, supportMailto } from "@/features/legal";
 import type { SchemaSubscriptionKind } from "@/shared/api";
 import LoadingSection from "@/shared/components/loading-section";
 import ErrorSection from "@/shared/components/error-section";
@@ -175,6 +176,26 @@ export const PricingFeature: FC = () => {
                 </PricingPlanCard>
               ))}
             </div>
+            <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 pb-8 text-caption text-muted-foreground">
+              <LegalLink
+                document="terms"
+                className="underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {t("pages.legal.settings.terms")}
+              </LegalLink>
+              <LegalLink
+                document="privacy"
+                className="underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {t("pages.legal.settings.privacy")}
+              </LegalLink>
+              <a
+                href={supportMailto()}
+                className="underline-offset-4 hover:text-foreground hover:underline"
+              >
+                <bdi dir="ltr">{SUPPORT_EMAIL}</bdi>
+              </a>
+            </footer>
           </ScrollArea>
         ) : null}
       </SheetContent>

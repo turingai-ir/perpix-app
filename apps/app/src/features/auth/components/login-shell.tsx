@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from "react";
 import { CameraIcon, FilmIcon } from "@animateicons/react/lucide";
 
+import { LegalLink, SUPPORT_EMAIL, supportMailto } from "@/features/legal";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
@@ -109,6 +110,31 @@ export default function LoginShell({
           aria-label={t("pages.auth.login.title")}
         >
           <div className={FORMS_CLASS}>{children}</div>
+          <div
+            className={cn(
+              "mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-caption text-muted-foreground",
+              ROOMY_ONLY,
+            )}
+          >
+            <LegalLink
+              document="terms"
+              className="underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t("pages.legal.settings.terms")}
+            </LegalLink>
+            <LegalLink
+              document="privacy"
+              className="underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t("pages.legal.settings.privacy")}
+            </LegalLink>
+            <a
+              href={supportMailto()}
+              className="underline-offset-4 hover:text-foreground hover:underline"
+            >
+              <bdi dir="ltr">{SUPPORT_EMAIL}</bdi>
+            </a>
+          </div>
           <div className="mt-5 flex items-start gap-2.5 border-t border-foreground/11 pt-4 max-md:hidden short:hidden [@media(max-height:56rem)]:hidden">
             <span
               className="text-xl leading-tight text-primary"

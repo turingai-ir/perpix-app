@@ -33,6 +33,17 @@ for (const delayedDetails of [false, true]) {
         },
       }),
     );
+    await page.route("**/api/v1/currency-exchange-rate", (route) =>
+      route.fulfill({
+        json: {
+          from_currency: "USD",
+          to_currency: "IRR",
+          value: "2009000",
+          irr_per_usd: 2_009_000,
+          date: "2026-12-26T00:00:00Z",
+        },
+      }),
+    );
     await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({ json: { plan: { uuid: "plan-1", is_default: false } } }),
     );
@@ -97,17 +108,17 @@ for (const delayedDetails of [false, true]) {
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     await page.getByRole("textbox", { name: "توکن" }).fill("10.0001");
     await page
-      .getByRole("button", { name: "دیدن مبلغ نهایی", exact: true })
+      .getByRole("button", { name: "ادامه و تأیید مبلغ", exact: true })
       .click();
     expect(checkoutBody).toBeUndefined();
     await page.getByRole("textbox", { name: "توکن" }).fill("10.001");
     await page
-      .getByRole("button", { name: "دیدن مبلغ نهایی", exact: true })
+      .getByRole("button", { name: "ادامه و تأیید مبلغ", exact: true })
       .click();
     expect(checkoutBody).toBeUndefined();
     await page.getByRole("textbox", { name: "توکن" }).fill("10");
     await page
-      .getByRole("button", { name: "دیدن مبلغ نهایی", exact: true })
+      .getByRole("button", { name: "ادامه و تأیید مبلغ", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "تأیید مبلغ پرداخت" }),
@@ -285,6 +296,17 @@ for (const viewport of [
           min_amount_usdmicro: 10_000,
           max_amount_usdmicro: 1_000_000_000,
           tiers: [{ from_amount_usdmicro: 0, discount_percent: 0 }],
+        },
+      }),
+    );
+    await page.route("**/api/v1/currency-exchange-rate", (route) =>
+      route.fulfill({
+        json: {
+          from_currency: "USD",
+          to_currency: "IRR",
+          value: "2009000",
+          irr_per_usd: 2_009_000,
+          date: "2026-12-26T00:00:00Z",
         },
       }),
     );

@@ -1,6 +1,12 @@
+import { useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { CheckIcon, ClockIcon, XIcon } from "@animateicons/react/lucide";
-import type { ReactNode } from "react";
+import {
+  CheckIcon,
+  ClockIcon,
+  CopyIcon,
+  XIcon,
+} from "@animateicons/react/lucide";
+import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
 
@@ -12,6 +18,8 @@ type PaymentReceiptProps = {
   title: string;
   trackingCode: string;
   trackingLabel: string;
+  copyLabel: string;
+  copiedLabel: string;
 };
 
 const styles = {
@@ -34,8 +42,19 @@ const styles = {
 
 export function PaymentReceipt(props: PaymentReceiptProps) {
   const reduceMotion = useReducedMotion();
+  const [copied, setCopied] = useState(false);
   const stateStyle = styles[props.accent];
   const Icon = stateStyle.icon;
+
+  const copyTracking = async () => {
+    try {
+      await navigator.clipboard.writeText(props.trackingCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may be unavailable inside restricted WebViews.
+    }
+  };
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-inset pt-[calc(2rem+env(safe-area-inset-top))] pb-8">
@@ -74,12 +93,28 @@ export function PaymentReceipt(props: PaymentReceiptProps) {
             <span className="text-sm text-muted-foreground">
               {props.trackingLabel}
             </span>
-            <bdi
-              dir="ltr"
-              className="font-mono text-sm font-semibold [overflow-wrap:anywhere]"
-            >
-              {props.trackingCode}
-            </bdi>
+            <div className="flex items-center gap-2">
+              <bdi
+                dir="ltr"
+                className="font-mono text-sm font-semibold [overflow-wrap:anywhere] select-all"
+              >
+                {props.trackingCode}
+              </bdi>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                aria-label={copied ? props.copiedLabel : props.copyLabel}
+                onClick={() => void copyTracking()}
+              >
+                {copied ? (
+                  <CheckIcon aria-hidden="true" className="size-3.5" />
+                ) : (
+                  <CopyIcon aria-hidden="true" className="size-3.5" />
+                )}
+                <span>{copied ? props.copiedLabel : props.copyLabel}</span>
+              </Button>
+            </div>
           </div>
           <div className="space-y-4 pt-4">
             {props.rows.map((row, index) => (

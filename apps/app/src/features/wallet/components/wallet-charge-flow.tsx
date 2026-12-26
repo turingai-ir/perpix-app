@@ -59,10 +59,10 @@ export function WalletChargeFlow({
       const response = await chargeWalletState.mutateAsync({
         body: { amount_usdmicro: amountUsdmicro },
       });
-      handleOpenChange(false);
       if (response.payment_url) {
         openPaymentUrl(response);
       } else {
+        handleOpenChange(false);
         void loadPageSafely(`/payment/verify/${response.execution_uuid}`);
       }
     } catch {

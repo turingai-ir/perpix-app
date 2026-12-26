@@ -1,3 +1,4 @@
+import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatLength } from "@/shared/utils/persian-format";
@@ -28,11 +29,18 @@ export function QuotaStatus({ quota, seconds, onUpgrade }: QuotaStatusProps) {
   return (
     <>
       {max !== null && exceedsMaxDuration(seconds, max) ? (
-        <Typography variant="footnote" tone="warning" role="alert">
-          {t("features.studio.caption.quota.tooLong", {
-            max: formatLength(max),
-          })}
-        </Typography>
+        <div className="flex flex-col items-start gap-2">
+          <Typography variant="footnote" tone="warning" role="alert">
+            {t("features.studio.caption.quota.tooLong", {
+              max: formatLength(max),
+            })}
+          </Typography>
+          {onUpgrade ? (
+            <Button size="sm" variant="glass" onClick={onUpgrade}>
+              {t("features.studio.caption.quota.upgrade")}
+            </Button>
+          ) : null}
+        </div>
       ) : (
         <MinutesNotice
           quota={quota}

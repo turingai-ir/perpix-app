@@ -1,7 +1,9 @@
 import { useState } from "react";
 
-import { extractLocalAudio } from "../../services/local-audio";
 import { useFileManager } from "@/features/file-manager";
+import { HttpStatus } from "@/shared/utils";
+import { FetchHttpError } from "@/shared/utils/custom-fetch/fetch-errors";
+import { extractLocalAudio } from "../../services/local-audio";
 import { resolveMedia } from "../../services/video-media";
 import type { VideoObject } from "../video/video-model";
 import type { SpokenWord } from "./caption-model";
@@ -43,11 +45,18 @@ export function useVideoWords(designId: string) {
     destination: "studio",
   });
 
-  const fileOf = async (video: VideoObject, signal: AbortSignal) => {
-    if (video.source.kind === "gallery") {
-      return { uuid: video.source.fileId, shiftMs: 0 };
+  const fileOf = async (
+    video: VideoObject,
+    signal: AbortSignal,
+    soundKey: string | null,
+  ) => {
+    if (video.source.kind === "gallery" || soundKey === null) {
+      return {
+        uuid: video.source.kind === "gallery" ? video.source.fileId : "",
+        shiftMs: 0,
+      };
     }
-    const sent = sentSound.get(`${designId}:${sourceKey(video)}`);
+    const sent = sentSound.get(soundKey);
     if (sent && Date.now() - sent.sentAt < SENT_SOUND_LIFETIME_MS) return sent;
     const media = await resolveMedia(designId, video);
     if (!media) throw new AudioUnavailable("missing");
@@ -67,7 +76,7 @@ export function useVideoWords(designId: string) {
       shiftMs: encoded.audioStartMs,
       sentAt: Date.now(),
     };
-    sentSound.set(`${designId}:${sourceKey(video)}`, result);
+    sentSound.set(soundKey, result);
     return result;
   };
 
@@ -77,8 +86,10 @@ export function useVideoWords(designId: string) {
     latinWords: boolean,
     signal: AbortSignal,
   ): Promise<SpokenWord[]> => {
+    const soundKey =
+      video.source.kind === "gallery" ? null : `${designId}:${sourceKey(video)}`;
     try {
-      const file = await fileOf(video, signal);
+      const file = await fileOf(video, signal, soundKey);
       signal.throwIfAborted();
       setStage("transcribing");
       const { words } = await transcribeFile(
@@ -90,6 +101,15 @@ export function useVideoWords(designId: string) {
         (current) => setStage(current.in_review ? "reviewing" : "transcribing"),
       );
       return words.map((word) => captionWordOf(word, file.shiftMs));
+    } catch (error) {
+      if (
+        soundKey !== null &&
+        error instanceof FetchHttpError &&
+        error.response.status === HttpStatus.NOT_FOUND
+      ) {
+        sentSound.delete(soundKey);
+      }
+      throw error;
     } finally {
       setStage("idle");
     }

@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import LoadingSection from "@/shared/components/loading-section";
 import ErrorSection from "@/shared/components/error-section";
 import { Button, buttonVariants } from "@perpix/ui/components/button";
+import { supportMailto } from "@/features/legal";
 import { cn } from "@/shared/lib/utils";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { PaymentAmount } from "./payment-amount";
@@ -73,6 +74,8 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
       ]}
       trackingCode={payment.execution_uuid}
       trackingLabel={t("pages.payment.result.trackingCode")}
+      copyLabel={t("pages.payment.result.copyCode")}
+      copiedLabel={t("pages.payment.result.copiedCode")}
       actions={
         <>
           {status === "succeeded" && payment.fulfillment_status === "SUCCEEDED"
@@ -87,6 +90,26 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
             >
               {t("pages.payment.result.retry")}
             </Button>
+          ) : null}
+          {status === "failed" ||
+          status === "review" ||
+          status === "processing" ? (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <Link
+                to={APP_ROUTES_KEY.profile.payments.path}
+                className="text-footnote font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("pages.payment.result.viewHistory")}
+              </Link>
+              <a
+                href={supportMailto(
+                  `${t("pages.payment.result.supportSubject")} ${payment.execution_uuid}`,
+                )}
+                className="text-footnote font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {t("pages.payment.result.contactSupport")}
+              </a>
+            </div>
           ) : null}
           <Link
             to={APP_ROUTES_KEY.app.path}

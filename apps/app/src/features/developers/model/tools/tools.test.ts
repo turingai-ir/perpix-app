@@ -5,7 +5,11 @@ import {
   defaultConnectionSettings,
 } from "../connect-defaults";
 import { cheapestModelId } from "../models";
-import { GATEWAY_BASE_URL, OPENAI_BASE_URL } from "./gateway";
+import {
+  GATEWAY_BASE_URL,
+  normalizeGatewayBaseUrl,
+  OPENAI_BASE_URL,
+} from "./gateway";
 import {
   detectTerminal,
   isToolId,
@@ -87,6 +91,19 @@ describe("tools", () => {
       relaunch: "codex --profile perpix",
     });
     expect(setup("goose")).not.toHaveProperty("relaunch");
+  });
+
+  it("normalizes gateway base URLs without doubling /v1", () => {
+    expect(normalizeGatewayBaseUrl("https://api.example.com/")).toBe(
+      "https://api.example.com",
+    );
+    expect(normalizeGatewayBaseUrl("https://api.example.com/v1")).toBe(
+      "https://api.example.com",
+    );
+    expect(normalizeGatewayBaseUrl("https://api.example.com/v1/")).toBe(
+      "https://api.example.com",
+    );
+    expect(normalizeGatewayBaseUrl("")).toBe("https://<gateway-host>");
   });
 
   it("starts with the visitor's own terminal", () => {

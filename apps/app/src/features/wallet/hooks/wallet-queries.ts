@@ -2,6 +2,7 @@ import { keepPreviousData } from "@tanstack/react-query";
 
 import { useReactQueryApi } from "@/shared/hooks/app";
 import type {
+  SchemaPublicExchangeRateResponse,
   SchemaWalletOperationSourceEnum,
   SchemaWalletTransactionTypeEnum,
 } from "@/shared/api";
@@ -9,6 +10,15 @@ import type {
 export const useWallet = (enabled = true) => {
   const { useQuery } = useReactQueryApi();
   return useQuery("get", "/api/v1/wallet", undefined, { enabled });
+};
+
+export const usePublicExchangeRate = () => {
+  const { useQuery } = useReactQueryApi();
+  const query = useQuery("get", "/api/v1/currency-exchange-rate");
+  return {
+    ...query,
+    data: query.data as SchemaPublicExchangeRateResponse | undefined,
+  };
 };
 
 export const useTopupPolicy = (enabled = true) => {

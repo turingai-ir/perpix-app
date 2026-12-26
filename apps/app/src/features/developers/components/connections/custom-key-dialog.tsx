@@ -33,6 +33,7 @@ const SCOPE_GROUPS: readonly {
   id: string;
   labelKey: string;
   scopes: readonly SchemaMachineScope[];
+  endpoint?: string;
 }[] = [
   {
     id: "llm",
@@ -43,21 +44,25 @@ const SCOPE_GROUPS: readonly {
     id: "studio",
     labelKey: "pages.developers.scopes.studio",
     scopes: ["studio:read", "studio:write"],
+    endpoint: "POST /api/v1/studio/transcripts",
   },
   {
     id: "aiTask",
     labelKey: "pages.developers.scopes.aiTask",
     scopes: ["ai_task:read", "ai_task:write"],
+    endpoint: "POST /api/v1/ai-task/generate",
   },
   {
     id: "files",
     labelKey: "pages.developers.scopes.files",
     scopes: ["file_manager:read", "file_manager:write"],
+    endpoint: "POST /api/v1/file-manager/simple-upload",
   },
   {
     id: "registry",
     labelKey: "pages.developers.scopes.registry",
     scopes: ["ai_registry:read"],
+    endpoint: "GET /api/v1/ai-registry/models",
   },
 ];
 
@@ -297,6 +302,38 @@ export const CustomKeyDialog: FC<Props> = ({
                   >
                     {t("pages.developers.scopes.planHint")}
                   </Typography>
+                  {SCOPE_GROUPS.some(
+                    (group) =>
+                      selectedGroupIds.includes(group.id) && group.endpoint,
+                  ) ? (
+                    <div className="flex flex-col gap-1.5 rounded-control border border-border/60 bg-muted/40 p-3 text-caption">
+                      <span className="font-medium text-foreground">
+                        {t("pages.developers.scopes.endpointsTitle")}
+                      </span>
+                      <ul className="flex flex-col gap-1">
+                        {SCOPE_GROUPS.filter(
+                          (group) =>
+                            selectedGroupIds.includes(group.id) &&
+                            group.endpoint,
+                        ).map((group) => (
+                          <li
+                            key={group.id}
+                            className="flex flex-wrap items-center justify-between gap-2"
+                          >
+                            <span className="text-muted-foreground">
+                              {t(group.labelKey)}
+                            </span>
+                            <code
+                              dir="ltr"
+                              className="text-foreground tabular-nums"
+                            >
+                              {group.endpoint}
+                            </code>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                 </section>
 
                 {errorKey && (

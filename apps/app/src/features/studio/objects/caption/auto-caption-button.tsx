@@ -14,7 +14,7 @@ import { useDictionary } from "./dictionary/use-dictionary";
 import { QuotaStatus } from "./quota/quota-status";
 import { quotaAllows } from "./quota/transcript-quota";
 import { useTranscriptQuota } from "./quota/use-transcript-quota";
-import { usePricingFeature } from "@/features/pricing";
+import { usePlanTiers, usePricingFeature } from "@/features/pricing";
 import { useCaptionNudge } from "./quota/use-caption-nudge";
 import { useAppTranslate } from "@/shared/hooks";
 import { trackEvent } from "@/shared/lib/analytics";
@@ -94,6 +94,7 @@ export function AutoCaptionPanel({
 
   const { quota, settled, refresh } = useTranscriptQuota(open);
   const { openPricingFeature } = usePricingFeature();
+  const { tiers } = usePlanTiers(open && !isStoreBuild(), "caption");
   const nudge = useCaptionNudge(open);
   // Words already made for this file in the design cost nothing, so a used-up day does not stop them.
   const free = knownWords(objects, video, latinWords) !== undefined;
@@ -102,13 +103,14 @@ export function AutoCaptionPanel({
   const busy = working || awaiting;
   const firstStage = isLocal ? "extracting" : "transcribing";
   const stageKey = `features.studio.caption.stage.${stage === "idle" ? firstStage : stage}`;
-  // A store build sells nothing, so it does not offer a larger plan either.
-  const upgrade = isStoreBuild()
-    ? undefined
-    : () => {
-        onOpenChange(false);
-        openPricingFeature({ kind: "caption" });
-      };
+  // A store build sells nothing, and a top-tier user has nothing higher to buy.
+  const upgrade =
+    isStoreBuild() || tiers?.status === "top"
+      ? undefined
+      : () => {
+          onOpenChange(false);
+          openPricingFeature({ kind: "caption" });
+        };
 
   /**
    * The message for a failure, or null when the app already told the user: every failed request is reported by

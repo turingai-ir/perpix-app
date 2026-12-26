@@ -1,5 +1,5 @@
 import { Typography } from "@perpix/ui/components/typography";
-import { usePricingFeature } from "@/features/pricing";
+import { usePlanTiers, usePricingFeature } from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { isStoreBuild } from "@/shared/lib/app-store";
 import type { SpeechOptions as Speech } from "./caption-request";
@@ -31,6 +31,8 @@ export function CreateCaptionOptions({
 }: CreateCaptionOptionsProps) {
   const { t } = useAppTranslate();
   const { openPricingFeature } = usePricingFeature();
+  const { tiers } = usePlanTiers(!isStoreBuild(), "caption");
+  const canUpgrade = !isStoreBuild() && tiers?.status !== "top";
 
   if (silent) {
     return (
@@ -49,14 +51,14 @@ export function CreateCaptionOptions({
         <QuotaStatus
           quota={quota}
           seconds={seconds}
-          // A store build sells nothing, so it does not offer a larger plan either.
+          // A store build sells nothing, and a top-tier user has nothing higher to buy.
           onUpgrade={
-            isStoreBuild()
-              ? undefined
-              : () => {
+            canUpgrade
+              ? () => {
                   onLeave();
                   openPricingFeature({ kind: "caption" });
                 }
+              : undefined
           }
         />
       ) : null}

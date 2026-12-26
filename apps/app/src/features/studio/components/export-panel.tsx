@@ -245,7 +245,7 @@ export function ExportPanel({
                 {t("features.studio.export.slow")}
               </Typography>
             ) : null}
-            <Accordion variant="plain" defaultValue={["advanced"]}>
+            <Accordion variant="plain" defaultValue={[]}>
               <AccordionItem value="advanced">
                 <AccordionTrigger className="px-1 py-2 text-footnote text-muted-foreground">
                   {t("features.studio.export.advancedSettings")}

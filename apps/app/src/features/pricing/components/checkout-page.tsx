@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { Link } from "react-router";
 
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { LegalLink, SUPPORT_EMAIL, supportMailto } from "@/features/legal";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { cn } from "@/shared/lib/utils";
@@ -68,6 +69,27 @@ export const CheckoutPage: FC = () => {
       >
         {t("features.pricing.checkout.later")}
       </Link>
+
+      <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
+        <LegalLink
+          document="terms"
+          className="underline-offset-4 hover:text-foreground hover:underline"
+        >
+          {t("pages.legal.settings.terms")}
+        </LegalLink>
+        <LegalLink
+          document="privacy"
+          className="underline-offset-4 hover:text-foreground hover:underline"
+        >
+          {t("pages.legal.settings.privacy")}
+        </LegalLink>
+        <a
+          href={supportMailto()}
+          className="underline-offset-4 hover:text-foreground hover:underline"
+        >
+          <bdi dir="ltr">{SUPPORT_EMAIL}</bdi>
+        </a>
+      </footer>
     </div>
   );
 };

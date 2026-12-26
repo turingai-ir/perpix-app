@@ -7,8 +7,11 @@ import {
 
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { formatLength } from "@/shared/utils/persian-format";
 import type { PickedCreateVideo } from "../hooks/use-create-video-design";
+import { useExportLimits } from "../hooks/use-export-limits";
 import { DESIGN_TITLE_MAX_LENGTH, type NewDesign } from "../model/design";
 import {
   CUSTOM_SIZE_ID,
@@ -68,6 +71,7 @@ export function CreateDesignPanel({
   );
   const [speech, setSpeech] = useState<SpeechOptions>(DEFAULT_SPEECH);
   const { quota } = useTranscriptQuota(open && pickedVideo !== null);
+  const { limits: exportLimits } = useExportLimits(open && pickedVideo !== null);
   const [sizeId, setSizeId] = useState(FIRST_SIZE.id);
   const [customWidth, setCustomWidth] = useState(String(FIRST_SIZE.width));
   const [customHeight, setCustomHeight] = useState(String(FIRST_SIZE.height));
@@ -100,6 +104,12 @@ export function CreateDesignPanel({
 
   const silent = pickedVideo?.kind === "local" && !pickedVideo.probed.hasAudio;
   const seconds = pickedVideo ? videoSeconds(pickedVideo) : 0;
+  const exportMaxSeconds = exportLimits?.maxSeconds ?? null;
+  const exceedsExportCap =
+    !silent &&
+    pickedVideo !== null &&
+    exportMaxSeconds !== null &&
+    seconds > exportMaxSeconds;
   // Whether the reason not to caption it is already on this panel; then the way on is without captions.
   const captionable = !silent && quotaAllows(quota, seconds);
   const captioned = mode === "video" && captionable;
@@ -193,6 +203,22 @@ export function CreateDesignPanel({
                 disabled={pending}
                 onLeave={() => onOpenChange(false)}
               />
+            ) : null}
+            {exceedsExportCap ? (
+              <Typography variant="footnote" tone="warning" role="alert">
+                {t("features.studio.create.exportCutWarning", {
+                  length: formatLength(exportMaxSeconds),
+                })}
+              </Typography>
+            ) : null}
+            {pickedVideo?.kind === "gallery" ? (
+              <Typography variant="footnote" tone="muted">
+                {t(
+                  seconds === 0
+                    ? "features.studio.create.galleryUnknownNote"
+                    : "features.studio.create.galleryAudioNote",
+                )}
+              </Typography>
             ) : null}
             {pickedVideo && !showRename ? (
               <Button

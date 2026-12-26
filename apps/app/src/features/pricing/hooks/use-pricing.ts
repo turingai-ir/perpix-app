@@ -190,9 +190,9 @@ export function usePricing() {
       const res = await purchaseSubscriptionState.purchase(planId);
       rememberPlanPurchase({ executionUuid: res.execution_uuid, kind });
       if (res.payment_url) {
-        closePricingFeature();
         openPaymentUrl(res);
       } else {
+        closePricingFeature();
         void loadPageSafely(`/payment/verify/${res.execution_uuid}`);
       }
     },

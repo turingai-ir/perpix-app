@@ -1,5 +1,5 @@
 import { useMemo, type FC } from "react";
-import { DollarSignIcon } from "@animateicons/react/lucide";
+import { CoinsIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import {
@@ -34,6 +34,32 @@ export const ModelTokenPriceTooltip: FC<{
     typeof estimatedCostUsdmicro === "number" &&
     Number.isFinite(estimatedCostUsdmicro) &&
     estimatedCostUsdmicro >= 0;
+
+  const inlineLabel = useMemo(() => {
+    if (isLoading || isEstimating) return "…";
+    if (hasEstimatedCost) {
+      return t("pages.generation.modelTokenPrice.compactSingle", {
+        amount: formatTokenAmount(estimatedCostUsdmicro),
+      });
+    }
+    if (!priceRange) return null;
+    if (priceRange.min === priceRange.max) {
+      return t("pages.generation.modelTokenPrice.compactSingle", {
+        amount: formatTokenAmount(priceRange.min),
+      });
+    }
+    return t("pages.generation.modelTokenPrice.compactRange", {
+      min: formatTokenAmount(priceRange.min),
+      max: formatTokenAmount(priceRange.max),
+    });
+  }, [
+    estimatedCostUsdmicro,
+    hasEstimatedCost,
+    isEstimating,
+    isLoading,
+    priceRange,
+    t,
+  ]);
 
   const tooltipText = useMemo(() => {
     if (isLoading) {
@@ -74,12 +100,15 @@ export const ModelTokenPriceTooltip: FC<{
           <Button
             type="button"
             variant="outline"
-            size="icon"
+            size="sm"
+            data-price-trigger
             aria-label={t("pages.generation.modelTokenPrice.ariaLabel")}
+            className="h-touch gap-1.5 px-2.5 text-caption font-medium whitespace-nowrap tabular-nums"
           />
         }
       >
-        <DollarSignIcon className="h-4 w-4" />
+        <CoinsIcon className="size-4 shrink-0" aria-hidden="true" />
+        {inlineLabel ? <span>{inlineLabel}</span> : null}
       </PopoverTrigger>
       <PopoverContent
         side="top"

@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { buttonVariants } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
+import { LegalLink, SUPPORT_EMAIL, supportMailto } from "@/features/legal";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { ToolPicker } from "../connect/tool-picker";
@@ -77,6 +78,28 @@ export const PublicApiLandingPage: FC = () => {
           <MemberLink />
         </Card>
       </main>
+      <footer className="border-t border-border/60 px-4 py-6 sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-footnote text-muted-foreground">
+          <LegalLink
+            document="terms"
+            className="underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {t("pages.legal.settings.terms")}
+          </LegalLink>
+          <LegalLink
+            document="privacy"
+            className="underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {t("pages.legal.settings.privacy")}
+          </LegalLink>
+          <a
+            href={supportMailto()}
+            className="underline-offset-4 hover:text-foreground hover:underline"
+          >
+            <bdi dir="ltr">{SUPPORT_EMAIL}</bdi>
+          </a>
+        </div>
+      </footer>
     </div>
   );
 };

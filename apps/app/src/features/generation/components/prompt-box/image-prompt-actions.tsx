@@ -25,7 +25,7 @@ const MODEL_FIELD_CLASS =
   "flex max-w-full min-w-0 flex-[1_1_12rem] flex-col gap-2 max-[899px]:flex-[0_0_100%] max-[899px]:gap-0 [&>button]:h-touch [&>button]:w-full [&>button]:min-w-0 [&>button]:rounded-xl [&>button]:border-border [&>button]:bg-[color-mix(in_oklch,var(--muted)_35%,var(--card))] [&>button]:text-subhead max-[899px]:[&>button]:rounded-2xl max-[899px]:[&>button]:bg-foreground/3";
 
 const TOOLS_CLASS =
-  "ms-auto flex min-w-0 flex-wrap items-center gap-2 max-[899px]:col-span-full max-[899px]:ms-0 max-[899px]:w-full max-[899px]:flex-nowrap max-[899px]:justify-start [&>button]:min-h-touch [&>button]:min-w-touch [&>button]:rounded-xl max-[899px]:[&>button:not([aria-label])]:flex-1 max-[899px]:[&>button:not([aria-label])]:justify-center max-[899px]:[&>button[aria-label]]:flex-[0_0_2.75rem] max-[899px]:[&>button[aria-label]]:px-0";
+  "ms-auto flex min-w-0 flex-wrap items-center gap-2 max-[899px]:col-span-full max-[899px]:ms-0 max-[899px]:w-full max-[899px]:flex-nowrap max-[899px]:justify-start [&>button]:min-h-touch [&>button]:min-w-touch [&>button]:rounded-xl max-[899px]:[&>button:not([aria-label])]:flex-1 max-[899px]:[&>button:not([aria-label])]:justify-center max-[899px]:[&>button[aria-label]:not([data-price-trigger])]:flex-[0_0_2.75rem] max-[899px]:[&>button[aria-label]:not([data-price-trigger])]:px-0 max-[899px]:[&>button[data-price-trigger]]:shrink-0";
 
 export function ImagePromptActions({
   advancedFieldNames,

@@ -21,9 +21,11 @@ import {
   FormMessage,
 } from "@/shared/ui/form";
 import { Input } from "@perpix/ui/components/input";
+import { LegalLink, SUPPORT_EMAIL, supportMailto } from "@/features/legal";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { formatLocalizedNumber } from "@/shared/utils";
+import { formatLocalizedNumber, formatTomanAmount } from "@/shared/utils";
+import { usePublicExchangeRate } from "../hooks/wallet-queries";
 import { TopupDiscountHint } from "./topup-discount-hint";
 import {
   WalletChargeDescription,
@@ -94,6 +96,8 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
     mode: "onBlur",
   });
   const selectedAmount = useWatch({ control: form.control, name: "amount" });
+  const exchangeRate = usePublicExchangeRate();
+  const irrPerUsd = exchangeRate.data?.irr_per_usd;
 
   return (
     <Form {...form}>
@@ -179,6 +183,9 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             (amount) => amount >= minTokens && amount <= maxTokens,
           ).map((amount) => {
             const discount = tierDiscountForTokens(amount, props.tiers);
+            const approxIrr = irrPerUsd
+              ? Math.round((amount * irrPerUsd) / 10_000) * 10
+              : null;
             return (
               <Button
                 key={amount}
@@ -195,6 +202,14 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
                 <span className="tabular-nums">
                   {formatLocalizedNumber({ value: amount })} {t("common.token")}
                 </span>
+                {approxIrr !== null && approxIrr > 0 ? (
+                  <span className="text-caption font-normal text-muted-foreground tabular-nums">
+                    {t(
+                      "pages.app.layout.sidebar.balanceCard.chargeWallet.presetToman",
+                      { amount: formatTomanAmount(approxIrr) },
+                    )}
+                  </span>
+                ) : null}
                 {discount > 0 ? (
                   <Badge variant="success" size="sm">
                     {formatLocalizedNumber({ value: discount })}٪
@@ -220,9 +235,14 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
                 )}
               </p>
               <button
-                type="submit"
+                type="button"
                 className="mt-1 underline underline-offset-4"
-                onClick={props.onRetry}
+                onClick={() => {
+                  props.onRetry();
+                  void form.handleSubmit(({ amount }) =>
+                    props.onSubmit(amount),
+                  )();
+                }}
               >
                 {t("pages.app.layout.sidebar.balanceCard.chargeWallet.retry")}
               </button>
@@ -244,6 +264,26 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             t("pages.app.layout.sidebar.balanceCard.chargeWallet.reviewAction")
           )}
         </Button>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
+          <LegalLink
+            document="terms"
+            className="underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {t("pages.legal.settings.terms")}
+          </LegalLink>
+          <LegalLink
+            document="privacy"
+            className="underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {t("pages.legal.settings.privacy")}
+          </LegalLink>
+          <a
+            href={supportMailto()}
+            className="underline-offset-4 hover:text-foreground hover:underline"
+          >
+            <bdi dir="ltr">{SUPPORT_EMAIL}</bdi>
+          </a>
+        </div>
       </form>
     </Form>
   );
