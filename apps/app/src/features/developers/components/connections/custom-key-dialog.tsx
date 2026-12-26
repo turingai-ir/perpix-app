@@ -1,4 +1,4 @@
-import { type FC, type FormEvent, useEffect, useState } from "react";
+import { type FC, type FormEvent, useState } from "react";
 
 import { Alert, AlertDescription } from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
@@ -7,7 +7,6 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -26,7 +25,7 @@ import {
   DEFAULT_KEY_EXPIRY_DAYS,
   KEY_EXPIRY_OPTIONS,
 } from "../../model/presets";
-import { CopyButton } from "../copy-button";
+import { KeySecretDialog } from "./key-secret-dialog";
 import { LimitFields } from "./limit-fields";
 
 const SCOPE_GROUPS: readonly {
@@ -72,7 +71,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** A key for the user's own code, with a choice of access; the key itself is shown once and guarded against closing. */
+/** A key for the user's own code, with a choice of access; once created, hands off to `KeySecretDialog`. */
 export const CustomKeyDialog: FC<Props> = ({
   isCreating,
   createKey,
@@ -91,12 +90,18 @@ export const CustomKeyDialog: FC<Props> = ({
   const [errorKey, setErrorKey] =
     useState<ReturnType<typeof createKeyErrorKey>>(null);
   const [secret, setSecret] = useState<string | null>(null);
-  const [hasCopied, setHasCopied] = useState(false);
-  const [confirmingClose, setConfirmingClose] = useState(false);
 
-  const selectedScopes: SchemaMachineScope[] = SCOPE_GROUPS.filter((group) =>
+  if (secret) {
+    return <KeySecretDialog secret={secret} onClose={onClose} />;
+  }
+
+  const selectedGroups = SCOPE_GROUPS.filter((group) =>
     selectedGroupIds.includes(group.id),
-  ).flatMap((group) => group.scopes);
+  );
+  const selectedScopes: SchemaMachineScope[] = selectedGroups.flatMap(
+    (group) => group.scopes,
+  );
+  const selectedEndpoints = selectedGroups.filter((group) => group.endpoint);
   const canSubmit =
     name.trim() !== "" && selectedScopes.length > 0 && limits.isValid;
 
@@ -109,16 +114,6 @@ export const CustomKeyDialog: FC<Props> = ({
       return [...current, groupId];
     });
   };
-
-  useEffect(() => {
-    if (!secret || hasCopied) return;
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [secret, hasCopied]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -138,252 +133,164 @@ export const CustomKeyDialog: FC<Props> = ({
     }
   };
 
-  const handleDoneClick = () => {
-    if (!hasCopied && !confirmingClose) {
-      setConfirmingClose(true);
-      return;
-    }
-    onClose();
-  };
-
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && !isCreating && !secret && onClose()}
-    >
+    <Dialog open onOpenChange={(open) => !open && !isCreating && onClose()}>
       <DialogContent
         size="lg"
         variant="flat"
-        closeLabel={
-          isCreating || secret ? undefined : t("pages.profile.apiKeys.close")
-        }
+        closeLabel={isCreating ? undefined : t("pages.profile.apiKeys.close")}
         className="gap-4 sm:p-6"
       >
         <DialogHeader className="border-b border-border/60 pb-3 text-start">
-          <DialogTitle>
-            {secret
-              ? t("pages.profile.apiKeys.createdTitle")
-              : t("pages.profile.apiKeys.create")}
-          </DialogTitle>
-          {secret ? (
-            <DialogDescription className="text-footnote">
-              {t("pages.profile.apiKeys.createdHint")}
-            </DialogDescription>
-          ) : null}
+          <DialogTitle>{t("pages.profile.apiKeys.create")}</DialogTitle>
         </DialogHeader>
-        {secret ? (
-          <>
-            <DialogBody>
-              <div className="flex flex-col gap-4 py-1 text-start">
-                <code
-                  dir="ltr"
-                  onCopy={() => setHasCopied(true)}
-                  className="block rounded-control border border-border/60 bg-muted p-3 text-start text-footnote break-all select-all"
-                >
-                  {secret}
-                </code>
-
-                {confirmingClose && !hasCopied && (
-                  <Alert variant="warning" surface="solid">
-                    <AlertDescription>
-                      {t("pages.profile.apiKeys.confirmCloseWithoutCopy")}
-                    </AlertDescription>
-                  </Alert>
-                )}
-              </div>
-            </DialogBody>
-            <DialogFooter className="flex-col-reverse gap-2 border-t border-border/60 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:*:w-auto">
-              {confirmingClose && !hasCopied ? (
-                <>
-                  <Button
-                    variant="outline"
-                    onClick={() => setConfirmingClose(false)}
-                  >
-                    {t("pages.profile.apiKeys.keepOpen")}
-                  </Button>
-                  <Button variant="destructive" onClick={onClose}>
-                    {t("pages.profile.apiKeys.confirmCloseAction")}
-                  </Button>
-                </>
-              ) : (
-                <Button variant="outline" onClick={handleDoneClick}>
-                  {t("pages.profile.apiKeys.done")}
-                </Button>
-              )}
-              <CopyButton
-                value={secret}
-                label={t("pages.profile.apiKeys.copy")}
-                copiedLabel={t("pages.profile.apiKeys.copied")}
-                toastMessage={t("pages.profile.apiKeys.copiedToast")}
-                variant="tinted"
-                size="default"
-                onCopied={() => {
-                  setHasCopied(true);
-                  setConfirmingClose(false);
-                }}
+        <form
+          onSubmit={(event) => void submit(event)}
+          className="flex min-h-0 flex-1 flex-col gap-4"
+        >
+          <DialogBody>
+            <div className="flex flex-col gap-5 py-1 text-start">
+              <Input
+                label={t("pages.profile.apiKeys.name")}
+                placeholder={t("pages.profile.apiKeys.namePlaceholder")}
+                autoComplete="off"
+                enterKeyHint="next"
+                value={name}
+                maxLength={100}
+                required
+                onChange={(e) => setName(e.target.value)}
               />
-            </DialogFooter>
-          </>
-        ) : (
-          <form
-            onSubmit={(event) => void submit(event)}
-            className="flex min-h-0 flex-1 flex-col gap-4"
-          >
-            <DialogBody>
-              <div className="flex flex-col gap-5 py-1 text-start">
-                <Input
-                  label={t("pages.profile.apiKeys.name")}
-                  placeholder={t("pages.profile.apiKeys.namePlaceholder")}
-                  autoComplete="off"
-                  enterKeyHint="next"
-                  value={name}
-                  maxLength={100}
-                  required
-                  onChange={(e) => setName(e.target.value)}
-                />
 
-                <LimitFields limits={limits} />
+              <LimitFields limits={limits} />
 
-                <section className="flex flex-col gap-2">
-                  <Typography
-                    variant="footnote"
-                    weight="medium"
-                    tone="default"
-                    className="ps-1"
-                  >
-                    {t("pages.profile.apiKeys.expiryLabel")}
-                  </Typography>
-                  <div className="flex flex-wrap gap-2">
-                    {KEY_EXPIRY_OPTIONS.map((days) => (
-                      <Chip
-                        key={days}
-                        variant="flat"
-                        selected={expiresInDays === days}
-                        showCheckIcon={false}
-                        size="sm"
-                        onClick={() => setExpiresInDays(days)}
-                      >
-                        {t("pages.profile.apiKeys.expiryOption", { days })}
-                      </Chip>
-                    ))}
-                  </div>
-                </section>
+              <section className="flex flex-col gap-2">
+                <Typography
+                  variant="footnote"
+                  weight="medium"
+                  tone="default"
+                  className="ps-1"
+                >
+                  {t("pages.profile.apiKeys.expiryLabel")}
+                </Typography>
+                <div className="flex flex-wrap gap-2">
+                  {KEY_EXPIRY_OPTIONS.map((days) => (
+                    <Chip
+                      key={days}
+                      variant="flat"
+                      selected={expiresInDays === days}
+                      showCheckIcon={false}
+                      size="sm"
+                      onClick={() => setExpiresInDays(days)}
+                    >
+                      {t("pages.profile.apiKeys.expiryOption", { days })}
+                    </Chip>
+                  ))}
+                </div>
+              </section>
 
-                <section className="flex flex-col gap-2">
-                  <Typography
-                    variant="footnote"
-                    weight="medium"
-                    tone="default"
-                    className="ps-1"
-                  >
-                    {t("pages.developers.scopes.label")}
-                  </Typography>
-                  <div className="flex flex-wrap gap-2">
-                    {SCOPE_GROUPS.map((group) => {
-                      const active = selectedGroupIds.includes(group.id);
-                      return (
-                        <Chip
+              <section className="flex flex-col gap-2">
+                <Typography
+                  variant="footnote"
+                  weight="medium"
+                  tone="default"
+                  className="ps-1"
+                >
+                  {t("pages.developers.scopes.label")}
+                </Typography>
+                <div className="flex flex-wrap gap-2">
+                  {SCOPE_GROUPS.map((group) => (
+                    <Chip
+                      key={group.id}
+                      variant="flat"
+                      selected={selectedGroupIds.includes(group.id)}
+                      showCheckIcon={false}
+                      size="sm"
+                      onClick={() => toggleGroup(group.id)}
+                    >
+                      {t(group.labelKey)}
+                    </Chip>
+                  ))}
+                </div>
+                <Typography
+                  variant="caption"
+                  tone="muted"
+                  className="ps-1 leading-relaxed"
+                >
+                  {t("pages.developers.scopes.planHint")}
+                </Typography>
+                {selectedEndpoints.length > 0 ? (
+                  <div className="flex flex-col gap-1.5 rounded-control border border-border/60 bg-muted/40 p-3 text-caption">
+                    <span className="font-medium text-foreground">
+                      {t("pages.developers.scopes.endpointsTitle")}
+                    </span>
+                    <ul className="flex flex-col gap-1">
+                      {selectedEndpoints.map((group) => (
+                        <li
                           key={group.id}
-                          variant="flat"
-                          selected={active}
-                          showCheckIcon={false}
-                          size="sm"
-                          onClick={() => toggleGroup(group.id)}
+                          className="flex flex-wrap items-center justify-between gap-2"
                         >
-                          {t(group.labelKey)}
-                        </Chip>
-                      );
-                    })}
-                  </div>
-                  <Typography
-                    variant="caption"
-                    tone="muted"
-                    className="ps-1 leading-relaxed"
-                  >
-                    {t("pages.developers.scopes.planHint")}
-                  </Typography>
-                  {SCOPE_GROUPS.some(
-                    (group) =>
-                      selectedGroupIds.includes(group.id) && group.endpoint,
-                  ) ? (
-                    <div className="flex flex-col gap-1.5 rounded-control border border-border/60 bg-muted/40 p-3 text-caption">
-                      <span className="font-medium text-foreground">
-                        {t("pages.developers.scopes.endpointsTitle")}
-                      </span>
-                      <ul className="flex flex-col gap-1">
-                        {SCOPE_GROUPS.filter(
-                          (group) =>
-                            selectedGroupIds.includes(group.id) &&
-                            group.endpoint,
-                        ).map((group) => (
-                          <li
-                            key={group.id}
-                            className="flex flex-wrap items-center justify-between gap-2"
+                          <span className="text-muted-foreground">
+                            {t(group.labelKey)}
+                          </span>
+                          <code
+                            dir="ltr"
+                            className="text-foreground tabular-nums"
                           >
-                            <span className="text-muted-foreground">
-                              {t(group.labelKey)}
-                            </span>
-                            <code
-                              dir="ltr"
-                              className="text-foreground tabular-nums"
-                            >
-                              {group.endpoint}
-                            </code>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                </section>
+                            {group.endpoint}
+                          </code>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </section>
 
-                {errorKey && (
-                  <Alert variant="destructive" surface="solid" role="alert">
-                    <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-                      <span>{t(errorKey)}</span>
-                      {errorKey ===
-                        "pages.profile.apiKeys.createFailedPlan" && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            onClose();
-                            openPricingFeature({
-                              kind: "core",
-                              requiredScopes: selectedScopes,
-                            });
-                          }}
-                        >
-                          {t("pages.profile.apiKeys.upgradePlan")}
-                        </Button>
-                      )}
-                    </AlertDescription>
-                  </Alert>
-                )}
-              </div>
-            </DialogBody>
-            <DialogFooter className="flex-col-reverse gap-2 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-end sm:*:w-auto">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isCreating}
-                onClick={onClose}
-              >
-                {t("pages.profile.apiKeys.cancel")}
-              </Button>
-              <Button
-                type="submit"
-                variant="tinted"
-                loading={isCreating}
-                loadingText={t("pages.profile.apiKeys.creating")}
-                disabled={!canSubmit || isCreating}
-                className="sm:min-w-32"
-              >
-                {t("pages.profile.apiKeys.create")}
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
+              {errorKey && (
+                <Alert variant="destructive" surface="solid" role="alert">
+                  <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                    <span>{t(errorKey)}</span>
+                    {errorKey === "pages.profile.apiKeys.createFailedPlan" && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          onClose();
+                          openPricingFeature({
+                            kind: "core",
+                            requiredScopes: selectedScopes,
+                          });
+                        }}
+                      >
+                        {t("pages.profile.apiKeys.upgradePlan")}
+                      </Button>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </div>
+          </DialogBody>
+          <DialogFooter className="flex-col-reverse gap-2 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-end sm:*:w-auto">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isCreating}
+              onClick={onClose}
+            >
+              {t("pages.profile.apiKeys.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              variant="tinted"
+              loading={isCreating}
+              loadingText={t("pages.profile.apiKeys.creating")}
+              disabled={!canSubmit || isCreating}
+              className="sm:min-w-32"
+            >
+              {t("pages.profile.apiKeys.create")}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

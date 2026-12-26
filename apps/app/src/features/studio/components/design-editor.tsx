@@ -8,6 +8,7 @@ import { useDesignDocument } from "../hooks/use-design-document";
 import { useEditorActions } from "../hooks/use-editor-actions";
 import { useHistoryKeys } from "../hooks/use-history-keys";
 import { usePlayhead, usePlaying } from "../hooks/use-playhead";
+import { useStudioPanels } from "../hooks/use-studio-panels";
 import { useDocumentFonts } from "../hooks/use-document-fonts";
 import { useExportFlow } from "../hooks/use-export-flow";
 import { lanesOf } from "../model/lanes";
@@ -35,7 +36,6 @@ import { CardEditPanel } from "../objects/card/card-edit-panel";
 import type { CardObject } from "../objects/card/card-model";
 import { TextAppearancePanel } from "../objects/text/text-appearance-panel";
 import type { TextObject } from "../objects/text/text-model";
-import type { CaptionPageTarget } from "./design-canvas";
 import { AddObjectPanels } from "./add-object-panels";
 import { AddToolsPanel } from "./add-tools-panel";
 import { AnimationPanel } from "./animation-panel";
@@ -105,29 +105,45 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       toast.info(t("features.studio.localVideo.noAudio"));
     }
   }, [design.uuid, document, t]);
-  const [stylingCaptionId, setStylingCaptionId] = useState<string | null>(null);
-  const [stylingTextId, setStylingTextId] = useState<string | null>(null);
-  const [coloringIconId, setColoringIconId] = useState<string | null>(null);
-  const [styleAfterCreated, setStyleAfterCreated] = useState(false);
+  const {
+    panels,
+    setEditingTextId,
+    setEditingCaptionPage,
+    setAdding,
+    openStyleCaption,
+    openEditCaption,
+    editWordsFromStyle,
+    openStyleText,
+    openColorIcon,
+    startCaptionPageEdit,
+    setAddOpen,
+    setEditOpen,
+    setTimingOpen,
+    setAnimationOpen,
+    clearInline,
+  } = useStudioPanels();
+  const {
+    stylingCaptionId,
+    styleAfterCreated,
+    editingCaptionId,
+    editingCaptionPage,
+    stylingTextId,
+    coloringIconId,
+    editingTextId,
+    addOpen,
+    editOpen,
+    timingOpen,
+    animationOpen,
+    adding,
+    brandUsed,
+  } = panels;
   const captionNudge = useCaptionNudge(styleAfterCreated);
-  const [editingCaptionId, setEditingCaptionId] = useState<string | null>(null);
-  const [editingCaptionPage, setEditingCaptionPage] =
-    useState<CaptionPageTarget | null>(null);
-  const [editingTextId, setEditingTextId] = useState<string | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [timingOpen, setTimingOpen] = useState(false);
-  const [animationOpen, setAnimationOpen] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [addTiming, setAddTiming] = useState<Timing>(() =>
     timingAt(0, document.duration),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [movingId, setMovingId] = useState<string | null>(null);
-  const [adding, setAdding] = useState<string | null>(null);
-  /** Kept in place after the first use, so the panel can also animate away. */
-  const [brandUsed, setBrandUsed] = useState(false);
-  if (adding === "brand" && !brandUsed) setBrandUsed(true);
 
   const {
     uncaptionedVideos,
@@ -207,8 +223,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     ) {
       globalThis.document.activeElement.blur();
     }
-    if (editingTextId !== null) setEditingTextId(null);
-    setEditingCaptionPage(null);
+    if (editingTextId !== null || editingCaptionPage !== null) clearInline();
     setSelectedId(null);
   };
 
@@ -259,10 +274,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             }
             setQuickCaptionOpen(true);
           }}
-          onStyleCaption={(caption) => {
-            setStyleAfterCreated(false);
-            setStylingCaptionId(caption.id);
-          }}
+          onStyleCaption={(caption) => openStyleCaption(caption.id)}
           onOpenAdd={() => setAddOpen(true)}
           onOpenEdit={() => setEditOpen(true)}
           embedded={timelineOpen}
@@ -317,28 +329,17 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         editingCaptionPage={editingCaptionPage}
         onEditCaptionPage={(hit) => {
           playhead.pause();
-          setEditingTextId(null);
-          setEditingCaptionPage(hit);
+          startCaptionPageEdit(hit);
         }}
         onCommitCaptionPage={commitCaptionPage}
         onCancelEditCaptionPage={() => setEditingCaptionPage(null)}
         onEditCaption={(caption) => {
           playhead.pause();
-          setEditingCaptionPage(null);
-          setEditingCaptionId(caption.id);
+          openEditCaption(caption.id);
         }}
-        onStyleCaption={(caption) => {
-          setEditingCaptionPage(null);
-          setStyleAfterCreated(false);
-          setStylingCaptionId(caption.id);
-        }}
-        onStyleText={(text) => {
-          setEditingTextId(null);
-          setStylingTextId(text.id);
-        }}
-        onColorIcon={(icon) => {
-          setColoringIconId(icon.id);
-        }}
+        onStyleCaption={(caption) => openStyleCaption(caption.id)}
+        onStyleText={(text) => openStyleText(text.id)}
+        onColorIcon={(icon) => openColorIcon(icon.id)}
         onDeleteObject={(object) => {
           setEditingCaptionPage(null);
           removeTarget(object);
@@ -433,8 +434,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           }}
           onCreated={(captionId) => {
             setSelectedId(null);
-            setStyleAfterCreated(true);
-            setStylingCaptionId(captionId);
+            openStyleCaption(captionId, true);
           }}
         />
       ) : null}
@@ -442,7 +442,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         <CaptionStylePanel
           open
           onOpenChange={(open) => {
-            if (!open) setStylingCaptionId(null);
+            if (!open) openStyleCaption(null);
           }}
           object={stylingCaption}
           videoId={
@@ -463,11 +463,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
               />
             ) : null
           }
-          onEditWords={() => {
-            const id = stylingCaption.id;
-            setStylingCaptionId(null);
-            setEditingCaptionId(id);
-          }}
+          onEditWords={() => editWordsFromStyle(stylingCaption.id)}
           onChange={(patch, key) =>
             replace(
               { ...stylingCaption, ...patch },
@@ -480,7 +476,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         <CaptionEditPanel
           open
           onOpenChange={(open) => {
-            if (!open) setEditingCaptionId(null);
+            if (!open) openEditCaption(null);
           }}
           words={editingCaption.words}
           highlight={editingCaption.highlight}
@@ -507,7 +503,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         <TextAppearancePanel
           open
           onOpenChange={(open) => {
-            if (!open) setStylingTextId(null);
+            if (!open) openStyleText(null);
           }}
           object={stylingText}
           onChange={(patch, key) =>
@@ -533,7 +529,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       {editingCard ? (
         <CardEditPanel
           card={editingCard}
-          onClose={() => setStylingTextId(null)}
+          onClose={() => openStyleText(null)}
           onChange={replace}
         />
       ) : null}
@@ -541,7 +537,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         <ColorSwatchesPanel
           open
           onOpenChange={(open) => {
-            if (!open) setColoringIconId(null);
+            if (!open) openColorIcon(null);
           }}
           value={coloringIcon.color}
           onChange={(color, key) =>
