@@ -57,6 +57,48 @@
       "source": "jakubkrehel/skills",
       "sourceType": "github"
     },
+    "churn-prevention": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "f5d4416eade7b82e2e4061adff8a7907feb9f8b66978e5600cf142eb7b5bc60f",
+      "skillPath": "skills/churn-prevention/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "competitor-profiling": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "76efcbc21f1aedb9003897638bba2adf265c05415e57444078c57a7a1021f3c2",
+      "skillPath": "skills/competitor-profiling/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "continuous-discovery": {
+      "commit": "2742ca55efe75391456763045f01dbd4ac16081f",
+      "computedHash": "b117f501db8c09f815d1514f892b4292a678029f7d46a898f24255d99589641e",
+      "skillPath": "skills/continuous-discovery/SKILL.md",
+      "source": "huntsyea/product-skills",
+      "sourceType": "github"
+    },
+    "copywriting": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "2446a866518cae9503a96bb691c7233521bb99d0fc54b33a18d8bd8c4555609b",
+      "skillPath": "skills/copywriting/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "cro": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "1a0bee77286904e873563a1e2a15a2a98a4f7a73c317aa2dae779bbe257fbe86",
+      "skillPath": "skills/cro/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "customer-research": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "8acf4898d060811ac99940b75f47293fe37b1f8da4ecdf81aa2511618587d5bb",
+      "skillPath": "skills/customer-research/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
     "gsap-web": {
       "commit": "ed3a045192679b24d32090ee7a983871311ababd",
       "computedHash": "acd6638268c8bf2d9b0eb935472659dfbc0f072a5237d486e462235b32045177",
@@ -69,6 +111,76 @@
       "computedHash": "aa961604eb0ff06cbb77a93957b8cdf3d250a9effcd76ef034f8504ef668a340",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
       "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "jobs-to-be-done": {
+      "commit": "2742ca55efe75391456763045f01dbd4ac16081f",
+      "computedHash": "b9563d1b7a35df45d6b8abd70b5f27b50ee4ac912197079d8a632dc3e91809e2",
+      "skillPath": "skills/jobs-to-be-done/SKILL.md",
+      "source": "huntsyea/product-skills",
+      "sourceType": "github"
+    },
+    "launch": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "ea7699102ca69abb4fe293b02ccb7335cf9aa5a5d0151536ed4d4107b7393654",
+      "skillPath": "skills/launch/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "marketing-loops": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "dce5fa669ac1f201cc01916d120647ff6efc8abbe685fa7d48d541be93f5e9ae",
+      "skillPath": "skills/marketing-loops/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "marketing-plan": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "459dcd7d14db1148b0b0d4caebf4307a47a3508cb4a49b56892e4208442c7ca9",
+      "skillPath": "skills/marketing-plan/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "offers": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "3641ad9980f4cfb0e5b8810b0cfecd7f724b9e0076152930c06de8884d1ad791",
+      "skillPath": "skills/offers/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "onboarding": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "636870109a5d02e639511650b36cfd78a930d95a29665d7bcb3d6415ce7edfef",
+      "skillPath": "skills/onboarding/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "pricing": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "067870b996acc8f6d52b34c35e70e76c2ceb83dcdaad3ee1e1ef22910d2cd130",
+      "skillPath": "skills/pricing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "product-marketing": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "c1106720e3d801e9b731110ef22e7b1b055f65a4de32136762683307a74707bc",
+      "skillPath": "skills/product-marketing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "referrals": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "42c702462e82f9c40063276db4c102c53b9562c4e49745f22c1520e43e89edf0",
+      "skillPath": "skills/referrals/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "sales-enablement": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "cf09cfa3179d67287af53514cd24abee9c7e685cb122f2cd6de5750471eb932e",
+      "skillPath": "skills/sales-enablement/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
     "variant": {
