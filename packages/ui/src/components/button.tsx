@@ -62,11 +62,11 @@ const buttonVariants = cva(
         pill: "rounded-full",
       },
       size: {
-        xs: "h-7 px-2 text-caption pointer-coarse:h-touch pointer-coarse:px-3 [&_svg:not([class*='size-'])]:size-4",
-        sm: "h-8 px-3 text-footnote pointer-coarse:h-touch pointer-coarse:px-4",
-        default: "h-9 px-4 pointer-coarse:h-touch pointer-coarse:px-5",
-        lg: "h-10 px-5 text-headline pointer-coarse:h-touch pointer-coarse:px-5",
-        xl: "h-12 px-6 text-title-3 pointer-coarse:h-touch-lg [&_svg:not([class*='size-'])]:size-5",
+        xs: "min-h-7 px-2 text-caption pointer-coarse:min-h-touch pointer-coarse:px-3 [&_svg:not([class*='size-'])]:size-4",
+        sm: "min-h-8 px-3 text-footnote pointer-coarse:min-h-touch pointer-coarse:px-4",
+        default: "min-h-9 px-4 pointer-coarse:min-h-touch pointer-coarse:px-5",
+        lg: "min-h-10 px-5 text-headline pointer-coarse:min-h-touch pointer-coarse:px-5",
+        xl: "min-h-12 px-6 text-title-3 pointer-coarse:min-h-touch-lg [&_svg:not([class*='size-'])]:size-5",
         "icon-xs":
           "size-7 pointer-coarse:size-touch [&_svg:not([class*='size-'])]:size-4",
         "icon-sm": "size-8 pointer-coarse:size-touch",

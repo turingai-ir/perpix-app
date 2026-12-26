@@ -59,8 +59,9 @@ export function LookPicker({ value, brand, onPick }: LookPickerProps) {
         <Button
           key={id}
           variant="subtle"
+          shape="rounded"
           aria-pressed={value === id}
-          className="h-auto flex-col gap-1 rounded-control p-1"
+          className="h-auto min-w-0 flex-col gap-1 overflow-hidden p-1.5 whitespace-normal pointer-coarse:h-auto pointer-coarse:px-1.5"
           onClick={() => onPick(id)}
         >
           <PaintPreview
@@ -68,9 +69,9 @@ export function LookPicker({ value, brand, onPick }: LookPickerProps) {
             size={SWATCH}
             pixels={240}
             label=""
-            className="w-full rounded-control"
+            className="aspect-8/5 w-full rounded-control"
           />
-          <span className="text-footnote">
+          <span className="max-w-full truncate text-caption leading-tight">
             {t(`features.studio.looks.${id}`)}
           </span>
         </Button>
