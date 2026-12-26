@@ -23,8 +23,12 @@ import {
   type TextEditOptions,
 } from "./use-text-edit";
 
+/** What the sheet opens on: what is likely not wanted, or the whole text. */
+export type TextEditView = "offers" | "words";
+
 interface TextEditPanelProps extends Omit<TextEditOptions, "onDone"> {
   canvas: CanvasSize;
+  initialView: TextEditView;
   /** Has the words of a video written, the way the caption button does. */
   onWriteWords: (video: VideoObject) => void;
   onClose: () => void;
@@ -38,13 +42,14 @@ const SHORTENED = 0.1;
 /** Editing videos by their words: the text, and what could be cut from it. Mounted while open. */
 export function TextEditPanel({
   canvas,
+  initialView,
   onWriteWords,
   onClose,
   ...options
 }: TextEditPanelProps) {
   const { t } = useAppTranslate();
   const [said, setSaid] = useState("");
-  const [reviewing, setReviewing] = useState(false);
+  const [reviewing, setReviewing] = useState(initialView === "offers");
   const [choices, setChoices] = useState<ReadonlyMap<string, boolean>>(
     new Map(),
   );
@@ -118,9 +123,15 @@ export function TextEditPanel({
         >
           {t(key("play"))}
         </Button>
-        <Button variant="ghost" onClick={edit.clear}>
-          {t(key("clear"))}
-        </Button>
+        {edit.wholeSentence ? (
+          <Button variant="ghost" onClick={edit.clear}>
+            {t(key("clear"))}
+          </Button>
+        ) : (
+          <Button variant="outline" onClick={edit.pickWhole}>
+            {t(key("whole"))}
+          </Button>
+        )}
         {undoButton}
       </div>
     );
@@ -231,7 +242,10 @@ export function TextEditPanel({
       size="lg"
       detent="tall"
       initialFocus={listRef}
-      title={t(key("title"))}
+      title={t(`features.studio.trim.${reviewing ? "offers" : "words"}`)}
+      description={
+        sections.length > 0 && !reviewing ? t(key("how")) : undefined
+      }
       closeLabel={t("features.studio.close")}
       footer={footer()}
     >

@@ -48,7 +48,7 @@ interface WordChipProps {
   emoji?: string;
   emphasis?: boolean;
   selected: boolean;
-  /** Cut from the video: struck through, as in «متن ویدیو», which is where it comes back. */
+  /** Cut from the video: struck through, as in «بریدن از روی متن», which is where it comes back. */
   cut?: boolean;
   onPick: (index: number) => void;
 }

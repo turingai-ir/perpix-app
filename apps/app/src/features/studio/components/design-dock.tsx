@@ -26,8 +26,8 @@ import type { VideoObject } from "../objects/video/video-model";
 import { useMediaStatus } from "../objects/video/use-media-status";
 import { VideoRecoveryAction } from "../objects/video/video-recovery-action";
 import { DenoiseAction } from "../objects/video/denoise-action";
-import { PausesAction } from "../objects/video/pauses-action";
-import { TextEditAction } from "../objects/video/text-edit/text-edit-action";
+import type { TextEditView } from "../objects/video/text-edit/text-edit-panel";
+import { TrimAction } from "../objects/video/trim-action";
 import { DockAction } from "./dock-action";
 import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
 
@@ -110,13 +110,14 @@ function useDockContext(
  * playhead, which can change what the dock shows.
  */
 export function DesignDock(props: DesignDockProps) {
-  const [textOpen, setTextOpen] = useState(false);
+  const [textView, setTextView] = useState<TextEditView | null>(null);
   return (
     <>
-      <DockTools {...props} onOpenText={() => setTextOpen(true)} />
-      {textOpen ? (
+      <DockTools {...props} onOpenText={setTextView} />
+      {textView ? (
         <Suspense fallback={<LazyModalFallback />}>
           <TextEditPanel
+            initialView={textView}
             designId={props.designId}
             canvas={props.canvas}
             objects={props.objects}
@@ -124,7 +125,7 @@ export function DesignDock(props: DesignDockProps) {
             onSkip={props.onSkip}
             onUndo={props.onUndo}
             onWriteWords={props.onAutoCaption}
-            onClose={() => setTextOpen(false)}
+            onClose={() => setTextView(null)}
           />
         </Suspense>
       ) : null}
@@ -153,7 +154,7 @@ function DockTools({
   onOpenAdd,
   onOpenEdit,
   embedded = false,
-}: DesignDockProps & { onOpenText: () => void }) {
+}: DesignDockProps & { onOpenText: (view: TextEditView) => void }) {
   const { t } = useAppTranslate();
   const context = useDockContext(objects, selectedId, playhead, duration);
   const toolbarVariant = embedded ? "plain" : "glass";
@@ -192,17 +193,17 @@ function DockTools({
           label={t("features.studio.caption.style")}
           onClick={() => onStyleCaption(caption)}
         />
-        <DenoiseAction
-          designId={designId}
-          video={context.activeVideo}
-          onChange={(patch) => onChange({ ...context.activeVideo!, ...patch })}
-        />
-        <TextEditAction video={context.activeVideo} onOpen={onOpenText} />
-        <PausesAction
+        <TrimAction
           key={context.activeVideo.id}
           designId={designId}
           video={context.activeVideo}
           onSkip={onSkip}
+          onOpenText={onOpenText}
+        />
+        <DenoiseAction
+          designId={designId}
+          video={context.activeVideo}
+          onChange={(patch) => onChange({ ...context.activeVideo!, ...patch })}
         />
         {commonTools}
       </Toolbar>
@@ -261,7 +262,7 @@ function UncaptionedVideoDock({
   onAutoCaption: (video: VideoObject) => void;
   onDenoise: (patch: { denoise: boolean }) => void;
   onSkip: (video: VideoObject) => void;
-  onOpenText: () => void;
+  onOpenText: (view: TextEditView) => void;
   toolbarVariant?: "glass" | "plain";
   commonTools: ReactNode;
 }) {
@@ -292,17 +293,17 @@ function UncaptionedVideoDock({
       ) : null}
       {unavailable ? null : (
         <>
-          <DenoiseAction
-            designId={designId}
-            video={video}
-            onChange={onDenoise}
-          />
-          <TextEditAction video={video} onOpen={onOpenText} />
-          <PausesAction
+          <TrimAction
             key={video.id}
             designId={designId}
             video={video}
             onSkip={onSkip}
+            onOpenText={onOpenText}
+          />
+          <DenoiseAction
+            designId={designId}
+            video={video}
+            onChange={onDenoise}
           />
         </>
       )}

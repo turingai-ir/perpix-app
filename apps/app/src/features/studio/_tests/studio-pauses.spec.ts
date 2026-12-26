@@ -35,7 +35,7 @@ const openWithVideo = async (page: Page, clip: string) => {
 };
 
 const dockButton = (page: Page) =>
-  page.getByRole("button", { name: "حذف مکث‌ها", exact: true });
+  page.getByRole("button", { name: "کوتاه کن", exact: true });
 
 /** Opens the panel and waits until the sound has been heard. */
 const openPauses = async (page: Page) => {

@@ -167,6 +167,16 @@ export function useTextEdit({
     seek(section, indices[0]!);
   };
 
+  /** The sentences the picked words are in, from the first one's start to the last one's end. */
+  const around = (picked?.sentences ?? []).filter((sentence) =>
+    sentence.some((index) => chosen.includes(index)),
+  );
+  const wholeSentence =
+    around.length > 0 && around.flat().length === chosen.length;
+  const pickWhole = () => {
+    if (picked && around.length > 0) pickSentence(picked, around.flat());
+  };
+
   /** Puts changed videos in place as one step, unless that would leave next to nothing of one. */
   const put = (changed: VideoObject[], what: "removed" | "restored") => {
     if (changed.length === 0) return;
@@ -249,6 +259,8 @@ export function useTextEdit({
     canUndo: done > 0,
     pick,
     pickSentence,
+    wholeSentence,
+    pickWhole,
     clear: () => setSelection(null),
     apply,
     cutMany,

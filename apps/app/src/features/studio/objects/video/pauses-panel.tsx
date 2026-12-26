@@ -1,6 +1,7 @@
-import { SparklesIcon } from "@animateicons/react/lucide";
+import { SparklesIcon, TextQuoteIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import { List, ListButton } from "@perpix/ui/components/list";
 import { Progress } from "@perpix/ui/components/progress";
 import {
   ToggleGroup,
@@ -14,6 +15,7 @@ import { ResponsivePanel } from "../../components/responsive-panel";
 import { usePauses } from "../../hooks/use-pauses";
 import { PAUSE_LEVELS, withSkips } from "../../model/pauses";
 import { formatTime } from "../../model/timeline";
+import type { TextEditView } from "./text-edit/text-edit-panel";
 import type { VideoObject } from "./video-model";
 
 interface PausesPanelProps {
@@ -22,15 +24,18 @@ interface PausesPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSkip: (video: VideoObject) => void;
+  /** Goes on to what is cut by the words of the video. */
+  onOpenText: (view: TextEditView) => void;
 }
 
-/** Finds the pauses in a video's speech, says what each level would do to its length, and leaves them out. */
+/** Finds the pauses in a video's speech and leaves them out; below them, the way to hesitations and sentences. */
 export function PausesPanel({
   designId,
   video,
   open,
   onOpenChange,
   onSkip,
+  onOpenText,
 }: PausesPanelProps) {
   const { t } = useAppTranslate();
   const key = (name: string, values?: Record<string, string>) =>
@@ -93,9 +98,8 @@ export function PausesPanel({
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      detent="half"
-      title={key("title")}
-      description={key("intro")}
+      title={t("features.studio.trim.title")}
+      description={t("features.studio.trim.intro")}
       closeLabel={t("features.studio.close")}
       footer={
         <>
@@ -109,7 +113,7 @@ export function PausesPanel({
       }
     >
       <div className="flex flex-col gap-block">
-        <AiNote>{key("note")}</AiNote>
+        {heard.state === "found" ? null : <AiNote>{key("note")}</AiNote>}
         {heard.state === "finding" ? (
           <div className="flex flex-col gap-2">
             <Progress value={heard.percent} aria-label={key("title")} />
@@ -169,6 +173,24 @@ export function PausesPanel({
             </output>
           </>
         ) : null}
+        <List variant="subtle">
+          <ListButton
+            navigates
+            icon={<SparklesIcon aria-hidden />}
+            description={t("features.studio.trim.offersHint")}
+            onClick={() => onOpenText("offers")}
+          >
+            {t("features.studio.trim.offers")}
+          </ListButton>
+          <ListButton
+            navigates
+            icon={<TextQuoteIcon aria-hidden />}
+            description={t("features.studio.trim.wordsHint")}
+            onClick={() => onOpenText("words")}
+          >
+            {t("features.studio.trim.words")}
+          </ListButton>
+        </List>
         <Typography variant="footnote" tone="muted">
           {key("private")}
         </Typography>

@@ -281,7 +281,7 @@ test("a video is recorded with the script, looked at and put in the design", asy
     .toBeGreaterThan(0.5);
   await useIt(page).click();
 
-  await expect(page.getByRole("button", { name: "حذف مکث‌ها" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "کوتاه کن" })).toBeVisible();
   const videoOf = (document: unknown) =>
     (
       document as {

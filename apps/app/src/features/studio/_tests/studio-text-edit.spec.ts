@@ -57,12 +57,12 @@ const videoOf = (document: unknown) =>
     (object) => object.kind === "video",
   );
 
-const openText = async (page: Page) => {
-  await page
-    .getByRole("button", { name: "متن ویدیو", exact: true })
-    .first()
-    .click();
-  return page.getByRole("dialog");
+const openText = async (page: Page, row = "بریدن از روی متن") => {
+  await page.getByRole("button", { name: "کوتاه کن", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: row }).click();
+  const sheet = page.getByRole("dialog", { name: row });
+  await expect(sheet).toBeVisible();
+  return sheet;
 };
 
 const openCaptioned = async (page: Page) => {
@@ -167,10 +167,28 @@ test("on a small phone words are easy to hit, and the list is one tab stop", asy
   ).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the hesitation sound is suggested and ticked", async ({ page }) => {
+test("one tap reaches from a word to its whole sentence", async ({ page }) => {
   const { saved } = await openCaptioned(page);
   const sheet = await openText(page);
-  await sheet.getByRole("button", { name: "ببین", exact: true }).click();
+  await sheet.getByRole("button", { name: /^درباره/ }).click();
+  await sheet.getByRole("button", { name: "کل جمله", exact: true }).click();
+  for (const word of ["امروز", "درباره", "پوست."]) {
+    await expect(
+      sheet.getByRole("button", { name: word, exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(
+    sheet.getByRole("button", { name: "خداحافظ", exact: true }),
+  ).toHaveAttribute("aria-pressed", "false");
+  await sheet.getByRole("button", { name: "حذف", exact: true }).click();
+  await expect
+    .poll(() => videoOf(saved.at(-1)?.document)?.cuts?.length ?? 0)
+    .toBe(1);
+});
+
+test("the hesitation sound is suggested and ticked", async ({ page }) => {
+  const { saved } = await openCaptioned(page);
+  const sheet = await openText(page, "تپق‌ها و تکرارها");
   await expect(
     sheet.getByRole("checkbox", { name: /صداهای اضافه/ }),
   ).toBeChecked();
