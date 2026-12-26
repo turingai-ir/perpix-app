@@ -4,6 +4,7 @@ import { captionPreview } from "../objects/caption/caption-preview";
 import { punchScaleAt, shownPoseAt } from "../model/animation/shown-pose";
 import type { Background } from "../model/background";
 import type { LiveObjectOverride } from "../model/canvas-geometry";
+import { clipMediaAt } from "../model/skips";
 import { isVisibleAt } from "../model/timeline";
 import { paintOf } from "../objects/painters";
 import type { DesignObject } from "../objects/registry";
@@ -15,6 +16,7 @@ import {
 } from "../objects/video/video-display";
 import { prepareCaptionGaps } from "../model/caption-gaps";
 import { createCutouts } from "./pixi-cutout";
+import { captionImageAt } from "../objects/caption/caption-painter";
 import { shownCaption } from "../objects/caption/highlight/overlay";
 
 interface ObjectEntry {
@@ -25,8 +27,8 @@ interface ObjectEntry {
   /** What the texture is uploaded from: `canvas`, or for a video the `<video>` element that plays it. */
   resource: HTMLCanvasElement | HTMLVideoElement;
   appearanceKey: string;
-  /** What a caption's picture was made from: a new template or new words ask for a new picture. */
-  captionLook: readonly [unknown, unknown] | null;
+  /** What a caption's picture was made from: a new template, words, or offset asks for a new picture. */
+  captionLook: readonly [unknown, unknown, number] | null;
   /** The fonts and pictures that were drawable when its picture was made. */
   fonts: number;
   lastCaptionMs: number;
@@ -36,13 +38,15 @@ interface ObjectEntry {
 const captionLookOf = (object: DesignObject) => {
   if (object.kind !== "caption") return null;
   const { template, words } = shownCaption(object);
-  return [template, words] as const;
+  return [template, words, object.offset] as const;
 };
 
 const sameLook = (
   a: ObjectEntry["captionLook"],
   b: ObjectEntry["captionLook"],
-) => a === b || (a !== null && b !== null && a[0] === b[0] && a[1] === b[1]);
+) =>
+  a === b ||
+  (a !== null && b !== null && a[0] === b[0] && a[1] === b[1] && a[2] === b[2]);
 
 export interface PixiSurfaceRenderer {
   render: (
@@ -182,7 +186,7 @@ export async function createPixiSurfaceRenderer(
   const disposeEntry = (entry: ObjectEntry) => {
     app.stage.removeChild(entry.sprite);
     entry.sprite.destroy({ texture: true, textureSource: true });
-    if (entry.kind !== "video") {
+    if (entry.kind !== "video" && entry.kind !== "caption") {
       entry.canvas.width = 0;
       entry.canvas.height = 0;
     }
@@ -226,12 +230,15 @@ export async function createPixiSurfaceRenderer(
       }
 
       if (!entry) {
-        const objCanvas =
-          object.kind === "video"
-            ? displayCanvas(object.id)
-            : document.createElement("canvas");
-        if (object.kind !== "video") {
+        const ownsCanvas = object.kind !== "video" && object.kind !== "caption";
+        let objCanvas: HTMLCanvasElement;
+        if (object.kind === "video") {
+          objCanvas = displayCanvas(object.id);
+        } else if (ownsCanvas) {
+          objCanvas = document.createElement("canvas");
           paintOffscreenObject(objCanvas, object, 0, Math.max(1, scale));
+        } else {
+          objCanvas = captionImageAt(object, 0);
         }
         const resource =
           object.kind === "video" ? displaySource(object.id) : objCanvas;
@@ -333,9 +340,9 @@ export async function createPixiSurfaceRenderer(
             syncSource(entry);
           } else if (videoChanged) syncSource(entry);
         } else if (object.kind === "caption") {
-          const asked = Math.round(time * 1000);
+          const asked = Math.round(clipMediaAt(object, time) * 1000);
           const { stepMs } = captionPreview;
-          // Same step as the caption picture itself: between steps nothing is copied or uploaded again.
+          // Same step and media clock as the caption picture itself: between steps nothing is copied or uploaded again.
           const timeMs =
             stepMs > 0 ? Math.floor(asked / stepMs) * stepMs : asked;
           // A font that became drawable since the picture was made: it is drawn again, at the same time.
@@ -345,12 +352,8 @@ export async function createPixiSurfaceRenderer(
           }
           if (entry.lastCaptionMs !== timeMs) {
             entry.lastCaptionMs = timeMs;
-            paintOffscreenObject(
-              entry.canvas,
-              object,
-              time,
-              Math.max(1, scale),
-            );
+            // Upload straight from the cached offscreen caption canvas with no intermediate copy.
+            entry.resource = captionImageAt(object, time);
             syncSource(entry);
           }
         }

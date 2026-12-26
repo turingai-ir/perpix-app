@@ -1,14 +1,17 @@
 import { useMemo, useRef, useState } from "react";
 import { CheckIcon, Trash2Icon } from "@animateicons/react/lucide";
 
-import { CaptionPreview } from "@perpix/caption-renderer/react";
+import {
+  CaptionPreview,
+  type CaptionPreviewHandle,
+} from "@perpix/caption-renderer/react";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionPreset } from "../presets/preset";
 import { previewTemplate, type sampleOf } from "../caption-style";
-import { usePreviewTime } from "./use-preview-time";
+import { usePreviewClock } from "./use-preview-time";
 
 export const PRESET_CARD_WIDTH = 152;
 /** Taller render frame so 1080px-referenced fonts scale to readable portrait proportions, cropped at center. */
@@ -36,12 +39,15 @@ export function PresetCard({
 }: PresetCardProps) {
   const { t } = useAppTranslate();
   const itemRef = useRef<HTMLLIElement>(null);
+  const previewRef = useRef<CaptionPreviewHandle>(null);
   const [hovered, setHovered] = useState(false);
   const template = useMemo(
     () => previewTemplate(preset.config),
     [preset.config],
   );
-  const timeMs = usePreviewTime(itemRef, sample.timeMs, durationMs, hovered);
+  usePreviewClock(itemRef, sample.timeMs, durationMs, hovered, (nextMs) => {
+    previewRef.current?.setTime(nextMs);
+  });
   return (
     <li ref={itemRef} className="relative">
       <Card
@@ -66,9 +72,10 @@ export function PresetCard({
         <span className="flex w-full items-center justify-center rounded-control bg-muted/60 py-2">
           <span className="flex h-28 items-center justify-center overflow-hidden rounded-control">
             <CaptionPreview
+              ref={previewRef}
               template={template}
               words={sample.words}
-              timeMs={timeMs}
+              timeMs={sample.timeMs}
               width={PRESET_CARD_WIDTH}
               height={PRESET_RENDER_HEIGHT}
               mode="2d"

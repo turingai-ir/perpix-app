@@ -27,7 +27,7 @@ interface Drawing {
   /** The gap the layout is held to, as a string: another one is a new layout and a new picture. */
   gapKey: string;
   /** The picture of the last moment asked for: scene and hit draws, and a redraw for another object, ask again. */
-  last: { timeMs: number; image: CanvasImageSource } | null;
+  last: { timeMs: number; image: HTMLCanvasElement } | null;
 }
 
 /**
@@ -82,7 +82,7 @@ const drawingFor = (object: CaptionObject): Drawing => {
   return drawing;
 };
 
-const imageAt = (drawing: Drawing, asked: number): CanvasImageSource => {
+const imageAt = (drawing: Drawing, asked: number): HTMLCanvasElement => {
   const { pixelRatio, stepMs, light } = captionPreview;
   drawing.captions.setLight(light);
   if (drawing.pixelRatio !== pixelRatio) {
@@ -99,6 +99,12 @@ const imageAt = (drawing: Drawing, asked: number): CanvasImageSource => {
   }
   return drawing.last.image;
 };
+
+/** Returns the cached offscreen canvas for `object` at `time`, letting PixiJS upload it directly without a copy. */
+export const captionImageAt = (
+  object: CaptionObject,
+  time: number,
+): HTMLCanvasElement => imageAt(drawingOf(object), clipMediaAt(object, time) * 1000);
 
 export const captionActivePage = (
   object: CaptionObject,

@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 /** Throttled frame interval (~30fps) so visible gallery cards animate smoothly without heating phones. */
 const MIN_FRAME_MS = 33;
@@ -9,6 +9,7 @@ const listeners = new Set<TickListener>();
 let rafId = 0;
 let lastNow = 0;
 let lastEmit = 0;
+let listeningVisibility = false;
 
 const stopClock = () => {
   if (rafId !== 0) {
@@ -17,13 +18,25 @@ const stopClock = () => {
   }
 };
 
+const startClock = () => {
+  if (rafId !== 0 || listeners.size === 0 || document.hidden) return;
+  lastNow = performance.now();
+  lastEmit = lastNow;
+  rafId = requestAnimationFrame(tickClock);
+};
+
+const onVisibilityChange = () => {
+  if (document.hidden) stopClock();
+  else startClock();
+};
+
 const tickClock = (now: number) => {
-  if (listeners.size === 0) {
+  if (listeners.size === 0 || document.hidden) {
     rafId = 0;
     return;
   }
   const sinceEmit = now - lastEmit;
-  if (!document.hidden && sinceEmit >= MIN_FRAME_MS) {
+  if (sinceEmit >= MIN_FRAME_MS) {
     const delta = Math.min(200, Math.max(0, now - lastNow));
     lastNow = now;
     lastEmit = now;
@@ -34,14 +47,20 @@ const tickClock = (now: number) => {
 
 const subscribeClock = (listener: TickListener): (() => void) => {
   listeners.add(listener);
-  if (rafId === 0) {
-    lastNow = performance.now();
-    lastEmit = lastNow;
-    rafId = requestAnimationFrame(tickClock);
+  if (!listeningVisibility && typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    listeningVisibility = true;
   }
+  startClock();
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) stopClock();
+    if (listeners.size === 0) {
+      stopClock();
+      if (listeningVisibility && typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+        listeningVisibility = false;
+      }
+    }
   };
 };
 
@@ -66,18 +85,22 @@ export const previewTimeAt = (
 };
 
 /**
- * Advances a preview card's playback time on a shared ~30fps clock while visible
- * (or hovered in lite mode), resting on `staticTimeMs` when off-screen or when
- * reduced motion is preferred.
+ * Drives a preview card's playback time directly via `onTick` on a shared ~30fps
+ * clock (no per-frame React state updates) while visible or hovered in lite mode,
+ * resting on `staticTimeMs` when off-screen, hidden, or when reduced motion is preferred.
  */
-export function usePreviewTime(
+export function usePreviewClock(
   targetRef: RefObject<HTMLElement | null>,
   staticTimeMs: number,
   durationMs: number,
   hovered: boolean,
-): number {
+  onTick: (timeMs: number) => void,
+): void {
   const [inView, setInView] = useState(false);
-  const [elapsedMs, setElapsedMs] = useState(0);
+  const tickRef = useRef(onTick);
+  useEffect(() => {
+    tickRef.current = onTick;
+  });
 
   useEffect(() => {
     const node = targetRef.current;
@@ -98,15 +121,14 @@ export function usePreviewTime(
     (hovered || (inView && !isLiteFx()));
 
   useEffect(() => {
-    if (!shouldPlay) return;
+    if (!shouldPlay) {
+      tickRef.current(staticTimeMs);
+      return;
+    }
     let elapsed = 0;
     return subscribeClock((deltaMs) => {
       elapsed += deltaMs;
-      setElapsedMs(elapsed);
+      tickRef.current(previewTimeAt(staticTimeMs, elapsed, durationMs));
     });
-  }, [shouldPlay]);
-
-  return shouldPlay
-    ? previewTimeAt(staticTimeMs, elapsedMs, durationMs)
-    : staticTimeMs;
+  }, [shouldPlay, staticTimeMs, durationMs]);
 }

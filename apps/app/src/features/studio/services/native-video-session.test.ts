@@ -145,6 +145,19 @@ describe("NativeVideoSession", () => {
     session.dispose();
   });
 
+  it("resolves a pending seek when disposed before seeked fires", async () => {
+    const target = {
+      width: 0,
+      height: 0,
+      getContext: () => ({ drawImage: vi.fn() }),
+    } as unknown as HTMLCanvasElement;
+    const session = new NativeVideoSession(new Blob(["x"]), target, vi.fn());
+
+    const seekPromise = session.seek(4.2);
+    session.dispose();
+    await expect(seekPromise).resolves.toBeUndefined();
+  });
+
   it("does not reset currentTime on play ticks while video is still seeking", async () => {
     const target = {
       width: 0,

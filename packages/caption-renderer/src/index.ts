@@ -14,3 +14,4 @@ export * from "./display-list";
 export * from "./canvas-executor";
 export * from "./gap-fade";
 export { GAP_FADE, REELS_SAFE, type PageGap } from "./page-layout";
+export { clearMeasureCache } from "./text-measure";

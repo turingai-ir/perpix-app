@@ -10,9 +10,20 @@ let context:
   | OffscreenCanvasRenderingContext2D
   | null = null;
 
+const MAX_CACHE = 4096;
+const widthCache = new Map<string, number>();
+
+/** Clears measured glyph widths after fonts finish loading or change. */
+export const clearMeasureCache = () => {
+  widthCache.clear();
+};
+
 /** Measures with a canvas of the page, or of a worker. */
 export const canvasTextMeasure: MeasureText = (text, font, direction) => {
   if (!text) return 0;
+  const key = `${direction}\0${font}\0${text}`;
+  const cached = widthCache.get(key);
+  if (cached !== undefined) return cached;
   if (!context) {
     const canvas =
       typeof document === "undefined"
@@ -26,5 +37,8 @@ export const canvasTextMeasure: MeasureText = (text, font, direction) => {
   if (!context) return 0;
   context.font = font;
   context.direction = direction;
-  return context.measureText(text).width;
+  const width = context.measureText(text).width;
+  if (widthCache.size >= MAX_CACHE) widthCache.clear();
+  widthCache.set(key, width);
+  return width;
 };

@@ -325,23 +325,33 @@ export const prepareDecoration = (
     case "sparkle": {
       const count = Math.max(1, Math.round(decoration.count));
       const seed = g.seedIndex * 13 + 5;
+      const popCommand: Command = { op: "pop" };
       const stars = Array.from({ length: count }, (_, i) => {
         const outer = h * (0.1 + 0.1 * (seeded(seed, i, 3) * 0.5 + 0.5));
+        const starCommand: Command = {
+          op: "star",
+          points: 4,
+          inner: outer * 0.3,
+          outer,
+          fill: color,
+        };
         return {
           x: seeded(seed, i, 1) * (w / 2 + 0.3 * h),
           y: seeded(seed, i, 2) * h * 0.85,
-          outer,
+          starCommand,
         };
       });
       return {
         layer: "above",
-        draw: (on, _progress, timeMs) =>
-          stars.flatMap((star, i): Command[] => {
+        draw: (on, _progress, timeMs) => {
+          const commands: Command[] = [];
+          for (let i = 0; i < stars.length; i++) {
+            const star = stars[i]!;
             const elapsed = timeMs - g.startMs - i * 45;
             const cycle = elapsed < 650 ? elapsed : (elapsed - 650) % 1100;
             const life = clamp01(cycle / 650);
             const grow = Math.sin(Math.PI * life);
-            return [
+            commands.push(
               {
                 op: "push",
                 x: star.x,
@@ -351,16 +361,12 @@ export const prepareDecoration = (
                 rotation: life * 120,
                 opacity: on && life > 0 && life < 1 ? 1 : 0,
               },
-              {
-                op: "star",
-                points: 4,
-                inner: star.outer * 0.3,
-                outer: star.outer,
-                fill: color,
-              },
-              { op: "pop" },
-            ];
-          }),
+              star.starCommand,
+              popCommand,
+            );
+          }
+          return commands;
+        },
       };
     }
     case "progress":

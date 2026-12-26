@@ -41,10 +41,20 @@ export const clearCanvasPool = () => {
   for (const key of Object.keys(spare)) delete spare[key];
 };
 
+const SPARE_LIMIT = 2;
+const MAX_POOL_KEYS = 8;
+
 const giveCanvas = (canvas: Surface, width: number, height: number) => {
   const key = `${width}x${height}`;
-  const list = (spare[key] ??= []);
-  if (list.length < 4) list.push(canvas);
+  let list = spare[key];
+  if (!list) {
+    const keys = Object.keys(spare);
+    if (keys.length >= MAX_POOL_KEYS && keys[0]) {
+      delete spare[keys[0]];
+    }
+    list = spare[key] = [];
+  }
+  if (list.length < SPARE_LIMIT) list.push(canvas);
 };
 
 const applyStroke = (ctx: Ctx, stroke: Stroke) => {
@@ -147,13 +157,14 @@ const drawText = (
 const resample = (
   source: CanvasImageSource,
   size: { w: number; h: number },
-): CanvasImageSource => {
-  const canvas = makeCanvas(size.w, size.h);
+): Surface => {
+  const canvas = takeCanvas(size.w, size.h);
   const target = canvas.getContext("2d") as Ctx;
+  target.clearRect(0, 0, size.w, size.h);
   target.imageSmoothingEnabled = true;
   target.imageSmoothingQuality = "high";
   target.drawImage(source, 0, 0, size.w, size.h);
-  return canvas as CanvasImageSource;
+  return canvas;
 };
 
 const supportsFilter = (ctx: Ctx) => "filter" in ctx;
@@ -190,13 +201,27 @@ const drawBlurredByScaling = (
     });
   }
   let from: CanvasImageSource = source;
-  for (let i = 1; i < sizes.length; i++) from = resample(from, sizes[i]);
-  for (let i = sizes.length - 2; i >= 1; i--) from = resample(from, sizes[i]);
+  let borrowed: { canvas: Surface; w: number; h: number } | undefined;
+  for (let i = 1; i < sizes.length; i++) {
+    const nextSize = sizes[i]!;
+    const next = resample(from, nextSize);
+    if (borrowed) giveCanvas(borrowed.canvas, borrowed.w, borrowed.h);
+    borrowed = { canvas: next, w: nextSize.w, h: nextSize.h };
+    from = next as CanvasImageSource;
+  }
+  for (let i = sizes.length - 2; i >= 1; i--) {
+    const nextSize = sizes[i]!;
+    const next = resample(from, nextSize);
+    if (borrowed) giveCanvas(borrowed.canvas, borrowed.w, borrowed.h);
+    borrowed = { canvas: next, w: nextSize.w, h: nextSize.h };
+    from = next as CanvasImageSource;
+  }
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(from, x, y, width, height);
   ctx.restore();
+  if (borrowed) giveCanvas(borrowed.canvas, borrowed.w, borrowed.h);
 };
 
 const drawBlurred = (

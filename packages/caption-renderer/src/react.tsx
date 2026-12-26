@@ -1,11 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import { executeCommands } from "./canvas-executor";
 import { captionFamilies, ensureCaptionFont } from "./fonts";
 import { CaptionRenderer } from "./renderer";
 import type { CaptionTemplate } from "./template";
 import type { CaptionWord } from "./words";
 
+export interface CaptionPreviewHandle {
+  /** Redraws directly at `timeMs` without triggering a React re-render. */
+  setTime: (timeMs: number) => void;
+}
+
 interface CaptionPreviewProps {
+  ref?: Ref<CaptionPreviewHandle>;
   template: CaptionTemplate;
   words: readonly CaptionWord[];
   timeMs: number;
@@ -21,6 +27,7 @@ interface CaptionPreviewProps {
 
 /** The caption at one moment, drawn with the shared renderer and displayed via PixiJS (with 2D fallback). */
 export function CaptionPreview({
+  ref,
   template,
   words,
   timeMs,
@@ -36,6 +43,18 @@ export function CaptionPreview({
   const backgroundRef = useRef<string | null>(background);
   const presentRef = useRef<() => void>(() => {});
   const timeRef = useRef(timeMs);
+  const drawRef = useRef<(ms: number) => void>(() => {});
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      setTime: (ms: number) => {
+        timeRef.current = ms;
+        drawRef.current(ms);
+      },
+    }),
+    [],
+  );
 
   useEffect(() => {
     const host = hostRef.current;
@@ -48,8 +67,8 @@ export function CaptionPreview({
     display.style.display = "block";
     host.appendChild(display);
 
-    // The caption is drawn here, and `display` shows it, by PixiJS or by a plain copy.
-    const surface = document.createElement("canvas");
+    // In 2D mode draw straight onto `display` to avoid a second canvas allocation and per-frame blit.
+    const surface = mode === "2d" ? display : document.createElement("canvas");
     surface.width = width;
     surface.height = height;
     const captionRenderer = new CaptionRenderer(template);
@@ -60,16 +79,8 @@ export function CaptionPreview({
     let cancelled = false;
     let disposePixi: (() => void) | null = null;
 
-    const paint2d = () => {
-      const ctx = display.getContext("2d");
-      if (!ctx) return;
-      ctx.clearRect(0, 0, width, height);
-      ctx.drawImage(surface, 0, 0, width, height);
-    };
-
-    presentRef.current = paint2d;
-
     if (mode === "2d") {
+      presentRef.current = () => {};
       return () => {
         cancelled = true;
         presentRef.current = () => {};
@@ -79,6 +90,15 @@ export function CaptionPreview({
         display.remove();
       };
     }
+
+    const paint2d = () => {
+      const ctx = display.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(surface, 0, 0, width, height);
+    };
+
+    presentRef.current = paint2d;
 
     void import("pixi.js")
       .then(async ({ Application, ImageSource, Sprite, Texture }) => {
@@ -129,9 +149,9 @@ export function CaptionPreview({
       surfaceRef.current = null;
       display.remove();
     };
-    // The surface is rebuilt only when its size or backdrop changes.
+    // The surface is rebuilt only when its size, backdrop or rendering mode changes.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, height, background]);
+  }, [width, height, background, mode]);
 
   const drawAt = (ms: number) => {
     const surface = surfaceRef.current;
@@ -147,6 +167,7 @@ export function CaptionPreview({
     }
     presentRef.current();
   };
+  drawRef.current = drawAt;
 
   const families = captionFamilies(template).join("|");
   useEffect(() => {

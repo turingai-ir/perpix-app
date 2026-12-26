@@ -1,3 +1,5 @@
+import { clearMeasureCache } from "@perpix/caption-renderer";
+
 /**
  * The fonts a user brought, made drawable. A font is added to the page's (or the worker's) font set under its
  * family; a caption then draws with it like with any font. It has no React and no page-only calls, so the editor
@@ -43,6 +45,7 @@ export async function registerFont(
     return false;
   }
   registered.add(family);
+  clearMeasureCache();
   epoch += 1;
   listeners.forEach((listener) => listener());
   return true;

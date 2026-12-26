@@ -37,6 +37,8 @@ export class NativeVideoSession implements PreviewSession {
   private following = false;
   private frameHandle = 0;
   private seekToken = 0;
+  private cancelSeek: (() => void) | null = null;
+  private playSeekToken = 0;
   /** The element was handed over to be shown. */
   private shown = false;
   private firstFrameTimer: ReturnType<typeof setTimeout> | undefined;
@@ -92,6 +94,8 @@ export class NativeVideoSession implements PreviewSession {
   /** The element cannot play this file: the editor hands it to the frame decoder, which is worth knowing. */
   private fail() {
     if (this.disposed) return;
+    this.cancelSeek?.();
+    this.cancelSeek = null;
     this.onEvent({ type: "fallback" });
     this.onError();
   }
@@ -144,16 +148,32 @@ export class NativeVideoSession implements PreviewSession {
     if (this.disposed) return;
     if (this.playing) this.stop();
     const { video } = this;
-    if (Math.abs(video.currentTime - time) < 0.001 && video.readyState >= 2) {
+    this.cancelSeek?.();
+    this.cancelSeek = null;
+    const token = ++this.seekToken;
+    const before = video.currentTime;
+    if (Math.abs(before - time) < 0.001 && video.readyState >= 2) {
       this.draw();
       return;
     }
-    const token = ++this.seekToken;
     await new Promise<void>((resolve) => {
-      video.addEventListener("seeked", () => resolve(), { once: true });
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        video.removeEventListener?.("seeked", finish);
+        if (this.cancelSeek === finish) this.cancelSeek = null;
+        resolve();
+      };
+      this.cancelSeek = finish;
+      video.addEventListener("seeked", finish, { once: true });
       video.currentTime = time;
+      // Browser clamped currentTime to the exact same position, so no `seeked` event may fire.
+      if (Math.abs(video.currentTime - before) < 0.001 && video.readyState >= 2) {
+        finish();
+      }
     });
-    if (token === this.seekToken) this.draw();
+    if (token === this.seekToken && !this.disposed) this.draw();
   }
 
   /** Called on every tick of the playhead with the clock's time in the video: one step of following it. */
@@ -182,9 +202,14 @@ export class NativeVideoSession implements PreviewSession {
     }
     if (step.kind === "seek") {
       if (!first) this.onEvent({ type: "resync" });
+      const playSeek = ++this.playSeekToken;
       video.addEventListener(
         "seeked",
-        () => this.follower.seekDone(performance.now()),
+        () => {
+          if (playSeek === this.playSeekToken && !this.disposed) {
+            this.follower.seekDone(performance.now());
+          }
+        },
         { once: true },
       );
       video.currentTime = step.to;
@@ -212,6 +237,9 @@ export class NativeVideoSession implements PreviewSession {
 
   dispose() {
     this.disposed = true;
+    this.cancelSeek?.();
+    this.cancelSeek = null;
+    this.playSeekToken++;
     this.stop();
     clearTimeout(this.firstFrameTimer);
     if (this.frameHandle) this.video.cancelVideoFrameCallback(this.frameHandle);

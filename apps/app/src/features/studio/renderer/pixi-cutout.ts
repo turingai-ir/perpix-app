@@ -67,6 +67,8 @@ export function createCutouts(
       picturesChanged: boolean,
     ) => {
       const wanted = new Set<string>();
+      const byId = new Map<string, DesignObject>();
+      for (const object of objects) byId.set(object.id, object);
       for (const object of objects) {
         // A caption leaves a gap in its words instead of being covered by the subject.
         const behindId = behindOf(object)?.videoId;
@@ -75,7 +77,7 @@ export function createCutouts(
         const video = spriteOf(behindId);
         const frame = frameOf(behindId);
         const matte = videoMatte(behindId);
-        const videoObject = objects.find((o) => o.id === behindId);
+        const videoObject = byId.get(behindId);
         if (!owner || !video || !frame || !videoObject) continue;
         wanted.add(object.id);
         const layer = layerFor(object.id);
@@ -88,11 +90,13 @@ export function createCutouts(
         if (picturesChanged || layer.canvas.width <= 1) {
           const width = Math.max(1, Math.round(videoObject.width * scale));
           const height = Math.max(1, Math.round(videoObject.height * scale));
-          layer.canvas.width = width;
-          layer.canvas.height = height;
-          layer.canvas
-            .getContext("2d")
-            ?.drawImage(subjectLayer(frame, matte, width, height), 0, 0);
+          if (layer.canvas.width !== width) layer.canvas.width = width;
+          if (layer.canvas.height !== height) layer.canvas.height = height;
+          const ctx = layer.canvas.getContext("2d");
+          if (ctx) {
+            ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(subjectLayer(frame, matte, width, height), 0, 0);
+          }
           layer.source.update();
         }
         layer.sprite.position.copyFrom(video.position);

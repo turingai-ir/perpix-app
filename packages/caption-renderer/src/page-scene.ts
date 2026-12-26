@@ -164,9 +164,8 @@ const sceneOf = (
     const weight = roleStyle.weight ?? base.font.weight;
     const upper = roleStyle.uppercase ?? base.text.uppercase;
     const size = fontSize * (roleStyle.scale ?? 1);
-    const font = `${italic ? "italic " : ""}${weight} ${size}px ${
-      roleStyle.family ?? base.font.family
-    }`;
+    const fontFamily = roleStyle.family ?? base.font.family;
+    const font = `${italic ? "italic " : ""}${weight} ${size}px "${fontFamily}"`;
     // In a right-to-left sentence the mark after its last English word stands on the far left.
     const marks =
       rtl && !wordRtl && !goesOnLeftToRight(page.words[index + 1])

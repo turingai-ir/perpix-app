@@ -4,7 +4,11 @@ import { evaluateFrame, type FrameWordInput } from "./frame-state";
 import { buildScene, type PageScene } from "./page-scene";
 import type { PageGap } from "./page-layout";
 import { sceneCommands, type WordPosition } from "./scene-commands";
-import { canvasTextMeasure, type MeasureText } from "./text-measure";
+import {
+  canvasTextMeasure,
+  clearMeasureCache,
+  type MeasureText,
+} from "./text-measure";
 import type { CaptionTemplate } from "./template";
 import {
   buildPages,
@@ -270,10 +274,13 @@ export class CaptionRenderer {
 
   /** Forgets the laid-out words, for when something they depend on (a font) changed. */
   invalidate() {
+    clearMeasureCache();
+    this.lastAt = null;
     this.built = null;
   }
 
   destroy() {
+    this.lastAt = null;
     this.built = null;
   }
 
