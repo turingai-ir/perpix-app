@@ -7,27 +7,23 @@ import {
 } from "react";
 
 import {
-  DRAG_THRESHOLD,
   SNAP_DISTANCE,
-  clampCaptionDelta,
   hitCaptionAt,
   hitObjectAt,
-  resizeFromHandle,
-  resolveCaptionResize,
-  snapAngle,
   type HandleId,
   type LiveObjectOverride,
 } from "../model/canvas-geometry";
-import {
-  boundsOf,
-  snapBounds,
-  snapResize,
-  type Bounds,
-  type Guide,
-} from "../model/snapping";
+import { boundsOf, type Guide } from "../model/snapping";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import { captionBlockBox } from "../objects/caption/caption-painter";
 import type { DesignObject } from "../objects/registry";
+import {
+  applyDragMove,
+  applyPinchMove,
+  applyResizeMove,
+  applyRotateMove,
+  overrideChanged,
+} from "./canvas-gesture-math";
 import {
   initialOverride,
   startPinch,
@@ -309,165 +305,51 @@ export function useCanvasGesture({
       return;
     }
 
+    const canvas = { width, height };
+    const threshold = snapThreshold(event.pointerType);
+
     if (g.mode === "pinch") {
       const raw1 = pointersRef.current.get(g.pointerIds[0]);
       const raw2 = pointersRef.current.get(g.pointerIds[1]);
       if (!raw1 || !raw2) return;
-      const p1 = toCanvas(raw1.clientX, raw1.clientY);
-      const p2 = toCanvas(raw2.clientX, raw2.clientY);
-      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-      const ratio = g.baseBox.width / Math.max(g.baseBox.height, 1);
-      const rawWidth = Math.min(
-        Math.max(g.baseBox.width * (dist / g.startDist), g.minSize),
-        g.maxSize,
+      const result = applyPinchMove(
+        g,
+        toCanvas(raw1.clientX, raw1.clientY),
+        toCanvas(raw2.clientX, raw2.clientY),
+        canvas,
+        threshold,
       );
-      const rawHeight = rawWidth / ratio;
-      const cx = Math.min(
-        Math.max(g.baseBox.x + g.baseBox.width / 2 + (mid.x - g.startMid.x), 0),
-        width,
-      );
-      const cy = Math.min(
-        Math.max(
-          g.baseBox.y + g.baseBox.height / 2 + (mid.y - g.startMid.y),
-          0,
-        ),
-        height,
-      );
-      const movingBounds: Bounds = {
-        left: cx - rawWidth / 2,
-        right: cx + rawWidth / 2,
-        top: cy - rawHeight / 2,
-        bottom: cy + rawHeight / 2,
-      };
-      const snapped = snapBounds(
-        movingBounds,
-        g.targets,
-        { width, height },
-        snapThreshold(event.pointerType),
-      );
-      setGuides(snapped.guides);
-      const snappedBox = {
-        x: movingBounds.left + snapped.dx,
-        y: movingBounds.top + snapped.dy,
-        width: rawWidth,
-        height: rawHeight,
-        rotation: g.baseBox.rotation,
-      };
-      const next: LiveObjectOverride = g.captionBase
-        ? resolveCaptionResize(
-            snappedBox,
-            g.baseBox,
-            g.captionBase,
-            g.object.id,
-            g.object.rotation,
-          )
-        : {
-            id: g.object.id,
-            x: snappedBox.x + snappedBox.width / 2,
-            y: snappedBox.y + snappedBox.height / 2,
-            width: snappedBox.width,
-            height: snappedBox.height,
-            rotation: g.object.rotation,
-          };
-      g.last = next;
-      commitLive(next);
+      setGuides(result.guides);
+      g.last = result.next;
+      commitLive(result.next);
       return;
     }
 
     if (g.pointerId !== event.pointerId) return;
 
     if (g.mode === "drag") {
-      let dx = pt.x - g.startX;
-      let dy = pt.y - g.startY;
-      if (!g.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD / scale) return;
+      const result = applyDragMove(g, pt, canvas, scale, threshold);
+      if (!result) return;
       g.moved = true;
       setCursor("grabbing");
-      if (g.clampBox) {
-        ({ dx, dy } = clampCaptionDelta(dx, dy, g.clampBox, width, height));
-      }
-      const rawX = g.object.x + dx;
-      const rawY = g.object.y + dy;
-      const threshold = snapThreshold(event.pointerType);
-      const snapped = g.clampBox
-        ? snapBounds(
-            {
-              left: g.clampBox.x + dx,
-              right: g.clampBox.x + dx + g.clampBox.width,
-              top: g.clampBox.y + dy,
-              bottom: g.clampBox.y + dy + g.clampBox.height,
-            },
-            g.targets,
-            { width, height },
-            threshold,
-          )
-        : snapBounds(
-            boundsOf({ ...g.object, x: rawX, y: rawY }),
-            g.targets,
-            { width, height },
-            threshold,
-          );
-      setGuides(snapped.guides);
-      const next: LiveObjectOverride = {
-        ...g.last,
-        x: rawX + snapped.dx,
-        y: rawY + snapped.dy,
-      };
-      g.last = next;
-      commitLive(next);
+      setGuides(result.guides);
+      g.last = result.next;
+      commitLive(result.next);
       return;
     }
 
     if (g.mode === "rotate") {
-      const angle =
-        (Math.atan2(pt.y - g.object.y, pt.x - g.object.x) * 180) / Math.PI;
-      const next: LiveObjectOverride = {
-        ...g.last,
-        rotation: snapAngle(g.baseRotation + (angle - g.startAngle)),
-      };
+      const next = applyRotateMove(g, pt);
       g.last = next;
       commitLive(next);
       return;
     }
 
     if (g.mode === "resize") {
-      const raw = resizeFromHandle(
-        g.baseBox,
-        g.handle,
-        pt.x - g.startX,
-        pt.y - g.startY,
-        g.minSize,
-        g.maxSize,
-        g.keepRatio,
-      );
-      const snapped = snapResize(
-        g.baseBox,
-        raw,
-        g.keepRatio,
-        g.targets,
-        { width, height },
-        snapThreshold(event.pointerType),
-      );
-      setGuides(snapped.guides);
-
-      const next: LiveObjectOverride = g.captionBase
-        ? resolveCaptionResize(
-            snapped.box,
-            g.baseBox,
-            g.captionBase,
-            g.object.id,
-            g.object.rotation,
-          )
-        : {
-            id: g.object.id,
-            x: snapped.box.x + snapped.box.width / 2,
-            y: snapped.box.y + snapped.box.height / 2,
-            width: snapped.box.width,
-            height: snapped.box.height,
-            rotation: g.object.rotation,
-          };
-      g.last = next;
-      commitLive(next);
+      const result = applyResizeMove(g, pt, canvas, threshold);
+      setGuides(result.guides);
+      g.last = result.next;
+      commitLive(result.next);
     }
   };
 
@@ -487,14 +369,8 @@ export function useCanvasGesture({
     commitLive(null);
 
     // A handle pressed and let go without moving is not an edit: it must not leave a step in the history.
-    const changed =
-      g.last.x !== g.object.x ||
-      g.last.y !== g.object.y ||
-      g.last.width !== g.object.width ||
-      g.last.height !== g.object.height ||
-      g.last.rotation !== g.object.rotation;
     if (g.mode !== "drag" || g.moved) {
-      if (!changed) return;
+      if (!overrideChanged(g.object, g.last)) return;
       onObjectChange({
         ...g.object,
         x: g.last.x,

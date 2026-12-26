@@ -2,13 +2,12 @@ import {
   memo,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
 
 import { SearchIcon } from "@animateicons/react/lucide";
-import { captionDirection, type CaptionWord } from "@perpix/caption-renderer";
+import { type CaptionWord } from "@perpix/caption-renderer";
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
 import { toast } from "@perpix/ui/components/toast";
@@ -21,11 +20,9 @@ import { useKeyboardViewport } from "@/shared/hooks/use-keyboard-viewport";
 import type { Playhead } from "../../hooks/use-playhead";
 import { formatTime } from "../../model/timeline";
 import type { CaptionHighlight, CaptionObject } from "./caption-model";
-import { audibleWords } from "./audible-words";
 import { CaptionWordTools } from "./caption-word-tools";
 import {
   nudgeWord,
-  phraseRanges,
   removeWord,
   setWordEmoji,
   setWordEmphasis,
@@ -33,13 +30,12 @@ import {
   wordDesignTime,
   wordsAsPlayed,
 } from "./caption-words";
-import { wordCorrections } from "./dictionary/corrections";
-import { overlayWords } from "./highlight/overlay";
-import { cleanCaptionWords, normalizeSearch } from "./persian-cleanup";
+import { cleanCaptionWords } from "./persian-cleanup";
 import { downloadSrt } from "./subtitle-files";
-import { suggestTerms, type TermSuggestion } from "./dictionary/dictionary";
 import { DictionaryPanel } from "./dictionary/dictionary-panel";
 import { SuggestionsPanel } from "./dictionary/suggestions-panel";
+import { useCaptionDictionaryOffer } from "./use-caption-dictionary-offer";
+import { useCaptionWordSearch } from "./use-caption-word-search";
 import { WordEditor } from "./word-editor";
 
 interface WordChipProps {
@@ -110,16 +106,11 @@ export function CaptionEditPanel({
   const { t } = useAppTranslate();
   const keyboard = useKeyboardViewport();
   const [picked, setPicked] = useState(0);
-  const [query, setQuery] = useState("");
   const selected = Math.min(picked, Math.max(0, words.length - 1));
-  const phrases = useMemo(() => phraseRanges(words), [words]);
   const latest = useRef(words);
   const listRef = useRef<HTMLOListElement>(null);
   const [managing, setManaging] = useState(false);
   const [downloading, setDownloading] = useState(false);
-  const [suggestions, setSuggestions] = useState<TermSuggestion[]>([]);
-  // What the words said when the panel opened, to find what the user corrected.
-  const opened = useRef<string[]>([]);
   useLayoutEffect(() => {
     latest.current = words;
   }, [words]);
@@ -127,27 +118,18 @@ export function CaptionEditPanel({
     latest.current = next;
     onChange(next);
   };
-  const displayWords = useMemo(
-    () => overlayWords(words, highlight),
-    [words, highlight],
-  );
-  // The chips are the user's words: they run the caption's way, not the interface's.
-  const direction = captionDirection(words.map((item) => item.text));
-  const needle = normalizeSearch(query);
-  const visiblePhrases = useMemo(() => {
-    if (!needle) return phrases;
-    return phrases.filter(({ from, to }) =>
-      displayWords
-        .slice(from, to)
-        .some((item) => normalizeSearch(item.text).includes(needle)),
-    );
-  }, [phrases, displayWords, needle]);
+  const {
+    query,
+    setQuery,
+    needle,
+    displayWords,
+    direction,
+    visiblePhrases,
+    heard,
+  } = useCaptionWordSearch(words, highlight, caption?.skips);
+  const { suggestions, clearSuggestions, offerTerms } =
+    useCaptionDictionaryOffer(open, latest);
   const word = displayWords[selected];
-  const skips = caption?.skips;
-  const heard = useMemo(
-    () => new Set(audibleWords([...words], skips)),
-    [words, skips],
-  );
 
   const seekWord = (index: number, startPlaying = false) => {
     const target = words[index];
@@ -165,10 +147,6 @@ export function CaptionEditPanel({
   useEffect(() => {
     if (!open && playhead?.playing) playhead.pause();
   }, [open, playhead]);
-
-  useEffect(() => {
-    if (open) opened.current = latest.current.map((item) => item.text);
-  }, [open]);
 
   const cleanText = () => {
     const { words: next, changed } = cleanCaptionWords(latest.current);
@@ -197,21 +175,6 @@ export function CaptionEditPanel({
       toast.error(t("features.studio.caption.downloadFailed"));
     } finally {
       setDownloading(false);
-    }
-  };
-
-  /** After the user is done: ask which of the corrections are terms worth keeping. A failed ask is not shown. */
-  const offerTerms = async () => {
-    const corrections = wordCorrections(
-      opened.current,
-      latest.current.map((item) => item.text),
-    );
-    opened.current = latest.current.map((item) => item.text);
-    if (corrections.length === 0) return;
-    try {
-      setSuggestions(await suggestTerms(corrections));
-    } catch {
-      setSuggestions([]);
     }
   };
 
@@ -346,7 +309,7 @@ export function CaptionEditPanel({
       <DictionaryPanel open={managing} onOpenChange={setManaging} />
       <SuggestionsPanel
         suggestions={suggestions}
-        onClose={() => setSuggestions([])}
+        onClose={clearSuggestions}
       />
     </>
   );
