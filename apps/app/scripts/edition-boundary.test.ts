@@ -19,6 +19,7 @@ const ALLOWED = {
     "features/app-layout/components/sidebar/navigation.tsx",
     "features/app-layout/components/sidebar/plan-card.tsx",
     "features/app-layout/model/phone-places.ts",
+    "features/auth/components/login-shell.tsx",
     "features/pricing/components/pricing.tsx",
     "features/pricing/hooks/use-paid-plans.ts",
     "features/user/components/profile-tabs.tsx",

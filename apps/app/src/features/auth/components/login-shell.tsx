@@ -1,6 +1,14 @@
+import { edition } from "#edition";
 import type { PropsWithChildren } from "react";
-import { CameraIcon, FilmIcon } from "@animateicons/react/lucide";
+import { Link } from "react-router";
+import {
+  CameraIcon,
+  FilmIcon,
+  TerminalIcon,
+  WandSparklesIcon,
+} from "@animateicons/react/lucide";
 
+import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { LegalLink, SUPPORT_EMAIL, supportMailto } from "@/features/legal";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -44,6 +52,12 @@ export default function LoginShell({
   celebrating = false,
 }: LoginShellProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const hasGeneration = edition.sidebar.some(
+    (item) => item.href === APP_ROUTES_KEY.generation.image.path,
+  );
+  const hasApi = edition.sidebar.some(
+    (item) => item.href === APP_ROUTES_KEY.developers.path,
+  );
 
   return (
     <main className={PAGE_CLASS}>
@@ -91,17 +105,38 @@ export default function LoginShell({
               </span>
             </h1>
             <p className="mt-4.5 max-w-105 text-headline leading-loose text-muted-foreground max-md:hidden">
-              {t("pages.auth.login.visual.description")}
+              {t(
+                hasGeneration
+                  ? "pages.auth.login.visual.description"
+                  : "pages.auth.login.visual.descriptionStudio",
+              )}
             </p>
-            <div className="mt-6 flex items-center gap-5.5 text-xs text-foreground/85 max-md:hidden [&_span]:inline-flex [&_span]:items-center [&_span]:gap-2 [&_svg]:text-primary">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs text-foreground/85 max-md:hidden [&_a]:inline-flex [&_a]:items-center [&_a]:gap-2 [&_span]:inline-flex [&_span]:items-center [&_span]:gap-2 [&_svg]:text-primary">
               <span>
-                <CameraIcon size={16} aria-hidden="true" />
-                {t("pages.auth.login.visual.image")}
+                <WandSparklesIcon size={16} aria-hidden="true" />
+                {t("pages.auth.login.visual.subtitles")}
               </span>
-              <span>
-                <FilmIcon size={16} aria-hidden="true" />
-                {t("pages.auth.login.visual.video")}
-              </span>
+              {hasGeneration ? (
+                <>
+                  <span>
+                    <CameraIcon size={16} aria-hidden="true" />
+                    {t("pages.auth.login.visual.image")}
+                  </span>
+                  <span>
+                    <FilmIcon size={16} aria-hidden="true" />
+                    {t("pages.auth.login.visual.video")}
+                  </span>
+                </>
+              ) : null}
+              {hasApi ? (
+                <Link
+                  to={APP_ROUTES_KEY.apiShowcase.path}
+                  className="rounded-control font-medium text-primary underline-offset-4 focus-ring hover:underline"
+                >
+                  <TerminalIcon size={16} aria-hidden="true" />
+                  {t("pages.auth.login.visual.apiLink")}
+                </Link>
+              ) : null}
             </div>
           </div>
         </section>
@@ -116,6 +151,14 @@ export default function LoginShell({
               ROOMY_ONLY,
             )}
           >
+            {hasApi ? (
+              <Link
+                to={APP_ROUTES_KEY.apiShowcase.path}
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("pages.auth.login.visual.apiLink")}
+              </Link>
+            ) : null}
             <LegalLink
               document="terms"
               className="underline-offset-4 hover:text-foreground hover:underline"

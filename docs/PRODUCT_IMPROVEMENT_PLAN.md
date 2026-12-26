@@ -60,9 +60,9 @@
 - [~] **تأخیر `600ms` پس از ورود (`login-page.tsx`):** عمداً حفظ شد؛ چون نمایش موقت `[data-auth-celebration]` («ورود تأیید شد») در `auth-login.spec.ts` صریحاً تست و قفل شده است.
 - [x] **لینک قوانین، حریم خصوصی و ایمیل پشتیبانی روی `/auth/login` (`login-shell.tsx`):** نمایش در موبایل و دسکتاپ (مخفی فقط هنگام باز بودن کیبورد/صفحه کوتاه).
 - [x] **متاتگ‌های فارسی + OG/Twitter در `apps/app/index.html`** (با اشاره به `/android-chrome-512x512.png` و ذکر زیرنویس فارسی و API).
-- [ ] **تصمیم طراحی لندینگ عمومی در `/`:** جایگزینی دیوار لاگین با یک صفحه ساده و شفاف که دو مسیر اصلی (زیرنویس فارسی و API) را بدون نیاز به لاگین نشان دهد. *(بزرگ‌تر از بقیه — قبل از اجرا طرحش تأیید شود.)*
+- [x] **بهبود صفحه ورود/ورودی `/` (`login-shell.tsx`):** به‌جای شکستن مسیر `/` و تست‌های ریدایرکت، معرفی محصول روی `/auth/login` به‌روز شد تا **زیرنویس فارسی** و لینک عمومی **API و تعرفه‌ها (`/api`)** (مشروط به `#edition` تا نسخه اندروید لینک ناموجود نداشته باشد) در کنار ساخت عکس و ویدیو دیده شود.
 
-**اعتبارسنجی بسته ۵:** typecheck پاس · `vp lint` روی ۲ فایل: `0 warnings, 0 errors` · unit tests (`edition-boundary`, `authorized-stream`, `load-page-safely`): `5/5` پاس · Playwright `auth-login.spec.ts` (پس از بازگردانی `login-page.tsx`) و `auth-responsive.spec.ts` و `models-and-landing.spec.ts` و `connections.spec.ts`: مجموعاً `22/22` پاس.
+**اعتبارسنجی بسته ۵:** typecheck پاس · `vp lint` روی `login-shell.tsx`: `0 warnings, 0 errors` · `edition-boundary.test.ts` (`1/1`) پاس · Playwright `auth-login.spec.ts` و `auth-responsive.spec.ts` (`8/8` در عرض‌های ۳۷۵/۷۶۸/۱۴۴۰px) پاس. *(تست `studio-export-limits.spec.ts` هم با `--timeout=90000` در ۱۲٫۴ ثانیه پاس شد.)*
 
 ---
 
