@@ -19,7 +19,7 @@ const MODEL_FIELDS = [
   "meta",
 ] as const;
 const LINK_FIELDS = ["priority", "is_active", "modes"] as const;
-const PROTOCOLS = ["anthropic_messages", "openai_chat"];
+const PROTOCOLS = ["anthropic_messages", "openai_chat", "openai_responses"];
 
 export const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

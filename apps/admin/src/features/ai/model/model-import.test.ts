@@ -53,6 +53,20 @@ describe("model import", () => {
     expect(parsed.ok && parsed.plan.providers[0].pricing).toBeNull();
   });
 
+  it("accepts a provider that serves only the Responses API", () => {
+    const parsed = parseModelImport(
+      fixture({
+        upstream_model: "gpt-6-2-sol",
+        protocol: "openai_responses",
+        customer: rates,
+        upstream: rates,
+      }),
+    );
+    expect(parsed.ok && parsed.plan.providers[0].pricing?.protocol).toBe(
+      "openai_responses",
+    );
+  });
+
   it.each([
     ["not json", "JSON معتبر"],
     [

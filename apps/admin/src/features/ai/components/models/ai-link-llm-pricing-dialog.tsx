@@ -22,6 +22,7 @@ import type {
 const PROTOCOLS = [
   { value: "anthropic_messages", label: "Anthropic" },
   { value: "openai_chat", label: "OpenAI" },
+  { value: "openai_responses", label: "OpenAI Responses" },
 ];
 
 const RATE_FIELDS: readonly { key: keyof RatesForm; label: string }[] = [

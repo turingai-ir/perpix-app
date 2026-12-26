@@ -2955,7 +2955,7 @@ export interface components {
          * @description Wire format the Go gateway speaks to the upstream for one target.
          * @enum {string}
          */
-        readonly LlmProtocolEnum: "openai_chat" | "anthropic_messages";
+        readonly LlmProtocolEnum: "openai_chat" | "openai_responses" | "anthropic_messages";
         /** LlmPublicModelResponse */
         readonly LlmPublicModelResponse: {
             /** Name */
@@ -9335,7 +9335,7 @@ export const highlightDensityValues: ReadonlyArray<FlattenedDeepRequired<compone
 export const layoutAnchorValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["anchor"]> = ["top", "middle", "bottom"];
 export const layoutPagingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["paging"]> = ["word", "sentence", "auto"];
 export const layoutSafeZoneValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Layout"]["safeZone"]> = ["none", "reels"];
-export const llmProtocolEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LlmProtocolEnum"]> = ["openai_chat", "anthropic_messages"];
+export const llmProtocolEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LlmProtocolEnum"]> = ["openai_chat", "openai_responses", "anthropic_messages"];
 export const llmRefusalReasonEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LlmRefusalReasonEnum"]> = ["insufficient_balance", "key_limit", "daily_limit", "monthly_limit", "rate_limit", "model_not_found", "unsupported_request", "unavailable"];
 export const llmRequestStatusEnumValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LlmRequestStatusEnum"]> = ["RESERVED", "SETTLED", "RELEASED"];
 export const machineScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MachineScope"]> = ["ai_registry:read", "ai_task:read", "ai_task:write", "file_manager:read", "file_manager:write", "llm_gateway:write", "studio:read", "studio:write"];
@@ -9552,6 +9552,7 @@ export type HighlightDensityValue = (typeof HighlightDensityMap)[HighlightDensit
 
 export const LlmProtocolEnumMap = {
   "openai_chat": "openai_chat",
+  "openai_responses": "openai_responses",
   "anthropic_messages": "anthropic_messages",
 } as const;
 export type LlmProtocolEnumKey = keyof typeof LlmProtocolEnumMap;

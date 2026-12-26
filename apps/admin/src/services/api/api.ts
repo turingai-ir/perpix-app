@@ -3455,7 +3455,10 @@ export interface components {
      * @description Wire format the Go gateway speaks to the upstream for one target.
      * @enum {string}
      */
-    readonly LlmProtocolEnum: "openai_chat" | "anthropic_messages";
+    readonly LlmProtocolEnum:
+      | "openai_chat"
+      | "openai_responses"
+      | "anthropic_messages";
     /** LlmProviderUsageSchema */
     readonly LlmProviderUsageSchema: {
       /** Provider Name */
@@ -10415,7 +10418,7 @@ export const layoutSafeZoneValues: ReadonlyArray<
 > = ["none", "reels"];
 export const llmProtocolEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["LlmProtocolEnum"]
-> = ["openai_chat", "anthropic_messages"];
+> = ["openai_chat", "openai_responses", "anthropic_messages"];
 export const paymentFinancialStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PaymentFinancialStatus"]
 > = ["PENDING", "SUCCEEDED", "CLOSED"];
@@ -10728,6 +10731,7 @@ export type GenerationStatusEnumValue =
 
 export const LlmProtocolEnumMap = {
   openai_chat: "openai_chat",
+  openai_responses: "openai_responses",
   anthropic_messages: "anthropic_messages",
 } as const;
 export type LlmProtocolEnumKey = keyof typeof LlmProtocolEnumMap;
