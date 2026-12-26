@@ -1,4 +1,4 @@
-import { useCallback, useEffect, type CSSProperties, type FC } from "react";
+import { memo, useCallback, useEffect, type CSSProperties, type FC } from "react";
 import { Outlet } from "react-router";
 import { RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 
@@ -40,19 +40,23 @@ const MAIN_STYLE = {
 const AppLayoutOutlet: FC = () => {
   const { pathname } = useLocation();
   const pendingPath = usePendingRoutePath();
+  // Key by top-level section so sibling subroutes (e.g. /profile/settings -> /profile/payments) keep their layout mounted.
+  const sectionKey = pathname.split("/")[1] ?? "";
 
   return (
-    <ErrorBoundary key={pathname} inline>
-      {pendingPath ? (
-        <RouteLoadingSkeleton pathname={pendingPath} />
-      ) : (
-        <Outlet />
-      )}
-    </ErrorBoundary>
+    <div className="min-h-0 min-w-0 [view-transition-name:page-content]">
+      <ErrorBoundary key={sectionKey} inline>
+        {pendingPath ? (
+          <RouteLoadingSkeleton pathname={pendingPath} />
+        ) : (
+          <Outlet />
+        )}
+      </ErrorBoundary>
+    </div>
   );
 };
 
-export const AppLayout: FC = () => {
+const AppLayoutBase: FC = () => {
   const { scrollAreaRef, userState } = useAppLayout();
   usePlanLook();
 
@@ -135,4 +139,5 @@ export const AppLayout: FC = () => {
   );
 };
 
+export const AppLayout = memo(AppLayoutBase);
 export default AppLayout;

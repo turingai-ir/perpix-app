@@ -25,10 +25,42 @@ import {
   WalletChargeFlow,
 } from "@/features/wallet";
 
+const WalletChargeDialogHost: FC<{
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  reason: ReturnType<typeof useWalletChargeDialog>["walletChargeReason"];
+  suggestedAmountTokens: ReturnType<
+    typeof useWalletChargeDialog
+  >["suggestedAmountTokens"];
+  onOpenPricing: ReturnType<typeof usePricingFeature>["openPricingFeature"];
+}> = ({
+  open,
+  onOpenChange,
+  reason,
+  suggestedAmountTokens,
+  onOpenPricing,
+}) => {
+  const walletState = useWallet();
+  const balanceUsdmicro = walletState.data?.balance_usdmicro ?? 0;
+
+  return (
+    <Suspense fallback={<LazyModalFallback />}>
+      <WalletChargeFlow
+        balanceUsdmicro={balanceUsdmicro}
+        open={open}
+        onOpenChange={onOpenChange}
+        reason={reason}
+        suggestedAmountTokens={suggestedAmountTokens}
+        requiresSubscription={false}
+        onOpenPricing={onOpenPricing}
+      />
+    </Suspense>
+  );
+};
+
 const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
   const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
   const breakpoints = useViewportBreakpoint();
-  const walletState = useWallet();
   const { openPricingFeature } = usePricingFeature();
   const {
     isWalletChargeOpen,
@@ -38,7 +70,6 @@ const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
     suggestedAmountTokens,
   } = useWalletChargeDialog();
   const isPricingOpen = useAtomValue(pricingFeatureAtom).open;
-  const balanceUsdmicro = walletState.data?.balance_usdmicro ?? 0;
 
   const closeMobileSidebar = useCallback(() => {
     setAppLayoutState((current) =>
@@ -74,26 +105,23 @@ const AppLayoutSidebar: FC<{ sidebarWidth: string }> = ({ sidebarWidth }) => {
   }, [breakpoints.lg, openWalletCharge, setAppLayoutState]);
 
   const walletChargeFlow = isWalletChargeOpen ? (
-    <Suspense fallback={<LazyModalFallback />}>
-      <WalletChargeFlow
-        balanceUsdmicro={balanceUsdmicro}
-        open={isWalletChargeOpen}
-        onOpenChange={setWalletChargeOpen}
-        reason={walletChargeReason}
-        suggestedAmountTokens={suggestedAmountTokens}
-        requiresSubscription={false}
-        onOpenPricing={openPricingFeature}
-      />
-    </Suspense>
+    <WalletChargeDialogHost
+      open={isWalletChargeOpen}
+      onOpenChange={setWalletChargeOpen}
+      reason={walletChargeReason}
+      suggestedAmountTokens={suggestedAmountTokens}
+      onOpenPricing={openPricingFeature}
+    />
   ) : null;
 
   if (breakpoints.lg) {
     return (
       <>
         <aside
+          data-shell-sidebar
           className={cn(
             SIDEBAR_SHELL_CLASS,
-            "relative z-20 flex h-full min-h-0 w-(--sidebar-width) flex-col border-e text-sidebar-foreground",
+            "relative z-20 flex h-full min-h-0 w-(--sidebar-width) flex-col border-e text-sidebar-foreground [view-transition-name:app-sidebar]",
           )}
           style={
             {

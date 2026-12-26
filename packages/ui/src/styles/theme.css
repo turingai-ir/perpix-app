@@ -726,16 +726,29 @@
 
 /*
  * Page transitions (View Transitions API; React Router `viewTransition`, or startViewTransition()).
- * A short cross-fade with a slight rise; shared elements opt in with `view-transition-name`.
- * Browsers without the API just swap instantly.
+ * Keep persistent shell chrome (`root`, `app-sidebar`, `app-bottom-nav`) stationary so only
+ * `page-content` fades and rises during route changes.
  */
-::view-transition-old(root) {
+::view-transition-group(root),
+::view-transition-group(app-sidebar),
+::view-transition-group(app-bottom-nav),
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-new(app-sidebar),
+::view-transition-new(app-bottom-nav) {
+  animation: none;
+}
+::view-transition-old(app-sidebar),
+::view-transition-old(app-bottom-nav) {
+  display: none;
+}
+::view-transition-old(page-content) {
   animation: var(--duration-exit) var(--ease-exit) both vt-fade-out;
 }
-::view-transition-new(root) {
+::view-transition-new(page-content) {
   animation: var(--duration-page) var(--ease-enter) both vt-fade-in;
 }
-::view-transition-group(*) {
+::view-transition-group(page-content) {
   animation-duration: var(--duration-page);
   animation-timing-function: var(--ease-enter);
 }
@@ -760,12 +773,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::view-transition-group(page-content),
+  ::view-transition-old(page-content),
+  ::view-transition-new(page-content) {
     animation-duration: var(--duration-exit);
   }
-  ::view-transition-new(root) {
+  ::view-transition-new(page-content) {
     animation-name: vt-fade-in-flat;
   }
 }

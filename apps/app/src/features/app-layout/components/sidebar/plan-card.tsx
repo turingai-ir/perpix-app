@@ -68,14 +68,14 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
   if (isWaiting) {
     if (!onOpenWalletCharge) {
       return (
-        <Skeleton className="h-38 w-full rounded-2xl" aria-hidden="true" />
+        <Skeleton className="h-48 w-full rounded-2xl" aria-hidden="true" />
       );
     }
     // The balance does not depend on the plans, so a slow answer about them must not hide it.
     return (
       <Card render={<section />} variant={surface} padding="default">
         <PlanCardBalance onOpenWalletCharge={onOpenWalletCharge} />
-        <Skeleton className="h-24 w-full rounded-control" aria-hidden="true" />
+        <Skeleton className="h-32 w-full rounded-control" aria-hidden="true" />
       </Card>
     );
   }

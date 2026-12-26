@@ -55,7 +55,7 @@ export const MobileBottomNav: FC = () => {
       size="default"
       showLabels="always"
       aria-label={t("pages.app.layout.mobileNav.label")}
-      className="lg:hidden [html[data-keyboard]_&]:hidden"
+      className="lg:hidden max-lg:[view-transition-name:app-bottom-nav] [html[data-keyboard]_&]:hidden"
     >
       <BottomNavigationList>
         {edition.tabs.map(({ key, href, label, Icon }) => (
