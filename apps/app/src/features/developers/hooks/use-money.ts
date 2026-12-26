@@ -1,9 +1,9 @@
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { tokenText, tomanText } from "../model/money";
+import { tomanText, usdText } from "../model/money";
 import { useExchangeRate } from "./use-exchange-rate";
 
-/** How this section writes money: wallet tokens first, with approximate Toman as secondary text. Never dollars. */
+/** How the API/developers section writes money: USD first, with approximate Toman as secondary text where useful. */
 export function useMoney() {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const rate = useExchangeRate();
@@ -11,9 +11,7 @@ export function useMoney() {
 
   const formatPrimary = (usdmicro: number | null | undefined): string => {
     if (usdmicro === null || usdmicro === undefined) return "—";
-    return t("pages.developers.money.tokens", {
-      amount: tokenText(usdmicro),
-    });
+    return usdText(usdmicro);
   };
 
   const formatSecondary = (
@@ -30,7 +28,7 @@ export function useMoney() {
   return {
     irrPerUsd,
     isPending: false,
-    unit: t("common.token"),
+    unit: t("pages.developers.money.usd"),
     tomanUnit: t("pages.developers.money.toman"),
     formatPrimary,
     formatSecondary,

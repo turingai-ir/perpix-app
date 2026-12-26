@@ -39,18 +39,21 @@ export const ModelPrices: FC<{
             <dd className="flex flex-col items-end tabular-nums">
               <div className="flex flex-wrap items-baseline justify-end gap-2">
                 {officialPrimary && (
-                  <span className="text-caption text-muted-foreground line-through">
+                  <bdi
+                    dir="ltr"
+                    className="text-caption text-muted-foreground line-through"
+                  >
                     <span className="sr-only">
                       {t("pages.developers.models.officialPrice", {
                         price: officialPrimary,
                       })}
                     </span>
                     <span aria-hidden="true">{officialPrimary}</span>
-                  </span>
+                  </bdi>
                 )}
-                <span className="text-subhead font-semibold">
+                <bdi dir="ltr" className="text-subhead font-semibold">
                   {money.formatPrimary(rate)}
-                </span>
+                </bdi>
               </div>
               {toman && (
                 <span className="text-caption text-muted-foreground">

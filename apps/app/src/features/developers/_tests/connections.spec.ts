@@ -127,20 +127,20 @@ test("a user manages a connected tool and makes a key for their own code", async
   await page.goto("/developers/keys");
   await expect(page).toHaveURL(/\/developers$/);
   const laptop = page.locator('[data-api-key="k1"]');
-  await expect(laptop).toContainText("۲۵۰ توکن");
+  await expect(laptop).toContainText("$0.25");
   await expect(laptop).toContainText("≈ ۲۷٬۵۰۰ تومان");
   await expect(laptop.getByRole("progressbar")).toHaveAttribute(
     "aria-valuenow",
     "250000",
   );
 
-  // Renaming must not round the untouched limit to whole tokens.
+  // Renaming must not round the untouched micro-dollar limit.
   await laptop.click();
   // Toasts are dialogs too.
   const dialog = page.locator('[role="dialog"]:not([data-slot="toast"])');
   await expect(dialog).toContainText("9X2k");
   await dialog.getByRole("button", { name: "تغییر نام و سقف" }).click();
-  await expect(dialog.getByLabel(/سقف روزانه/)).toHaveValue("1000");
+  await expect(dialog.getByLabel(/سقف روزانه/)).toHaveValue("1.000001");
   await dialog.getByLabel("نام کلید").fill("laptop-pro");
   await dialog.getByRole("button", { name: "ذخیره تغییرات" }).click();
   await expect(laptop).toContainText("laptop-pro");
@@ -153,7 +153,7 @@ test("a user manages a connected tool and makes a key for their own code", async
   await expect(page).toHaveURL(/\/developers\/connect$/);
   await page.getByRole("button", { name: CUSTOM_KEY }).click();
   await dialog.getByLabel("نام کلید").fill("ci");
-  await dialog.getByLabel(/سقف روزانه/).fill("۵۰۰");
+  await dialog.getByLabel(/سقف روزانه/).fill("۰٫۵");
   await dialog.getByRole("button", { name: "ساخت کلید" }).click();
   await expect(dialog).toContainText("test-secret-key");
   expect(sent.at(-1)).toMatchObject({

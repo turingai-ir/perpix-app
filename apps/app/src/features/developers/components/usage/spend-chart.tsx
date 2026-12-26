@@ -10,7 +10,7 @@ import type { SchemaLlmUserDailyUsagePointResponse } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useMoney } from "../../hooks/use-money";
-import { limitToInput } from "../../model/money";
+import { USDMICRO_PER_USD } from "../../model/money";
 import { spendByDay } from "../../model/usage";
 
 interface Props {
@@ -47,9 +47,7 @@ const SpendChart: FC<Props> = ({ daily, days, now }) => {
           datasets: [
             {
               label: title,
-              data: points.map(({ usdmicro }) =>
-                Number(limitToInput(usdmicro)),
-              ),
+              data: points.map(({ usdmicro }) => usdmicro / USDMICRO_PER_USD),
               backgroundColor: "rgba(139, 92, 246, 0.75)",
               borderRadius: 6,
             },

@@ -14,7 +14,7 @@ export const LimitFields: FC<{ limits: LimitFieldsState }> = ({ limits }) => {
     : undefined;
   const shared = {
     dir: "ltr",
-    inputMode: "numeric",
+    inputMode: "decimal",
     autoComplete: "off",
     disabled: limits.isPending,
     className: "text-start tabular-nums",
