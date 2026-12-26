@@ -56,7 +56,7 @@
 - [x] **پنل ادمین (`apps/admin`):** افزودن کارت «قیف فروش و تبدیل» در صفحه نمای کلی با استفاده از endpointهای موجود (`users`, `payments`, `payment/reports/statuses`, `subscription/reports/plans`, `llm-gateway/usage`).
 - [x] **گزارش `studio_transcripts` در بک‌اند و ادمین:** افزودن `GET /api/admin/v1/studio/transcripts/report?days=30` در `perpix-core-api` (تست واحد، معماری و یکپارچگی سبز)، بازتولید `apps/admin/src/services/api/api.ts` و نمایش کارت پنجم **زیرنویس فارسی** در `FunnelSnapshot`.
 - [ ] **بررسی‌های زنده (خارج از کد):** بازآزمایی `claude-haiku-5-5` روی KIE و تأیید وضعیت اعتبار هدیه API روی سرور.
-- [ ] **پاک‌سازی جزئی (غیرفوری):** `SubscriptionRequiredStep` (عملاً دست‌نیافتنی) و `dashboard-onboarding-guide.tsx` (استفاده‌نشده).
+- [x] **پاک‌سازی جزئی:** حذف ۳ فایل بی‌استفادهٔ `dashboard-onboarding-guide.tsx`، `use-dashboard-onboarding.ts` و `onboarding-content.ts`. *(`SubscriptionRequiredStep` چون import شده و فعلاً با `requiresSubscription={false}` بی‌اثر است، عمداً دست نخورد.)*
 
 ### فاز ۳ — بازاریابی و رشد (معلق تا اتمام فاز ۰ و ۱)
 > هدف: تنها پس از روشن‌شدن ریسک تأمین API و اثبات تبدیل اولیه.
