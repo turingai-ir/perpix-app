@@ -73,6 +73,12 @@ export function useOverview() {
     { params: { query: { days } } },
     options,
   );
+  const transcriptReport = api.useQuery(
+    "get",
+    "/api/admin/v1/studio/transcripts/report",
+    { params: { query: { days } } },
+    options,
+  );
   const queries = [
     users,
     payments,
@@ -85,6 +91,7 @@ export function useOverview() {
     paymentStatuses,
     planBreakdown,
     llmUsage,
+    transcriptReport,
   ];
   return {
     days,
@@ -100,6 +107,7 @@ export function useOverview() {
     paymentStatuses,
     planBreakdown,
     llmUsage,
+    transcriptReport,
     fetching: queries.some((query) => query.isFetching),
     refresh: () => {
       queries.forEach((query) => {

@@ -1017,6 +1017,26 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/admin/v1/studio/transcripts/report": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /**
+     * Report Transcripts
+     * @description Summary of live (non-expired) transcript rows created within the last `days` days.
+     */
+    readonly get: operations["admin_studio_report_transcripts"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/admin/v1/wallet/topup-policy": {
     readonly parameters: {
       readonly query?: never;
@@ -1483,7 +1503,7 @@ export interface paths {
     readonly put?: never;
     /**
      * Refresh an existing session
-     * @description Use credentials: include and X-CSRF-TOKEN. Coordinate refresh across tabs. Retries share a fixed 10-second grace window; the session expires 30 days after login.
+     * @description Use credentials: include and X-CSRF-TOKEN. Coordinate refresh across tabs. Requests within 60 seconds share one new token; the session expires 30 days after its last refresh.
      */
     readonly post: operations["auth_refresh"];
     readonly delete?: never;
@@ -2686,7 +2706,8 @@ export interface components {
       | 1912
       | 1913
       | 1914
-      | 1915;
+      | 1915
+      | 1916;
     /** ApplicationErrorResponse */
     readonly ApplicationErrorResponse: {
       /**
@@ -3786,11 +3807,8 @@ export interface components {
      * @description An admin preset: which users are offered it, and where in the list.
      */
     readonly SaveAdminCaptionPresetRequest: {
-      /**
-       * Name
-       * @description Shown to the user.
-       */
-      readonly name: string;
+      /** @description Shown to the user. */
+      readonly name: components["schemas"]["StoredName"];
       /** @description The look of the caption; every field is checked when it is saved. */
       readonly config: components["schemas"]["CaptionTemplate-Input"];
       /**
@@ -3921,6 +3939,8 @@ export interface components {
     readonly "States-Output": {
       readonly [key: string]: unknown;
     };
+    readonly StoredName: components["schemas"]["StoredText"];
+    readonly StoredText: string;
     /** Stroke */
     readonly Stroke: {
       /** Width */
@@ -4258,6 +4278,23 @@ export interface components {
        * Format: date-time
        */
       readonly created_at: string;
+    };
+    /** TranscriptReportResponse */
+    readonly TranscriptReportResponse: {
+      /** Days */
+      readonly days: number;
+      /** Total */
+      readonly total: number;
+      /** Completed */
+      readonly completed: number;
+      /** Failed */
+      readonly failed: number;
+      /** Processing */
+      readonly processing: number;
+      /** Unique Users */
+      readonly unique_users: number;
+      /** Total Requested Seconds */
+      readonly total_requested_seconds: number;
     };
     /** UpdateSubscriptionPlanRequest */
     readonly UpdateSubscriptionPlanRequest: {
@@ -4989,6 +5026,8 @@ export type SchemaSmsTestResponse = components["schemas"]["SmsTestResponse"];
 export type SchemaStateStyleInput = components["schemas"]["StateStyle-Input"];
 export type SchemaStatesInput = components["schemas"]["States-Input"];
 export type SchemaStatesOutput = components["schemas"]["States-Output"];
+export type SchemaStoredName = components["schemas"]["StoredName"];
+export type SchemaStoredText = components["schemas"]["StoredText"];
 export type SchemaStroke = components["schemas"]["Stroke"];
 export type SchemaStudioPlanSettings =
   components["schemas"]["StudioPlanSettings"];
@@ -5009,6 +5048,8 @@ export type SchemaTokenTierSchema = components["schemas"]["TokenTierSchema"];
 export type SchemaTokensRow = components["schemas"]["TokensRow"];
 export type SchemaTopupTierSchema = components["schemas"]["TopupTierSchema"];
 export type SchemaTransactionsRow = components["schemas"]["TransactionsRow"];
+export type SchemaTranscriptReportResponse =
+  components["schemas"]["TranscriptReportResponse"];
 export type SchemaUpdateSubscriptionPlanRequest =
   components["schemas"]["UpdateSubscriptionPlanRequest"];
 export type SchemaUpdateTopupPolicyRequest =
@@ -8420,6 +8461,37 @@ export interface operations {
       };
     };
   };
+  readonly admin_studio_report_transcripts: {
+    readonly parameters: {
+      readonly query?: {
+        readonly days?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TranscriptReportResponse"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   readonly admin_wallet_get_topup_policy: {
     readonly parameters: {
       readonly query?: never;
@@ -10275,7 +10347,7 @@ export const applicationErrorCodeValues: ReadonlyArray<
   1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801,
   1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815,
   1816, 1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914,
-  1915,
+  1915, 1916,
 ];
 export const currencyUnitEnumValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["CurrencyUnitEnum"]
@@ -10585,6 +10657,7 @@ export const ApplicationErrorCodeMap = {
   1913: 1913,
   1914: 1914,
   1915: 1915,
+  1916: 1916,
 } as const;
 export type ApplicationErrorCodeKey = keyof typeof ApplicationErrorCodeMap;
 export type ApplicationErrorCodeValue =

@@ -5,6 +5,7 @@ import type { components } from "@/services/api/api";
 
 type Bucket = components["schemas"]["AdminReportBucket"];
 type LlmUsage = components["schemas"]["LlmUsageReportSchema"];
+type TranscriptReport = components["schemas"]["TranscriptReportResponse"];
 
 const faNumber = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 const faPercent = (part: number, total: number) =>
@@ -24,6 +25,9 @@ interface FunnelSnapshotProps {
   llmUsage?: LlmUsage;
   llmUsageLoading: boolean;
   llmUsageError: boolean;
+  transcriptReport?: TranscriptReport;
+  transcriptReportLoading: boolean;
+  transcriptReportError: boolean;
 }
 
 export function FunnelSnapshot({
@@ -40,6 +44,9 @@ export function FunnelSnapshot({
   llmUsage,
   llmUsageLoading,
   llmUsageError,
+  transcriptReport,
+  transcriptReportLoading,
+  transcriptReportError,
 }: FunnelSnapshotProps) {
   const { t } = useAppTranslate();
   const succeeded = paymentStatuses.find((item) => item.key === "SUCCEEDED");
@@ -85,7 +92,7 @@ export function FunnelSnapshot({
         </Link>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
           <p className="text-xs text-muted-foreground">
             {t("overview.funnel.signups")}
@@ -142,6 +149,28 @@ export function FunnelSnapshot({
             {llmUsageError || llmUsageLoading ? "—" : `$${llmUsd.toFixed(2)}`}
           </p>
         </Link>
+
+        <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
+          <p className="text-xs text-muted-foreground">
+            {t("overview.funnel.subtitles")}
+          </p>
+          <p className="mt-2 text-2xl font-bold tabular-nums">
+            {displayCount(
+              transcriptReportLoading,
+              transcriptReportError,
+              transcriptReport?.total ?? 0,
+            )}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+            {transcriptReportError || transcriptReportLoading
+              ? "—"
+              : t("overview.funnel.subtitlesMeta", {
+                  completed: faNumber(transcriptReport?.completed ?? 0),
+                  failed: faNumber(transcriptReport?.failed ?? 0),
+                  users: faNumber(transcriptReport?.unique_users ?? 0),
+                })}
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/60 pt-3 text-xs text-muted-foreground">

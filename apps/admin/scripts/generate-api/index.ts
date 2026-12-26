@@ -34,7 +34,7 @@ const TEMP_DIR = path.resolve("./scripts/generate-api/_output");
 const TEMP_OPENAPI_JSON_PATH = path.join(TEMP_DIR, "openapi.json");
 const TEMP_API_OUTPUT_PATH = path.join(TEMP_DIR, "api.ts");
 const FINAL_API_OUTPUT_PATH = path.resolve("./src/services/api/api.ts");
-const CORE_API_DIR = path.resolve("../perpix-core-api");
+const CORE_API_DIR = path.resolve("../../../perpix-core-api");
 
 const downloadOpenApiSchema = async (targetPath: string) => {
   await fs.mkdir(path.dirname(targetPath), { recursive: true });

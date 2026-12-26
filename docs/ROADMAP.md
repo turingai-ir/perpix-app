@@ -54,7 +54,7 @@
 - [x] **API و `/developers`:** حذف `/v1` انتهایی در `gateway.ts`، فوتر قوانین/پشتیبانی روی `/api` و اصلاح `primaryCta`، نمایش مسیرهای واقعی برای اسکوپ‌های غیر-LLM (`acab12d8`). *(تفکیک Sonnet/Opus در `claude-code.ts` عمداً نگه داشته شد تا انتخابگر مجزای Opus ساخته شود.)*
 - [x] **ورود و سئو:** متاتگ‌های فارسی `OG`/`Twitter` (`acab12d8`)، لینک قوانین/پشتیبانی روی `/auth/login` و نمایش زیرنویس فارسی + لینک عمومی `/api` مشروط به `#edition` (`8c5aab74`). *(تأخیر `600ms` جشن ورود عمداً نگه داشته شد چون در `auth-login.spec.ts` قفل است.)*
 - [x] **پنل ادمین (`apps/admin`):** افزودن کارت «قیف فروش و تبدیل» در صفحه نمای کلی با استفاده از endpointهای موجود (`users`, `payments`, `payment/reports/statuses`, `subscription/reports/plans`, `llm-gateway/usage`).
-- [ ] **شکاف واقعی باقی‌مانده در بک‌اند ادمین:** هیچ endpoint گزارشی برای `studio_transcripts` (تعداد/خطای زیرنویس فارسی) در `apps/admin/src/services/api/api.ts` وجود ندارد.
+- [x] **گزارش `studio_transcripts` در بک‌اند و ادمین:** افزودن `GET /api/admin/v1/studio/transcripts/report?days=30` در `perpix-core-api` (تست واحد، معماری و یکپارچگی سبز)، بازتولید `apps/admin/src/services/api/api.ts` و نمایش کارت پنجم **زیرنویس فارسی** در `FunnelSnapshot`.
 - [ ] **بررسی‌های زنده (خارج از کد):** بازآزمایی `claude-haiku-5-5` روی KIE و تأیید وضعیت اعتبار هدیه API روی سرور.
 - [ ] **پاک‌سازی جزئی (غیرفوری):** `SubscriptionRequiredStep` (عملاً دست‌نیافتنی) و `dashboard-onboarding-guide.tsx` (استفاده‌نشده).
 

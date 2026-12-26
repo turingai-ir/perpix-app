@@ -152,6 +152,9 @@ export function OverviewPage() {
           }
           llmUsageLoading={data.llmUsage.isPending}
           llmUsageError={data.llmUsage.isError}
+          transcriptReport={data.transcriptReport.data}
+          transcriptReportLoading={data.transcriptReport.isPending}
+          transcriptReportError={data.transcriptReport.isError}
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map(({ key, icon: Icon, query, color, href }) => {
