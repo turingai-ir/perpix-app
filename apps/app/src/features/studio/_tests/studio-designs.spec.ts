@@ -1166,7 +1166,6 @@ test("the quality chosen for an export sets the size of the video", async ({
 
   const ready = page.getByTestId("export-preview");
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
-  await page.getByRole("button", { name: "تغییر کیفیت" }).click();
   await page.getByRole("radio", { name: /کم‌حجم/ }).click();
   await page.getByRole("button", { name: "ساخت خروجی" }).click();
   await expect(ready).toBeVisible({ timeout: 90_000 });
@@ -1191,7 +1190,6 @@ test("the quality chosen for an export sets the size of the video", async ({
   // The choice is kept for the next export.
   await page.reload();
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
-  await page.getByRole("button", { name: "تغییر کیفیت" }).click();
   await expect(page.getByRole("radio", { name: /کم‌حجم/ })).toBeChecked();
 });
 
@@ -1227,6 +1225,7 @@ test("a design is exported as a video without a long task on the page", async ({
 
   const ready = page.getByTestId("export-preview");
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "ساخت خروجی" }).click();
   // Opening the panel is not the export: its tasks are left out.
   await expect(page.getByRole("dialog").getByRole("progressbar")).toBeVisible();
   await page.evaluate(() =>

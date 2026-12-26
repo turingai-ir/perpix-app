@@ -37,6 +37,7 @@ const round = async (page: Page) => {
   await page.getByRole("button", { name: "ذخیرهٔ متن" }).click();
   await expect(page.getByRole("textbox", { name: "متن" })).toBeHidden();
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "ساخت خروجی" }).click();
   await page.getByRole("button", { name: "لغو" }).click();
   await page.getByRole("link", { name: "برگشت به ویدیوها" }).click();
   await expect(

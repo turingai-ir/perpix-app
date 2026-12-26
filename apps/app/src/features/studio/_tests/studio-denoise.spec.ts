@@ -152,6 +152,7 @@ test("an export of a video whose noise is taken out still has its sound", async 
 
   const ready = page.getByTestId("export-preview");
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "ساخت خروجی" }).click();
   await expect(ready).toBeVisible({ timeout: 90_000 });
   const [saved] = await Promise.all([
     page.waitForEvent("download"),

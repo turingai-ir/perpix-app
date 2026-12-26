@@ -10,7 +10,7 @@ import {
 const sizeOf = (
   width: number,
   height: number,
-  quality: "high" | "medium" | "low",
+  quality: "ultra" | "high" | "medium" | "low",
 ) => {
   const plan = planExport(
     { width, height, duration: 1 },
@@ -35,9 +35,14 @@ describe("export quality", () => {
     expect(sizeOf(600, 600, "high")).toEqual([600, 600]);
   });
 
+  it("draws a 1080p design at twice its size for 4K", () => {
+    expect(sizeOf(1080, 1920, "ultra")).toEqual([2160, 3840]);
+    expect(sizeOf(1920, 1080, "ultra")).toEqual([3840, 2160]);
+  });
+
   it("knows what a quality is", () => {
     expect(isExportQuality("medium")).toBe(true);
-    expect(isExportQuality("ultra")).toBe(false);
+    expect(isExportQuality("huge")).toBe(false);
   });
 });
 

@@ -1,6 +1,9 @@
 /** Frames per second of an exported video. */
 const EXPORT_FPS = 30;
-/** The longest side of an exported video, in pixels: the design is drawn smaller to fit, never larger. */
+/**
+ * The longest side of an exported video, in pixels: the design is drawn smaller to fit, never larger, unless more
+ * than this is asked for (4K), where text and drawings are made at that size.
+ */
 const EXPORT_MAX_SIDE = 1920;
 
 interface ExportPlan {
@@ -23,7 +26,8 @@ export const planExport = (
   fps = EXPORT_FPS,
   maxSide = EXPORT_MAX_SIDE,
 ): ExportPlan => {
-  const scale = Math.min(1, maxSide / Math.max(design.width, design.height));
+  const fit = maxSide / Math.max(design.width, design.height);
+  const scale = maxSide > EXPORT_MAX_SIDE ? fit : Math.min(1, fit);
   const width = even(design.width * scale);
   const height = even(design.height * scale);
   return {

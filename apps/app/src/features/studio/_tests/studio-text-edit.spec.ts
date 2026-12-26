@@ -200,6 +200,7 @@ test("the exported video has neither the picture's time nor the sound of a cut s
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "ساخت خروجی" }).click();
   await expect(page.getByTestId("export-preview")).toBeVisible({
     timeout: 90_000,
   });

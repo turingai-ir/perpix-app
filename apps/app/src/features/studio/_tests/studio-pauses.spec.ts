@@ -129,6 +129,7 @@ test("the exported video is shorter and has no long quiet part between the sente
   const { duration } = videoOf(saved.at(-1)?.document)!;
 
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "ساخت خروجی" }).click();
   await expect(page.getByTestId("export-preview")).toBeVisible({
     timeout: 90_000,
   });

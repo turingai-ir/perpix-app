@@ -45,6 +45,7 @@ const openFinishedVideo = async (page: Page) => {
   await expect(page.locator("[data-save-status='saved']")).toBeVisible();
 
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "ساخت خروجی" }).click();
   const ready = page.getByRole("dialog", { name: "ویدیوت آماده‌ست" });
   await expect(ready).toBeVisible({ timeout: 60_000 });
   return ready;

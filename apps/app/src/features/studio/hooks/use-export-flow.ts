@@ -1,4 +1,4 @@
-import { startTransition, useState } from "react";
+import { useState } from "react";
 
 import type { Design } from "../model/design";
 import type { DesignDocument } from "../model/document";
@@ -27,9 +27,7 @@ export function useExportFlow(design: Design, document: DesignDocument) {
   const [fps, setFps] = useState<ExportFps>(() =>
     isExportFps(document.fps) ? document.fps : 30,
   );
-  // Asked for by the export button: it starts by itself once the device was measured.
-  const [autoStart, setAutoStart] = useState(false);
-  const { capabilities, settled } = useExportCapabilities(
+  const { capabilities } = useExportCapabilities(
     open,
     design.width,
     design.height,
@@ -39,19 +37,12 @@ export function useExportFlow(design: Design, document: DesignDocument) {
     videoExport,
     open,
     setOpen,
-    /** Opens the panel and makes the video with the suggested settings; one already being made is only shown. */
+    /** Opens the panel on the suggested settings; the user starts the video from there. */
     begin: () => {
       // Another day, or another tab, may have changed the count since the editor opened.
-      const count = exportsToday();
-      setMade(count);
-      const now = exportGate(plan.limits, document.duration, count);
-      // What the plan holds back is said first: the video then starts when the user asks for it.
-      setAutoStart(
-        videoExport.progress.get() === null && !now.spent && now.cutTo === null,
-      );
+      setMade(exportsToday());
       setOpen(true);
     },
-    autoStart,
     gate,
     plan,
     quality,
@@ -62,11 +53,8 @@ export function useExportFlow(design: Design, document: DesignDocument) {
     fps,
     setFps,
     capabilities,
-    capabilitiesSettled: settled,
     start: () => {
       if (gate.spent) return;
-      // Not urgent, and it draws the whole editor: in slices, never in one long task.
-      startTransition(() => setAutoStart(false));
       void videoExport.start({
         designId: design.uuid,
         title: design.title,

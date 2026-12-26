@@ -1,11 +1,12 @@
 /** How sharp an exported video is: what the user picks, from the sharpest to the smallest file. */
-export const EXPORT_QUALITIES = ["high", "medium", "low"] as const;
+export const EXPORT_QUALITIES = ["ultra", "high", "medium", "low"] as const;
 export type ExportQuality = (typeof EXPORT_QUALITIES)[number];
 
 export const DEFAULT_EXPORT_QUALITY: ExportQuality = "high";
 
-/** The longest side of the video for each quality, in pixels: 1080p, 720p and 480p for a vertical or wide design. */
+/** The longest side of the video for each quality, in pixels: 4K, 1080p, 720p and 480p for a vertical or wide design. */
 export const QUALITY_MAX_SIDE: Record<ExportQuality, number> = {
+  ultra: 3840,
   high: 1920,
   medium: 1280,
   low: 854,
@@ -16,6 +17,7 @@ export const isExportQuality = (value: unknown): value is ExportQuality =>
 
 /** The encoder's own level for each quality, on its 0 to 1 scale (mediabunny's `high`, `medium` and `low`). */
 const QUALITY_LEVEL: Record<ExportQuality, number> = {
+  ultra: 0.75,
   high: 0.75,
   medium: 0.5,
   low: 0.25,
@@ -33,6 +35,7 @@ const SOUND_BITRATE = 128_000;
  * the sharpest setting and over it on the smallest; one clip is not a law, so the estimate is only "about".
  */
 const TYPICAL_USE: Record<ExportQuality, number> = {
+  ultra: 0.75,
   high: 0.75,
   medium: 0.9,
   low: 1.2,

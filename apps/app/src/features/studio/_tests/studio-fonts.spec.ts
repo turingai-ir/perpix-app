@@ -209,6 +209,7 @@ test("an export of a caption in a font the user brought is made, with the font s
   const requests: string[] = [];
   page.on("worker", (worker) => requests.push(worker.url()));
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "ساخت خروجی" }).click();
   await expect(page.getByTestId("export-preview")).toBeVisible({
     timeout: 90_000,
   });

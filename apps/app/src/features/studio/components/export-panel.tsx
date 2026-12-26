@@ -67,9 +67,6 @@ interface ExportPanelProps {
   /** What this device can encode and how much room it has; `null` while that is measured. */
   capabilities: { speeds: EncodingSpeeds; freeBytes: number } | null;
   /** Measuring is over, whether it gave an answer or not. */
-  capabilitiesSettled: boolean;
-  /** Makes the video as soon as the device is measured, with the best quality it can manage. */
-  autoStart: boolean;
   gate: ExportGate;
   plan: { limits: ExportLimits | null; paid: ExportLimits | null };
   onUpgrade: () => void;
@@ -83,7 +80,7 @@ interface ExportPanelProps {
   onCancel: () => void;
 }
 
-/** The export sheet: it starts by itself with the suggested quality; the settings are one tap away. */
+/** The export sheet: it opens on the suggested settings, and the user starts the video. */
 export function ExportPanel({
   open,
   onOpenChange,
@@ -93,8 +90,6 @@ export function ExportPanel({
   hasSound,
   progress,
   capabilities,
-  capabilitiesSettled,
-  autoStart,
   gate,
   plan,
   onUpgrade,
@@ -125,10 +120,17 @@ export function ExportPanel({
       capabilities.freeBytes,
     );
   };
+  // 4K is only offered where this device was measured to be able to encode it.
+  const offered = EXPORT_QUALITIES.filter(
+    (option) => option !== "ultra" || !!capabilities?.speeds.ultra,
+  );
   const chosenIssue = issueOf(quality);
   useEffect(() => {
     if (!chosenIssue) return;
-    const usable = EXPORT_QUALITIES.find((option) => !issueOf(option));
+    // 4K is only ever the user's own choice, never a fallback.
+    const usable = EXPORT_QUALITIES.find(
+      (option) => option !== "ultra" && !issueOf(option),
+    );
     if (usable) onQualityChange(usable);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosenIssue, capabilities]);
@@ -136,15 +138,6 @@ export function ExportPanel({
   const noQuality = capabilities
     ? EXPORT_QUALITIES.every((option) => issueOf(option))
     : false;
-  // The effect above first moves off a quality this device cannot make; with none it can, the reason is shown.
-  const ready = open && autoStart && capabilitiesSettled && !chosenIssue;
-  useEffect(() => {
-    if (ready && !making) onStart();
-    // Only the moment it becomes ready counts.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
-  const measuring = autoStart && !capabilitiesSettled;
-  const busy = making || measuring;
   const activeSize = planExport(
     { width, height, duration },
     undefined,
@@ -169,7 +162,7 @@ export function ExportPanel({
       description={t("features.studio.export.where")}
       closeLabel={t("features.studio.close")}
       footer={
-        busy ? (
+        making ? (
           <>
             <Button variant="subtle" onClick={onCancel}>
               {t("features.studio.export.cancel")}
@@ -196,7 +189,7 @@ export function ExportPanel({
       }
     >
       <div className="flex flex-col gap-group">
-        {busy ? (
+        {making ? (
           <>
             <Progress value={percent ?? 0} aria-label={progressLabel} />
             <Typography
@@ -266,7 +259,7 @@ export function ExportPanel({
                       }}
                       aria-label={t("features.studio.export.quality")}
                     >
-                      {EXPORT_QUALITIES.map((option) => {
+                      {offered.map((option) => {
                         const size = planExport(
                           { width, height, duration },
                           undefined,

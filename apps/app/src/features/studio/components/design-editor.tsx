@@ -385,8 +385,6 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         )}
         progress={videoExport.progress}
         capabilities={exporting.capabilities}
-        capabilitiesSettled={exporting.capabilitiesSettled}
-        autoStart={exporting.autoStart}
         gate={exporting.gate}
         plan={exporting.plan}
         onUpgrade={() => {

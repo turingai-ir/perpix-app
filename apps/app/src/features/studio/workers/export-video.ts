@@ -38,6 +38,7 @@ import { openVideo } from "../services/media-input";
 
 /** What each quality asks of the encoder: a smaller picture needs less to look as good. */
 const VIDEO_BITRATE = {
+  ultra: QUALITY_HIGH,
   high: QUALITY_HIGH,
   medium: QUALITY_MEDIUM,
   low: QUALITY_LOW,

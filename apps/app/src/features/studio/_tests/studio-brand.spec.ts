@@ -126,6 +126,7 @@ test("a brand and a price card are set up, applied once however often, exported 
   const card = objects.find((o) => o.variant === "discount")!;
 
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "ساخت خروجی" }).click();
   await expect(page.getByTestId("export-preview")).toBeVisible({
     timeout: 90_000,
   });
