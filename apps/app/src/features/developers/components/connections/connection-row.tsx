@@ -45,7 +45,7 @@ export const ConnectionRow: FC<{
   const state = connectionState(connection, now);
   const { period, spent, limit } = mainLimit(connection);
   const spending = t(`pages.developers.connections.${period}Spent`, {
-    amount: money.format(spent),
+    amount: money.formatPrimary(spent),
   });
 
   return (
@@ -73,7 +73,7 @@ export const ConnectionRow: FC<{
           <span className="tabular-nums">
             {spending}
             {limit !== null &&
-              ` ${t("pages.developers.connections.ofLimit", { amount: money.format(limit) })}`}
+              ` ${t("pages.developers.connections.ofLimit", { amount: money.formatPrimary(limit) })}`}
           </span>
           {connection.last_used_at && (
             <span>{timeAgo(connection.last_used_at, now, i18n.language)}</span>

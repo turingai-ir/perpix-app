@@ -50,7 +50,7 @@ export const ConnectionDetails: FC<Props> = ({
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
 
   const spend = (spent: number | null, limit: number | null | undefined) =>
-    `${money.format(spent)} / ${limit ? money.format(limit) : t("pages.profile.apiKeys.unlimited")}`;
+    `${money.formatPrimary(spent)} / ${limit ? money.formatPrimary(limit) : t("pages.profile.apiKeys.unlimited")}`;
 
   const facts = [
     ["today", spend(connection.today, connection.daily_limit_usdmicro)],

@@ -63,7 +63,7 @@ export const ConnectionsPanel: FC = () => {
           </Typography>
           <Typography variant="footnote" tone="muted" numeric>
             {t("pages.developers.connections.todaySpent", {
-              amount: money.format(keys.totalToday),
+              amount: money.formatPrimary(keys.totalToday),
             })}
           </Typography>
         </div>

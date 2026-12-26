@@ -5,7 +5,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useMoney } from "../../hooks/use-money";
 
-/** What a million text tokens cost: wallet tokens first, with approximate Toman in the background. */
+/** What a million text tokens cost, shown cleanly in USD. */
 export const ModelPrices: FC<{
   pricing: SchemaLlmPublicModelResponse["customer_pricing"];
   officialPricing?: SchemaLlmPublicModelResponse["official_pricing"];
@@ -23,7 +23,6 @@ export const ModelPrices: FC<{
     <dl className="flex flex-col divide-y divide-border/60">
       {rates.map(([label, rate, officialRate]) => {
         if (rate == null) return null;
-        const toman = money.formatSecondary(rate);
         const showOfficial = officialRate != null && officialRate > rate;
         const officialPrimary = showOfficial
           ? money.formatPrimary(officialRate)
@@ -55,11 +54,6 @@ export const ModelPrices: FC<{
                   {money.formatPrimary(rate)}
                 </bdi>
               </div>
-              {toman && (
-                <span className="text-caption text-muted-foreground">
-                  {toman}
-                </span>
-              )}
             </dd>
           </div>
         );

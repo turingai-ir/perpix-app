@@ -71,11 +71,6 @@ export const UsagePanel: FC<Props> = ({ allKeysById, now }) => {
             <Typography variant="title-2" weight="semibold" numeric>
               {money.formatPrimary(report.total_charged_usdmicro)}
             </Typography>
-            {money.formatSecondary(report.total_charged_usdmicro) && (
-              <Typography variant="footnote" tone="muted" numeric>
-                {money.formatSecondary(report.total_charged_usdmicro)}
-              </Typography>
-            )}
           </div>
           <Typography variant="footnote" tone="muted" numeric>
             {t("pages.developers.usage.requests", {

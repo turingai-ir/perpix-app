@@ -106,8 +106,8 @@ export const ModelCard: FC<Props> = ({ model, connectPath }) => {
         >
           {t("pages.developers.models.longContext", {
             above: numberFormat.format(above),
-            input: money.format(long.input),
-            output: money.format(long.output),
+            input: money.formatPrimary(long.input),
+            output: money.formatPrimary(long.output),
           })}
         </Typography>
       )}

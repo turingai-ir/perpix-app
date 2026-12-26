@@ -43,16 +43,6 @@ export const UsageBreakdown: FC<Props> = ({ title, total, rows }) => {
                 >
                   {money.formatPrimary(row.charged)}
                 </Typography>
-                {money.formatSecondary(row.charged) && (
-                  <Typography
-                    variant="caption"
-                    tone="muted"
-                    numeric
-                    render={<span />}
-                  >
-                    {money.formatSecondary(row.charged)}
-                  </Typography>
-                )}
               </div>
             </div>
             <Progress

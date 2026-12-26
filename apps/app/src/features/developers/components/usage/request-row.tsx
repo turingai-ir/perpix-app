@@ -41,12 +41,6 @@ export const RequestRow: FC<{
               ? money.formatPrimary(request.settled_amount_usdmicro)
               : "—"}
           </span>
-          {request.status === "SETTLED" &&
-            money.formatSecondary(request.settled_amount_usdmicro) && (
-              <span className="text-caption text-muted-foreground">
-                {money.formatSecondary(request.settled_amount_usdmicro)}
-              </span>
-            )}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted-foreground tabular-nums">

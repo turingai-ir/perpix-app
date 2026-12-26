@@ -30,7 +30,9 @@ export const ConnectSettings: FC<Props> = ({ settings, onChange }) => {
   const money = useMoney();
 
   const capLabel = (cap: DailyCap) =>
-    cap === null ? t("pages.profile.apiKeys.unlimited") : money.format(cap);
+    cap === null
+      ? t("pages.profile.apiKeys.unlimited")
+      : money.formatPrimary(cap);
 
   return (
     <div className="flex flex-col gap-block">

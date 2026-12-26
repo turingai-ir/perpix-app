@@ -61,7 +61,7 @@ test("picking a tool gives one ready command and notices the first use", async (
   await page.getByRole("link", { name: "Claude Code" }).click();
   await expect(page).toHaveURL(/\/developers\/connect\/claude-code$/);
   await expect(
-    page.getByRole("button", { name: /\$1\.00.*≈ ۱۱۰٬۰۰۰ تومان/ }),
+    page.getByRole("button", { name: "$1.00", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 
   state.failing = 409;

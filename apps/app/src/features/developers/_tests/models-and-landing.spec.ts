@@ -79,7 +79,7 @@ test("a single model is just a price, with nothing to choose", async ({
   await page.goto("/developers/models");
   await expect(page.locator("[data-model]")).toContainText("$5.00");
   await expect(page.locator("[data-model]")).toContainText("$1.00");
-  await expect(page.locator("[data-model]")).toContainText("≈ ۵۵۰٬۰۰۰ تومان");
+  await expect(page.locator("[data-model]")).not.toContainText("تومان");
   await expect(page.getByRole("link", { name: "آموزش" })).toBeVisible();
   await expect(page.getByRole("link", { name: CONNECT_WITH })).toHaveCount(0);
   await shoot(page, "p4-models-one");
