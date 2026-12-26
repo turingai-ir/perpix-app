@@ -50,6 +50,10 @@ import { ExportResultPanel } from "./export-result-panel";
 import { PerfOverlay } from "./perf-overlay";
 import { PERF_WANTED } from "../services/playback-stats";
 import { HALF_SHEET_HEIGHT } from "./responsive-panel";
+import {
+  StudioEditorContext,
+  type StudioEditorContextValue,
+} from "./studio-editor-context";
 import { StudioScreen } from "./studio-screen";
 import { TimelinePanel } from "./timeline-panel";
 import { TimingPanel } from "./timing-panel";
@@ -149,7 +153,6 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     uncaptionedVideos,
     uncaptionedVideo,
     clips,
-    selected,
     targetObject,
     create,
     swap,
@@ -227,385 +230,385 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     setSelectedId(null);
   };
 
-  return (
-    <StudioScreen
-      title={design.title}
-      titleHiddenOnPhone
-      leading={back}
-      canvasBusy={playing}
-      sheetHeight={sheetHeight}
-      onBackdropPointerDown={deselect}
-      action={
-        <EditorActions
-          isEmpty={document.objects.length === 0}
-          status={editing.status}
-          onRetry={editing.retry}
-          canUndo={editing.canUndo}
-          canRedo={editing.canRedo}
-          onUndo={undo}
-          onRedo={redo}
-          exportProgress={videoExport.progress}
-          onExport={() => {
-            // The design would go on playing, with its sound, under the export and the finished video.
-            playhead.pause();
-            exporting.begin();
-          }}
-          onCancelExport={exporting.cancel}
-        />
-      }
-      footer={
-        <DesignDock
-          designId={design.uuid}
-          canvas={design}
-          objects={document.objects}
-          duration={document.duration}
-          selectedId={selectedId}
-          playhead={playhead}
-          onSwap={swap}
-          onChange={replace}
-          onSkip={skipParts}
-          onUndo={undo}
-          onAddVideo={() => openAddPanel("video")}
-          onAutoCaption={(video) => {
-            // Named by selecting it only when there is another it could be; the frame would cover the picture.
-            if (uncaptionedVideos.length > 1) setSelectedId(video.id);
-            if (!isVisibleAt(video, playhead.time, document.duration)) {
-              playhead.seek(video.start);
-            }
-            setQuickCaptionOpen(true);
-          }}
-          onStyleCaption={(caption) => openStyleCaption(caption.id)}
-          onOpenAdd={() => setAddOpen(true)}
-          onOpenEdit={() => setEditOpen(true)}
-          embedded={timelineOpen}
-        />
-      }
-      fill
-      unifiedPanel={timelineOpen}
-      panel={
-        timelineOpen ? (
-          <TimelinePanel
-            designId={design.uuid}
-            objects={clips}
-            duration={document.duration}
-            selectedId={selectedId}
-            playhead={playhead}
-            onSelect={selectFromTimeline}
-            onChange={replace}
-            onDurationChange={editing.changeDuration}
-            onClose={toggleTimeline}
-            embedded
-            actions={clipActions}
-          />
-        ) : document.objects.length > 0 ? (
-          <CollapsedTransport
-            playhead={playhead}
-            duration={document.duration}
-            timelineOpen={false}
-            onToggleTimeline={toggleTimeline}
-          />
-        ) : undefined
-      }
-      panelHeight={
-        timelineOpen
-          ? timelinePanelHeight(lanesOf(clips).length)
-          : document.objects.length > 0
-            ? 48
-            : 0
-      }
-    >
-      <DesignCanvas
-        designId={design.uuid}
-        width={design.width}
-        height={design.height}
-        objects={document.objects}
-        // On a phone a frame around the video would cover the caption whose style is being picked.
-        selected={(stylingCaption || stylingText) && !md ? undefined : selected}
-        movingId={movingId}
-        editingTextId={editingTextId}
-        onEditText={handleEditText}
-        onCommitText={commitText}
-        onCancelEditText={cancelEditText}
-        editingCaptionPage={editingCaptionPage}
-        onEditCaptionPage={(hit) => {
-          playhead.pause();
-          startCaptionPageEdit(hit);
-        }}
-        onCommitCaptionPage={commitCaptionPage}
-        onCancelEditCaptionPage={() => setEditingCaptionPage(null)}
-        onEditCaption={(caption) => {
-          playhead.pause();
-          openEditCaption(caption.id);
-        }}
-        onStyleCaption={(caption) => openStyleCaption(caption.id)}
-        onStyleText={(text) => openStyleText(text.id)}
-        onColorIcon={(icon) => openColorIcon(icon.id)}
-        onDeleteObject={(object) => {
-          setEditingCaptionPage(null);
-          removeTarget(object);
-        }}
-        onSelect={(id) => {
-          if (id === null) {
-            deselect();
-            return;
-          }
-          if (id !== editingTextId) setEditingTextId(null);
-          setEditingCaptionPage(null);
-          setSelectedId(id);
-        }}
-        onObjectChange={replace}
-        label={t("features.studio.editor.canvas")}
-        background={document.background}
-        playhead={hasVideo || timelineOpen || playing ? playhead : null}
-        clock={playhead}
-        duration={document.duration}
-        showSafeZone={Boolean(
-          stylingCaption && stylingCaption.template.layout.safeZone === "reels",
-        )}
-        emptyAction={{
-          title: t("features.studio.editor.emptyStartTitle"),
-          actionLabel: t("features.studio.editor.emptyStartAction"),
-          onStart: () => openAddPanel("video"),
-        }}
-      />
-      <ExportPanel
-        open={exporting.open && videoExport.result === null}
-        onOpenChange={exporting.setOpen}
-        width={design.width}
-        height={design.height}
-        duration={document.duration}
-        hasSound={document.objects.some(
-          (object) =>
-            object.kind === "video" && object.hasAudio && object.volume > 0,
-        )}
-        progress={videoExport.progress}
-        capabilities={exporting.capabilities}
-        gate={exporting.gate}
-        plan={exporting.plan}
-        onUpgrade={() => {
-          exporting.setOpen(false);
-          openPricingFeature({ kind: "caption" });
-        }}
-        fps={exporting.fps}
-        onFpsChange={exporting.setFps}
-        quality={exporting.quality}
-        onQualityChange={exporting.changeQuality}
-        onStart={exporting.start}
-        onChangeSettings={videoExport.cancel}
-        onCancel={exporting.cancel}
-      />
-      <ExportResultPanel
-        video={videoExport.result}
-        onClose={() => {
-          exporting.setOpen(false);
-          videoExport.dismissResult();
-        }}
-      />
-      <AddObjectPanels
-        adding={adding}
-        onAddingChange={setAdding}
-        designId={design.uuid}
-        canvas={design}
-        timing={addTiming}
-        total={document.duration}
-        onCreate={create}
-        background={document.background}
-        onBackgroundChange={editing.changeBackground}
-      />
-      {uncaptionedVideo ? (
-        <AutoCaptionPanel
-          video={uncaptionedVideo}
-          candidates={uncaptionedVideos}
-          onSelectVideo={(video) => {
-            setSelectedId(video.id);
-            playhead.seek(video.start);
-          }}
-          designId={design.uuid}
-          canvas={design}
-          objects={document.objects}
-          open={quickCaptionOpen}
-          onOpenChange={setQuickCaptionOpen}
-          onAdd={create}
-          request={captionRequest}
-          onWorkingChange={(working) => {
-            setCaptioning(working);
-            // Used up: captions deleted and asked for again wait for the button.
-            setCaptionRequest(undefined);
-          }}
-          onCreated={(captionId) => {
-            setSelectedId(null);
-            openStyleCaption(captionId, true);
-          }}
-        />
-      ) : null}
-      {stylingCaption ? (
-        <CaptionStylePanel
-          open
-          onOpenChange={(open) => {
-            if (!open) openStyleCaption(null);
-          }}
-          object={stylingCaption}
-          videoId={
-            document.objects.find((object) => object.kind === "video")?.id
-          }
-          canvas={{ width: design.width, height: design.height }}
-          subtitle={
-            styleAfterCreated
-              ? t("features.studio.caption.styleAfterCreated")
-              : undefined
-          }
-          notice={
-            styleAfterCreated ? (
-              <SubscriptionNudge
-                kind="caption"
-                message={captionNudge}
-                className="pb-3"
-              />
-            ) : null
-          }
-          onEditWords={() => editWordsFromStyle(stylingCaption.id)}
-          onChange={(patch, key) =>
-            replace(
-              { ...stylingCaption, ...patch },
-              key && `${key}:${stylingCaption.id}`,
-            )
-          }
-        />
-      ) : null}
-      {editingCaption ? (
-        <CaptionEditPanel
-          open
-          onOpenChange={(open) => {
-            if (!open) openEditCaption(null);
-          }}
-          words={editingCaption.words}
-          highlight={editingCaption.highlight}
-          caption={editingCaption}
-          playhead={playhead}
-          onChange={(words) =>
-            replace({
-              ...editingCaption,
-              ...editedWords(editingCaption, words),
-            })
-          }
-          onRestore={
-            canRestore(editingCaption)
-              ? () =>
-                  replace({
-                    ...editingCaption,
-                    ...restoredWords(editingCaption),
-                  })
-              : undefined
-          }
-        />
-      ) : null}
-      {stylingText ? (
-        <TextAppearancePanel
-          open
-          onOpenChange={(open) => {
-            if (!open) openStyleText(null);
-          }}
-          object={stylingText}
-          onChange={(patch, key) =>
-            replace(
-              { ...stylingText, ...patch },
-              key && `${key}:${stylingText.id}`,
-            )
-          }
-        />
-      ) : null}
-      {brandUsed ? (
-        <Suspense fallback={<LazyModalFallback />}>
-          <ReadyPanel
-            open={adding === "brand"}
-            onOpenChange={(open) => setAdding(open ? "brand" : null)}
-            canvas={design}
-            document={document}
-            at={playhead.time}
-            onEdit={editing.edit}
-          />
-        </Suspense>
-      ) : null}
-      {editingCard ? (
-        <CardEditPanel
-          card={editingCard}
-          onClose={() => openStyleText(null)}
-          onChange={replace}
-        />
-      ) : null}
-      {coloringIcon ? (
-        <ColorSwatchesPanel
-          open
-          onOpenChange={(open) => {
-            if (!open) openColorIcon(null);
-          }}
-          value={coloringIcon.color}
-          onChange={(color, key) =>
-            replace(
-              { ...coloringIcon, color },
-              key && `${key}:${coloringIcon.id}`,
-            )
-          }
-        />
-      ) : null}
-      <AddToolsPanel
-        open={addOpen}
-        onOpenChange={setAddOpen}
-        onAddKind={openAddPanel}
-      />
-      <EditToolsPanel
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        target={targetObject}
-        playheadTime={playhead.time}
-        moving={targetObject?.id === movingId}
-        onToggleMove={() =>
-          setMovingId((id) =>
-            id === targetObject?.id ? null : (targetObject?.id ?? null),
-          )
+  const editorContext: StudioEditorContextValue = {
+    state: {
+      objects: document.objects,
+      background: document.background,
+      duration: document.duration,
+      selectedId,
+      movingId,
+      editingTextId,
+      editingCaptionPage,
+    },
+    actions: {
+      select: (id) => {
+        if (id === null) {
+          deselect();
+          return;
         }
-        onToggleMute={() => {
-          if (targetObject?.kind === "video") {
-            replace({
-              ...targetObject,
-              volume: targetObject.volume === 0 ? 1 : 0,
-            });
-          }
-        }}
-        clipActions={clipActions}
-        timelineOpen={timelineOpen}
-        onToggleTimeline={toggleTimeline}
-        onOpenTiming={() => setTimingOpen(true)}
-        onOpenAnimation={() => setAnimationOpen(true)}
-        onDelete={() => removeTarget(targetObject ?? undefined)}
-      />
-      {targetObject ? (
-        <>
-          <TimingPanel
-            open={timingOpen}
-            onOpenChange={setTimingOpen}
-            hideTrigger
-            timing={{
-              start: targetObject.start,
-              duration: targetObject.duration,
+        if (id !== editingTextId) setEditingTextId(null);
+        setEditingCaptionPage(null);
+        setSelectedId(id);
+      },
+      replace,
+      swap,
+      skipParts,
+      undo,
+      addVideo: () => openAddPanel("video"),
+      autoCaption: (video) => {
+        // Named by selecting it only when there is another it could be; the frame would cover the picture.
+        if (uncaptionedVideos.length > 1) setSelectedId(video.id);
+        if (!isVisibleAt(video, playhead.time, document.duration)) {
+          playhead.seek(video.start);
+        }
+        setQuickCaptionOpen(true);
+      },
+      styleCaption: (caption) => openStyleCaption(caption.id),
+      editCaption: (caption) => {
+        playhead.pause();
+        openEditCaption(caption.id);
+      },
+      styleText: (text) => openStyleText(text.id),
+      colorIcon: (icon) => openColorIcon(icon.id),
+      deleteObject: (object) => {
+        setEditingCaptionPage(null);
+        removeTarget(object);
+      },
+      editText: handleEditText,
+      commitText,
+      cancelEditText,
+      editCaptionPage: (hit) => {
+        playhead.pause();
+        startCaptionPageEdit(hit);
+      },
+      commitCaptionPage,
+      cancelEditCaptionPage: () => setEditingCaptionPage(null),
+      openAdd: () => setAddOpen(true),
+      openEdit: () => setEditOpen(true),
+    },
+    meta: {
+      designId: design.uuid,
+      canvas: { width: design.width, height: design.height },
+      playhead,
+    },
+  };
+
+  return (
+    <StudioEditorContext value={editorContext}>
+      <StudioScreen
+        title={design.title}
+        titleHiddenOnPhone
+        leading={back}
+        canvasBusy={playing}
+        sheetHeight={sheetHeight}
+        onBackdropPointerDown={deselect}
+        action={
+          <EditorActions
+            isEmpty={document.objects.length === 0}
+            status={editing.status}
+            onRetry={editing.retry}
+            canUndo={editing.canUndo}
+            canRedo={editing.canRedo}
+            onUndo={undo}
+            onRedo={redo}
+            exportProgress={videoExport.progress}
+            onExport={() => {
+              // The design would go on playing, with its sound, under the export and the finished video.
+              playhead.pause();
+              exporting.begin();
             }}
-            total={document.duration}
-            onChange={nudgeTarget}
+            onCancelExport={exporting.cancel}
           />
-          <AnimationPanel
-            open={animationOpen}
-            onOpenChange={setAnimationOpen}
-            hideTrigger
-            object={targetObject}
+        }
+        footer={<DesignDock embedded={timelineOpen} />}
+        fill
+        unifiedPanel={timelineOpen}
+        panel={
+          timelineOpen ? (
+            <TimelinePanel
+              designId={design.uuid}
+              objects={clips}
+              duration={document.duration}
+              selectedId={selectedId}
+              playhead={playhead}
+              onSelect={selectFromTimeline}
+              onChange={replace}
+              onDurationChange={editing.changeDuration}
+              onClose={toggleTimeline}
+              embedded
+              actions={clipActions}
+            />
+          ) : document.objects.length > 0 ? (
+            <CollapsedTransport
+              playhead={playhead}
+              duration={document.duration}
+              timelineOpen={false}
+              onToggleTimeline={toggleTimeline}
+            />
+          ) : undefined
+        }
+        panelHeight={
+          timelineOpen
+            ? timelinePanelHeight(lanesOf(clips).length)
+            : document.objects.length > 0
+              ? 48
+              : 0
+        }
+      >
+        <DesignCanvas
+          // On a phone a frame around the video would cover the caption whose style is being picked.
+          hideSelection={Boolean((stylingCaption || stylingText) && !md)}
+          followPlayhead={hasVideo || timelineOpen || playing}
+          label={t("features.studio.editor.canvas")}
+          showSafeZone={Boolean(
+            stylingCaption &&
+            stylingCaption.template.layout.safeZone === "reels",
+          )}
+          emptyAction={{
+            title: t("features.studio.editor.emptyStartTitle"),
+            actionLabel: t("features.studio.editor.emptyStartAction"),
+            onStart: () => openAddPanel("video"),
+          }}
+        />
+        <ExportPanel
+          open={exporting.open && videoExport.result === null}
+          onOpenChange={exporting.setOpen}
+          width={design.width}
+          height={design.height}
+          duration={document.duration}
+          hasSound={document.objects.some(
+            (object) =>
+              object.kind === "video" && object.hasAudio && object.volume > 0,
+          )}
+          progress={videoExport.progress}
+          capabilities={exporting.capabilities}
+          gate={exporting.gate}
+          plan={exporting.plan}
+          onUpgrade={() => {
+            exporting.setOpen(false);
+            openPricingFeature({ kind: "caption" });
+          }}
+          fps={exporting.fps}
+          onFpsChange={exporting.setFps}
+          quality={exporting.quality}
+          onQualityChange={exporting.changeQuality}
+          onStart={exporting.start}
+          onChangeSettings={videoExport.cancel}
+          onCancel={exporting.cancel}
+        />
+        <ExportResultPanel
+          video={videoExport.result}
+          onClose={() => {
+            exporting.setOpen(false);
+            videoExport.dismissResult();
+          }}
+        />
+        <AddObjectPanels
+          adding={adding}
+          onAddingChange={setAdding}
+          designId={design.uuid}
+          canvas={design}
+          timing={addTiming}
+          total={document.duration}
+          onCreate={create}
+          background={document.background}
+          onBackgroundChange={editing.changeBackground}
+        />
+        {uncaptionedVideo ? (
+          <AutoCaptionPanel
+            video={uncaptionedVideo}
+            candidates={uncaptionedVideos}
+            onSelectVideo={(video) => {
+              setSelectedId(video.id);
+              playhead.seek(video.start);
+            }}
+            designId={design.uuid}
+            canvas={design}
+            objects={document.objects}
+            open={quickCaptionOpen}
+            onOpenChange={setQuickCaptionOpen}
+            onAdd={create}
+            request={captionRequest}
+            onWorkingChange={(working) => {
+              setCaptioning(working);
+              // Used up: captions deleted and asked for again wait for the button.
+              setCaptionRequest(undefined);
+            }}
+            onCreated={(captionId) => {
+              setSelectedId(null);
+              openStyleCaption(captionId, true);
+            }}
+          />
+        ) : null}
+        {stylingCaption ? (
+          <CaptionStylePanel
+            open
+            onOpenChange={(open) => {
+              if (!open) openStyleCaption(null);
+            }}
+            object={stylingCaption}
+            videoId={
+              document.objects.find((object) => object.kind === "video")?.id
+            }
+            canvas={{ width: design.width, height: design.height }}
+            subtitle={
+              styleAfterCreated
+                ? t("features.studio.caption.styleAfterCreated")
+                : undefined
+            }
+            notice={
+              styleAfterCreated ? (
+                <SubscriptionNudge
+                  kind="caption"
+                  message={captionNudge}
+                  className="pb-3"
+                />
+              ) : null
+            }
+            onEditWords={() => editWordsFromStyle(stylingCaption.id)}
+            onChange={(patch, key) =>
+              replace(
+                { ...stylingCaption, ...patch },
+                key && `${key}:${stylingCaption.id}`,
+              )
+            }
+          />
+        ) : null}
+        {editingCaption ? (
+          <CaptionEditPanel
+            open
+            onOpenChange={(open) => {
+              if (!open) openEditCaption(null);
+            }}
+            words={editingCaption.words}
+            highlight={editingCaption.highlight}
+            caption={editingCaption}
+            playhead={playhead}
+            onChange={(words) =>
+              replace({
+                ...editingCaption,
+                ...editedWords(editingCaption, words),
+              })
+            }
+            onRestore={
+              canRestore(editingCaption)
+                ? () =>
+                    replace({
+                      ...editingCaption,
+                      ...restoredWords(editingCaption),
+                    })
+                : undefined
+            }
+          />
+        ) : null}
+        {stylingText ? (
+          <TextAppearancePanel
+            open
+            onOpenChange={(open) => {
+              if (!open) openStyleText(null);
+            }}
+            object={stylingText}
+            onChange={(patch, key) =>
+              replace(
+                { ...stylingText, ...patch },
+                key && `${key}:${stylingText.id}`,
+              )
+            }
+          />
+        ) : null}
+        {brandUsed ? (
+          <Suspense fallback={<LazyModalFallback />}>
+            <ReadyPanel
+              open={adding === "brand"}
+              onOpenChange={(open) => setAdding(open ? "brand" : null)}
+              canvas={design}
+              document={document}
+              at={playhead.time}
+              onEdit={editing.edit}
+            />
+          </Suspense>
+        ) : null}
+        {editingCard ? (
+          <CardEditPanel
+            card={editingCard}
+            onClose={() => openStyleText(null)}
             onChange={replace}
-            onPreview={() => {
-              playhead.seek(targetObject.start);
-              playhead.play();
-            }}
           />
-        </>
-      ) : null}
-      {PERF_WANTED ? <PerfOverlay /> : null}
-    </StudioScreen>
+        ) : null}
+        {coloringIcon ? (
+          <ColorSwatchesPanel
+            open
+            onOpenChange={(open) => {
+              if (!open) openColorIcon(null);
+            }}
+            value={coloringIcon.color}
+            onChange={(color, key) =>
+              replace(
+                { ...coloringIcon, color },
+                key && `${key}:${coloringIcon.id}`,
+              )
+            }
+          />
+        ) : null}
+        <AddToolsPanel
+          open={addOpen}
+          onOpenChange={setAddOpen}
+          onAddKind={openAddPanel}
+        />
+        <EditToolsPanel
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          target={targetObject}
+          playheadTime={playhead.time}
+          moving={targetObject?.id === movingId}
+          onToggleMove={() =>
+            setMovingId((id) =>
+              id === targetObject?.id ? null : (targetObject?.id ?? null),
+            )
+          }
+          onToggleMute={() => {
+            if (targetObject?.kind === "video") {
+              replace({
+                ...targetObject,
+                volume: targetObject.volume === 0 ? 1 : 0,
+              });
+            }
+          }}
+          clipActions={clipActions}
+          timelineOpen={timelineOpen}
+          onToggleTimeline={toggleTimeline}
+          onOpenTiming={() => setTimingOpen(true)}
+          onOpenAnimation={() => setAnimationOpen(true)}
+          onDelete={() => removeTarget(targetObject ?? undefined)}
+        />
+        {targetObject ? (
+          <>
+            <TimingPanel
+              open={timingOpen}
+              onOpenChange={setTimingOpen}
+              hideTrigger
+              timing={{
+                start: targetObject.start,
+                duration: targetObject.duration,
+              }}
+              total={document.duration}
+              onChange={nudgeTarget}
+            />
+            <AnimationPanel
+              open={animationOpen}
+              onOpenChange={setAnimationOpen}
+              hideTrigger
+              object={targetObject}
+              onChange={replace}
+              onPreview={() => {
+                playhead.seek(targetObject.start);
+                playhead.play();
+              }}
+            />
+          </>
+        ) : null}
+        {PERF_WANTED ? <PerfOverlay /> : null}
+      </StudioScreen>
+    </StudioEditorContext>
   );
 }

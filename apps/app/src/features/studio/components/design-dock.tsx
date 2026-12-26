@@ -20,7 +20,6 @@ import { useAppTranslate } from "@/shared/hooks";
 import { type Playhead } from "../hooks/use-playhead";
 import { resolveDockContext, type DockContext } from "../model/dock-context";
 import type { CanvasSize } from "../objects/base";
-import type { CaptionObject } from "../objects/caption/caption-model";
 import { type DesignObject } from "../objects/registry";
 import type { VideoObject } from "../objects/video/video-model";
 import { useMediaStatus } from "../objects/video/use-media-status";
@@ -29,6 +28,7 @@ import { DenoiseAction } from "../objects/video/denoise-action";
 import type { TextEditView } from "../objects/video/text-edit/text-edit-panel";
 import { TrimAction } from "../objects/video/trim-action";
 import { DockAction } from "./dock-action";
+import { useStudioEditor } from "./studio-editor-context";
 import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
 
 const TextEditPanel = lazy(() =>
@@ -38,23 +38,6 @@ const TextEditPanel = lazy(() =>
 );
 
 interface DesignDockProps {
-  designId: string;
-  canvas: CanvasSize;
-  objects: readonly DesignObject[];
-  /** How long the design runs, in seconds. */
-  duration: number;
-  selectedId: string | null;
-  playhead: Playhead;
-  onSwap: (oldId: string, object: DesignObject) => void;
-  onChange: (object: DesignObject, key?: string) => void;
-  /** Leaves other parts out of a video (its pauses, or words cut from its text). */
-  onSkip: (video: VideoObject, key?: string) => void;
-  onUndo: () => void;
-  onAddVideo: () => void;
-  onAutoCaption: (video: VideoObject) => void;
-  onStyleCaption: (caption: CaptionObject) => void;
-  onOpenAdd: () => void;
-  onOpenEdit: () => void;
   /** Omits outer toolbar glass when unified inside the bottom editor tray. */
   embedded?: boolean;
 }
@@ -109,22 +92,23 @@ function useDockContext(
  * The dock and the video's text sheet. The sheet is kept beside the dock, not in it: picking a word moves the
  * playhead, which can change what the dock shows.
  */
-export function DesignDock(props: DesignDockProps) {
+export function DesignDock({ embedded = false }: DesignDockProps) {
+  const { state, actions, meta } = useStudioEditor();
   const [textView, setTextView] = useState<TextEditView | null>(null);
   return (
     <>
-      <DockTools {...props} onOpenText={setTextView} />
+      <DockTools embedded={embedded} onOpenText={setTextView} />
       {textView ? (
         <Suspense fallback={<LazyModalFallback />}>
           <TextEditPanel
             initialView={textView}
-            designId={props.designId}
-            canvas={props.canvas}
-            objects={props.objects}
-            playhead={props.playhead}
-            onSkip={props.onSkip}
-            onUndo={props.onUndo}
-            onWriteWords={props.onAutoCaption}
+            designId={meta.designId}
+            canvas={meta.canvas}
+            objects={state.objects}
+            playhead={meta.playhead}
+            onSkip={actions.skipParts}
+            onUndo={actions.undo}
+            onWriteWords={actions.autoCaption}
             onClose={() => setTextView(null)}
           />
         </Suspense>
@@ -138,24 +122,16 @@ export function DesignDock(props: DesignDockProps) {
  * avoiding 10Hz playhead re-renders during playback.
  */
 function DockTools({
+  embedded,
   onOpenText,
-  designId,
-  canvas,
-  objects,
-  duration,
-  selectedId,
-  playhead,
-  onSwap,
-  onChange,
-  onSkip,
-  onAddVideo,
-  onAutoCaption,
-  onStyleCaption,
-  onOpenAdd,
-  onOpenEdit,
-  embedded = false,
-}: DesignDockProps & { onOpenText: (view: TextEditView) => void }) {
+}: {
+  embedded: boolean;
+  onOpenText: (view: TextEditView) => void;
+}) {
   const { t } = useAppTranslate();
+  const { state, actions, meta } = useStudioEditor();
+  const { designId, canvas, playhead } = meta;
+  const { objects, duration, selectedId } = state;
   const context = useDockContext(objects, selectedId, playhead, duration);
   const toolbarVariant = embedded ? "plain" : "glass";
 
@@ -164,12 +140,12 @@ function DockTools({
       <DockAction
         icon={<CirclePlusIcon aria-hidden />}
         label={t("features.studio.dock.add")}
-        onClick={onOpenAdd}
+        onClick={actions.openAdd}
       />
       <DockAction
         icon={<PencilIcon aria-hidden />}
         label={t("features.studio.dock.edit")}
-        onClick={onOpenEdit}
+        onClick={actions.openEdit}
       />
     </>
   );
@@ -185,25 +161,27 @@ function DockTools({
           designId={designId}
           video={context.activeVideo}
           canvas={canvas}
-          onSwap={onSwap}
+          onSwap={actions.swap}
         />
         <DockAction
           variant="accent"
           icon={<CaptionsIcon aria-hidden />}
           label={t("features.studio.caption.style")}
-          onClick={() => onStyleCaption(caption)}
+          onClick={() => actions.styleCaption(caption)}
         />
         <TrimAction
           key={context.activeVideo.id}
           designId={designId}
           video={context.activeVideo}
-          onSkip={onSkip}
+          onSkip={actions.skipParts}
           onOpenText={onOpenText}
         />
         <DenoiseAction
           designId={designId}
           video={context.activeVideo}
-          onChange={(patch) => onChange({ ...context.activeVideo!, ...patch })}
+          onChange={(patch) =>
+            actions.replace({ ...context.activeVideo!, ...patch })
+          }
         />
         {commonTools}
       </Toolbar>
@@ -216,10 +194,12 @@ function DockTools({
         designId={designId}
         video={context.activeVideo}
         canvas={canvas}
-        onSwap={onSwap}
-        onAutoCaption={onAutoCaption}
-        onDenoise={(patch) => onChange({ ...context.activeVideo!, ...patch })}
-        onSkip={onSkip}
+        onSwap={actions.swap}
+        onAutoCaption={actions.autoCaption}
+        onDenoise={(patch) =>
+          actions.replace({ ...context.activeVideo!, ...patch })
+        }
+        onSkip={actions.skipParts}
         onOpenText={onOpenText}
         toolbarVariant={toolbarVariant}
         commonTools={commonTools}
@@ -236,7 +216,7 @@ function DockTools({
         variant="accent"
         icon={<VideoIcon aria-hidden />}
         label={t("features.studio.editor.addVideo")}
-        onClick={onAddVideo}
+        onClick={actions.addVideo}
       />
       {commonTools}
     </Toolbar>

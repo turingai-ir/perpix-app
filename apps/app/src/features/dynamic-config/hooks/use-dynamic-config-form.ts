@@ -1,24 +1,12 @@
-import { useCallback, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import {
-  buildAjvResolver,
-  buildDefaultValues,
-  buildFieldMeta,
-  createValidationMessages,
-  EMPTY_CONFIG_SCHEMA,
-  getOrderedFieldNames,
-  getVisibleConfigFields,
-  isConfigValid,
-  sanitizeConfigValues,
-  stripUndefinedDeep,
-} from "../model/form-schema";
+import { useDynamicConfigFields } from "./use-dynamic-config-fields";
+import { useDynamicConfigSchema } from "./use-dynamic-config-schema";
+import { useDynamicConfigSubmit } from "./use-dynamic-config-submit";
 import {
   useKeepEnumValuesAllowed,
   useResetOnSchemaChange,
 } from "./use-dynamic-config-sync";
-
-const EMPTY_PRESERVED_FIELDS: readonly string[] = [];
 import type {
   DynamicConfigValidationMessages,
   DynamicConfigValues,
@@ -29,10 +17,8 @@ import type {
   JsonSchemaType,
   UseDynamicConfigFormInput,
 } from "../model/form-types";
-export { getPrimaryType } from "../model/form-types";
 
-import { useAppTranslate } from "@/shared/hooks";
-import { APP_I18_KEYS } from "@/shared/i18n";
+export { getPrimaryType } from "../model/form-types";
 
 export type {
   DynamicConfigValidationMessages,
@@ -55,6 +41,8 @@ export {
   sanitizeConfigValues,
 } from "../model/form-schema";
 
+const EMPTY_PRESERVED_FIELDS: readonly string[] = [];
+
 export function useDynamicConfigForm({
   configSchema,
   configDefaults,
@@ -64,61 +52,22 @@ export function useDynamicConfigForm({
   preserveFieldsOnSchemaChange = EMPTY_PRESERVED_FIELDS,
   formOptions,
 }: UseDynamicConfigFormInput) {
-  const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const safeConfigSchema = configSchema ?? EMPTY_CONFIG_SCHEMA;
-
-  const isReady = Boolean(configSchema?.properties);
-
-  const resolvedSchemaKey =
-    schemaKey ?? configSchema?.$id ?? "empty-dynamic-config-schema";
-
-  const validationMessages = useMemo<DynamicConfigValidationMessages>(() => {
-    return createValidationMessages(t);
-  }, [t]);
-
-  const resolver = useMemo(() => {
-    return buildAjvResolver(safeConfigSchema, validationMessages, {
-      cacheKey: resolvedSchemaKey,
-      configMeta,
-    });
-  }, [safeConfigSchema, validationMessages, resolvedSchemaKey, configMeta]);
-
-  const defaultValues = useMemo(() => {
-    return buildDefaultValues(safeConfigSchema, configDefaults);
-  }, [safeConfigSchema, configDefaults]);
-
-  const requiredFields = useMemo(() => {
-    return safeConfigSchema.required ?? [];
-  }, [safeConfigSchema]);
-
-  const properties = useMemo(() => {
-    return safeConfigSchema.properties ?? {};
-  }, [safeConfigSchema]);
-
-  const orderedFieldNames = useMemo(() => {
-    return getOrderedFieldNames(safeConfigSchema, configMeta);
-  }, [safeConfigSchema, configMeta]);
-
-  const fieldMetas = useMemo(() => {
-    return orderedFieldNames.map((name) =>
-      buildFieldMeta({
-        name,
-        prop: properties[name],
-        requiredFields,
-        defaultValues: defaultValues as Record<string, unknown>,
-        configMeta,
-        configSchema: safeConfigSchema,
-        values: defaultValues as Record<string, unknown>,
-      }),
-    );
-  }, [
-    orderedFieldNames,
-    properties,
-    requiredFields,
+  const {
+    configSchema: safeConfigSchema,
+    isReady,
+    schemaKey: resolvedSchemaKey,
+    resolver,
     defaultValues,
+    requiredFields,
+    properties,
+    orderedFieldNames,
+    fieldMetas,
+  } = useDynamicConfigSchema({
+    configSchema,
+    configDefaults,
     configMeta,
-    safeConfigSchema,
-  ]);
+    schemaKey,
+  });
 
   const form = useForm<DynamicConfigValues>({
     resolver,
@@ -141,128 +90,33 @@ export function useDynamicConfigForm({
     schemaProperties: safeConfigSchema.properties,
   });
 
-  const visibleFieldSignature = useWatch({
+  const {
+    visibleFieldNames,
+    isFieldVisible,
+    getFieldMeta,
+    getFieldMetaForProperty,
+  } = useDynamicConfigFields({
     control: form.control,
-    compute: (values) => {
-      return [...getVisibleConfigFields(safeConfigSchema, values, configMeta)]
-        .sort()
-        .join("\u0000");
-    },
+    configSchema: safeConfigSchema,
+    configMeta,
+    properties,
+    requiredFields,
+    defaultValues,
+    currentValues,
   });
-  const visibleFieldNames = useMemo(
-    () =>
-      new Set(
-        visibleFieldSignature ? visibleFieldSignature.split("\u0000") : [],
-      ),
-    [visibleFieldSignature],
-  );
 
-  const isFieldVisible = useCallback(
-    (fieldName: string) => {
-      return visibleFieldNames.has(fieldName);
-    },
-    [visibleFieldNames],
-  );
-
-  const getFieldMeta = useCallback(
-    (fieldName: string): FieldMeta | undefined => {
-      const prop = properties[fieldName];
-
-      if (!prop) return undefined;
-
-      return buildFieldMeta({
-        name: fieldName,
-        prop,
-        requiredFields,
-        defaultValues: defaultValues as Record<string, unknown>,
-        configMeta,
-        configSchema: safeConfigSchema,
-        values: currentValues,
-      });
-    },
-    [
-      properties,
-      requiredFields,
-      defaultValues,
-      configMeta,
-      safeConfigSchema,
-      currentValues,
-    ],
-  );
-
-  const getFieldMetaForProperty = useCallback(
-    (
-      fieldName: string,
-      prop: JsonSchemaProperty,
-      defaultValue?: unknown,
-    ): FieldMeta => {
-      return buildFieldMeta({
-        name: fieldName,
-        prop,
-        requiredFields: prop.required ?? [],
-        defaultValues: {
-          [fieldName]: defaultValue,
-        },
-        configMeta,
-        values: currentValues,
-      });
-    },
-    [configMeta, currentValues],
-  );
-
-  // Uses the same UI-rule visibility as the resolver, so fields hidden by
-  // uischema rules do not get their schema default sent.
-  const cleanConfigValues = useCallback(
-    (values: DynamicConfigValues) => {
-      const stripped = stripUndefinedDeep(values);
-      return sanitizeConfigValues(safeConfigSchema, stripped, {
-        visibleFields: getVisibleConfigFields(
-          safeConfigSchema,
-          stripped,
-          configMeta,
-        ),
-      });
-    },
-    [configMeta, safeConfigSchema],
-  );
-
-  /**
-   * Whether values already satisfy a schema (the model's own unless another is given), by the rules the form submits
-   * under and without touching its errors or touched state.
-   */
-  const isComplete = useCallback(
-    (values: DynamicConfigValues, schema?: JsonConfigSchema) =>
-      isConfigValid(schema ?? safeConfigSchema, stripUndefinedDeep(values), {
-        cacheKey: schema ? undefined : resolvedSchemaKey,
-        configMeta,
-      }),
-    [configMeta, resolvedSchemaKey, safeConfigSchema],
-  );
-
-  const getCleanValues = useCallback(
-    () => cleanConfigValues(form.getValues()),
-    [cleanConfigValues, form],
-  );
-
-  const handleSubmit: typeof form.handleSubmit = useCallback(
-    (onValid, onInvalid) => {
-      return form.handleSubmit(
-        (values, event) => onValid(cleanConfigValues(values), event),
-        onInvalid,
-      );
-    },
-    [cleanConfigValues, form],
-  );
-
-  const handleCleanSubmit = useCallback(
-    (
-      onValid: (values: DynamicConfigValues) => void | Promise<void>,
-      onInvalid?: Parameters<typeof form.handleSubmit>[1],
-    ) => {
-      return handleSubmit((values) => onValid(values), onInvalid);
-    },
-    [handleSubmit],
-  );
+  const {
+    cleanValues,
+    isComplete,
+    getCleanValues,
+    handleSubmit,
+    handleCleanSubmit,
+  } = useDynamicConfigSubmit({
+    form,
+    configSchema: safeConfigSchema,
+    configMeta,
+    schemaKey: resolvedSchemaKey,
+  });
 
   return {
     isReady,
@@ -285,7 +139,7 @@ export function useDynamicConfigForm({
     setValue: form.setValue,
     getValues: form.getValues,
     getCleanValues,
-    cleanValues: cleanConfigValues,
+    cleanValues,
     isComplete,
     watch: form.watch,
     reset: form.reset,

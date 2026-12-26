@@ -13,20 +13,17 @@ import {
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
-import { backgroundCss, type Background } from "../model/background";
+import { backgroundCss } from "../model/background";
 
 import type { DesignDocument } from "../model/document";
 import { isVisibleAt } from "../model/timeline";
 import { CanvasCaptionWordEditor } from "../objects/caption/canvas-caption-word-editor";
 import type { CaptionObject } from "../objects/caption/caption-model";
-import type { EmojiPicks } from "../objects/caption/caption-words";
-import type { IconObject } from "../objects/icon/icon-model";
 import type { DesignObject } from "../objects/registry";
 import { CanvasTextEditor } from "../objects/text/canvas-text-editor";
 import type { TextObject } from "../objects/text/text-model";
 import { useMediaStatus } from "../objects/video/use-media-status";
 import type { VideoObject } from "../objects/video/video-model";
-import type { Playhead } from "../hooks/use-playhead";
 import { usePlaying } from "../hooks/use-playhead";
 import { useCanvasFit } from "../hooks/use-canvas-fit";
 import { useElementSize } from "../hooks/use-element-size";
@@ -44,16 +41,13 @@ import {
   type PlaySurfaceHandle,
 } from "./play-surface";
 import { SafeZoneOverlay } from "./safe-zone-overlay";
+import {
+  useStudioEditor,
+  type CaptionPageTarget,
+} from "./studio-editor-context";
 import { audibleWords } from "../objects/caption/audible-words";
 
-export interface CaptionPageTarget {
-  captionId: string;
-  startIndex: number;
-  count: number;
-  text: string;
-  box: { x: number; y: number; width: number; height: number };
-  fontSize: number;
-}
+export type { CaptionPageTarget };
 
 const captionPage = (
   objects: DesignDocument["objects"],
@@ -76,43 +70,11 @@ const captionPage = (
 };
 
 interface DesignCanvasProps {
-  /** The design on the canvas: its videos' files are kept with it. */
-  designId: string;
-  width: number;
-  height: number;
-  objects: DesignDocument["objects"];
-  selected: DesignObject | undefined;
-  /** The video that may be dragged, if the user turned its move button on. */
-  movingId: string | null;
-  editingTextId?: string | null;
-  onEditText?: (id: string) => void;
-  onCommitText?: (id: string, text: string) => void;
-  onCancelEditText?: () => void;
-  editingCaptionPage?: CaptionPageTarget | null;
-  onEditCaptionPage?: (hit: CaptionPageTarget) => void;
-  onCommitCaptionPage?: (
-    captionId: string,
-    startIndex: number,
-    count: number,
-    text: string,
-    emojis: EmojiPicks,
-  ) => void;
-  onCancelEditCaptionPage?: () => void;
-  onEditCaption?: (caption: CaptionObject) => void;
-  onStyleCaption?: (caption: CaptionObject) => void;
-  onStyleText?: (object: { id: string }) => void;
-  onColorIcon?: (icon: IconObject) => void;
-  onDeleteObject?: (object: DesignObject) => void;
-  onSelect: (id: string | null) => void;
-  onObjectChange: (object: DesignObject) => void;
+  /** Hides the selection frame (e.g., on phones while styling captions or text). */
+  hideSelection?: boolean;
+  /** Follows the playhead clock when showing timed objects; otherwise shows all objects. */
+  followPlayhead?: boolean;
   label: string;
-  background: Background;
-  /** The time the design is at: only the objects that are on at that time are shown. Without one, all are. */
-  playhead: Playhead | null;
-  /** The editor's playhead even while the canvas does not follow it, for the videos' sound in a preview. */
-  clock: Playhead;
-  /** How long the design runs, in seconds. */
-  duration: number;
   /** Shows the Instagram Reels / TikTok safe-zone frame over portrait videos while styling captions. */
   showSafeZone?: boolean;
   /** Shown centered over an empty canvas so first-time users know adding a video starts the flow. */
@@ -128,36 +90,29 @@ interface DesignCanvasProps {
  * dragging, resizing, rotation and snap guides.
  */
 export function DesignCanvas({
-  designId,
-  width,
-  height,
-  objects,
-  selected,
-  movingId,
-  editingTextId,
-  onEditText,
-  onCommitText,
-  onCancelEditText,
-  editingCaptionPage,
-  onEditCaptionPage,
-  onCommitCaptionPage,
-  onCancelEditCaptionPage,
-  onEditCaption,
-  onStyleCaption,
-  onStyleText,
-  onColorIcon,
-  onDeleteObject,
-  onSelect,
-  onObjectChange,
+  hideSelection = false,
+  followPlayhead = false,
   label,
-  background,
-  playhead,
-  clock,
-  duration,
   showSafeZone = false,
   emptyAction,
 }: DesignCanvasProps) {
   const { t } = useAppTranslate();
+  const { state, actions, meta } = useStudioEditor();
+  const { designId, canvas, playhead: clock } = meta;
+  const { width, height } = canvas;
+  const {
+    objects,
+    background,
+    duration,
+    selectedId,
+    movingId,
+    editingTextId,
+    editingCaptionPage,
+  } = state;
+  const playhead = followPlayhead ? clock : null;
+  const selected: DesignObject | undefined = hideSelection
+    ? undefined
+    : objects.find((object) => object.id === selectedId);
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const surfaceRef = useRef<PlaySurfaceHandle>(null);
   const liveOverrideRef = useRef<LiveObjectOverride | null>(null);
@@ -237,7 +192,7 @@ export function DesignCanvas({
       onPointerDown={(event) => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
         if (event.target === event.currentTarget) {
-          onSelect(null);
+          actions.select(null);
         }
       }}
     >
@@ -280,16 +235,16 @@ export function DesignCanvas({
             clock={clock}
             duration={duration}
             playing={playing}
-            onSelect={onSelect}
-            onObjectChange={onObjectChange}
+            onSelect={actions.select}
+            onObjectChange={actions.replace}
             onLiveTransform={onLiveTransform}
-            onEditText={onEditText}
-            onStyleText={onStyleText}
-            onColorIcon={onColorIcon}
-            onEditCaption={onEditCaption}
-            onStyleCaption={onStyleCaption}
-            onDeleteObject={onDeleteObject}
-            onEditCaptionPage={onEditCaptionPage}
+            onEditText={actions.editText}
+            onStyleText={actions.styleText}
+            onColorIcon={actions.colorIcon}
+            onEditCaption={actions.editCaption}
+            onStyleCaption={actions.styleCaption}
+            onDeleteObject={actions.deleteObject}
+            onEditCaptionPage={actions.editCaptionPage}
           />
           {showSafeZone && height > width ? <SafeZoneOverlay /> : null}
           {activeVideo && videoStatus === "missing" ? (
@@ -330,19 +285,17 @@ export function DesignCanvas({
               </Button>
             </div>
           ) : null}
-          {editingText && onCommitText && onCancelEditText ? (
+          {editingText ? (
             <CanvasTextEditor
               key={editingText.id}
               object={editingText}
               scale={scale}
               canvasHeight={height}
-              onCommit={(text) => onCommitText(editingText.id, text)}
-              onCancel={onCancelEditText}
+              onCommit={(text) => actions.commitText(editingText.id, text)}
+              onCancel={actions.cancelEditText}
             />
           ) : null}
-          {editingCaptionPage &&
-          onCommitCaptionPage &&
-          onCancelEditCaptionPage ? (
+          {editingCaptionPage ? (
             <CanvasCaptionWordEditor
               key={`${editingCaptionPage.captionId}-page-${editingCaptionPage.startIndex}`}
               initialText={editingCaptionPage.text}
@@ -353,7 +306,7 @@ export function DesignCanvas({
               paperWidth={paper.width}
               paperHeight={paper.height}
               onCommit={(text, emojis) =>
-                onCommitCaptionPage(
+                actions.commitCaptionPage(
                   editingCaptionPage.captionId,
                   editingCaptionPage.startIndex,
                   editingCaptionPage.count,
@@ -361,7 +314,7 @@ export function DesignCanvas({
                   emojis,
                 )
               }
-              onCancel={onCancelEditCaptionPage}
+              onCancel={actions.cancelEditCaptionPage}
             />
           ) : null}
         </figure>
