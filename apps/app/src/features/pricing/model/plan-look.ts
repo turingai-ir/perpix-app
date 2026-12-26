@@ -1,7 +1,7 @@
 import type { SchemaSubscriptionKind } from "@/shared/api";
 import type { PlanLook, PlanTierLook } from "@/shared/lib/plan-look";
 
-/** The tier of each kind this edition has; a kind that could not be read is left out. */
+/** The tier of each kind; a kind that could not be read is left out. */
 export type PlanTierByKind = Partial<
   Record<SchemaSubscriptionKind, PlanTierLook>
 >;

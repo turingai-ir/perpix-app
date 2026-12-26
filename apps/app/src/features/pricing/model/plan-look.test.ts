@@ -40,7 +40,7 @@ describe("resolvePlanLook", () => {
     [{ caption: "free" }, { kind: "free", tier: "free" }],
     [{ caption: "active" }, { kind: "caption", tier: "active" }],
     [{ caption: "top" }, { kind: "caption", tier: "top" }],
-  ] as const)("app, which only has subtitle plans: %o", (tiers, look) => {
+  ] as const)("one kind readable: %o", (tiers, look) => {
     expect(resolvePlanLook(tiers)).toEqual(look);
   });
 

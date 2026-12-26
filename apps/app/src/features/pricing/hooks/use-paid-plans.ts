@@ -22,9 +22,9 @@ const hasNoPlan = (error: unknown) =>
   error instanceof FetchHttpError &&
   error.response.status === HttpStatus.UPGRADE_REQUIRED;
 
+/* Asked for every kind, whatever the edition sells: the colours follow all the plans a user has. */
 function usePlanOfKind(kind: SchemaSubscriptionKind) {
-  const enabled = edition.planKinds.includes(kind);
-  const active = useActiveSubscription(enabled, kind);
+  const active = useActiveSubscription(true, kind);
   const subscription = active.data as
     | SchemaUserSubscriptionResponse
     | undefined;
@@ -33,10 +33,9 @@ function usePlanOfKind(kind: SchemaSubscriptionKind) {
     plan && !plan.is_default && !subscription?.is_default_plan,
   );
   // The list only tells whether this is the highest plan, so a user without one does not load it.
-  const list = useSubscriptionPlans(enabled && isPaid, kind);
+  const list = useSubscriptionPlans(isPaid, kind);
 
   const tier = ((): PlanTierLook | undefined => {
-    if (!enabled) return undefined;
     if (!subscription) return hasNoPlan(active.error) ? "free" : undefined;
     if (!isPaid) return "free";
     const items = list.data?.items as
@@ -48,30 +47,30 @@ function usePlanOfKind(kind: SchemaSubscriptionKind) {
   })();
 
   const paid: PaidPlan | null =
-    enabled && isPaid && plan
+    isPaid && plan
       ? { uuid: plan.uuid, kind, name: plan.display_name ?? plan.name }
       : null;
 
   return {
     tier,
     paid,
-    freeName: enabled && !isPaid ? plan?.display_name : undefined,
-    isPending: enabled && (active.isPending || (isPaid && list.isPending)),
-    isNamePending: enabled && active.isPending,
+    freeName: isPaid ? undefined : plan?.display_name,
+    isPending: active.isPending || (isPaid && list.isPending),
+    isNamePending: active.isPending,
   };
 }
 
 interface PaidPlans {
-  /** The plans the user pays for, in this edition's order. */
+  /** The plans the user pays for, of those this edition sells and in its order. */
   plans: PaidPlan[];
   /** What the server calls the plan of a user who pays for none. */
   freeName: string | null | undefined;
-  /** Null until it is known. */
+  /** From every plan the user has, so the website and the app look the same. Null until it is known. */
   look: PlanLook | null;
   isLoading: boolean;
 }
 
-/** What the user has bought of the plans this edition sells: the one source for badges, names and colours. */
+/** What the user has bought: the one source for badges, names and colours. */
 export function usePaidPlans(): PaidPlans {
   const core = usePlanOfKind("core");
   const caption = usePlanOfKind("caption");
@@ -90,6 +89,6 @@ export function usePaidPlans(): PaidPlans {
     plans,
     freeName: byKind[edition.planKinds[0]].freeName,
     look: core.isPending || caption.isPending ? null : resolvePlanLook(tiers),
-    isLoading: core.isNamePending || caption.isNamePending,
+    isLoading: edition.planKinds.some((kind) => byKind[kind].isNamePending),
   };
 }
