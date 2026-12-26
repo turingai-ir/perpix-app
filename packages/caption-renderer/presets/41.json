@@ -73,7 +73,16 @@
         "strokeColor": "#ff00c8"
       }
     },
-    "roleRules": [],
+    "roleRules": [
+      {
+        "role": "key",
+        "when": "number"
+      },
+      {
+        "role": "key",
+        "when": "longest"
+      }
+    ],
     "animators": [
       {
         "select": {

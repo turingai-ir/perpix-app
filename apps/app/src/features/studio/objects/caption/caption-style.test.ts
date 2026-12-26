@@ -68,6 +68,17 @@ describe("caption style", () => {
     expect(plain.base.font.family).toBe("Georgia");
   });
 
+  it("replaces a built-in Studio sample font with the newly selected preset's font", () => {
+    for (const studioFont of ["Digi Aladin", "Digi Darya", "Far Khodkar"]) {
+      const current = withFont(normalizeTemplate(undefined), studioFont);
+      const next = withPreset(current, {
+        version: 1,
+        base: { font: { family: "Dastkhat", size: 80 } },
+      });
+      expect(next.base.font.family).toBe("Dastkhat");
+    }
+  });
+
   it("moves only the anchor", () => {
     const base = normalizeTemplate(undefined);
     const moved = withAnchor(base, "middle");

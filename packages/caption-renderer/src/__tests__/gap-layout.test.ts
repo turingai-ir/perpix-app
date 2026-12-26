@@ -24,6 +24,7 @@ const template = (): CaptionTemplate => {
       safeZone: "none",
     },
     box: { ...base.box, enabled: false, padding: 20 },
+    roleRules: [],
   };
 };
 

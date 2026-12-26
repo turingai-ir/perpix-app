@@ -103,6 +103,7 @@ describe("caption presets", () => {
         template.base.font.weight,
       );
       expect(template.base.text.lineHeight).toBeGreaterThanOrEqual(1.3);
+      expect(template.roleRules.length).toBeGreaterThan(0);
     });
 
     it.each(["fa", "en"] as const)(

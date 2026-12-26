@@ -77,7 +77,16 @@
         "strokeWidth": 14
       }
     },
-    "roleRules": [],
+    "roleRules": [
+      {
+        "role": "key",
+        "when": "number"
+      },
+      {
+        "role": "key",
+        "when": "longest"
+      }
+    ],
     "animators": [
       {
         "select": {

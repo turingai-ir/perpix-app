@@ -71,7 +71,16 @@
         "weight": 900
       }
     },
-    "roleRules": [],
+    "roleRules": [
+      {
+        "role": "key",
+        "when": "number"
+      },
+      {
+        "role": "key",
+        "when": "longest"
+      }
+    ],
     "animators": [
       {
         "select": {

@@ -197,11 +197,11 @@ export const evaluateFrame = ({
         : motion;
 
     const palette = base.fill.palette;
-    const roleOrPalette =
-      placed.roleStyle.color ??
-      (palette.length > 0 ? palette[placed.index % palette.length] : undefined);
-    const colored = state.color ?? roleOrPalette;
-    const prevColored = previousState.color ?? roleOrPalette;
+    const paletteColor =
+      palette.length > 0 ? palette[placed.index % palette.length] : undefined;
+    const colored = placed.roleStyle.color ?? state.color ?? paletteColor;
+    const prevColored =
+      placed.roleStyle.color ?? previousState.color ?? paletteColor;
     const gradient = placed.gradient && colored === undefined;
     const targetFill = colored ?? base.fill.color;
     const prevFill = prevColored ?? base.fill.color;

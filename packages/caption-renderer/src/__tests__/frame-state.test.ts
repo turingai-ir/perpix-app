@@ -92,6 +92,33 @@ describe("evaluateFrame colours", () => {
     expect(result.words[0]?.paint.fill).not.toBe("#abcdef");
   });
 
+  it("keeps a key word's role colour over active and previous state colours", () => {
+    const template: CaptionTemplate = {
+      ...base,
+      states: {
+        upcoming: {},
+        active: { color: "#ffd400" },
+        previous: { color: "#ffe57a" },
+        spoken: {},
+      },
+    };
+    const keyInput = (index: number) =>
+      input({ role: "key", roleStyle: { color: "#ff4d6d" } }, index);
+    const active = frame(template, 500, [
+      input({}, 0),
+      keyInput(1),
+      input({}, 2),
+    ]);
+    expect(active.words[1]?.paint.fill).toBe("#ff4d6d");
+    const previous = frame(template, 1000, [
+      input({}, 0),
+      keyInput(1),
+      input({}, 2),
+    ]);
+    expect(previous.words[1]?.paint.fill).toBe("#ff4d6d");
+    expect(previous.words[2]?.paint.fill).toBe("#ffd400");
+  });
+
   it("uses the gradient only for a word with no colour of its own and no tint", () => {
     const withGradient = (tint: number): CaptionTemplate => ({
       ...base,
