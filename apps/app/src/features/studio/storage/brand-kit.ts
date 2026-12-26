@@ -20,8 +20,17 @@ const brandSchema = z.object({
     .optional(),
   colors: z.object({ primary: color, onPrimary: color, accent: color }),
   fontFamily: z.string().max(100).optional(),
+  /** How a buyer orders; none means by direct message. */
+  order: z
+    .object({
+      channel: z.enum(["dm", "whatsapp", "bale", "rubika", "phone"]),
+      contact: z.string().max(40).optional(),
+    })
+    .optional(),
+  delivery: z.string().max(60).optional(),
 });
 export type BrandKit = z.infer<typeof brandSchema>;
+export type OrderChannel = NonNullable<BrandKit["order"]>["channel"];
 
 /** A kit the device would not keep (no room, private mode) lasts for the visit. */
 let visit: BrandKit | null = null;

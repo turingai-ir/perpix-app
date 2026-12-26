@@ -1,9 +1,17 @@
 import { REELS_SAFE, type CaptionTemplate } from "@perpix/caption-renderer";
 
 import { BASE_DEFAULTS, type CanvasSize } from "../objects/base";
-import { cardSize, type CardObject } from "../objects/card/card-model";
+import {
+  cardColors,
+  cardSize,
+  createCardObject,
+  withContent,
+  type CardContent,
+  type CardObject,
+} from "../objects/card/card-model";
 import type { ImageObject } from "../objects/image/image-model";
 import type { BrandKit } from "../storage/brand-kit";
+import { DEFAULT_BRAND_COLORS } from "./brand-colors";
 import type { DesignDocument } from "./document";
 
 /** A stretch down the canvas that captions take, in canvas pixels. */
@@ -12,21 +20,38 @@ export interface Band {
   bottom: number;
 }
 
-export interface BrandChoices {
-  logo: boolean;
-  handle: boolean;
-  captions: boolean;
+/** What is said about the product of one video. */
+export interface Product {
+  title?: string;
+  price?: number;
+  oldPrice?: number;
 }
 
-export interface BrandPlan {
+export interface ReadyWords {
+  unit: string;
+  offLabel: string;
+  /** What a buyer does to order, for the shop's channel. */
+  order: string;
+}
+
+export interface ReadyPlan {
   kit: BrandKit;
-  choices: BrandChoices;
+  product: Product;
+  words: ReadyWords;
   canvas: CanvasSize;
   /** What the logo is called on the timeline. */
   logoName: string;
-  /** Where the captions stand, so the page's name is not put over them. */
+  /** Where the captions stand, so the order strip is not put over them. */
   captionBands: readonly Band[];
+  /** Whether the captions take the shop's colour and font. */
+  captions: boolean;
 }
+
+/** Whether the shop picked a colour or a font of its own. */
+export const hasOwnLook = (kit: BrandKit) =>
+  kit.fontFamily !== undefined ||
+  kit.colors.primary !== DEFAULT_BRAND_COLORS.primary ||
+  kit.colors.accent !== DEFAULT_BRAND_COLORS.accent;
 
 /** The caption with the brand's accent on the word said and the key words, and its font; all else stays. */
 export const withBrand = (
@@ -46,38 +71,52 @@ export const withBrand = (
   };
 };
 
+type Role = "logo" | "order" | "price";
+type Placed = ImageObject | CardObject;
+
+const isPlaced = (
+  object: DesignDocument["objects"][number],
+): object is Placed => object.kind === "image" || object.kind === "card";
+
+/** The card that says this video's price: the one put before, else one added by hand. */
+export const priceCardOf = (
+  objects: DesignDocument["objects"],
+): CardObject | undefined => {
+  const cards = objects.filter(
+    (object): object is CardObject =>
+      object.kind === "card" &&
+      (object.variant === "price" || object.variant === "discount"),
+  );
+  return cards.find((card) => card.role === "price") ?? cards[0];
+};
+
+/** Whether the design already has what an earlier "apply" put on it. */
+export const hasReadyObjects = (document: Pick<DesignDocument, "objects">) =>
+  document.objects.some((object) => isPlaced(object) && Boolean(object.role));
+
 /** The margins kept clear: the apps' own buttons on a portrait frame, a small edge on the others. */
 const marginsOf = ({ width, height }: CanvasSize) => {
   const portrait = height > width;
   return {
     left: width * (portrait ? REELS_SAFE.side : 0.04),
-    right: width * (portrait ? REELS_SAFE.right : 0.04),
     top: height * (portrait ? REELS_SAFE.top : 0.04),
     bottom: height * (portrait ? REELS_SAFE.bottom : 0.04),
   };
 };
 
-const logoBox = (
-  logo: NonNullable<BrandKit["logo"]>,
-  canvas: CanvasSize,
-  width = Math.min(canvas.width, canvas.height) * 0.18,
-) => {
-  // A tall logo is held to a share of the height; the ratio is always its own.
-  const fitted = Math.min(
-    width,
-    (canvas.height * 0.12 * logo.width) / logo.height,
-  );
-  return { width: fitted, height: (fitted * logo.height) / logo.width };
-};
-
 const logoObject = (
-  plan: BrandPlan,
+  plan: ReadyPlan,
   duration: number,
   before: ImageObject | undefined,
 ): ImageObject => {
-  const { kit, canvas } = plan;
-  const logo = kit.logo!;
-  const box = logoBox(logo, canvas, before?.width);
+  const { canvas } = plan;
+  const logo = plan.kit.logo!;
+  // A tall logo is held to a share of the height; the ratio is always its own.
+  const width = Math.min(
+    before?.width ?? Math.min(canvas.width, canvas.height) * 0.18,
+    (canvas.height * 0.12 * logo.width) / logo.height,
+  );
+  const height = (width * logo.height) / logo.width;
   const margins = marginsOf(canvas);
   return {
     id: before?.id ?? crypto.randomUUID(),
@@ -85,10 +124,11 @@ const logoObject = (
     role: "logo",
     name: plan.logoName,
     src: logo.src,
-    ...box,
+    width,
+    height,
     // Where the user moved it, it stays.
-    x: before?.x ?? margins.left + box.width / 2,
-    y: before?.y ?? margins.top + box.height / 2,
+    x: before?.x ?? margins.left + width / 2,
+    y: before?.y ?? margins.top + height / 2,
     rotation: before?.rotation ?? 0,
     ...BASE_DEFAULTS,
     start: 0,
@@ -101,52 +141,45 @@ const overlaps = (bands: readonly Band[], y: number, height: number) =>
     (band) => band.top < y + height / 2 && band.bottom > y - height / 2,
   );
 
-const handlePlace = (
-  plan: BrandPlan,
-  size: { width: number; height: number },
-  logo: ImageObject | undefined,
-) => {
-  const { canvas, captionBands } = plan;
-  const margins = marginsOf(canvas);
-  const low = canvas.height - margins.bottom - size.height / 2;
-  if (!overlaps(captionBands, low, size.height)) {
-    return { x: canvas.width / 2, y: low };
-  }
-  // Captions are there: up beside the logo, at the other corner.
-  return {
-    x: canvas.width - margins.right - size.width / 2,
-    y: logo?.y ?? margins.top + size.height / 2,
-  };
-};
+const GAP = 0.02;
 
-const handleObject = (
-  plan: BrandPlan,
+const orderObject = (
+  plan: ReadyPlan,
   duration: number,
   before: CardObject | undefined,
   logo: ImageObject | undefined,
 ): CardObject => {
-  const { kit, canvas } = plan;
-  const content = {
-    variant: "handle" as const,
-    text: kit.handle!,
-    unit: "",
-    offLabel: "",
+  const { kit, canvas, words, captionBands } = plan;
+  const contact = kit.order?.channel === "dm" ? "" : kit.order?.contact;
+  const content: CardContent = {
+    variant: "order",
+    title: words.order,
+    text: [contact, kit.handle].filter(Boolean).join(" · "),
+    note: kit.delivery,
+    unit: words.unit,
+    offLabel: words.offLabel,
   };
-  const unit = (Math.min(canvas.width, canvas.height) / 1080) * 0.85;
-  const size = cardSize(content, unit);
-  const place = before ?? handlePlace(plan, size, logo);
+  const size = cardSize(
+    content,
+    (Math.min(canvas.width, canvas.height) / 1080) * 0.9,
+  );
+  const margins = marginsOf(canvas);
+  const low = canvas.height - margins.bottom - size.height / 2;
+  // Captions are low: up to the top, under the logo.
+  const under = logo ? logo.y + logo.height / 2 + canvas.height * GAP : 0;
+  const y = overlaps(captionBands, low, size.height)
+    ? Math.max(margins.top, under) + size.height / 2
+    : low;
   return {
     id: before?.id ?? crypto.randomUUID(),
     kind: "card",
-    role: "handle",
+    role: "order",
     ...content,
-    fill: kit.colors.primary,
-    ink: kit.colors.onPrimary,
-    accent: kit.colors.accent,
+    ...cardColors("brand", kit.colors),
     fontFamily: kit.fontFamily,
     ...size,
-    x: place.x,
-    y: place.y,
+    x: before?.x ?? canvas.width / 2,
+    y: before?.y ?? y,
     rotation: before?.rotation ?? 0,
     ...BASE_DEFAULTS,
     start: 0,
@@ -154,57 +187,84 @@ const handleObject = (
   };
 };
 
-/** Whether the design already has what an earlier "apply" put on it. */
-export const hasBrandObjects = (document: Pick<DesignDocument, "objects">) =>
-  document.objects.some(
-    (object) =>
-      (object.kind === "image" || object.kind === "card") &&
-      Boolean(object.role),
-  );
+const priceObject = (
+  plan: ReadyPlan,
+  duration: number,
+  before: CardObject | undefined,
+  strip: CardObject,
+): CardObject => {
+  const { kit, canvas, words, product } = plan;
+  const content: CardContent = {
+    variant: product.oldPrice === undefined ? "price" : "discount",
+    title: product.title,
+    price: product.price,
+    oldPrice: product.oldPrice,
+    unit: words.unit,
+    offLabel: words.offLabel,
+  };
+  const look = {
+    ...cardColors("brand", kit.colors),
+    fontFamily: kit.fontFamily,
+  };
+  const whole = { role: "price" as const, start: 0, duration };
+  if (before) return { ...withContent(before, content), ...look, ...whole };
+  const card = createCardObject(content, look, canvas, whole);
+  const gap = canvas.height * GAP;
+  const stripBottom = strip.y + strip.height / 2;
+  const covered =
+    strip.y < canvas.height / 2 && card.y - card.height / 2 < stripBottom;
+  return {
+    ...card,
+    ...whole,
+    y: covered ? stripBottom + gap + card.height / 2 : card.y,
+  };
+};
 
 /**
- * Puts the brand on a design as one edit: what an earlier apply put there is replaced in its place, never
- * doubled, so applying twice gives the same design.
+ * Makes a design ready to sell as one edit: the logo, how to order and the price. What an earlier apply put there
+ * is replaced in its place, never doubled, so applying twice gives the same design.
  */
-export const applyBrand =
-  (plan: BrandPlan) =>
+export const applyReady =
+  (plan: ReadyPlan) =>
   (draft: DesignDocument): void => {
-    const { kit, choices } = plan;
-    const put = <T extends ImageObject | CardObject>(
-      role: "logo" | "handle",
-      make: (before: T | undefined) => T,
-    ) => {
-      const at = draft.objects.findIndex(
-        (object) =>
-          (object.kind === "image" || object.kind === "card") &&
-          object.role === role,
-      );
-      const object = make(at < 0 ? undefined : (draft.objects[at] as T));
-      draft.objects = draft.objects.filter(
-        (other) =>
-          !(
-            (other.kind === "image" || other.kind === "card") &&
-            other.role === role
-          ),
-      );
+    /** Puts `object` where `before` is, or on top; with none, `before` is only taken off. */
+    const put = (before: Placed | undefined, object: Placed | undefined) => {
+      const at = before
+        ? draft.objects.findIndex((other) => other.id === before.id)
+        : -1;
+      if (at >= 0) draft.objects.splice(at, 1);
+      if (!object) return;
       draft.objects.splice(at < 0 ? draft.objects.length : at, 0, object);
-      return object;
     };
-    let logo: ImageObject | undefined;
-    if (choices.logo && kit.logo) {
-      logo = put<ImageObject>("logo", (before) =>
-        logoObject(plan, draft.duration, before),
-      );
+    const find = <T extends Placed>(role: Role | "handle") =>
+      draft.objects.find(
+        (object) => isPlaced(object) && object.role === role,
+      ) as T | undefined;
+    const { duration } = draft;
+
+    const oldLogo = find<ImageObject>("logo");
+    const logo = plan.kit.logo
+      ? logoObject(plan, duration, oldLogo)
+      : undefined;
+    put(oldLogo, logo);
+
+    // An earlier version put the page's name alone; the strip says it now.
+    put(find("handle"), undefined);
+    const oldStrip = find<CardObject>("order");
+    const strip = orderObject(plan, duration, oldStrip, logo);
+    put(oldStrip, strip);
+
+    if (plan.product.price === undefined) {
+      put(find("price"), undefined);
+    } else {
+      const oldPrice = priceCardOf(draft.objects);
+      put(oldPrice, priceObject(plan, duration, oldPrice, strip));
     }
-    if (choices.handle && kit.handle) {
-      put<CardObject>("handle", (before) =>
-        handleObject(plan, draft.duration, before, logo),
-      );
-    }
-    if (!choices.captions) return;
+
+    if (!plan.captions) return;
     for (const object of draft.objects) {
       if (object.kind === "caption") {
-        object.template = withBrand(object.template, kit);
+        object.template = withBrand(object.template, plan.kit);
       }
     }
   };

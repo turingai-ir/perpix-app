@@ -10,7 +10,7 @@ import type { CardForm } from "./use-card-form";
 
 const KINDS = ["price", "discount"] as const;
 
-/** The fields of a price, a discount or a page-name card. */
+/** The fields of a price, a discount, an order strip or a page-name card. */
 export function CardFields({
   form,
   adding,
@@ -35,6 +35,39 @@ export function CardFields({
 
   return (
     <>
+      {form.variant === "order" ? (
+        <>
+          <Input
+            label={key("orderHead")}
+            dir="auto"
+            maxLength={60}
+            autoComplete="off"
+            enterKeyHint="next"
+            value={form.title}
+            error={Boolean(fault("text"))}
+            errorText={fault("text")}
+            onChange={(event) => form.setTitle(event.target.value)}
+          />
+          <Input
+            label={key("orderSub")}
+            dir="auto"
+            maxLength={120}
+            autoComplete="off"
+            enterKeyHint="next"
+            value={form.text}
+            onChange={(event) => form.setText(event.target.value)}
+          />
+          <Input
+            label={key("orderNote")}
+            dir="auto"
+            maxLength={60}
+            autoComplete="off"
+            enterKeyHint="done"
+            value={form.note}
+            onChange={(event) => form.setNote(event.target.value)}
+          />
+        </>
+      ) : null}
       {form.variant === "handle" ? (
         <Input
           label={key("handleText")}
@@ -47,7 +80,8 @@ export function CardFields({
           errorText={fault("text")}
           onChange={(event) => form.setText(event.target.value)}
         />
-      ) : (
+      ) : null}
+      {form.variant === "price" || form.variant === "discount" ? (
         <>
           <ToggleGroup
             variant="default"
@@ -97,7 +131,7 @@ export function CardFields({
             />
           ) : null}
         </>
-      )}
+      ) : null}
       <ToggleGroup
         variant="default"
         aria-label={key("look")}

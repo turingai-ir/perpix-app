@@ -71,7 +71,9 @@ export function CreateDesignPanel({
   );
   const [speech, setSpeech] = useState<SpeechOptions>(DEFAULT_SPEECH);
   const { quota } = useTranscriptQuota(open && pickedVideo !== null);
-  const { limits: exportLimits } = useExportLimits(open && pickedVideo !== null);
+  const { limits: exportLimits } = useExportLimits(
+    open && pickedVideo !== null,
+  );
   const [sizeId, setSizeId] = useState(FIRST_SIZE.id);
   const [customWidth, setCustomWidth] = useState(String(FIRST_SIZE.width));
   const [customHeight, setCustomHeight] = useState(String(FIRST_SIZE.height));

@@ -2,31 +2,26 @@ import { useRef } from "react";
 import { ImagePlusIcon, Trash2Icon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
-import { Input } from "@perpix/ui/components/input";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { LOGO_ACCEPT } from "../../model/logo-image";
 import { CaptionFontPicker } from "../../objects/caption/caption-font-picker";
 import { ColorInput } from "../color-input";
-import type { BrandForm } from "./use-brand-form";
+import type { ReadyForm } from "./use-ready-form";
 
 /** The font PerPix ships: picking it is picking none of the user's own. */
 const BUILT_IN = "Dastkhat";
 
-/** Logo, page name, colours and font. Each is optional; a logo or a page name is needed. */
-export function BrandFields({ form }: { form: BrandForm }) {
+/** The shop's logo, colours and font. All optional. */
+export function LookFields({ form }: { form: ReadyForm }) {
   const { t } = useAppTranslate();
   const key = (name: string) => t(`features.studio.brand.${name}`);
   const picker = useRef<HTMLInputElement>(null);
-  const { draft, busy, problem, missing } = form;
+  const { draft, busy, logoProblem } = form;
 
   return (
-    <div className="flex flex-col gap-block">
-      <Typography variant="subhead" tone="muted">
-        {key("intro")}
-      </Typography>
+    <>
       <section aria-label={key("logo")} className="flex flex-col gap-group">
-        <h3 className="text-subhead font-semibold">{key("logo")}</h3>
         <div className="flex flex-wrap items-center gap-group">
           {draft.logo ? (
             <img
@@ -69,26 +64,12 @@ export function BrandFields({ form }: { form: BrandForm }) {
             }}
           />
         </div>
-        {problem ? (
+        {logoProblem ? (
           <p role="alert" className="text-footnote text-destructive">
-            {key(`problems.${problem}`)}
+            {key(`problems.${logoProblem}`)}
           </p>
         ) : null}
       </section>
-      <Input
-        label={key("handle")}
-        dir="ltr"
-        placeholder="@yourshop"
-        maxLength={60}
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        enterKeyHint="done"
-        value={draft.handle ?? ""}
-        errorText={missing ? key("needOne") : undefined}
-        error={missing}
-        onChange={(event) => form.patch({ handle: event.target.value })}
-      />
       <fieldset className="flex flex-col gap-group">
         <legend className="text-subhead font-semibold">{key("colors")}</legend>
         {(["primary", "accent"] as const).map((name) => (
@@ -112,9 +93,6 @@ export function BrandFields({ form }: { form: BrandForm }) {
           })
         }
       />
-      <Typography variant="footnote" tone="muted">
-        {key("note")}
-      </Typography>
-    </div>
+    </>
   );
 }

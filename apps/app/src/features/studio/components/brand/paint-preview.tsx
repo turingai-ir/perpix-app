@@ -23,6 +23,8 @@ interface PaintPreviewProps {
   /** What the picture shows, for who cannot see it. */
   label: string;
   className?: string;
+  /** The moment drawn, in seconds. */
+  time?: number;
 }
 
 /** The sharpest the preview is drawn, in pixels across. */
@@ -34,6 +36,7 @@ export function PaintPreview({
   size,
   label,
   className,
+  time = 0,
 }: PaintPreviewProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const epoch = useSyncExternalStore(subscribe, drawEpoch);
@@ -49,12 +52,12 @@ export function PaintPreview({
       canvas.width = Math.round(size.width * scale);
       canvas.height = Math.round(size.height * scale);
       context.setTransform(scale, 0, 0, scale, 0, 0);
-      paintDocument(context, document, size, 0);
+      paintDocument(context, document, size, time);
     });
     return () => {
       live = false;
     };
-  }, [document, size, epoch]);
+  }, [document, size, epoch, time]);
 
   return (
     <canvas ref={ref} role="img" aria-label={label} className={className} />

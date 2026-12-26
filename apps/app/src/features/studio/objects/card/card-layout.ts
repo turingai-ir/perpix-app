@@ -3,10 +3,19 @@ import type { CardContent } from "./card-model";
 /** Empty room round the plate, where its shadow falls: a preview cuts the picture at the object's box. */
 export const CARD_MARGIN = 28;
 const PRICE_CARD_WIDTH = 600;
+const ORDER_WIDTH = 680;
 /** A title longer than this gets two lines. */
 const ONE_LINE = 22;
 
-type CardRowKind = "badge" | "title" | "old" | "price" | "handle";
+type CardRowKind =
+  | "badge"
+  | "title"
+  | "old"
+  | "price"
+  | "handle"
+  | "head"
+  | "sub"
+  | "note";
 
 interface CardRow {
   kind: CardRowKind;
@@ -21,7 +30,15 @@ interface CardLayout {
 }
 
 export const TITLE_LINE = 52;
-const HEIGHTS = { badge: 68, old: 60, price: 118, handle: 96 };
+const HEIGHTS = {
+  badge: 68,
+  old: 60,
+  price: 118,
+  handle: 96,
+  head: 70,
+  sub: 64,
+  note: 54,
+};
 const GAP = 8;
 const PAD = 28;
 
@@ -45,13 +62,20 @@ export const layoutCard = (content: CardContent): CardLayout => {
       rows: [{ kind: "handle", top: CARD_MARGIN, height: HEIGHTS.handle }],
     };
   }
+  const order = content.variant === "order";
   const discount = content.variant === "discount";
-  const parts: [CardRowKind, number][] = [
-    ["badge", discount ? HEIGHTS.badge : 0],
-    ["title", titleLines(content.title) * TITLE_LINE],
-    ["old", discount ? HEIGHTS.old : 0],
-    ["price", HEIGHTS.price],
-  ];
+  const parts: [CardRowKind, number][] = order
+    ? [
+        ["head", HEIGHTS.head],
+        ["sub", content.text?.trim() ? HEIGHTS.sub : 0],
+        ["note", content.note?.trim() ? HEIGHTS.note : 0],
+      ]
+    : [
+        ["badge", discount ? HEIGHTS.badge : 0],
+        ["title", titleLines(content.title) * TITLE_LINE],
+        ["old", discount ? HEIGHTS.old : 0],
+        ["price", HEIGHTS.price],
+      ];
   let top = CARD_MARGIN + PAD;
   const rows: CardRow[] = [];
   for (const [kind, height] of parts) {
@@ -60,7 +84,7 @@ export const layoutCard = (content: CardContent): CardLayout => {
     top += height + GAP;
   }
   return {
-    width: PRICE_CARD_WIDTH,
+    width: order ? ORDER_WIDTH : PRICE_CARD_WIDTH,
     height: top - GAP + PAD + CARD_MARGIN,
     rows,
   };

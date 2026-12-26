@@ -11,15 +11,17 @@ import { layoutCard } from "./card-layout";
 
 const price = z.number().int().nonnegative();
 
-/** A price, a discount or a page's name on a plate. One object, so it moves as one. */
+/** A price, a discount, how to order or a page's name on a plate. One object, so it moves as one. */
 export const cardObjectSchema = baseObjectSchema.extend({
   kind: z.literal("card"),
-  variant: z.enum(["price", "discount", "handle"]),
+  variant: z.enum(["price", "discount", "handle", "order"]),
   title: z.string().max(120).optional(),
   price: price.optional(),
   oldPrice: price.optional(),
-  /** The page's name, for the handle. */
-  text: z.string().max(60).optional(),
+  /** The page's name, for the handle; where to order, for the order strip. */
+  text: z.string().max(120).optional(),
+  /** The last, small line of the order strip. */
+  note: z.string().max(60).optional(),
   /** The words drawn with the numbers, kept here because painters have no translations. */
   unit: z.string().default("تومان"),
   offLabel: z.string().default("تخفیف"),
@@ -27,12 +29,20 @@ export const cardObjectSchema = baseObjectSchema.extend({
   ink: z.string(),
   accent: z.string(),
   fontFamily: z.string().optional(),
-  role: z.literal("handle").optional(),
+  /** What "ready to sell" put here, so putting it again replaces it. */
+  role: z.enum(["handle", "order", "price"]).optional(),
 });
 export type CardObject = z.infer<typeof cardObjectSchema>;
 export type CardContent = Pick<
   CardObject,
-  "variant" | "title" | "price" | "oldPrice" | "text" | "unit" | "offLabel"
+  | "variant"
+  | "title"
+  | "price"
+  | "oldPrice"
+  | "text"
+  | "note"
+  | "unit"
+  | "offLabel"
 >;
 
 export const MIN_CARD_SIZE = 64;

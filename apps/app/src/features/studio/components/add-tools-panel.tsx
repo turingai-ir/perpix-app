@@ -12,10 +12,10 @@ import { useAppTranslate } from "@/shared/hooks";
 import { ResponsivePanel } from "./responsive-panel";
 
 const KINDS = [
+  { kind: "brand", Icon: StoreIcon, label: "features.studio.brand.tool" },
   { kind: "video", Icon: VideoIcon, label: "features.studio.add.video" },
   { kind: "text", Icon: TypeIcon, label: "features.studio.add.text" },
   { kind: "icon", Icon: ShapesIcon, label: "features.studio.add.icon" },
-  { kind: "brand", Icon: StoreIcon, label: "features.studio.brand.tool" },
   { kind: "card", Icon: TagIcon, label: "features.studio.card.tool" },
   {
     kind: "background",

@@ -55,9 +55,9 @@ import { TimelinePanel } from "./timeline-panel";
 import { TimingPanel } from "./timing-panel";
 import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
 
-const BrandPanel = lazy(() =>
-  import("./brand/brand-panel").then((module) => ({
-    default: module.BrandPanel,
+const ReadyPanel = lazy(() =>
+  import("./brand/ready-panel").then((module) => ({
+    default: module.ReadyPanel,
   })),
 );
 
@@ -520,11 +520,12 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       ) : null}
       {brandUsed ? (
         <Suspense fallback={<LazyModalFallback />}>
-          <BrandPanel
+          <ReadyPanel
             open={adding === "brand"}
             onOpenChange={(open) => setAdding(open ? "brand" : null)}
             canvas={design}
-            objects={document.objects}
+            document={document}
+            at={playhead.time}
             onEdit={editing.edit}
           />
         </Suspense>

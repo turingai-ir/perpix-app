@@ -12,7 +12,14 @@ import { useCardForm } from "./use-card-form";
 
 export type CardDraft = Pick<
   CardObject,
-  "variant" | "title" | "price" | "oldPrice" | "text" | "unit" | "offLabel"
+  | "variant"
+  | "title"
+  | "price"
+  | "oldPrice"
+  | "text"
+  | "note"
+  | "unit"
+  | "offLabel"
 > &
   Partial<Pick<CardObject, "fill" | "ink" | "accent" | "fontFamily">>;
 
@@ -55,7 +62,10 @@ export function CardPanel({
     const filled = {
       ...content,
       price: content.price ?? 0,
-      text: content.text || "@yourshop",
+      text:
+        content.variant === "handle"
+          ? content.text || "@yourshop"
+          : content.text,
     };
     const size = cardSize(filled, 1);
     const card: CardObject = {

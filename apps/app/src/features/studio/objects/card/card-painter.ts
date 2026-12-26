@@ -12,6 +12,12 @@ import { drawAmount, drawLine, fontFor } from "./card-text";
 const RADIUS = 40;
 const INSET = 36;
 const TITLE = { size: 38, weight: 500 };
+/** The lines of the order strip: what to do, where, and the small print. */
+const ORDER_LINES = {
+  head: { size: 50, weight: 800 },
+  sub: { size: 46, weight: 700 },
+  note: { size: 38, weight: 500 },
+};
 
 /** The plate with its soft shadow and a hairline that keeps it apart from a video of its own colour. */
 const paintPlate = (
@@ -147,6 +153,16 @@ export const cardPainter: ObjectPainter<CardObject> = {
           y,
           maxWidth,
         );
+      } else if (
+        row.kind === "head" ||
+        row.kind === "sub" ||
+        row.kind === "note"
+      ) {
+        const written = { head: card.title, sub: card.text, note: card.note };
+        const text = written[row.kind]?.trim() ?? "";
+        painter.fillStyle = card.ink;
+        const run = { ...ORDER_LINES[row.kind], text };
+        drawLine(painter, run, card.fontFamily, x, y, maxWidth);
       } else if (row.kind === "handle") {
         painter.fillStyle = card.ink;
         const run = { text: card.text ?? "", size: 44, weight: 700 };

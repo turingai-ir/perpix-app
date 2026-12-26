@@ -2,7 +2,7 @@ import { normalizeTemplate } from "@perpix/caption-renderer";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { BrandKit } from "../storage/brand-kit";
-import { applyBrand, withBrand, type BrandPlan } from "./brand-apply";
+import { applyReady, withBrand, type ReadyPlan } from "./brand-apply";
 import { EMPTY_DOCUMENT, parseDocument, versionOf } from "./document";
 
 const kit: BrandKit = {
@@ -11,88 +11,144 @@ const kit: BrandKit = {
   logo: { src: "data:image/png;base64,AAAA", width: 400, height: 200 },
   colors: { primary: "#112233", onPrimary: "#ffffff", accent: "#ffcc00" },
   fontFamily: "Digi Darya",
+  delivery: "ارسال به سراسر کشور",
 };
 
-const plan = (over: Partial<BrandPlan> = {}): BrandPlan => ({
+const words = {
+  unit: "تومان",
+  offLabel: "تخفیف",
+  order: "برای سفارش دایرکت بده",
+};
+
+const plan = (over: Partial<ReadyPlan> = {}): ReadyPlan => ({
   kit,
-  choices: { logo: true, handle: true, captions: true },
+  product: { price: 120_000, title: "کیف" },
+  words,
   canvas: { width: 1080, height: 1920 },
   logoName: "لوگو",
   captionBands: [],
+  captions: true,
   ...over,
 });
 
 const fresh = () => ({ ...EMPTY_DOCUMENT, objects: [], duration: 12 });
+type Doc = ReturnType<typeof fresh>;
+type Placed = {
+  role?: string;
+  variant?: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
 
-const byRole = (document: ReturnType<typeof fresh>, role: string) =>
-  (document.objects as { role?: string }[]).filter((o) => o.role === role);
+const byRole = (document: Doc, role: string) =>
+  (document.objects as unknown as Placed[]).filter((o) => o.role === role);
+const one = (document: Doc, role: string) => byRole(document, role)[0]!;
 
-describe("applyBrand", () => {
-  it("puts a logo and a page name in the safe area, for the whole design", () => {
+describe("applyReady", () => {
+  it("puts the logo, the order strip and the price on the whole design", () => {
     const document = fresh();
-    applyBrand(plan())(document);
-    const [logo, handle] = document.objects;
-    expect(logo).toMatchObject({ kind: "image", start: 0, duration: 12 });
-    expect(logo!.width).toBeCloseTo(1080 * 0.18);
-    expect(logo!.height).toBeCloseTo(logo!.width / 2);
-    expect(logo!.x - logo!.width / 2).toBeCloseTo(1080 * 0.06);
-    expect(logo!.y - logo!.height / 2).toBeCloseTo(1920 * 0.14);
-    expect(handle).toMatchObject({ kind: "card", variant: "handle" });
-    expect(handle!.y + handle!.height / 2).toBeCloseTo(1920 * 0.65);
-    expect(handle!.x).toBe(540);
+    applyReady(plan())(document);
+    expect(document.objects.map((o) => (o as Placed).role)).toEqual([
+      "logo",
+      "order",
+      "price",
+    ]);
+    for (const object of document.objects) {
+      expect(object).toMatchObject({ start: 0, duration: 12 });
+    }
+    expect(one(document, "order")).toMatchObject({
+      title: "برای سفارش دایرکت بده",
+      text: "@myshop",
+      note: "ارسال به سراسر کشور",
+      fill: "#112233",
+      x: 540,
+    });
+    const strip = one(document, "order");
+    expect(strip.y + strip.height / 2).toBeCloseTo(1920 * 0.65);
+    expect(one(document, "price")).toMatchObject({
+      variant: "price",
+      title: "کیف",
+      price: 120_000,
+    });
   });
 
-  it("is idempotent: applying twice gives the same design", () => {
+  it("names the number beside the page when the order is not by direct", () => {
     const document = fresh();
-    applyBrand(plan())(document);
+    const order = { channel: "whatsapp", contact: "09120000000" } as const;
+    applyReady(plan({ kit: { ...kit, order } }))(document);
+    expect(one(document, "order")).toMatchObject({
+      text: "09120000000 · @myshop",
+    });
+  });
+
+  it("is idempotent, and only the price changes for the next price", () => {
+    const document = fresh();
+    applyReady(plan())(document);
     const once = structuredClone(document);
-    applyBrand(plan())(document);
+    applyReady(plan())(document);
     expect(document).toEqual(once);
-  });
-
-  it("keeps a logo where the user moved it, and updates its picture", () => {
-    const document = fresh();
-    applyBrand(plan())(document);
-    document.objects[0] = { ...document.objects[0]!, x: 700, y: 900 };
-    const src = "data:image/webp;base64,BBBB";
-    applyBrand(plan({ kit: { ...kit, logo: { ...kit.logo!, src } } }))(
+    applyReady(plan({ product: { price: 90_000, oldPrice: 120_000 } }))(
       document,
     );
-    expect(byRole(document, "logo")).toHaveLength(1);
-    expect(document.objects[0]).toMatchObject({ x: 700, y: 900, src });
+    expect(byRole(document, "price")).toHaveLength(1);
+    expect(one(document, "price")).toMatchObject({
+      variant: "discount",
+      price: 90_000,
+      oldPrice: 120_000,
+    });
   });
 
-  it("moves the page name up when captions stand where it would", () => {
+  it("takes a price card added by hand as the price, and drops an emptied one", () => {
     const document = fresh();
-    applyBrand(plan({ captionBands: [{ top: 1100, bottom: 1250 }] }))(document);
-    const [logo, handle] = document.objects;
-    expect(handle!.y).toBeCloseTo(logo!.y);
-    expect(handle!.x + handle!.width / 2).toBeCloseTo(1080 * 0.84);
+    applyReady(plan())(document);
+    delete (document.objects[2] as Placed).role;
+    applyReady(plan({ product: { price: 5000 } }))(document);
+    expect(document.objects).toHaveLength(3);
+    applyReady(plan({ product: {} }))(document);
+    expect(document.objects.map((o) => (o as Placed).role)).toEqual([
+      "logo",
+      "order",
+    ]);
   });
 
-  it("uses small margins on a frame that is not tall", () => {
+  it("replaces the page name an earlier version put", () => {
     const document = fresh();
-    applyBrand(plan({ canvas: { width: 1600, height: 900 } }))(document);
-    const logo = document.objects[0]!;
-    expect(logo.x - logo.width / 2).toBeCloseTo(1600 * 0.04);
+    applyReady(plan({ product: {} }))(document);
+    (document.objects[1] as Placed).role = "handle";
+    applyReady(plan({ product: {} }))(document);
+    expect(byRole(document, "handle")).toEqual([]);
+    expect(byRole(document, "order")).toHaveLength(1);
   });
 
-  it("leaves out what is switched off or missing", () => {
+  it("moves the strip up under the logo, and the price under it, when captions are low", () => {
     const document = fresh();
-    applyBrand(
-      plan({
-        kit: { ...kit, logo: undefined },
-        choices: { logo: true, handle: false, captions: false },
-      }),
-    )(document);
-    expect(document.objects).toEqual([]);
+    applyReady(plan({ captionBands: [{ top: 1000, bottom: 1250 }] }))(document);
+    const logo = one(document, "logo");
+    const strip = one(document, "order");
+    const price = one(document, "price");
+    expect(strip.y - strip.height / 2).toBeGreaterThanOrEqual(
+      logo.y + logo.height / 2,
+    );
+    expect(price.y - price.height / 2).toBeGreaterThanOrEqual(
+      strip.y + strip.height / 2,
+    );
   });
 
-  it("is read back by the parser and saved as the new version", () => {
+  it("keeps a logo where the user moved it", () => {
     const document = fresh();
-    applyBrand(plan())(document);
+    applyReady(plan())(document);
+    document.objects[0] = { ...document.objects[0]!, x: 700, y: 900 };
+    applyReady(plan())(document);
+    expect(document.objects[0]).toMatchObject({ x: 700, y: 900 });
+  });
+
+  it("is read back by the parser", () => {
+    const document = fresh();
+    applyReady(plan())(document);
     const read = parseDocument(JSON.parse(JSON.stringify(document)), 3);
-    expect(read.objects.map((o) => o.kind)).toEqual(["image", "card"]);
+    expect(read.objects.map((o) => o.kind)).toEqual(["image", "card", "card"]);
     expect(versionOf(read)).toBe(3);
   });
 });

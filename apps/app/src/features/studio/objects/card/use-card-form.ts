@@ -24,6 +24,7 @@ export function useCardForm(initial: CardObject | undefined, words: Words) {
   const [price, setPrice] = useState(written(initial?.price));
   const [oldPrice, setOldPrice] = useState(written(initial?.oldPrice));
   const [text, setText] = useState(initial?.text ?? "");
+  const [note, setNote] = useState(initial?.note ?? "");
   // Null leaves a card being changed in the colours it has.
   const [look, setLook] = useState<CardLook | null>(initial ? null : "brand");
   const [seconds, setSeconds] = useState(formatPrice(DEFAULT_SECONDS));
@@ -31,18 +32,21 @@ export function useCardForm(initial: CardObject | undefined, words: Words) {
 
   const now = parsePrice(price);
   const before = parsePrice(oldPrice);
+  const priced = variant === "price" || variant === "discount";
   const content: CardContent = {
     variant,
     title: variant === "handle" ? undefined : title.trim() || undefined,
-    price: variant === "handle" || Number.isNaN(now) ? undefined : now,
+    price: priced && !Number.isNaN(now) ? now : undefined,
     oldPrice:
       variant === "discount" && !Number.isNaN(before) ? before : undefined,
-    text: variant === "handle" ? text.trim() : undefined,
+    text: priced ? undefined : text.trim(),
+    note: variant === "order" ? note.trim() || undefined : undefined,
     ...words,
   };
 
   const problem = (): CardError | null => {
     if (variant === "handle") return text.trim() ? null : "text";
+    if (variant === "order") return title.trim() ? null : "text";
     if (Number.isNaN(now)) return "price";
     if (variant === "discount" && !(before > now)) return "old";
     if (initial) return null;
@@ -76,6 +80,8 @@ export function useCardForm(initial: CardObject | undefined, words: Words) {
     setOldPrice: typed(setOldPrice),
     text,
     setText: typed(setText),
+    note,
+    setNote: typed(setNote),
     look,
     setLook,
     seconds,
