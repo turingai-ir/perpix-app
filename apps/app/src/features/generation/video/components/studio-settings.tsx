@@ -85,7 +85,7 @@ export function VideoStudioSettings({
             <SlidersHorizontalIcon size={16} aria-hidden="true" />
             {t("pages.generation.video.studio.advanced")}
           </summary>
-          <div className="grid gap-2 py-2">{advanced.map(renderField)}</div>
+          <div className="grid gap-3 py-3">{advanced.map(renderField)}</div>
         </details>
       )}
     </div>

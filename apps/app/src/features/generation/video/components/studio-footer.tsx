@@ -66,7 +66,7 @@ export function VideoStudioFooter({
   if (failed) status = t("pages.generation.video.studio.loadError");
   if (offline) status = t("pages.generation.video.studio.offline");
   return (
-    <footer className="grid grid-cols-[minmax(0,1fr)_auto] gap-2.5 border-t border-border bg-muted/40 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] max-[600px]:px-3.5">
+    <footer className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] gap-2.5 border-t border-border bg-muted/40 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] max-[600px]:px-3.5">
       {status && (
         <div
           role="status"

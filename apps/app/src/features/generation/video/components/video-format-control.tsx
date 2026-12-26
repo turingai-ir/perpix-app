@@ -3,8 +3,8 @@ import {
   CheckIcon,
   ChevronDownIcon,
   MonitorPlayIcon,
+  XIcon,
 } from "@animateicons/react/lucide";
-import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { useState } from "react";
 
 import {
@@ -15,10 +15,14 @@ import {
   FormMessage,
 } from "@/shared/ui/form";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@perpix/ui/components/popover";
+  ResponsivePicker,
+  ResponsivePickerBody,
+  ResponsivePickerClose,
+  ResponsivePickerContent,
+  ResponsivePickerHeader,
+  ResponsivePickerTitle,
+  ResponsivePickerTrigger,
+} from "@perpix/ui/components/responsive-picker";
 import { useAppTranslate } from "@/shared/hooks";
 import {
   DynamicPromptConfigField,
@@ -33,11 +37,11 @@ function RatioGlyph({ value }: { value: string }) {
   const ratio = match ? Number(match[1]) / Number(match[2]) : 1;
   return (
     <span
-      className="inline-flex h-5.5 w-6.5 flex-none items-center justify-center"
+      className="inline-flex h-5 w-6 flex-none items-center justify-center"
       aria-hidden="true"
     >
       <span
-        className="block h-[15px] max-w-[25px] min-w-2 rounded-xs border-[1.5px] border-primary bg-primary/13"
+        className="block h-4 max-w-6 min-w-2 rounded-xs border-2 border-primary bg-primary/13"
         style={{ aspectRatio: String(Math.min(2.1, Math.max(0.48, ratio))) }}
       />
     </span>
@@ -97,13 +101,13 @@ export function VideoFormatControl({
             ? field.value
             : String(meta.defaultValue ?? options[0]);
         return (
-          <FormItem className="grid content-start gap-1.5">
-            <FormLabel className="text-xs font-semibold text-muted-foreground">
+          <FormItem className="grid content-start gap-2">
+            <FormLabel className="text-footnote font-semibold text-muted-foreground">
               {label}
             </FormLabel>
-            <Popover open={open && !disabled} onOpenChange={setOpen}>
+            <ResponsivePicker open={open && !disabled} onOpenChange={setOpen}>
               <FormControl>
-                <PopoverTrigger
+                <ResponsivePickerTrigger
                   render={
                     <Button
                       ref={field.ref}
@@ -111,7 +115,7 @@ export function VideoFormatControl({
                       variant="outline"
                       disabled={disabled}
                       data-testid={`video-${fieldName}-control`}
-                      className="h-auto min-h-touch w-full justify-start px-3 py-1 text-start tabular-nums [&>span:nth-child(2)]:flex-1"
+                      className="h-touch min-h-touch w-full justify-start rounded-control px-3 py-1 text-start tabular-nums [&>span:nth-child(2)]:flex-1"
                       aria-label={`${label}: ${optionLabel(value)}`}
                       onBlur={field.onBlur}
                     />
@@ -119,28 +123,35 @@ export function VideoFormatControl({
                 >
                   {icon(value)}
                   <span dir="ltr">{optionLabel(value)}</span>
-                  <ChevronDownIcon size={15} aria-hidden="true" />
-                </PopoverTrigger>
+                  <ChevronDownIcon className="size-4" aria-hidden="true" />
+                </ResponsivePickerTrigger>
               </FormControl>
-              <PopoverContent
+              <ResponsivePickerContent
                 align="start"
                 side="top"
-                className="w-[min(300px,calc(100vw-32px))] p-inset-sm"
+                sideOffset={8}
+                collisionPadding={16}
+                className="flex flex-col gap-group overflow-hidden md:w-72"
               >
-                <div className="px-0.5 pt-0.5 pb-2 text-xs font-bold text-muted-foreground">
-                  {label}
-                </div>
-                <ScrollArea
-                  className="max-h-65"
-                  viewportClassName="max-h-[inherit]"
-                >
-                  <div className="grid grid-cols-3 gap-1.5">
+                <ResponsivePickerHeader className="flex-row items-center justify-between gap-group">
+                  <ResponsivePickerTitle className="text-headline font-semibold">
+                    {label}
+                  </ResponsivePickerTitle>
+                  <ResponsivePickerClose
+                    render={<Button variant="plain" size="icon-sm" />}
+                    aria-label={t("common.close")}
+                  >
+                    <XIcon aria-hidden="true" />
+                  </ResponsivePickerClose>
+                </ResponsivePickerHeader>
+                <ResponsivePickerBody className="max-h-[min(20rem,55dvh)] overflow-y-auto overscroll-contain">
+                  <div className="grid grid-cols-3 gap-2">
                     {options.map((option) => (
                       <Button
                         key={option}
                         type="button"
                         variant="outline"
-                        className="h-auto min-h-16 flex-col gap-1 rounded-control px-1 py-2 text-footnote tabular-nums pointer-coarse:h-auto"
+                        className="relative h-auto min-h-16 flex-col gap-1 rounded-control px-1 py-2 text-footnote tabular-nums pointer-coarse:h-auto"
                         data-selected={option === value}
                         aria-pressed={option === value}
                         onClick={() => {
@@ -152,16 +163,16 @@ export function VideoFormatControl({
                         <span dir="ltr">{optionLabel(option)}</span>
                         {option === value && (
                           <CheckIcon
-                            className="absolute end-1 top-1"
+                            className="absolute end-1 top-1 size-4"
                             aria-hidden="true"
                           />
                         )}
                       </Button>
                     ))}
                   </div>
-                </ScrollArea>
-              </PopoverContent>
-            </Popover>
+                </ResponsivePickerBody>
+              </ResponsivePickerContent>
+            </ResponsivePicker>
             <FormMessage />
           </FormItem>
         );

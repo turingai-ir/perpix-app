@@ -55,7 +55,7 @@ export const GenerationVideoPromptBox: FC<Props> = (props) => {
 
   return (
     <div
-      className="flex h-full min-h-0 flex-col overflow-hidden rounded-card glass-flat text-foreground max-[950px]:h-auto [&_:is(button,input,textarea,summary):focus-visible]:outline-2 [&_:is(button,input,textarea,summary):focus-visible]:outline-offset-3 [&_:is(button,input,textarea,summary):focus-visible]:outline-ring [&_button]:touch-manipulation [&_form]:flex [&_form]:min-h-0 [&_form]:min-w-0 [&_form]:flex-1 [&_form]:flex-col [&_input]:text-base [&_textarea]:text-base"
+      className="flex h-full min-h-0 flex-col overflow-hidden rounded-card glass-flat text-foreground max-[950px]:h-auto [&_:is(button,input,textarea,summary):focus-visible]:outline-2 [&_:is(button,input,textarea,summary):focus-visible]:outline-offset-3 [&_:is(button,input,textarea,summary):focus-visible]:outline-ring [&_button]:touch-manipulation [&_form]:flex [&_form]:min-h-0 [&_form]:min-w-0 [&_form]:flex-1 [&_form]:flex-col [&_form]:overflow-hidden max-[950px]:[&_form]:overflow-visible [&_input]:text-base [&_textarea]:text-base"
       data-generation-composer-card
     >
       <Form {...dynamicForm.form}>
@@ -88,7 +88,7 @@ export const GenerationVideoPromptBox: FC<Props> = (props) => {
               />
             </div>
             {studio.isPromptFieldVisible && (
-              <div className="grid min-w-0 gap-2.5 rounded-card glass-flat p-4 transition-[border-color,box-shadow] duration-150 focus-within:border-primary/60 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_12%,transparent)] motion-reduce:transition-none [&_label]:text-xs [&_label]:leading-relaxed [&_textarea]:max-h-55 [&_textarea]:min-h-28 [&_textarea]:resize-y [&_textarea]:rounded-none [&_textarea]:border-0 [&_textarea]:bg-transparent [&_textarea]:px-0 [&_textarea]:pt-2.5 [&_textarea]:pb-0 [&_textarea]:leading-loose [&_textarea]:caret-primary [&_textarea]:shadow-none [&_textarea:focus]:border-0 [&_textarea:focus]:shadow-none [&_textarea:focus-visible]:outline-0">
+              <div className="grid min-w-0 gap-2.5 rounded-card glass-flat p-4 transition-[border-color,box-shadow] duration-150 focus-within:border-primary/60 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_12%,transparent)] motion-reduce:transition-none [&_label]:text-xs [&_label]:leading-relaxed [&_textarea]:max-h-52 [&_textarea]:min-h-24 [&_textarea]:resize-none [&_textarea]:rounded-none [&_textarea]:border-0 [&_textarea]:bg-transparent [&_textarea]:px-0 [&_textarea]:pt-2 [&_textarea]:pb-0 [&_textarea]:leading-loose [&_textarea]:caret-primary [&_textarea]:shadow-none [&_textarea:focus]:border-0 [&_textarea:focus]:shadow-none [&_textarea:focus-visible]:outline-0">
                 <PromptTextarea
                   dynamicForm={dynamicForm}
                   disabled={isFormBusy}

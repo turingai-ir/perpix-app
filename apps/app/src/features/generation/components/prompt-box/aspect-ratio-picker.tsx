@@ -7,7 +7,6 @@ import {
   ResponsivePickerBody,
   ResponsivePickerClose,
   ResponsivePickerContent,
-  ResponsivePickerDescription,
   ResponsivePickerHeader,
   ResponsivePickerTitle,
   ResponsivePickerTrigger,
@@ -84,7 +83,7 @@ export function AspectRatioPicker({
                       type="button"
                       variant="outline"
                       disabled={disabled}
-                      className="h-touch min-w-24 gap-group rounded-control bg-muted/40 px-inset-sm"
+                      className="h-touch w-full min-w-0 gap-group rounded-control bg-muted/40 px-inset-sm md:w-auto md:min-w-24"
                     />
                   }
                 >
@@ -100,19 +99,16 @@ export function AspectRatioPicker({
               </FormControl>
               <ResponsivePickerContent
                 side="top"
-                align="center"
+                align="start"
                 sideOffset={10}
-                collisionPadding={8}
-                className="flex flex-col gap-block md:w-72"
+                collisionPadding={12}
+                className="flex flex-col gap-block overflow-hidden md:w-80"
               >
                 <ResponsivePickerHeader className="flex-row items-center justify-between gap-group">
                   <div className="min-w-0">
                     <ResponsivePickerTitle className="text-headline font-semibold">
                       {label}
                     </ResponsivePickerTitle>
-                    <ResponsivePickerDescription className="sr-only">
-                      {label}
-                    </ResponsivePickerDescription>
                   </div>
                   <ResponsivePickerClose
                     render={<Button variant="plain" size="icon-sm" />}
@@ -121,8 +117,13 @@ export function AspectRatioPicker({
                     <XIcon aria-hidden="true" />
                   </ResponsivePickerClose>
                 </ResponsivePickerHeader>
-                <ResponsivePickerBody>
-                  <div className="grid grid-cols-2 gap-group">
+                <ResponsivePickerBody className="max-h-[min(24rem,56dvh)] overflow-y-auto overscroll-contain">
+                  <div
+                    className={cn(
+                      "grid gap-group",
+                      options.length > 6 ? "grid-cols-3" : "grid-cols-2",
+                    )}
+                  >
                     {options.map((option) => {
                       const optionValue = String(option);
                       const selected = optionValue === value;

@@ -35,7 +35,7 @@ const GenerationVideoSession: FC = () => {
   } = useVideoStudio();
 
   return (
-    <main className="relative isolate flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden overscroll-y-contain p-3 text-foreground [-webkit-tap-highlight-color:transparent] max-[950px]:h-auto max-[950px]:min-h-full max-[950px]:overflow-visible max-[950px]:p-2">
+    <main className="relative isolate flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden overscroll-y-contain p-3 text-foreground [-webkit-tap-highlight-color:transparent] min-[951px]:h-dvh min-[951px]:max-h-dvh max-[950px]:h-auto max-[950px]:min-h-full max-[950px]:overflow-visible max-[950px]:p-2">
       {isTaskLoading ? (
         <div className="flex min-h-64 w-full items-center justify-center">
           <LoadingSection variant="studio" />
@@ -51,7 +51,7 @@ const GenerationVideoSession: FC = () => {
         />
       ) : null}
       <Activity mode={isTaskLoading || historyError ? "hidden" : "visible"}>
-        <div className="relative z-1 mx-auto grid min-h-0 w-full max-w-none flex-1 grid-cols-[minmax(0,1fr)_minmax(360px,410px)] grid-rows-[minmax(0,1fr)] items-stretch gap-3 [direction:ltr] *:[direction:rtl] max-[950px]:flex max-[950px]:flex-col max-[950px]:[direction:rtl]">
+        <div className="relative z-1 mx-auto grid min-h-0 w-full max-w-none flex-1 grid-cols-[minmax(0,1fr)_minmax(360px,410px)] grid-rows-[minmax(0,1fr)] items-stretch gap-3 overflow-hidden [direction:ltr] *:[direction:rtl] max-[950px]:flex max-[950px]:flex-col max-[950px]:overflow-visible max-[950px]:[direction:rtl]">
           <section
             aria-label={t("pages.generation.video.studio.timelineLabel")}
             className="col-start-1 row-start-1 min-h-0 w-full max-w-none overflow-y-auto rounded-card glass-flat p-inset max-[950px]:order-1 max-[950px]:min-h-60 max-[950px]:overflow-visible max-[950px]:data-[empty=true]:hidden"

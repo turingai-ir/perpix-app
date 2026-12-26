@@ -12,10 +12,10 @@ export const STUDIO_CONTENT_CLASS =
   "mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-end gap-[clamp(12px,2vh,24px)] max-sm:justify-start max-sm:gap-1";
 
 export const STUDIO_INTRO_CLASS = [
-  "relative isolate flex min-h-64 w-full flex-1 flex-col items-center justify-start gap-3 overflow-hidden px-4 pt-30 pb-4 text-center",
+  "relative isolate flex min-h-64 w-full flex-1 flex-col items-center justify-start gap-3 overflow-x-clip overflow-y-visible px-4 pt-30 pb-4 text-center",
   "*:data-[slot=eyebrow]:relative *:data-[slot=eyebrow]:z-12 [&>h1]:relative [&>h1]:z-12 [&>p]:relative [&>p]:z-12",
   "max-h-[760px]:gap-2 max-h-[760px]:pb-1.5",
-  "max-sm:h-[clamp(13rem,27svh,14.5rem)] max-sm:min-h-0 max-sm:flex-none max-sm:gap-1.5 max-sm:px-3 max-sm:pt-22 max-sm:pb-2",
+  "max-sm:h-auto max-sm:min-h-0 max-sm:flex-none max-sm:gap-2 max-sm:overflow-visible max-sm:px-3 max-sm:pt-20 max-sm:pb-3",
   "max-sm:[&>h1]:max-w-88 max-sm:[&>h1]:text-[clamp(1.6rem,7vw,2rem)] max-sm:[&>h1]:leading-tight max-sm:[&>h1]:text-balance max-sm:[&>p]:max-w-84 max-sm:[&>p]:text-[0.8125rem] max-sm:[&>p]:leading-relaxed max-sm:[&>p]:text-balance",
   "max-sm:[&>span]:min-h-8 max-sm:[&>span]:bg-primary/10 max-sm:[&>span]:px-3",
 ].join(" ");

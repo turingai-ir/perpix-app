@@ -101,11 +101,11 @@ export function VideoModelPicker({
         />
       </ResponsivePickerTrigger>
       <ResponsivePickerContent
-        side="top"
-        align="center"
-        sideOffset={10}
-        collisionPadding={12}
-        className="flex flex-col gap-block overflow-hidden md:max-h-[min(45rem,86dvh)] md:w-[min(45rem,calc(100vw-2rem))]"
+        side="left"
+        align="start"
+        sideOffset={12}
+        collisionPadding={16}
+        className="flex flex-col gap-block overflow-hidden md:max-h-[min(36rem,calc(100dvh-3rem))] md:w-[min(36rem,max(20rem,calc(100vw-48rem)))]"
       >
         <ResponsivePickerHeader className="flex-row items-start justify-between gap-group">
           <div className="min-w-0">
@@ -131,7 +131,7 @@ export function VideoModelPicker({
           placeholder={t("pages.generation.video.studio.modelSearch")}
           startIcon={<SearchIcon className="size-4" aria-hidden="true" />}
         />
-        <ResponsivePickerBody>
+        <ResponsivePickerBody className="overflow-y-auto overscroll-contain pe-1">
           <div className="grid grid-cols-1 gap-group md:grid-cols-2">
             {matches.map((item) => {
               const modelName = item.display_name || item.name;
@@ -162,11 +162,11 @@ export function VideoModelPicker({
                     name={modelName}
                     modelId={item.name}
                   />
-                  <span className="flex min-w-0 flex-1 flex-col items-start gap-group">
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-group text-start">
                     <strong
-                      dir="auto"
+                      dir="ltr"
                       className={cn(
-                        "text-headline leading-snug font-semibold wrap-anywhere",
+                        "block w-full truncate text-start text-headline leading-snug font-semibold",
                         selected && "pe-8",
                       )}
                     >

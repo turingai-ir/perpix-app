@@ -13,7 +13,6 @@ import {
   ResponsivePickerBody,
   ResponsivePickerClose,
   ResponsivePickerContent,
-  ResponsivePickerDescription,
   ResponsivePickerHeader,
   ResponsivePickerTitle,
   ResponsivePickerTrigger,
@@ -107,7 +106,7 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
         ref={popoverRef}
         tabIndex={-1}
         side="top"
-        align="end"
+        align="start"
         sideOffset={12}
         collisionPadding={16}
         initialFocus={() =>
@@ -120,9 +119,6 @@ export const ImageModelDiscovery: FC<ImageModelDiscoveryProps> = ({
             <ResponsivePickerTitle className="text-headline font-semibold">
               {t("common.chooseModel")}
             </ResponsivePickerTitle>
-            <ResponsivePickerDescription className="sr-only">
-              {t("pages.generation.image.studio.searchModels")}
-            </ResponsivePickerDescription>
           </div>
           <ResponsivePickerClose
             render={<Button variant="plain" size="icon-sm" />}

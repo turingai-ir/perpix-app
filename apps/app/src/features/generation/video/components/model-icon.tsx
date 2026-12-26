@@ -20,7 +20,7 @@ const ICON_CLASS = [
   "data-[model-mark=x]:bg-[color-mix(in_srgb,var(--accent-blue)_12%,var(--muted))] data-[model-mark=S]:bg-[color-mix(in_srgb,var(--accent-violet)_21%,var(--muted))] data-[model-mark=A]:bg-[color-mix(in_srgb,var(--accent-orange)_18%,var(--muted))] data-[model-mark=K]:bg-[color-mix(in_srgb,var(--accent-sky)_18%,var(--muted))]",
   "[&_img]:z-1 [&_img]:size-7 [&_img]:object-contain",
   "dark:data-[model-logo=xai]:[&_img]:invert dark:data-[model-logo=alibaba]:[&_img]:invert dark:data-[model-logo=bytedance]:[&_img]:invert dark:data-[model-logo=kuaishou]:[&_img]:invert",
-  "data-[model-logo=runway]:[&_img]:w-10",
+  "data-[model-logo=runway]:bg-night data-[model-logo=runway]:[&_img]:w-10 data-[model-mark=A]:data-[model-logo=runway]:bg-night",
 ].join(" ");
 
 export function ModelIcon({

@@ -36,7 +36,7 @@ export const QuickPromptChips: FC<QuickPromptChipsProps> = ({
       : APP_ROUTES_KEY.generation.video.path;
 
   return (
-    <div className="flex max-w-full snap-x flex-nowrap items-center justify-start gap-2 overflow-x-auto overscroll-x-contain pt-1 sm:flex-wrap sm:justify-center sm:overflow-visible">
+    <div className="pointer-events-auto flex w-full max-w-full snap-x flex-nowrap items-center justify-start gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
       {CHIP_KEYS[media].map((key) => {
         const label = t(`${key}.label`);
         const prompt = t(`${key}.prompt`);
