@@ -296,22 +296,21 @@ test("the icon menu is one canvas, with a button per icon for the keyboard", asy
   await expect(page.getByText("آیکونی پیدا نشد.")).toBeVisible();
 });
 
-test("selecting an object puts its options in the dock without resizing the canvas", async ({
+test("selecting an object puts its options beside it without resizing the canvas", async ({
   page,
 }) => {
   await openEditor(page);
   await addIcon(page, "heart");
   const canvas = page.getByRole("figure");
   const before = await canvas.boundingBox();
-  // On a phone nothing floats over the picture: the object's tools take the dock's place.
   await expect(
     canvas.getByRole("button", { name: "رنگ", exact: true }),
-  ).toHaveCount(0);
+  ).toBeVisible();
   await expect(
     page
       .getByRole("toolbar", { name: "ابزارهای ویدیو" })
       .getByRole("button", { name: "رنگ", exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 
   await deselect(page);
   await expect(

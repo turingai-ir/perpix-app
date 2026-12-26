@@ -16,7 +16,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Toolbar } from "@perpix/ui/components/toolbar";
-import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { useAppTranslate } from "@/shared/hooks";
 import { type Playhead } from "../hooks/use-playhead";
 import { resolveDockContext, type DockContext } from "../model/dock-context";
 import type { CanvasSize } from "../objects/base";
@@ -29,7 +29,6 @@ import { DenoiseAction } from "../objects/video/denoise-action";
 import { PausesAction } from "../objects/video/pauses-action";
 import { TextEditAction } from "../objects/video/text-edit/text-edit-action";
 import { DockAction } from "./dock-action";
-import { ObjectDock } from "./object-dock";
 import { LazyModalFallback } from "@/shared/components/lazy-modal-fallback";
 
 const TextEditPanel = lazy(() =>
@@ -54,19 +53,11 @@ interface DesignDockProps {
   onAddVideo: () => void;
   onAutoCaption: (video: VideoObject) => void;
   onStyleCaption: (caption: CaptionObject) => void;
-  onEditText?: (id: string) => void;
-  onStyleText: (id: string) => void;
-  onColorIcon: (id: string) => void;
-  onDelete: (object: DesignObject) => void;
-  onDone: () => void;
   onOpenAdd: () => void;
   onOpenEdit: () => void;
   /** Omits outer toolbar glass when unified inside the bottom editor tray. */
   embedded?: boolean;
 }
-
-/** The kinds that have their own dock on a phone, once selected. */
-const OWN_DOCK = new Set<string>(["text", "icon", "card", "image"]);
 
 const NOOP_UNSUBSCRIBE = () => {};
 
@@ -159,11 +150,6 @@ function DockTools({
   onAddVideo,
   onAutoCaption,
   onStyleCaption,
-  onEditText,
-  onStyleText,
-  onColorIcon,
-  onDelete,
-  onDone,
   onOpenAdd,
   onOpenEdit,
   embedded = false,
@@ -171,7 +157,6 @@ function DockTools({
   const { t } = useAppTranslate();
   const context = useDockContext(objects, selectedId, playhead, duration);
   const toolbarVariant = embedded ? "plain" : "glass";
-  const { md } = useViewportBreakpoint();
 
   const commonTools = (
     <>
@@ -187,23 +172,6 @@ function DockTools({
       />
     </>
   );
-
-  const { selected } = context;
-  if (!md && selected && OWN_DOCK.has(selected.kind)) {
-    return (
-      <ObjectDock
-        object={selected}
-        variant={toolbarVariant}
-        onEditText={onEditText}
-        onStyleText={onStyleText}
-        onColorIcon={onColorIcon}
-        onDelete={onDelete}
-        onDone={onDone}
-        onOpenAdd={onOpenAdd}
-        onOpenEdit={onOpenEdit}
-      />
-    );
-  }
 
   if (context.activeVideo && context.activeCaption) {
     const caption = context.activeCaption;

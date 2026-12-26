@@ -7,6 +7,7 @@ import { Typography } from "@perpix/ui/components/typography";
 import { studioDesignPath } from "@/app/router/routes";
 import { useAppTranslate, useInfiniteScroll } from "@/shared/hooks";
 import { isOnOverlayEntry } from "@/shared/hooks/use-back-dismiss";
+import { useSettingsSync } from "../hooks/use-settings-sync";
 import {
   useCreateVideoDesign,
   type PickedCreateVideo,
@@ -30,6 +31,7 @@ import { RenameDesignPanel } from "./rename-design-panel";
 /** Studio v2's home: the user's designs, newest change first. */
 export function StudioHome() {
   const { t } = useAppTranslate();
+  useSettingsSync();
   const navigate = useNavigate();
   const designs = useDesigns();
   const { create, rename, remove } = useDesignActions();

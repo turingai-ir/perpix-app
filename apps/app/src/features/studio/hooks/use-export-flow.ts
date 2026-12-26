@@ -7,6 +7,7 @@ import {
   rememberExportQuality,
   storedExportQuality,
 } from "../services/export-quality-pref";
+import { keepPreferences } from "../services/settings-sync";
 import { exportGate, firstSeconds } from "../model/export-gate";
 import { countExport, exportsToday } from "../services/export-count";
 import { useExportLimits } from "./use-export-limits";
@@ -48,6 +49,7 @@ export function useExportFlow(design: Design, document: DesignDocument) {
     quality,
     changeQuality: (next: typeof quality) => {
       rememberExportQuality(next);
+      keepPreferences();
       setQuality(next);
     },
     fps,

@@ -32,3 +32,6 @@ the old copy only after the new one is proven equal.
   exempt and keep storage separate from Safari (<https://webkit.org/tracking-prevention/>). The video list therefore
   suggests adding the app to the Home Screen (`components/home-screen-notice.tsx`).
 - A video that is gone is reported to the user, who can pick it again.
+
+The brand kit and the studio preferences also live on the account (`services/settings-sync.ts`); what is here is
+their copy, for offline use. Videos and fonts stay on the device.

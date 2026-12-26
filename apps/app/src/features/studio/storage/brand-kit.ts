@@ -4,7 +4,7 @@ import { localStore } from "./local-store";
 
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
-/** The shop's look, kept on this device only and wiped on sign-out. What is put on a design is copied into it. */
+/** The shop's look, kept on the account with a copy on this device. What is put on a design is copied into it. */
 const brandSchema = z.object({
   version: z.literal(1),
   handle: z.string().max(60).optional(),
@@ -30,12 +30,17 @@ export const forgetBrand = (): void => {
   visit = null;
 };
 
+/** The kit in `value`, or null when it is not one. */
+export const parseBrand = (value: unknown): BrandKit | null => {
+  const parsed = brandSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+};
+
 /** Never throws: a kit that cannot be read, or is not one, is no kit. */
 export async function loadBrand(): Promise<BrandKit | null> {
   if (visit) return visit;
   try {
-    const parsed = brandSchema.safeParse(await localStore.getGlobal("brand"));
-    return parsed.success ? parsed.data : null;
+    return parseBrand(await localStore.getGlobal("brand"));
   } catch {
     return null;
   }

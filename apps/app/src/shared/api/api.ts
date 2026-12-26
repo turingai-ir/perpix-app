@@ -114,7 +114,7 @@ export interface paths {
         readonly put?: never;
         /**
          * Refresh an existing session
-         * @description Use credentials: include and X-CSRF-TOKEN. Coordinate refresh across tabs. Retries share a fixed 10-second grace window; the session expires 30 days after login.
+         * @description Use credentials: include and X-CSRF-TOKEN. Coordinate refresh across tabs. Requests within 60 seconds share one new token; the session expires 30 days after its last refresh.
          */
         readonly post: operations["auth_refresh"];
         readonly delete?: never;
@@ -627,6 +627,30 @@ export interface paths {
         readonly options?: never;
         readonly head?: never;
         readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/studio/settings": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Get Studio Settings
+         * @description The user's brand and studio preferences, the same on every device. They do not expire.
+         */
+        readonly get: operations["studio_get_studio_settings"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        /**
+         * Save Studio Settings
+         * @description Replace the sections sent and keep the others.
+         */
+        readonly patch: operations["studio_save_studio_settings"];
         readonly trace?: never;
     };
     readonly "/api/v1/studio/dictionary": {
@@ -2173,11 +2197,8 @@ export interface components {
         };
         /** CopyCaptionPresetRequest */
         readonly CopyCaptionPresetRequest: {
-            /**
-             * Name
-             * @description The copy's name; the original's when left out.
-             */
-            readonly name?: string | null;
+            /** @description The copy's name; the original's when left out. */
+            readonly name?: components["schemas"]["StoredName"] | null;
         };
         /**
          * CreateApiTokenRequest
@@ -2209,8 +2230,7 @@ export interface components {
         };
         /** CreateDesignRequest */
         readonly CreateDesignRequest: {
-            /** Title */
-            readonly title: string;
+            readonly title: components["schemas"]["StoredName"];
             /**
              * Width
              * @description Canvas width in pixels.
@@ -2862,7 +2882,17 @@ export interface components {
              * Pairs
              * @description Pairs of heard and preferred spelling.
              */
-            readonly pairs: readonly components["schemas"]["DictionaryPairRequest"][];
+            readonly pairs: readonly components["schemas"]["ImportedPairRequest"][];
+        };
+        /**
+         * ImportedPairRequest
+         * @description Unlike a pair that suggestions are asked for, this one is kept.
+         */
+        readonly ImportedPairRequest: {
+            /** @description What the recognizer wrote. */
+            readonly heard: components["schemas"]["StoredText"];
+            /** @description What the user wants it to be. */
+            readonly preferred: components["schemas"]["StoredText"];
         };
         /** Jitter */
         readonly Jitter: {
@@ -3343,8 +3373,7 @@ export interface components {
         };
         /** RenameDesignRequest */
         readonly RenameDesignRequest: {
-            /** Title */
-            readonly title: string;
+            readonly title: components["schemas"]["StoredName"];
         };
         /** RequestTranscriptRequest */
         readonly RequestTranscriptRequest: {
@@ -3449,11 +3478,8 @@ export interface components {
         };
         /** SaveCaptionPresetRequest */
         readonly SaveCaptionPresetRequest: {
-            /**
-             * Name
-             * @description Shown to the user.
-             */
-            readonly name: string;
+            /** @description Shown to the user. */
+            readonly name: components["schemas"]["StoredName"];
             /** @description The look of the caption; every field is checked when it is saved. */
             readonly config: components["schemas"]["CaptionTemplate-Input"];
             /**
@@ -3487,16 +3513,21 @@ export interface components {
         };
         /** SaveDictionaryTermRequest */
         readonly SaveDictionaryTermRequest: {
-            /**
-             * Preferred
-             * @description How the user wants the term written.
-             */
-            readonly preferred: string;
+            /** @description How the user wants the term written. */
+            readonly preferred: components["schemas"]["StoredText"];
             /**
              * Variants
              * @description Ways the speech recognizer hears the term (`پر پیکس`); repeats and empty ones are dropped.
              */
-            readonly variants?: readonly string[];
+            readonly variants?: readonly components["schemas"]["StoredText"][];
+        };
+        /**
+         * SaveStudioSettingsRequest
+         * @description Only the sections sent are replaced. `brand: null` removes the brand.
+         */
+        readonly SaveStudioSettingsRequest: {
+            readonly brand?: components["schemas"]["JsonObject-Input"] | null;
+            readonly preferences?: components["schemas"]["JsonObject-Input"] | null;
         };
         /** Selector */
         readonly Selector: {
@@ -3557,6 +3588,8 @@ export interface components {
         readonly "States-Output": {
             readonly [key: string]: unknown;
         };
+        readonly StoredName: components["schemas"]["StoredText"];
+        readonly StoredText: string;
         /** Stroke */
         readonly Stroke: {
             /** Width */
@@ -3602,6 +3635,11 @@ export interface components {
              * @default 0
              */
             readonly transcript_monthly_minutes_limit: number;
+        };
+        /** StudioSettingsResponse */
+        readonly StudioSettingsResponse: {
+            readonly brand: components["schemas"]["JsonObject-Output"] | null;
+            readonly preferences: components["schemas"]["JsonObject-Output"];
         };
         /**
          * StudioTranscriptLanguage
@@ -4126,13 +4164,16 @@ export interface components {
              */
             readonly name?: string | null;
             /**
+             * User Setting
              * @example {
              *       "web_app": {
              *         "theme": "system"
              *       }
              *     }
              */
-            readonly user_setting?: components["schemas"]["JsonObject-Input"] | null;
+            readonly user_setting?: {
+                readonly [key: string]: unknown;
+            } | null;
         };
         /** UserEditInfoResponse */
         readonly UserEditInfoResponse: {
@@ -4156,7 +4197,10 @@ export interface components {
              * @default true
              */
             readonly is_active: boolean;
-            readonly user_setting?: components["schemas"]["JsonObject-Output"];
+            /** User Setting */
+            readonly user_setting?: {
+                readonly [key: string]: unknown;
+            };
             /**
              * Created At
              * Format: date-time
@@ -4190,7 +4234,10 @@ export interface components {
              * @default true
              */
             readonly is_active: boolean;
-            readonly user_setting?: components["schemas"]["JsonObject-Output"];
+            /** User Setting */
+            readonly user_setting?: {
+                readonly [key: string]: unknown;
+            };
             /**
              * Created At
              * Format: date-time
@@ -4450,6 +4497,7 @@ export type SchemaHighlightWordRequest = components['schemas']['HighlightWordReq
 export type SchemaHighlightWordsRequest = components['schemas']['HighlightWordsRequest'];
 export type SchemaHighlightWordsResponse = components['schemas']['HighlightWordsResponse'];
 export type SchemaImportDictionaryRequest = components['schemas']['ImportDictionaryRequest'];
+export type SchemaImportedPairRequest = components['schemas']['ImportedPairRequest'];
 export type SchemaJitter = components['schemas']['Jitter'];
 export type SchemaJsonArrayInput = components['schemas']['JsonArray-Input'];
 export type SchemaJsonArrayOutput = components['schemas']['JsonArray-Output'];
@@ -4499,13 +4547,17 @@ export type SchemaRoleStyleOutput = components['schemas']['RoleStyle-Output'];
 export type SchemaSaveCaptionPresetRequest = components['schemas']['SaveCaptionPresetRequest'];
 export type SchemaSaveDesignRequest = components['schemas']['SaveDesignRequest'];
 export type SchemaSaveDictionaryTermRequest = components['schemas']['SaveDictionaryTermRequest'];
+export type SchemaSaveStudioSettingsRequest = components['schemas']['SaveStudioSettingsRequest'];
 export type SchemaSelector = components['schemas']['Selector'];
 export type SchemaShadow = components['schemas']['Shadow'];
 export type SchemaStateStyleInput = components['schemas']['StateStyle-Input'];
 export type SchemaStatesInput = components['schemas']['States-Input'];
 export type SchemaStatesOutput = components['schemas']['States-Output'];
+export type SchemaStoredName = components['schemas']['StoredName'];
+export type SchemaStoredText = components['schemas']['StoredText'];
 export type SchemaStroke = components['schemas']['Stroke'];
 export type SchemaStudioPlanSettings = components['schemas']['StudioPlanSettings'];
+export type SchemaStudioSettingsResponse = components['schemas']['StudioSettingsResponse'];
 export type SchemaStudioTranscriptLanguage = components['schemas']['StudioTranscriptLanguage'];
 export type SchemaStudioTranscriptQuotaStatus = components['schemas']['StudioTranscriptQuotaStatus'];
 export type SchemaStudioTranscriptStatus = components['schemas']['StudioTranscriptStatus'];
@@ -6603,6 +6655,95 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
+    readonly studio_get_studio_settings: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["StudioSettingsResponse"];
+                };
+            };
+            /** @description Upgrade Required */
+            readonly 426: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+            /** @description Application error */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+                };
+            };
+        };
+    };
+    readonly studio_save_studio_settings: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["SaveStudioSettingsRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["StudioSettingsResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
                 };
             };
             /** @description Upgrade Required */

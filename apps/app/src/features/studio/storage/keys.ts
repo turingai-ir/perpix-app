@@ -29,7 +29,13 @@ export const designKey = (designId: string, kind: DesignKind, id: string) =>
 export const metaKey = (designId: string) => `${designPrefix(designId)}meta`;
 export const assetKey = (sha256: string) => `asset/${sha256}`;
 /** The names of data that belongs to the device, not to a design: the benchmark, the list of the user's fonts, each font's bytes, and the user's brand kit. */
-export type GlobalName = "benchmark" | "brand" | "fonts" | `font-${string}`;
+export type GlobalName =
+  | "benchmark"
+  | "brand"
+  | "brand-sync"
+  | "prefs-sync"
+  | "fonts"
+  | `font-${string}`;
 
 /** Data that belongs to the device, not to a design. The only keys outside `design/`. */
 export const globalKey = (name: GlobalName) => `meta/${name}`;

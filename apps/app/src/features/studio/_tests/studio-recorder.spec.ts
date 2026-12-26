@@ -460,6 +460,7 @@ for (const method of ["matrix", "bake"]) {
     }).toPass({ timeout: 30_000 });
 
     await press(page, "خروجی");
+    await press(page, "ساخت خروجی");
     await expect(page.getByTestId("export-preview")).toBeVisible({
       timeout: 90_000,
     });

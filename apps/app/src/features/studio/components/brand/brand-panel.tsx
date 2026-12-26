@@ -9,7 +9,7 @@ import {
 } from "../../model/brand-apply";
 import type { DesignDocument } from "../../model/document";
 import type { CanvasSize } from "../../objects/base";
-import { removeBrand, saveBrand } from "../../storage/brand-kit";
+import { dropBrand, keepBrand } from "../../services/settings-sync";
 import { ResponsivePanel } from "../responsive-panel";
 import { BrandFooter } from "./brand-footer";
 import { BrandFields } from "./brand-form";
@@ -57,7 +57,7 @@ export function BrandPanel({
   const save = async () => {
     const next = form.finished();
     if (!next) return;
-    if (!(await saveBrand(next))) toast.warning(key("visitOnly"));
+    if (!(await keepBrand(next))) toast.warning(key("visitOnly"));
     setKit(next);
     setEditing(false);
   };
@@ -87,7 +87,7 @@ export function BrandPanel({
   };
 
   const forget = async () => {
-    await removeBrand();
+    await dropBrand();
     form.reset(null);
     setEditing(false);
     setKit(null);

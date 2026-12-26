@@ -5,7 +5,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
-import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import type { IconObject } from "../objects/icon/icon-model";
 import type { DesignObject } from "../objects/registry";
@@ -48,12 +48,6 @@ export function SelectionFloatingBar({
   onDeleteObject,
 }: SelectionFloatingBarProps) {
   const { t } = useAppTranslate();
-  const { md } = useViewportBreakpoint();
-  // On a phone a text's and an icon's tools are in the dock; here they would only cover the picture.
-  if (!md && selected.kind !== "caption" && selected.kind !== "video") {
-    return null;
-  }
-
   return (
     <div
       className="pointer-events-auto absolute z-20 flex -translate-x-1/2 items-center gap-1 rounded-full glass-flat px-2 py-1"

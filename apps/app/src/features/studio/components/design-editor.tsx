@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { toast } from "@perpix/ui/components/toast";
 import { SubscriptionNudge, usePricingFeature } from "@/features/pricing";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { useSettingsSync } from "../hooks/use-settings-sync";
 import { useDesignDocument } from "../hooks/use-design-document";
 import { useEditorActions } from "../hooks/use-editor-actions";
 import { useHistoryKeys } from "../hooks/use-history-keys";
@@ -80,6 +81,7 @@ const hasSpokenVideo = (document: DesignDocument) =>
  */
 export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   const { t } = useAppTranslate();
+  useSettingsSync();
   const { md } = useViewportBreakpoint();
   const editing = useDesignDocument(design, restored);
   const { document, replace, undo, redo } = editing;
@@ -261,14 +263,6 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
             setStyleAfterCreated(false);
             setStylingCaptionId(caption.id);
           }}
-          onEditText={handleEditText}
-          onStyleText={(id) => {
-            setEditingTextId(null);
-            setStylingTextId(id);
-          }}
-          onColorIcon={setColoringIconId}
-          onDelete={removeTarget}
-          onDone={deselect}
           onOpenAdd={() => setAddOpen(true)}
           onOpenEdit={() => setEditOpen(true)}
           embedded={timelineOpen}

@@ -6,6 +6,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { useBackDismiss } from "@/shared/hooks/use-back-dismiss";
 import { CameraStage } from "./camera-stage";
 import { ConfirmDialog } from "./confirm-dialog";
+import { keepPreferences } from "../services/settings-sync";
 import {
   keepPrompterSettings,
   readPrompterSettings,
@@ -44,6 +45,7 @@ export function RecorderDialog({
     const next = { ...settings, ...patch };
     setSettings(next);
     keepPrompterSettings(next);
+    keepPreferences();
   };
   const close = () => {
     setStep("script");
