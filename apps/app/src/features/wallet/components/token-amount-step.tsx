@@ -31,6 +31,7 @@ import {
 } from "./wallet-charge-surface";
 
 const PRESET_AMOUNTS = [500, 2_000, 5_000, 10_000] as const;
+const DEFAULT_PRESET_AMOUNT = 2_000;
 
 type TokenAmountStepProps = {
   balance: string;
@@ -53,6 +54,10 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
     min: formatLocalizedNumber({ value: minTokens }),
     max: formatLocalizedNumber({ value: maxTokens }),
   };
+  const fallbackAmount =
+    DEFAULT_PRESET_AMOUNT >= minTokens && DEFAULT_PRESET_AMOUNT <= maxTokens
+      ? String(DEFAULT_PRESET_AMOUNT)
+      : String(minTokens);
   const schema = z.object({
     amount: z.string().refine(
       (value) => {
@@ -66,7 +71,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
   });
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: { amount: props.initialAmount },
+    defaultValues: { amount: props.initialAmount || fallbackAmount },
     mode: "onBlur",
   });
   const selectedAmount = useWatch({ control: form.control, name: "amount" });
@@ -84,12 +89,18 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
           <WalletChargeTitle className="text-xl font-semibold">
             {t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
           </WalletChargeTitle>
-          <WalletChargeDescription className="mt-1.5 leading-6">
-            {t(
-              "pages.app.layout.sidebar.balanceCard.chargeWallet.amountDescription",
-            )}
+          <WalletChargeDescription className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 leading-6">
+            <span>
+              {t(
+                "pages.app.layout.sidebar.balanceCard.chargeWallet.currentBalance",
+              )}
+            </span>
+            <strong className="text-foreground tabular-nums">
+              {props.balance} {t("common.token")}
+            </strong>
           </WalletChargeDescription>
         </header>
+
         {props.notice ? (
           <Alert
             icon={<InfoIcon aria-hidden="true" />}
@@ -98,16 +109,28 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             <AlertDescription>{props.notice}</AlertDescription>
           </Alert>
         ) : null}
-        <div className="flex items-center justify-between gap-3 rounded-2xl border bg-muted/30 px-4 py-3 text-sm">
-          <span className="text-muted-foreground">
-            {t(
-              "pages.app.layout.sidebar.balanceCard.chargeWallet.currentBalance",
-            )}
-          </span>
-          <strong className="text-foreground tabular-nums">
-            {props.balance} {t("common.token")}
-          </strong>
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {PRESET_AMOUNTS.filter(
+            (amount) => amount >= minTokens && amount <= maxTokens,
+          ).map((amount) => (
+            <Button
+              key={amount}
+              type="button"
+              variant="outline"
+              aria-pressed={selectedAmount === String(amount)}
+              className="h-touch rounded-control px-2 text-sm whitespace-nowrap tabular-nums transition-transform duration-150 active:scale-[0.97]"
+              onClick={() =>
+                form.setValue("amount", String(amount), {
+                  shouldValidate: true,
+                })
+              }
+            >
+              {formatLocalizedNumber({ value: amount })} {t("common.token")}
+            </Button>
+          ))}
         </div>
+
         <FormField
           control={form.control}
           name="amount"
@@ -137,7 +160,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
               </FormControl>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "pages.app.layout.sidebar.balanceCard.chargeWallet.amountHelper",
+                  "pages.app.layout.sidebar.balanceCard.chargeWallet.minHelper",
                   range,
                 )}
               </p>
@@ -150,26 +173,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             </FormItem>
           )}
         />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {PRESET_AMOUNTS.filter(
-            (amount) => amount >= minTokens && amount <= maxTokens,
-          ).map((amount) => (
-            <Button
-              key={amount}
-              type="button"
-              variant="outline"
-              aria-pressed={selectedAmount === String(amount)}
-              className="h-touch rounded-control px-2 text-sm whitespace-nowrap tabular-nums transition-transform duration-150 active:scale-[0.97]"
-              onClick={() =>
-                form.setValue("amount", String(amount), {
-                  shouldValidate: true,
-                })
-              }
-            >
-              {formatLocalizedNumber({ value: amount })} {t("common.token")}
-            </Button>
-          ))}
-        </div>
+
         {props.isError ? (
           <div
             role="alert"
@@ -200,6 +204,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             </div>
           </div>
         ) : null}
+
         <Button
           variant="brand"
           type="submit"
@@ -215,6 +220,7 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
             t("pages.app.layout.sidebar.balanceCard.chargeWallet.reviewAction")
           )}
         </Button>
+
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
           <LegalLink
             document="terms"

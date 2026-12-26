@@ -1,15 +1,19 @@
-import type { FC, ReactNode } from "react";
+import { useEffect, useState, type FC, type ReactNode } from "react";
 import { Link } from "react-router";
 
-import LoadingSection from "@/shared/components/loading-section";
-import ErrorSection from "@/shared/components/error-section";
-import { Button, buttonVariants } from "@perpix/ui/components/button";
-import { supportMailto } from "@/features/legal";
-import { cn } from "@/shared/lib/utils";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { supportMailto } from "@/features/legal";
+import ErrorSection from "@/shared/components/error-section";
+import LoadingSection from "@/shared/components/loading-section";
+import { cn } from "@/shared/lib/utils";
+import { Alert, AlertDescription } from "@perpix/ui/components/alert";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
+import { readPaymentReturnTo } from "../services/checkout-session";
+import { usePaymentResult } from "../hooks/use-payment-result";
 import { PaymentAmount } from "./payment-amount";
 import { PaymentReceipt } from "./payment-receipt";
-import { usePaymentResult } from "../hooks/use-payment-result";
+
+const SLOW_PENDING_MS = 45_000;
 
 type Props = {
   /** Guidance shown once the purchase is paid and fulfilled. */
@@ -27,8 +31,20 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
     accent,
     canRetry,
     isRetrying,
+    retryError,
     retryPayment,
   } = usePaymentResult();
+  const [slowPendingFor, setSlowPendingFor] = useState<string | null>(null);
+  const executionUuid = payment?.execution_uuid ?? null;
+
+  useEffect(() => {
+    if (status !== "pending" || !executionUuid) return;
+    const timer = window.setTimeout(
+      () => setSlowPendingFor(executionUuid),
+      SLOW_PENDING_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [status, executionUuid]);
 
   if (isLoading) {
     return (
@@ -46,6 +62,15 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
     );
   }
 
+  const returnTo = readPaymentReturnTo(payment.execution_uuid);
+  const slowPending =
+    status === "pending" && slowPendingFor === payment.execution_uuid;
+  const showHelpLinks =
+    status === "failed" ||
+    status === "review" ||
+    status === "processing" ||
+    slowPending;
+
   return (
     <PaymentReceipt
       accent={accent}
@@ -53,10 +78,19 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
       description={
         <>
           {t(`pages.payment.result.states.${status}.description`)}
-          {payment.financial_status === "SUCCEEDED" &&
-          payment.fulfillment_status !== "SUCCEEDED" ? (
+          {status === "review" ? (
             <span className="mt-2 block">
               {t("pages.payment.result.fulfillmentPending")}
+            </span>
+          ) : null}
+          {status === "failed" ? (
+            <span className="mt-2 block text-sm">
+              {t("pages.payment.result.failedReassurance")}
+            </span>
+          ) : null}
+          {status === "pending" && slowPending ? (
+            <span className="mt-2 block text-sm">
+              {t("pages.payment.result.slowPendingHint")}
             </span>
           ) : null}
         </>
@@ -81,6 +115,13 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
           {status === "succeeded" && payment.fulfillment_status === "SUCCEEDED"
             ? successNextStep
             : null}
+          {retryError ? (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription>
+                {t("pages.payment.result.retryFailed")}
+              </AlertDescription>
+            </Alert>
+          ) : null}
           {canRetry ? (
             <Button
               variant="brand"
@@ -91,9 +132,7 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
               {t("pages.payment.result.retry")}
             </Button>
           ) : null}
-          {status === "failed" ||
-          status === "review" ||
-          status === "processing" ? (
+          {showHelpLinks ? (
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <Link
                 to={APP_ROUTES_KEY.profile.payments.path}
@@ -112,13 +151,19 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
             </div>
           ) : null}
           <Link
-            to={APP_ROUTES_KEY.app.path}
+            to={returnTo ?? APP_ROUTES_KEY.app.path}
             className={cn(
-              buttonVariants({ variant: "outline" }),
+              buttonVariants({
+                variant: status === "succeeded" ? "brand" : "outline",
+              }),
               "h-touch w-full",
             )}
           >
-            {t("pages.payment.result.return")}
+            {t(
+              returnTo
+                ? "pages.payment.result.returnPrevious"
+                : "pages.payment.result.return",
+            )}
           </Link>
         </>
       }

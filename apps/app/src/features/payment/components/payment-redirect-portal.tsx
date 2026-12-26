@@ -7,17 +7,19 @@ type PendingPayment = SchemaPaymentResponse & { payment_url: string };
 type PaymentRedirectListener = (payment: PendingPayment) => void;
 const paymentRedirectListeners = new Set<PaymentRedirectListener>();
 
-function emitPaymentRedirect(payment: SchemaPaymentResponse) {
+function emitPaymentRedirect(payment: SchemaPaymentResponse): boolean {
   if (
     !payment.payment_url ||
     !isSafeExternalUrl(payment.payment_url) ||
     payment.requires_review ||
     payment.status !== "PENDING" ||
     payment.financial_status !== "PENDING"
-  )
-    return;
+  ) {
+    return false;
+  }
   const pending = { ...payment, payment_url: payment.payment_url };
   paymentRedirectListeners.forEach((listener) => listener(pending));
+  return true;
 }
 
 export function PaymentRedirectPortal() {

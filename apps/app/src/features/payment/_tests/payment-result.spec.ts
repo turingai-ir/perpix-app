@@ -44,7 +44,7 @@ test("paid payment awaiting fulfillment shows processing", async ({ page }) => {
       name: "پرداخت تأیید شد؛ داریم درخواستت رو تکمیل می‌کنیم",
     }),
   ).toBeVisible();
-  await expect(page.getByText("درخواستت هنوز کامل نشده.")).toBeVisible();
+  await expect(page.getByText("درخواستت هنوز کامل نشده.")).toHaveCount(0);
 });
 
 test("payment under review does not claim the request was completed", async ({

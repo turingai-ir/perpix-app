@@ -97,30 +97,33 @@ for (const delayedDetails of [false, true]) {
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     await page.getByRole("textbox", { name: "توکن" }).fill("10.0001");
     await page
-      .getByRole("button", { name: "ادامه و تأیید مبلغ", exact: true })
+      .getByRole("button", { name: "ادامه به تأیید", exact: true })
       .click();
     expect(checkoutBody).toBeUndefined();
     await page.getByRole("textbox", { name: "توکن" }).fill("10.001");
     await page
-      .getByRole("button", { name: "ادامه و تأیید مبلغ", exact: true })
+      .getByRole("button", { name: "ادامه به تأیید", exact: true })
       .click();
     expect(checkoutBody).toBeUndefined();
     await page.getByRole("textbox", { name: "توکن" }).fill("10");
     await expect(page.getByText("معادل دلاری اعتبار")).toBeVisible();
     await expect(page.getByText("$0.01")).toBeVisible();
     await page
-      .getByRole("button", { name: "ادامه و تأیید مبلغ", exact: true })
+      .getByRole("button", { name: "ادامه به تأیید", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "تأیید مبلغ پرداخت" }),
     ).toBeVisible();
+    // Single modal: the amount dialog transitions in place instead of stacking a second dialog.
+    await expect(page.getByRole("dialog")).toHaveCount(1);
     const confirmation = page.getByRole("dialog").filter({
       has: page.getByRole("heading", { name: "تأیید مبلغ پرداخت" }),
     });
+    await expect(confirmation).toContainText("$0.01");
     if (delayedDetails) {
       await page.clock.fastForward(11_000);
       await expect(
-        confirmation.getByRole("button", { name: "ادامهٔ پرداخت" }),
+        confirmation.getByRole("button", { name: "رفتن به درگاه پرداخت" }),
       ).toHaveCount(0);
       await expect(page).not.toHaveURL("https://pay.example/checkout");
       releaseDetails();
@@ -134,6 +137,9 @@ for (const delayedDetails of [false, true]) {
     await expect(confirmation).toContainText("۲٬۰۰۹ تومان");
     await expect(confirmation).toContainText("۲۰۱ تومان");
     await expect(confirmation).toContainText("۲٬۲۱۰ تومان");
+    await expect(
+      confirmation.getByRole("button", { name: "ویرایش تعداد توکن" }),
+    ).toBeVisible();
     expect(checkoutBody).toMatchObject({ amount_usdmicro: 10000 });
     expect(checkoutBody).not.toHaveProperty("target_type");
     expect(checkoutBody).not.toHaveProperty("target_uuid");
@@ -141,7 +147,9 @@ for (const delayedDetails of [false, true]) {
     await page.route("https://pay.example/checkout", (route) =>
       route.fulfill({ contentType: "text/html", body: "Gateway" }),
     );
-    await confirmation.getByRole("button", { name: "ادامهٔ پرداخت" }).click();
+    await confirmation
+      .getByRole("button", { name: "رفتن به درگاه پرداخت" })
+      .click();
     await expect(page).toHaveURL("https://pay.example/checkout");
   });
 }
@@ -359,7 +367,9 @@ for (const viewport of [
     await page.route("https://pay.example/checkout", (route) =>
       route.fulfill({ contentType: "text/html", body: "Gateway" }),
     );
-    await confirmation.getByRole("button", { name: "ادامهٔ پرداخت" }).click();
+    await confirmation
+      .getByRole("button", { name: "رفتن به درگاه پرداخت" })
+      .click();
     await expect(page).toHaveURL("https://pay.example/checkout");
   });
 }

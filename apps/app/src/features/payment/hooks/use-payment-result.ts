@@ -5,6 +5,7 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 import { movePlanPurchase } from "@/shared/lib/plan-purchase";
 import { isNativeCapacitor } from "@/shared/lib/platform";
 import { isSafeExternalUrl } from "@/shared/utils/safe-external-url";
+import { movePaymentReturnTo } from "../services/checkout-session";
 import { usePaymentStatus, useRetryPayment } from "./payment-queries";
 import { getPaymentViewStatus } from "../model/payment-status";
 
@@ -38,6 +39,7 @@ export function usePaymentResult() {
           execution_uuid: string;
         }) => {
           movePlanPurchase(paymentUuid, result.execution_uuid);
+          movePaymentReturnTo(paymentUuid, result.execution_uuid);
           const resultPath = `/payment/verify/${result.execution_uuid}`;
           if (!result.payment_url || !isSafeExternalUrl(result.payment_url)) {
             void loadPageSafely(resultPath);
@@ -65,6 +67,7 @@ export function usePaymentResult() {
     accent,
     canRetry,
     isRetrying: retryState.isPending,
+    retryError: retryState.isError,
     retryPayment,
   };
 }

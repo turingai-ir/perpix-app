@@ -3,13 +3,10 @@ import { BadgePercentIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import {
-  formatLocalizedNumber,
-  formatTomanAmount,
-  parseTokenAmount,
-} from "@/shared/utils";
+import { formatTomanAmount, parseTokenAmount } from "@/shared/utils";
 
 import { useTopupQuote } from "../hooks/wallet-queries";
+import { formatUsdEquivalent } from "../model/format-usd";
 
 type TopupDiscountHintProps = {
   /** The amount as typed, in tokens. */
@@ -21,18 +18,7 @@ type TopupDiscountHintProps = {
 const KEY = "pages.app.layout.sidebar.balanceCard.chargeWallet";
 const DEBOUNCE_MS = 400;
 
-function formatUsdEquivalent(usdmicro: number): string {
-  const usd = usdmicro / 1_000_000;
-  const maxDecimals = usdmicro % 10_000 === 0 ? 2 : 3;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: maxDecimals,
-  }).format(usd);
-}
-
-/** Single summary for the amount being bought: exact USD credit plus the server's final Toman quote. */
+/** Calm fixed-height summary: exact USD credit and the server's final Toman payable amount. */
 export function TopupDiscountHint({
   amount,
   minUsdmicro,
@@ -56,20 +42,20 @@ export function TopupDiscountHint({
     settledUsdmicro !== null &&
     settledUsdmicro >= minUsdmicro &&
     settledUsdmicro <= maxUsdmicro;
-  const quote = useTopupQuote(settledInRange ? settledUsdmicro : null).data;
+  const quoteQuery = useTopupQuote(settledInRange ? settledUsdmicro : null);
+  const quote = quoteQuery.data;
 
   if (!liveInRange) return null;
 
   const saving = quote?.discount_irr ?? 0;
   const payable = quote?.payable_irr ?? 0;
-  const next = quote?.next_tier ?? null;
-  const nextSaving = next?.discount_irr ?? 0;
-  const showNext = next !== null && nextSaving > saving;
+  const waitingForQuote =
+    liveUsdmicro !== settledUsdmicro || quoteQuery.isFetching;
 
   return (
     <div
       aria-live="polite"
-      className="mt-2 flex flex-col gap-2 rounded-2xl border border-border/70 bg-muted/30 px-4 py-3 text-sm"
+      className="mt-2 flex min-h-20 flex-col justify-center gap-2 rounded-2xl border border-border/70 bg-muted/30 px-4 py-3 text-sm"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-muted-foreground">
@@ -80,32 +66,23 @@ export function TopupDiscountHint({
         </bdi>
       </div>
 
-      {payable > 0 ? (
-        <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-2">
-          <span className="text-muted-foreground">
-            {t(`${KEY}.payableLabel`)}
-          </span>
+      <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-2">
+        <span className="text-muted-foreground">{t(`${KEY}.payableLabel`)}</span>
+        {payable > 0 && !waitingForQuote ? (
           <span className="font-semibold text-foreground tabular-nums">
             {t(`${KEY}.payableValue`, { amount: formatTomanAmount(payable) })}
           </span>
-        </div>
-      ) : null}
+        ) : (
+          <span className="text-xs text-muted-foreground">
+            {waitingForQuote ? t(`${KEY}.quoteLoading`) : "—"}
+          </span>
+        )}
+      </div>
 
-      {saving > 0 ? (
+      {saving > 0 && !waitingForQuote ? (
         <p className="flex items-center gap-1.5 text-xs font-medium text-accent-emerald tabular-nums">
           <BadgePercentIcon aria-hidden="true" className="size-3.5 shrink-0" />
           {t(`${KEY}.discountNow`, { amount: formatTomanAmount(saving) })}
-        </p>
-      ) : null}
-
-      {showNext ? (
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {t(`${KEY}.discountNext`, {
-            tokens: formatLocalizedNumber({
-              value: next.from_amount_usdmicro / 1000,
-            }),
-            amount: formatTomanAmount(nextSaving),
-          })}
         </p>
       ) : null}
     </div>

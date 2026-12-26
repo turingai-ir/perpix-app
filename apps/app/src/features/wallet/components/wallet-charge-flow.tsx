@@ -1,16 +1,19 @@
+import { useState } from "react";
 import { atom, useAtom } from "jotai";
 
 import { loadPageSafely } from "@/features/auth";
-import { usePaymentRedirect } from "@/features/payment";
+import type { SchemaPaymentResponse } from "@/shared/api";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount, parseTokenAmount } from "@/shared/utils";
+import { isSafeExternalUrl } from "@/shared/utils/safe-external-url";
 
 import { CheckoutStepMotion } from "./checkout-step-motion";
 import { SubscriptionRequiredStep } from "./subscription-required-step";
 import { TokenAmountStep } from "./token-amount-step";
+import { WalletChargeConfirmStep } from "./wallet-charge-confirm-step";
 import { useChargeWallet, useTopupPolicy } from "../hooks/wallet-queries";
 import { WalletChargeSurface } from "./wallet-charge-surface";
 import type { WalletChargeReason } from "../hooks/use-wallet-charge-dialog";
@@ -25,9 +28,22 @@ type WalletChargeFlowProps = {
   suggestedAmountTokens?: string;
 };
 
-// The flow mounts only while the dialog is open, so the last amount lives outside it: reopening after the
-// payment review keeps what was chosen.
+type PendingPayment = SchemaPaymentResponse & { payment_url: string };
+
+// The flow mounts only while the dialog is open, so the last amount lives outside it.
 const lastChargeAmountAtom = atom("");
+
+function canConfirmPayment(
+  response: SchemaPaymentResponse,
+): response is PendingPayment {
+  return Boolean(
+    response.payment_url &&
+    isSafeExternalUrl(response.payment_url) &&
+    !response.requires_review &&
+    response.status === "PENDING" &&
+    response.financial_status === "PENDING",
+  );
+}
 
 export function WalletChargeFlow({
   balanceUsdmicro,
@@ -40,16 +56,20 @@ export function WalletChargeFlow({
 }: WalletChargeFlowProps) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const chargeWalletState = useChargeWallet();
-  const { openPaymentUrl } = usePaymentRedirect();
   const [amount, setAmount] = useAtom(lastChargeAmountAtom);
+  const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(
+    null,
+  );
   const policy = useTopupPolicy(open && !requiresSubscription);
 
   const handleOpenChange = (nextOpen: boolean) => {
     onOpenChange(nextOpen);
     if (!nextOpen) {
       chargeWalletState.reset();
+      setPendingPayment(null);
     }
   };
+
   const createPayment = async (nextAmount: string) => {
     const amountUsdmicro = parseTokenAmount(nextAmount);
     if (amountUsdmicro === null) return;
@@ -59,8 +79,8 @@ export function WalletChargeFlow({
       const response = await chargeWalletState.mutateAsync({
         body: { amount_usdmicro: amountUsdmicro },
       });
-      if (response.payment_url) {
-        openPaymentUrl(response);
+      if (canConfirmPayment(response)) {
+        setPendingPayment(response);
       } else {
         handleOpenChange(false);
         void loadPageSafely(`/payment/verify/${response.execution_uuid}`);
@@ -76,7 +96,21 @@ export function WalletChargeFlow({
     <LoadingSection variant="dialog" />
   );
   let stepKey = "amount";
-  if (policy.data) {
+
+  if (pendingPayment) {
+    stepKey = "confirm";
+    content = (
+      <WalletChargeConfirmStep
+        amountTokens={amount}
+        payment={pendingPayment}
+        onEdit={() => {
+          chargeWalletState.reset();
+          setPendingPayment(null);
+        }}
+        onClose={() => handleOpenChange(false)}
+      />
+    );
+  } else if (policy.data) {
     content = (
       <TokenAmountStep
         balance={formatTokenAmount(balanceUsdmicro)}
@@ -99,6 +133,7 @@ export function WalletChargeFlow({
       />
     );
   }
+
   if (requiresSubscription) {
     stepKey = "subscription";
     content = (
