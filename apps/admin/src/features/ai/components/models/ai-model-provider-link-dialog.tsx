@@ -231,7 +231,7 @@ export function AiModelProviderLinkDialog({
                     placeholder="text_to_image, image_to_image"
                   />
                 )}
-                <span className="mt-1 block text-[11px] text-muted-foreground">
+                <span className="mt-1 block text-caption text-muted-foreground">
                   فقط حالت‌های روشن درخواست می‌گیرند. خالی یعنی همهٔ حالت‌ها
                   خاموش‌اند و هر درخواست برای این اتصال رد می‌شود.
                 </span>

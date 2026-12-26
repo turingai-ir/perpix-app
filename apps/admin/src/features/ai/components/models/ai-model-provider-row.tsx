@@ -52,7 +52,7 @@ function LlmSummary({
         هر ۱ میلیون توکن
       </span>
       {discount != null && (
-        <Badge variant="success" className="px-1.5 py-0 text-[10px]">
+        <Badge variant="success" className="px-1.5 py-0 text-caption">
           {discount.toLocaleString("fa-IR")}٪ ارزان‌تر از رسمی
         </Badge>
       )}
@@ -64,7 +64,7 @@ function MediaModes({ link }: Pick<AiModelProviderRowProps, "link">) {
   return (
     <>
       {Array.from(link.workflow_modes ?? []).map((mode) => (
-        <Badge key={mode} variant="outline" className="px-1.5 py-0 text-[10px]">
+        <Badge key={mode} variant="outline" className="px-1.5 py-0 text-caption">
           {mode}
         </Badge>
       ))}
@@ -73,7 +73,7 @@ function MediaModes({ link }: Pick<AiModelProviderRowProps, "link">) {
           <Badge
             key={`off-${mode}`}
             variant="warning"
-            className="px-1.5 py-0 text-[10px]"
+            className="px-1.5 py-0 text-caption"
             title="این حالت روشن نیست؛ درخواست برای آن به این اتصال نمی‌رسد."
           >
             خاموش: {mode}
@@ -110,7 +110,7 @@ export function AiModelProviderRow({
               link.provider_uuid.slice(0, 8)}
           </span>
           {provider?.display_name && (
-            <code className="font-mono text-[11px] text-muted-foreground">
+            <code className="font-mono text-caption text-muted-foreground">
               {provider.name}
             </code>
           )}
@@ -121,7 +121,7 @@ export function AiModelProviderRow({
             <Badge variant="default">اولویت اول</Badge>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-1.5 text-caption text-muted-foreground">
           <span>اولویت: {rank.toLocaleString("fa-IR")}</span>
           {!isLlm && <MediaModes link={link} />}
           {isLlm && pricing !== undefined && (

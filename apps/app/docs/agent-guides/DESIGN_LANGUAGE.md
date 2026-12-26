@@ -82,7 +82,7 @@ Font: Dastkhat (`font-sans`). Roles replace raw `text-*` sizes. Values are deriv
 | `body` | 0.875rem | normal | Default text | `text-sm` |
 | `subhead` | 0.8125rem | normal | Secondary description | `text-[0.8125rem]`, `text-[13px]` |
 | `footnote` | 0.75rem | normal | Meta, helper | `text-xs` |
-| `caption` | 0.6875rem | medium | Badges, counters. **Floor: nothing below 11 px.** | `text-[11px]` |
+| `caption` | 0.6875rem (0.75rem on touch) | medium | Badges, counters, tab labels. **Floor: 11 px, 12 px on touch.** | `text-[11px]` |
 
 Utilities: `text-large-title`, `text-title-1|2|3`, `text-headline`, `text-body`, `text-subhead`, `text-footnote`, `text-caption`
 (size + line-height + tracking). Weight is a separate `font-*` class (`headline` → `font-semibold`).

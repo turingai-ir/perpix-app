@@ -293,7 +293,7 @@ function PlanFormContent({
             required
           />
           {isEdit && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-caption text-muted-foreground">
               {t("features.subscriptions.plans.fields.durationDaysHint", {
                 defaultValue:
                   "فقط روی خریدهای بعدی اعمال می‌شود؛ اشتراک‌های فعلی همان تاریخ پایان قبلی را دارند.",

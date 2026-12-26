@@ -61,7 +61,7 @@ export function useAiModelsColumns({
               >
                 {item.display_name || item.name}
               </Link>
-              <code className="block font-mono text-[11px] text-muted-foreground">
+              <code className="block font-mono text-caption text-muted-foreground">
                 {item.name}
               </code>
               <CopyableUuid value={item.uuid} />
@@ -86,24 +86,24 @@ export function useAiModelsColumns({
         cell: (item) => (
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap gap-1">
-              <span className="text-[10px] text-muted-foreground">In:</span>
+              <span className="text-caption text-muted-foreground">In:</span>
               {Array.from(item.supported_inputs || []).map((inp, idx) => (
                 <Badge
                   key={idx}
                   variant="outline"
-                  className="px-1 py-0 text-[10px]"
+                  className="px-1 py-0 text-caption"
                 >
                   {inp}
                 </Badge>
               ))}
             </div>
             <div className="flex flex-wrap gap-1">
-              <span className="text-[10px] text-muted-foreground">Out:</span>
+              <span className="text-caption text-muted-foreground">Out:</span>
               {Array.from(item.supported_outputs || []).map((out, idx) => (
                 <Badge
                   key={idx}
                   variant="secondary"
-                  className="px-1 py-0 text-[10px]"
+                  className="px-1 py-0 text-caption"
                 >
                   {out}
                 </Badge>
@@ -130,7 +130,7 @@ export function useAiModelsColumns({
                   {USDMICRO_UNIT_LABEL}
                 </span>
               </span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-caption text-muted-foreground">
                 ≈ {formatTokensFromUsdmicro(item.min_cost)} تا{" "}
                 {formatTokensFromUsdmicro(item.max_cost)} توکن
               </span>

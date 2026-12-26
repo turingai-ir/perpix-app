@@ -32,7 +32,7 @@ export function CopyableUuid({
     <span
       dir="ltr"
       className={cn(
-        "inline-flex max-w-full min-w-0 items-center gap-1 font-mono text-[11px] text-muted-foreground",
+        "inline-flex max-w-full min-w-0 items-center gap-1 font-mono text-caption text-muted-foreground",
         className,
       )}
     >

@@ -131,7 +131,7 @@ export function PlansListPage() {
               {item.is_recommended && (
                 <Badge
                   variant="default"
-                  className="gap-1 bg-amber-500 px-1.5 py-0 text-[10px] text-white"
+                  className="gap-1 bg-amber-500 px-1.5 py-0 text-caption text-white"
                 >
                   <StarIcon className="size-2.5 fill-white" />
                   {t("features.subscriptions.plans.recommended", {
@@ -139,13 +139,13 @@ export function PlansListPage() {
                   })}
                 </Badge>
               )}
-              <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+              <Badge variant="secondary" className="px-1.5 py-0 text-caption">
                 {SUBSCRIPTION_KIND_LABELS[item.kind]}
               </Badge>
               {item.is_default && (
                 <Badge
                   variant="outline"
-                  className="border-primary/30 px-1.5 py-0 text-[10px] text-primary"
+                  className="border-primary/30 px-1.5 py-0 text-caption text-primary"
                 >
                   {t("features.subscriptions.plans.default", {
                     defaultValue: "پیش‌فرض",
@@ -181,7 +181,7 @@ export function PlansListPage() {
                 </span>
                 {item.base_price_irr &&
                   item.base_price_irr !== item.discounted_price_irr && (
-                    <span className="text-[11px] text-muted-foreground line-through">
+                    <span className="text-caption text-muted-foreground line-through">
                       {faNumber(item.base_price_irr)}
                     </span>
                   )}

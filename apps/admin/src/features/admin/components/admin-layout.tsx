@@ -315,7 +315,7 @@ export function AdminLayout() {
                     onClick={() => toggleSection(sectionKey)}
                     aria-expanded={!isCollapsed}
                     {...iconAnimationProps()}
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted/60 hover:text-foreground pointer-coarse:min-h-10"
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-caption font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted/60 hover:text-foreground pointer-coarse:min-h-10"
                   >
                     <span>
                       {t(group.sectionKey, {

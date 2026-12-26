@@ -33,4 +33,11 @@ describe("kit regressions", () => {
       );
     }
   });
+
+  test("captions are 12px on touch screens", () => {
+    assert.match(
+      read("styles/theme.css"),
+      /@media \(pointer: coarse\) \{\s*:root \{\s*--text-caption: 0\.75rem;/,
+    );
+  });
 });

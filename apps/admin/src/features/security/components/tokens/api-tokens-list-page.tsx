@@ -133,7 +133,7 @@ export function ApiTokensListPage() {
             <span className="text-xs font-semibold text-foreground">
               {item.name}
             </span>
-            <div className="font-mono text-[10px] text-muted-foreground">
+            <div className="font-mono text-caption text-muted-foreground">
               {item.uuid}
             </div>
           </div>
@@ -165,7 +165,7 @@ export function ApiTokensListPage() {
                 <Badge
                   key={idx}
                   variant="outline"
-                  className="font-mono text-[10px]"
+                  className="font-mono text-caption"
                 >
                   {scope}
                 </Badge>

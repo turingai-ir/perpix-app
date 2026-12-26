@@ -38,7 +38,7 @@ export function UsdmicroAmount({
     </span>
   );
   const tokens = (
-    <span className="text-[11px] font-normal text-muted-foreground tabular-nums">
+    <span className="text-caption font-normal text-muted-foreground tabular-nums">
       {tokenHint(value)}
     </span>
   );
@@ -77,7 +77,7 @@ export function UsdmicroInputHint({
 }) {
   const amount = value.trim() === "" ? null : parseUsdmicro(value);
   return (
-    <p className={cn("text-[11px] text-muted-foreground", className)}>
+    <p className={cn("text-caption text-muted-foreground", className)}>
       {amount === null
         ? `مبلغ را به ${USDMICRO_UNIT_LABEL} (عدد صحیح) وارد کنید؛ هر توکن = ۱٬۰۰۰ ${USDMICRO_UNIT_LABEL}`
         : `${formatUsdmicro(amount)} ${USDMICRO_UNIT_LABEL} ${tokenHint(amount)}`}
@@ -105,7 +105,7 @@ export function BalanceChange({
         </span>{" "}
         {USDMICRO_UNIT_LABEL}
       </span>
-      <span className="text-[11px] text-muted-foreground">
+      <span className="text-caption text-muted-foreground">
         ≈ {formatTokensFromUsdmicro(before)} → {formatTokensFromUsdmicro(after)}{" "}
         توکن
       </span>

@@ -215,7 +215,7 @@ export function OverviewPage() {
                       height: `${Math.max(2, (item.count / maximum) * 145)}px`,
                     }}
                   />
-                  <span className="text-[10px] whitespace-nowrap text-muted-foreground">
+                  <span className="text-caption whitespace-nowrap text-muted-foreground">
                     {date(item.key)}
                   </span>
                 </div>

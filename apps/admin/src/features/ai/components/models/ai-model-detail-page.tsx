@@ -207,7 +207,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <span className="block text-[11px] font-semibold text-muted-foreground">
+      <span className="block text-caption font-semibold text-muted-foreground">
         {label}
       </span>
       {children}
@@ -239,7 +239,7 @@ function BadgeList({ items }: { items: readonly string[] }) {
         <Badge
           key={item}
           variant="secondary"
-          className="px-1.5 py-0 text-[10px]"
+          className="px-1.5 py-0 text-caption"
         >
           {item}
         </Badge>

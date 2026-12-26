@@ -43,7 +43,7 @@ function Field({
       <label className="text-xs font-semibold text-foreground">{label}</label>
       {children}
       {hint ? (
-        <p className="text-[11px] text-muted-foreground">{hint}</p>
+        <p className="text-caption text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );

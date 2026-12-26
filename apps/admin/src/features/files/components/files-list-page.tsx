@@ -222,7 +222,7 @@ export function FilesListPage() {
               >
                 {item.file_name}
               </Link>
-              <code className="block font-mono text-[11px] text-muted-foreground">
+              <code className="block font-mono text-caption text-muted-foreground">
                 {item.content_type}
               </code>
             </div>
@@ -249,7 +249,7 @@ export function FilesListPage() {
           item.is_public ? (
             <Badge
               variant="outline"
-              className="gap-1 border-blue-500/30 text-[10px] text-blue-600 dark:text-blue-400"
+              className="gap-1 border-blue-500/30 text-caption text-blue-600 dark:text-blue-400"
             >
               <GlobeIcon className="size-2.5" />
               عمومی
@@ -257,7 +257,7 @@ export function FilesListPage() {
           ) : (
             <Badge
               variant="secondary"
-              className="gap-1 text-[10px] text-muted-foreground"
+              className="gap-1 text-caption text-muted-foreground"
             >
               <LockIcon className="size-2.5" />
               خصوصی
@@ -272,7 +272,7 @@ export function FilesListPage() {
         cell: (item) =>
           item.expire_at ? (
             <span
-              className="flex items-center gap-1 text-[11px] text-muted-foreground"
+              className="flex items-center gap-1 text-caption text-muted-foreground"
               dir="ltr"
             >
               <ClockIcon className="size-3" />

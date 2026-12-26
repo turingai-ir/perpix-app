@@ -94,7 +94,7 @@ export function AiProvidersListPage() {
             <span className="block text-xs font-bold text-foreground">
               {item.display_name || item.name}
             </span>
-            <code className="block font-mono text-[11px] text-muted-foreground">
+            <code className="block font-mono text-caption text-muted-foreground">
               {item.name}
             </code>
             <CopyableUuid value={item.uuid} />

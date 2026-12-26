@@ -358,7 +358,7 @@ function AiModelFormContent({
           <legend className="px-1 text-xs font-semibold">
             قیمت رسمی شرکت سازنده (اختیاری — دلار برای هر ۱M توکن)
           </legend>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-caption text-muted-foreground">
             یک بار روی خود مدل ذخیره می‌شود و برای نمایش قیمت خط‌خورده و درصد
             ارزان‌تر بودن نسبت به provider فعلی استفاده می‌شود.
           </p>
@@ -401,7 +401,7 @@ function AiModelFormContent({
         </summary>
         <div className="space-y-4 pt-3">
           {isEditing && initialModel && (
-            <p className="text-[11px] text-muted-foreground" dir="ltr">
+            <p className="text-caption text-muted-foreground" dir="ltr">
               cost range: {initialModel.min_cost ?? "-"} –{" "}
               {initialModel.max_cost ?? "-"} (read-only, from provider links)
             </p>

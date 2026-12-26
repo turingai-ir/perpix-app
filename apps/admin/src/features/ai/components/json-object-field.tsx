@@ -50,7 +50,7 @@ export function JsonObjectField({
             <CodeIcon className="size-3.5 text-muted-foreground" />
             <span>{label}</span>
             {!parsed.ok && (
-              <span className="text-[11px] text-destructive">(خطای ساختار)</span>
+              <span className="text-caption text-destructive">(خطای ساختار)</span>
             )}
             <ChevronDownIcon
               className={cn(
@@ -75,7 +75,7 @@ export function JsonObjectField({
             variant="ghost"
             size="sm"
             onClick={handleFormat}
-            className="h-6 px-2 text-[11px]"
+            className="h-6 px-2 text-caption"
           >
             مرتب‌سازی JSON
           </Button>
@@ -98,12 +98,12 @@ export function JsonObjectField({
             )}
           />
           {!parsed.ok ? (
-            <span className="mt-1 block text-[11px] text-destructive" dir="ltr">
+            <span className="mt-1 block text-caption text-destructive" dir="ltr">
               {parsed.error}
             </span>
           ) : (
             hint && (
-              <span className="mt-1 block text-[11px] text-muted-foreground">
+              <span className="mt-1 block text-caption text-muted-foreground">
                 {hint}
               </span>
             )

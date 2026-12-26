@@ -155,7 +155,7 @@ function OrderList({
               <div className="truncate text-sm font-semibold text-foreground">
                 {model.display_name || model.name}
               </div>
-              <code className="font-mono text-[11px] text-muted-foreground">
+              <code className="font-mono text-caption text-muted-foreground">
                 {model.name}
               </code>
             </div>

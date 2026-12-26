@@ -87,7 +87,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
         {isUserLoading ? (
           <Skeleton className="h-7 w-36 rounded-lg" />
         ) : (
-          <Typography variant="large-title" render={<h1 />}>
+          <Typography variant="title-1" render={<h1 />}>
             {t("pages.root.dashboard.welcome.greeting", {
               name: displayName,
             })}

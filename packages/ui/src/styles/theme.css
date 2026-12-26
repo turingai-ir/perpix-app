@@ -154,6 +154,13 @@
   --text-caption--line-height: 1.35;
 }
 
+/* On phones the smallest role goes up a step: 11px Persian is hard to read at arm's length. */
+@media (pointer: coarse) {
+  :root {
+    --text-caption: 0.75rem;
+  }
+}
+
 /*
  * Role aliases for shape, elevation and spacing: pick the role, not the step.
  * Radius: control (button, input), card (tile, popover), overlay (dialog, sheet).

@@ -280,10 +280,10 @@ export function SubscriptionsListPage() {
             <span className="block text-xs font-semibold text-foreground">
               {item.plan_name || "بدون نام"}
             </span>
-            <span className="block text-[10px] text-muted-foreground">
+            <span className="block text-caption text-muted-foreground">
               {SUBSCRIPTION_KIND_LABELS[item.kind]}
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground">
+            <span className="font-mono text-caption text-muted-foreground">
               {item.plan_uuid.slice(0, 8)}…
             </span>
           </div>

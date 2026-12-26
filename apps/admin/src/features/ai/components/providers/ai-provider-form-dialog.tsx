@@ -249,7 +249,7 @@ function AiProviderFormContent({
             </span>
             <Badge variant={availability.variant}>{availability.label}</Badge>
           </div>
-          <p className="text-[11px] leading-5 text-muted-foreground">
+          <p className="text-caption leading-5 text-muted-foreground">
             {availability.hint}
           </p>
           {initialProvider?.unavailable_reason && (
@@ -332,13 +332,13 @@ function AiProviderFormContent({
                 defaultValue: "کلید دسترسی (API Key)",
               })}
         </label>
-        <p className="text-[11px] leading-5 text-muted-foreground">
+        <p className="text-caption leading-5 text-muted-foreground">
           {multiKey
             ? "کلیدها به ترتیب همین فهرست امتحان می‌شوند. اگر ارائه‌دهنده کلیدی را به‌خاطر موجودی یا اعتبار رد کند، درخواست به کلید بعدی می‌رود. مقدار کلیدهای ثبت‌شده نمایش داده نمی‌شود؛ برای حفظ مقدار، خالی بگذارید."
             : "این ارائه‌دهنده فقط یک کلید می‌پذیرد. مقدار کلید ثبت‌شده نمایش داده نمی‌شود؛ برای حفظ آن خالی بگذارید."}
         </p>
         {isEditing && !initialProvider?.has_api_key && (
-          <span className="block text-[11px] text-destructive">
+          <span className="block text-caption text-destructive">
             هیچ کلیدی ثبت نشده است؛ درخواست به این ارائه‌دهنده کار نمی‌کند.
           </span>
         )}
@@ -351,7 +351,7 @@ function AiProviderFormContent({
               data-testid="provider-key-row"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-caption text-muted-foreground">
                   {multiKey ? `کلید ${index + 1}` : "کلید"}
                 </span>
                 <div className="flex items-center gap-1">
@@ -477,8 +477,8 @@ function AiProviderFormContent({
           <span
             className={
               costIsValid
-                ? "mt-1 block text-[11px] leading-5 text-muted-foreground"
-                : "mt-1 block text-[11px] leading-5 text-destructive"
+                ? "mt-1 block text-caption leading-5 text-muted-foreground"
+                : "mt-1 block text-caption leading-5 text-destructive"
             }
           >
             {costIsValid
@@ -491,7 +491,7 @@ function AiProviderFormContent({
                 })}
           </span>
           {costIsValid && costValue !== "" && (
-            <span className="block text-[11px] text-muted-foreground tabular-nums">
+            <span className="block text-caption text-muted-foreground tabular-nums">
               هر واحد ارائه‌دهنده {tokenHint(costValue)}
             </span>
           )}

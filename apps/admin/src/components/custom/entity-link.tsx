@@ -93,7 +93,7 @@ export function ActiveEntityFilterBanner({
         </span>
         <code
           dir="ltr"
-          className="max-w-full min-w-0 rounded bg-card px-1.5 py-0.5 font-mono text-[11px] font-semibold break-all text-foreground"
+          className="max-w-full min-w-0 rounded bg-card px-1.5 py-0.5 font-mono text-caption font-semibold break-all text-foreground"
         >
           {value}
         </code>
@@ -134,7 +134,7 @@ export function DateRangeFilter({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex w-full items-center gap-1.5 sm:w-auto">
-        <span className="shrink-0 text-[11px] text-muted-foreground">از:</span>
+        <span className="shrink-0 text-caption text-muted-foreground">از:</span>
         <Input
           type="date"
           dir="ltr"
@@ -149,7 +149,7 @@ export function DateRangeFilter({
         />
       </div>
       <div className="flex w-full items-center gap-1.5 sm:w-auto">
-        <span className="shrink-0 text-[11px] text-muted-foreground">تا:</span>
+        <span className="shrink-0 text-caption text-muted-foreground">تا:</span>
         <Input
           type="date"
           dir="ltr"

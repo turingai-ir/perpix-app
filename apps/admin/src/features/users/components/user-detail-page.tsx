@@ -584,7 +584,7 @@ export function UserDetailPage() {
                         <Badge
                           key={scope}
                           variant="outline"
-                          className="font-mono text-[11px]"
+                          className="font-mono text-caption"
                         >
                           {scope}
                         </Badge>

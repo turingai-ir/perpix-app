@@ -120,7 +120,7 @@ export function UsersListPage() {
             {user.email && (
               <span
                 dir="ltr"
-                className="max-w-[200px] truncate text-right text-[11px] text-muted-foreground/80"
+                className="max-w-[200px] truncate text-right text-caption text-muted-foreground/80"
               >
                 {user.email}
               </span>

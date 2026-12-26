@@ -75,7 +75,7 @@ export function AiTaskDetailPage() {
         cell: (item) => (
           <Badge
             variant={item.role === "assistant" ? "default" : "secondary"}
-            className="text-[11px]"
+            className="text-caption"
           >
             {item.role}
           </Badge>
