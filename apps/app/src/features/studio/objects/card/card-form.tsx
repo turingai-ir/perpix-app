@@ -88,6 +88,7 @@ export function CardFields({
         <>
           <ToggleGroup
             variant="default"
+            className="w-full"
             aria-label={key("kind")}
             value={[form.variant]}
             onValueChange={(value) => {
@@ -96,7 +97,7 @@ export function CardFields({
             }}
           >
             {KINDS.map((kind) => (
-              <ToggleGroupItem key={kind} value={kind}>
+              <ToggleGroupItem key={kind} value={kind} className="flex-1">
                 {key(kind)}
               </ToggleGroupItem>
             ))}

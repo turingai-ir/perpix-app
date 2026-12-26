@@ -20,15 +20,6 @@ import AppLayoutSidebarPlanCard from "../sidebar/plan-card";
 import { AccountRow } from "./account-row";
 import { ExternalTile, PlaceTile } from "./place-tile";
 
-/** One colour for each tile, in order, so a place is found by its colour as much as by its name. */
-const TINTS = [
-  "bg-accent-pink",
-  "bg-accent-sky",
-  "bg-accent-emerald",
-  "bg-accent-gold",
-  "bg-accent-violet",
-] as const;
-
 interface PhoneMenuProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -74,24 +65,17 @@ export const PhoneMenu: FC<PhoneMenuProps> = ({
                 }
               />
               <ul className="m-0 grid list-none grid-cols-3 content-start gap-2 p-0">
-                {PHONE_PLACES.map(
-                  ({ key, href, label, shortLabel, Icon }, index) => (
-                    <li key={key} className="min-w-0">
-                      <PlaceTile
-                        href={href}
-                        icon={<Icon aria-hidden />}
-                        tint={TINTS[index % TINTS.length]!}
-                      >
-                        {t(shortLabel ?? label)}
-                      </PlaceTile>
-                    </li>
-                  ),
-                )}
+                {PHONE_PLACES.map(({ key, href, label, shortLabel, Icon }) => (
+                  <li key={key} className="min-w-0">
+                    <PlaceTile href={href} icon={<Icon aria-hidden />}>
+                      {t(shortLabel ?? label)}
+                    </PlaceTile>
+                  </li>
+                ))}
                 <li className="min-w-0">
                   <ExternalTile
                     href={supportLink().href}
                     icon={<SendIcon aria-hidden />}
-                    tint="bg-accent-blue"
                   >
                     {t("pages.app.layout.phoneMenu.support")}
                   </ExternalTile>

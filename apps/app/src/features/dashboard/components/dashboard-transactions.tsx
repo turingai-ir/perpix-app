@@ -6,6 +6,7 @@ import {
   RotateCcwIcon,
 } from "@animateicons/react/lucide";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Skeleton, SkeletonText } from "@perpix/ui/components/skeleton";
@@ -94,9 +95,9 @@ export function DashboardTransactions({
                 key={transaction.transaction_uuid}
                 className="flex min-w-0 items-center gap-3 rounded-control bg-muted/40 px-3 py-2"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-muted">
+                <IconWell>
                   <Icon className="size-4 text-foreground/80" aria-hidden />
-                </span>
+                </IconWell>
                 <span className="min-w-0 flex-1">
                   <Typography variant="subhead" truncate>
                     {t(

@@ -3,6 +3,7 @@ import { ShieldCheckIcon } from "@animateicons/react/lucide";
 
 import { TrackingCode } from "./tracking-code";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { useAppTranslate } from "@/shared/hooks";
 
 /**
@@ -20,9 +21,9 @@ export const GenerationReview: FC<{ trackingCode: string }> = ({
       role="status"
     >
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background/75">
+        <IconWell tone="primary">
           <ShieldCheckIcon aria-hidden="true" className="size-5 text-primary" />
-        </span>
+        </IconWell>
         <div className="flex flex-col gap-1">
           <p className="text-sm leading-6 font-semibold">
             {t("common.generationReview.title")}

@@ -6,7 +6,7 @@ import {
   MoveIcon,
   RotateCcwIcon,
   ScissorsIcon,
-  SparklesIcon,
+  ZapIcon,
   TrashIcon,
   Volume2Icon,
   VolumeXIcon,
@@ -101,7 +101,7 @@ export function EditToolsPanel({
               {t("features.studio.timeline.duplicateShort")}
             </ActionTile>
             <ActionTile
-              icon={<SparklesIcon aria-hidden />}
+              icon={<ZapIcon aria-hidden />}
               onClick={closeThen(onOpenAnimation)}
             >
               {t("features.studio.animation.title")}

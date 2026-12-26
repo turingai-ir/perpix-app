@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Card } from "@perpix/ui/components/card";
 import { cn } from "@perpix/ui/lib/utils";
 
@@ -10,9 +11,9 @@ type SummaryIcon = ComponentType<{
 }>;
 
 const TONE_ICON_CLASS = {
-  positive: "bg-success/12 text-success",
-  negative: "bg-destructive/12 text-destructive",
-  neutral: "bg-warning/12 text-warning",
+  positive: "text-success",
+  negative: "text-destructive",
+  neutral: "text-warning",
 } as const;
 
 type FinanceSummaryItem = {
@@ -42,15 +43,9 @@ export function FinanceSummary({
           padding="sm"
           className="min-w-0 gap-2 sm:flex-row sm:items-center sm:gap-3"
         >
-          <span
-            className={cn(
-              "grid size-8 flex-none place-items-center rounded-control sm:size-touch [&_svg]:size-4 sm:[&_svg]:size-5",
-              TONE_ICON_CLASS[tone],
-            )}
-            aria-hidden="true"
-          >
+          <IconWell className={cn("sm:size-touch", TONE_ICON_CLASS[tone])}>
             <Icon />
-          </span>
+          </IconWell>
           <span className="flex min-w-0 flex-col gap-1">
             <span className="text-caption text-muted-foreground sm:text-footnote">
               {label}

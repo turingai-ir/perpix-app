@@ -1,6 +1,8 @@
+import { SparklesIcon } from "@animateicons/react/lucide";
 import { useRef, useState } from "react";
 import { UndoIcon } from "@animateicons/react/lucide";
 
+import { AiNote } from "../../../components/ai-note";
 import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
@@ -150,8 +152,9 @@ export function TextEditPanel({
     if (sections.length === 0) {
       return (
         <div className="flex flex-col items-start gap-block">
-          <Typography variant="body">{t(key("intro"))}</Typography>
-          <Button variant="tinted" onClick={write}>
+          <AiNote>{t(key("intro"))}</AiNote>
+          <Button variant="brand" onClick={write}>
+            <SparklesIcon aria-hidden />
             {t(key("write"))}
           </Button>
           <Typography variant="footnote">{t(key("quota"))}</Typography>

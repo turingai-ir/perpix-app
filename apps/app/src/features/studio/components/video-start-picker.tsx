@@ -5,6 +5,7 @@ import {
   FilmIcon,
 } from "@animateicons/react/lucide";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
@@ -161,9 +162,9 @@ export function VideoStartPicker({
           dragging && "border-primary bg-primary/10",
         )}
       >
-        <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <IconWell tone="primary">
           <SmartphoneIcon className="size-5" aria-hidden />
-        </span>
+        </IconWell>
         <Typography render={<span />} variant="subhead" weight="medium">
           {probing
             ? t("features.studio.create.readingVideo")

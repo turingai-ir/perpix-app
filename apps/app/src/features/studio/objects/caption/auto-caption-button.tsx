@@ -2,11 +2,9 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { SparklesIcon } from "@animateicons/react/lucide";
 
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
-import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Progress } from "@perpix/ui/components/progress";
 import { toast } from "@perpix/ui/components/toast";
-import { Typography } from "@perpix/ui/components/typography";
 import { usePresets } from "./presets/use-presets";
 import { DictionaryEntryRow } from "./dictionary/dictionary-entry-row";
 import { DictionaryPanel } from "./dictionary/dictionary-panel";
@@ -26,6 +24,7 @@ import {
   FetchNetworkError,
   FetchTimeoutError,
 } from "@/shared/utils/custom-fetch/fetch-errors";
+import { AiNote } from "../../components/ai-note";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import { formatTime } from "../../model/timeline";
 import type { CanvasSize } from "../base";
@@ -272,15 +271,7 @@ export function AutoCaptionPanel({
         ) : null}
         {!busy && !blocked ? (
           <div className="flex flex-col gap-block">
-            <div className="flex items-center gap-2.5 rounded-card glass-flat px-inset py-2.5 max-sm:hidden">
-              <Badge variant="brand" size="sm" className="shrink-0 gap-1">
-                <SparklesIcon className="size-3" aria-hidden />
-                {t("features.studio.caption.aiBadge")}
-              </Badge>
-              <Typography variant="footnote" tone="muted" className="min-w-0">
-                {t("features.studio.caption.aiPrecisionHint")}
-              </Typography>
-            </div>
+            <AiNote>{t("features.studio.caption.aiPrecisionHint")}</AiNote>
             {candidates && candidates.length > 1 && onSelectVideo ? (
               <fieldset className="min-w-0 border-0 p-0">
                 <legend className="sr-only">

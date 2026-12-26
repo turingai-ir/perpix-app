@@ -2,6 +2,7 @@ import { memo, useCallback, useMemo, type FC } from "react";
 import { Link as RouterLink } from "react-router";
 import { ArrowUpLeftIcon, TerminalIcon } from "@animateicons/react/lucide";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Badge } from "@perpix/ui/components/badge";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
@@ -94,9 +95,9 @@ export const DashboardPage: FC = () => {
           }
           className="min-w-0 flex-row items-center gap-3 sm:p-inset"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-primary/12 text-primary">
+          <IconWell tone="primary">
             <TerminalIcon className="size-5" aria-hidden="true" />
-          </span>
+          </IconWell>
           <span className="min-w-0 flex-1">
             <Typography variant="subhead" weight="semibold" truncate>
               {t("pages.root.dashboard.apiPromo.title")}

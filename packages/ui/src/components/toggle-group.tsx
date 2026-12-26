@@ -11,7 +11,7 @@ const ToggleGroupContext = createContext<ToggleGroupContextValue>({});
 const toggleGroupVariants = cva("inline-flex items-center", {
   variants: {
     variant: {
-      default: "rounded-card bg-muted/50 p-1",
+      default: "rounded-full border border-border/60 bg-foreground/8 p-1",
       glass: "rounded-card glass p-1",
       plain: "gap-1 bg-transparent p-0",
     },
@@ -38,7 +38,7 @@ function ToggleGroup({
   className,
   variant = "default",
   size = "default",
-  shape = "rounded",
+  shape,
   orientation = "horizontal",
   children,
   ...props
@@ -48,9 +48,9 @@ function ToggleGroup({
 
   const contextValue = useMemo<ToggleGroupContextValue>(
     () => ({
-      variant: resolvedVariant === "default" ? "plain" : resolvedVariant,
+      variant: resolvedVariant === "default" ? "segment" : resolvedVariant,
       size,
-      shape,
+      shape: shape ?? (resolvedVariant === "default" ? "pill" : "rounded"),
     }),
     [resolvedVariant, size, shape],
   );

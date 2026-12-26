@@ -29,7 +29,7 @@ export function ShopFields({ form }: { form: ReadyForm }) {
       <Typography variant="subhead">{key("channel")}</Typography>
       <ToggleGroup
         variant="default"
-        className="flex-wrap"
+        className="flex-wrap rounded-overlay"
         aria-label={key("channel")}
         value={[channel]}
         onValueChange={(value) => {

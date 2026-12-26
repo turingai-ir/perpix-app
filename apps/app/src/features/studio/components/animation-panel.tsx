@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { SparklesIcon } from "@animateicons/react/lucide";
+import { ZapIcon } from "@animateicons/react/lucide";
 
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import { Button } from "@perpix/ui/components/button";
 import { DockAction } from "./dock-action";
-import { ButtonGroup } from "@perpix/ui/components/button-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@perpix/ui/components/toggle-group";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import {
@@ -62,7 +65,7 @@ export function AnimationPanel({
     <>
       {hideTrigger ? null : (
         <DockAction
-          icon={<SparklesIcon aria-hidden />}
+          icon={<ZapIcon aria-hidden />}
           label={t("features.studio.animation.title")}
           active={open}
           onClick={() => setOpen(true)}
@@ -88,22 +91,20 @@ export function AnimationPanel({
       >
         <div className="flex flex-col gap-block">
           {/* Entrance and exit are one choice at a time, so the presets fit a half-height sheet without scrolling. */}
-          <ButtonGroup
-            variant="outline"
+          <ToggleGroup
+            className="w-full"
             aria-label={t("features.studio.animation.title")}
+            value={[end]}
+            onValueChange={([next]) => {
+              if (next === "in" || next === "out") setEnd(next);
+            }}
           >
             {(["in", "out"] as const).map((side) => (
-              <Button
-                key={side}
-                variant="plain"
-                aria-pressed={end === side}
-                className="flex-1"
-                onClick={() => setEnd(side)}
-              >
+              <ToggleGroupItem key={side} value={side} className="flex-1">
                 {t(`features.studio.animation.${side}`)}
-              </Button>
+              </ToggleGroupItem>
             ))}
-          </ButtonGroup>
+          </ToggleGroup>
           {/* One row that scrolls sideways, as a phone's own pickers do. Each choice shows itself moving. */}
           <ScrollArea orientation="horizontal" className="-mx-inset-lg">
             <div className="flex w-max gap-1.5 px-inset-lg pt-1 pb-3">

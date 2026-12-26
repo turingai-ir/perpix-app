@@ -39,6 +39,18 @@ const buttonGroupVariants = cva(
       },
       {
         attached: true,
+        orientation: "horizontal",
+        className:
+          "[&>*:first-child:first-child]:rounded-s-[inherit]! [&>*:last-child:last-child]:rounded-e-[inherit]!",
+      },
+      {
+        attached: true,
+        orientation: "vertical",
+        className:
+          "[&>*:first-child:first-child]:rounded-t-[inherit]! [&>*:last-child:last-child]:rounded-b-[inherit]!",
+      },
+      {
+        attached: true,
         variant: "glass",
         className: "border border-glass-edge-light shadow-raised",
       },
@@ -69,6 +81,7 @@ type ButtonGroupProps = ComponentProps<"div"> &
  * Groups related Button controls into a unified Liquid Glass bar or spaced group.
  * In attached mode, the group owns the outer border, shadow, and radius while
  * children keep their own single-layer surface without double seams or portal corner glitches.
+ * These are actions that belong together; for one choice of a few use `ToggleGroup`.
  */
 function ButtonGroup({
   className,

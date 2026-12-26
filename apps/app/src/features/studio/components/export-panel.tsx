@@ -7,7 +7,10 @@ import {
   AccordionTrigger,
 } from "@perpix/ui/components/accordion";
 import { Button } from "@perpix/ui/components/button";
-import { ButtonGroup } from "@perpix/ui/components/button-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@perpix/ui/components/toggle-group";
 import { Card } from "@perpix/ui/components/card";
 import { Progress } from "@perpix/ui/components/progress";
 import {
@@ -306,22 +309,27 @@ export function ExportPanel({
                       <Typography variant="footnote" tone="muted">
                         {t("features.studio.export.fps")}
                       </Typography>
-                      <ButtonGroup
-                        variant="outline"
+                      <ToggleGroup
+                        className="w-full"
                         aria-label={t("features.studio.export.fps")}
+                        value={[String(fps)]}
+                        onValueChange={([next]) => {
+                          const chosen = EXPORT_FPS_CHOICES.find(
+                            (choice) => String(choice) === next,
+                          );
+                          if (chosen) onFpsChange(chosen);
+                        }}
                       >
                         {EXPORT_FPS_CHOICES.map((choice) => (
-                          <Button
+                          <ToggleGroupItem
                             key={choice}
-                            variant="plain"
-                            aria-pressed={fps === choice}
+                            value={String(choice)}
                             className="flex-1"
-                            onClick={() => onFpsChange(choice)}
                           >
                             {choice.toLocaleString("fa-IR")}
-                          </Button>
+                          </ToggleGroupItem>
                         ))}
-                      </ButtonGroup>
+                      </ToggleGroup>
                     </div>
                   </div>
                 </AccordionContent>

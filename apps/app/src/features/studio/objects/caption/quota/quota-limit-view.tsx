@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ClockIcon, HourglassIcon } from "@animateicons/react/lucide";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Button } from "@perpix/ui/components/button";
 import { Progress } from "@perpix/ui/components/progress";
 import { Typography } from "@perpix/ui/components/typography";
@@ -84,9 +85,9 @@ export function QuotaLimitView({
   return (
     <output className="flex flex-col gap-block rounded-card glass-flat p-inset">
       <div className="flex items-center gap-2.5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-warning/10">
+        <IconWell tone="warning">
           <ClockIcon className="size-5 text-warning" aria-hidden />
-        </span>
+        </IconWell>
         <Typography variant="headline" className="text-balance">
           {t("features.studio.caption.quota.reachedTitle")}
         </Typography>

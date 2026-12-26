@@ -27,7 +27,7 @@ Glass is the layer of controls and navigation that floats above the content. It 
 | R3 | No glass on glass. Inside a glass surface a child is a plain fill (`glass` does this itself; mark a hand-made glass bar with `data-glass`). |
 | R4 | Regular glass everywhere. `glass-clear` only over photos and video, with bold light content. Never mix the two in one group. |
 | R5 | Tint (`brand`, `tinted`) is the primary action only: at most one per screen or sheet. `brand` only for paying or for making something with AI; every other primary is `tinted`. In a toolbar the next step is `accent` (its colour, no fill). |
-| R6 | On or chosen is not tint: `aria-pressed` (or `selected-state`), a soft fill with a primary ring. |
+| R6 | On or chosen is not tint: `aria-pressed` (or `selected-state`), a soft fill with a primary ring. One of a few in a track (`ToggleGroup`, segmented `Tabs`) is a raised pill in a capsule instead. |
 | R7 | Destructive is never the primary action; a red fill only inside a confirmation. |
 | R8 | Symbols and labels on glass are monochrome; colour only for the primary action or a status. |
 | R9 | Capsule buttons, segmented controls, search and bars; circles for icon buttons; fields and tiles use `rounded-control`. |
@@ -116,6 +116,7 @@ Nested radii must look concentric: an inner radius is the outer radius minus the
 
 ### 2.3 Spacing, shadows and colour
 - **Size grid:** the base is 1rem, the browser's 16px root (the kit never overrides it); the unit is a quarter of it (`--spacing: 0.25rem`, 4px). Width, height, padding, margin, gap, inset and size are whole multiples of the unit (`p-4` = 1 base, `h-10` = 2.5 bases). No fractional steps (`p-1.5`, `size-3.5`: use `p-1`/`p-2`, `size-3`/`size-4`) and no `px`; arbitrary values (`w-[min(85vw,24rem)]`) use multiples of `0.25rem` or viewport, safe-area and CSS-variable terms. Only hairlines (borders, rings, 1-2px) are finer. Control heights share one ladder: 28 / 32 / 36 / 40 / 48px (`xs` / `sm` / default / `lg` / `xl`) for button, input, select, number-field and toggle, so controls in one row line up. Touch targets use `h-touch` / `min-h-touch` (10 units, 40px) and `touch-lg` (12 units, 48px), never `h-11`. Bottom bars (app navigation, studio dock) are compact: full width on phones, 48px high with 20px icons. They are deliberately compact for the dense studio: above WCAG 2.2 AA's 24px, below Apple's 44px advice for the default size (product owner's decision). `components-audit.test.mjs` enforces all of this.
+- **AI:** what PerPix's AI does or made is marked with `AiNote` (studio) and started with a `brand` button with `SparklesIcon`. Sparkles mean AI and nothing else.
 - **Spacing:** `p-inset-sm`, `p-inset`, `p-inset-lg` for padding; `gap-group` (related items), `gap-block` (inside a section), `gap-section` (between sections). Use logical spacing: `ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `inset-x-`.
 - **Shadows:** `shadow-raised`, `shadow-overlay`, `shadow-modal`. Glass utilities already add their own shadow.
 - **Colours:** semantic only: `primary`, `foreground`, `muted-foreground`, `destructive`, `border`, `card`, and the `accent-*` set for content tiles. A new colour becomes a token in `tokens.css` and is mapped in `theme.css`.

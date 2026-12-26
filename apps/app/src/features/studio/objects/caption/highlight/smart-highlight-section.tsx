@@ -1,5 +1,7 @@
-import { Button } from "@perpix/ui/components/button";
-import { ButtonGroup } from "@perpix/ui/components/button-group";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@perpix/ui/components/toggle-group";
 import { Typography } from "@perpix/ui/components/typography";
 import type { CaptionWord } from "@perpix/caption-renderer";
 
@@ -44,25 +46,29 @@ export function SmartHighlightSection({
             <span className="text-subhead">
               {t("features.studio.caption.highlight.amount")}
             </span>
-            <ButtonGroup
-              variant="outline"
+            <ToggleGroup
               className="w-48"
               aria-label={t("features.studio.caption.highlight.amount")}
+              value={[String(highlight.density)]}
+              disabled={highlight.working}
+              onValueChange={([next]) => {
+                const chosen = HIGHLIGHT_DENSITIES.find(
+                  (density) => String(density) === next,
+                );
+                if (chosen !== undefined) highlight.setDensity(chosen);
+              }}
             >
               {HIGHLIGHT_DENSITIES.map((density) => (
-                <Button
+                <ToggleGroupItem
                   key={density}
+                  value={String(density)}
                   size="sm"
                   className="flex-1"
-                  variant="plain"
-                  aria-pressed={highlight.density === density}
-                  disabled={highlight.working}
-                  onClick={() => highlight.setDensity(density)}
                 >
                   {t(`features.studio.caption.highlight.densities.${density}`)}
-                </Button>
+                </ToggleGroupItem>
               ))}
-            </ButtonGroup>
+            </ToggleGroup>
           </div>
           <SwitchRow
             label={t("features.studio.caption.highlight.autoEmoji")}

@@ -6,6 +6,7 @@ import {
 } from "@animateicons/react/lucide";
 
 import { edition } from "#edition";
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
@@ -134,17 +135,9 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
           onOpenWalletCharge && "border-t border-glass-edge-light pt-2.5",
         )}
       >
-        <span
-          className={cn(
-            "grid size-9 flex-none place-items-center rounded-control border border-glass-edge-light inset-shadow-highlight [&_svg]:size-4",
-            isFree
-              ? "bg-linear-to-br from-primary to-accent-violet text-primary-foreground"
-              : "bg-(image:--plan-cta-gradient) text-night-foreground",
-          )}
-          aria-hidden="true"
-        >
+        <IconWell tone={isFree ? "primary" : "default"}>
           {isFree ? <SparklesIcon /> : <CrownIcon />}
-        </span>
+        </IconWell>
         <div className="flex min-w-0 flex-1 flex-col leading-snug">
           <small className="text-caption text-muted-foreground">
             {t(`${PREFIX}.label`)}

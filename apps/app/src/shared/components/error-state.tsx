@@ -1,6 +1,7 @@
 import type { FC, ReactNode } from "react";
 import { RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
@@ -50,9 +51,9 @@ export const ErrorState: FC<ErrorStateProps> = ({
         className="w-full max-w-sm items-center text-center"
         padding={isPage ? "lg" : "default"}
       >
-        <span className="flex size-12 items-center justify-center rounded-full bg-warning/15 text-warning">
+        <IconWell tone="warning" size="lg">
           {icon ?? <TriangleAlertIcon className="size-6" aria-hidden />}
-        </span>
+        </IconWell>
         <div className="flex flex-col gap-1">
           <Typography variant="headline" weight="semibold">
             {title ?? t("components.custom.errorState.title")}

@@ -1,3 +1,5 @@
+import { SparklesIcon } from "@animateicons/react/lucide";
+
 import { Button } from "@perpix/ui/components/button";
 import { Progress } from "@perpix/ui/components/progress";
 import {
@@ -7,6 +9,7 @@ import {
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatCount } from "@/shared/utils/persian-format";
+import { AiNote } from "../../components/ai-note";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import { usePauses } from "../../hooks/use-pauses";
 import { PAUSE_LEVELS, withSkips } from "../../model/pauses";
@@ -76,10 +79,11 @@ export function PausesPanel({
     }
     return (
       <Button
-        variant="tinted"
+        variant="brand"
         disabled={!canApply}
         onClick={() => plan && put(plan.skips)}
       >
+        <SparklesIcon aria-hidden />
         {key("apply")}
       </Button>
     );
@@ -105,6 +109,7 @@ export function PausesPanel({
       }
     >
       <div className="flex flex-col gap-block">
+        <AiNote>{key("note")}</AiNote>
         {heard.state === "finding" ? (
           <div className="flex flex-col gap-2">
             <Progress value={heard.percent} aria-label={key("title")} />

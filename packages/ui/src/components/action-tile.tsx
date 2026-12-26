@@ -3,6 +3,10 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
+/** The look of a tile, also for a link that has to stay a link. */
+const actionTileClassName =
+  "flex min-h-16 min-w-0 pressable cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-glass-edge-light bg-foreground/8 px-1 py-2 text-center text-footnote font-medium text-foreground inset-shadow-highlight focus-ring select-none active:bg-muted data-pressed:bg-primary/14 data-pressed:text-primary forced-colors:border-[ButtonText] data-disabled:pointer-events-none data-disabled:opacity-45 hover-capable:hover:bg-muted [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0";
+
 type ActionTileProps = ButtonPrimitive.Props & {
   icon: ReactNode;
   /** For a mode that stays on until it is tapped again. Leave out for a plain action. */
@@ -35,10 +39,7 @@ function ActionTile({
         { onMouseEnter, onMouseLeave, onPointerDown, onPointerCancel },
         Boolean(disabled),
       )}
-      className={cn(
-        "flex min-h-16 min-w-0 pressable cursor-pointer flex-col items-center justify-center gap-2 rounded-card bg-foreground/6 px-1 py-2 text-center text-footnote font-medium text-foreground focus-ring select-none active:bg-muted data-pressed:bg-primary/14 data-pressed:text-primary forced-colors:border forced-colors:border-[ButtonText] data-disabled:pointer-events-none data-disabled:opacity-45 hover-capable:hover:bg-muted [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
-        className,
-      )}
+      className={cn(actionTileClassName, className)}
       {...props}
     >
       {icon}
@@ -49,4 +50,4 @@ function ActionTile({
   );
 }
 
-export { ActionTile, type ActionTileProps };
+export { ActionTile, actionTileClassName, type ActionTileProps };

@@ -10,6 +10,7 @@ import {
   WandSparklesIcon,
 } from "@animateicons/react/lucide";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Input } from "@perpix/ui/components/input";
@@ -77,12 +78,9 @@ export const DashboardWorkspaces: FC<DashboardWorkspacesProps> = ({
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
-            <span
-              aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-card border border-primary/20 bg-primary/10 text-primary"
-            >
+            <IconWell tone="primary" size="lg">
               <WandSparklesIcon className="size-6" />
-            </span>
+            </IconWell>
 
             {isSubscriptionLoading ? (
               <Skeleton className="h-6 w-20 rounded-full" />
@@ -139,12 +137,9 @@ export const DashboardWorkspaces: FC<DashboardWorkspacesProps> = ({
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
-            <span
-              aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-card border border-(--image-accent)/20 bg-(--image-accent-soft) text-(--image-accent)"
-            >
+            <IconWell size="lg" className="text-(--image-accent)">
               <SparklesIcon className="size-6" />
-            </span>
+            </IconWell>
 
             <Button
               variant="subtle"

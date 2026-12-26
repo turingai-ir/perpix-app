@@ -3,6 +3,7 @@ import { CircleAlertIcon, RefreshCwIcon } from "@animateicons/react/lucide";
 
 import { TrackingCode } from "./tracking-code";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Button } from "@perpix/ui/components/button";
 
 interface GenerationFailureProps {
@@ -32,12 +33,12 @@ export const GenerationFailure: FC<GenerationFailureProps> = ({
     role="alert"
   >
     <div className="flex items-start gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background/75">
+      <IconWell tone="destructive">
         <CircleAlertIcon
           aria-hidden="true"
           className="size-5 text-destructive"
         />
-      </span>
+      </IconWell>
       <div className="flex flex-col gap-1">
         <p className="text-sm leading-6 font-semibold">{title}</p>
         <p className="text-sm leading-6 text-muted-foreground">{description}</p>

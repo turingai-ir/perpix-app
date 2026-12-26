@@ -1,14 +1,14 @@
 import { CircleCheckIcon, SparklesIcon } from "@animateicons/react/lucide";
 
-import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { Progress } from "@perpix/ui/components/progress";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { AiNote } from "../../components/ai-note";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import type { DenoiseState } from "../../hooks/use-video-denoise";
 
-const POINTS = ["private", "time", "clean"] as const;
+const POINTS = ["time", "clean"] as const;
 
 interface DenoisePanelProps {
   open: boolean;
@@ -38,7 +38,7 @@ export function DenoisePanel({
 
   const footer = {
     off: (
-      <Button variant="tinted" onClick={onStart}>
+      <Button variant="brand" onClick={onStart}>
         <SparklesIcon aria-hidden />
         {key("start")}
       </Button>
@@ -71,10 +71,7 @@ export function DenoisePanel({
       footer={footer}
     >
       <div className="flex flex-col gap-block">
-        <Badge variant="brand" size="sm" className="self-start">
-          <SparklesIcon aria-hidden />
-          {key("badge")}
-        </Badge>
+        <AiNote>{key("note")}</AiNote>
         {state === "working" ? (
           <div className="flex flex-col gap-2">
             <Progress

@@ -11,6 +11,9 @@ const toggleVariants = cva(
       variant: {
         default:
           "bg-muted/65 text-muted-foreground data-pressed:selected-state hover-capable:hover:bg-muted hover-capable:hover:text-foreground",
+        /** One of a few in a track, the same look as segmented tabs. */
+        segment:
+          "border border-transparent bg-transparent text-muted-foreground data-pressed:border-glass-edge-light data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-raised dark:data-pressed:bg-foreground/14 hover-capable:hover:text-foreground",
         outline:
           "border border-border bg-transparent text-muted-foreground data-pressed:selected-state hover-capable:hover:bg-foreground/6 hover-capable:hover:text-foreground",
         glass:

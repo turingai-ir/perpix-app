@@ -3,6 +3,7 @@ import { NotebookPenIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { AiNote } from "../../components/ai-note";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import type { CaptionObject } from "./caption-model";
 import { StyleTabs } from "./style-panel/style-tabs";
@@ -50,7 +51,7 @@ export function CaptionStylePanel({
       description={subtitle}
       closeLabel={t("features.studio.close")}
       footer={
-        <div className="flex w-full items-center justify-end gap-2">
+        <div className="flex w-full items-center gap-2 *:flex-1">
           {onEditWords ? (
             <Button variant="outline" onClick={onEditWords}>
               <NotebookPenIcon aria-hidden />
@@ -64,6 +65,9 @@ export function CaptionStylePanel({
       }
     >
       {notice}
+      <div className="mb-block">
+        <AiNote>{t("features.studio.caption.aiMade")}</AiNote>
+      </div>
       {open ? (
         <StyleTabs
           object={object}

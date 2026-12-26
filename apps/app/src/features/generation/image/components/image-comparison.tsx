@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Columns2Icon, Trash2Icon, XIcon } from "@animateicons/react/lucide";
 
 import { MediaPreviewItem } from "@/features/generation/components/media-output/media-preview-item";
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Button } from "@perpix/ui/components/button";
 import {
   Dialog,
@@ -44,9 +45,9 @@ export function ImageComparison({
         className="mx-auto mb-2.5 grid min-h-15 w-[calc(100%-1rem)] animate-card-arrival grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-3 rounded-card border glass-flat border-border p-3 shadow-raised motion-reduce:animate-none contrast-more:border-foreground/30 min-[641px]:flex min-[641px]:items-center min-[641px]:gap-2.5 min-[641px]:px-2.5 min-[641px]:py-2"
         aria-live="polite"
       >
-        <span className="grid size-touch flex-none place-items-center rounded-xl bg-primary/15 text-primary min-[641px]:size-9 min-[641px]:rounded-xl [&_svg]:size-4.5 min-[641px]:[&_svg]:size-4">
+        <IconWell tone="primary">
           <Columns2Icon aria-hidden="true" />
-        </span>
+        </IconWell>
         <div className="min-w-0 flex-1 py-1 min-[641px]:py-0 [&_span]:mt-0.5 [&_span]:block [&_span]:text-xs [&_span]:leading-relaxed [&_span]:text-muted-foreground [&_strong]:block [&_strong]:text-sm [&_strong]:leading-snug min-[641px]:[&_strong]:text-xs">
           <strong>
             {t("pages.generation.image.compare.selection", {

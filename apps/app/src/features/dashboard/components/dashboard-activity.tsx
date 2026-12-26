@@ -7,6 +7,7 @@ import {
   VideoIcon,
 } from "@animateicons/react/lucide";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { Badge } from "@perpix/ui/components/badge";
 import { Card } from "@perpix/ui/components/card";
 import { Skeleton, SkeletonText } from "@perpix/ui/components/skeleton";
@@ -99,12 +100,12 @@ export function DashboardActivity({
                 render={<RouterLink to={path} viewTransition />}
                 className="flex-row items-center gap-3 bg-foreground/5"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-muted">
+                <IconWell>
                   <MediaIcon
                     className="size-4 text-foreground/80"
                     aria-hidden
                   />
-                </span>
+                </IconWell>
                 <span className="min-w-0 flex-1">
                   <Typography variant="subhead" weight="medium" truncate>
                     {isVideo
