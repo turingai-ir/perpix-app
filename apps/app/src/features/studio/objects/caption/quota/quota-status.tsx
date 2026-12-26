@@ -22,7 +22,8 @@ interface QuotaStatusProps {
 export function QuotaStatus({ quota, seconds, onUpgrade }: QuotaStatusProps) {
   const { t } = useAppTranslate();
   const { status, max_duration_seconds: max } = quota;
-  if (status === "REACHED") return <QuotaLimitView quota={quota} />;
+  if (status === "REACHED")
+    return <QuotaLimitView quota={quota} onUpgrade={onUpgrade} />;
 
   return (
     <>

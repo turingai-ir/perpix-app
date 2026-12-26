@@ -3,6 +3,7 @@ import { useSetAtom } from "jotai";
 
 import { edition } from "#edition";
 
+import { trackEvent } from "@/shared/lib/analytics";
 import { explainNoPurchase, isStoreBuild } from "@/shared/lib/app-store";
 
 import {
@@ -29,6 +30,7 @@ export function usePricingFeature(): PricingFeatureApi {
       const kind = options?.kind ?? (inStudio ? "caption" : "core");
       if (!edition.planKinds.includes(kind)) {
         // What was required belongs to a product this edition does not have.
+        trackEvent(`pricing_open:${edition.planKinds[0]}`);
         setPricingFeature({
           open: true,
           kind: edition.planKinds[0],
@@ -37,6 +39,7 @@ export function usePricingFeature(): PricingFeatureApi {
         });
         return;
       }
+      trackEvent(`pricing_open:${kind}`);
       setPricingFeature({
         open: true,
         kind,

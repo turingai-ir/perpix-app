@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 
+import { trackEvent } from "@/shared/lib/analytics";
 import * as authHttp from "../services/auth-http";
 import * as accountActions from "../services/account-actions";
 import * as sessionManager from "../services/session-manager";
@@ -42,6 +43,7 @@ export const useCompleteRegistrationMutation = () =>
         await authHttp.completeRegistration(body),
         cycle,
       );
+      trackEvent("auth_signup_complete");
     },
   });
 

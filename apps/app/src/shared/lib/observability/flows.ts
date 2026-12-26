@@ -6,6 +6,7 @@ const FLOW_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ["/api/v1/ai-task", "generation"],
   ["/api/v1/file-manager", "upload"],
   ["/api/v1/studio", "studio"],
+  ["/api/v1/llm-gateway", "llm_gateway"],
   ["/api/v1/auth", "auth"],
 ];
 

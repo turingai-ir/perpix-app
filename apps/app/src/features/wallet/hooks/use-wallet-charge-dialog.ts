@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { atom, useAtom } from "jotai";
 
+import { trackEvent } from "@/shared/lib/analytics";
 import { explainNoPurchase, isStoreBuild } from "@/shared/lib/app-store";
 
 /** Why the charge dialog was opened, so it can explain the next step. */
@@ -23,6 +24,9 @@ export function useWalletChargeDialog() {
         explainNoPurchase();
         return;
       }
+      trackEvent(
+        reason ? `wallet_charge_open:${reason}` : "wallet_charge_open",
+      );
       setState({ open: true, reason, suggestedAmountTokens });
     },
     [setState],

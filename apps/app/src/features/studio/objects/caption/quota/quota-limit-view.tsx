@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ClockIcon, HourglassIcon } from "@animateicons/react/lucide";
 
+import { Button } from "@perpix/ui/components/button";
 import { Progress } from "@perpix/ui/components/progress";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
@@ -71,7 +72,13 @@ function ReachedBody({
  * What the panel shows instead of its options once the day's subtitles are used up: why, when it frees up, and
  * that nothing already made is lost. The user is told before spending an upload, not turned away after it.
  */
-export function QuotaLimitView({ quota }: { quota: TranscriptQuota }) {
+export function QuotaLimitView({
+  quota,
+  onUpgrade,
+}: {
+  quota: TranscriptQuota;
+  onUpgrade?: () => void;
+}) {
   const { t } = useAppTranslate();
 
   return (
@@ -93,6 +100,11 @@ export function QuotaLimitView({ quota }: { quota: TranscriptQuota }) {
           })}
         </Typography>
       )}
+      {onUpgrade ? (
+        <Button variant="tinted" className="self-start" onClick={onUpgrade}>
+          {t("features.studio.caption.quota.upgrade")}
+        </Button>
+      ) : null}
     </output>
   );
 }

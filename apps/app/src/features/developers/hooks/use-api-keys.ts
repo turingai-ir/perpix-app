@@ -8,6 +8,7 @@ import {
   type SchemaMachineScope,
 } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
+import { trackEvent } from "@/shared/lib/analytics";
 import { DEFAULT_KEY_EXPIRY_DAYS, MAX_ACTIVE_API_KEYS } from "../model/presets";
 
 const LLM_SCOPE = "llm_gateway:write" as const;
@@ -135,6 +136,7 @@ export function useApiKeys() {
         },
       });
       await refresh();
+      trackEvent("api_key_created");
       return { uuid: created.uuid, token: created.token };
     },
     updateKey: async ({

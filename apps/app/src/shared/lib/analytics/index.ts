@@ -12,6 +12,8 @@ const IS_CLARITY_ENABLED =
 
 /** Sessions upgraded for errors in this page load; Clarity's upgrade quota is limited. */
 const MAX_UPGRADES = 3;
+/** Events captured before Clarity finishes loading, bounded so a blocked SDK cannot leak memory. */
+const MAX_PENDING_EVENTS = 50;
 
 let started = false;
 let clarityApi: ClarityApi | null = null;
@@ -19,6 +21,7 @@ let upgrades = 0;
 const reportedErrors = new Set<string>();
 /** Latest value per tag, kept until Clarity has started. */
 const pendingTags = new Map<string, string>();
+const pendingEvents: string[] = [];
 
 /** Every call is a no-op in development (unless opted in) or while no project id is configured. */
 function run(action: () => void) {
@@ -58,6 +61,8 @@ async function startClarity() {
     );
     pendingTags.forEach((value, key) => Clarity.setTag(key, value));
     pendingTags.clear();
+    for (const name of pendingEvents) Clarity.event(name);
+    pendingEvents.length = 0;
   } catch {
     // Analytics must never break the app.
   }
@@ -75,7 +80,11 @@ function setAnalyticsTag(key: string, value: string) {
 
 /** A named moment to filter sessions by, such as a finished generation. */
 function trackEvent(name: string) {
-  if (!clarityApi) return;
+  if (!IS_CLARITY_ENABLED) return;
+  if (!started || !clarityApi) {
+    if (pendingEvents.length < MAX_PENDING_EVENTS) pendingEvents.push(name);
+    return;
+  }
   const api = clarityApi;
   run(() => api.event(name));
 }

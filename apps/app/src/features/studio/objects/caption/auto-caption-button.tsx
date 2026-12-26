@@ -17,6 +17,7 @@ import { useTranscriptQuota } from "./quota/use-transcript-quota";
 import { usePricingFeature } from "@/features/pricing";
 import { useCaptionNudge } from "./quota/use-caption-nudge";
 import { useAppTranslate } from "@/shared/hooks";
+import { trackEvent } from "@/shared/lib/analytics";
 import { isStoreBuild } from "@/shared/lib/app-store";
 import { formatCount } from "@/shared/utils/persian-format";
 import { HttpStatus } from "@/shared/utils";
@@ -148,6 +149,7 @@ export function AutoCaptionPanel({
       const first = presets.data?.system.find((preset) => preset.is_active);
       const caption = captionForVideo(video, words, canvas, first, latinWords);
       onAdd(caption);
+      trackEvent("studio_caption_created");
       // With `onCreated` the style sheet opens and says it itself; a toast would lie over its buttons.
       if (!onCreated) {
         toast.success(
@@ -264,11 +266,7 @@ export function AutoCaptionPanel({
           />
         ) : null}
         {!busy && blocked ? (
-          <QuotaStatus
-            quota={quota}
-            seconds={video.mediaDuration}
-            onUpgrade={upgrade}
-          />
+          <QuotaStatus quota={quota} seconds={video.mediaDuration} />
         ) : null}
         {!busy && !blocked ? (
           <div className="flex flex-col gap-block">

@@ -7,6 +7,7 @@ describe("flowOf", () => {
     expect(flowOf("/api/v1/wallet/charge")).toBe("wallet");
     expect(flowOf("/api/v1/payment-intents/{intent_uuid}")).toBe("payment");
     expect(flowOf("/api/v1/ai-task/generate")).toBe("generation");
+    expect(flowOf("/api/v1/llm-gateway/models")).toBe("llm_gateway");
     expect(flowOf("/api/v1/readiness")).toBeNull();
   });
 });
