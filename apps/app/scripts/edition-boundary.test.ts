@@ -79,3 +79,12 @@ function filesThatAsk() {
 test("only the listed files ask which build or device they are in", () => {
   expect(filesThatAsk()).toEqual(Object.values(ALLOWED).flat().sort());
 });
+
+test("the studio edition takes nothing from the website's, which the build would refuse", () => {
+  const imports = readdirSync(join(src, "app/edition/studio")).filter((file) =>
+    /["']\.\.\/web["'/]|edition\/web/.test(
+      readFileSync(join(src, "app/edition/studio", file), "utf8"),
+    ),
+  );
+  expect(imports).toEqual([]);
+});

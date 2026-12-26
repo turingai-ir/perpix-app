@@ -4,11 +4,11 @@ import {
   LayoutGridIcon,
   TerminalIcon,
   VideoIcon,
-  WandSparklesIcon,
 } from "@animateicons/react/lucide";
 
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 
+import { studioSidebarItem, studioTab } from "../studio-places";
 import type { Edition } from "../types";
 
 const { app, developers, gallery, generation, studio } = APP_ROUTES_KEY;
@@ -38,14 +38,7 @@ export const edition: Edition = {
       tone: "video",
       badge: "pages.app.layout.sidebar.menu.videoGeneration.badge",
     },
-    {
-      key: "studio",
-      label: "pages.app.layout.sidebar.menu.studio.label",
-      href: studio.path,
-      Icon: WandSparklesIcon,
-      tone: "video",
-      badge: "pages.app.layout.sidebar.menu.studio.badge",
-    },
+    studioSidebarItem,
     {
       key: "gallery",
       label: "pages.app.layout.sidebar.menu.gallery.label",
@@ -79,12 +72,7 @@ export const edition: Edition = {
       href: generation.video.path,
       Icon: VideoIcon,
     },
-    {
-      key: "studio",
-      label: "pages.app.layout.mobileNav.studio",
-      href: studio.path,
-      Icon: WandSparklesIcon,
-    },
+    studioTab,
   ],
   rootPaths: [
     app.path,

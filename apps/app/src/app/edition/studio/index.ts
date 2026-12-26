@@ -1,18 +1,14 @@
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 
-import type { Edition, EditionNavItem } from "../types";
-import { edition as web } from "../web";
+import { studioSidebarItem, studioTab } from "../studio-places";
+import type { Edition } from "../types";
 
 const { studio } = APP_ROUTES_KEY;
 
-/** The website's menu items for the pages this app has, so an item is written once. */
-const onlyStudio = (items: EditionNavItem[]) =>
-  items.filter(({ href }) => href === studio.path);
-
 /** The Android app: the website with the studio as its only product. */
 export const edition: Edition = {
-  sidebar: onlyStudio(web.sidebar),
-  tabs: onlyStudio(web.tabs),
+  sidebar: [studioSidebarItem],
+  tabs: [studioTab],
   rootPaths: [studio.path],
   hasWallet: false,
   hasTaskHistory: false,
