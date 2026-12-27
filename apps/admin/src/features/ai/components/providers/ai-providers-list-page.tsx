@@ -1,3 +1,4 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useCallback, useMemo, useState } from "react";
 import {
   ServerIcon,
@@ -22,8 +23,9 @@ import {
 } from "@/components/custom/data-table";
 import { CopyableUuid } from "@/components/custom/copyable-uuid";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { PageHeader } from "@perpix/ui/components/page-header";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort } from "../../model/types";
@@ -90,8 +92,8 @@ export function AiProvidersListPage() {
           defaultValue: "نام ارائه‌دهنده",
         }),
         cell: (item) => (
-          <div className="space-y-0.5">
-            <span className="block text-xs font-bold text-foreground">
+          <div className="space-y-1">
+            <span className="block text-footnote font-bold text-foreground">
               {item.display_name || item.name}
             </span>
             <code className="block font-mono text-caption text-muted-foreground">
@@ -108,15 +110,12 @@ export function AiProvidersListPage() {
         }),
         cell: (item) =>
           item.has_api_key ? (
-            <Badge
-              variant="default"
-              className="gap-1 bg-emerald-600 text-white"
-            >
+            <Badge size="sm" variant="success">
               <KeyIcon className="size-3" />
               تنظیم شده
             </Badge>
           ) : (
-            <Badge variant="secondary" className="gap-1 text-muted-foreground">
+            <Badge size="sm" variant="subtle" className="text-muted-foreground">
               <CircleXIcon className="size-3" />
               تنظیم نشده
             </Badge>
@@ -130,7 +129,7 @@ export function AiProvidersListPage() {
         cell: (item) => {
           const view = providerAvailability(item.unavailable_reason);
           return (
-            <Badge variant={view.variant} title={view.hint}>
+            <Badge size="sm" variant={view.variant} title={view.hint}>
               {view.label}
             </Badge>
           );
@@ -142,7 +141,7 @@ export function AiProvidersListPage() {
           defaultValue: "تاریخ ثبت",
         }),
         cell: (item) => (
-          <span className="text-xs text-muted-foreground" dir="ltr">
+          <span className="text-footnote text-muted-foreground" dir="ltr">
             {new Date(item.created_at).toLocaleString("fa-IR")}
           </span>
         ),
@@ -157,7 +156,7 @@ export function AiProvidersListPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1 text-xs"
+
                 disabled={isReenablingProvider}
                 title={t("features.ai.providers.reenableHint", {
                   defaultValue:
@@ -165,7 +164,7 @@ export function AiProvidersListPage() {
                 })}
                 onClick={() => void handleReenableClick(item)}
               >
-                <PowerIcon className="size-3.5" />
+                <PowerIcon className="size-4" />
                 {t("features.ai.providers.reenable", {
                   defaultValue: "فعال‌سازی دستی",
                 })}
@@ -174,10 +173,10 @@ export function AiProvidersListPage() {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 gap-1 text-xs"
+
               onClick={() => handleEditClick(item)}
             >
-              <SquarePenIcon className="size-3.5" />
+              <SquarePenIcon className="size-4" />
               {t("common.edit", { defaultValue: "ویرایش" })}
             </Button>
           </div>
@@ -192,43 +191,32 @@ export function AiProvidersListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <ServerIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.ai.menuTitle", { defaultValue: "هوش مصنوعی" })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {t("features.ai.providers.pageTitle", {
-                defaultValue: "ارائه‌دهندگان هوش مصنوعی (AI Providers)",
-              })}
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              {t("features.ai.providers.pageDesc", {
-                defaultValue:
-                  "مدیریت کلیدهای API و اتصال به سرویس‌دهنده‌های بالادست مثل OpenAI، Google و Runware",
-              })}
-            </p>
-          </div>
+      <PageHeader
+        title={t("features.ai.providers.pageTitle", {
+          defaultValue: "ارائه‌دهندگان هوش مصنوعی (AI Providers)",
+        })}
+        icon={<ServerIcon />}
+        hue={AREA_HUES.ai}
+        description={t("features.ai.providers.pageDesc", {
+          defaultValue:
+            "مدیریت کلیدهای API و اتصال به سرویس‌دهنده‌های بالادست مثل OpenAI، Google و Runware",
+        })}
+        actions={
           <Button
+            variant="tinted"
             onClick={handleCreateClick}
-            className="gap-2 self-start sm:self-auto"
+            className="self-start sm:self-auto"
           >
             <CirclePlusIcon className="size-4" />
             {t("features.ai.providers.newProvider", {
               defaultValue: "افزودن ارائه‌دهنده",
             })}
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Filters */}
-      <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+      <div className="space-y-3 rounded-card glass-flat p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <SearchInput
@@ -265,7 +253,7 @@ export function AiProvidersListPage() {
         </div>
 
         {hasActiveFilters && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
             <span className="text-muted-foreground">
               {t("common.filtersApplied", {
                 defaultValue: "فیلترها اعمال شده‌اند",
@@ -275,9 +263,9 @@ export function AiProvidersListPage() {
               variant="ghost"
               size="sm"
               onClick={resetFilters}
-              className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
-              <RotateCcwIcon className="size-3.5" />
+              <RotateCcwIcon className="size-4" />
               {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
             </Button>
           </div>

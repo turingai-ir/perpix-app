@@ -1,5 +1,6 @@
+import { Textarea } from "@perpix/ui/components/textarea";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 import {
   Dialog,
   DialogContent,
@@ -7,9 +8,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@perpix/ui/components/dialog";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { officialRatesFromMeta, usdPerMillion } from "../../model/llm-pricing";
 import {
   importBlocker,
@@ -30,7 +31,7 @@ interface AiModelImportDialogProps {
 function PlanSummary({ plan }: { plan: ModelImportPlan }) {
   const official = officialRatesFromMeta(plan.model.meta);
   return (
-    <div className="space-y-1 text-xs text-muted-foreground">
+    <div className="space-y-1 text-footnote text-muted-foreground">
       <p dir="ltr">
         {plan.model.name} ·{" "}
         {plan.providers
@@ -90,7 +91,7 @@ export function AiModelImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
+      <DialogContent size="full" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle>وارد کردن مدل از JSON</DialogTitle>
           <DialogDescription>
@@ -98,8 +99,8 @@ export function AiModelImportDialog({
             وارد کنید؛ UUID مدل خالی باشد مدل جدید ساخته می‌شود.
           </DialogDescription>
         </DialogHeader>
-        <textarea
-          className="h-56 w-full rounded border border-border bg-background p-3 font-mono text-xs"
+        <Textarea
+          className="h-56 font-mono text-footnote"
           dir="ltr"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -107,14 +108,14 @@ export function AiModelImportDialog({
           spellCheck={false}
         />
         {parsed && !parsed.ok && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-body text-destructive">
             {parsed.error}
           </p>
         )}
         {plan && (
           <div className="space-y-3">
             <PlanSummary plan={plan} />
-            <label className="block space-y-1 text-sm">
+            <label className="block space-y-1 text-body">
               <span>UUID مدل (اختیاری)</span>
               <Input
                 dir="ltr"
@@ -123,7 +124,7 @@ export function AiModelImportDialog({
               />
             </label>
             {plan.providers.map((provider) => (
-              <label key={provider.name} className="block space-y-1 text-sm">
+              <label key={provider.name} className="block space-y-1 text-body">
                 <span>UUID ارائه‌دهنده {provider.name}</span>
                 <Input
                   dir="ltr"
@@ -138,12 +139,12 @@ export function AiModelImportDialog({
               </label>
             ))}
             {blocker && (
-              <p className="text-xs text-muted-foreground">{blocker}</p>
+              <p className="text-footnote text-muted-foreground">{blocker}</p>
             )}
           </div>
         )}
         {steps.length > 0 && (
-          <ul className="space-y-1 text-sm" aria-live="polite">
+          <ul className="space-y-1 text-body" aria-live="polite">
             {steps.map((step) => (
               <li
                 key={step.label}
@@ -155,8 +156,9 @@ export function AiModelImportDialog({
             ))}
           </ul>
         )}
-        <DialogFooter className="pt-4">
+        <DialogFooter>
           <Button
+            variant="tinted"
             disabled={!plan || blocker !== null || running}
             onClick={() => void apply()}
           >

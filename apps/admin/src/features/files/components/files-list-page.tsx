@@ -1,3 +1,4 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useCallback, useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
 import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
@@ -23,18 +24,24 @@ import { useFileActions } from "../hooks/use-file-actions";
 import { useFileReports } from "../hooks/use-file-reports";
 import { FilePreviewDialog } from "./file-preview-dialog";
 import { FileEditDialog } from "./file-edit-dialog";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { useTableQuery } from "@/hooks/use-table-query";
 import {
   DataTable,
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { PageHeader } from "@perpix/ui/components/page-header";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import { SelectField } from "@perpix/ui/components/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort } from "../model/types";
 import { pinnedEndColumn } from "@/lib/table";
@@ -171,16 +178,16 @@ export function FilesListPage() {
 
   const renderFileIcon = (contentType: string) => {
     if (contentType?.startsWith("image/")) {
-      return <ImageIcon className="size-4 text-purple-500" />;
+      return <ImageIcon className="size-4 text-primary" />;
     }
     if (contentType?.startsWith("video/")) {
-      return <VideoIcon className="size-4 text-rose-500" />;
+      return <VideoIcon className="size-4 text-destructive" />;
     }
     if (contentType?.startsWith("audio/")) {
-      return <MusicIcon className="size-4 text-emerald-500" />;
+      return <MusicIcon className="size-4 text-success" />;
     }
     if (contentType?.includes("pdf") || contentType?.startsWith("text/")) {
-      return <FileTextIcon className="size-4 text-blue-500" />;
+      return <FileTextIcon className="size-4 text-info" />;
     }
     return <FileIcon className="size-4 text-muted-foreground" />;
   };
@@ -214,10 +221,10 @@ export function FilesListPage() {
         cell: (item) => (
           <div className="flex items-center gap-2">
             {renderFileIcon(item.content_type)}
-            <div className="max-w-xs space-y-0.5 truncate">
+            <div className="max-w-xs space-y-1 truncate">
               <Link
                 to={`/files/${item.uuid}`}
-                className="block truncate text-xs font-semibold text-foreground hover:text-primary"
+                className="block truncate text-footnote font-semibold text-foreground hover:text-primary"
                 title={item.file_name}
               >
                 {item.file_name}
@@ -235,7 +242,7 @@ export function FilesListPage() {
           defaultValue: "حجم فایل",
         }),
         cell: (item) => (
-          <span className="font-mono text-xs">
+          <span className="font-mono text-footnote">
             {formatBytes(item.file_size)}
           </span>
         ),
@@ -248,18 +255,16 @@ export function FilesListPage() {
         cell: (item) =>
           item.is_public ? (
             <Badge
+              size="sm"
               variant="outline"
-              className="gap-1 border-blue-500/30 text-caption text-blue-600 dark:text-blue-400"
+              className="border-info/30 text-info"
             >
-              <GlobeIcon className="size-2.5" />
+              <GlobeIcon className="size-2" />
               عمومی
             </Badge>
           ) : (
-            <Badge
-              variant="secondary"
-              className="gap-1 text-caption text-muted-foreground"
-            >
-              <LockIcon className="size-2.5" />
+            <Badge size="sm" variant="subtle" className="text-muted-foreground">
+              <LockIcon className="size-2" />
               خصوصی
             </Badge>
           ),
@@ -279,7 +284,7 @@ export function FilesListPage() {
               {new Date(item.expire_at).toLocaleDateString("fa-IR")}
             </span>
           ) : (
-            <span className="text-xs text-muted-foreground">دائمی</span>
+            <span className="text-footnote text-muted-foreground">دائمی</span>
           ),
       },
       {
@@ -290,7 +295,7 @@ export function FilesListPage() {
         cell: (item) => (
           <Link
             to={`/users/${item.user_uuid}`}
-            className="font-mono text-xs text-muted-foreground hover:text-foreground"
+            className="font-mono text-footnote text-muted-foreground hover:text-foreground"
           >
             {item.user_uuid.slice(0, 8)}...
           </Link>
@@ -302,7 +307,7 @@ export function FilesListPage() {
           defaultValue: "تاریخ آپلود",
         }),
         cell: (item) => (
-          <span className="text-xs text-muted-foreground" dir="ltr">
+          <span className="text-footnote text-muted-foreground" dir="ltr">
             {new Date(item.created_at).toLocaleString("fa-IR")}
           </span>
         ),
@@ -316,28 +321,28 @@ export function FilesListPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 gap-1 text-xs"
+
               onClick={() => handlePreviewClick(item)}
             >
-              <EyeIcon className="size-3.5 text-blue-500" />
+              <EyeIcon className="size-4 text-info" />
               پیش‌نمایش
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 gap-1 text-xs"
+
               onClick={() => handleEditClick(item)}
             >
-              <SquarePenIcon className="size-3.5" />
+              <SquarePenIcon className="size-4" />
               ویرایش
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 gap-1 text-xs text-destructive hover:bg-destructive/10"
+              className="text-destructive hover:bg-destructive/10"
               onClick={() => handleDeleteClick(item)}
             >
-              <Trash2Icon className="size-3.5" />
+              <Trash2Icon className="size-4" />
             </Button>
           </div>
         ),
@@ -362,48 +367,34 @@ export function FilesListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <FileIcon className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.files.menuTitle", { defaultValue: "فایل‌ها" })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {t("features.files.pageTitle", {
-                defaultValue: "مدیریت فایل‌ها (FileIcon Manager)",
-              })}
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              {t("features.files.pageDesc", {
-                defaultValue:
-                  "مشاهده، پیش‌نمایش، ویرایش مشخصات، و حذف تکی یا گروهی فایل‌های بارگذاری شده",
-              })}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title={t("features.files.pageTitle", {
+          defaultValue: "مدیریت فایل‌ها (FileIcon Manager)",
+        })}
+        icon={<FileIcon />}
+        hue={AREA_HUES.files}
+        description={t("features.files.pageDesc", {
+          defaultValue:
+            "مشاهده، پیش‌نمایش، ویرایش مشخصات، و حذف تکی یا گروهی فایل‌های بارگذاری شده",
+        })}
+      />
 
       {/* Tabs */}
-      <div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-1 sm:w-fit">
+      <div className="flex w-full flex-wrap items-center gap-2 rounded-card glass-flat p-1 sm:w-fit">
         <Button
-          variant={activeTab === "list" ? "default" : "ghost"}
+          variant="ghost"
+          aria-pressed={activeTab === "list"}
           size="sm"
           onClick={() => setActiveTab("list")}
-          className="cursor-pointer gap-2"
         >
           <ListFilterIcon className="size-4" />
           {t("features.files.tabs.list", { defaultValue: "لیست فایل‌ها" })}
         </Button>
         <Button
-          variant={activeTab === "reports" ? "default" : "ghost"}
+          variant="ghost"
+          aria-pressed={activeTab === "reports"}
           size="sm"
           onClick={() => setActiveTab("reports")}
-          className="cursor-pointer gap-2"
         >
           <ChartNoAxesColumnIcon className="size-4" />
           {t("features.files.tabs.reports", {
@@ -416,24 +407,24 @@ export function FilesListPage() {
         <div className="space-y-4">
           {/* Bulk Action Bar */}
           {selectedFileUuids.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3">
-              <span className="text-xs font-semibold text-destructive">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-destructive/30 bg-destructive/10 p-3">
+              <span className="text-footnote font-semibold text-destructive">
                 {selectedFileUuids.length} فایل انتخاب شده است.
               </span>
               <Button
-                variant="destructive"
+                variant="outline"
                 size="sm"
-                className="gap-1.5 text-xs"
+                className="gap-2 text-footnote text-destructive"
                 onClick={() => setIsBulkDeleteOpen(true)}
               >
-                <Trash2Icon className="size-3.5" />
+                <Trash2Icon className="size-4" />
                 حذف گروهی ({selectedFileUuids.length})
               </Button>
             </div>
           )}
 
           {/* Filters Bar */}
-          <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+          <div className="space-y-3 rounded-card glass-flat p-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="sm:col-span-2">
                 <SearchInput
@@ -487,7 +478,9 @@ export function FilesListPage() {
                   options={[
                     {
                       value: "-created_at",
-                      label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                      label: t("common.sortNewest", {
+                        defaultValue: "جدیدترین",
+                      }),
                     },
                     {
                       value: "created_at",
@@ -503,7 +496,7 @@ export function FilesListPage() {
             </div>
 
             {hasActiveFilters && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
                 <span className="text-muted-foreground">
                   {t("common.filtersApplied", {
                     defaultValue: "فیلترها اعمال شده‌اند",
@@ -513,9 +506,9 @@ export function FilesListPage() {
                   variant="ghost"
                   size="sm"
                   onClick={resetFilters}
-                  className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground"
                 >
-                  <RotateCcwIcon className="size-3.5" />
+                  <RotateCcwIcon className="size-4" />
                   {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
                 </Button>
               </div>
@@ -562,7 +555,7 @@ export function FilesListPage() {
             {/* Content Types Report */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-bold">
+                <CardTitle>
                   {t("features.files.reports.typesTitle", {
                     defaultValue: "توزیع فایل‌ها بر اساس نوع محتوا (MIME Type)",
                   })}
@@ -570,11 +563,11 @@ export function FilesListPage() {
               </CardHeader>
               <CardContent>
                 {isReportsLoading ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     در حال دریافت گزارش...
                   </p>
                 ) : contentTypesReport.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     داده‌ای یافت نشد.
                   </p>
                 ) : (
@@ -583,15 +576,15 @@ export function FilesListPage() {
                       (b: { key?: string; count: number }, idx: number) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between rounded-lg border p-3"
+                          className="flex items-center justify-between rounded-control border p-3"
                         >
                           <div className="flex items-center gap-2">
                             {renderFileIcon(b.key || "")}
-                            <span className="font-mono text-xs">
+                            <span className="font-mono text-footnote">
                               {b.key || "سایر"}
                             </span>
                           </div>
-                          <span className="font-mono text-xs font-bold">
+                          <span className="font-mono text-footnote font-bold">
                             {b.count.toLocaleString("fa-IR")} فایل
                           </span>
                         </div>
@@ -605,7 +598,7 @@ export function FilesListPage() {
             {/* Daily Uploads Report */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-bold">
+                <CardTitle>
                   {t("features.files.reports.dailyTitle", {
                     defaultValue: "روند روزانه آپلود فایل‌ها",
                   })}
@@ -613,11 +606,11 @@ export function FilesListPage() {
               </CardHeader>
               <CardContent>
                 {isReportsLoading ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     در حال دریافت گزارش...
                   </p>
                 ) : dailyReport.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     داده‌ای یافت نشد.
                   </p>
                 ) : (
@@ -628,7 +621,7 @@ export function FilesListPage() {
                         (b: { key?: string; count: number }, idx: number) => (
                           <div
                             key={idx}
-                            className="flex items-center justify-between rounded-lg border p-2.5 text-xs"
+                            className="flex items-center justify-between rounded-control border p-3 text-footnote"
                           >
                             <span
                               className="font-mono text-muted-foreground"

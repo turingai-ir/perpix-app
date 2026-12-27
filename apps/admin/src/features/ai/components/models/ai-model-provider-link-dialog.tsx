@@ -7,9 +7,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@perpix/ui/components/dialog";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
@@ -127,7 +127,7 @@ export function AiModelProviderLinkDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
+      <DialogContent size="default" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Icon className="size-5 text-primary" />
@@ -145,12 +145,12 @@ export function AiModelProviderLinkDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2 text-sm">
+        <form onSubmit={handleSubmit} className="space-y-4 py-2 text-body">
           {!isEditing && (
             <div>
               <label
                 id="ai-link-provider-label"
-                className="mb-1 block text-xs font-semibold text-foreground"
+                className="mb-1 block text-footnote font-semibold text-foreground"
               >
                 {t("features.ai.models.selectProvider", {
                   defaultValue: "ارائه‌دهنده (AI Provider)",
@@ -158,7 +158,7 @@ export function AiModelProviderLinkDialog({
                 *
               </label>
               {availableProviders.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-footnote text-muted-foreground">
                   همهٔ ارائه‌دهندگان موجود قبلاً به این مدل متصل شده‌اند.
                 </p>
               ) : (
@@ -182,14 +182,14 @@ export function AiModelProviderLinkDialog({
           )}
 
           {isLlm ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               نام مدل، نوع API و قیمت توکن در «تنظیمات LLM» همین اتصال ثبت
               می‌شود.
             </p>
           ) : (
             <>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-foreground">
+                <label className="mb-1 block text-footnote font-semibold text-foreground">
                   {t("features.ai.models.workflowModes", {
                     defaultValue: "حالت‌های Workflow",
                   })}
@@ -202,7 +202,7 @@ export function AiModelProviderLinkDialog({
                         <label
                           key={mode}
                           dir="ltr"
-                          className="flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs"
+                          className="flex cursor-pointer items-center gap-2 rounded-control border px-2 py-1 font-mono text-footnote"
                         >
                           <Checkbox
                             checked={on}
@@ -237,8 +237,8 @@ export function AiModelProviderLinkDialog({
                 </span>
               </div>
 
-              <details className="rounded-lg border p-3">
-                <summary className="cursor-pointer text-xs font-semibold">
+              <details className="rounded-control border p-3">
+                <summary className="cursor-pointer text-footnote font-semibold">
                   تنظیمات هر حالت (modes)
                 </summary>
                 <div className="pt-3">
@@ -264,13 +264,13 @@ export function AiModelProviderLinkDialog({
             />
             <label
               htmlFor="link-active-toggle"
-              className="cursor-pointer text-xs font-medium"
+              className="cursor-pointer text-footnote font-medium"
             >
               اتصال فعال باشد (ارسال درخواست به این ارائه‌دهنده مجاز باشد)
             </label>
           </div>
 
-          <DialogFooter className="gap-2 pt-4">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -278,7 +278,11 @@ export function AiModelProviderLinkDialog({
             >
               {t("common.cancel", { defaultValue: "انصراف" })}
             </Button>
-            <Button type="submit" disabled={isSubmitting || !canSubmit}>
+            <Button
+              variant="tinted"
+              type="submit"
+              disabled={isSubmitting || !canSubmit}
+            >
               {isSubmitting
                 ? t("common.submitting", { defaultValue: "در حال ذخیره..." })
                 : isEditing

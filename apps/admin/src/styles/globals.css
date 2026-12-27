@@ -4,14 +4,11 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 0;
 }
 
-[data-sonner-toaster] {
-  font-family: var(--font-sans);
-}
-
 /* Opt-in slim horizontal scrollbar for dense admin tables and wide charts so overflow is visible. */
 .admin-scroll-x {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent)
+    transparent;
 }
 
 .admin-scroll-x::-webkit-scrollbar {

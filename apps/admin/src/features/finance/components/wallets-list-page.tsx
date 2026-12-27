@@ -1,5 +1,7 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
 import { APP_ROUTES_KEY } from "@/router/routes";
@@ -28,19 +30,19 @@ import {
   UsdmicroInputHint,
 } from "@/components/custom/usdmicro-amount";
 import { parseUsdmicro } from "@/utils/usdmicro";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import { SelectField } from "@perpix/ui/components/select";
-import { Input } from "@/components/ui/input";
+import { Input } from "@perpix/ui/components/input";
 import {
   Dialog,
-  DialogPopup,
+  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
 import type { AdminSort } from "../model/types";
@@ -146,23 +148,23 @@ export function WalletsListPage() {
         cell: (item) => {
           const isCopied = copiedId === item.uuid;
           return (
-            <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 font-mono text-footnote text-muted-foreground">
               <span title={item.uuid}>
                 {item.uuid.slice(0, 8)}…{item.uuid.slice(-4)}
               </span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 type="button"
                 onClick={() => handleCopy(item.uuid)}
                 aria-label="کپی شناسه کیف پول"
-                {...iconAnimationProps()}
-                className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <CheckIcon className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="text-success" />
                 ) : (
-                  <CopyIcon className="size-3.5" />
+                  <CopyIcon />
                 )}
-              </button>
+              </Button>
             </div>
           );
         },
@@ -175,7 +177,7 @@ export function WalletsListPage() {
         cell: (item) => (
           <Link
             to={`/users/${item.user_uuid}`}
-            className="font-mono text-xs text-primary hover:underline"
+            className="font-mono text-footnote text-primary hover:underline"
             title={item.user_uuid}
           >
             {item.user_uuid.slice(0, 8)}…
@@ -188,7 +190,7 @@ export function WalletsListPage() {
           defaultValue: "نام کیف پول",
         }),
         cell: (item) => (
-          <span className="text-sm font-medium text-foreground">
+          <span className="text-body font-medium text-foreground">
             {item.name ||
               t("common.defaultWallet", { defaultValue: "کیف پول اصلی" })}
           </span>
@@ -202,7 +204,7 @@ export function WalletsListPage() {
         cell: (item) => (
           <UsdmicroAmount
             value={item.balance_usdmicro}
-            amountClassName="text-sm font-semibold"
+            amountClassName="text-body font-semibold"
           />
         ),
       },
@@ -213,12 +215,12 @@ export function WalletsListPage() {
         }),
         cell: (item) =>
           item.is_active ? (
-            <Badge variant="success" className="gap-1">
+            <Badge size="sm" variant="success">
               <CircleCheckIcon className="size-3" />
               {t("common.active", { defaultValue: "فعال" })}
             </Badge>
           ) : (
-            <Badge variant="destructive" className="gap-1">
+            <Badge size="sm" variant="destructive">
               <CircleXIcon className="size-3" />
               {t("common.inactive", { defaultValue: "غیرفعال" })}
             </Badge>
@@ -231,7 +233,7 @@ export function WalletsListPage() {
         }),
         cell: (item) =>
           item.is_locked ? (
-            <Badge variant="warning" className="gap-1 text-xs">
+            <Badge size="sm" variant="warning">
               <LockIcon className="size-3" />
               {t("features.finance.wallets.locked", {
                 defaultValue: "قفل شده",
@@ -239,8 +241,9 @@ export function WalletsListPage() {
             </Badge>
           ) : (
             <Badge
+              size="sm"
               variant="outline"
-              className="gap-1 text-xs text-muted-foreground"
+              className="text-muted-foreground"
             >
               <LockOpenIcon className="size-3" />
               {t("features.finance.wallets.unlocked", { defaultValue: "آزاد" })}
@@ -253,7 +256,7 @@ export function WalletsListPage() {
           defaultValue: "تاریخ ساخت",
         }),
         cell: (item) => (
-          <span className="text-xs whitespace-nowrap text-muted-foreground">
+          <span className="text-footnote whitespace-nowrap text-muted-foreground">
             {formatDate(item.created_at)}
           </span>
         ),
@@ -265,14 +268,14 @@ export function WalletsListPage() {
           defaultValue: "عملیات",
         }),
         cell: (item) => (
-          <div className="flex items-center justify-end gap-1.5">
+          <div className="flex items-center justify-end gap-2">
             <Button
               variant="outline"
               size="sm"
-              className="gap-1 border-emerald-500/30 text-xs text-emerald-600 hover:bg-emerald-500/10"
+              className="border-success/30 text-success"
               onClick={() => handleOpenCharge(item)}
             >
-              <CirclePlusIcon className="size-3.5" />
+              <CirclePlusIcon className="size-4" />
               {t("features.finance.wallets.chargeBtn", {
                 defaultValue: "شارژ",
               })}
@@ -282,10 +285,10 @@ export function WalletsListPage() {
               {...iconAnimationProps()}
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
-                "gap-1 text-xs",
+                "gap-1 text-footnote",
               )}
             >
-              <EyeIcon className="size-3.5" />
+              <EyeIcon className="size-4" />
               {t("common.details", { defaultValue: "جزئیات" })}
             </Link>
           </div>
@@ -298,35 +301,19 @@ export function WalletsListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-muted-foreground">
-          <WalletIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.finance.menuTitle", { defaultValue: "مالی" })}
-          </span>
-          <span>/</span>
-          <span className="font-medium text-foreground">
-            {t("features.finance.wallets.title", {
-              defaultValue: "کیف پول‌ها",
-            })}
-          </span>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {t("features.finance.wallets.title", {
-            defaultValue: "مدیریت کیف پول‌ها",
-          })}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("features.finance.wallets.description", {
-            defaultValue: "مشاهده موجودی، شارژ دستی و نظارت بر کیف پول کاربران",
-          })}
-        </p>
-      </div>
+      <PageHeader
+        title={t("features.finance.wallets.title", {
+          defaultValue: "مدیریت کیف پول‌ها",
+        })}
+        icon={<WalletIcon />}
+        hue={AREA_HUES.finance}
+        description={t("features.finance.wallets.description", {
+          defaultValue: "مشاهده موجودی، شارژ دستی و نظارت بر کیف پول کاربران",
+        })}
+      />
 
       {/* Filter and Search Bar */}
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+      <div className="rounded-card glass-flat p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <SearchInput
@@ -407,10 +394,10 @@ export function WalletsListPage() {
         open={Boolean(selectedWallet)}
         onOpenChange={(open) => !open && setSelectedWallet(null)}
       >
-        <DialogPopup>
+        <DialogContent size="lg" closeLabel="بستن">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600">
+              <span className="flex size-9 items-center justify-center rounded-control bg-success/10 text-success">
                 <CirclePlusIcon className="size-5" />
               </span>
               <DialogTitle>
@@ -419,7 +406,7 @@ export function WalletsListPage() {
                 })}
               </DialogTitle>
             </div>
-            <DialogDescription className="mt-1.5">
+            <DialogDescription className="mt-2">
               {t("features.finance.wallets.chargeModalDesc", {
                 defaultValue:
                   "شارژ مستقیم کیف پول کاربر به میکرودلار. این عملیات بلافاصله اعمال می‌شود.",
@@ -429,7 +416,7 @@ export function WalletsListPage() {
 
           {selectedWallet && (
             <div className="space-y-4 py-2">
-              <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3 text-xs">
+              <div className="space-y-2 rounded-control border border-border bg-muted/40 p-3 text-footnote">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">شناسه کیف پول:</span>
                   <span dir="ltr" className="font-mono font-medium">
@@ -453,10 +440,10 @@ export function WalletsListPage() {
               </div>
 
               {/* Amount Input */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label
                   htmlFor="charge-amount"
-                  className="text-xs font-medium text-foreground"
+                  className="text-footnote font-medium text-foreground"
                 >
                   {t("features.finance.wallets.amountLabel", {
                     defaultValue: "مبلغ شارژ (میکرودلار):",
@@ -472,10 +459,10 @@ export function WalletsListPage() {
               </div>
 
               {/* Reason Input */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label
                   htmlFor="charge-reason"
-                  className="text-xs font-medium text-foreground"
+                  className="text-footnote font-medium text-foreground"
                 >
                   {t("features.finance.wallets.reasonLabel", {
                     defaultValue: "علت یا شماره پیگیری (اختیاری):",
@@ -491,7 +478,7 @@ export function WalletsListPage() {
               </div>
 
               {/* Explicit Confirmation Checkbox */}
-              <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
+              <div className="flex items-start gap-2 rounded-control border border-warning/30 bg-warning/10 p-3">
                 <Checkbox
                   id="confirm-charge"
                   size="sm"
@@ -499,12 +486,12 @@ export function WalletsListPage() {
                   onCheckedChange={(checked) =>
                     setIsConfirmed(Boolean(checked))
                   }
-                  className="mt-0.5"
+                  className="mt-1"
                   disabled={isCharging}
                 />
                 <label
                   htmlFor="confirm-charge"
-                  className="cursor-pointer text-xs leading-relaxed text-amber-900 select-none dark:text-amber-300"
+                  className="cursor-pointer text-footnote leading-relaxed text-warning select-none"
                 >
                   {t("features.finance.wallets.confirmCheckbox", {
                     defaultValue:
@@ -517,6 +504,7 @@ export function WalletsListPage() {
 
           <DialogFooter>
             <Button
+              variant="success"
               type="button"
               disabled={
                 !isConfirmed ||
@@ -524,9 +512,10 @@ export function WalletsListPage() {
                 !parseUsdmicro(chargeAmountUsdmicro)
               }
               onClick={handleChargeSubmit}
-              className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
             >
-              {isCharging && <LoaderCircleIcon className="size-4 animate-spin" />}
+              {isCharging && (
+                <LoaderCircleIcon className="size-4 animate-spin" />
+              )}
               {t("features.finance.wallets.confirmChargeBtn", {
                 defaultValue: "تأیید و افزایش اعتبار",
               })}
@@ -540,7 +529,7 @@ export function WalletsListPage() {
               {t("common.cancel", { defaultValue: "انصراف" })}
             </Button>
           </DialogFooter>
-        </DialogPopup>
+        </DialogContent>
       </Dialog>
     </div>
   );

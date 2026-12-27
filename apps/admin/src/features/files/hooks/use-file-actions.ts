@@ -6,7 +6,7 @@ import {
   FileActionError,
 } from "../services/file-service";
 import type { FileManagerAdminUpdateFileRequest } from "../model/types";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/hooks";
 
 export function useFileActions() {

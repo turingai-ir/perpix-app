@@ -1,5 +1,7 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useCallback, useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
 import { APP_ROUTES_KEY } from "@/router/routes";
@@ -28,19 +30,19 @@ import {
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
-import { Input } from "@/components/ui/input";
+import { Input } from "@perpix/ui/components/input";
 import {
   Dialog,
-  DialogPopup,
+  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+} from "@perpix/ui/components/dialog";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
 import {
@@ -177,7 +179,7 @@ export function SubscriptionsListPage() {
       switch (status) {
         case "active":
           return (
-            <Badge variant="success" className="gap-1">
+            <Badge size="sm" variant="success">
               <CircleCheckIcon className="size-3" />
               {t("features.subscriptions.statusLabels.active", {
                 defaultValue: "فعال",
@@ -186,7 +188,7 @@ export function SubscriptionsListPage() {
           );
         case "expired":
           return (
-            <Badge variant="muted" className="gap-1">
+            <Badge size="sm" variant="default">
               <ClockIcon className="size-3" />
               {t("features.subscriptions.statusLabels.expired", {
                 defaultValue: "منقضی شده",
@@ -195,7 +197,7 @@ export function SubscriptionsListPage() {
           );
         case "scheduled":
           return (
-            <Badge variant="warning" className="gap-1">
+            <Badge size="sm" variant="warning">
               <CalendarIcon className="size-3" />
               {t("features.subscriptions.statusLabels.scheduled", {
                 defaultValue: "زمان‌بندی‌شده",
@@ -204,7 +206,7 @@ export function SubscriptionsListPage() {
           );
         case "replaced":
           return (
-            <Badge variant="outline" className="gap-1">
+            <Badge size="sm" variant="outline">
               <RotateCcwIcon className="size-3" />
               {t("features.subscriptions.statusLabels.replaced", {
                 defaultValue: "جایگزین‌شده",
@@ -213,7 +215,7 @@ export function SubscriptionsListPage() {
           );
         default:
           return (
-            <Badge variant="outline">
+            <Badge size="sm" variant="outline">
               {t(`features.subscriptions.statusLabels.${status}`, {
                 defaultValue: status,
               })}
@@ -234,23 +236,23 @@ export function SubscriptionsListPage() {
         cell: (item) => {
           const isCopied = copiedId === item.uuid;
           return (
-            <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 font-mono text-footnote text-muted-foreground">
               <span title={item.uuid}>
                 {item.uuid.slice(0, 8)}…{item.uuid.slice(-4)}
               </span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 type="button"
                 onClick={() => handleCopy(item.uuid)}
                 aria-label="کپی شناسه"
-                {...iconAnimationProps()}
-                className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <CheckIcon className="size-3 text-emerald-600" />
+                  <CheckIcon className="text-success" />
                 ) : (
-                  <CopyIcon className="size-3" />
+                  <CopyIcon />
                 )}
-              </button>
+              </Button>
             </div>
           );
         },
@@ -263,7 +265,7 @@ export function SubscriptionsListPage() {
         cell: (item) => (
           <Link
             to={`/users/${item.user_uuid}`}
-            className="font-mono text-xs text-primary hover:underline"
+            className="font-mono text-footnote text-primary hover:underline"
             title={item.user_uuid}
           >
             {item.user_uuid.slice(0, 8)}…{item.user_uuid.slice(-4)}
@@ -276,8 +278,8 @@ export function SubscriptionsListPage() {
           defaultValue: "پلن اشتراکی",
         }),
         cell: (item) => (
-          <div className="space-y-0.5">
-            <span className="block text-xs font-semibold text-foreground">
+          <div className="space-y-1">
+            <span className="block text-footnote font-semibold text-foreground">
               {item.plan_name || "بدون نام"}
             </span>
             <span className="block text-caption text-muted-foreground">
@@ -302,7 +304,7 @@ export function SubscriptionsListPage() {
           defaultValue: "تاریخ شروع",
         }),
         cell: (item) => (
-          <span className="text-xs whitespace-nowrap text-muted-foreground">
+          <span className="text-footnote whitespace-nowrap text-muted-foreground">
             {formatDate(item.started_at)}
           </span>
         ),
@@ -319,7 +321,7 @@ export function SubscriptionsListPage() {
           return (
             <span
               className={cn(
-                "text-xs whitespace-nowrap",
+                "text-footnote whitespace-nowrap",
                 isExpired
                   ? "font-medium text-destructive"
                   : "text-muted-foreground",
@@ -335,17 +337,17 @@ export function SubscriptionsListPage() {
         ...pinnedEndColumn("text-center"),
         header: t("common.actions", { defaultValue: "عملیات" }),
         cell: (item) => (
-          <div className="flex items-center justify-center gap-1.5">
+          <div className="flex items-center justify-center gap-2">
             <Link
               to={`/subscriptions/${item.uuid}`}
               aria-label="مشاهده جزئیات"
               {...iconAnimationProps()}
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
-                "h-8 gap-1.5 px-2.5 text-xs",
+                "h-8 gap-2 px-3 text-footnote",
               )}
             >
-              <EyeIcon className="size-3.5" />
+              <EyeIcon className="size-4" />
               {t("common.details", { defaultValue: "جزئیات" })}
             </Link>
 
@@ -355,9 +357,9 @@ export function SubscriptionsListPage() {
                 size="sm"
                 onClick={() => setDeactivatingSub(item)}
                 aria-label="غیرفعال‌سازی اشتراک"
-                className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
-                <BanIcon className="size-3.5" />
+                <BanIcon className="size-4" />
                 {t("features.subscriptions.actions.deactivate", {
                   defaultValue: "غیرفعال‌سازی",
                 })}
@@ -373,46 +375,32 @@ export function SubscriptionsListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <SparklesIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.subscriptions.menuTitle", {
-              defaultValue: "اشتراک‌ها",
-            })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              {t("features.subscriptions.title", {
-                defaultValue: "مدیریت اشتراک کاربران",
-              })}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("features.subscriptions.description", {
-                defaultValue:
-                  "مشاهده، فعال‌سازی، بررسی وضعیت و تاریخ انقضای اشتراک‌های کاربران",
-              })}
-            </p>
-          </div>
-
+      <PageHeader
+        title={t("features.subscriptions.title", {
+          defaultValue: "مدیریت اشتراک کاربران",
+        })}
+        icon={<SparklesIcon />}
+        hue={AREA_HUES.finance}
+        description={t("features.subscriptions.description", {
+          defaultValue:
+            "مشاهده، فعال‌سازی، بررسی وضعیت و تاریخ انقضای اشتراک‌های کاربران",
+        })}
+        actions={
           <Button
+            variant="tinted"
             onClick={() => setIsActivateOpen(true)}
-            className="cursor-pointer gap-2 shadow-xs"
+            className="shadow-xs"
           >
             <CirclePlusIcon className="size-4" />
             {t("features.subscriptions.actions.activateNew", {
               defaultValue: "فعال‌سازی اشتراک کاربر",
             })}
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Filter and Search Bar */}
-      <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div className="space-y-4 rounded-card glass-flat p-4 shadow-2xs">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {/* Search */}
           <div>
@@ -545,7 +533,7 @@ export function SubscriptionsListPage() {
         {/* Active Filters and Reset */}
         {hasActiveFilters && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-footnote text-muted-foreground">
               {t("features.subscriptions.filters.activeFiltersApplied", {
                 defaultValue: "فیلترها اعمال شده‌اند",
               })}
@@ -554,9 +542,9 @@ export function SubscriptionsListPage() {
               variant="ghost"
               size="sm"
               onClick={resetFilters}
-              className="h-8 cursor-pointer gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
-              <RotateCcwIcon className="size-3.5" />
+              <RotateCcwIcon className="size-4" />
               {t("features.subscriptions.filters.reset", {
                 defaultValue: "پاک کردن همه فیلترها",
               })}
@@ -598,7 +586,7 @@ export function SubscriptionsListPage() {
 
       {/* Manual Activate Subscription Modal */}
       <Dialog open={isActivateOpen} onOpenChange={setIsActivateOpen}>
-        <DialogPopup>
+        <DialogContent size="lg" closeLabel="بستن">
           <form onSubmit={handleActivateSubmit}>
             <DialogHeader>
               <div className="flex items-center gap-2">
@@ -618,10 +606,10 @@ export function SubscriptionsListPage() {
             </DialogHeader>
 
             <div className="space-y-4 py-4">
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label
                   htmlFor="activate-user-uuid"
-                  className="text-xs font-medium text-foreground"
+                  className="text-footnote font-medium text-foreground"
                 >
                   {t("features.subscriptions.activateModal.userUuidLabel", {
                     defaultValue: "شناسه کاربری (User UUID):",
@@ -633,15 +621,15 @@ export function SubscriptionsListPage() {
                   value={activateUserUuid}
                   onChange={(e) => setActivateUserUuid(e.target.value)}
                   dir="ltr"
-                  className="font-mono text-xs"
+                  className="font-mono"
                   required
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label
                   id="activate-plan-label"
-                  className="text-xs font-medium text-foreground"
+                  className="text-footnote font-medium text-foreground"
                 >
                   {t("features.subscriptions.activateModal.planLabel", {
                     defaultValue: "انتخاب پلن اشتراکی:",
@@ -676,18 +664,17 @@ export function SubscriptionsListPage() {
                 variant="outline"
                 onClick={() => setIsActivateOpen(false)}
                 disabled={isActivating}
-                className="cursor-pointer"
               >
                 {t("common.cancel", { defaultValue: "انصراف" })}
               </Button>
               <Button
+                variant="tinted"
                 type="submit"
                 disabled={
                   isActivating ||
                   !activateUserUuid.trim() ||
                   !activatePlanUuid.trim()
                 }
-                className="cursor-pointer gap-2"
               >
                 {isActivating && (
                   <LoaderCircleIcon className="size-4 animate-spin" />
@@ -698,7 +685,7 @@ export function SubscriptionsListPage() {
               </Button>
             </DialogFooter>
           </form>
-        </DialogPopup>
+        </DialogContent>
       </Dialog>
 
       {/* Deactivate Confirm Dialog */}

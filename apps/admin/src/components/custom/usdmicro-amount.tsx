@@ -55,8 +55,8 @@ export function UsdmicroAmount({
     <span
       className={cn(
         hint === "below"
-          ? "inline-flex flex-col gap-0.5"
-          : "inline-flex flex-wrap items-baseline gap-x-1.5",
+          ? "inline-flex flex-col gap-1"
+          : "inline-flex flex-wrap items-baseline gap-x-2",
         className,
       )}
       title={tokenHint(value)}
@@ -95,7 +95,7 @@ export function BalanceChange({
 }) {
   return (
     <span
-      className="inline-flex flex-col gap-0.5 text-xs tabular-nums"
+      className="inline-flex flex-col gap-1 text-footnote tabular-nums"
       title={`${tokenHint(before)} → ${formatTokensFromUsdmicro(after)} توکن`}
     >
       <span className="text-muted-foreground">

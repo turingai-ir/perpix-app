@@ -1,3 +1,4 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router";
 import {
@@ -18,9 +19,14 @@ import {
   DataTable,
   type DataTableColumn,
 } from "@/components/custom/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/hooks";
 import { pinnedEndColumn } from "@/lib/table";
 
@@ -62,7 +68,7 @@ export function AiTaskDetailPage() {
           defaultValue: "شناسه پیام",
         }),
         cell: (item) => (
-          <code className="font-mono text-xs text-muted-foreground">
+          <code className="font-mono text-footnote text-muted-foreground">
             {item.uuid.slice(0, 8)}...
           </code>
         ),
@@ -74,8 +80,8 @@ export function AiTaskDetailPage() {
         }),
         cell: (item) => (
           <Badge
-            variant={item.role === "assistant" ? "default" : "secondary"}
-            className="text-caption"
+            size="sm"
+            variant={item.role === "assistant" ? "info" : "subtle"}
           >
             {item.role}
           </Badge>
@@ -88,7 +94,7 @@ export function AiTaskDetailPage() {
         }),
         cell: (item) => (
           <p
-            className="max-w-md truncate font-mono text-xs"
+            className="max-w-md truncate font-mono text-footnote"
             title={item.message || ""}
           >
             {item.message || "-"}
@@ -101,7 +107,9 @@ export function AiTaskDetailPage() {
           defaultValue: "وضعیت",
         }),
         cell: (item) => (
-          <span className="text-xs font-medium">{item.task_status || "-"}</span>
+          <span className="text-footnote font-medium">
+            {item.task_status || "-"}
+          </span>
         ),
       },
       {
@@ -110,7 +118,7 @@ export function AiTaskDetailPage() {
           defaultValue: "زمان ارسال",
         }),
         cell: (item) => (
-          <span className="text-xs text-muted-foreground" dir="ltr">
+          <span className="text-footnote text-muted-foreground" dir="ltr">
             {new Date(item.created_at).toLocaleString("fa-IR")}
           </span>
         ),
@@ -124,7 +132,7 @@ export function AiTaskDetailPage() {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 gap-1 text-xs"
+
               onClick={() => handleOpenResultDialog(item)}
             >
               <SearchIcon className="size-3" />
@@ -142,6 +150,8 @@ export function AiTaskDetailPage() {
   return (
     <>
       <DetailPageLayout
+        icon={<BotIcon />}
+        hue={AREA_HUES.ai}
         breadcrumbs={[
           {
             label: t("features.ai.tasks.menuTitle", {
@@ -170,8 +180,8 @@ export function AiTaskDetailPage() {
         <div className="space-y-6">
           {/* Overview Card */}
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base font-bold">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
                 <BotIcon className="size-4 text-primary" />
                 {t("features.ai.tasks.overview", {
                   defaultValue: "مشخصات وظیفه",
@@ -181,15 +191,15 @@ export function AiTaskDetailPage() {
             <CardContent>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <UserIcon className="size-3.5" />
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+                    <UserIcon className="size-4" />
                     {t("features.ai.tasks.user", { defaultValue: "کاربر" })}
                   </span>
                   <div>
                     {task?.user_uuid ? (
                       <Link
                         to={`/users/${task.user_uuid}`}
-                        className="font-mono text-xs font-medium break-all text-primary hover:underline"
+                        className="font-mono text-footnote font-medium break-all text-primary hover:underline"
                       >
                         {task.user_uuid}
                       </Link>
@@ -200,25 +210,25 @@ export function AiTaskDetailPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <BotIcon className="size-3.5" />
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+                    <BotIcon className="size-4" />
                     {t("features.ai.tasks.type", {
                       defaultValue: "نوع پردازش",
                     })}
                   </span>
-                  <div className="text-xs font-semibold">
+                  <div className="text-footnote font-semibold">
                     {task?.task_type || "-"}
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <CalendarIcon className="size-3.5" />
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+                    <CalendarIcon className="size-4" />
                     {t("features.ai.tasks.createdAt", {
                       defaultValue: "تاریخ ثبت",
                     })}
                   </span>
-                  <div className="text-xs" dir="ltr">
+                  <div className="text-footnote" dir="ltr">
                     {task?.created_at
                       ? new Date(task.created_at).toLocaleString("fa-IR")
                       : "-"}
@@ -226,13 +236,13 @@ export function AiTaskDetailPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <CalendarIcon className="size-3.5" />
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+                    <CalendarIcon className="size-4" />
                     {t("features.ai.tasks.updatedAt", {
                       defaultValue: "آخرین بروزرسانی",
                     })}
                   </span>
-                  <div className="text-xs" dir="ltr">
+                  <div className="text-footnote" dir="ltr">
                     {task?.updated_at
                       ? new Date(task.updated_at).toLocaleString("fa-IR")
                       : "-"}
@@ -244,7 +254,7 @@ export function AiTaskDetailPage() {
 
           {/* Messages List */}
           <div className="space-y-3">
-            <h2 className="flex items-center gap-2 text-base font-bold">
+            <h2 className="flex items-center gap-2 text-headline font-bold">
               <MessageSquareIcon className="size-4 text-primary" />
               {t("features.ai.tasks.messagesList", {
                 defaultValue: "پیام‌های این وظیفه",

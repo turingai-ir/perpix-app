@@ -1,6 +1,7 @@
+import { AREA_HUES } from "@/lib/area-hues";
+import { Button } from "@perpix/ui/components/button";
 import { useState } from "react";
 import { useParams, Link } from "react-router";
-import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   CreditCardIcon,
   UserIcon,
@@ -18,8 +19,13 @@ import {
 } from "@animateicons/react/lucide";
 import { usePaymentDetail } from "../hooks/use-payment-detail";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@perpix/ui/components/card";
+import { Badge } from "@perpix/ui/components/badge";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
 
@@ -61,7 +67,7 @@ export function PaymentDetailPage() {
     switch (status) {
       case "SUCCEEDED":
         return (
-          <Badge variant="success" className="gap-1">
+          <Badge size="sm" variant="success">
             <CircleCheckIcon className="size-3" />
             {t("features.finance.payments.statusLabels.SUCCEEDED", {
               defaultValue: "پرداخت موفق",
@@ -70,7 +76,7 @@ export function PaymentDetailPage() {
         );
       case "FAILED":
         return (
-          <Badge variant="destructive" className="gap-1">
+          <Badge size="sm" variant="destructive">
             <CircleXIcon className="size-3" />
             {t("features.finance.payments.statusLabels.FAILED", {
               defaultValue: "پرداخت ناموفق",
@@ -80,7 +86,7 @@ export function PaymentDetailPage() {
       case "PENDING":
       case "PROCESSING":
         return (
-          <Badge variant="warning" className="gap-1">
+          <Badge size="sm" variant="warning">
             <ClockIcon className="size-3" />
             {t(`features.finance.payments.statusLabels.${status}`, {
               defaultValue:
@@ -90,7 +96,7 @@ export function PaymentDetailPage() {
         );
       case "REQUIRES_REVIEW":
         return (
-          <Badge variant="default" className="gap-1 bg-purple-600 text-white">
+          <Badge size="sm" variant="info">
             <TriangleAlertIcon className="size-3" />
             {t("features.finance.payments.statusLabels.REQUIRES_REVIEW", {
               defaultValue: "نیازمند بررسی",
@@ -99,7 +105,7 @@ export function PaymentDetailPage() {
         );
       default:
         return (
-          <Badge variant="muted">
+          <Badge size="sm" variant="default">
             {t(`features.finance.payments.statusLabels.${status}`, {
               defaultValue: status,
             })}
@@ -110,6 +116,8 @@ export function PaymentDetailPage() {
 
   return (
     <DetailPageLayout
+      icon={<CreditCardIcon />}
+      hue={AREA_HUES.finance}
       breadcrumbs={[
         {
           label: t("features.finance.menuTitle", { defaultValue: "مالی" }),
@@ -130,7 +138,6 @@ export function PaymentDetailPage() {
       })}
       title={
         <div className="flex items-center gap-2">
-          <CreditCardIcon className="size-6 text-primary" />
           <span>
             {t("features.finance.payments.detailTitle", {
               defaultValue: "جزئیات تراکنش پرداخت",
@@ -149,7 +156,7 @@ export function PaymentDetailPage() {
         payment && (
           <div className="flex flex-wrap items-center gap-2">
             {renderStatusBadge(payment.financial_status)}
-            <Badge variant="secondary">
+            <Badge size="sm" variant="subtle">
               {t(
                 `features.finance.payments.targetLabels.${payment.target_type}`,
                 {
@@ -162,7 +169,7 @@ export function PaymentDetailPage() {
                 },
               )}
             </Badge>
-            <Badge variant="outline">
+            <Badge size="sm" variant="outline">
               {t(
                 `features.finance.payments.fulfillmentLabels.${payment.fulfillment_status}`,
                 {
@@ -177,26 +184,26 @@ export function PaymentDetailPage() {
       {payment && (
         <div className="space-y-6">
           <Card>
-            <CardHeader className="border-b border-border/60 pb-4">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
                 <ReceiptIcon className="size-4 text-primary" />
                 {t("features.finance.payments.infoCardTitle", {
                   defaultValue: "اطلاعات مالی و بانکی",
                 })}
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6">
+            <CardContent>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {/* Total IRR */}
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-footnote text-muted-foreground">
                     {t("features.finance.payments.totalIrr", {
                       defaultValue: "مبلغ نهایی (ریال)",
                     })}
                   </span>
-                  <p className="text-lg font-bold text-foreground tabular-nums">
+                  <p className="text-title-3 font-bold text-foreground tabular-nums">
                     {faNumber(payment.total_irr)}{" "}
-                    <span className="text-xs font-normal text-muted-foreground">
+                    <span className="text-footnote font-normal text-muted-foreground">
                       {t("common.rial", { defaultValue: "ریال" })}
                     </span>
                   </p>
@@ -204,7 +211,7 @@ export function PaymentDetailPage() {
 
                 {/* Total USDmicro */}
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <DollarSignIcon className="size-3" />
                     {t("features.finance.payments.totalUsdmicro", {
                       defaultValue: "معادل (میکرودلار)",
@@ -213,14 +220,14 @@ export function PaymentDetailPage() {
                   <p>
                     <UsdmicroAmount
                       value={payment.total_usdmicro}
-                      amountClassName="text-foreground text-lg font-bold"
+                      amountClassName="text-foreground text-title-3 font-bold"
                     />
                   </p>
                 </div>
 
                 {/* UserIcon Link */}
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <UserIcon className="size-3" />
                     {t("features.finance.payments.user", {
                       defaultValue: "کاربر پرداخت‌کننده",
@@ -229,36 +236,36 @@ export function PaymentDetailPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       to={`/users/${payment.user_uuid}`}
-                      className="font-mono text-sm text-primary hover:underline"
+                      className="font-mono text-body text-primary hover:underline"
                     >
                       {payment.user_uuid.slice(0, 8)}…
                       {payment.user_uuid.slice(-4)}
                     </Link>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       type="button"
                       onClick={() => handleCopy("user_uuid", payment.user_uuid)}
                       aria-label="کپی شناسه کاربر"
-                      {...iconAnimationProps()}
-                      className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (
-                        <CheckIcon className="size-3 text-emerald-600" />
+                        <CheckIcon className="text-success" />
                       ) : (
-                        <CopyIcon className="size-3" />
+                        <CopyIcon />
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 {/* Target Type */}
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <TagIcon className="size-3" />
                     {t("features.finance.payments.targetType", {
                       defaultValue: "هدف پرداخت",
                     })}
                   </span>
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-body font-medium text-foreground">
                     {t(
                       `features.finance.payments.targetLabels.${payment.target_type}`,
                       {
@@ -270,14 +277,14 @@ export function PaymentDetailPage() {
 
                 {/* Target ID */}
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-footnote text-muted-foreground">
                     {t("features.finance.payments.targetId", {
                       defaultValue: "شناسه هدف (Target ID)",
                     })}
                   </span>
                   <p
                     dir="ltr"
-                    className="min-w-0 truncate text-start font-mono text-xs text-muted-foreground"
+                    className="min-w-0 truncate text-start font-mono text-footnote text-muted-foreground"
                   >
                     {payment.target_id}
                   </p>
@@ -285,7 +292,7 @@ export function PaymentDetailPage() {
 
                 {/* Payment UUID */}
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <KeyRoundIcon className="size-3" />
                     {t("features.finance.payments.paymentUuid", {
                       defaultValue: "شناسه پرداخت (UUID)",
@@ -294,48 +301,48 @@ export function PaymentDetailPage() {
                   <div className="flex items-center gap-2">
                     <p
                       dir="ltr"
-                      className="min-w-0 truncate font-mono text-xs text-muted-foreground"
+                      className="min-w-0 truncate font-mono text-footnote text-muted-foreground"
                     >
                       {payment.uuid}
                     </p>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       type="button"
                       onClick={() => handleCopy("uuid", payment.uuid)}
                       aria-label="کپی شناسه پرداخت"
-                      {...iconAnimationProps()}
-                      className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "uuid" ? (
-                        <CheckIcon className="size-3 text-emerald-600" />
+                        <CheckIcon className="text-success" />
                       ) : (
-                        <CopyIcon className="size-3" />
+                        <CopyIcon />
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 {/* Created At */}
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <CalendarIcon className="size-3" />
                     {t("features.finance.payments.createdAt", {
                       defaultValue: "تاریخ ایجاد تراکنش",
                     })}
                   </span>
-                  <p className="text-sm text-foreground">
+                  <p className="text-body text-foreground">
                     {formatDate(payment.created_at)}
                   </p>
                 </div>
 
                 {/* Expires At */}
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <ClockIcon className="size-3" />
                     {t("features.finance.payments.expiresAt", {
                       defaultValue: "مهلت انقضای تراکنش",
                     })}
                   </span>
-                  <p className="text-sm text-foreground">
+                  <p className="text-body text-foreground">
                     {formatDate(payment.expires_at)}
                   </p>
                 </div>

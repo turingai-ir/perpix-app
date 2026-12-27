@@ -1,6 +1,6 @@
 import { RotateCcwIcon } from "@animateicons/react/lucide";
 import { SearchInput } from "@/components/custom/search-input";
-import { Button } from "@/components/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { aiRegistryModelOwnerEnumValues } from "@/services/api/api";
@@ -37,7 +37,7 @@ export function AiModelsFilters({
 }: AiModelsFiltersProps) {
   const { t } = useAppTranslate();
   return (
-    <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+    <div className="space-y-3 rounded-card glass-flat p-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
           <SearchInput
@@ -163,7 +163,7 @@ export function AiModelsFilters({
       </div>
 
       {hasActiveFilters && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
           <span className="text-muted-foreground">
             {t("common.filtersApplied", {
               defaultValue: "فیلترها اعمال شده‌اند",
@@ -173,9 +173,9 @@ export function AiModelsFilters({
             variant="ghost"
             size="sm"
             onClick={onReset}
-            className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground"
           >
-            <RotateCcwIcon className="size-3.5" />
+            <RotateCcwIcon className="size-4" />
             {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
           </Button>
         </div>

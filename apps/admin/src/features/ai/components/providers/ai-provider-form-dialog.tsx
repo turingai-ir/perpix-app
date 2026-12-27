@@ -12,9 +12,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@perpix/ui/components/dialog";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAiProviderActions } from "../../hooks/use-ai-provider-actions";
 import { useAiProviderDetail } from "../../hooks/use-ai-provider-detail";
@@ -22,7 +22,7 @@ import { parseJsonObject, stringifyJsonObject } from "../../model/json-object";
 import { JsonObjectField } from "../json-object-field";
 import { useAppTranslate } from "@/hooks";
 import { tokenHint } from "@/utils/usdmicro";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@perpix/ui/components/badge";
 import { providerAvailability } from "../../model/provider-availability";
 import type {
   AiRegistryProviderDetail,
@@ -232,22 +232,24 @@ function AiProviderFormContent({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 py-2 text-sm">
+    <form onSubmit={handleSubmit} className="space-y-4 py-2 text-body">
       {isEditing && (
         <div
           className={
             initialProvider?.unavailable_reason
-              ? "space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3"
-              : "space-y-2 rounded-lg border p-3"
+              ? "space-y-2 rounded-control border border-warning/30 bg-warning/10 p-3"
+              : "space-y-2 rounded-control border p-3"
           }
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-foreground">
+            <span className="text-footnote font-semibold text-foreground">
               {t("features.ai.providers.columns.availability", {
                 defaultValue: "وضعیت مسیردهی",
               })}
             </span>
-            <Badge variant={availability.variant}>{availability.label}</Badge>
+            <Badge size="sm" variant={availability.variant}>
+              {availability.label}
+            </Badge>
           </div>
           <p className="text-caption leading-5 text-muted-foreground">
             {availability.hint}
@@ -257,7 +259,7 @@ function AiProviderFormContent({
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 text-xs"
+
               disabled={isSubmitting}
               onClick={() => void handleReenable()}
             >
@@ -273,7 +275,7 @@ function AiProviderFormContent({
         <div>
           <label
             id="ai-provider-name-label"
-            className="mb-1 block text-xs font-semibold text-foreground"
+            className="mb-1 block text-footnote font-semibold text-foreground"
           >
             {t("features.ai.providers.name", {
               defaultValue: "نوع سرویس‌دهنده",
@@ -295,7 +297,7 @@ function AiProviderFormContent({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold text-foreground">
+          <label className="mb-1 block text-footnote font-semibold text-foreground">
             {t("features.ai.providers.displayName", {
               defaultValue: "نام نمایشی",
             })}
@@ -309,7 +311,7 @@ function AiProviderFormContent({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold text-foreground">
+        <label className="mb-1 block text-footnote font-semibold text-foreground">
           {t("features.ai.providers.baseApiUrl", {
             defaultValue: "آدرس Base API URL (اختیاری)",
           })}
@@ -323,7 +325,7 @@ function AiProviderFormContent({
       </div>
 
       <div className="space-y-2">
-        <label className="block text-xs font-semibold text-foreground">
+        <label className="block text-footnote font-semibold text-foreground">
           {multiKey
             ? t("features.ai.providers.apiKeys", {
                 defaultValue: "کلیدهای دسترسی (API Key)",
@@ -347,7 +349,7 @@ function AiProviderFormContent({
           return (
             <div
               key={key.rowId}
-              className="space-y-2 rounded-lg border p-2"
+              className="space-y-2 rounded-control border p-2"
               data-testid="provider-key-row"
             >
               <div className="flex items-center justify-between gap-2">
@@ -357,6 +359,7 @@ function AiProviderFormContent({
                 <div className="flex items-center gap-1">
                   {key.id && (
                     <Badge
+                      size="sm"
                       variant={keyAvailability.variant}
                       title={keyAvailability.hint}
                     >
@@ -374,7 +377,7 @@ function AiProviderFormContent({
                         aria-label="انتقال به بالا"
                         onClick={() => moveKey(index, -1)}
                       >
-                        <ArrowUpIcon className="size-3.5" />
+                        <ArrowUpIcon className="size-4" />
                       </Button>
                       <Button
                         type="button"
@@ -385,7 +388,7 @@ function AiProviderFormContent({
                         aria-label="انتقال به پایین"
                         onClick={() => moveKey(index, 1)}
                       >
-                        <ArrowDownIcon className="size-3.5" />
+                        <ArrowDownIcon className="size-4" />
                       </Button>
                       <Button
                         type="button"
@@ -395,7 +398,7 @@ function AiProviderFormContent({
                         aria-label="حذف کلید"
                         onClick={() => removeKey(key.rowId)}
                       >
-                        <Trash2Icon className="size-3.5" />
+                        <Trash2Icon className="size-4" />
                       </Button>
                     </>
                   )}
@@ -433,10 +436,10 @@ function AiProviderFormContent({
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 gap-1 text-xs"
+
             onClick={addKey}
           >
-            <PlusIcon className="size-3.5" />
+            <PlusIcon className="size-4" />
             افزودن کلید
           </Button>
         )}
@@ -444,7 +447,7 @@ function AiProviderFormContent({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-semibold text-foreground">
+          <label className="mb-1 block text-footnote font-semibold text-foreground">
             {t("features.ai.providers.rateLimit", {
               defaultValue: "سقف درخواست در دقیقه (Rate Limit)",
             })}
@@ -459,7 +462,7 @@ function AiProviderFormContent({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold text-foreground">
+          <label className="mb-1 block text-footnote font-semibold text-foreground">
             {t("features.ai.providers.costMicro", {
               defaultValue: "ارزش هر واحد به میکرودلار (usdmicro)",
             })}
@@ -498,8 +501,8 @@ function AiProviderFormContent({
         </div>
       </div>
 
-      <details className="rounded-lg border p-3">
-        <summary className="cursor-pointer text-xs font-semibold">
+      <details className="rounded-control border p-3">
+        <summary className="cursor-pointer text-footnote font-semibold">
           تنظیمات پیشرفته (meta)
         </summary>
         <div className="pt-3">
@@ -514,11 +517,12 @@ function AiProviderFormContent({
         </div>
       </details>
 
-      <DialogFooter className="gap-2 pt-4">
+      <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t("common.cancel", { defaultValue: "انصراف" })}
         </Button>
         <Button
+          variant="tinted"
           type="submit"
           disabled={isSubmitting || !meta.ok || !costIsValid}
         >
@@ -548,7 +552,7 @@ export function AiProviderFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
+      <DialogContent size="lg" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle>
             {isEditing
@@ -583,7 +587,7 @@ export function AiProviderFormDialog({
           />
         )}
         {open && isEditing && !provider && (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <p className="py-6 text-center text-body text-muted-foreground">
             {error
               ? t("features.ai.providers.loadError", {
                   defaultValue:

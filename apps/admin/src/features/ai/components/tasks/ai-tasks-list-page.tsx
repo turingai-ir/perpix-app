@@ -1,5 +1,7 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
 import { APP_ROUTES_KEY } from "@/router/routes";
@@ -25,10 +27,15 @@ import {
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
 import type { AdminSort, AiTaskTypeEnum } from "../../model/types";
@@ -77,8 +84,9 @@ export function AiTasksListPage() {
       case "TEXT":
         return (
           <Badge
+            size="sm"
             variant="outline"
-            className="gap-1 border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400"
+            className="border-info/30 bg-info/10 text-info"
           >
             <FileTextIcon className="size-3" />
             متن (Text)
@@ -87,8 +95,9 @@ export function AiTasksListPage() {
       case "IMAGE":
         return (
           <Badge
+            size="sm"
             variant="outline"
-            className="gap-1 border-purple-500/30 bg-purple-500/10 text-purple-600 dark:text-purple-400"
+            className="border-primary/30 bg-primary/10 text-primary"
           >
             <ImageIcon className="size-3" />
             تصویر (Image)
@@ -97,8 +106,9 @@ export function AiTasksListPage() {
       case "AUDIO":
         return (
           <Badge
+            size="sm"
             variant="outline"
-            className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+            className="border-success/30 bg-success/10 text-success"
           >
             <MusicIcon className="size-3" />
             صدا (Audio)
@@ -107,15 +117,20 @@ export function AiTasksListPage() {
       case "VIDEO":
         return (
           <Badge
+            size="sm"
             variant="outline"
-            className="gap-1 border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+            className="border-destructive/30 bg-destructive/10 text-destructive"
           >
             <VideoIcon className="size-3" />
             ویدیو (VideoIcon)
           </Badge>
         );
       default:
-        return <Badge variant="secondary">{type || "سایر"}</Badge>;
+        return (
+          <Badge size="sm" variant="subtle">
+            {type || "سایر"}
+          </Badge>
+        );
     }
   };
 
@@ -127,10 +142,10 @@ export function AiTasksListPage() {
           defaultValue: "شناسه وظیفه",
         }),
         cell: (item) => (
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             <Link
               to={`/ai/tasks/${item.uuid}`}
-              className="font-mono text-xs font-semibold text-primary hover:underline"
+              className="font-mono text-footnote font-semibold text-primary hover:underline"
             >
               {item.uuid}
             </Link>
@@ -152,7 +167,7 @@ export function AiTasksListPage() {
         cell: (item) => (
           <Link
             to={`/users/${item.user_uuid}`}
-            className="font-mono text-xs text-muted-foreground hover:text-foreground"
+            className="font-mono text-footnote text-muted-foreground hover:text-foreground"
           >
             {item.user_uuid.slice(0, 8)}...
           </Link>
@@ -164,7 +179,7 @@ export function AiTasksListPage() {
           defaultValue: "تاریخ ثبت",
         }),
         cell: (item) => (
-          <span className="text-xs text-muted-foreground" dir="ltr">
+          <span className="text-footnote text-muted-foreground" dir="ltr">
             {new Date(item.created_at).toLocaleString("fa-IR")}
           </span>
         ),
@@ -175,7 +190,7 @@ export function AiTasksListPage() {
           defaultValue: "آخرین بروزرسانی",
         }),
         cell: (item) => (
-          <span className="text-xs text-muted-foreground" dir="ltr">
+          <span className="text-footnote text-muted-foreground" dir="ltr">
             {new Date(item.updated_at).toLocaleString("fa-IR")}
           </span>
         ),
@@ -191,10 +206,10 @@ export function AiTasksListPage() {
               {...iconAnimationProps()}
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
-                "h-8 gap-1 text-xs",
+                "h-8 gap-1 text-footnote",
               )}
             >
-              <ExternalLinkIcon className="size-3.5" />
+              <ExternalLinkIcon className="size-4" />
               {t("common.details", { defaultValue: "جزئیات" })}
             </Link>
           </div>
@@ -214,50 +229,34 @@ export function AiTasksListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <BotIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.ai.tasks.menuTitle", {
-              defaultValue: "وظایف هوش مصنوعی",
-            })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {t("features.ai.tasks.pageTitle", {
-                defaultValue: "مدیریت وظایف هوش مصنوعی",
-              })}
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              {t("features.ai.tasks.pageDesc", {
-                defaultValue:
-                  "مشاهده و بررسی صف وظایف پردازشی کاربران، پیام‌ها و گزارش‌های روزانه",
-              })}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title={t("features.ai.tasks.pageTitle", {
+          defaultValue: "مدیریت وظایف هوش مصنوعی",
+        })}
+        icon={<BotIcon />}
+        hue={AREA_HUES.ai}
+        description={t("features.ai.tasks.pageDesc", {
+          defaultValue:
+            "مشاهده و بررسی صف وظایف پردازشی کاربران، پیام‌ها و گزارش‌های روزانه",
+        })}
+      />
 
       {/* Tabs */}
-      <div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-1 sm:w-fit">
+      <div className="flex w-full flex-wrap items-center gap-2 rounded-card glass-flat p-1 sm:w-fit">
         <Button
-          variant={activeTab === "list" ? "default" : "ghost"}
+          variant="ghost"
+          aria-pressed={activeTab === "list"}
           size="sm"
           onClick={() => setActiveTab("list")}
-          className="cursor-pointer gap-2"
         >
           <ListFilterIcon className="size-4" />
           {t("features.ai.tasks.tabs.list", { defaultValue: "لیست وظایف" })}
         </Button>
         <Button
-          variant={activeTab === "reports" ? "default" : "ghost"}
+          variant="ghost"
+          aria-pressed={activeTab === "reports"}
           size="sm"
           onClick={() => setActiveTab("reports")}
-          className="cursor-pointer gap-2"
         >
           <ChartNoAxesColumnIcon className="size-4" />
           {t("features.ai.tasks.tabs.reports", {
@@ -269,7 +268,7 @@ export function AiTasksListPage() {
       {activeTab === "list" && (
         <div className="space-y-4">
           {/* Filters Bar */}
-          <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+          <div className="space-y-3 rounded-card glass-flat p-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="sm:col-span-2">
                 <SearchInput
@@ -316,7 +315,9 @@ export function AiTasksListPage() {
                   options={[
                     {
                       value: "-created_at",
-                      label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                      label: t("common.sortNewest", {
+                        defaultValue: "جدیدترین",
+                      }),
                     },
                     {
                       value: "created_at",
@@ -331,7 +332,7 @@ export function AiTasksListPage() {
             </div>
 
             {hasActiveFilters && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
                 <span className="text-muted-foreground">
                   {t("common.filtersApplied", {
                     defaultValue: "فیلترها اعمال شده‌اند",
@@ -341,9 +342,9 @@ export function AiTasksListPage() {
                   variant="ghost"
                   size="sm"
                   onClick={resetFilters}
-                  className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground"
                 >
-                  <RotateCcwIcon className="size-3.5" />
+                  <RotateCcwIcon className="size-4" />
                   {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
                 </Button>
               </div>
@@ -390,7 +391,7 @@ export function AiTasksListPage() {
             {/* Types Report */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-bold">
+                <CardTitle>
                   {t("features.ai.tasks.reports.typesTitle", {
                     defaultValue: "توزیع وظایف بر اساس نوع محتوا",
                   })}
@@ -398,11 +399,11 @@ export function AiTasksListPage() {
               </CardHeader>
               <CardContent>
                 {isReportsLoading ? (
-                  <div className="py-6 text-center text-sm text-muted-foreground">
+                  <div className="py-6 text-center text-body text-muted-foreground">
                     در حال دریافت آمار...
                   </div>
                 ) : typesReport.length === 0 ? (
-                  <div className="py-6 text-center text-sm text-muted-foreground">
+                  <div className="py-6 text-center text-body text-muted-foreground">
                     داده‌ای برای نمایش موجود نیست.
                   </div>
                 ) : (
@@ -411,12 +412,12 @@ export function AiTasksListPage() {
                       (b: { key?: string; count: number }, idx: number) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between rounded-lg border p-3"
+                          className="flex items-center justify-between rounded-control border p-3"
                         >
                           <div className="flex items-center gap-2">
                             {renderTaskTypeBadge(b.key || "")}
                           </div>
-                          <span className="font-mono text-sm font-bold">
+                          <span className="font-mono text-body font-bold">
                             {b.count.toLocaleString("fa-IR")} مورد
                           </span>
                         </div>
@@ -430,7 +431,7 @@ export function AiTasksListPage() {
             {/* Daily Report */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-bold">
+                <CardTitle>
                   {t("features.ai.tasks.reports.dailyTitle", {
                     defaultValue: "روند روزانه ثبت وظایف",
                   })}
@@ -438,11 +439,11 @@ export function AiTasksListPage() {
               </CardHeader>
               <CardContent>
                 {isReportsLoading ? (
-                  <div className="py-6 text-center text-sm text-muted-foreground">
+                  <div className="py-6 text-center text-body text-muted-foreground">
                     در حال دریافت آمار...
                   </div>
                 ) : dailyReport.length === 0 ? (
-                  <div className="py-6 text-center text-sm text-muted-foreground">
+                  <div className="py-6 text-center text-body text-muted-foreground">
                     داده‌ای برای نمایش موجود نیست.
                   </div>
                 ) : (
@@ -453,7 +454,7 @@ export function AiTasksListPage() {
                         (b: { key?: string; count: number }, idx: number) => (
                           <div
                             key={idx}
-                            className="flex items-center justify-between rounded-lg border p-2.5 text-xs"
+                            className="flex items-center justify-between rounded-control border p-3 text-footnote"
                           >
                             <span
                               className="font-mono text-muted-foreground"

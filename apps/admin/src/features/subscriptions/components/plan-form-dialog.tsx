@@ -1,17 +1,18 @@
+import { Textarea } from "@perpix/ui/components/textarea";
 import { useState } from "react";
 import { SparklesIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 import { AllowedModelsPicker } from "./allowed-models-picker";
 import { useSubscriptionActions } from "../hooks/use-subscription-actions";
 import {
   Dialog,
-  DialogPopup,
+  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@perpix/ui/components/dialog";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroInputHint } from "@/components/custom/usdmicro-amount";
 import { parseUsdmicro } from "@/utils/usdmicro";
@@ -232,8 +233,8 @@ function PlanFormContent({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 py-2">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">
+        <div className="space-y-2">
+          <label className="text-footnote font-semibold text-foreground">
             {t("features.subscriptions.plans.fields.name", {
               defaultValue: "نام سیستمی پلن",
             })}{" "}
@@ -249,8 +250,8 @@ function PlanFormContent({
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">
+        <div className="space-y-2">
+          <label className="text-footnote font-semibold text-foreground">
             {t("features.subscriptions.plans.fields.displayName", {
               defaultValue: "نام نمایشی پلن",
             })}
@@ -263,8 +264,8 @@ function PlanFormContent({
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-foreground">
+      <div className="space-y-2">
+        <label className="text-footnote font-semibold text-foreground">
           {t("features.subscriptions.plans.fields.description", {
             defaultValue: "توضیحات پلن",
           })}
@@ -277,8 +278,8 @@ function PlanFormContent({
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">
+        <div className="space-y-2">
+          <label className="text-footnote font-semibold text-foreground">
             {t("features.subscriptions.plans.fields.durationDays", {
               defaultValue: "مدت اعتبار (روز)",
             })}{" "}
@@ -302,10 +303,10 @@ function PlanFormContent({
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <span
             id="plan-kind-label"
-            className="block text-xs font-semibold text-foreground"
+            className="block text-footnote font-semibold text-foreground"
           >
             نوع اشتراک
           </span>
@@ -324,8 +325,8 @@ function PlanFormContent({
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">
+        <div className="space-y-2">
+          <label className="text-footnote font-semibold text-foreground">
             {t("features.subscriptions.plans.fields.giftAmountUsd", {
               defaultValue: "مبلغ شارژ اولیهٔ کیف پول (میکرودلار)",
             })}
@@ -339,8 +340,8 @@ function PlanFormContent({
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">
+        <div className="space-y-2">
+          <label className="text-footnote font-semibold text-foreground">
             {t("features.subscriptions.plans.fields.basePriceUsd", {
               defaultValue: "قیمت پایه (میکرودلار)",
             })}
@@ -352,8 +353,8 @@ function PlanFormContent({
           <UsdmicroInputHint value={basePriceUsdmicro} />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">
+        <div className="space-y-2">
+          <label className="text-footnote font-semibold text-foreground">
             {t("features.subscriptions.plans.fields.discountedPriceUsd", {
               defaultValue: "قیمت با تخفیف (میکرودلار)",
             })}
@@ -366,8 +367,8 @@ function PlanFormContent({
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-foreground">
+      <div className="space-y-2">
+        <label className="text-footnote font-semibold text-foreground">
           {t("features.subscriptions.plans.fields.scopes", {
             defaultValue: "دسترسی‌ها (با کاما جدا کنید)",
           })}
@@ -378,7 +379,7 @@ function PlanFormContent({
           placeholder="ai:chat, ai:image"
           dir="ltr"
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-footnote text-muted-foreground">
           {t("features.subscriptions.plans.hints.scopes", {
             defaultValue:
               "این دسترسی‌ها فقط برای ورود از مرورگر اعمال می‌شود. کلیدهای API با کیف پول کار می‌کنند و به اشتراک نیاز ندارند.",
@@ -387,14 +388,13 @@ function PlanFormContent({
       </div>
 
       {isDefault && kind === "core" && (
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">
+        <div className="space-y-2">
+          <label className="text-footnote font-semibold text-foreground">
             {t("features.subscriptions.plans.fields.allowedModels", {
               defaultValue: "مدل‌های مجاز کاربر رایگان (با کاما جدا کنید)",
             })}
           </label>
-          <textarea
-            className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          <Textarea
             rows={3}
             value={allowedModelsStr}
             onChange={(e) => setAllowedModelsStr(e.target.value)}
@@ -405,7 +405,7 @@ function PlanFormContent({
             selected={parseModelNames(allowedModelsStr)}
             onChange={(names) => setAllowedModelsStr(names.join(", "))}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-footnote text-muted-foreground">
             {t("features.subscriptions.plans.hints.allowedModels", {
               defaultValue:
                 "کاربران بدون اشتراک و کاربران API فقط به این مدل‌ها دسترسی دارند. مدل رونویسی استودیو و مدل‌های تصویر و ویدیو را هم اینجا اضافه کنید و مطمئن شوید قیمت دارند.",
@@ -414,14 +414,14 @@ function PlanFormContent({
         </div>
       )}
 
-      <section className="space-y-3 rounded-lg border border-border p-3">
+      <section className="space-y-3 rounded-control border border-border p-3">
         <div>
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="text-body font-bold text-foreground">
             {t("features.subscriptions.plans.settings.title", {
               defaultValue: "تنظیمات",
             })}
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-footnote text-muted-foreground">
             {t("features.subscriptions.plans.settings.description", {
               defaultValue:
                 "محدودیت‌ها و امکانات هر بخش از محصول برای کاربران این پلن.",
@@ -429,14 +429,14 @@ function PlanFormContent({
           </p>
         </div>
 
-        <div className="space-y-3 rounded-md bg-muted/30 p-3">
-          <h4 className="text-xs font-bold text-foreground">
+        <div className="space-y-3 rounded-control bg-muted/30 p-3">
+          <h4 className="text-footnote font-bold text-foreground">
             {t("features.subscriptions.plans.settings.studio.title", {
               defaultValue: "استودیو",
             })}
           </h4>
 
-          <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+          <label className="flex cursor-pointer items-center gap-2 text-footnote font-medium">
             <Checkbox
               size="sm"
               checked={hasStudioScopes(parseScopes(scopesStr))}
@@ -455,18 +455,18 @@ function PlanFormContent({
               })}
             </span>
           </label>
-          <p className="text-xs text-muted-foreground" dir="ltr">
+          <p className="text-footnote text-muted-foreground" dir="ltr">
             studio:read, studio:write
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-footnote text-muted-foreground">
             {t("features.subscriptions.plans.settings.studio.apiNote", {
               defaultValue:
                 "این محدودیت‌ها برای استفاده داخل برنامه است. فراخوانی از طریق API با کیف پول انجام می‌شود (۵۰ رونویسی در روز، حداکثر ۳۰ دقیقه برای هر فایل).",
             })}
           </p>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+          <div className="space-y-2">
+            <label className="text-footnote font-semibold text-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.exportMaxMinutes",
                 {
@@ -482,7 +482,7 @@ function PlanFormContent({
               onChange={(e) => setExportMaxMinutes(e.target.value)}
               dir="ltr"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.exportMaxMinutesHint",
                 {
@@ -493,8 +493,8 @@ function PlanFormContent({
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+          <div className="space-y-2">
+            <label className="text-footnote font-semibold text-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.exportDailyLimit",
                 {
@@ -510,7 +510,7 @@ function PlanFormContent({
               onChange={(e) => setExportDailyLimit(e.target.value)}
               dir="ltr"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.exportDailyLimitHint",
                 {
@@ -521,8 +521,8 @@ function PlanFormContent({
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+          <div className="space-y-2">
+            <label className="text-footnote font-semibold text-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.captionPresetLimit",
                 {
@@ -538,7 +538,7 @@ function PlanFormContent({
               onChange={(e) => setCaptionPresetLimit(e.target.value)}
               dir="ltr"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.captionPresetLimitHint",
                 {
@@ -549,8 +549,8 @@ function PlanFormContent({
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+          <div className="space-y-2">
+            <label className="text-footnote font-semibold text-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptDailyLimit",
                 {
@@ -566,7 +566,7 @@ function PlanFormContent({
               onChange={(e) => setTranscriptDailyLimit(e.target.value)}
               dir="ltr"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptDailyLimitHint",
                 {
@@ -577,8 +577,8 @@ function PlanFormContent({
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+          <div className="space-y-2">
+            <label className="text-footnote font-semibold text-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptMaxMinutes",
                 {
@@ -595,7 +595,7 @@ function PlanFormContent({
               onChange={(e) => setTranscriptMaxMinutes(e.target.value)}
               dir="ltr"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptMaxMinutesHint",
                 {
@@ -606,8 +606,8 @@ function PlanFormContent({
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+          <div className="space-y-2">
+            <label className="text-footnote font-semibold text-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptDailyMinutes",
                 {
@@ -623,7 +623,7 @@ function PlanFormContent({
               onChange={(e) => setTranscriptDailyMinutes(e.target.value)}
               dir="ltr"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptDailyMinutesHint",
                 {
@@ -634,8 +634,8 @@ function PlanFormContent({
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
+          <div className="space-y-2">
+            <label className="text-footnote font-semibold text-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptMonthlyMinutes",
                 {
@@ -651,7 +651,7 @@ function PlanFormContent({
               onChange={(e) => setTranscriptMonthlyMinutes(e.target.value)}
               dir="ltr"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptMonthlyMinutesHint",
                 {
@@ -666,7 +666,7 @@ function PlanFormContent({
 
       <div className="space-y-2 pt-2">
         <div className="flex flex-wrap gap-4">
-          <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+          <label className="flex cursor-pointer items-center gap-2 text-footnote font-medium">
             <Checkbox
               size="sm"
               checked={isActive}
@@ -679,7 +679,7 @@ function PlanFormContent({
             </span>
           </label>
 
-          <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+          <label className="flex cursor-pointer items-center gap-2 text-footnote font-medium">
             <Checkbox
               size="sm"
               checked={isRecommended}
@@ -693,7 +693,7 @@ function PlanFormContent({
           </label>
 
           {isEdit && (
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+            <label className="flex cursor-pointer items-center gap-2 text-footnote font-medium">
               <Checkbox
                 size="sm"
                 checked={isDefault}
@@ -715,14 +715,13 @@ function PlanFormContent({
           variant="outline"
           onClick={onClose}
           disabled={isSubmitting}
-          className="cursor-pointer"
         >
           {t("common.cancel", { defaultValue: "انصراف" })}
         </Button>
         <Button
+          variant="tinted"
           type="submit"
           disabled={isSubmitting || !name.trim()}
-          className="cursor-pointer gap-2"
         >
           {isSubmitting && <LoaderCircleIcon className="size-4 animate-spin" />}
           {isEdit
@@ -747,7 +746,7 @@ export function PlanFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className="max-h-[90dvh] max-w-xl overflow-y-auto">
+      <DialogContent size="xl" closeLabel="بستن">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <SparklesIcon className="size-5 text-primary" />
@@ -781,7 +780,7 @@ export function PlanFormDialog({
             onSuccess={onSuccess}
           />
         )}
-      </DialogPopup>
+      </DialogContent>
     </Dialog>
   );
 }

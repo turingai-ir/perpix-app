@@ -1,6 +1,7 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import {
   ReceiptIcon,
   CopyIcon,
@@ -20,8 +21,8 @@ import {
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import {
@@ -131,23 +132,23 @@ export function TransactionsListPage() {
         cell: (tx) => {
           const isCopied = copiedId === tx.uuid;
           return (
-            <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 font-mono text-footnote text-muted-foreground">
               <span title={tx.uuid}>
                 {tx.uuid.slice(0, 8)}…{tx.uuid.slice(-4)}
               </span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 type="button"
                 onClick={() => handleCopy(tx.uuid)}
                 aria-label="کپی شناسه"
-                {...iconAnimationProps()}
-                className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <CheckIcon className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="text-success" />
                 ) : (
-                  <CopyIcon className="size-3.5" />
+                  <CopyIcon />
                 )}
-              </button>
+              </Button>
             </div>
           );
         },
@@ -160,7 +161,7 @@ export function TransactionsListPage() {
         cell: (tx) => (
           <Link
             to={`/finance/wallets/${tx.wallet_uuid}`}
-            className="font-mono text-xs text-primary hover:underline"
+            className="font-mono text-footnote text-primary hover:underline"
             title={tx.wallet_uuid}
           >
             {tx.wallet_uuid.slice(0, 8)}…
@@ -175,7 +176,7 @@ export function TransactionsListPage() {
         cell: (tx) => (
           <Link
             to={`/users/${tx.user_uuid}`}
-            className="font-mono text-xs text-primary hover:underline"
+            className="font-mono text-footnote text-primary hover:underline"
             title={tx.user_uuid}
           >
             {tx.user_uuid.slice(0, 8)}…
@@ -190,7 +191,7 @@ export function TransactionsListPage() {
         cell: (tx) => {
           if (tx.type === "DEPOSIT") {
             return (
-              <Badge variant="success" className="gap-1">
+              <Badge size="sm" variant="success">
                 <ArrowDownLeftIcon className="size-3" />
                 {t("features.finance.transactions.typeLabels.DEPOSIT", {
                   defaultValue: "واریز",
@@ -200,7 +201,7 @@ export function TransactionsListPage() {
           }
           if (tx.type === "WITHDRAW") {
             return (
-              <Badge variant="destructive" className="gap-1">
+              <Badge size="sm" variant="destructive">
                 <ArrowUpRightIcon className="size-3" />
                 {t("features.finance.transactions.typeLabels.WITHDRAW", {
                   defaultValue: "برداشت",
@@ -209,7 +210,7 @@ export function TransactionsListPage() {
             );
           }
           return (
-            <Badge variant="warning" className="gap-1">
+            <Badge size="sm" variant="warning">
               <RefreshCwIcon className="size-3" />
               {t("features.finance.transactions.typeLabels.REFUND", {
                 defaultValue: "استرداد",
@@ -224,7 +225,7 @@ export function TransactionsListPage() {
           defaultValue: "منبع تراکنش",
         }),
         cell: (tx) => (
-          <Badge variant="outline" className="text-xs">
+          <Badge size="sm" variant="outline">
             {t(`features.finance.transactions.sourceLabels.${tx.source}`, {
               defaultValue: tx.source,
             })}
@@ -239,16 +240,16 @@ export function TransactionsListPage() {
         cell: (tx) => {
           const isPositive = tx.type === "DEPOSIT" || tx.type === "REFUND";
           return (
-            <span className="flex items-baseline gap-0.5 text-sm font-semibold">
+            <span className="flex items-baseline gap-1 text-body font-semibold">
               <span
-                className={isPositive ? "text-emerald-600" : "text-destructive"}
+                className={isPositive ? "text-success" : "text-destructive"}
               >
                 {isPositive ? "+" : "-"}
               </span>
               <UsdmicroAmount
                 value={tx.amount_usdmicro ?? 0}
                 amountClassName={
-                  isPositive ? "text-emerald-600" : "text-destructive"
+                  isPositive ? "text-success" : "text-destructive"
                 }
               />
             </span>
@@ -273,7 +274,7 @@ export function TransactionsListPage() {
           defaultValue: "تاریخ",
         }),
         cell: (tx) => (
-          <span className="text-xs whitespace-nowrap text-muted-foreground">
+          <span className="text-footnote whitespace-nowrap text-muted-foreground">
             {formatDate(tx.created_at)}
           </span>
         ),
@@ -285,36 +286,20 @@ export function TransactionsListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <ReceiptIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.finance.menuTitle", { defaultValue: "مالی" })}
-          </span>
-          <span>/</span>
-          <span className="font-medium text-foreground">
-            {t("features.finance.transactions.title", {
-              defaultValue: "تراکنش‌ها",
-            })}
-          </span>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {t("features.finance.transactions.title", {
-            defaultValue: "تراکنش‌های کیف پول",
-          })}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("features.finance.transactions.description", {
-            defaultValue:
-              "مشاهده و پیگیری سوابق تراکنش‌های شارژ، مصرف و بازگشت اعتبار",
-          })}
-        </p>
-      </div>
+      <PageHeader
+        title={t("features.finance.transactions.title", {
+          defaultValue: "تراکنش‌های کیف پول",
+        })}
+        icon={<ReceiptIcon />}
+        hue={AREA_HUES.finance}
+        description={t("features.finance.transactions.description", {
+          defaultValue:
+            "مشاهده و پیگیری سوابق تراکنش‌های شارژ، مصرف و بازگشت اعتبار",
+        })}
+      />
 
       {/* Filter and Search Bar */}
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
+      <div className="space-y-3 rounded-card glass-flat p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <div>
             <SearchInput
@@ -355,9 +340,12 @@ export function TransactionsListPage() {
           {/* Source Filter */}
           <div>
             <SelectField
-              aria-label={t("features.finance.transactions.filters.sourceLabel", {
-                defaultValue: "منبع تراکنش",
-              })}
+              aria-label={t(
+                "features.finance.transactions.filters.sourceLabel",
+                {
+                  defaultValue: "منبع تراکنش",
+                },
+              )}
               value={filters.source || "all"}
               onValueChange={(val) => setFilter("source", val ?? "all")}
               options={[
@@ -432,16 +420,19 @@ export function TransactionsListPage() {
           <ActiveEntityFilterBanner
             entityLabel="کیف پول"
             value={filters.wallet_uuid}
-            detailHref={generatePath(APP_ROUTES_KEY.finance.wallets.detail.path, {
-              walletUuid: filters.wallet_uuid,
-            })}
+            detailHref={generatePath(
+              APP_ROUTES_KEY.finance.wallets.detail.path,
+              {
+                walletUuid: filters.wallet_uuid,
+              },
+            )}
             onClear={() => setFilter("wallet_uuid", undefined)}
           />
         )}
 
         {/* Active Filters Clear Button */}
         {hasActiveFilters && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
             <span className="text-muted-foreground">
               {t("features.finance.transactions.filters.activeFilters", {
                 defaultValue: "فیلترها اعمال شده‌اند",
@@ -451,7 +442,7 @@ export function TransactionsListPage() {
               variant="ghost"
               size="sm"
               onClick={resetFilters}
-              className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
               <RotateCcwIcon className="size-3" />
               {t("common.resetFilters", {

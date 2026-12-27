@@ -1,5 +1,7 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   UsersIcon,
@@ -22,8 +24,8 @@ import {
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
@@ -113,7 +115,7 @@ export function UsersListPage() {
             </span>
             <span
               dir="ltr"
-              className="text-right font-mono text-xs text-muted-foreground"
+              className="text-right font-mono text-footnote text-muted-foreground"
             >
               {user.phone_number}
             </span>
@@ -136,23 +138,23 @@ export function UsersListPage() {
         cell: (user) => {
           const isCopied = copiedId === user.user_uuid;
           return (
-            <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 font-mono text-footnote text-muted-foreground">
               <span title={user.user_uuid}>
                 {user.user_uuid.slice(0, 8)}…{user.user_uuid.slice(-4)}
               </span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 type="button"
                 onClick={() => handleCopy(user.user_uuid)}
                 aria-label="کپی شناسه"
-                {...iconAnimationProps()}
-                className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <CheckIcon className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="text-success" />
                 ) : (
-                  <CopyIcon className="size-3.5" />
+                  <CopyIcon />
                 )}
-              </button>
+              </Button>
             </div>
           );
         },
@@ -172,22 +174,19 @@ export function UsersListPage() {
           return (
             <div className="flex flex-wrap items-center gap-1">
               {isSuperadmin ? (
-                <Badge
-                  variant="default"
-                  className="gap-1 bg-amber-600 text-white hover:bg-amber-600"
-                >
+                <Badge size="sm" variant="info">
                   <ShieldAlertIcon className="size-3" />
                   {t("features.users.roles.superadmin", {
                     defaultValue: "مدیر ارشد",
                   })}
                 </Badge>
               ) : isAdmin ? (
-                <Badge variant="default" className="gap-1">
+                <Badge size="sm" variant="info">
                   <ShieldCheckIcon className="size-3" />
                   {t("features.users.roles.admin", { defaultValue: "مدیر" })}
                 </Badge>
               ) : (
-                <Badge variant="secondary">
+                <Badge size="sm" variant="subtle">
                   {t("features.users.roles.user", {
                     defaultValue: "کاربر عادی",
                   })}
@@ -204,12 +203,12 @@ export function UsersListPage() {
         }),
         cell: (user) =>
           user.is_active ? (
-            <Badge variant="success" className="gap-1">
+            <Badge size="sm" variant="success">
               <UserCheckIcon className="size-3" />
               {t("features.users.statuses.active", { defaultValue: "فعال" })}
             </Badge>
           ) : (
-            <Badge variant="destructive" className="gap-1">
+            <Badge size="sm" variant="destructive">
               <UserXIcon className="size-3" />
               {t("features.users.statuses.banned", { defaultValue: "مسدود" })}
             </Badge>
@@ -223,13 +222,15 @@ export function UsersListPage() {
         cell: (user) =>
           user.is_verified ? (
             <Badge
+              size="sm"
               variant="outline"
-              className="border-emerald-500/30 text-emerald-600"
+              className="border-success/30 text-success"
             >
               {t("features.users.verified.yes", { defaultValue: "تأیید شده" })}
             </Badge>
           ) : (
             <Badge
+              size="sm"
               variant="outline"
               className="border-border text-muted-foreground"
             >
@@ -243,7 +244,7 @@ export function UsersListPage() {
           defaultValue: "تاریخ عضویت",
         }),
         cell: (user) => (
-          <span className="text-xs whitespace-nowrap text-muted-foreground">
+          <span className="text-footnote whitespace-nowrap text-muted-foreground">
             {formatDate(user.created_at)}
           </span>
         ),
@@ -258,10 +259,10 @@ export function UsersListPage() {
             {...iconAnimationProps()}
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
-              "gap-1.5 text-xs",
+              "gap-2 text-footnote",
             )}
           >
-            <EyeIcon className="size-3.5" />
+            <EyeIcon className="size-4" />
             {t("features.users.actions.viewDetail", { defaultValue: "جزئیات" })}
           </Link>
         ),
@@ -273,36 +274,27 @@ export function UsersListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <UsersIcon aria-hidden="true" className="size-4" />
-            <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-            <span>/</span>
-            <span className="font-medium text-foreground">
-              {t("features.users.title", { defaultValue: "کاربران" })}
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {t("features.users.title", { defaultValue: "مدیریت کاربران" })}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("features.users.description", {
-              defaultValue: "مشاهده، جست‌وجو و مدیریت حساب‌های کاربری و دسترسی‌ها",
-            })}
-          </p>
-        </div>
-        <Button
-          variant={showStats ? "default" : "outline"}
-          size="sm"
-          className="gap-1.5"
-          aria-expanded={showStats}
-          onClick={() => setShowStats((v) => !v)}
-        >
-          <ChartNoAxesColumnIcon className="size-4" />
-          {t("features.users.stats", { defaultValue: "آمار کاربران" })}
-        </Button>
-      </div>
+      <PageHeader
+        title={t("features.users.title", { defaultValue: "مدیریت کاربران" })}
+        icon={<UsersIcon />}
+        hue={AREA_HUES.users}
+        description={t("features.users.description", {
+          defaultValue: "مشاهده، جست‌وجو و مدیریت حساب‌های کاربری و دسترسی‌ها",
+        })}
+        actions={
+          <Button
+            variant="outline"
+            aria-pressed={showStats}
+            size="sm"
+
+            aria-expanded={showStats}
+            onClick={() => setShowStats((v) => !v)}
+          >
+            <ChartNoAxesColumnIcon className="size-4" />
+            {t("features.users.stats", { defaultValue: "آمار کاربران" })}
+          </Button>
+        }
+      />
 
       {showStats && (
         <div className="grid gap-4 md:grid-cols-3">
@@ -337,7 +329,7 @@ export function UsersListPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
+      <div className="space-y-3 rounded-card glass-flat p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {/* Search */}
           <div className="lg:col-span-2">
@@ -455,7 +447,7 @@ export function UsersListPage() {
 
         {/* Active Filters Clear Button */}
         {hasActiveFilters && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
             <span className="text-muted-foreground">
               {t("features.users.filters.activeFiltersApplied", {
                 defaultValue: "فیلترها اعمال شده‌اند",
@@ -465,7 +457,7 @@ export function UsersListPage() {
               variant="ghost"
               size="sm"
               onClick={resetFilters}
-              className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
               <RotateCcwIcon className="size-3" />
               {t("features.users.filters.reset", {

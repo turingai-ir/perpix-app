@@ -1,5 +1,7 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useMemo, useState } from "react";
 import { Link, generatePath } from "react-router";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   ActiveEntityFilterBanner,
@@ -26,10 +28,15 @@ import {
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
 import { cn } from "@/lib/utils";
@@ -102,7 +109,7 @@ export function AiGatewayRequestsListPage() {
         cell: (item) => (
           <Link
             to={`/ai/gateway-requests/${item.uuid}`}
-            className="font-mono text-xs font-semibold text-primary hover:underline"
+            className="font-mono text-footnote font-semibold text-primary hover:underline"
           >
             {item.uuid.slice(0, 8)}...
           </Link>
@@ -121,7 +128,7 @@ export function AiGatewayRequestsListPage() {
           defaultValue: "مدل",
         }),
         cell: (item) => (
-          <span className="text-xs font-medium text-foreground">
+          <span className="text-footnote font-medium text-foreground">
             {item.model_name || item.model_uuid || "-"}
           </span>
         ),
@@ -132,7 +139,7 @@ export function AiGatewayRequestsListPage() {
           defaultValue: "ارائه‌دهنده",
         }),
         cell: (item) => (
-          <span className="font-mono text-xs text-muted-foreground">
+          <span className="font-mono text-footnote text-muted-foreground">
             {item.provider_name || item.provider_uuid || "-"}
           </span>
         ),
@@ -148,7 +155,7 @@ export function AiGatewayRequestsListPage() {
           return (
             <UsdmicroAmount
               value={micro}
-              className="text-xs"
+              className="text-footnote"
               amountClassName="font-semibold"
             />
           );
@@ -160,9 +167,9 @@ export function AiGatewayRequestsListPage() {
           defaultValue: "تلاش‌ها",
         }),
         cell: (item) => (
-          <span className="font-mono text-xs">
+          <span className="font-mono text-footnote">
             {item.attempts > 1 ? (
-              <Badge variant="outline" className="text-amber-600">
+              <Badge size="sm" variant="outline" className="text-warning">
                 {item.attempts}
               </Badge>
             ) : (
@@ -177,7 +184,7 @@ export function AiGatewayRequestsListPage() {
           defaultValue: "زمان ثبت",
         }),
         cell: (item) => (
-          <span className="text-xs text-muted-foreground" dir="ltr">
+          <span className="text-footnote text-muted-foreground" dir="ltr">
             {new Date(item.created_at).toLocaleString("fa-IR")}
           </span>
         ),
@@ -193,10 +200,10 @@ export function AiGatewayRequestsListPage() {
               {...iconAnimationProps()}
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
-                "h-8 gap-1 text-xs",
+                "h-8 gap-1 text-footnote",
               )}
             >
-              <ExternalLinkIcon className="size-3.5" />
+              <ExternalLinkIcon className="size-4" />
               {t("common.details", { defaultValue: "جزئیات" })}
             </Link>
           </div>
@@ -218,41 +225,25 @@ export function AiGatewayRequestsListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <CpuIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.ai.gateway.menuTitle", {
-              defaultValue: "درخواست‌های Gateway",
-            })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {t("features.ai.gateway.pageTitle", {
-                defaultValue: "درخواست‌های AI Gateway",
-              })}
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              {t("features.ai.gateway.pageDesc", {
-                defaultValue:
-                  "مدیریت و نظارت بر کلیه فراخوانی‌های Gateway به ارائه‌دهندگان هوش مصنوعی",
-              })}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title={t("features.ai.gateway.pageTitle", {
+          defaultValue: "درخواست‌های AI Gateway",
+        })}
+        icon={<CpuIcon />}
+        hue={AREA_HUES.ai}
+        description={t("features.ai.gateway.pageDesc", {
+          defaultValue:
+            "مدیریت و نظارت بر کلیه فراخوانی‌های Gateway به ارائه‌دهندگان هوش مصنوعی",
+        })}
+      />
 
       {/* Tabs */}
-      <div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-1 sm:w-fit">
+      <div className="flex w-full flex-wrap items-center gap-2 rounded-card glass-flat p-1 sm:w-fit">
         <Button
-          variant={activeTab === "list" ? "default" : "ghost"}
+          variant="ghost"
+          aria-pressed={activeTab === "list"}
           size="sm"
           onClick={() => setActiveTab("list")}
-          className="cursor-pointer gap-2"
         >
           <ListFilterIcon className="size-4" />
           {t("features.ai.gateway.tabs.list", {
@@ -260,10 +251,10 @@ export function AiGatewayRequestsListPage() {
           })}
         </Button>
         <Button
-          variant={activeTab === "reports" ? "default" : "ghost"}
+          variant="ghost"
+          aria-pressed={activeTab === "reports"}
           size="sm"
           onClick={() => setActiveTab("reports")}
-          className="cursor-pointer gap-2"
         >
           <ChartNoAxesColumnIcon className="size-4" />
           {t("features.ai.gateway.tabs.reports", {
@@ -275,7 +266,7 @@ export function AiGatewayRequestsListPage() {
       {activeTab === "list" && (
         <div className="space-y-4">
           {/* Filters Bar */}
-          <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+          <div className="space-y-3 rounded-card glass-flat p-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <SearchInput
@@ -384,7 +375,9 @@ export function AiGatewayRequestsListPage() {
                   options={[
                     {
                       value: "-created_at",
-                      label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                      label: t("common.sortNewest", {
+                        defaultValue: "جدیدترین",
+                      }),
                     },
                     {
                       value: "created_at",
@@ -399,7 +392,7 @@ export function AiGatewayRequestsListPage() {
             </div>
 
             {hasActiveFilters && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
                 <span className="text-muted-foreground">
                   {t("common.filtersApplied", {
                     defaultValue: "فیلترها اعمال شده‌اند",
@@ -409,9 +402,9 @@ export function AiGatewayRequestsListPage() {
                   variant="ghost"
                   size="sm"
                   onClick={resetFilters}
-                  className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground"
                 >
-                  <RotateCcwIcon className="size-3.5" />
+                  <RotateCcwIcon className="size-4" />
                   {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
                 </Button>
               </div>
@@ -466,8 +459,8 @@ export function AiGatewayRequestsListPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {/* Statuses */}
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold">
+              <CardHeader>
+                <CardTitle>
                   {t("features.ai.gateway.reports.statuses", {
                     defaultValue: "بر اساس وضعیت",
                   })}
@@ -475,14 +468,14 @@ export function AiGatewayRequestsListPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {isReportsLoading ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     در حال بارگذاری...
                   </p>
                 ) : (
                   statusesReport.map((b, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between text-xs"
+                      className="flex items-center justify-between text-footnote"
                     >
                       <span>
                         {b.key && b.key in GENERATION_STATUS_LABELS ? (
@@ -504,8 +497,8 @@ export function AiGatewayRequestsListPage() {
 
             {/* Models */}
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold">
+              <CardHeader>
+                <CardTitle>
                   {t("features.ai.gateway.reports.models", {
                     defaultValue: "بر اساس مدل",
                   })}
@@ -513,14 +506,14 @@ export function AiGatewayRequestsListPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {isReportsLoading ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     در حال بارگذاری...
                   </p>
                 ) : (
                   modelsReport.slice(0, 5).map((b, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between text-xs"
+                      className="flex items-center justify-between text-footnote"
                     >
                       <span className="truncate font-mono">{b.key || "-"}</span>
                       <span className="font-mono font-bold">
@@ -534,8 +527,8 @@ export function AiGatewayRequestsListPage() {
 
             {/* Providers */}
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold">
+              <CardHeader>
+                <CardTitle>
                   {t("features.ai.gateway.reports.providers", {
                     defaultValue: "بر اساس ارائه‌دهنده",
                   })}
@@ -543,14 +536,14 @@ export function AiGatewayRequestsListPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {isReportsLoading ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     در حال بارگذاری...
                   </p>
                 ) : (
                   providersReport.slice(0, 5).map((b, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between text-xs"
+                      className="flex items-center justify-between text-footnote"
                     >
                       <span className="truncate font-mono">{b.key || "-"}</span>
                       <span className="font-mono font-bold">
@@ -564,8 +557,8 @@ export function AiGatewayRequestsListPage() {
 
             {/* Daily */}
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold">
+              <CardHeader>
+                <CardTitle>
                   {t("features.ai.gateway.reports.daily", {
                     defaultValue: "روند روزانه",
                   })}
@@ -573,14 +566,14 @@ export function AiGatewayRequestsListPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {isReportsLoading ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     در حال بارگذاری...
                   </p>
                 ) : (
                   dailyReport.slice(0, 5).map((b, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between text-xs"
+                      className="flex items-center justify-between text-footnote"
                     >
                       <span
                         className="font-mono text-muted-foreground"

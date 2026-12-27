@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -7,9 +7,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@perpix/ui/components/dialog";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import { SelectField } from "@perpix/ui/components/select";
 import { useLinkLlmPricing } from "../../hooks/use-link-llm-pricing";
@@ -45,15 +45,15 @@ function RatesFields({
 }) {
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">
+      <legend className="text-body font-medium">
         {title}
-        <span className="ms-1 text-xs text-muted-foreground">
+        <span className="ms-1 text-footnote text-muted-foreground">
           (دلار برای هر ۱ میلیون توکن)
         </span>
       </legend>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {RATE_FIELDS.map((field) => (
-          <label key={field.key} className="space-y-1 text-xs">
+          <label key={field.key} className="space-y-1 text-footnote">
             <span className="text-muted-foreground">
               {field.label}
               {field.key.startsWith("cache_") && !cacheRequired && " (اختیاری)"}
@@ -82,7 +82,7 @@ function PricingFields({
 }) {
   return (
     <div className="space-y-4">
-      <label className="block space-y-1 text-sm">
+      <label className="block space-y-1 text-body">
         <span>نام مدل نزد ارائه‌دهنده</span>
         <Input
           dir="ltr"
@@ -96,7 +96,7 @@ function PricingFields({
           onChange={(e) => onChange({ ...form, upstreamModel: e.target.value })}
         />
       </label>
-      <div className="space-y-1 text-sm">
+      <div className="space-y-1 text-body">
         <span id="ai-pricing-protocol-label">نوع API</span>
         <SelectField
           aria-labelledby="ai-pricing-protocol-label"
@@ -113,7 +113,7 @@ function PricingFields({
         rates={form.upstream}
         onChange={(upstream) => onChange({ ...form, upstream })}
       />
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-body">
         <Checkbox
           checked={form.sameAsCost}
           onCheckedChange={(checked) =>
@@ -145,7 +145,7 @@ function LongContextFields({
 }) {
   return (
     <div className="space-y-3 border-t pt-3">
-      <label className="block space-y-1 text-sm">
+      <label className="block space-y-1 text-body">
         <span>کانتکست طولانی: بالای چند توکن پرامپت (اختیاری)</span>
         <Input
           dir="ltr"
@@ -154,7 +154,7 @@ function LongContextFields({
           value={form.longAbove}
           onChange={(e) => onChange({ ...form, longAbove: e.target.value })}
         />
-        <span className="block text-xs text-muted-foreground">
+        <span className="block text-footnote text-muted-foreground">
           اگر پرامپت (ورودی به‌همراه cache) از این عدد بیشتر باشد، کل درخواست با
           قیمت‌های زیر حساب می‌شود.
         </span>
@@ -201,7 +201,7 @@ export function AiLinkLlmPricingDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
+      <DialogContent size="default" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle>تنظیمات LLM · {providerName}</DialogTitle>
           <DialogDescription>
@@ -210,17 +210,17 @@ export function AiLinkLlmPricingDialog({
           </DialogDescription>
         </DialogHeader>
         {loadError && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-body text-destructive">
             {loadError === "forbidden"
               ? "شما اجازهٔ دیدن و تغییر قیمت‌ها را ندارید. این بخش فقط برای مدیر ارشد است."
               : "قیمت این اتصال خوانده نشد. پنجره را ببندید و دوباره تلاش کنید."}
           </p>
         )}
         {!loadError && !form && (
-          <p className="text-sm text-muted-foreground">در حال بارگذاری...</p>
+          <p className="text-body text-muted-foreground">در حال بارگذاری...</p>
         )}
         {form && <PricingFields form={form} onChange={setForm} />}
-        <DialogFooter className="gap-2 pt-4">
+        <DialogFooter>
           {hasPricing && (
             <Button
               variant="outline"
@@ -230,7 +230,7 @@ export function AiLinkLlmPricingDialog({
               حذف قیمت
             </Button>
           )}
-          <Button disabled={!form || pending} onClick={save}>
+          <Button variant="tinted" disabled={!form || pending} onClick={save}>
             {pending ? "در حال ذخیره..." : "ذخیره"}
           </Button>
         </DialogFooter>

@@ -5,7 +5,7 @@ import {
   GripVerticalIcon,
 } from "@animateicons/react/lucide";
 import { SelectField } from "@perpix/ui/components/select";
-import { Button } from "@/components/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { cn } from "@/lib/utils";
 
 export interface SortableOrderListProps<T> {
@@ -56,7 +56,7 @@ export function SortableOrderList<T>({
 
   if (items.length === 0) {
     return (
-      <p className="py-6 text-center text-sm text-muted-foreground">
+      <p className="py-6 text-center text-body text-muted-foreground">
         {emptyMessage}
       </p>
     );
@@ -103,10 +103,11 @@ export function SortableOrderList<T>({
               setOverIndex(null);
             }}
             className={cn(
-              "flex flex-wrap items-center gap-2.5 rounded-xl border bg-card p-2.5 transition-colors",
+              "flex flex-wrap items-center gap-2 rounded-card glass-flat p-3 transition-colors",
               !disabled && "cursor-grab active:cursor-grabbing",
               isDragging && "opacity-50",
-              isDragOver && "border-primary bg-primary/5 ring-2 ring-primary/30",
+              isDragOver &&
+                "border-primary bg-primary/5 ring-2 ring-primary/30",
             )}
           >
             <GripVerticalIcon
@@ -116,17 +117,21 @@ export function SortableOrderList<T>({
 
             <span
               className={cn(
-                "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums",
+                "flex size-7 shrink-0 items-center justify-center rounded-full text-footnote font-bold tabular-nums",
                 index === 0
                   ? "bg-primary/15 text-primary"
                   : "bg-muted text-muted-foreground",
               )}
-              title={index === 0 ? "بالاترین اولویت" : `اولویت ${faNumber(index + 1)}`}
+              title={
+                index === 0 ? "بالاترین اولویت" : `اولویت ${faNumber(index + 1)}`
+              }
             >
               {faNumber(index + 1)}
             </span>
 
-            <div className="min-w-0 flex-1 basis-48">{renderItem(item, index)}</div>
+            <div className="min-w-0 flex-1 basis-48">
+              {renderItem(item, index)}
+            </div>
 
             <div className="ms-auto flex shrink-0 items-center gap-1">
               {items.length > 2 && (
@@ -143,7 +148,7 @@ export function SortableOrderList<T>({
                   }}
                   options={positionOptions}
                   className="w-24"
-                  triggerClassName="h-7 px-2 text-xs"
+
                   popupVariant="flat"
                 />
               )}

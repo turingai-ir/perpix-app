@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/hooks";
 import {
   banUser,

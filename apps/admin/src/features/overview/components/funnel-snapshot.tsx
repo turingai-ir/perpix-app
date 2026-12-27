@@ -7,7 +7,8 @@ type Bucket = components["schemas"]["AdminReportBucket"];
 type LlmUsage = components["schemas"]["LlmUsageReportSchema"];
 type TranscriptReport = components["schemas"]["TranscriptReportResponse"];
 
-const faNumber = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
+const faNumber = (value: number) =>
+  new Intl.NumberFormat("fa-IR").format(value);
 const faPercent = (part: number, total: number) =>
   total > 0 ? `${faNumber(Math.round((part / total) * 1000) / 10)}٪` : "—";
 
@@ -73,61 +74,64 @@ export function FunnelSnapshot({
   return (
     <section
       aria-labelledby="funnel-snapshot-title"
-      className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
+      className="space-y-4 rounded-card glass-flat p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 id="funnel-snapshot-title" className="text-base font-semibold">
+          <h2
+            id="funnel-snapshot-title"
+            className="text-headline font-semibold"
+          >
             {t("overview.funnel.title")}
           </h2>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-footnote text-muted-foreground">
             {t("overview.funnel.subtitle")}
           </p>
         </div>
         <Link
           to="/finance/payments"
-          className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+          className="text-footnote font-medium text-primary underline-offset-4 hover:underline"
         >
           {t("overview.funnel.viewPayments")}
         </Link>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
-          <p className="text-xs text-muted-foreground">
+        <div className="rounded-control border border-border/70 bg-muted/20 p-4">
+          <p className="text-footnote text-muted-foreground">
             {t("overview.funnel.signups")}
           </p>
-          <p className="mt-2 text-2xl font-bold tabular-nums">
+          <p className="mt-2 text-title-2 font-bold tabular-nums">
             {displayCount(usersLoading, usersError, usersCount)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
-          <p className="text-xs text-muted-foreground">
+        <div className="rounded-control border border-border/70 bg-muted/20 p-4">
+          <p className="text-footnote text-muted-foreground">
             {t("overview.funnel.intents")}
           </p>
-          <p className="mt-2 text-2xl font-bold tabular-nums">
+          <p className="mt-2 text-title-2 font-bold tabular-nums">
             {displayCount(paymentsLoading, paymentsError, paymentsCount)}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+          <p className="mt-1 text-footnote text-muted-foreground tabular-nums">
             {t("overview.funnel.ofSignups", {
               rate: faPercent(paymentsCount, usersCount),
             })}
           </p>
         </div>
 
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
-          <p className="text-xs text-muted-foreground">
+        <div className="rounded-control border border-success/30 bg-success/10 p-4">
+          <p className="text-footnote text-muted-foreground">
             {t("overview.funnel.succeeded")}
           </p>
-          <p className="mt-2 text-2xl font-bold tabular-nums">
+          <p className="mt-2 text-title-2 font-bold tabular-nums">
             {displayCount(
               paymentStatusesLoading,
               paymentStatusesError,
               succeededCount,
             )}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+          <p className="mt-1 text-footnote text-muted-foreground tabular-nums">
             {t("overview.funnel.succeededMeta", {
               rate: faPercent(succeededCount, paymentsCount),
               toman: faNumber(succeededToman),
@@ -137,31 +141,34 @@ export function FunnelSnapshot({
 
         <Link
           to="/ai/llm-usage"
-          className="rounded-xl border border-border/70 bg-muted/20 p-4 transition-colors hover:border-primary/40"
+          className="rounded-control border border-border/70 bg-muted/20 p-4 transition-colors hover:border-primary/40"
         >
-          <p className="text-xs text-muted-foreground">
+          <p className="text-footnote text-muted-foreground">
             {t("overview.funnel.llmRequests")}
           </p>
-          <p className="mt-2 text-2xl font-bold tabular-nums">
+          <p className="mt-2 text-title-2 font-bold tabular-nums">
             {displayCount(llmUsageLoading, llmUsageError, llmRequests)}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground tabular-nums" dir="ltr">
+          <p
+            className="mt-1 text-footnote text-muted-foreground tabular-nums"
+            dir="ltr"
+          >
             {llmUsageError || llmUsageLoading ? "—" : `$${llmUsd.toFixed(2)}`}
           </p>
         </Link>
 
-        <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
-          <p className="text-xs text-muted-foreground">
+        <div className="rounded-control border border-border/70 bg-muted/20 p-4">
+          <p className="text-footnote text-muted-foreground">
             {t("overview.funnel.subtitles")}
           </p>
-          <p className="mt-2 text-2xl font-bold tabular-nums">
+          <p className="mt-2 text-title-2 font-bold tabular-nums">
             {displayCount(
               transcriptReportLoading,
               transcriptReportError,
               transcriptReport?.total ?? 0,
             )}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+          <p className="mt-1 text-footnote text-muted-foreground tabular-nums">
             {transcriptReportError || transcriptReportLoading
               ? "—"
               : t("overview.funnel.subtitlesMeta", {
@@ -173,7 +180,7 @@ export function FunnelSnapshot({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/60 pt-3 text-footnote text-muted-foreground">
         <span className="tabular-nums">
           {t("overview.funnel.failed", { count: faNumber(failedCount) })}
         </span>
@@ -186,7 +193,7 @@ export function FunnelSnapshot({
             {planBreakdown.slice(0, 4).map((plan) => (
               <span
                 key={plan.key}
-                className="rounded-full bg-muted px-2.5 py-0.5 text-foreground tabular-nums"
+                className="rounded-full bg-muted px-3 py-1 text-foreground tabular-nums"
               >
                 {plan.key}: {faNumber(plan.count)}
               </span>

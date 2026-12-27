@@ -1,3 +1,4 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useCallback, useState } from "react";
 import {
   CpuIcon,
@@ -18,8 +19,9 @@ import { AiModelsFilters } from "./ai-models-filters";
 import { useAiModelsColumns } from "./ai-models-columns";
 import { useTableQuery } from "@/hooks/use-table-query";
 import { DataTable } from "@/components/custom/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { PageHeader } from "@perpix/ui/components/page-header";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/hooks";
 import type {
   AdminSort,
@@ -123,34 +125,21 @@ export function AiModelsListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <CpuIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.ai.menuTitle", { defaultValue: "هوش مصنوعی" })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {t("features.ai.models.pageTitle", {
-                defaultValue: "مدل‌های هوش مصنوعی (AI Models)",
-              })}
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              {t("features.ai.models.pageDesc", {
-                defaultValue:
-                  "مدیریت رجیستری مدل‌های هوش مصنوعی، انواع ورودی/خروجی و اتصال به ارائه‌دهندگان",
-              })}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2 self-start sm:self-auto">
+      <PageHeader
+        title={t("features.ai.models.pageTitle", {
+          defaultValue: "مدل‌های هوش مصنوعی (AI Models)",
+        })}
+        icon={<CpuIcon />}
+        hue={AREA_HUES.ai}
+        description={t("features.ai.models.pageDesc", {
+          defaultValue:
+            "مدیریت رجیستری مدل‌های هوش مصنوعی، انواع ورودی/خروجی و اتصال به ارائه‌دهندگان",
+        })}
+        actions={
+          <>
             <Button
               variant="outline"
               onClick={() => setIsImportDialogOpen(true)}
-              className="gap-2"
             >
               <LinkIcon className="size-4" />
               وارد کردن از JSON
@@ -158,27 +147,26 @@ export function AiModelsListPage() {
             <Button
               variant="outline"
               onClick={() => setIsOrderDialogOpen(true)}
-              className="gap-2"
             >
               <ListOrderedIcon className="size-4" />
               ترتیب نمایش
             </Button>
-            <Button onClick={handleCreateClick} className="gap-2">
+            <Button variant="tinted" onClick={handleCreateClick}>
               <CirclePlusIcon className="size-4" />
               {t("features.ai.models.newModel", {
                 defaultValue: "مدل جدید",
               })}
             </Button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Status summary */}
-      <div className="flex flex-wrap gap-2 text-xs">
-        <Badge variant="success">
+      <div className="flex flex-wrap gap-2 text-footnote">
+        <Badge size="sm" variant="success">
           فعال: {countOf("active").toLocaleString("fa-IR")}
         </Badge>
-        <Badge variant="muted">
+        <Badge size="sm" variant="default">
           غیرفعال: {countOf("inactive").toLocaleString("fa-IR")}
         </Badge>
       </div>

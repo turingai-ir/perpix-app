@@ -6,8 +6,8 @@ import {
   XIcon,
 } from "@animateicons/react/lucide";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { APP_ROUTES_KEY } from "@/router/routes";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +33,7 @@ export function EntityLink({
       title={title ?? label}
       {...iconAnimationProps()}
       className={cn(
-        "inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline",
+        "inline-flex items-center gap-1 text-footnote font-medium text-primary underline-offset-4 hover:underline",
         mono && "font-mono",
         className,
       )}
@@ -59,7 +59,7 @@ export function UserLink({ userUuid, label, className }: UserLinkProps) {
       title={userUuid}
       {...iconAnimationProps()}
       className={cn(
-        "inline-flex items-center gap-1 rounded-md bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary",
+        "inline-flex items-center gap-1 rounded-control bg-muted/60 px-2 py-1 text-footnote font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary",
         !label && "font-mono",
         className,
       )}
@@ -85,15 +85,15 @@ export function ActiveEntityFilterBanner({
   onClear,
 }: ActiveEntityFilterBannerProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3.5 py-2 text-xs">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-primary/25 bg-primary/5 px-4 py-2 text-footnote">
       <div className="flex flex-wrap items-center gap-2">
-        <FilterIcon className="size-3.5 text-primary" />
+        <FilterIcon className="size-4 text-primary" />
         <span className="text-muted-foreground">
           فیلتر فعال بر اساس {entityLabel}:
         </span>
         <code
           dir="ltr"
-          className="max-w-full min-w-0 rounded bg-card px-1.5 py-0.5 font-mono text-caption font-semibold break-all text-foreground"
+          className="max-w-full min-w-0 rounded-sm bg-card px-2 py-1 font-mono text-caption font-semibold break-all text-foreground"
         >
           {value}
         </code>
@@ -106,9 +106,9 @@ export function ActiveEntityFilterBanner({
         variant="ghost"
         size="sm"
         onClick={onClear}
-        className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+        className="text-muted-foreground hover:text-foreground"
       >
-        <XIcon className="size-3.5" />
+        <XIcon className="size-4" />
         حذف فیلتر
       </Button>
     </div>
@@ -133,7 +133,7 @@ export function DateRangeFilter({
 }: DateRangeFilterProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex w-full items-center gap-1.5 sm:w-auto">
+      <div className="flex w-full items-center gap-2 sm:w-auto">
         <span className="shrink-0 text-caption text-muted-foreground">از:</span>
         <Input
           type="date"
@@ -145,10 +145,10 @@ export function DateRangeFilter({
             )
           }
           aria-label="از تاریخ"
-          className="h-9 min-w-0 flex-1 text-xs pointer-coarse:h-10 pointer-coarse:text-base sm:w-40 sm:flex-none"
+          className="min-w-0 flex-1 sm:w-40 sm:flex-none"
         />
       </div>
-      <div className="flex w-full items-center gap-1.5 sm:w-auto">
+      <div className="flex w-full items-center gap-2 sm:w-auto">
         <span className="shrink-0 text-caption text-muted-foreground">تا:</span>
         <Input
           type="date"
@@ -160,7 +160,7 @@ export function DateRangeFilter({
             )
           }
           aria-label="تا تاریخ"
-          className="h-9 min-w-0 flex-1 text-xs pointer-coarse:h-10 pointer-coarse:text-base sm:w-40 sm:flex-none"
+          className="min-w-0 flex-1 sm:w-40 sm:flex-none"
         />
       </div>
     </div>

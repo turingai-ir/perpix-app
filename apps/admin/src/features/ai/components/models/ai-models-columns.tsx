@@ -13,8 +13,8 @@ import { AiModelReadinessBadge } from "./ai-model-readiness-badge";
 import { APP_ROUTES_KEY } from "@/router/routes";
 import type { DataTableColumn } from "@/components/custom/data-table";
 import { CopyableUuid } from "@/components/custom/copyable-uuid";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/hooks";
 import {
   USDMICRO_UNIT_LABEL,
@@ -47,16 +47,16 @@ export function useAiModelsColumns({
           defaultValue: "نام و عنوان مدل",
         }),
         cell: (item) => (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <ModelOwnerLogo
               owner={item.model_owner}
               fallbackSrc={item.icon_url}
               className="size-7"
             />
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               <Link
                 to={modelDetailPath(item.uuid)}
-                className="block text-xs font-bold text-foreground hover:text-primary hover:underline"
+                className="block text-footnote font-bold text-foreground hover:text-primary hover:underline"
               >
                 {item.display_name || item.name}
               </Link>
@@ -72,7 +72,7 @@ export function useAiModelsColumns({
         id: "kind",
         header: "نوع",
         cell: (item) => (
-          <Badge variant={item.is_llm ? "default" : "outline"}>
+          <Badge size="sm" variant={item.is_llm ? "info" : "outline"}>
             {item.is_llm ? "LLM" : "رسانه"}
           </Badge>
         ),
@@ -87,11 +87,7 @@ export function useAiModelsColumns({
             <div className="flex flex-wrap gap-1">
               <span className="text-caption text-muted-foreground">In:</span>
               {Array.from(item.supported_inputs || []).map((inp, idx) => (
-                <Badge
-                  key={idx}
-                  variant="outline"
-                  className="px-1 py-0 text-caption"
-                >
+                <Badge size="sm" key={idx} variant="outline">
                   {inp}
                 </Badge>
               ))}
@@ -99,11 +95,7 @@ export function useAiModelsColumns({
             <div className="flex flex-wrap gap-1">
               <span className="text-caption text-muted-foreground">Out:</span>
               {Array.from(item.supported_outputs || []).map((out, idx) => (
-                <Badge
-                  key={idx}
-                  variant="secondary"
-                  className="px-1 py-0 text-caption"
-                >
+                <Badge size="sm" key={idx} variant="subtle">
                   {out}
                 </Badge>
               ))}
@@ -119,7 +111,7 @@ export function useAiModelsColumns({
         cell: (item) =>
           item.min_cost != null && item.max_cost != null ? (
             <div
-              className="flex flex-col gap-0.5 text-xs tabular-nums"
+              className="flex flex-col gap-1 text-footnote tabular-nums"
               title={`${tokenHint(item.min_cost)} تا ${formatTokensFromUsdmicro(item.max_cost)} توکن`}
             >
               <span>
@@ -142,7 +134,7 @@ export function useAiModelsColumns({
         id: "readiness",
         header: "آمادگی فروش",
         cell: (item) => (
-          <div className="flex flex-col gap-1 text-xs">
+          <div className="flex flex-col gap-1 text-footnote">
             <AiModelReadinessBadge row={item} />
             <span className="text-muted-foreground">
               ارائه‌دهندهٔ فعال:{" "}
@@ -162,15 +154,12 @@ export function useAiModelsColumns({
         cell: (item) => {
           const isActive = item.is_active;
           return isActive ? (
-            <Badge
-              variant="default"
-              className="gap-1 bg-emerald-600 text-white"
-            >
+            <Badge size="sm" variant="success">
               <CircleCheckIcon className="size-3" />
               فعال
             </Badge>
           ) : (
-            <Badge variant="secondary" className="gap-1">
+            <Badge size="sm" variant="subtle">
               <CircleXIcon className="size-3" />
               غیرفعال
             </Badge>
@@ -184,24 +173,24 @@ export function useAiModelsColumns({
         cell: (item) => {
           const isActive = item.is_active;
           return (
-            <div className="flex items-center justify-end gap-1.5">
+            <div className="flex items-center justify-end gap-2">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1 text-xs"
+
                 nativeButton={false}
                 render={<Link to={modelDetailPath(item.uuid)} />}
               >
-                <LinkIcon className="size-3.5" />
+                <LinkIcon className="size-4" />
                 ارائه‌دهندگان
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1 text-xs"
+
                 onClick={() => onEdit(item)}
               >
-                <SquarePenIcon className="size-3.5" />
+                <SquarePenIcon className="size-4" />
                 ویرایش
               </Button>
               <Button
@@ -212,7 +201,7 @@ export function useAiModelsColumns({
                 aria-label={isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
                 title={isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
               >
-                <PowerIcon className="size-3.5" />
+                <PowerIcon className="size-4" />
               </Button>
             </div>
           );

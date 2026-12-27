@@ -1,3 +1,4 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
@@ -22,11 +23,16 @@ import {
 import { useFileDetail } from "../hooks/use-file-detail";
 import { useFileActions } from "../hooks/use-file-actions";
 import { FileEditDialog } from "./file-edit-dialog";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
 
@@ -67,16 +73,18 @@ export function FileDetailPage() {
   const isPdf = contentType === "application/pdf";
 
   const renderFileIcon = () => {
-    if (isImage) return <ImageIcon className="size-5 text-purple-500" />;
-    if (isVideo) return <VideoIcon className="size-5 text-rose-500" />;
-    if (isAudio) return <MusicIcon className="size-5 text-emerald-500" />;
-    if (isPdf) return <FileTextIcon className="size-5 text-blue-500" />;
+    if (isImage) return <ImageIcon className="size-5 text-primary" />;
+    if (isVideo) return <VideoIcon className="size-5 text-destructive" />;
+    if (isAudio) return <MusicIcon className="size-5 text-success" />;
+    if (isPdf) return <FileTextIcon className="size-5 text-info" />;
     return <FileIcon className="size-5 text-muted-foreground" />;
   };
 
   return (
     <>
       <DetailPageLayout
+        icon={<FileIcon />}
+        hue={AREA_HUES.files}
         breadcrumbs={[
           {
             label: t("features.files.menuTitle", { defaultValue: "فایل‌ها" }),
@@ -103,8 +111,8 @@ export function FileDetailPage() {
                 download={file?.file_name}
                 {...iconAnimationProps()}
                 className={cn(
-                  buttonVariants({ variant: "default", size: "sm" }),
-                  "gap-1.5",
+                  buttonVariants({ variant: "tinted", size: "sm" }),
+                  "gap-2",
                 )}
               >
                 <DownloadIcon className="size-4" />
@@ -116,16 +124,16 @@ export function FileDetailPage() {
             <Button
               variant="outline"
               size="sm"
-              className="gap-1.5"
+
               onClick={() => setIsEditOpen(true)}
             >
               <SquarePenIcon className="size-4" />
               {t("common.edit", { defaultValue: "ویرایش" })}
             </Button>
             <Button
-              variant="destructive"
+              variant="outline"
               size="sm"
-              className="gap-1.5"
+              className="gap-2 text-destructive"
               onClick={() => setIsDeleteOpen(true)}
             >
               <Trash2Icon className="size-4" />
@@ -137,8 +145,8 @@ export function FileDetailPage() {
         <div className="space-y-6">
           {/* Main Info Card */}
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base font-bold">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
                 {renderFileIcon()}
                 {t("features.files.overview", {
                   defaultValue: "مشخصات فنی فایل",
@@ -148,11 +156,11 @@ export function FileDetailPage() {
             <CardContent>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <HardDriveIcon className="size-3.5" />
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+                    <HardDriveIcon className="size-4" />
                     حجم فایل
                   </span>
-                  <div className="font-mono text-xs font-bold">
+                  <div className="font-mono text-footnote font-bold">
                     {file?.file_size !== undefined
                       ? formatBytes(file.file_size)
                       : "-"}
@@ -160,34 +168,31 @@ export function FileDetailPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <FileIcon className="size-3.5" />
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+                    <FileIcon className="size-4" />
                     نوع محتوا (MIME)
                   </span>
-                  <div className="font-mono text-xs">
+                  <div className="font-mono text-footnote">
                     {file?.content_type || "-"}
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
                     {file?.is_public ? (
-                      <GlobeIcon className="size-3.5 text-blue-500" />
+                      <GlobeIcon className="size-4 text-info" />
                     ) : (
-                      <LockIcon className="size-3.5 text-muted-foreground" />
+                      <LockIcon className="size-4 text-muted-foreground" />
                     )}
                     سطح دسترسی
                   </span>
                   <div>
                     {file?.is_public ? (
-                      <Badge
-                        variant="outline"
-                        className="text-xs text-blue-600"
-                      >
+                      <Badge size="sm" variant="outline" className="text-info">
                         عمومی (Public)
                       </Badge>
                     ) : (
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge size="sm" variant="subtle">
                         خصوصی (Private)
                       </Badge>
                     )}
@@ -195,11 +200,11 @@ export function FileDetailPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <ClockIcon className="size-3.5" />
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+                    <ClockIcon className="size-4" />
                     زمان انقضا
                   </span>
-                  <div className="text-xs">
+                  <div className="text-footnote">
                     {file?.expire_at
                       ? new Date(file.expire_at).toLocaleString("fa-IR")
                       : "دائمی (بدون انقضا)"}
@@ -207,21 +212,21 @@ export function FileDetailPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <UserIcon className="size-3.5" />
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+                    <UserIcon className="size-4" />
                     شناسه کاربر
                   </span>
-                  <div className="font-mono text-xs">
+                  <div className="font-mono text-footnote">
                     {file?.user_id ?? "-"}
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <CalendarIcon className="size-3.5" />
+                  <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+                    <CalendarIcon className="size-4" />
                     تاریخ ثبت
                   </span>
-                  <div className="text-xs" dir="ltr">
+                  <div className="text-footnote" dir="ltr">
                     {file?.created_at
                       ? new Date(file.created_at).toLocaleString("fa-IR")
                       : "-"}
@@ -233,9 +238,9 @@ export function FileDetailPage() {
 
           {/* Embedded Preview Card */}
           <Card>
-            <CardHeader className="pb-3">
+            <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-base font-bold">
+                <CardTitle>
                   {t("features.files.preview", {
                     defaultValue: "پیش‌نمایش محتوا",
                   })}
@@ -248,29 +253,29 @@ export function FileDetailPage() {
                     {...iconAnimationProps()}
                     className={cn(
                       buttonVariants({ variant: "ghost", size: "sm" }),
-                      "h-7 gap-1 text-xs",
+                      "h-7 gap-1 text-footnote",
                     )}
                   >
-                    <ExternalLinkIcon className="size-3.5" />
+                    <ExternalLinkIcon className="size-4" />
                     باز کردن لینک مستقیم
                   </a>
                 )}
               </div>
             </CardHeader>
             <CardContent>
-              <div className="flex min-h-[300px] items-center justify-center rounded-xl border bg-muted/20 p-4">
+              <div className="flex min-h-[300px] items-center justify-center rounded-control border bg-muted/20 p-4">
                 {presignedUrls?.preview_url ? (
                   isImage ? (
                     <img
                       src={presignedUrls.preview_url}
                       alt={file?.file_name || "Preview"}
-                      className="max-h-[70dvh] max-w-full rounded-lg object-contain shadow-sm"
+                      className="max-h-[70dvh] max-w-full rounded-control object-contain shadow-sm"
                     />
                   ) : isVideo ? (
                     <video
                       src={presignedUrls.preview_url}
                       controls
-                      className="max-h-[70dvh] max-w-full rounded-lg"
+                      className="max-h-[70dvh] max-w-full rounded-control"
                     >
                       <track kind="captions" />
                     </video>
@@ -286,18 +291,18 @@ export function FileDetailPage() {
                     <iframe
                       src={presignedUrls.preview_url}
                       title="PDF Preview"
-                      className="h-[65dvh] w-full rounded-lg border"
+                      className="h-[65dvh] w-full rounded-control border"
                     />
                   ) : (
                     <div className="space-y-3 py-10 text-center">
                       <FileIcon className="mx-auto size-16 text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-body text-muted-foreground">
                         پیش‌نمایش درون‌برنامه‌ای برای این فرمت پشتیبانی نمی‌شود.
                       </p>
                     </div>
                   )
                 ) : (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-body text-muted-foreground">
                     لینک پیش‌نمایش در دسترس نیست.
                   </p>
                 )}
@@ -308,15 +313,15 @@ export function FileDetailPage() {
           {/* Meta JSON Card */}
           {file?.meta && Object.keys(file.meta).length > 0 && (
             <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-sm font-bold">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
                   <FileCodeIcon className="size-4" />
                   متادیتای ذخیره‌شده (Metadata)
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <pre
-                  className="max-h-64 overflow-auto rounded-lg bg-zinc-950 p-3 text-xs text-zinc-100 dark:bg-zinc-900"
+                  className="max-h-64 overflow-auto rounded-control bg-night p-3 text-footnote text-night-foreground"
                   dir="ltr"
                 >
                   {JSON.stringify(file.meta, null, 2)}

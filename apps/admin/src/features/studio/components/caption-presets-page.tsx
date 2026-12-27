@@ -1,3 +1,4 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useMemo, useState } from "react";
 import {
   CaptionsIcon,
@@ -16,9 +17,10 @@ import {
   DataTable,
   type DataTableColumn,
 } from "@/components/custom/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { PageHeader } from "@perpix/ui/components/page-header";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { useAppTranslate } from "@/hooks";
 import { CAPTION_CONFIG_SCHEMA_VERSION } from "@perpix/caption-renderer";
 import { editableConfig, type CaptionPreset } from "../model/caption-preset";
@@ -82,7 +84,9 @@ export function CaptionPresetsPage() {
         defaultValue: "ترتیب",
       }),
       cell: (item) => (
-        <span className="font-mono text-xs">{faNumber(item.sort_order)}</span>
+        <span className="font-mono text-footnote">
+          {faNumber(item.sort_order)}
+        </span>
       ),
     },
     {
@@ -92,9 +96,11 @@ export function CaptionPresetsPage() {
       }),
       cell: (item) => (
         <div className="flex items-center gap-2">
-          <span className="text-sm font-bold text-foreground">{item.name}</span>
+          <span className="text-body font-bold text-foreground">
+            {item.name}
+          </span>
           {!item.config && (
-            <Badge variant="muted">
+            <Badge size="sm" variant="default">
               {t("features.studio.captionPresets.unreadable", {
                 defaultValue: "قدیمی، فقط قابل حذف",
               })}
@@ -109,7 +115,7 @@ export function CaptionPresetsPage() {
         defaultValue: "نسخهٔ تنظیمات",
       }),
       cell: (item) => (
-        <span className="font-mono text-xs">v{item.schema_version}</span>
+        <span className="font-mono text-footnote">v{item.schema_version}</span>
       ),
     },
     {
@@ -119,13 +125,13 @@ export function CaptionPresetsPage() {
       }),
       cell: (item) =>
         item.is_active ? (
-          <Badge variant="success">
+          <Badge size="sm" variant="success">
             {t("features.studio.captionPresets.visible", {
               defaultValue: "نمایش داده می‌شود",
             })}
           </Badge>
         ) : (
-          <Badge variant="muted">
+          <Badge size="sm" variant="default">
             {t("features.studio.captionPresets.hidden", {
               defaultValue: "مخفی",
             })}
@@ -137,7 +143,7 @@ export function CaptionPresetsPage() {
       ...pinnedEndColumn("text-center"),
       header: t("common.actions", { defaultValue: "عملیات" }),
       cell: (item) => (
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-center gap-2">
           {item.config && (
             <>
               <Button
@@ -147,9 +153,8 @@ export function CaptionPresetsPage() {
                   setEditing(item);
                   setIsDialogOpen(true);
                 }}
-                className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs"
               >
-                <SquarePenIcon className="size-3.5" />
+                <SquarePenIcon className="size-4" />
                 {t("common.edit", { defaultValue: "ویرایش" })}
               </Button>
               <Button
@@ -157,16 +162,16 @@ export function CaptionPresetsPage() {
                 size="sm"
                 disabled={isSaving}
                 onClick={() => void handleToggleActive(item)}
-                className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground"
               >
                 {item.is_active ? (
                   <>
-                    <CircleXIcon className="size-3.5 text-destructive" />
+                    <CircleXIcon className="size-4 text-destructive" />
                     مخفی کردن
                   </>
                 ) : (
                   <>
-                    <CheckIcon className="size-3.5 text-emerald-600" />
+                    <CheckIcon className="size-4 text-success" />
                     نمایش
                   </>
                 )}
@@ -178,9 +183,9 @@ export function CaptionPresetsPage() {
             size="sm"
             onClick={() => setDeleting(item)}
             aria-label="حذف قالب"
-            className="h-8 cursor-pointer px-2.5 text-destructive"
+            className="text-destructive"
           >
-            <Trash2Icon className="size-3.5" />
+            <Trash2Icon className="size-4" />
           </Button>
         </div>
       ),
@@ -189,60 +194,43 @@ export function CaptionPresetsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <CaptionsIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.studio.menuSection", { defaultValue: "استودیو" })}
-          </span>
-          <span>/</span>
-          <span>
-            {t("features.studio.captionPresets.menuTitle", {
-              defaultValue: "قالب‌های کپشن",
-            })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              {t("features.studio.captionPresets.title", {
-                defaultValue: "قالب‌های کپشن استودیو",
-              })}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("features.studio.captionPresets.description", {
-                defaultValue:
-                  "قالب‌هایی که به همهٔ کاربران استودیو پیشنهاد می‌شوند. کاربر از آن‌ها کپی می‌گیرد و تغییر یا حذف قالب ادمین روی کپی‌های او اثری ندارد.",
-              })}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+      <PageHeader
+        title={t("features.studio.captionPresets.title", {
+          defaultValue: "قالب‌های کپشن استودیو",
+        })}
+        icon={<CaptionsIcon />}
+        hue={AREA_HUES.studio}
+        description={t("features.studio.captionPresets.description", {
+          defaultValue:
+            "قالب‌هایی که به همهٔ کاربران استودیو پیشنهاد می‌شوند. کاربر از آن‌ها کپی می‌گیرد و تغییر یا حذف قالب ادمین روی کپی‌های او اثری ندارد.",
+        })}
+        actions={
+          <>
             <Button
               variant="outline"
               disabled={items.length < 2}
               onClick={() => setIsOrdering(true)}
-              className="cursor-pointer gap-2 shadow-xs"
+              className="shadow-xs"
             >
               <ListOrderedIcon className="size-4" />
               ترتیب نمایش
             </Button>
             <Button
+              variant="tinted"
               onClick={() => {
                 setEditing(null);
                 setIsDialogOpen(true);
               }}
-              className="cursor-pointer gap-2 shadow-xs"
+              className="shadow-xs"
             >
               <CirclePlusIcon className="size-4" />
               {t("features.studio.captionPresets.createNew", {
                 defaultValue: "افزودن قالب جدید",
               })}
             </Button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <DataTable
         columns={columns}

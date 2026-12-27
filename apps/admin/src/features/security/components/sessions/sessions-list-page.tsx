@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   ShieldIcon,
@@ -25,11 +26,16 @@ import {
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort, SecurityStatusEnum } from "../../model/types";
 import { pinnedEndColumn } from "@/lib/table";
@@ -96,27 +102,31 @@ export function SessionsListPage() {
     switch (status.toLowerCase()) {
       case "active":
         return (
-          <Badge variant="default" className="gap-1 bg-emerald-600 text-white">
+          <Badge size="sm" variant="success">
             <CircleCheckIcon className="size-3" />
             فعال
           </Badge>
         );
       case "revoked":
         return (
-          <Badge variant="destructive" className="gap-1">
+          <Badge size="sm" variant="destructive">
             <TriangleAlertIcon className="size-3" />
             لغو شده
           </Badge>
         );
       case "expired":
         return (
-          <Badge variant="secondary" className="gap-1">
+          <Badge size="sm" variant="subtle">
             <ClockIcon className="size-3" />
             منقضی شده
           </Badge>
         );
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return (
+          <Badge size="sm" variant="outline">
+            {status}
+          </Badge>
+        );
     }
   };
 
@@ -129,9 +139,9 @@ export function SessionsListPage() {
           <Link
             to={`/users/${item.user_uuid}`}
             {...iconAnimationProps()}
-            className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
+            className="flex items-center gap-2 font-mono text-footnote font-semibold text-primary hover:text-primary/80 hover:underline"
           >
-            <UserIcon className="size-3.5 text-muted-foreground" />
+            <UserIcon className="size-4 text-muted-foreground" />
             {item.user_uuid.slice(0, 8)}...
           </Link>
         ),
@@ -142,7 +152,7 @@ export function SessionsListPage() {
           defaultValue: "شناسه نشست",
         }),
         cell: (item) => (
-          <span className="font-mono text-xs text-muted-foreground">
+          <span className="font-mono text-footnote text-muted-foreground">
             {item.uuid.slice(0, 12)}...
           </span>
         ),
@@ -160,7 +170,7 @@ export function SessionsListPage() {
           defaultValue: "تاریخ شروع",
         }),
         cell: (item) => (
-          <span className="text-xs" dir="ltr">
+          <span className="text-footnote" dir="ltr">
             {new Date(item.created_at).toLocaleString("fa-IR")}
           </span>
         ),
@@ -171,7 +181,7 @@ export function SessionsListPage() {
           defaultValue: "زمان انقضا",
         }),
         cell: (item) => (
-          <span className="text-xs" dir="ltr">
+          <span className="text-footnote" dir="ltr">
             {new Date(item.expires_at).toLocaleString("fa-IR")}
           </span>
         ),
@@ -182,7 +192,7 @@ export function SessionsListPage() {
           defaultValue: "زمان لغو",
         }),
         cell: (item) => (
-          <span className="text-xs text-muted-foreground" dir="ltr">
+          <span className="text-footnote text-muted-foreground" dir="ltr">
             {item.revoked_at
               ? new Date(item.revoked_at).toLocaleString("fa-IR")
               : "—"}
@@ -196,11 +206,11 @@ export function SessionsListPage() {
         cell: (item) => (
           <div className="flex justify-end">
             <Button
-              variant="destructive"
+              variant="outline"
               size="sm"
               disabled={item.status.toLowerCase() !== "active"}
               onClick={() => handleRevokeClick(item)}
-              className="h-7 gap-1 text-xs"
+              className="h-7 gap-1 text-footnote text-destructive"
             >
               <LogOutIcon className="size-3" />
               {t("features.security.sessions.revoke", {
@@ -224,45 +234,24 @@ export function SessionsListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <ShieldIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.security.menuTitle", { defaultValue: "امنیت" })}
-          </span>
-          <span>/</span>
-          <span>
-            {t("features.security.sessions.menuTitle", {
-              defaultValue: "نشست‌ها",
-            })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {t("features.security.sessions.pageTitle", {
-                defaultValue: "مدیریت نشست‌های کاربران",
-              })}
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              {t("features.security.sessions.pageDesc", {
-                defaultValue:
-                  "مشاهده کلیه نشست‌های فعال، منقضی یا لغو شده و قابلیت پایان دادن اجباری به نشست",
-              })}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title={t("features.security.sessions.pageTitle", {
+          defaultValue: "مدیریت نشست‌های کاربران",
+        })}
+        icon={<ShieldIcon />}
+        description={t("features.security.sessions.pageDesc", {
+          defaultValue:
+            "مشاهده کلیه نشست‌های فعال، منقضی یا لغو شده و قابلیت پایان دادن اجباری به نشست",
+        })}
+      />
 
       {/* Tabs */}
-      <div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-1 sm:w-fit">
+      <div className="flex w-full flex-wrap items-center gap-2 rounded-card glass-flat p-1 sm:w-fit">
         <Button
-          variant={activeTab === "list" ? "default" : "ghost"}
+          variant="ghost"
+          aria-pressed={activeTab === "list"}
           size="sm"
           onClick={() => setActiveTab("list")}
-          className="cursor-pointer gap-2"
         >
           <ListFilterIcon className="size-4" />
           {t("features.security.sessions.tabs.list", {
@@ -270,10 +259,10 @@ export function SessionsListPage() {
           })}
         </Button>
         <Button
-          variant={activeTab === "reports" ? "default" : "ghost"}
+          variant="ghost"
+          aria-pressed={activeTab === "reports"}
           size="sm"
           onClick={() => setActiveTab("reports")}
-          className="cursor-pointer gap-2"
         >
           <ChartNoAxesColumnIcon className="size-4" />
           {t("features.security.sessions.tabs.reports", {
@@ -285,15 +274,18 @@ export function SessionsListPage() {
       {activeTab === "list" && (
         <div className="space-y-4">
           {/* Filters Bar */}
-          <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+          <div className="space-y-3 rounded-card glass-flat p-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="sm:col-span-2">
                 <SearchInput
                   value={search || ""}
                   onChange={setSearch}
-                  placeholder={t("features.security.sessions.searchPlaceholder", {
-                    defaultValue: "شناسه کاربر (UserIcon UUID)...",
-                  })}
+                  placeholder={t(
+                    "features.security.sessions.searchPlaceholder",
+                    {
+                      defaultValue: "شناسه کاربر (UserIcon UUID)...",
+                    },
+                  )}
                 />
               </div>
 
@@ -331,7 +323,9 @@ export function SessionsListPage() {
                   options={[
                     {
                       value: "-created_at",
-                      label: t("common.sortNewest", { defaultValue: "جدیدترین" }),
+                      label: t("common.sortNewest", {
+                        defaultValue: "جدیدترین",
+                      }),
                     },
                     {
                       value: "created_at",
@@ -346,7 +340,7 @@ export function SessionsListPage() {
             </div>
 
             {hasActiveFilters && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
                 <span className="text-muted-foreground">
                   {t("common.filtersApplied", {
                     defaultValue: "فیلترها اعمال شده‌اند",
@@ -356,9 +350,9 @@ export function SessionsListPage() {
                   variant="ghost"
                   size="sm"
                   onClick={resetFilters}
-                  className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground"
                 >
-                  <RotateCcwIcon className="size-3.5" />
+                  <RotateCcwIcon className="size-4" />
                   {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
                 </Button>
               </div>
@@ -392,7 +386,7 @@ export function SessionsListPage() {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base font-bold">
+              <CardTitle>
                 {t("features.security.sessions.reports.dailyTitle", {
                   defaultValue: "آمار و روند ثبت نشست‌ها",
                 })}
@@ -400,11 +394,11 @@ export function SessionsListPage() {
             </CardHeader>
             <CardContent>
               {isReportsLoading ? (
-                <div className="py-6 text-center text-sm text-muted-foreground">
+                <div className="py-6 text-center text-body text-muted-foreground">
                   در حال دریافت گزارش...
                 </div>
               ) : reports.length === 0 ? (
-                <div className="py-6 text-center text-sm text-muted-foreground">
+                <div className="py-6 text-center text-body text-muted-foreground">
                   داده‌ای برای نمایش موجود نیست.
                 </div>
               ) : (
@@ -412,7 +406,7 @@ export function SessionsListPage() {
                   {reports.slice(0, 15).map((b, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between rounded-lg border p-3 text-xs"
+                      className="flex items-center justify-between rounded-control border p-3 text-footnote"
                     >
                       <div className="flex items-center gap-2">
                         <CalendarIcon className="size-4 text-muted-foreground" />
@@ -420,7 +414,7 @@ export function SessionsListPage() {
                           {b.key}
                         </span>
                       </div>
-                      <span className="font-mono text-sm font-bold">
+                      <span className="font-mono text-body font-bold">
                         {b.count.toLocaleString("fa-IR")} نشست
                       </span>
                     </div>

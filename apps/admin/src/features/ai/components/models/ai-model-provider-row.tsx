@@ -1,6 +1,6 @@
 import { PencilIcon, PowerIcon } from "@animateicons/react/lucide";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { switchedOffModes } from "../../model/link-modes";
 import {
   savingsPercent,
@@ -35,7 +35,11 @@ function LlmSummary({
   officialPricing?: ReturnType<typeof officialRatesFromMeta>;
 }) {
   if (!pricing) {
-    return <Badge variant="warning">قیمت ندارد؛ فروخته نمی‌شود</Badge>;
+    return (
+      <Badge size="sm" variant="warning">
+        قیمت ندارد؛ فروخته نمی‌شود
+      </Badge>
+    );
   }
   const discount = savingsPercent(pricing.customer, officialPricing);
   return (
@@ -52,7 +56,7 @@ function LlmSummary({
         هر ۱ میلیون توکن
       </span>
       {discount != null && (
-        <Badge variant="success" className="px-1.5 py-0 text-caption">
+        <Badge size="sm" variant="success">
           {discount.toLocaleString("fa-IR")}٪ ارزان‌تر از رسمی
         </Badge>
       )}
@@ -64,16 +68,17 @@ function MediaModes({ link }: Pick<AiModelProviderRowProps, "link">) {
   return (
     <>
       {Array.from(link.workflow_modes ?? []).map((mode) => (
-        <Badge key={mode} variant="outline" className="px-1.5 py-0 text-caption">
+        <Badge size="sm" key={mode} variant="outline">
           {mode}
         </Badge>
       ))}
       {link.is_active &&
         switchedOffModes(link).map((mode) => (
           <Badge
+            size="sm"
             key={`off-${mode}`}
             variant="warning"
-            className="px-1.5 py-0 text-caption"
+
             title="این حالت روشن نیست؛ درخواست برای آن به این اتصال نمی‌رسد."
           >
             خاموش: {mode}
@@ -104,7 +109,7 @@ export function AiModelProviderRow({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0 flex-1 basis-56 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-foreground">
+          <span className="text-body font-semibold text-foreground">
             {provider?.display_name ||
               provider?.name ||
               link.provider_uuid.slice(0, 8)}
@@ -114,14 +119,16 @@ export function AiModelProviderRow({
               {provider.name}
             </code>
           )}
-          <Badge variant={link.is_active ? "success" : "muted"}>
+          <Badge size="sm" variant={link.is_active ? "success" : "default"}>
             {link.is_active ? "فعال" : "غیرفعال"}
           </Badge>
           {rank === 1 && link.is_active && serves && (
-            <Badge variant="default">اولویت اول</Badge>
+            <Badge size="sm" variant="info">
+              اولویت اول
+            </Badge>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-caption text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
           <span>اولویت: {rank.toLocaleString("fa-IR")}</span>
           {!isLlm && <MediaModes link={link} />}
           {isLlm && pricing !== undefined && (
@@ -133,25 +140,25 @@ export function AiModelProviderRow({
       <div className="flex flex-wrap items-center gap-1">
         {isLlm && link.ai_model_id != null && link.ai_provider_id != null && (
           <Button
-            variant={pricing === null ? "default" : "outline"}
+            variant={pricing === null ? "tinted" : "outline"}
             size="sm"
             onClick={onPricing}
           >
             تنظیمات LLM
           </Button>
         )}
-        <Button variant="outline" size="sm" className="gap-1" onClick={onEdit}>
-          <PencilIcon className="size-3.5" />
+        <Button variant="outline" size="sm" onClick={onEdit}>
+          <PencilIcon className="size-4" />
           {isLlm ? "اتصال" : "ویرایش"}
         </Button>
         <Button
           variant={link.is_active ? "ghost" : "outline"}
           size="sm"
-          className="gap-1"
+
           disabled={isToggling}
           onClick={onToggle}
         >
-          <PowerIcon className="size-3.5" />
+          <PowerIcon className="size-4" />
           {link.is_active ? "غیرفعال‌سازی" : "فعال‌سازی"}
         </Button>
       </div>

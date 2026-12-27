@@ -1,3 +1,4 @@
+import { Button } from "@perpix/ui/components/button";
 import { useAiModelsList } from "@/features/ai/hooks/use-ai-models-list";
 import { useAppTranslate } from "@/hooks";
 import { toggleModelName } from "../model/plan-settings";
@@ -24,21 +25,18 @@ export function AllowedModelsPicker({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {models.map((model) => {
           const isOn = selected.includes(model.name);
           const unpriced = model.min_cost == null;
           return (
-            <button
+            <Button
               key={model.uuid}
               type="button"
               aria-pressed={isOn}
               onClick={() => onChange(toggleModelName(selected, model.name))}
-              className={`rounded-full border px-2.5 py-1 text-xs ${
-                isOn
-                  ? "border-primary bg-primary/10 text-foreground"
-                  : "border-border text-muted-foreground"
-              }`}
+              variant="outline"
+              size="xs"
               dir="ltr"
             >
               {model.name}
@@ -49,12 +47,12 @@ export function AllowedModelsPicker({
                   })}
                 </span>
               )}
-            </button>
+            </Button>
           );
         })}
       </div>
       {unknown.length > 0 && (
-        <p className="text-xs text-destructive" dir="ltr">
+        <p className="text-footnote text-destructive" dir="ltr">
           {t("features.subscriptions.plans.allowedModels.unknown", {
             defaultValue: "در رجیستری فعال نیست:",
           })}{" "}

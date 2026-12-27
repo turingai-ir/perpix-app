@@ -1,10 +1,16 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useState } from "react";
 import { LoaderCircleIcon, PercentIcon } from "@animateicons/react/lucide";
 
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Button } from "@perpix/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
+import { Input } from "@perpix/ui/components/input";
 import { UsdmicroInputHint } from "@/components/custom/usdmicro-amount";
 import { useAppTranslate } from "@/hooks";
 import { useSaveTopupPolicy, useTopupPolicy } from "../hooks/use-topup-policy";
@@ -39,8 +45,10 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label className="text-xs font-semibold text-foreground">{label}</label>
+    <div className="space-y-2">
+      <label className="text-footnote font-semibold text-foreground">
+        {label}
+      </label>
       {children}
       {hint ? (
         <p className="text-caption text-muted-foreground">{hint}</p>
@@ -66,14 +74,14 @@ function PolicyForm({ initial }: { initial: TopupPolicyForm }) {
       }}
     >
       <Card>
-        <CardHeader className="border-b border-border/60 pb-4">
-          <CardTitle className="text-base font-semibold">
+        <CardHeader>
+          <CardTitle>
             {t("features.finance.topupPolicy.limitsTitle", {
               defaultValue: "سود و بازهٔ مجاز شارژ",
             })}
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 p-6 sm:grid-cols-3">
+        <CardContent className="grid gap-4 sm:grid-cols-3">
           <Field
             label={t("features.finance.topupPolicy.profit", {
               defaultValue: "سود ما روی شارژ (٪)",
@@ -112,20 +120,20 @@ function PolicyForm({ initial }: { initial: TopupPolicyForm }) {
       </Card>
 
       <Card>
-        <CardHeader className="border-b border-border/60 pb-4">
-          <CardTitle className="text-base font-semibold">
+        <CardHeader>
+          <CardTitle>
             {t("features.finance.topupPolicy.tiersTitle", {
               defaultValue: "لیگ‌های تخفیف",
             })}
           </CardTitle>
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-footnote leading-relaxed text-muted-foreground">
             {t("features.finance.topupPolicy.tiersHint", {
               defaultValue:
                 "تخفیف هر لیگ درصدی از خودِ سود ماست: با سود ۲۰٪ و تخفیف ۲۵٪، سود ما ۱۵٪ می‌شود. تخفیف ۱۰۰٪ یعنی هیچ سودی گرفته نمی‌شود.",
             })}
           </p>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent>
           <TopupTiersEditor
             tiers={form.tiers}
             profitPercent={form.profitPercent}
@@ -135,14 +143,20 @@ function PolicyForm({ initial }: { initial: TopupPolicyForm }) {
       </Card>
 
       {errors.length > 0 ? (
-        <ul className="space-y-1 text-xs text-destructive" role="alert">
+        <ul className="space-y-1 text-footnote text-destructive" role="alert">
           {errors.map((error) => (
             <li key={error}>{ERROR_TEXT[error]}</li>
           ))}
         </ul>
       ) : null}
-      <Button type="submit" disabled={errors.length > 0 || save.isPending}>
-        {save.isPending ? <LoaderCircleIcon className="size-4 animate-spin" /> : null}
+      <Button
+        variant="tinted"
+        type="submit"
+        disabled={errors.length > 0 || save.isPending}
+      >
+        {save.isPending ? (
+          <LoaderCircleIcon className="size-4 animate-spin" />
+        ) : null}
         {t("features.finance.topupPolicy.save", {
           defaultValue: "ذخیرهٔ تنظیمات",
         })}
@@ -157,6 +171,8 @@ export function TopupPolicyPage() {
 
   return (
     <DetailPageLayout
+      icon={<PercentIcon />}
+      hue={AREA_HUES.finance}
       breadcrumbs={[
         { label: t("features.finance.menuTitle", { defaultValue: "مالی" }) },
         {
@@ -167,7 +183,6 @@ export function TopupPolicyPage() {
       ]}
       title={
         <div className="flex items-center gap-2">
-          <PercentIcon className="size-6 text-primary" />
           <span>
             {t("features.finance.topupPolicy.menuTitle", {
               defaultValue: "تنظیمات شارژ کیف پول",

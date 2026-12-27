@@ -1,3 +1,4 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useParams, Link } from "react-router";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
@@ -10,9 +11,14 @@ import {
 } from "@animateicons/react/lucide";
 import { useAiGatewayRequestDetail } from "../../hooks/use-ai-gateway-request-detail";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
 import { GenerationStatusBadge } from "./generation-status-badge";
@@ -36,8 +42,8 @@ function Field({
 }) {
   return (
     <div className="space-y-1">
-      <span className="block text-xs text-muted-foreground">{label}</span>
-      <div className="text-xs">{children}</div>
+      <span className="block text-footnote text-muted-foreground">{label}</span>
+      <div className="text-footnote">{children}</div>
     </div>
   );
 }
@@ -51,6 +57,8 @@ export function AiGatewayRequestDetailPage() {
 
   return (
     <DetailPageLayout
+      icon={<CpuIcon />}
+      hue={AREA_HUES.ai}
       breadcrumbs={[
         {
           label: t("features.ai.gateway.menuTitle", {
@@ -71,11 +79,7 @@ export function AiGatewayRequestDetailPage() {
       errorMessage={error instanceof Error ? error.message : undefined}
       onRetry={() => void refetch()}
       actions={
-        <Button
-          variant="outline"
-          onClick={() => void refetch()}
-          className="gap-1.5"
-        >
+        <Button variant="outline" onClick={() => void refetch()}>
           <RefreshCwIcon className="size-4" />
           {t("common.refresh", { defaultValue: "بارگذاری مجدد" })}
         </Button>
@@ -84,8 +88,8 @@ export function AiGatewayRequestDetailPage() {
       <div className="space-y-6">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           <Card className="md:col-span-2">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base font-bold">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
                 <CpuIcon className="size-4 text-primary" />
                 {t("features.ai.gateway.overview", {
                   defaultValue: "اطلاعات کلی درخواست",
@@ -103,10 +107,12 @@ export function AiGatewayRequestDetailPage() {
                     <Link
                       to={`/users/${generation.user_uuid}`}
                       {...iconAnimationProps()}
-                      className="inline-flex max-w-full min-w-0 items-center gap-1.5 font-mono font-semibold break-all text-primary hover:underline"
+                      className="inline-flex max-w-full min-w-0 items-center gap-2 font-mono font-semibold break-all text-primary hover:underline"
                     >
-                      <UserIcon className="size-3.5 shrink-0" />
-                      <span className="min-w-0 break-all">{generation.user_uuid}</span>
+                      <UserIcon className="size-4 shrink-0" />
+                      <span className="min-w-0 break-all">
+                        {generation.user_uuid}
+                      </span>
                     </Link>
                   ) : (
                     "-"
@@ -160,8 +166,9 @@ export function AiGatewayRequestDetailPage() {
                 <Field label="علت بررسی">
                   {generation?.review_reason ? (
                     <Badge
+                      size="sm"
                       variant="outline"
-                      className="border-amber-500 text-amber-600"
+                      className="border-warning text-warning"
                     >
                       {REVIEW_REASON_LABELS[generation.review_reason]}
                     </Badge>
@@ -175,8 +182,8 @@ export function AiGatewayRequestDetailPage() {
                     defaultValue: "زمان ایجاد",
                   })}
                 >
-                  <span className="inline-flex items-center gap-1.5" dir="ltr">
-                    <CalendarIcon className="size-3.5" />
+                  <span className="inline-flex items-center gap-2" dir="ltr">
+                    <CalendarIcon className="size-4" />
                     {formatDate(generation?.created_at)}
                   </span>
                 </Field>
@@ -184,7 +191,7 @@ export function AiGatewayRequestDetailPage() {
 
               {generation?.last_error && (
                 <pre
-                  className="mt-4 max-h-48 overflow-auto rounded-lg bg-zinc-950 p-3 text-xs whitespace-pre-wrap text-red-300 dark:bg-zinc-900"
+                  className="mt-4 max-h-48 overflow-auto rounded-control bg-night p-3 font-mono text-footnote text-night-foreground"
                   dir="ltr"
                 >
                   {generation.last_error}
@@ -202,37 +209,37 @@ export function AiGatewayRequestDetailPage() {
               />
             )}
             <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base font-bold">
-                  <CoinsIcon className="size-4 text-emerald-600" />
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CoinsIcon className="size-4 text-success" />
                   {t("features.ai.gateway.costs", { defaultValue: "هزینه" })}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="rounded-lg border bg-muted/30 p-3">
-                  <span className="block text-xs text-muted-foreground">
+                <div className="rounded-control border bg-muted/30 p-3">
+                  <span className="block text-footnote text-muted-foreground">
                     هزینه واقعی (Actual Cost):
                   </span>
                   <UsdmicroAmount
                     value={generation?.actual_cost_usdmicro}
-                    amountClassName="text-lg font-bold text-emerald-600"
+                    amountClassName="text-title-3 font-bold text-success"
                   />
                 </div>
-                <div className="rounded-lg border bg-muted/30 p-3">
-                  <span className="block text-xs text-muted-foreground">
+                <div className="rounded-control border bg-muted/30 p-3">
+                  <span className="block text-footnote text-muted-foreground">
                     هزینه تخمینی (Estimated Cost):
                   </span>
                   <UsdmicroAmount
                     value={generation?.estimated_cost_usdmicro}
-                    amountClassName="text-sm font-semibold"
+                    amountClassName="text-body font-semibold"
                   />
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base font-bold">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
                   <WalletIcon className="size-4" />
                   رزرو کیف پول
                 </CardTitle>

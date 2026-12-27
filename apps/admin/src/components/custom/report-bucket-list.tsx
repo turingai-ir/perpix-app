@@ -1,4 +1,9 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 
 export interface ReportBucketLike {
   readonly key: string;
@@ -33,27 +38,27 @@ export function ReportBucketList({
 
   return (
     <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-bold">{title}</CardTitle>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
         {isLoading ? (
           <p
             role="status"
-            className="py-6 text-center text-xs text-muted-foreground"
+            className="py-6 text-center text-footnote text-muted-foreground"
           >
             در حال دریافت آمار...
           </p>
         ) : rows.length === 0 ? (
-          <p className="py-6 text-center text-xs text-muted-foreground">
+          <p className="py-6 text-center text-footnote text-muted-foreground">
             داده‌ای برای نمایش موجود نیست.
           </p>
         ) : (
-          <ul className="space-y-1.5">
+          <ul className="space-y-2">
             {rows.map((bucket) => (
               <li
                 key={bucket.key}
-                className="relative flex items-center justify-between overflow-hidden rounded-md border px-3 py-1.5 text-xs"
+                className="relative flex items-center justify-between overflow-hidden rounded-control border px-3 py-2 text-footnote"
               >
                 <span
                   aria-hidden="true"

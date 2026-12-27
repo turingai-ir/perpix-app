@@ -1,5 +1,7 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   CreditCardIcon,
@@ -22,8 +24,8 @@ import {
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
@@ -127,7 +129,7 @@ export function PaymentsListPage() {
       switch (status) {
         case "SUCCEEDED":
           return (
-            <Badge variant="success" className="gap-1">
+            <Badge size="sm" variant="success">
               <CircleCheckIcon className="size-3" />
               {t("features.finance.payments.statusLabels.SUCCEEDED", {
                 defaultValue: "موفق",
@@ -136,7 +138,7 @@ export function PaymentsListPage() {
           );
         case "FAILED":
           return (
-            <Badge variant="destructive" className="gap-1">
+            <Badge size="sm" variant="destructive">
               <CircleXIcon className="size-3" />
               {t("features.finance.payments.statusLabels.FAILED", {
                 defaultValue: "ناموفق",
@@ -146,7 +148,7 @@ export function PaymentsListPage() {
         case "PENDING":
         case "PROCESSING":
           return (
-            <Badge variant="warning" className="gap-1">
+            <Badge size="sm" variant="warning">
               <ClockIcon className="size-3" />
               {t(`features.finance.payments.statusLabels.${status}`, {
                 defaultValue:
@@ -156,7 +158,7 @@ export function PaymentsListPage() {
           );
         case "REQUIRES_REVIEW":
           return (
-            <Badge variant="default" className="gap-1 bg-purple-600 text-white">
+            <Badge size="sm" variant="info">
               <TriangleAlertIcon className="size-3" />
               {t("features.finance.payments.statusLabels.REQUIRES_REVIEW", {
                 defaultValue: "نیازمند بررسی",
@@ -165,7 +167,7 @@ export function PaymentsListPage() {
           );
         case "CLOSED":
           return (
-            <Badge variant="muted" className="gap-1">
+            <Badge size="sm" variant="default">
               <CircleXIcon className="size-3" />
               {t("features.finance.payments.statusLabels.CLOSED", {
                 defaultValue: "بسته شده",
@@ -174,7 +176,7 @@ export function PaymentsListPage() {
           );
         default:
           return (
-            <Badge variant="muted">
+            <Badge size="sm" variant="default">
               {t(`features.finance.payments.statusLabels.${status}`, {
                 defaultValue: status,
               })}
@@ -195,23 +197,23 @@ export function PaymentsListPage() {
         cell: (item) => {
           const isCopied = copiedId === item.uuid;
           return (
-            <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 font-mono text-footnote text-muted-foreground">
               <span title={item.uuid}>
                 {item.uuid.slice(0, 8)}…{item.uuid.slice(-4)}
               </span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 type="button"
                 onClick={() => handleCopy(item.uuid)}
                 aria-label="کپی شناسه"
-                {...iconAnimationProps()}
-                className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {isCopied ? (
-                  <CheckIcon className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="text-success" />
                 ) : (
-                  <CopyIcon className="size-3.5" />
+                  <CopyIcon />
                 )}
-              </button>
+              </Button>
             </div>
           );
         },
@@ -224,7 +226,7 @@ export function PaymentsListPage() {
         cell: (item) => (
           <Link
             to={`/users/${item.user_uuid}`}
-            className="font-mono text-xs text-primary hover:underline"
+            className="font-mono text-footnote text-primary hover:underline"
             title={item.user_uuid}
           >
             {item.user_uuid.slice(0, 8)}…
@@ -237,7 +239,7 @@ export function PaymentsListPage() {
           defaultValue: "نوع",
         }),
         cell: (item) => (
-          <Badge variant="secondary">
+          <Badge size="sm" variant="subtle">
             {t(`features.finance.payments.targetLabels.${item.target_type}`, {
               defaultValue:
                 item.target_type === "wallet_topup"
@@ -255,17 +257,17 @@ export function PaymentsListPage() {
           defaultValue: "مبلغ (ریال)",
         }),
         cell: (item) => (
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold tabular-nums">
+          <div className="flex flex-col gap-1">
+            <span className="text-body font-semibold tabular-nums">
               {faNumber(item.total_irr)}{" "}
-              <span className="text-xs font-normal text-muted-foreground">
+              <span className="text-footnote font-normal text-muted-foreground">
                 {t("common.rial", { defaultValue: "ریال" })}
               </span>
             </span>
             <UsdmicroAmount
               value={item.total_usdmicro}
               hint="inline"
-              className="text-xs"
+              className="text-footnote"
             />
           </div>
         ),
@@ -283,7 +285,7 @@ export function PaymentsListPage() {
           defaultValue: "وضعیت تحویل",
         }),
         cell: (item) => (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-footnote text-muted-foreground">
             {t(
               `features.finance.payments.fulfillmentLabels.${item.fulfillment_status}`,
               {
@@ -299,7 +301,7 @@ export function PaymentsListPage() {
           defaultValue: "تاریخ ثبت",
         }),
         cell: (item) => (
-          <span className="text-xs whitespace-nowrap text-muted-foreground">
+          <span className="text-footnote whitespace-nowrap text-muted-foreground">
             {formatDate(item.created_at)}
           </span>
         ),
@@ -316,10 +318,10 @@ export function PaymentsListPage() {
             {...iconAnimationProps()}
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
-              "gap-1.5 text-xs",
+              "gap-2 text-footnote",
             )}
           >
-            <EyeIcon className="size-3.5" />
+            <EyeIcon className="size-4" />
             {t("common.details", { defaultValue: "جزئیات" })}
           </Link>
         ),
@@ -331,36 +333,20 @@ export function PaymentsListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <CreditCardIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.finance.menuTitle", { defaultValue: "مالی" })}
-          </span>
-          <span>/</span>
-          <span className="font-medium text-foreground">
-            {t("features.finance.payments.title", {
-              defaultValue: "پرداخت‌ها",
-            })}
-          </span>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {t("features.finance.payments.title", {
-            defaultValue: "مدیریت پرداخت‌ها",
-          })}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("features.finance.payments.description", {
-            defaultValue:
-              "مشاهده، رهگیری و بررسی وضعیت پرداخت‌ها و تراکنش‌های بانکی",
-          })}
-        </p>
-      </div>
+      <PageHeader
+        title={t("features.finance.payments.title", {
+          defaultValue: "مدیریت پرداخت‌ها",
+        })}
+        icon={<CreditCardIcon />}
+        hue={AREA_HUES.finance}
+        description={t("features.finance.payments.description", {
+          defaultValue:
+            "مشاهده، رهگیری و بررسی وضعیت پرداخت‌ها و تراکنش‌های بانکی",
+        })}
+      />
 
       {/* Filter and Search Bar */}
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
+      <div className="space-y-3 rounded-card glass-flat p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {/* Tracking code search */}
           <div>
@@ -518,7 +504,7 @@ export function PaymentsListPage() {
 
         {/* Active Filters Clear Button */}
         {hasActiveFilters && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
             <span className="text-muted-foreground">
               {t("features.finance.payments.filters.activeFilters", {
                 defaultValue: "فیلترها اعمال شده‌اند",
@@ -528,7 +514,7 @@ export function PaymentsListPage() {
               variant="ghost"
               size="sm"
               onClick={resetFilters}
-              className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
               <RotateCcwIcon className="size-3" />
               {t("common.resetFilters", {

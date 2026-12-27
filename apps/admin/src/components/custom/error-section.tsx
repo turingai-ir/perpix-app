@@ -1,7 +1,8 @@
 import type { FC, PropsWithChildren } from "react";
 
-import { Muted } from "@/components/ui/typography";
-import { Button } from "@/components/ui/button";
+import { TriangleAlertIcon } from "@animateicons/react/lucide";
+import { EmptyState } from "@perpix/ui/components/empty-state";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/hooks";
 import { APP_I18_KEYS } from "@/services/i18";
 
@@ -13,15 +14,23 @@ const ErrorSection: FC<PropsWithChildren<Props>> = ({ children, onRetry }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <div className="flex flex-col gap-4">
-      <Muted>{t("components.custom.errorSection.description")}</Muted>
-      {onRetry ? (
-        <Button onClick={onRetry}>
-          {t("components.custom.errorSection.retry")}
-        </Button>
-      ) : null}
-      {children}
-    </div>
+    <EmptyState
+      size="sm"
+      role="alert"
+      icon={<TriangleAlertIcon />}
+      tone="destructive"
+      title={t("components.custom.errorSection.description")}
+      action={
+        <>
+          {onRetry ? (
+            <Button variant="outline" onClick={onRetry}>
+              {t("components.custom.errorSection.retry")}
+            </Button>
+          ) : null}
+          {children}
+        </>
+      }
+    />
   );
 };
 

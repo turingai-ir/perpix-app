@@ -1,12 +1,10 @@
 import * as React from "react";
-import { SearchIcon, XIcon } from "@animateicons/react/lucide";
-import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { SearchIcon } from "@animateicons/react/lucide";
+import { Input } from "@perpix/ui/components/input";
 
 export interface SearchInputProps extends Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  "onChange"
+  React.ComponentProps<typeof Input>,
+  "value" | "onChange" | "onClear"
 > {
   value: string;
   onChange: (value: string) => void;
@@ -43,36 +41,22 @@ export function SearchInput({
     return () => clearTimeout(timer);
   }, [localValue, onChange, value, debounceMs]);
 
-  const handleClear = () => {
-    setLocalValue("");
-    onChange("");
-    onClear?.();
-  };
-
   return (
-    <div className={cn("relative flex items-center", className)}>
-      <SearchIcon
-        aria-hidden="true"
-        className="pointer-events-none absolute start-3 size-4 text-muted-foreground"
-      />
-      <Input
-        value={localValue}
-        onChange={(e) => setLocalValue(e.target.value)}
-        placeholder={placeholder}
-        className="ps-9 pe-10"
-        {...props}
-      />
-      {localValue && (
-        <button
-          type="button"
-          onClick={handleClear}
-          aria-label="پاک کردن جستجو"
-          {...iconAnimationProps()}
-          className="absolute end-1.5 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none pointer-coarse:size-9"
-        >
-          <XIcon className="size-3.5" />
-        </button>
-      )}
-    </div>
+    <Input
+      type="search"
+      value={localValue}
+      onChange={(e) => setLocalValue(e.target.value)}
+      placeholder={placeholder}
+      startIcon={<SearchIcon aria-hidden="true" className="size-4" />}
+      clearable
+      clearLabel="پاک کردن جستجو"
+      onClear={() => {
+        setLocalValue("");
+        onChange("");
+        onClear?.();
+      }}
+      className={className}
+      {...props}
+    />
   );
 }

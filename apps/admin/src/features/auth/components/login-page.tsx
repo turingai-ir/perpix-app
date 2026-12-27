@@ -3,10 +3,15 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { LoaderCircleIcon, ShieldCheckIcon } from "@animateicons/react/lucide";
+import { ShieldCheckIcon } from "@animateicons/react/lucide";
 import { useLogin } from "../hooks/use-login";
 import { failureOf } from "../model/auth-failure";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@perpix/ui/components/alert";
+import { Button } from "@perpix/ui/components/button";
+import { Card } from "@perpix/ui/components/card";
+import { Field, FieldError, FieldLabel } from "@perpix/ui/components/field";
+import { Input } from "@perpix/ui/components/input";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { useAppTranslate } from "@/hooks";
 
 export function LoginPage() {
@@ -56,27 +61,22 @@ export function LoginPage() {
         : failure.kind === "network"
           ? "network"
           : "failed";
-  const inputClass =
-    "border-input bg-background focus-visible:ring-ring h-12 w-full rounded-xl border px-4 text-sm pointer-coarse:text-base outline-none focus-visible:ring-2 disabled:opacity-50";
 
   return (
     <main
       dir="rtl"
       className="flex min-h-dvh items-center justify-center bg-background p-4 text-foreground sm:p-6"
     >
-      <section
-        aria-labelledby="login-title"
-        className="w-full max-w-sm rounded-2xl border border-border bg-card p-7 shadow-sm sm:p-9"
+      <Card
+        render={<section aria-labelledby="login-title" />}
+        padding="lg"
+        className="w-full max-w-sm gap-section"
       >
-        <div className="mb-6 flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          <ShieldCheckIcon aria-hidden="true" className="size-6" />
-        </div>
-        <h1 id="login-title" className="text-2xl font-bold">
-          {t("adminLogin.title")}
-        </h1>
-        <p className="mt-3 mb-8 text-sm leading-7 text-muted-foreground">
-          {t("adminLogin.description")}
-        </p>
+        <PageHeader
+          title={<span id="login-title">{t("adminLogin.title")}</span>}
+          description={t("adminLogin.description")}
+          icon={<ShieldCheckIcon />}
+        />
         <form
           noValidate
           onSubmit={handleSubmit((values) =>
@@ -86,82 +86,56 @@ export function LoginPage() {
               },
             }),
           )}
-          className="space-y-5"
+          className="flex flex-col gap-block"
           aria-busy={login.isPending}
         >
-          <div className="space-y-2">
-            <label htmlFor="phone" className="text-sm font-medium">
-              {t("adminLogin.phone")}
-            </label>
-            <input
-              id="phone"
+          <Field invalid={!!errors.phone_number}>
+            <FieldLabel>{t("adminLogin.phone")}</FieldLabel>
+            <Input
               type="tel"
               dir="ltr"
               autoComplete="username"
               inputMode="tel"
+              enterKeyHint="next"
               disabled={login.isPending}
-              aria-invalid={!!errors.phone_number}
-              aria-describedby={errors.phone_number ? "phone-error" : undefined}
-              className={inputClass}
               {...register("phone_number")}
             />
-            {errors.phone_number && (
-              <p
-                id="phone-error"
-                className="text-xs text-destructive"
-                role="alert"
-              >
-                {errors.phone_number.message}
-              </p>
-            )}
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium">
-              {t("adminLogin.password")}
-            </label>
-            <input
-              id="password"
+            <FieldError>{errors.phone_number?.message}</FieldError>
+          </Field>
+          <Field invalid={!!errors.password}>
+            <FieldLabel>{t("adminLogin.password")}</FieldLabel>
+            <Input
               type="password"
               dir="ltr"
               autoComplete="current-password"
+              enterKeyHint="go"
               disabled={login.isPending}
-              aria-invalid={!!errors.password}
-              aria-describedby={errors.password ? "password-error" : undefined}
-              className={inputClass}
               {...register("password")}
             />
-            {errors.password && (
-              <p
-                id="password-error"
-                className="text-xs text-destructive"
-                role="alert"
-              >
-                {errors.password.message}
-              </p>
-            )}
-          </div>
-          {login.isError && (
-            <p role="alert" className="text-sm leading-6 text-destructive">
-              {t(`adminLogin.${errorKey}`)}
-            </p>
-          )}
-          {login.isSuccess && (
-            <p role="status" className="text-sm">
-              {t("adminLogin.success")}
-            </p>
-          )}
+            <FieldError>{errors.password?.message}</FieldError>
+          </Field>
+          {login.isError ? (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription>{t(`adminLogin.${errorKey}`)}</AlertDescription>
+            </Alert>
+          ) : null}
+          {login.isSuccess ? (
+            <Alert variant="success" role="status">
+              <AlertDescription>{t("adminLogin.success")}</AlertDescription>
+            </Alert>
+          ) : null}
           <Button
             type="submit"
+            variant="tinted"
+            size="xl"
+            className="w-full"
+            loading={login.isPending}
             disabled={login.isPending || login.isSuccess}
-            className="h-12 w-full rounded-xl"
           >
-            {login.isPending && (
-              <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
-            )}
             {t(login.isPending ? "adminLogin.pending" : "adminLogin.submit")}
           </Button>
         </form>
-      </section>
+      </Card>
     </main>
   );
 }

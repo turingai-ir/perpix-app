@@ -4,7 +4,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { Input, type InputProps } from "@/components/ui/input";
+import { Input, type InputProps } from "@perpix/ui/components/input";
 import { cn } from "@/lib/utils";
 import { persianNumbersToEnglish } from "@/utils/number";
 

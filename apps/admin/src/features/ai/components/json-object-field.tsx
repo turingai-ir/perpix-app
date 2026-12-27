@@ -1,7 +1,7 @@
+import { Textarea } from "@perpix/ui/components/textarea";
 import { useState } from "react";
 import { ChevronDownIcon, CodeIcon } from "@animateicons/react/lucide";
-import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
-import { Button } from "@/components/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { cn } from "@/lib/utils";
 import { parseJsonObject } from "../model/json-object";
 
@@ -37,34 +37,36 @@ export function JsonObjectField({
   };
 
   return (
-    <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
+    <div className="rounded-control border border-border/70 bg-muted/20 p-3">
       <div className="flex items-center justify-between gap-2">
         {collapsible ? (
-          <button
+          <Button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={isExpanded}
-            {...iconAnimationProps()}
-            className="flex items-center gap-1.5 text-xs font-semibold text-foreground hover:text-primary"
+            variant="ghost"
+            size="sm"
           >
-            <CodeIcon className="size-3.5 text-muted-foreground" />
+            <CodeIcon className="size-4 text-muted-foreground" />
             <span>{label}</span>
             {!parsed.ok && (
-              <span className="text-caption text-destructive">(خطای ساختار)</span>
+              <span className="text-caption text-destructive">
+                (خطای ساختار)
+              </span>
             )}
             <ChevronDownIcon
               className={cn(
-                "size-3.5 text-muted-foreground transition-transform",
+                "size-4 text-muted-foreground transition-transform",
                 !isExpanded && "rotate-90",
               )}
             />
-          </button>
+          </Button>
         ) : (
           <label
             htmlFor={id}
-            className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
+            className="flex items-center gap-2 text-footnote font-semibold text-foreground"
           >
-            <CodeIcon className="size-3.5 text-muted-foreground" />
+            <CodeIcon className="size-4 text-muted-foreground" />
             <span>{label}</span>
           </label>
         )}
@@ -75,7 +77,7 @@ export function JsonObjectField({
             variant="ghost"
             size="sm"
             onClick={handleFormat}
-            className="h-6 px-2 text-caption"
+            className="text-caption"
           >
             مرتب‌سازی JSON
           </Button>
@@ -84,7 +86,7 @@ export function JsonObjectField({
 
       {isExpanded && (
         <div className="mt-2">
-          <textarea
+          <Textarea
             id={id}
             dir="ltr"
             spellCheck={false}
@@ -92,13 +94,13 @@ export function JsonObjectField({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             aria-invalid={!parsed.ok}
-            className={cn(
-              "w-full rounded-lg border border-input bg-card px-3 py-2 font-mono text-xs text-foreground shadow-xs focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-              !parsed.ok && "border-destructive",
-            )}
+            className="font-mono text-footnote"
           />
           {!parsed.ok ? (
-            <span className="mt-1 block text-caption text-destructive" dir="ltr">
+            <span
+              className="mt-1 block text-caption text-destructive"
+              dir="ltr"
+            >
               {parsed.error}
             </span>
           ) : (

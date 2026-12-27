@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 import {
   revokeUserSession,
   revokeApiToken,

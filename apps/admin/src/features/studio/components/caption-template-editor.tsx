@@ -1,3 +1,6 @@
+import { Slider as RangeSlider } from "@perpix/ui/components/slider";
+import { Input } from "@perpix/ui/components/input";
+import { Textarea } from "@perpix/ui/components/textarea";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import { SelectField } from "@perpix/ui/components/select";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -44,7 +47,7 @@ import {
   type WordStateName,
 } from "@perpix/caption-renderer";
 import { CaptionPreview } from "@perpix/caption-renderer/react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/hooks";
 
 interface CaptionTemplateEditorProps {
@@ -60,12 +63,9 @@ type Frame = keyof typeof FRAMES;
 
 const FONTS = ["Dastkhat", "Inter", "Arial", "Georgia", "Impact"];
 
-const controlClass =
-  "border-border bg-background text-foreground h-8 rounded border px-2 text-xs";
-
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-1.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+    <label className="flex flex-col gap-2 text-footnote sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       <span className="font-medium text-foreground">{label}</span>
       {children}
     </label>
@@ -74,8 +74,8 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-2 rounded border border-border p-3">
-      <legend className="px-1 text-xs font-semibold text-muted-foreground">
+    <fieldset className="space-y-2 rounded-sm border border-border p-3">
+      <legend className="px-1 text-footnote font-semibold text-muted-foreground">
         {title}
       </legend>
       {children}
@@ -98,13 +98,12 @@ function Slider({
 }) {
   return (
     <span className="flex w-full items-center gap-2 sm:w-auto" dir="ltr">
-      <input
-        type="range"
+      <RangeSlider
         min={min}
         max={max}
         step={step}
         value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onValueChange={(next) => onChange(Number(next))}
         className="min-w-0 flex-1 sm:w-28 sm:flex-none"
       />
       <span className="w-10 shrink-0 text-end text-muted-foreground tabular-nums">
@@ -139,7 +138,7 @@ function Choice<T extends string>({
         value: option,
         label: label(option),
       }))}
-      triggerClassName="h-8 text-xs"
+
       popupVariant="flat"
     />
   );
@@ -165,7 +164,7 @@ function Color({
       type="color"
       value={full}
       onChange={(e) => onChange(e.target.value)}
-      className="h-8 w-12 cursor-pointer rounded border"
+      className="h-8 w-12 cursor-pointer rounded-control border focus-ring"
     />
   );
 }
@@ -177,9 +176,7 @@ function Check({
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
-  return (
-    <Checkbox checked={value} onCheckedChange={onChange} />
-  );
+  return <Checkbox checked={value} onCheckedChange={onChange} />;
 }
 
 function OptColor({
@@ -287,8 +284,9 @@ function NumberBox({
   onChange: (value: number) => void;
 }) {
   return (
-    <input
+    <Input
       type="number"
+      size="sm"
       value={value}
       step={step}
       dir="ltr"
@@ -296,7 +294,7 @@ function NumberBox({
         const next = Number(e.target.value);
         if (Number.isFinite(next)) onChange(next);
       }}
-      className={`${controlClass} w-16`}
+      className="w-20"
     />
   );
 }
@@ -311,9 +309,9 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-2 rounded border border-border p-2.5">
+    <div className="space-y-2 rounded-sm border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold">{title}</span>
+        <span className="text-footnote font-semibold">{title}</span>
         <span className="flex gap-1">{actions}</span>
       </div>
       {children}
@@ -338,7 +336,7 @@ function IconButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="size-7 cursor-pointer p-0"
+      className="size-7 p-0"
     >
       {children}
     </Button>
@@ -485,7 +483,7 @@ function PreviewPane({ template }: { template: CaptionTemplate }) {
           width={size.width}
           height={size.height}
           background={dark ? "#1f2937" : "#e5e7eb"}
-          className="h-auto w-full max-w-full overflow-hidden rounded-lg border"
+          className="h-auto w-full max-w-full overflow-hidden rounded-control border"
         />
       </div>
       <div className="flex items-center gap-2" dir="ltr">
@@ -493,7 +491,6 @@ function PreviewPane({ template }: { template: CaptionTemplate }) {
           type="button"
           size="sm"
           variant="outline"
-          className="size-8 cursor-pointer p-0"
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? "pause" : "play"}
         >
@@ -503,14 +500,14 @@ function PreviewPane({ template }: { template: CaptionTemplate }) {
             <PlayIcon className="size-4" />
           )}
         </Button>
-        <input
-          type="range"
+        <RangeSlider
+          aria-label="time"
           min={0}
           max={duration}
           value={Math.round(timeMs)}
-          onChange={(e) => {
+          onValueChange={(next) => {
             setPlaying(false);
-            setTimeMs(Number(e.target.value));
+            setTimeMs(Number(next));
           }}
           className="flex-1"
         />
@@ -741,7 +738,7 @@ export function CaptionTemplateEditor({
                     edit((d) => void d.base.fill.palette.push("#ff4d6d"))
                   }
                 >
-                  <PlusIcon className="size-3.5" />
+                  <PlusIcon className="size-4" />
                 </IconButton>
               )}
             </span>
@@ -974,7 +971,7 @@ export function CaptionTemplateEditor({
                       })
                     }
                   >
-                    <Trash2Icon className="size-3.5" />
+                    <Trash2Icon className="size-4" />
                   </IconButton>
                 }
               >
@@ -1035,7 +1032,7 @@ export function CaptionTemplateEditor({
               type="button"
               variant="outline"
               size="sm"
-              className="cursor-pointer gap-1"
+
               onClick={() => {
                 const name = ROLE_NAMES.find((n) => !(n in roles));
                 if (name)
@@ -1049,13 +1046,13 @@ export function CaptionTemplateEditor({
                   );
               }}
             >
-              <PlusIcon className="size-3.5" />
+              <PlusIcon className="size-4" />
               {label("addRole", "نقش جدید")}
             </Button>
           )}
           {roleNames.length > 0 && (
             <>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-footnote text-muted-foreground">
                 {label(
                   "rulesHint",
                   "کلمه‌ها به‌ترتیب قاعده‌ها نقش می‌گیرند؛ کلمه‌ای که دستی علامت خورده نقش خودش را دارد.",
@@ -1072,7 +1069,7 @@ export function CaptionTemplateEditor({
                         edit((d) => void d.roleRules.splice(index, 1))
                       }
                     >
-                      <Trash2Icon className="size-3.5" />
+                      <Trash2Icon className="size-4" />
                     </IconButton>
                   }
                 >
@@ -1108,7 +1105,7 @@ export function CaptionTemplateEditor({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="cursor-pointer gap-1"
+
                 onClick={() =>
                   edit(
                     (d) =>
@@ -1119,7 +1116,7 @@ export function CaptionTemplateEditor({
                   )
                 }
               >
-                <PlusIcon className="size-3.5" />
+                <PlusIcon className="size-4" />
                 {label("addRule", "قاعدهٔ جدید")}
               </Button>
             </>
@@ -1160,7 +1157,7 @@ export function CaptionTemplateEditor({
                       })
                     }
                   >
-                    <CopyIcon className="size-3.5" />
+                    <CopyIcon className="size-4" />
                   </IconButton>
                   <IconButton
                     label={label("remove", "حذف")}
@@ -1168,7 +1165,7 @@ export function CaptionTemplateEditor({
                       edit((d) => void d.animators.splice(index, 1))
                     }
                   >
-                    <Trash2Icon className="size-3.5" />
+                    <Trash2Icon className="size-4" />
                   </IconButton>
                 </>
               }
@@ -1425,7 +1422,7 @@ export function CaptionTemplateEditor({
               type="button"
               variant="outline"
               size="sm"
-              className="cursor-pointer gap-1"
+
               onClick={() =>
                 edit(
                   (d) =>
@@ -1433,7 +1430,7 @@ export function CaptionTemplateEditor({
                 )
               }
             >
-              <PlusIcon className="size-3.5" />
+              <PlusIcon className="size-4" />
               {label("addAnimator", "انیماتور جدید")}
             </Button>
           )}
@@ -1456,7 +1453,7 @@ export function CaptionTemplateEditor({
                     edit((d) => void d.decorations.splice(index, 1))
                   }
                 >
-                  <Trash2Icon className="size-3.5" />
+                  <Trash2Icon className="size-4" />
                 </IconButton>
               }
             >
@@ -1554,7 +1551,7 @@ export function CaptionTemplateEditor({
               type="button"
               variant="outline"
               size="sm"
-              className="cursor-pointer gap-1"
+
               onClick={() =>
                 edit(
                   (d) =>
@@ -1564,18 +1561,18 @@ export function CaptionTemplateEditor({
                 )
               }
             >
-              <PlusIcon className="size-3.5" />
+              <PlusIcon className="size-4" />
               {label("addDecoration", "دکوراسیون جدید")}
             </Button>
           )}
         </Group>
 
-        <details className="text-xs">
+        <details className="text-footnote">
           <summary className="cursor-pointer text-muted-foreground">
             {label("advanced", "پیشرفته: JSON")}
           </summary>
-          <textarea
-            className="mt-2 w-full rounded border border-border bg-background p-2 font-mono text-xs"
+          <Textarea
+            className="mt-2 font-mono text-footnote"
             rows={12}
             dir="ltr"
             spellCheck={false}

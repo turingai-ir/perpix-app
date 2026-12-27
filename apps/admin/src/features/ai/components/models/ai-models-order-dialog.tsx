@@ -7,9 +7,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from "@perpix/ui/components/dialog";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { SortableOrderList } from "@/components/custom/sortable-order-list";
 import { useAppTranslate } from "@/hooks";
@@ -53,7 +53,7 @@ export function AiModelsOrderDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
+      <DialogContent size="lg" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ListOrderedIcon className="size-5 text-primary" />
@@ -133,7 +133,7 @@ function OrderList({
 
   if (isLoading || error) {
     return (
-      <p className="py-6 text-center text-sm text-muted-foreground">
+      <p className="py-6 text-center text-body text-muted-foreground">
         {error
           ? "بارگذاری مدل‌ها ناموفق بود."
           : t("common.loading", { defaultValue: "در حال بارگذاری..." })}
@@ -152,23 +152,28 @@ function OrderList({
         renderItem={(model) => (
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold text-foreground">
+              <div className="truncate text-body font-semibold text-foreground">
                 {model.display_name || model.name}
               </div>
               <code className="font-mono text-caption text-muted-foreground">
                 {model.name}
               </code>
             </div>
-            {!model.is_active && <Badge variant="muted">غیرفعال</Badge>}
+            {!model.is_active && (
+              <Badge size="sm" variant="default">
+                غیرفعال
+              </Badge>
+            )}
           </div>
         )}
       />
 
-      <DialogFooter className="gap-2 pt-2">
+      <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t("common.cancel", { defaultValue: "انصراف" })}
         </Button>
         <Button
+          variant="tinted"
           type="button"
           disabled={!moved || isReorderingModels}
           onClick={() => void save()}

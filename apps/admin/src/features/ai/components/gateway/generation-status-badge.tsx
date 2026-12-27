@@ -5,7 +5,7 @@ import {
   RefreshCwIcon,
   CircleXIcon,
 } from "@animateicons/react/lucide";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@perpix/ui/components/badge";
 import type { GenerationStatusEnum } from "../../model/types";
 
 export const GENERATION_STATUS_LABELS: Record<GenerationStatusEnum, string> = {
@@ -27,10 +27,7 @@ export function GenerationStatusBadge({
   switch (status) {
     case "COMPLETED":
       return (
-        <Badge
-          variant="default"
-          className="gap-1 bg-emerald-600 text-white hover:bg-emerald-700"
-        >
+        <Badge size="sm" variant="success">
           <CircleCheckIcon className="size-3" />
           {label}
         </Badge>
@@ -39,20 +36,14 @@ export function GenerationStatusBadge({
     case "WAITING_RESULT":
     case "PROCESSING_OUTPUT":
       return (
-        <Badge
-          variant="secondary"
-          className="gap-1 bg-blue-500 text-white hover:bg-blue-600"
-        >
+        <Badge size="sm" variant="info">
           <RefreshCwIcon className="size-3 animate-spin" />
           {label}
         </Badge>
       );
     case "PENDING":
       return (
-        <Badge
-          variant="secondary"
-          className="gap-1 bg-amber-500 text-white hover:bg-amber-600"
-        >
+        <Badge size="sm" variant="subtle">
           <ClockIcon className="size-3" />
           {label}
         </Badge>
@@ -60,8 +51,9 @@ export function GenerationStatusBadge({
     case "NEEDS_REVIEW":
       return (
         <Badge
+          size="sm"
           variant="outline"
-          className="gap-1 border-amber-500 text-amber-600"
+          className="border-warning text-warning"
         >
           <TriangleAlertIcon className="size-3" />
           {label}
@@ -69,7 +61,7 @@ export function GenerationStatusBadge({
       );
     case "FAILED":
       return (
-        <Badge variant="destructive" className="gap-1">
+        <Badge size="sm" variant="destructive">
           <CircleXIcon className="size-3" />
           {label}
         </Badge>

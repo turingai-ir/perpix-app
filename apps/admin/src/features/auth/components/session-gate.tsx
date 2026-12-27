@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { bootstrapSession, retryBootstrap } from "../services/session-manager";
 import { sessionStore } from "../services/session-store";
 import { useReactQueryApi, useAppTranslate } from "@/hooks";
-import { Button } from "@/components/ui/button";
+import { Button } from "@perpix/ui/components/button";
 
 export function SessionGate({ children }: PropsWithChildren) {
   const { t } = useAppTranslate();
@@ -44,6 +44,7 @@ export function SessionGate({ children }: PropsWithChildren) {
           )}
         </p>
         <Button
+          variant="tinted"
           onClick={() => {
             if (status === "unavailable") retry.mutate();
             else void identity.refetch();

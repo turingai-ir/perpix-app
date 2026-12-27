@@ -1,11 +1,17 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useState } from "react";
 import { useParams } from "react-router";
-import { SquarePenIcon } from "@animateicons/react/lucide";
+import { SquarePenIcon, BoxesIcon } from "@animateicons/react/lucide";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
 import { CopyableUuid } from "@/components/custom/copyable-uuid";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
 import { APP_ROUTES_KEY } from "@/router/routes";
@@ -73,6 +79,8 @@ export function AiModelDetailPage() {
 
   return (
     <DetailPageLayout
+      icon={<BoxesIcon />}
+      hue={AREA_HUES.ai}
       breadcrumbs={[
         { label: t("overview.admin", { defaultValue: "پنل مدیریت" }) },
         {
@@ -89,20 +97,22 @@ export function AiModelDetailPage() {
       subtitle={
         model && (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <code className="font-mono text-xs" dir="ltr">
+            <code className="font-mono text-footnote" dir="ltr">
               {model.name}
             </code>
-            <CopyableUuid value={model.uuid} full className="text-xs" />
+            <CopyableUuid value={model.uuid} full className="text-footnote" />
           </span>
         )
       }
       badges={
         model && (
           <>
-            <Badge variant={model.is_active ? "success" : "muted"}>
+            <Badge size="sm" variant={model.is_active ? "success" : "default"}>
               {model.is_active ? "فعال" : "غیرفعال"}
             </Badge>
-            <Badge variant="outline">{model.model_owner}</Badge>
+            <Badge size="sm" variant="outline">
+              {model.model_owner}
+            </Badge>
           </>
         )
       }
@@ -111,10 +121,10 @@ export function AiModelDetailPage() {
           <Button
             variant="outline"
             size="sm"
-            className="gap-1.5"
+
             onClick={() => setIsEditOpen(true)}
           >
-            <SquarePenIcon className="size-3.5" />
+            <SquarePenIcon className="size-4" />
             ویرایش مدل
           </Button>
         )
@@ -128,9 +138,9 @@ export function AiModelDetailPage() {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">مشخصات مدل</CardTitle>
+              <CardTitle>مشخصات مدل</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            <CardContent className="grid gap-4 text-body sm:grid-cols-2 lg:grid-cols-4">
               <Field label="ورودی‌ها">
                 <BadgeList items={Array.from(model.supported_inputs)} />
               </Field>
@@ -138,13 +148,13 @@ export function AiModelDetailPage() {
                 <BadgeList items={Array.from(model.supported_outputs)} />
               </Field>
               <Field label="نوع تنظیمات">
-                <Badge variant="outline">
+                <Badge size="sm" variant="outline">
                   {isLlm ? "متنی (LLM)" : "رسانه (عکس، ویدیو، صدا)"}
                 </Badge>
               </Field>
               {!isLlm && (
                 <Field label="دامنه هزینه">
-                  <span className="flex flex-col gap-1 text-xs">
+                  <span className="flex flex-col gap-1 text-footnote">
                     <span>
                       از <UsdmicroAmount value={model.min_cost} hint="inline" />
                     </span>
@@ -161,7 +171,7 @@ export function AiModelDetailPage() {
               {model.description && (
                 <div className="sm:col-span-2 lg:col-span-4">
                   <Field label="توضیحات">
-                    <p className="text-xs leading-6 text-muted-foreground">
+                    <p className="text-footnote leading-6 text-muted-foreground">
                       {model.description}
                     </p>
                   </Field>
@@ -206,7 +216,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <span className="block text-caption font-semibold text-muted-foreground">
         {label}
       </span>
@@ -222,7 +232,7 @@ function OfficialPriceField({ meta }: { meta: Record<string, unknown> }) {
   }
   return (
     <Field label="قیمت رسمی شرکت سازنده (1M)">
-      <span className="font-mono text-xs tabular-nums" dir="ltr">
+      <span className="font-mono text-footnote tabular-nums" dir="ltr">
         {usdPerMillion(official.input)} in / {usdPerMillion(official.output)}{" "}
         out
       </span>
@@ -236,11 +246,7 @@ function BadgeList({ items }: { items: readonly string[] }) {
   return (
     <div className="flex flex-wrap gap-1">
       {items.map((item) => (
-        <Badge
-          key={item}
-          variant="secondary"
-          className="px-1.5 py-0 text-caption"
-        >
+        <Badge size="sm" key={item} variant="subtle">
           {item}
         </Badge>
       ))}

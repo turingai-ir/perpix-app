@@ -1,6 +1,6 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useState } from "react";
 import { useParams, Link } from "react-router";
-import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   WalletIcon,
   UserIcon,
@@ -34,19 +34,24 @@ import {
   DataTable,
   type DataTableColumn,
 } from "@/components/custom/data-table";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@perpix/ui/components/card";
+import { Badge } from "@perpix/ui/components/badge";
 import { Checkbox } from "@perpix/ui/components/checkbox";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import {
   Dialog,
-  DialogPopup,
+  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroInput } from "@/components/custom/usdmicro-input";
 
@@ -125,25 +130,21 @@ export function WalletDetailPage() {
       cell: (tx) => {
         const isCopied = copiedField === tx.transaction_uuid;
         return (
-          <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 font-mono text-footnote text-muted-foreground">
             <span title={tx.transaction_uuid}>
               {tx.transaction_uuid.slice(0, 8)}…{tx.transaction_uuid.slice(-4)}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={() =>
                 handleCopy(tx.transaction_uuid, tx.transaction_uuid)
               }
               aria-label="کپی شناسه"
-              {...iconAnimationProps()}
-              className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              {isCopied ? (
-                <CheckIcon className="size-3 text-emerald-600" />
-              ) : (
-                <CopyIcon className="size-3" />
-              )}
-            </button>
+              {isCopied ? <CheckIcon className="text-success" /> : <CopyIcon />}
+            </Button>
           </div>
         );
       },
@@ -156,7 +157,7 @@ export function WalletDetailPage() {
       cell: (tx) => {
         if (tx.type === "DEPOSIT") {
           return (
-            <Badge variant="success" className="gap-1">
+            <Badge size="sm" variant="success">
               <ArrowDownLeftIcon className="size-3" />
               {t("features.finance.transactions.typeLabels.DEPOSIT", {
                 defaultValue: "واریز",
@@ -166,7 +167,7 @@ export function WalletDetailPage() {
         }
         if (tx.type === "WITHDRAW") {
           return (
-            <Badge variant="destructive" className="gap-1">
+            <Badge size="sm" variant="destructive">
               <ArrowUpRightIcon className="size-3" />
               {t("features.finance.transactions.typeLabels.WITHDRAW", {
                 defaultValue: "برداشت",
@@ -175,7 +176,7 @@ export function WalletDetailPage() {
           );
         }
         return (
-          <Badge variant="warning" className="gap-1">
+          <Badge size="sm" variant="warning">
             <RefreshCwIcon className="size-3" />
             {t("features.finance.transactions.typeLabels.REFUND", {
               defaultValue: "بازگشت",
@@ -192,7 +193,7 @@ export function WalletDetailPage() {
       cell: (tx) => (
         <UsdmicroAmount
           value={tx.amount_usdmicro ?? 0}
-          amountClassName="text-sm font-semibold"
+          amountClassName="text-body font-semibold"
         />
       ),
     },
@@ -214,7 +215,7 @@ export function WalletDetailPage() {
         defaultValue: "تاریخ",
       }),
       cell: (tx) => (
-        <span className="text-xs whitespace-nowrap text-muted-foreground">
+        <span className="text-footnote whitespace-nowrap text-muted-foreground">
           {formatDate(tx.created_at)}
         </span>
       ),
@@ -223,6 +224,8 @@ export function WalletDetailPage() {
 
   return (
     <DetailPageLayout
+      icon={<WalletIcon />}
+      hue={AREA_HUES.finance}
       breadcrumbs={[
         {
           label: t("features.finance.menuTitle", { defaultValue: "مالی" }),
@@ -243,7 +246,6 @@ export function WalletDetailPage() {
       })}
       title={
         <div className="flex items-center gap-2">
-          <WalletIcon className="size-6 text-primary" />
           <span>
             {wallet?.name || t("common.wallet", { defaultValue: "کیف پول" })}
           </span>
@@ -260,17 +262,21 @@ export function WalletDetailPage() {
         wallet && (
           <div className="flex flex-wrap items-center gap-2">
             {wallet.is_active ? (
-              <Badge variant="success">فعال</Badge>
+              <Badge size="sm" variant="success">
+                فعال
+              </Badge>
             ) : (
-              <Badge variant="destructive">غیرفعال</Badge>
+              <Badge size="sm" variant="destructive">
+                غیرفعال
+              </Badge>
             )}
             {wallet.is_locked ? (
-              <Badge variant="warning" className="gap-1">
+              <Badge size="sm" variant="warning">
                 <LockIcon className="size-3" />
                 قفل شده
               </Badge>
             ) : (
-              <Badge variant="outline" className="gap-1">
+              <Badge size="sm" variant="outline">
                 <LockOpenIcon className="size-3" />
                 آزاد
               </Badge>
@@ -281,8 +287,9 @@ export function WalletDetailPage() {
       actions={
         wallet && (
           <Button
+            variant="success"
             size="sm"
-            className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+
             onClick={() => {
               setChargeAmountUsdmicro("1000000");
               setChargeReason("");
@@ -302,19 +309,19 @@ export function WalletDetailPage() {
         <div className="space-y-6">
           {/* WalletIcon Overview Card */}
           <Card>
-            <CardHeader className="border-b border-border/60 pb-4">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
                 <DollarSignIcon className="size-4 text-primary" />
                 {t("features.finance.wallets.overviewTitle", {
                   defaultValue: "اطلاعات موجودی و حساب",
                 })}
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6">
+            <CardContent>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {/* Balance */}
                 <div className="space-y-1 sm:col-span-2">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-footnote text-muted-foreground">
                     {t("features.finance.wallets.balanceMicro", {
                       defaultValue: "موجودی (میکرودلار)",
                     })}
@@ -322,14 +329,14 @@ export function WalletDetailPage() {
                   <p>
                     <UsdmicroAmount
                       value={wallet.balance_usdmicro}
-                      amountClassName="text-foreground text-2xl font-bold"
+                      amountClassName="text-foreground text-title-2 font-bold"
                     />
                   </p>
                 </div>
 
                 {/* UserIcon Link */}
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <UserIcon className="size-3" />
                     {t("features.finance.wallets.owner", {
                       defaultValue: "صاحب کیف پول",
@@ -338,36 +345,36 @@ export function WalletDetailPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       to={`/users/${wallet.user_uuid}`}
-                      className="font-mono text-sm text-primary hover:underline"
+                      className="font-mono text-body text-primary hover:underline"
                     >
                       {wallet.user_uuid.slice(0, 8)}…
                       {wallet.user_uuid.slice(-4)}
                     </Link>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       type="button"
                       onClick={() => handleCopy("user_uuid", wallet.user_uuid)}
                       aria-label="کپی شناسه کاربر"
-                      {...iconAnimationProps()}
-                      className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (
-                        <CheckIcon className="size-3 text-emerald-600" />
+                        <CheckIcon className="text-success" />
                       ) : (
-                        <CopyIcon className="size-3" />
+                        <CopyIcon />
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 {/* Created At */}
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <CalendarIcon className="size-3" />
                     {t("features.finance.wallets.createdAt", {
                       defaultValue: "تاریخ افتتاح",
                     })}
                   </span>
-                  <p className="text-sm text-foreground">
+                  <p className="text-body text-foreground">
                     {formatDate(wallet.created_at)}
                   </p>
                 </div>
@@ -378,7 +385,7 @@ export function WalletDetailPage() {
           {/* Transactions for this wallet */}
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <h2 className="flex items-center gap-2 text-title-3 font-semibold">
                 <ReceiptIcon className="size-4 text-primary" />
                 {t("features.finance.wallets.txHistory", {
                   defaultValue: "سوابق تراکنش‌های این کیف پول",
@@ -410,10 +417,10 @@ export function WalletDetailPage() {
       {/* Charge Dialog */}
       {wallet && (
         <Dialog open={isChargeOpen} onOpenChange={setIsChargeOpen}>
-          <DialogPopup>
+          <DialogContent size="lg" closeLabel="بستن">
             <DialogHeader>
               <div className="flex items-center gap-2">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600">
+                <span className="flex size-9 items-center justify-center rounded-control bg-success/10 text-success">
                   <CirclePlusIcon className="size-5" />
                 </span>
                 <DialogTitle>
@@ -422,7 +429,7 @@ export function WalletDetailPage() {
                   })}
                 </DialogTitle>
               </div>
-              <DialogDescription className="mt-1.5">
+              <DialogDescription className="mt-2">
                 {t("features.finance.wallets.chargeModalDesc", {
                   defaultValue:
                     "شارژ مستقیم کیف پول کاربر به میکرودلار. این عملیات بلافاصله اعمال می‌شود.",
@@ -431,10 +438,13 @@ export function WalletDetailPage() {
             </DialogHeader>
 
             <div className="space-y-4 py-2">
-              <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3 text-xs">
+              <div className="space-y-2 rounded-control border border-border bg-muted/40 p-3 text-footnote">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-muted-foreground">شناسه کاربر:</span>
-                  <span dir="ltr" className="min-w-0 font-mono font-medium break-all">
+                  <span
+                    dir="ltr"
+                    className="min-w-0 font-mono font-medium break-all"
+                  >
                     {wallet.user_uuid}
                   </span>
                 </div>
@@ -449,10 +459,10 @@ export function WalletDetailPage() {
               </div>
 
               {/* Amount Input */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label
                   htmlFor="charge-amount-detail"
-                  className="text-xs font-medium text-foreground"
+                  className="text-footnote font-medium text-foreground"
                 >
                   {t("features.finance.wallets.amountLabel", {
                     defaultValue: "مبلغ شارژ (میکرودلار):",
@@ -468,10 +478,10 @@ export function WalletDetailPage() {
               </div>
 
               {/* Reason Input */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label
                   htmlFor="charge-reason-detail"
-                  className="text-xs font-medium text-foreground"
+                  className="text-footnote font-medium text-foreground"
                 >
                   {t("features.finance.wallets.reasonLabel", {
                     defaultValue: "علت یا شماره پیگیری (اختیاری):",
@@ -487,7 +497,7 @@ export function WalletDetailPage() {
               </div>
 
               {/* Explicit Confirmation Checkbox */}
-              <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
+              <div className="flex items-start gap-2 rounded-control border border-warning/30 bg-warning/10 p-3">
                 <Checkbox
                   id="confirm-charge-detail"
                   size="sm"
@@ -495,12 +505,12 @@ export function WalletDetailPage() {
                   onCheckedChange={(checked) =>
                     setIsConfirmed(Boolean(checked))
                   }
-                  className="mt-0.5"
+                  className="mt-1"
                   disabled={isCharging}
                 />
                 <label
                   htmlFor="confirm-charge-detail"
-                  className="cursor-pointer text-xs leading-relaxed text-amber-900 select-none dark:text-amber-300"
+                  className="cursor-pointer text-footnote leading-relaxed text-warning select-none"
                 >
                   {t("features.finance.wallets.confirmCheckbox", {
                     defaultValue:
@@ -512,6 +522,7 @@ export function WalletDetailPage() {
 
             <DialogFooter>
               <Button
+                variant="success"
                 type="button"
                 disabled={
                   !isConfirmed ||
@@ -519,9 +530,10 @@ export function WalletDetailPage() {
                   !parseUsdmicro(chargeAmountUsdmicro)
                 }
                 onClick={handleChargeSubmit}
-                className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
               >
-                {isCharging && <LoaderCircleIcon className="size-4 animate-spin" />}
+                {isCharging && (
+                  <LoaderCircleIcon className="size-4 animate-spin" />
+                )}
                 {t("features.finance.wallets.confirmChargeBtn", {
                   defaultValue: "تأیید و افزایش اعتبار",
                 })}
@@ -535,7 +547,7 @@ export function WalletDetailPage() {
                 {t("common.cancel", { defaultValue: "انصراف" })}
               </Button>
             </DialogFooter>
-          </DialogPopup>
+          </DialogContent>
         </Dialog>
       )}
     </DetailPageLayout>

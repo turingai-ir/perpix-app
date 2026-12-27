@@ -1,3 +1,4 @@
+import { Textarea } from "@perpix/ui/components/textarea";
 import { useState } from "react";
 import {
   Dialog,
@@ -6,9 +7,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@perpix/ui/components/dialog";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { useFileActions } from "../hooks/use-file-actions";
 import { useAppTranslate } from "@/hooks";
 import { SquarePenIcon } from "@animateicons/react/lucide";
@@ -73,9 +74,9 @@ function FileEditForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 py-2 text-sm">
+    <form onSubmit={handleSubmit} className="space-y-4 py-2 text-body">
       <div>
-        <label className="mb-1 block text-xs font-semibold text-foreground">
+        <label className="mb-1 block text-footnote font-semibold text-foreground">
           {t("features.files.fileName", { defaultValue: "نام فایل" })} *
         </label>
         <Input
@@ -88,34 +89,38 @@ function FileEditForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold text-foreground">
+        <label className="mb-1 block text-footnote font-semibold text-foreground">
           {t("features.files.metaJson", {
             defaultValue: "متادیتای JSON (اختیاری)",
           })}
         </label>
-        <textarea
+        <Textarea
           rows={4}
           value={metaJson}
           onChange={(e) => {
             setMetaJson(e.target.value);
             setJsonError(null);
           }}
-          className="w-full rounded-md border bg-background p-2.5 font-mono text-xs focus:ring-2 focus:ring-ring focus:outline-none"
+          className="font-mono text-footnote"
           dir="ltr"
           placeholder="{}"
         />
         {jsonError && (
-          <span className="mt-1 block text-xs text-destructive">
+          <span className="mt-1 block text-footnote text-destructive">
             {jsonError}
           </span>
         )}
       </div>
 
-      <DialogFooter className="gap-2 pt-4">
+      <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t("common.cancel", { defaultValue: "انصراف" })}
         </Button>
-        <Button type="submit" disabled={isUpdating || !fileName.trim()}>
+        <Button
+          variant="tinted"
+          type="submit"
+          disabled={isUpdating || !fileName.trim()}
+        >
           {isUpdating
             ? t("common.submitting", { defaultValue: "در حال ثبت..." })
             : t("common.save", { defaultValue: "ذخیره تغییرات" })}
@@ -135,7 +140,7 @@ export function FileEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="default" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <SquarePenIcon className="size-5 text-primary" />

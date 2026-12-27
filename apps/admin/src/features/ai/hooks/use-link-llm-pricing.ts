@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 import { FetchHttpError } from "@/utils/custom-fetch/fetch-errors";
 import {
   formFromPricing,

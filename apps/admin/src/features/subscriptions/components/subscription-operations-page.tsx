@@ -1,6 +1,7 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import {
   HistoryIcon,
   CheckIcon,
@@ -21,9 +22,14 @@ import {
   DataTable,
   type DataTableColumn,
 } from "@/components/custom/data-table";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@perpix/ui/components/card";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import {
   Table,
@@ -32,7 +38,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from "@/components/ui/table";
+} from "@perpix/ui/components/table";
 import { useAppTranslate } from "@/hooks";
 import type { AdminReportBucket, AdminSort } from "../model/types";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
@@ -111,7 +117,7 @@ export function SubscriptionOperationsPage() {
           defaultValue: "نوع عملیات",
         }),
         cell: (item) => (
-          <Badge variant="outline" className="font-mono text-xs">
+          <Badge size="sm" variant="outline" className="font-mono">
             {item.operation}
           </Badge>
         ),
@@ -123,14 +129,14 @@ export function SubscriptionOperationsPage() {
         }),
         cell: (item) =>
           item.completed ? (
-            <Badge variant="success" className="gap-1">
+            <Badge size="sm" variant="success">
               <CircleCheckIcon className="size-3" />
               {t("features.subscriptions.operations.success", {
                 defaultValue: "موفق",
               })}
             </Badge>
           ) : (
-            <Badge variant="destructive" className="gap-1">
+            <Badge size="sm" variant="destructive">
               <CircleXIcon className="size-3" />
               {t("features.subscriptions.operations.failed", {
                 defaultValue: "ناموفق",
@@ -144,7 +150,7 @@ export function SubscriptionOperationsPage() {
           defaultValue: "کاربر هدف",
         }),
         cell: (item) => (
-          <div className="flex items-center gap-1.5 font-mono text-xs">
+          <div className="flex items-center gap-2 font-mono text-footnote">
             <Link
               to={`/users/${item.user_uuid}`}
               className="text-primary hover:underline"
@@ -152,19 +158,19 @@ export function SubscriptionOperationsPage() {
             >
               {item.user_uuid.slice(0, 8)}…{item.user_uuid.slice(-4)}
             </Link>
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={() => handleCopy(item.user_uuid)}
               aria-label="کپی شناسه کاربر"
-              {...iconAnimationProps()}
-              className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {copiedId === item.user_uuid ? (
-                <CheckIcon className="size-3 text-emerald-600" />
+                <CheckIcon className="text-success" />
               ) : (
-                <CopyIcon className="size-3" />
+                <CopyIcon />
               )}
-            </button>
+            </Button>
           </div>
         ),
       },
@@ -174,23 +180,23 @@ export function SubscriptionOperationsPage() {
           defaultValue: "انجام‌دهنده (مدیر / سیستم)",
         }),
         cell: (item) => (
-          <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 font-mono text-footnote text-muted-foreground">
             <span title={item.actor_uuid}>
               {item.actor_uuid.slice(0, 8)}…{item.actor_uuid.slice(-4)}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               onClick={() => handleCopy(item.actor_uuid)}
               aria-label="کپی شناسه مدیر"
-              {...iconAnimationProps()}
-              className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {copiedId === item.actor_uuid ? (
-                <CheckIcon className="size-3 text-emerald-600" />
+                <CheckIcon className="text-success" />
               ) : (
-                <CopyIcon className="size-3" />
+                <CopyIcon />
               )}
-            </button>
+            </Button>
           </div>
         ),
       },
@@ -200,7 +206,7 @@ export function SubscriptionOperationsPage() {
           defaultValue: "زمان ثبت",
         }),
         cell: (item) => (
-          <span className="text-xs whitespace-nowrap text-muted-foreground">
+          <span className="text-footnote whitespace-nowrap text-muted-foreground">
             {formatDate(item.created_at)}
           </span>
         ),
@@ -212,44 +218,23 @@ export function SubscriptionOperationsPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <HistoryIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.subscriptions.menuTitle", {
-              defaultValue: "اشتراک‌ها",
-            })}
-          </span>
-          <span>/</span>
-          <span>
-            {t("features.subscriptions.operations.title", {
-              defaultValue: "سوابق عملیات و گزارش‌ها",
-            })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              {t("features.subscriptions.operations.title", {
-                defaultValue: "سوابق عملیات و گزارش‌های اشتراک",
-              })}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("features.subscriptions.operations.description", {
-                defaultValue:
-                  "رهگیری تغییرات وضعیت، فعال‌سازی‌های مدیر و گزارش‌های تجمیعی پلن‌ها",
-              })}
-            </p>
-          </div>
-
-          <div className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-1 sm:w-fit">
+      <PageHeader
+        title={t("features.subscriptions.operations.title", {
+          defaultValue: "سوابق عملیات و گزارش‌های اشتراک",
+        })}
+        icon={<HistoryIcon />}
+        hue={AREA_HUES.finance}
+        description={t("features.subscriptions.operations.description", {
+          defaultValue:
+            "رهگیری تغییرات وضعیت، فعال‌سازی‌های مدیر و گزارش‌های تجمیعی پلن‌ها",
+        })}
+        actions={
+          <>
             <Button
-              variant={activeTab === "logs" ? "default" : "ghost"}
+              variant="ghost"
+              aria-pressed={activeTab === "logs"}
               size="sm"
               onClick={() => setActiveTab("logs")}
-              className="cursor-pointer gap-2"
             >
               <HistoryIcon className="size-4" />
               {t("features.subscriptions.operations.tabs.logs", {
@@ -257,19 +242,19 @@ export function SubscriptionOperationsPage() {
               })}
             </Button>
             <Button
-              variant={activeTab === "reports" ? "default" : "ghost"}
+              variant="ghost"
+              aria-pressed={activeTab === "reports"}
               size="sm"
               onClick={() => setActiveTab("reports")}
-              className="cursor-pointer gap-2"
             >
               <LayersIcon className="size-4" />
               {t("features.subscriptions.operations.tabs.reports", {
                 defaultValue: "گزارش‌های آماری",
               })}
             </Button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Tab 1: Operations Log */}
       {activeTab === "logs" && (
@@ -297,7 +282,7 @@ export function SubscriptionOperationsPage() {
       {activeTab === "reports" && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-            <h2 className="flex items-center gap-2 text-base font-bold">
+            <h2 className="flex items-center gap-2 text-headline font-bold">
               <LayersIcon className="size-4 text-primary" />
               {t("features.subscriptions.operations.reportsTitle", {
                 defaultValue: "گزارش‌های دوره‌ای اشتراک‌ها",
@@ -320,7 +305,7 @@ export function SubscriptionOperationsPage() {
                   { value: "all", label: "تمام سوابق" },
                 ]}
                 className="w-40"
-                triggerClassName="h-8 text-xs"
+
                 popupVariant="flat"
               />
             </div>
@@ -372,21 +357,21 @@ function SubscriptionBucketTable({
     : [];
 
   return (
-    <Card className="border-border shadow-xs">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-        <CardTitle className="text-sm font-semibold">{title}</CardTitle>
-        <span className="font-mono text-xs text-muted-foreground">
+    <Card padding="none">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 p-inset">
+        <CardTitle>{title}</CardTitle>
+        <span className="font-mono text-footnote text-muted-foreground">
           {items.length ? `${faNumber(items.length)} مورد` : ""}
         </span>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent>
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 p-8 text-body text-muted-foreground">
             <LoaderCircleIcon className="size-4 animate-spin text-primary" />
             در حال دریافت گزارش...
           </div>
         ) : items.length === 0 ? (
-          <div className="p-8 text-center text-xs text-muted-foreground">
+          <div className="p-8 text-center text-footnote text-muted-foreground">
             داده‌ای در این بازه زمانی یافت نشد.
           </div>
         ) : (
@@ -394,16 +379,16 @@ function SubscriptionBucketTable({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-start text-xs">
+                  <TableHead className="text-start text-footnote">
                     {keyHeader}
                   </TableHead>
-                  <TableHead className="text-center text-xs">
+                  <TableHead className="text-center text-footnote">
                     تعداد اشتراک
                   </TableHead>
-                  <TableHead className="text-end font-mono text-xs">
+                  <TableHead className="text-end font-mono text-footnote">
                     مبلغ (میکرودلار)
                   </TableHead>
-                  <TableHead className="text-end font-mono text-xs">
+                  <TableHead className="text-end font-mono text-footnote">
                     مبلغ معادل ریالی
                   </TableHead>
                 </TableRow>
@@ -416,19 +401,19 @@ function SubscriptionBucketTable({
 
                   return (
                     <TableRow key={`${b.key}-${idx}`}>
-                      <TableCell className="text-xs font-medium">
+                      <TableCell className="text-footnote font-medium">
                         {displayKey}
                       </TableCell>
-                      <TableCell className="text-center font-mono text-xs font-semibold">
+                      <TableCell className="text-center font-mono text-footnote font-semibold">
                         {faNumber(b.count)}
                       </TableCell>
-                      <TableCell className="text-end text-xs">
+                      <TableCell className="text-end text-footnote">
                         <UsdmicroAmount
                           value={b.amount_usdmicro || 0}
                           amountClassName="text-primary font-semibold"
                         />
                       </TableCell>
-                      <TableCell className="text-end font-mono text-xs text-muted-foreground">
+                      <TableCell className="text-end font-mono text-footnote text-muted-foreground">
                         {b.amount_irr ? `${faNumber(b.amount_irr)} ریال` : "—"}
                       </TableCell>
                     </TableRow>

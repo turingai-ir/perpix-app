@@ -1,6 +1,6 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useState } from "react";
 import { useParams, Link } from "react-router";
-import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   SparklesIcon,
   UserIcon,
@@ -16,10 +16,15 @@ import {
 import { useSubscriptionDetail } from "../hooks/use-subscription-detail";
 import { useSubscriptionActions } from "../hooks/use-subscription-actions";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@perpix/ui/components/card";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { useAppTranslate } from "@/hooks";
 import { cn } from "@/lib/utils";
 
@@ -75,7 +80,7 @@ export function SubscriptionDetailPage() {
     switch (status) {
       case "active":
         return (
-          <Badge variant="success" className="gap-1">
+          <Badge size="sm" variant="success">
             <CircleCheckIcon className="size-3" />
             {t("features.subscriptions.statusLabels.active", {
               defaultValue: "فعال",
@@ -84,7 +89,7 @@ export function SubscriptionDetailPage() {
         );
       case "expired":
         return (
-          <Badge variant="muted" className="gap-1">
+          <Badge size="sm" variant="default">
             <ClockIcon className="size-3" />
             {t("features.subscriptions.statusLabels.expired", {
               defaultValue: "منقضی شده",
@@ -93,7 +98,7 @@ export function SubscriptionDetailPage() {
         );
       case "scheduled":
         return (
-          <Badge variant="warning" className="gap-1">
+          <Badge size="sm" variant="warning">
             <CalendarIcon className="size-3" />
             {t("features.subscriptions.statusLabels.scheduled", {
               defaultValue: "زمان‌بندی‌شده",
@@ -102,7 +107,7 @@ export function SubscriptionDetailPage() {
         );
       case "replaced":
         return (
-          <Badge variant="outline" className="gap-1">
+          <Badge size="sm" variant="outline">
             <RotateCcwIcon className="size-3" />
             {t("features.subscriptions.statusLabels.replaced", {
               defaultValue: "جایگزین‌شده",
@@ -111,7 +116,7 @@ export function SubscriptionDetailPage() {
         );
       default:
         return (
-          <Badge variant="outline">
+          <Badge size="sm" variant="outline">
             {t(`features.subscriptions.statusLabels.${status}`, {
               defaultValue: status,
             })}
@@ -128,6 +133,8 @@ export function SubscriptionDetailPage() {
   return (
     <>
       <DetailPageLayout
+        icon={<SparklesIcon />}
+        hue={AREA_HUES.finance}
         breadcrumbs={[
           {
             label: t("features.subscriptions.menuTitle", {
@@ -156,9 +163,9 @@ export function SubscriptionDetailPage() {
         actions={
           subscription?.status === "active" ? (
             <Button
-              variant="destructive"
+              variant="outline"
               onClick={() => setIsDeactivateOpen(true)}
-              className="cursor-pointer gap-2 shadow-xs"
+              className="cursor-pointer gap-2 text-destructive shadow-xs"
             >
               <BanIcon className="size-4" />
               {t("features.subscriptions.actions.deactivate", {
@@ -171,9 +178,9 @@ export function SubscriptionDetailPage() {
         {subscription && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {/* Status & Timing Card */}
-            <Card className="border-border shadow-xs">
-              <CardHeader className="border-b border-border pb-3">
-                <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base font-semibold">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
                     <ClockIcon className="size-4 text-primary" />
                     {t("features.subscriptions.cards.timingTitle", {
@@ -183,48 +190,48 @@ export function SubscriptionDetailPage() {
                   {renderStatusBadge(subscription.status)}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4 pt-4">
+              <CardContent className="space-y-4">
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     {t("features.subscriptions.fields.uuid", {
                       defaultValue: "شناسه اشتراک (UUID)",
                     })}
                   </span>
                   <div className="flex items-center gap-2">
-                    <code className="rounded bg-muted px-2 py-1 font-mono text-xs break-all text-foreground">
+                    <code className="rounded-sm bg-muted px-2 py-1 font-mono text-footnote break-all text-foreground">
                       {subscription.uuid}
                     </code>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       type="button"
                       onClick={() => handleCopy("uuid", subscription.uuid)}
                       aria-label="کپی شناسه"
-                      {...iconAnimationProps()}
-                      className="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "uuid" ? (
-                        <CheckIcon className="size-3.5 text-emerald-600" />
+                        <CheckIcon className="text-success" />
                       ) : (
-                        <CopyIcon className="size-3.5" />
+                        <CopyIcon />
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 border-t border-border pt-2 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                       <CalendarIcon className="size-3" />
                       {t("features.subscriptions.fields.startedAt", {
                         defaultValue: "تاریخ شروع",
                       })}
                     </span>
-                    <p className="text-sm font-medium text-foreground">
+                    <p className="text-body font-medium text-foreground">
                       {formatDate(subscription.started_at)}
                     </p>
                   </div>
 
                   <div className="space-y-1">
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                       <ClockIcon className="size-3" />
                       {t("features.subscriptions.fields.expiresAt", {
                         defaultValue: "تاریخ انقضا",
@@ -232,7 +239,7 @@ export function SubscriptionDetailPage() {
                     </span>
                     <p
                       className={cn(
-                        "text-sm font-medium",
+                        "text-body font-medium",
                         isExpired ? "text-destructive" : "text-foreground",
                       )}
                     >
@@ -242,12 +249,12 @@ export function SubscriptionDetailPage() {
                 </div>
 
                 <div className="space-y-1 border-t border-border pt-2">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-footnote text-muted-foreground">
                     {t("features.subscriptions.fields.createdAt", {
                       defaultValue: "تاریخ ثبت در سیستم",
                     })}
                   </span>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     {formatDate(subscription.created_at)}
                   </p>
                 </div>
@@ -255,18 +262,18 @@ export function SubscriptionDetailPage() {
             </Card>
 
             {/* UserIcon & Plan Info Card */}
-            <Card className="border-border shadow-xs">
-              <CardHeader className="border-b border-border pb-3">
-                <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
                   <PackageIcon className="size-4 text-primary" />
                   {t("features.subscriptions.cards.userPlanTitle", {
                     defaultValue: "مشخصات کاربر و پلن",
                   })}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4 pt-4">
+              <CardContent className="space-y-4">
                 <div className="space-y-1">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <UserIcon className="size-3" />
                     {t("features.subscriptions.fields.user", {
                       defaultValue: "کاربر مشترک",
@@ -275,30 +282,30 @@ export function SubscriptionDetailPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       to={`/users/${subscription.user_uuid}`}
-                      className="min-w-0 font-mono text-sm break-all text-primary hover:underline"
+                      className="min-w-0 font-mono text-body break-all text-primary hover:underline"
                     >
                       {subscription.user_uuid}
                     </Link>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       type="button"
                       onClick={() =>
                         handleCopy("user_uuid", subscription.user_uuid)
                       }
                       aria-label="کپی شناسه کاربر"
-                      {...iconAnimationProps()}
-                      className="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       {copiedField === "user_uuid" ? (
-                        <CheckIcon className="size-3.5 text-emerald-600" />
+                        <CheckIcon className="text-success" />
                       ) : (
-                        <CopyIcon className="size-3.5" />
+                        <CopyIcon />
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
                 <div className="space-y-1 border-t border-border pt-2">
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 text-footnote text-muted-foreground">
                     <SparklesIcon className="size-3" />
                     {t("features.subscriptions.fields.plan", {
                       defaultValue: "پلن اشتراکی",
@@ -306,16 +313,16 @@ export function SubscriptionDetailPage() {
                   </span>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-foreground">
+                      <p className="text-body font-bold text-foreground">
                         {subscription.plan_name || "بدون عنوان"}
                       </p>
-                      <code className="font-mono text-xs break-all text-muted-foreground">
+                      <code className="font-mono text-footnote break-all text-muted-foreground">
                         {subscription.plan_uuid}
                       </code>
                     </div>
                     <Link
                       to="/subscription-plans"
-                      className="text-xs text-primary hover:underline"
+                      className="text-footnote text-primary hover:underline"
                     >
                       مشاهده پلن‌ها
                     </Link>

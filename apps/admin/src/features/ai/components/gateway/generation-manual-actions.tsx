@@ -12,10 +12,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+} from "@perpix/ui/components/dialog";
+import { Button } from "@perpix/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
+import { Input } from "@perpix/ui/components/input";
 import { UsdmicroInputHint } from "@/components/custom/usdmicro-amount";
 import { parseUsdmicro } from "@/utils/usdmicro";
 import {
@@ -75,40 +80,42 @@ export function GenerationManualActions({
         : null;
 
   return (
-    <Card className="border-amber-500/40">
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base font-bold">
-          <TriangleAlertIcon className="size-4 text-amber-600" />
+    <Card className="border-warning/30">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <TriangleAlertIcon className="size-4 text-warning" />
           نیاز به بررسی دستی
         </CardTitle>
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        {hint && <p className="text-footnote text-muted-foreground">{hint}</p>}
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <Button
-          variant={reviewReason === "COST_UNRESOLVED" ? "default" : "outline"}
+          variant="outline"
+          aria-pressed={reviewReason === "COST_UNRESOLVED"}
           size="sm"
-          className="justify-start gap-2"
+          className="justify-start"
           onClick={() => setKind("cost")}
         >
-          <CoinsIcon className="size-3.5" />
+          <CoinsIcon className="size-4" />
           ثبت هزینهٔ واقعی
         </Button>
         <Button
-          variant={reviewReason === "RESULT_UNREADABLE" ? "default" : "outline"}
+          variant="outline"
+          aria-pressed={reviewReason === "RESULT_UNREADABLE"}
           size="sm"
-          className="justify-start gap-2"
+          className="justify-start"
           onClick={() => setKind("external-task")}
         >
-          <LinkIcon className="size-3.5" />
+          <LinkIcon className="size-4" />
           ثبت شناسهٔ وظیفهٔ ارائه‌دهنده
         </Button>
         <Button
-          variant="destructive"
+          variant="outline"
           size="sm"
-          className="justify-start gap-2"
+          className="justify-start gap-2 text-destructive"
           onClick={() => setKind("fail")}
         >
-          <BanIcon className="size-3.5" />
+          <BanIcon className="size-4" />
           ناموفق کردن درخواست
         </Button>
       </CardContent>
@@ -174,17 +181,17 @@ function ActionDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="default" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle>{meta.title}</DialogTitle>
           <DialogDescription>{meta.description}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-2 text-sm">
+        <form onSubmit={handleSubmit} className="space-y-4 py-2 text-body">
           {kind === "cost" && (
             <div>
               <label
                 htmlFor="gen-action-cost"
-                className="mb-1 block text-xs font-semibold"
+                className="mb-1 block text-footnote font-semibold"
               >
                 هزینهٔ واقعی (میکرودلار) *
               </label>
@@ -201,7 +208,7 @@ function ActionDialog({
             <div>
               <label
                 htmlFor="gen-action-task"
-                className="mb-1 block text-xs font-semibold"
+                className="mb-1 block text-footnote font-semibold"
               >
                 شناسهٔ وظیفه (External Task ID) *
               </label>
@@ -216,7 +223,7 @@ function ActionDialog({
           <div>
             <label
               htmlFor="gen-action-reason"
-              className="mb-1 block text-xs font-semibold"
+              className="mb-1 block text-footnote font-semibold"
             >
               علت (برای ثبت در سوابق) *
             </label>
@@ -227,13 +234,13 @@ function ActionDialog({
               placeholder="مثلاً: هزینه از پنل ارائه‌دهنده بررسی شد"
             />
           </div>
-          <DialogFooter className="gap-2 pt-2">
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               انصراف
             </Button>
             <Button
               type="submit"
-              variant={meta.destructive ? "destructive" : "default"}
+              variant={meta.destructive ? "destructive" : "tinted"}
               disabled={!isValid || isPending}
             >
               {isPending ? "در حال ثبت..." : meta.confirm}

@@ -1,3 +1,4 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useCallback, useMemo, useState } from "react";
 import {
   PackageIcon,
@@ -18,8 +19,9 @@ import {
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { PageHeader } from "@perpix/ui/components/page-header";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
@@ -120,32 +122,30 @@ export function PlansListPage() {
           defaultValue: "نام و عنوان پلن",
         }),
         cell: (item) => (
-          <div className="space-y-0.5">
-            <span className="block text-sm font-bold text-foreground">
+          <div className="space-y-1">
+            <span className="block text-body font-bold text-foreground">
               {item.display_name || item.name}
             </span>
             <div className="flex items-center gap-2">
-              <code className="font-mono text-xs text-muted-foreground">
+              <code className="font-mono text-footnote text-muted-foreground">
                 {item.name}
               </code>
               {item.is_recommended && (
-                <Badge
-                  variant="default"
-                  className="gap-1 bg-amber-500 px-1.5 py-0 text-caption text-white"
-                >
-                  <StarIcon className="size-2.5 fill-white" />
+                <Badge size="sm" variant="info">
+                  <StarIcon className="size-2 fill-white" />
                   {t("features.subscriptions.plans.recommended", {
                     defaultValue: "پیشنهادی",
                   })}
                 </Badge>
               )}
-              <Badge variant="secondary" className="px-1.5 py-0 text-caption">
+              <Badge size="sm" variant="subtle">
                 {SUBSCRIPTION_KIND_LABELS[item.kind]}
               </Badge>
               {item.is_default && (
                 <Badge
+                  size="sm"
                   variant="outline"
-                  className="border-primary/30 px-1.5 py-0 text-caption text-primary"
+                  className="border-primary/30 text-primary"
                 >
                   {t("features.subscriptions.plans.default", {
                     defaultValue: "پیش‌فرض",
@@ -162,7 +162,7 @@ export function PlansListPage() {
           defaultValue: "مدت اعتبار",
         }),
         cell: (item) => (
-          <span className="text-xs font-semibold">
+          <span className="text-footnote font-semibold">
             {faNumber(item.duration_days ?? 30)} روز
           </span>
         ),
@@ -173,10 +173,10 @@ export function PlansListPage() {
           defaultValue: "قیمت ریالی",
         }),
         cell: (item) => (
-          <div className="space-y-0.5 font-mono text-xs">
+          <div className="space-y-1 font-mono text-footnote">
             {item.discounted_price_irr ? (
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-emerald-600">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-success">
                   {faNumber(item.discounted_price_irr)} ریال
                 </span>
                 {item.base_price_irr &&
@@ -205,10 +205,10 @@ export function PlansListPage() {
           item.balance_gift_amount_usdmicro ? (
             <UsdmicroAmount
               value={item.balance_gift_amount_usdmicro}
-              className="text-xs"
+              className="text-footnote"
             />
           ) : (
-            <span className="text-xs text-muted-foreground">—</span>
+            <span className="text-footnote text-muted-foreground">—</span>
           ),
       },
       {
@@ -218,7 +218,7 @@ export function PlansListPage() {
         }),
         cell: (item) =>
           hasStudioScopes(Array.from(item.scopes)) ? (
-            <span className="flex flex-col gap-0.5 text-xs font-semibold">
+            <span className="flex flex-col gap-1 text-footnote font-semibold">
               <span>
                 {!item.settings.studio?.caption_preset_limit
                   ? t("features.subscriptions.plans.columns.unlimited", {
@@ -241,7 +241,7 @@ export function PlansListPage() {
               </span>
             </span>
           ) : (
-            <span className="text-xs text-muted-foreground">—</span>
+            <span className="text-footnote text-muted-foreground">—</span>
           ),
       },
       {
@@ -251,14 +251,14 @@ export function PlansListPage() {
         }),
         cell: (item) =>
           item.is_active ? (
-            <Badge variant="success" className="gap-1">
+            <Badge size="sm" variant="success">
               <CircleCheckIcon className="size-3" />
               {t("features.subscriptions.plans.active", {
                 defaultValue: "فعال",
               })}
             </Badge>
           ) : (
-            <Badge variant="muted" className="gap-1">
+            <Badge size="sm" variant="default">
               <CircleXIcon className="size-3" />
               {t("features.subscriptions.plans.inactive", {
                 defaultValue: "غیرفعال",
@@ -271,15 +271,14 @@ export function PlansListPage() {
         ...pinnedEndColumn("text-center"),
         header: t("common.actions", { defaultValue: "عملیات" }),
         cell: (item) => (
-          <div className="flex items-center justify-center gap-1.5">
+          <div className="flex items-center justify-center gap-2">
             <Button
               variant="outline"
               size="sm"
               onClick={() => handleEditClick(item)}
               aria-label="ویرایش پلن"
-              className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs"
             >
-              <SquarePenIcon className="size-3.5" />
+              <SquarePenIcon className="size-4" />
               {t("common.edit", { defaultValue: "ویرایش" })}
             </Button>
 
@@ -289,16 +288,16 @@ export function PlansListPage() {
               disabled={isUpdatingPlan}
               onClick={() => handleToggleActive(item)}
               aria-label="تغییر وضعیت فعال‌بودن"
-              className="h-8 cursor-pointer gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
               {item.is_active ? (
                 <>
-                  <CircleXIcon className="size-3.5 text-destructive" />
+                  <CircleXIcon className="size-4 text-destructive" />
                   غیرفعال‌سازی
                 </>
               ) : (
                 <>
-                  <CheckIcon className="size-3.5 text-emerald-600" />
+                  <CheckIcon className="size-4 text-success" />
                   فعال‌سازی
                 </>
               )}
@@ -313,52 +312,32 @@ export function PlansListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <PackageIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.subscriptions.menuTitle", {
-              defaultValue: "اشتراک‌ها",
-            })}
-          </span>
-          <span>/</span>
-          <span>
-            {t("features.subscriptions.plans.title", {
-              defaultValue: "پلن‌ها",
-            })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              {t("features.subscriptions.plans.title", {
-                defaultValue: "مدیریت پلن‌های اشتراکی",
-              })}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("features.subscriptions.plans.description", {
-                defaultValue:
-                  "تعریف و ویرایش پلن‌ها، قیمت‌گذاری، تعیین مدت اعتبار و سهمیه ابزارهای هوش مصنوعی",
-              })}
-            </p>
-          </div>
-
+      <PageHeader
+        title={t("features.subscriptions.plans.title", {
+          defaultValue: "مدیریت پلن‌های اشتراکی",
+        })}
+        icon={<PackageIcon />}
+        hue={AREA_HUES.finance}
+        description={t("features.subscriptions.plans.description", {
+          defaultValue:
+            "تعریف و ویرایش پلن‌ها، قیمت‌گذاری، تعیین مدت اعتبار و سهمیه ابزارهای هوش مصنوعی",
+        })}
+        actions={
           <Button
+            variant="tinted"
             onClick={handleCreateClick}
-            className="cursor-pointer gap-2 shadow-xs"
+            className="shadow-xs"
           >
             <CirclePlusIcon className="size-4" />
             {t("features.subscriptions.plans.createNew", {
               defaultValue: "افزودن پلن جدید",
             })}
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Filter Bar */}
-      <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div className="space-y-4 rounded-card glass-flat p-4 shadow-2xs">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {/* Search */}
           <div>
@@ -445,7 +424,7 @@ export function PlansListPage() {
         {/* Active Filters and Reset */}
         {hasActiveFilters && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-footnote text-muted-foreground">
               {t("features.subscriptions.filters.activeFiltersApplied", {
                 defaultValue: "فیلترها اعمال شده‌اند",
               })}
@@ -454,9 +433,9 @@ export function PlansListPage() {
               variant="ghost"
               size="sm"
               onClick={resetFilters}
-              className="h-8 cursor-pointer gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
-              <RotateCcwIcon className="size-3.5" />
+              <RotateCcwIcon className="size-4" />
               {t("features.subscriptions.filters.reset", {
                 defaultValue: "پاک کردن همه فیلترها",
               })}

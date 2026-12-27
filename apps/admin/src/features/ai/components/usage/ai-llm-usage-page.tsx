@@ -1,4 +1,6 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useState } from "react";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { SelectField } from "@perpix/ui/components/select";
 import {
   DataTable,
@@ -63,35 +65,36 @@ export function AiLlmUsagePage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">
-            {label("title", "مصرف API مدل‌های زبانی")}
-          </h1>
-          <p className="text-xs text-muted-foreground">
+      <PageHeader
+        title={label("title", "مصرف API مدل‌های زبانی")}
+        hue={AREA_HUES.ai}
+        description={
+          <>
             {label("unit", "مبالغ به")} {USDMICRO_UNIT_LABEL}
-          </p>
-        </div>
-        <div className="w-full sm:w-44">
-          <SelectField
-            aria-label="بازه زمانی"
-            value={String(days)}
-            onValueChange={(value) => {
-              if (value) setDays(Number(value));
-            }}
-            options={[7, 30, 90].map((value) => ({
-              value: String(value),
-              label: `${count(value)} ${label("days", "روز اخیر")}`,
-            }))}
-          />
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <SelectField
+              aria-label="بازه زمانی"
+              value={String(days)}
+              onValueChange={(value) => {
+                if (value) setDays(Number(value));
+              }}
+              options={[7, 30, 90].map((value) => ({
+                value: String(value),
+                label: `${count(value)} ${label("days", "روز اخیر")}`,
+              }))}
+            />
+          </>
+        }
+      />
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {totals.map(([name, value]) => (
-          <div key={name} className="min-w-0 rounded-xl border p-3 sm:p-4">
-            <dt className="text-xs text-muted-foreground">{name}</dt>
-            <dd className="text-base font-bold break-words tabular-nums sm:text-lg">
+          <div key={name} className="min-w-0 rounded-control border p-3 sm:p-4">
+            <dt className="text-footnote text-muted-foreground">{name}</dt>
+            <dd className="text-headline font-bold break-words tabular-nums sm:text-title-3">
               {report ? value : "—"}
             </dd>
           </div>
@@ -128,7 +131,7 @@ export function AiLlmUsagePage() {
         ]}
       />
 
-      <h2 className="text-sm font-bold">
+      <h2 className="text-body font-bold">
         {label("providers", "به تفکیک ارائه‌دهنده (برای تطبیق با صورت‌حساب)")}
       </h2>
       <DataTable<ProviderRow>
@@ -151,7 +154,7 @@ export function AiLlmUsagePage() {
         ]}
       />
 
-      <h2 className="text-sm font-bold">
+      <h2 className="text-body font-bold">
         {label("topUsers", "پرمصرف‌ترین کاربران")}
       </h2>
       <DataTable<UserRow>

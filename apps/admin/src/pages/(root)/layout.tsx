@@ -1,6 +1,6 @@
 import { useEffect, type FC } from "react";
 import { Outlet, useMatches } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@perpix/ui/components/toast";
 
 import { useAppTranslate } from "@/hooks";
 import { appEventBus } from "@/lib/event-bus";

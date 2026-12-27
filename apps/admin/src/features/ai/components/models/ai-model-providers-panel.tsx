@@ -7,9 +7,14 @@ import {
   CheckIcon,
 } from "@animateicons/react/lucide";
 import { SortableOrderList } from "@/components/custom/sortable-order-list";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/hooks";
 import { useAiModelActions } from "../../hooks/use-ai-model-actions";
 import type {
@@ -124,14 +129,16 @@ export function AiModelProvidersPanel({
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex items-center gap-2">
             <LayersIcon className="size-4 text-primary" />
             {t("features.ai.models.providersTitle", {
               defaultValue: "ارائه‌دهندگان مدل",
             })}
-            <Badge variant="muted">{orderedLinks.length}</Badge>
+            <Badge size="sm" variant="default">
+              {orderedLinks.length}
+            </Badge>
           </CardTitle>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-footnote text-muted-foreground">
             {isLlm
               ? "درخواست به بالاترین ردیفِ فعال و قیمت‌دار می‌رود و اگر خطا داد سراغ بعدی می‌رود."
               : "برای هر حالت، درخواست به بالاترین ردیفی می‌رود که هم فعال باشد و هم آن حالت در «حالت‌های Workflow»ش روشن باشد. اتصالی که حالتش خاموش است در اولویت‌بندی نادیده گرفته می‌شود و اگر هیچ اتصالی روشن نباشد، درخواست رد می‌شود."}
@@ -143,31 +150,32 @@ export function AiModelProvidersPanel({
               <Button
                 size="sm"
                 variant="outline"
-                className="gap-1.5"
+
                 disabled={isReorderingProviders}
                 onClick={() => setDraftOrder(null)}
               >
-                <RotateCcwIcon className="size-3.5" />
+                <RotateCcwIcon className="size-4" />
                 لغو تغییر ترتیب
               </Button>
               <Button
+                variant="tinted"
                 size="sm"
-                className="gap-1.5"
+
                 disabled={isReorderingProviders}
                 onClick={() => void saveOrder()}
               >
-                <CheckIcon className="size-3.5" />
+                <CheckIcon className="size-4" />
                 {isReorderingProviders ? "در حال ذخیره..." : "ذخیره اولویت‌ها"}
               </Button>
             </>
           )}
           <Button
             size="sm"
-            variant={hasOrderChanges ? "outline" : "default"}
-            className="gap-1.5"
+            variant={hasOrderChanges ? "outline" : "tinted"}
+
             onClick={() => setDialog({ key: "add", link: null })}
           >
-            <CirclePlusIcon className="size-3.5" />
+            <CirclePlusIcon className="size-4" />
             افزودن ارائه‌دهنده
           </Button>
         </div>
@@ -175,7 +183,7 @@ export function AiModelProvidersPanel({
 
       <CardContent>
         {orderedLinks.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-10 text-sm text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 rounded-control border border-dashed py-10 text-body text-muted-foreground">
             <PlugIcon className="size-6" />
             این مدل هنوز به هیچ ارائه‌دهنده‌ای متصل نیست.
           </div>

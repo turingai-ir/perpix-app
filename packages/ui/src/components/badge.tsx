@@ -13,9 +13,10 @@ const badgeVariants = cva(
         tinted: "glass-tinted",
         brand: "glass-brand",
         info: "border border-info/25 bg-info/15 text-info",
-        success: "glass-tinted glass-tint-success",
+        success: "border border-success/25 bg-success/10 text-success",
         warning: "border border-warning/25 bg-warning/15 text-warning",
-        destructive: "glass-tinted glass-tint-destructive",
+        destructive:
+          "border border-destructive/25 bg-destructive/10 text-destructive",
         outline: "border border-border bg-transparent text-foreground",
         subtle: "glass-subtle text-muted-foreground",
         /** The user's plan: its colours come from `<html data-plan-*>` (plan-themes.css). */

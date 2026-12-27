@@ -1,3 +1,4 @@
+import { AREA_HUES } from "@/lib/area-hues";
 import { useMemo, useState } from "react";
 import {
   DollarSignIcon,
@@ -15,9 +16,15 @@ import {
 import { useExchangeRate } from "../hooks/use-exchange-rate";
 import { useFinanceActions } from "../hooks/use-finance-actions";
 import { useFinanceReports } from "../hooks/use-finance-reports";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@perpix/ui/components/page-header";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@perpix/ui/components/card";
+import { Button } from "@perpix/ui/components/button";
+import { Badge } from "@perpix/ui/components/badge";
 import { SelectField } from "@perpix/ui/components/select";
 import {
   Table,
@@ -26,7 +33,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from "@/components/ui/table";
+} from "@perpix/ui/components/table";
 import { useAppTranslate } from "@/hooks";
 import type { components } from "@/services/api/api";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
@@ -160,52 +167,52 @@ export function ExchangeRatePage() {
   return (
     <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <TrendingUpIcon className="size-6 text-primary" />
+      <PageHeader
+        title={
+          <>
             {t("features.finance.exchangeRate.title", {
               defaultValue: "نرخ ارز و گزارش‌های مالی",
             })}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("features.finance.exchangeRate.description", {
-              defaultValue:
-                "مشاهدهٔ آخرین نرخ برابری ارز، بروزرسانی دستی و شاخص‌های مالی سیستم",
+          </>
+        }
+        icon={<TrendingUpIcon />}
+        hue={AREA_HUES.finance}
+        description={t("features.finance.exchangeRate.description", {
+          defaultValue:
+            "مشاهدهٔ آخرین نرخ برابری ارز، بروزرسانی دستی و شاخص‌های مالی سیستم",
+        })}
+        actions={
+          <Button
+            variant="outline"
+            disabled={isRefreshingRate || isRateLoading}
+            onClick={handleRefresh}
+            className="shadow-xs"
+          >
+            {isRefreshingRate ? (
+              <LoaderCircleIcon className="size-4 animate-spin text-primary" />
+            ) : (
+              <RefreshCwIcon className="size-4 text-primary" />
+            )}
+            {t("features.finance.exchangeRate.refreshButton", {
+              defaultValue: "بروزرسانی نرخ ارز",
             })}
-          </p>
-        </div>
-
-        <Button
-          variant="outline"
-          disabled={isRefreshingRate || isRateLoading}
-          onClick={handleRefresh}
-          className="cursor-pointer gap-2 shadow-xs"
-        >
-          {isRefreshingRate ? (
-            <LoaderCircleIcon className="size-4 animate-spin text-primary" />
-          ) : (
-            <RefreshCwIcon className="size-4 text-primary" />
-          )}
-          {t("features.finance.exchangeRate.refreshButton", {
-            defaultValue: "بروزرسانی نرخ ارز",
-          })}
-        </Button>
-      </div>
+          </Button>
+        }
+      />
 
       {/* Currency Rate Cards Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* USD to IRR Card */}
-        <Card className="border-border bg-linear-to-bl from-primary/5 via-card to-card shadow-xs">
-          <CardHeader className="pb-2">
+        <Card className="bg-linear-to-bl from-primary/5 via-card to-card">
+          <CardHeader>
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <span className="flex items-center gap-2 text-footnote font-semibold text-muted-foreground">
                 <DollarSignIcon className="size-4 text-primary" />
                 {t("features.finance.exchangeRate.usdToIrr", {
                   defaultValue: "نرخ ۱ دلار آمریکا (USD)",
                 })}
               </span>
-              <Badge variant="success" className="gap-1 text-xs">
+              <Badge size="sm" variant="success">
                 <CircleCheckIcon className="size-3" />
                 {t("features.finance.exchangeRate.active", {
                   defaultValue: "فعال",
@@ -215,7 +222,7 @@ export function ExchangeRatePage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {isRateLoading ? (
-              <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2 py-3 text-body text-muted-foreground">
                 <LoaderCircleIcon className="size-4 animate-spin" />
                 {t("common.table.loading", {
                   defaultValue: "در حال دریافت...",
@@ -224,15 +231,15 @@ export function ExchangeRatePage() {
             ) : (
               <>
                 <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-extrabold text-foreground sm:text-3xl">
+                  <span className="font-mono text-title-2 font-extrabold text-foreground sm:text-title-1">
                     {rateValue ? faNumber(rateValue) : "—"}
                   </span>
-                  <span className="text-sm font-semibold text-muted-foreground">
+                  <span className="text-body font-semibold text-muted-foreground">
                     ریال
                   </span>
                 </div>
                 {rateValue > 0 && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-footnote text-muted-foreground">
                     معادل{" "}
                     <span className="font-mono font-semibold text-foreground">
                       {faNumber(Math.round(rateValue / 10))}
@@ -246,30 +253,30 @@ export function ExchangeRatePage() {
         </Card>
 
         {/* USD to USDMICRO Card */}
-        <Card className="border-border shadow-xs">
-          <CardHeader className="pb-2">
+        <Card>
+          <CardHeader>
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <span className="flex items-center gap-2 text-footnote font-semibold text-muted-foreground">
                 <ArrowRightLeftIcon className="size-4 text-primary" />
                 {t("features.finance.exchangeRate.unitRatio", {
                   defaultValue: "واحد محاسباتی میکرودلار",
                 })}
               </span>
-              <Badge variant="outline" className="font-mono text-xs">
+              <Badge size="sm" variant="outline" className="font-mono">
                 USDMICRO
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-2">
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-2xl font-extrabold text-foreground sm:text-3xl">
+              <span className="font-mono text-title-2 font-extrabold text-foreground sm:text-title-1">
                 ۱,۰۰۰,۰۰۰
               </span>
-              <span className="text-sm font-semibold text-muted-foreground">
+              <span className="text-body font-semibold text-muted-foreground">
                 میکرودلار / USD
               </span>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               همهٔ مبالغ پنل به میکرودلار است. هر توکن (واحد اپ کاربر) ={" "}
               <span className="font-mono font-semibold text-foreground">
                 {formatUsdmicro(USDMICRO_PER_TOKEN)}
@@ -280,10 +287,10 @@ export function ExchangeRatePage() {
         </Card>
 
         {/* Last Update Info Card */}
-        <Card className="border-border shadow-xs">
-          <CardHeader className="pb-2">
+        <Card>
+          <CardHeader>
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <span className="flex items-center gap-2 text-footnote font-semibold text-muted-foreground">
                 <ClockIcon className="size-4 text-primary" />
                 {t("features.finance.exchangeRate.lastUpdate", {
                   defaultValue: "آخرین استعلام و بروزرسانی",
@@ -292,10 +299,10 @@ export function ExchangeRatePage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-2">
-            <div className="text-lg font-bold text-foreground">
+            <div className="text-title-3 font-bold text-foreground">
               {exchangeRate?.date ? formatDate(exchangeRate.date) : "—"}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-footnote text-muted-foreground">
               مبدا:{" "}
               <span className="font-mono font-semibold">
                 {exchangeRate?.from_currency || "USD"}
@@ -310,21 +317,21 @@ export function ExchangeRatePage() {
       </div>
 
       {/* Quick Calculator Widget */}
-      <Card className="border-border shadow-xs">
-        <CardHeader className="border-b border-border pb-3">
-          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
             <ArrowRightLeftIcon className="size-4 text-primary" />
             {t("features.finance.exchangeRate.calculatorTitle", {
               defaultValue: "تبدیل و محاسبه‌گر سریع ارز",
             })}
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-4">
+        <CardContent>
           <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label
                 htmlFor="usd-calc-input"
-                className="text-xs font-medium text-muted-foreground"
+                className="text-footnote font-medium text-muted-foreground"
               >
                 {t("features.finance.exchangeRate.amountUsdmicro", {
                   defaultValue: "مبلغ (میکرودلار):",
@@ -337,29 +344,29 @@ export function ExchangeRatePage() {
               />
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/40 p-3">
-              <div className="mb-1 text-xs text-muted-foreground">
+            <div className="rounded-control border border-border bg-muted/40 p-3">
+              <div className="mb-1 text-footnote text-muted-foreground">
                 معادل به ریال:
               </div>
-              <div className="truncate font-mono text-base font-bold text-foreground">
+              <div className="truncate font-mono text-headline font-bold text-foreground">
                 {rateValue > 0 ? `${faNumber(calculatedIrr)} ریال` : "—"}
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/40 p-3">
-              <div className="mb-1 text-xs text-muted-foreground">
+            <div className="rounded-control border border-border bg-muted/40 p-3">
+              <div className="mb-1 text-footnote text-muted-foreground">
                 معادل به تومان:
               </div>
-              <div className="truncate font-mono text-base font-bold text-foreground">
+              <div className="truncate font-mono text-headline font-bold text-foreground">
                 {rateValue > 0 ? `${faNumber(calculatedToman)} تومان` : "—"}
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/40 p-3">
-              <div className="mb-1 text-xs text-muted-foreground">
+            <div className="rounded-control border border-border bg-muted/40 p-3">
+              <div className="mb-1 text-footnote text-muted-foreground">
                 معادل توکن (اپ کاربر):
               </div>
-              <div className="truncate font-mono text-base font-bold text-foreground">
+              <div className="truncate font-mono text-headline font-bold text-foreground">
                 {formatTokensFromUsdmicro(parsedCalcUsdmicro)} توکن
               </div>
             </div>
@@ -371,13 +378,13 @@ export function ExchangeRatePage() {
       <div className="space-y-4 pt-4">
         <div className="flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="flex items-center gap-2 text-lg font-bold">
+            <h2 className="flex items-center gap-2 text-title-3 font-bold">
               <LayersIcon className="size-5 text-primary" />
               {t("features.finance.reports.title", {
                 defaultValue: "گزارش‌های آماری مالی",
               })}
             </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="mt-1 text-footnote text-muted-foreground">
               {t("features.finance.reports.description", {
                 defaultValue:
                   "بررسی حجم و آمار تفکیکی پرداخت‌ها، تراکنش‌ها و موجودی سیستم",
@@ -401,7 +408,7 @@ export function ExchangeRatePage() {
                 { value: "all", label: "تمام سوابق" },
               ]}
               className="w-40"
-              triggerClassName="h-8 text-xs"
+
               popupVariant="flat"
             />
           </div>
@@ -410,10 +417,11 @@ export function ExchangeRatePage() {
         {/* Report Tab Selector */}
         <div className="admin-scroll-x flex items-center gap-2 overflow-x-auto overscroll-x-contain border-b border-border pb-2">
           <Button
-            variant={reportTab === "payments" ? "default" : "outline"}
+            variant="outline"
+            aria-pressed={reportTab === "payments"}
             size="sm"
             onClick={() => setReportTab("payments")}
-            className="shrink-0 cursor-pointer gap-2 whitespace-nowrap"
+            className="shrink-0 whitespace-nowrap"
           >
             <CreditCardIcon className="size-4" />
             {t("features.finance.reports.tabs.payments", {
@@ -421,10 +429,11 @@ export function ExchangeRatePage() {
             })}
           </Button>
           <Button
-            variant={reportTab === "wallets" ? "default" : "outline"}
+            variant="outline"
+            aria-pressed={reportTab === "wallets"}
             size="sm"
             onClick={() => setReportTab("wallets")}
-            className="shrink-0 cursor-pointer gap-2 whitespace-nowrap"
+            className="shrink-0 whitespace-nowrap"
           >
             <WalletIcon className="size-4" />
             {t("features.finance.reports.tabs.wallets", {
@@ -432,10 +441,11 @@ export function ExchangeRatePage() {
             })}
           </Button>
           <Button
-            variant={reportTab === "balances" ? "default" : "outline"}
+            variant="outline"
+            aria-pressed={reportTab === "balances"}
             size="sm"
             onClick={() => setReportTab("balances")}
-            className="shrink-0 cursor-pointer gap-2 whitespace-nowrap"
+            className="shrink-0 whitespace-nowrap"
           >
             <DollarSignIcon className="size-4" />
             {t("features.finance.reports.tabs.balances", {
@@ -552,21 +562,21 @@ function ReportBucketTable({
     : [];
 
   return (
-    <Card className="border-border shadow-xs">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-        <CardTitle className="text-sm font-semibold">{title}</CardTitle>
-        <span className="font-mono text-xs text-muted-foreground">
+    <Card padding="none">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 p-inset">
+        <CardTitle>{title}</CardTitle>
+        <span className="font-mono text-footnote text-muted-foreground">
           {items.length ? `${faNumber(items.length)} مورد` : ""}
         </span>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent>
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 p-8 text-body text-muted-foreground">
             <LoaderCircleIcon className="size-4 animate-spin text-primary" />
             در حال دریافت آمار...
           </div>
         ) : items.length === 0 ? (
-          <div className="p-8 text-center text-xs text-muted-foreground">
+          <div className="p-8 text-center text-footnote text-muted-foreground">
             داده‌ای در این بازه زمانی یافت نشد.
           </div>
         ) : (
@@ -574,14 +584,16 @@ function ReportBucketTable({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-start text-xs">
+                  <TableHead className="text-start text-footnote">
                     {keyHeader}
                   </TableHead>
-                  <TableHead className="text-center text-xs">تعداد</TableHead>
-                  <TableHead className="text-end font-mono text-xs">
+                  <TableHead className="text-center text-footnote">
+                    تعداد
+                  </TableHead>
+                  <TableHead className="text-end font-mono text-footnote">
                     مبلغ (میکرودلار)
                   </TableHead>
-                  <TableHead className="text-end font-mono text-xs">
+                  <TableHead className="text-end font-mono text-footnote">
                     مبلغ ریالی
                   </TableHead>
                 </TableRow>
@@ -596,19 +608,19 @@ function ReportBucketTable({
 
                   return (
                     <TableRow key={`${b.key}-${idx}`}>
-                      <TableCell className="text-xs font-medium">
+                      <TableCell className="text-footnote font-medium">
                         {displayKey}
                       </TableCell>
-                      <TableCell className="text-center font-mono text-xs">
+                      <TableCell className="text-center font-mono text-footnote">
                         {faNumber(b.count)}
                       </TableCell>
-                      <TableCell className="text-end text-xs">
+                      <TableCell className="text-end text-footnote">
                         <UsdmicroAmount
                           value={b.amount_usdmicro || 0}
                           amountClassName="text-primary font-semibold"
                         />
                       </TableCell>
-                      <TableCell className="text-end font-mono text-xs text-muted-foreground">
+                      <TableCell className="text-end font-mono text-footnote text-muted-foreground">
                         {b.amount_irr ? `${faNumber(b.amount_irr)} ریال` : "—"}
                       </TableCell>
                     </TableRow>

@@ -42,20 +42,28 @@ import {
   XIcon,
 } from "@animateicons/react/lucide";
 import { useMutation } from "@tanstack/react-query";
+import type { Hue } from "@perpix/ui/lib/hue";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { signOut } from "@/features/auth/session";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@perpix/ui/components/button";
+import { IconWell } from "@perpix/ui/components/icon-well";
+import { Input } from "@perpix/ui/components/input";
+import { Typography } from "@perpix/ui/components/typography";
+import { AREA_HUES } from "@/lib/area-hues";
 import { cn } from "@/lib/utils";
 import { useAppTranslate } from "@/hooks";
 import { APP_ROUTES_KEY } from "@/router/routes";
 
 interface NavGroup {
   sectionKey?: string;
+  /** The colour of the section (`AREA_HUES`); left out for what belongs to no part of the product. */
+  hue?: Hue;
   items: readonly {
     path: string;
     label: string;
     icon: LucideIcon;
+    /** Where one item differs from its section. */
+    hue?: Hue;
   }[];
 }
 
@@ -71,11 +79,13 @@ const navGroups: readonly NavGroup[] = [
         path: APP_ROUTES_KEY.users.list.path,
         label: "features.users.menuTitle",
         icon: UsersIcon,
+        hue: AREA_HUES.users,
       },
     ],
   },
   {
     sectionKey: "features.finance.menuSection",
+    hue: AREA_HUES.finance,
     items: [
       {
         path: APP_ROUTES_KEY.finance.payments.list.path,
@@ -106,6 +116,7 @@ const navGroups: readonly NavGroup[] = [
   },
   {
     sectionKey: "features.subscriptions.menuSection",
+    hue: AREA_HUES.finance,
     items: [
       {
         path: APP_ROUTES_KEY.subscriptions.list.path,
@@ -126,6 +137,7 @@ const navGroups: readonly NavGroup[] = [
   },
   {
     sectionKey: "features.ai.menuSection",
+    hue: AREA_HUES.ai,
     items: [
       {
         path: APP_ROUTES_KEY.ai.tasks.list.path,
@@ -156,6 +168,7 @@ const navGroups: readonly NavGroup[] = [
   },
   {
     sectionKey: "features.studio.menuSection",
+    hue: AREA_HUES.studio,
     items: [
       {
         path: APP_ROUTES_KEY.studio.captionPresets.path,
@@ -166,6 +179,7 @@ const navGroups: readonly NavGroup[] = [
   },
   {
     sectionKey: "features.files.menuSection",
+    hue: AREA_HUES.files,
     items: [
       {
         path: APP_ROUTES_KEY.files.list.path,
@@ -254,45 +268,37 @@ export function AdminLayout() {
   const sidebarBody = (onNavigate?: () => void) => (
     <>
       <div className="mb-4 flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-          <ShieldCheckIcon aria-hidden="true" className="size-5" />
-        </span>
+        <IconWell tone="primary">
+          <ShieldCheckIcon />
+        </IconWell>
         <div className="min-w-0">
-          <p className="truncate font-bold">{t("overview.brand")}</p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          <Typography variant="headline" weight="semibold" truncate>
+            {t("overview.brand")}
+          </Typography>
+          <Typography variant="footnote" tone="muted" truncate>
             {t("overview.admin")}
-          </p>
+          </Typography>
         </div>
       </div>
 
-      <div className="relative mb-4">
-        <SearchIcon
-          aria-hidden="true"
-          className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          value={navQuery}
-          onChange={(e) => setNavQuery(e.target.value)}
-          placeholder="جستجوی سریع بخش‌ها..."
-          aria-label="جستجوی سریع منو"
-          className="h-9 ps-9 pe-10 text-xs pointer-coarse:h-10 pointer-coarse:text-base"
-        />
-        {navQuery && (
-          <button
-            type="button"
-            onClick={() => setNavQuery("")}
-            aria-label="پاک کردن جستجو"
-            {...iconAnimationProps()}
-            className="absolute end-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground pointer-coarse:size-9"
-          >
-            <XIcon className="size-3.5" />
-          </button>
-        )}
-      </div>
+      <Input
+        type="search"
+        value={navQuery}
+        onChange={(e) => setNavQuery(e.target.value)}
+        placeholder="جستجوی سریع بخش‌ها..."
+        aria-label="جستجوی سریع منو"
+        startIcon={<SearchIcon aria-hidden="true" className="size-4" />}
+        clearable
+        clearLabel="پاک کردن جستجو"
+        onClear={() => setNavQuery("")}
+      />
 
-      <nav aria-label={t("navigation.main")} className="space-y-4">
+      <nav
+        aria-label={t("navigation.main")}
+        className="mt-4 flex flex-col gap-block"
+      >
         {filteredGroups.length === 0 ? (
-          <p className="px-3 py-4 text-center text-xs text-muted-foreground">
+          <p className="px-3 py-4 text-center text-footnote text-muted-foreground">
             بخشی با این نام پیدا نشد.
           </p>
         ) : (
@@ -310,43 +316,38 @@ export function AdminLayout() {
             return (
               <div key={sectionKey} className="space-y-1">
                 {group.sectionKey && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
+                    shape="rounded"
+                    className="w-full justify-between"
                     onClick={() => toggleSection(sectionKey)}
                     aria-expanded={!isCollapsed}
-                    {...iconAnimationProps()}
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-caption font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted/60 hover:text-foreground pointer-coarse:min-h-10"
                   >
-                    <span>
-                      {t(group.sectionKey, {
-                        defaultValue: group.sectionKey,
-                      })}
-                    </span>
+                    {t(group.sectionKey, { defaultValue: group.sectionKey })}
                     <ChevronDownIcon
                       aria-hidden="true"
                       className={cn(
-                        "size-3.5 transition-transform",
-                        isCollapsed && "rotate-90 rtl:rotate-90 ltr:-rotate-90",
+                        "transition-transform duration-(--duration-press) motion-reduce:transition-none",
+                        isCollapsed && "rotate-90 ltr:-rotate-90",
                       )}
                     />
-                  </button>
+                  </Button>
                 )}
                 {!isCollapsed && (
                   <div className="space-y-1">
-                    {group.items.map(({ path, label, icon: Icon }) => (
+                    {group.items.map(({ path, label, icon: Icon, hue }) => (
                       <NavLink
                         key={path}
                         to={path}
                         onClick={() => onNavigate?.()}
                         {...iconAnimationProps()}
-                        className={({ isActive }) =>
-                          `flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors pointer-coarse:min-h-10 ${isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`
-                        }
+                        className="flex min-h-touch pressable items-center gap-3 rounded-control px-2 text-body text-muted-foreground focus-ring aria-[current=page]:bg-foreground/8 aria-[current=page]:font-semibold aria-[current=page]:text-foreground hover-capable:hover:bg-foreground/5 hover-capable:hover:text-foreground"
                       >
-                        <Icon
-                          aria-hidden="true"
-                          className="size-4.5 shrink-0"
-                        />
+                        <IconWell size="sm" hue={hue ?? group.hue}>
+                          <Icon />
+                        </IconWell>
                         <span className="truncate">
                           {t(label, { defaultValue: label })}
                         </span>
@@ -363,7 +364,8 @@ export function AdminLayout() {
       <div className="mt-6 border-t border-border pt-4 lg:mt-auto">
         <Button
           variant="ghost"
-          className="w-full cursor-pointer justify-start text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          shape="rounded"
+          className="w-full justify-start hover-capable:hover:text-destructive"
           disabled={logout.isPending}
           onClick={() => logout.mutate()}
         >
@@ -375,13 +377,13 @@ export function AdminLayout() {
   );
 
   return (
-    <div dir="rtl" className="min-h-dvh bg-muted/30 text-foreground lg:flex">
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-card/95 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 backdrop-blur-sm lg:hidden">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-            <ShieldCheckIcon aria-hidden="true" className="size-4" />
-          </span>
-          <span className="truncate text-sm font-bold">
+    <div dir="rtl" className="min-h-dvh bg-background text-foreground lg:flex">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 glass px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 lg:hidden">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <IconWell size="sm" tone="primary">
+            <ShieldCheckIcon />
+          </IconWell>
+          <span className="truncate text-body font-bold">
             {activeItem
               ? t(activeItem.label, { defaultValue: activeItem.label })
               : t("overview.brand")}
@@ -393,7 +395,7 @@ export function AdminLayout() {
           aria-label={t("navigation.toggle")}
           aria-expanded={open}
           aria-controls="admin-mobile-sidebar"
-          className="shrink-0 pointer-coarse:size-10"
+          className="shrink-0"
           onClick={() => setOpen(!open)}
         >
           {open ? <XIcon /> : <MenuIcon />}
@@ -404,7 +406,6 @@ export function AdminLayout() {
         <SheetContent
           id="admin-mobile-sidebar"
           side="inline-start"
-          variant="flat"
           closeLabel="بستن منو"
           className="w-[min(85vw,18rem)] p-4 lg:hidden"
         >
@@ -412,13 +413,15 @@ export function AdminLayout() {
           <SheetDescription className="sr-only">
             {t("overview.brand")}
           </SheetDescription>
-          <div className="flex min-h-full flex-col pt-10">{sidebarBody(() => setOpen(false))}</div>
+          <div className="flex min-h-full flex-col pt-10">
+            {sidebarBody(() => setOpen(false))}
+          </div>
         </SheetContent>
       </Sheet>
 
       <aside
         id="admin-sidebar"
-        className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col overflow-y-auto overscroll-contain border-e border-border bg-card p-4 lg:flex"
+        className="sticky top-0 hidden h-dvh w-68 shrink-0 [scrollbar-width:thin] flex-col overflow-y-auto overscroll-contain border-e border-border bg-card p-4 lg:flex"
       >
         {sidebarBody()}
       </aside>

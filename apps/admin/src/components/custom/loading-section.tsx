@@ -1,9 +1,16 @@
 import type { FC } from "react";
-import { LoaderCircleIcon } from "@animateicons/react/lucide";
 
+import { Skeleton } from "@perpix/ui/components/skeleton";
+
+/** The shape of a page that is still loading: its cards, not a spinner. */
 export const LoadingSection: FC = () => (
-  <div className="flex h-full min-h-[200px] w-full items-center justify-center p-6">
-    <LoaderCircleIcon className="size-7 animate-spin text-primary" />
+  <div
+    role="status"
+    aria-busy="true"
+    className="flex w-full flex-col gap-block"
+  >
+    <Skeleton className="h-24 rounded-card" />
+    <Skeleton className="h-64 rounded-card" />
   </div>
 );
 

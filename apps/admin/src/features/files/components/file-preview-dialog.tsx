@@ -4,8 +4,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { buttonVariants } from "@/components/ui/button";
+} from "@perpix/ui/components/dialog";
+import { buttonVariants } from "@perpix/ui/components/button";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { useFileDetail } from "../hooks/use-file-detail";
 import { useAppTranslate } from "@/hooks";
@@ -46,7 +46,7 @@ export function FilePreviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto">
+      <DialogContent size="full" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <EyeIcon className="size-5 text-primary" />
@@ -54,41 +54,41 @@ export function FilePreviewDialog({
               defaultValue: "پیش‌نمایش فایل",
             })}
           </DialogTitle>
-          <DialogDescription className="truncate font-mono text-xs">
+          <DialogDescription className="truncate font-mono text-footnote">
             {fileName || fileUuid}
           </DialogDescription>
         </DialogHeader>
 
         {isLoading ? (
           <div className="space-y-4 py-8">
-            <div className="h-64 w-full animate-pulse rounded-lg bg-muted" />
-            <div className="h-8 w-1/3 animate-pulse rounded-lg bg-muted" />
+            <div className="h-64 w-full rounded-control bg-muted" />
+            <div className="h-8 w-1/3 rounded-control bg-muted" />
           </div>
         ) : error ? (
-          <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+          <div className="rounded-control border border-destructive/20 bg-destructive/10 p-4 text-body text-destructive">
             {error instanceof Error
               ? error.message
               : "خطا در دریافت لینک پیش‌نمایش فایل"}
           </div>
         ) : !presignedUrls ? (
-          <div className="py-8 text-center text-sm text-muted-foreground">
+          <div className="py-8 text-center text-body text-muted-foreground">
             لینکی برای پیش‌نمایش فایل دریافت نشد.
           </div>
         ) : (
           <div className="space-y-4 py-2">
             {/* Media Content */}
-            <div className="flex min-h-[250px] items-center justify-center rounded-xl border bg-muted/30 p-4">
+            <div className="flex min-h-[250px] items-center justify-center rounded-control border bg-muted/30 p-4">
               {isImage ? (
                 <img
                   src={presignedUrls.preview_url}
                   alt={fileName || "Preview"}
-                  className="max-h-[60dvh] max-w-full rounded-lg object-contain shadow-sm"
+                  className="max-h-[60dvh] max-w-full rounded-control object-contain shadow-sm"
                 />
               ) : isVideo ? (
                 <video
                   src={presignedUrls.preview_url}
                   controls
-                  className="max-h-[60dvh] max-w-full rounded-lg"
+                  className="max-h-[60dvh] max-w-full rounded-control"
                 >
                   <track kind="captions" />
                 </video>
@@ -104,12 +104,12 @@ export function FilePreviewDialog({
                 <iframe
                   src={presignedUrls.preview_url}
                   title="PDF Preview"
-                  className="h-[55dvh] w-full rounded-lg border"
+                  className="h-[55dvh] w-full rounded-control border"
                 />
               ) : (
                 <div className="space-y-3 py-6 text-center">
                   <FileIcon className="mx-auto size-14 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-body text-muted-foreground">
                     پیش‌نمایش مستقیم برای فرمت ({activeContentType || "عمومی"})
                     در مرورگر امکان‌پذیر نیست.
                   </p>
@@ -118,9 +118,9 @@ export function FilePreviewDialog({
             </div>
 
             {/* Actions & Expiry Info */}
-            <div className="flex flex-col gap-3 rounded-lg border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <ClockIcon className="size-3.5" />
+            <div className="flex flex-col gap-3 rounded-control border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2 text-footnote text-muted-foreground">
+                <ClockIcon className="size-4" />
                 <span>
                   اعتبار لینک تا:{" "}
                   <strong className="font-mono text-foreground" dir="ltr">
@@ -139,10 +139,10 @@ export function FilePreviewDialog({
                   {...iconAnimationProps()}
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
-                    "gap-1.5 text-xs",
+                    "gap-2 text-footnote",
                   )}
                 >
-                  <ExternalLinkIcon className="size-3.5" />
+                  <ExternalLinkIcon className="size-4" />
                   باز کردن در تب جدید
                 </a>
 
@@ -151,11 +151,11 @@ export function FilePreviewDialog({
                   download={fileName}
                   {...iconAnimationProps()}
                   className={cn(
-                    buttonVariants({ variant: "default", size: "sm" }),
-                    "gap-1.5 text-xs",
+                    buttonVariants({ variant: "tinted", size: "sm" }),
+                    "gap-2 text-footnote",
                   )}
                 >
-                  <DownloadIcon className="size-3.5" />
+                  <DownloadIcon className="size-4" />
                   دانلود فایل
                 </a>
               </div>

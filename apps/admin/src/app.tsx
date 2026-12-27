@@ -1,6 +1,6 @@
 import { RouterProvider } from "react-router";
 import { ThemeProvider } from "next-themes";
-import { Toaster } from "sonner";
+import { Toaster } from "@perpix/ui/components/toast";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { DirectionProvider } from "@perpix/ui/components/direction-provider";
 
@@ -28,7 +28,7 @@ export default function App() {
         <DirectionProvider direction="rtl">
           <AppContextProvider>
             <RouterProvider router={router} />
-            <Toaster richColors position="top-center" dir="rtl" />
+            <Toaster />
           </AppContextProvider>
         </DirectionProvider>
       </PersistQueryClientProvider>

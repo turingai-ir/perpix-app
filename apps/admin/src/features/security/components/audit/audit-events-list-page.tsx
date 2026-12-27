@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   ShieldAlertIcon,
@@ -17,8 +18,8 @@ import {
   type DataTableColumn,
 } from "@/components/custom/data-table";
 import { SearchInput } from "@/components/custom/search-input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
 import type { AdminSort } from "../../model/types";
@@ -59,33 +60,27 @@ export function AuditEventsListPage() {
       act.includes("REVOKE")
     ) {
       return (
-        <Badge variant="destructive" className="font-mono text-xs">
+        <Badge size="sm" variant="destructive" className="font-mono">
           {action}
         </Badge>
       );
     }
     if (act.includes("CREATE") || act.includes("ADD")) {
       return (
-        <Badge
-          variant="default"
-          className="bg-emerald-600 font-mono text-xs text-white"
-        >
+        <Badge size="sm" variant="success" className="font-mono">
           {action}
         </Badge>
       );
     }
     if (act.includes("UPDATE") || act.includes("EDIT")) {
       return (
-        <Badge
-          variant="secondary"
-          className="bg-blue-500 font-mono text-xs text-white"
-        >
+        <Badge size="sm" variant="info" className="font-mono">
           {action}
         </Badge>
       );
     }
     return (
-      <Badge variant="outline" className="font-mono text-xs">
+      <Badge size="sm" variant="outline" className="font-mono">
         {action}
       </Badge>
     );
@@ -114,9 +109,9 @@ export function AuditEventsListPage() {
           <Link
             to={`/users/${item.actor_uuid}`}
             {...iconAnimationProps()}
-            className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
+            className="flex items-center gap-2 font-mono text-footnote font-semibold text-primary hover:text-primary/80 hover:underline"
           >
-            <UserIcon className="size-3.5 text-muted-foreground" />
+            <UserIcon className="size-4 text-muted-foreground" />
             {item.actor_uuid.slice(0, 8)}...
           </Link>
         ),
@@ -130,9 +125,9 @@ export function AuditEventsListPage() {
           <Link
             to={`/users/${item.user_uuid}`}
             {...iconAnimationProps()}
-            className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:text-primary/80 hover:underline"
+            className="flex items-center gap-2 font-mono text-footnote font-semibold text-primary hover:text-primary/80 hover:underline"
           >
-            <UserIcon className="size-3.5 text-muted-foreground" />
+            <UserIcon className="size-4 text-muted-foreground" />
             {item.user_uuid.slice(0, 8)}...
           </Link>
         ),
@@ -143,7 +138,7 @@ export function AuditEventsListPage() {
           defaultValue: "شناسه منبع",
         }),
         cell: (item) => (
-          <span className="font-mono text-xs text-muted-foreground">
+          <span className="font-mono text-footnote text-muted-foreground">
             {item.resource_uuid ? `${item.resource_uuid.slice(0, 8)}...` : "—"}
           </span>
         ),
@@ -155,7 +150,7 @@ export function AuditEventsListPage() {
         }),
         cell: (item) => (
           <span
-            className="block max-w-sm truncate text-xs text-foreground"
+            className="block max-w-sm truncate text-footnote text-foreground"
             title={item.reason || ""}
           >
             {item.reason || "—"}
@@ -168,7 +163,7 @@ export function AuditEventsListPage() {
           defaultValue: "تاریخ و زمان",
         }),
         cell: (item) => (
-          <span className="text-xs" dir="ltr">
+          <span className="text-footnote" dir="ltr">
             {new Date(item.created_at).toLocaleString("fa-IR")}
           </span>
         ),
@@ -188,40 +183,19 @@ export function AuditEventsListPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Header */}
-      <div>
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <ShieldAlertIcon aria-hidden="true" className="size-4" />
-          <span>{t("overview.admin", { defaultValue: "پنل مدیریت" })}</span>
-          <span>/</span>
-          <span>
-            {t("features.security.menuTitle", { defaultValue: "امنیت" })}
-          </span>
-          <span>/</span>
-          <span>
-            {t("features.security.audit.menuTitle", {
-              defaultValue: "رویدادهای امنیتی",
-            })}
-          </span>
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {t("features.security.audit.pageTitle", {
-                defaultValue: "رویدادهای امنیتی و ممیزی (Audit Log)",
-              })}
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              {t("features.security.audit.pageDesc", {
-                defaultValue:
-                  "ثبت دقیق کلیه اقدامات حساس، تغییرات وضعیت کاربران و نشست‌ها برای پیگیری‌های نظارتی",
-              })}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title={t("features.security.audit.pageTitle", {
+          defaultValue: "رویدادهای امنیتی و ممیزی (Audit Log)",
+        })}
+        icon={<ShieldAlertIcon />}
+        description={t("features.security.audit.pageDesc", {
+          defaultValue:
+            "ثبت دقیق کلیه اقدامات حساس، تغییرات وضعیت کاربران و نشست‌ها برای پیگیری‌های نظارتی",
+        })}
+      />
 
       {/* Filters Bar */}
-      <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+      <div className="space-y-3 rounded-card glass-flat p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <SearchInput
@@ -258,7 +232,7 @@ export function AuditEventsListPage() {
         </div>
 
         {hasActiveFilters && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-footnote">
             <span className="text-muted-foreground">
               {t("common.filtersApplied", {
                 defaultValue: "فیلترها اعمال شده‌اند",
@@ -268,9 +242,9 @@ export function AuditEventsListPage() {
               variant="ghost"
               size="sm"
               onClick={resetFilters}
-              className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
-              <RotateCcwIcon className="size-3.5" />
+              <RotateCcwIcon className="size-4" />
               {t("common.resetFilters", { defaultValue: "حذف فیلترها" })}
             </Button>
           </div>

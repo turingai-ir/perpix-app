@@ -7,15 +7,15 @@ import {
 } from "@perpix/caption-renderer";
 import {
   Dialog,
-  DialogPopup,
+  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from "@perpix/ui/components/dialog";
 import { Checkbox } from "@perpix/ui/components/checkbox";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { useAppTranslate } from "@/hooks";
 import { CaptionTemplateEditor } from "./caption-template-editor";
 import { useCaptionPresetActions } from "../hooks/use-caption-preset-actions";
@@ -93,8 +93,8 @@ function CaptionPresetFormContent({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 py-2">
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-foreground">
+      <div className="space-y-2">
+        <label className="text-footnote font-semibold text-foreground">
           {t("features.studio.captionPresets.form.name", {
             defaultValue: "نام قالب",
           })}{" "}
@@ -107,7 +107,7 @@ function CaptionPresetFormContent({
           placeholder="کارائوکه زرد"
           required
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-footnote text-muted-foreground">
           {t("features.studio.captionPresets.form.nameHint", {
             defaultValue: "این نام به کاربر نشان داده می‌شود.",
           })}
@@ -115,8 +115,8 @@ function CaptionPresetFormContent({
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-foreground">
+        <div className="space-y-2">
+          <label className="text-footnote font-semibold text-foreground">
             {t("features.studio.captionPresets.form.sortOrder", {
               defaultValue: "ترتیب نمایش",
             })}
@@ -130,7 +130,7 @@ function CaptionPresetFormContent({
             onChange={(e) => setSortOrder(e.target.value)}
             dir="ltr"
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-footnote text-muted-foreground">
             {t("features.studio.captionPresets.form.sortOrderHint", {
               defaultValue: "عدد کمتر زودتر نمایش داده می‌شود.",
             })}
@@ -140,7 +140,7 @@ function CaptionPresetFormContent({
 
       <CaptionTemplateEditor template={look} onChange={setLook} />
 
-      <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+      <label className="flex cursor-pointer items-center gap-2 text-footnote font-medium">
         <Checkbox
           size="sm"
           checked={isActive}
@@ -159,15 +159,10 @@ function CaptionPresetFormContent({
           variant="outline"
           onClick={onClose}
           disabled={isSaving}
-          className="cursor-pointer"
         >
           {t("common.cancel", { defaultValue: "انصراف" })}
         </Button>
-        <Button
-          type="submit"
-          disabled={isSaving || !canSave}
-          className="cursor-pointer gap-2"
-        >
+        <Button variant="tinted" type="submit" disabled={isSaving || !canSave}>
           {isSaving && <LoaderCircleIcon className="size-4 animate-spin" />}
           {isEdit
             ? t("common.save", { defaultValue: "ذخیره تغییرات" })
@@ -191,7 +186,7 @@ export function CaptionPresetFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className="max-h-[90dvh] max-w-5xl overflow-y-auto">
+      <DialogContent size="full" closeLabel="بستن" className="sm:max-w-5xl">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <CaptionsIcon className="size-5 text-primary" />
@@ -221,7 +216,7 @@ export function CaptionPresetFormDialog({
             onClose={() => onOpenChange(false)}
           />
         )}
-      </DialogPopup>
+      </DialogContent>
     </Dialog>
   );
 }

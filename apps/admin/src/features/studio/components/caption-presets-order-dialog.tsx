@@ -8,9 +8,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from "@perpix/ui/components/dialog";
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/hooks";
 import { useCaptionPresetActions } from "../hooks/use-caption-preset-actions";
 import type { CaptionPreset } from "../model/caption-preset";
@@ -29,7 +29,7 @@ export function CaptionPresetsOrderDialog({
 }: CaptionPresetsOrderDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto">
+      <DialogContent size="lg" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ListOrderedIcon className="size-5 text-primary" />
@@ -80,18 +80,23 @@ function OrderList({
         }}
         renderItem={(preset) => (
           <div className="flex items-center justify-between gap-2">
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+            <span className="min-w-0 flex-1 truncate text-body font-semibold text-foreground">
               {preset.name}
             </span>
-            {!preset.is_active && <Badge variant="muted">مخفی</Badge>}
+            {!preset.is_active && (
+              <Badge size="sm" variant="default">
+                مخفی
+              </Badge>
+            )}
           </div>
         )}
       />
-      <DialogFooter className="gap-2 pt-2">
+      <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t("common.cancel", { defaultValue: "انصراف" })}
         </Button>
         <Button
+          variant="tinted"
           type="button"
           disabled={!changed || isReordering}
           onClick={() => void save()}

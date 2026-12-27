@@ -39,7 +39,7 @@ function ErrorFallbackPage() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 text-center text-foreground">
-      <p className="text-base leading-7 font-medium sm:text-lg">
+      <p className="text-headline leading-7 font-medium sm:text-title-3">
         {t("components.custom.errorBoundary.fallbackMessage")}
       </p>
     </main>

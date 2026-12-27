@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CheckIcon, CopyIcon } from "@animateicons/react/lucide";
-import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
+import { Button } from "@perpix/ui/components/button";
 import { cn } from "@/lib/utils";
 
 interface CopyableUuidProps {
@@ -42,20 +42,16 @@ export function CopyableUuid({
       >
         {full ? value : `${value.slice(0, 8)}…${value.slice(-4)}`}
       </span>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-xs"
         onClick={copy}
         aria-label="کپی شناسه"
         title="کپی شناسه"
-        {...iconAnimationProps()}
-        className="flex size-6 shrink-0 items-center justify-center rounded transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-9"
       >
-        {copied ? (
-          <CheckIcon className="size-3.5 text-emerald-600" />
-        ) : (
-          <CopyIcon className="size-3.5" />
-        )}
-      </button>
+        {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
+      </Button>
     </span>
   );
 }

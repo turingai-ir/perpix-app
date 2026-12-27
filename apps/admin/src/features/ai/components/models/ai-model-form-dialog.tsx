@@ -6,9 +6,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@perpix/ui/components/dialog";
+import { Button } from "@perpix/ui/components/button";
+import { Input } from "@perpix/ui/components/input";
 import { Checkbox } from "@perpix/ui/components/checkbox";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAiModelActions } from "../../hooks/use-ai-model-actions";
@@ -186,10 +186,10 @@ function AiModelFormContent({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 py-2 text-sm">
+    <form onSubmit={handleSubmit} className="space-y-4 py-2 text-body">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-semibold text-foreground">
+          <label className="mb-1 block text-footnote font-semibold text-foreground">
             {t("features.ai.models.name", {
               defaultValue: "نام شناسه (کد مدل)",
             })}{" "}
@@ -205,7 +205,7 @@ function AiModelFormContent({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold text-foreground">
+          <label className="mb-1 block text-footnote font-semibold text-foreground">
             {t("features.ai.models.displayName", {
               defaultValue: "نام نمایشی",
             })}
@@ -219,7 +219,7 @@ function AiModelFormContent({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold text-foreground">
+        <label className="mb-1 block text-footnote font-semibold text-foreground">
           {t("features.ai.models.description", {
             defaultValue: "توضیحات مدل",
           })}
@@ -235,7 +235,7 @@ function AiModelFormContent({
         <div>
           <label
             id="ai-model-owner-label"
-            className="mb-1 block text-xs font-semibold text-foreground"
+            className="mb-1 block text-footnote font-semibold text-foreground"
           >
             {t("features.ai.models.modelOwner", {
               defaultValue: "شرکت صاحب امتیاز",
@@ -256,7 +256,7 @@ function AiModelFormContent({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold text-foreground">
+          <label className="mb-1 block text-footnote font-semibold text-foreground">
             {t("features.ai.models.iconUrl", {
               defaultValue: "آدرس آیکون (URL)",
             })}
@@ -272,7 +272,7 @@ function AiModelFormContent({
 
       {/* Supported Inputs */}
       <div>
-        <label className="mb-1.5 block text-xs font-semibold text-foreground">
+        <label className="mb-2 block text-footnote font-semibold text-foreground">
           {t("features.ai.models.supportedInputs", {
             defaultValue: "ورودی‌های پشتیبانی‌شده",
           })}
@@ -284,9 +284,10 @@ function AiModelFormContent({
               <Button
                 key={type}
                 type="button"
-                variant={isSelected ? "default" : "outline"}
+                variant="outline"
+                aria-pressed={isSelected}
                 size="sm"
-                className="h-7 text-xs"
+
                 onClick={() => toggleInputType(type)}
               >
                 {type}
@@ -298,7 +299,7 @@ function AiModelFormContent({
 
       {/* Supported Outputs */}
       <div>
-        <label className="mb-1.5 block text-xs font-semibold text-foreground">
+        <label className="mb-2 block text-footnote font-semibold text-foreground">
           {t("features.ai.models.supportedOutputs", {
             defaultValue: "خروجی‌های پشتیبانی‌شده",
           })}
@@ -310,9 +311,10 @@ function AiModelFormContent({
               <Button
                 key={type}
                 type="button"
-                variant={isSelected ? "default" : "outline"}
+                variant="outline"
+                aria-pressed={isSelected}
                 size="sm"
-                className="h-7 text-xs"
+
                 onClick={() => toggleOutputType(type)}
               >
                 {type}
@@ -323,7 +325,7 @@ function AiModelFormContent({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold text-foreground">
+        <label className="mb-1 block text-footnote font-semibold text-foreground">
           {t("features.ai.models.tags", {
             defaultValue: "برچسب‌ها (با کاما جدا کنید)",
           })}
@@ -345,7 +347,7 @@ function AiModelFormContent({
         />
         <label
           htmlFor="model-active-toggle"
-          className="cursor-pointer text-xs font-medium"
+          className="cursor-pointer text-footnote font-medium"
         >
           {t("features.ai.models.isActive", {
             defaultValue: "مدل فعال و آماده سرویس‌دهی باشد",
@@ -354,8 +356,8 @@ function AiModelFormContent({
       </div>
 
       {isTextModel && (
-        <fieldset className="space-y-2 rounded-lg border p-3">
-          <legend className="px-1 text-xs font-semibold">
+        <fieldset className="space-y-2 rounded-control border p-3">
+          <legend className="px-1 text-footnote font-semibold">
             قیمت رسمی شرکت سازنده (اختیاری — دلار برای هر ۱M توکن)
           </legend>
           <p className="text-caption text-muted-foreground">
@@ -371,7 +373,7 @@ function AiModelFormContent({
                 ["cache_creation", "نوشتن در cache (اختیاری)"],
               ] as const
             ).map(([key, label]) => (
-              <label key={key} className="space-y-1 text-xs">
+              <label key={key} className="space-y-1 text-footnote">
                 <span className="text-muted-foreground">{label}</span>
                 <Input
                   dir="ltr"
@@ -388,15 +390,15 @@ function AiModelFormContent({
             ))}
           </div>
           {mergedMeta && !mergedMeta.ok && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-footnote text-destructive">
               {mergedMeta.error}
             </p>
           )}
         </fieldset>
       )}
 
-      <details className="rounded-lg border p-3">
-        <summary className="cursor-pointer text-xs font-semibold">
+      <details className="rounded-control border p-3">
+        <summary className="cursor-pointer text-footnote font-semibold">
           تنظیمات پیشرفته (حالت‌ها، UI، meta)
         </summary>
         <div className="space-y-4 pt-3">
@@ -432,11 +434,15 @@ function AiModelFormContent({
         </div>
       </details>
 
-      <DialogFooter className="gap-2 pt-4">
+      <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t("common.cancel", { defaultValue: "انصراف" })}
         </Button>
-        <Button type="submit" disabled={isSubmitting || !jsonValid}>
+        <Button
+          variant="tinted"
+          type="submit"
+          disabled={isSubmitting || !jsonValid}
+        >
           {isSubmitting
             ? t("common.submitting", { defaultValue: "در حال ثبت..." })
             : isEditing
@@ -463,7 +469,7 @@ export function AiModelFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-xl overflow-y-auto">
+      <DialogContent size="xl" closeLabel="بستن">
         <DialogHeader>
           <DialogTitle>
             {isEditing
@@ -499,7 +505,7 @@ export function AiModelFormDialog({
           />
         )}
         {open && isEditing && !model && (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <p className="py-6 text-center text-body text-muted-foreground">
             {error
               ? t("features.ai.models.loadError", {
                   defaultValue:
