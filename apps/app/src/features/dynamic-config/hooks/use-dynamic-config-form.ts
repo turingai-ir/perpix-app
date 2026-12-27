@@ -5,6 +5,7 @@ import { useDynamicConfigSchema } from "./use-dynamic-config-schema";
 import { useDynamicConfigSubmit } from "./use-dynamic-config-submit";
 import {
   useKeepEnumValuesAllowed,
+  useRecheckErrors,
   useResetOnSchemaChange,
 } from "./use-dynamic-config-sync";
 import type {
@@ -75,12 +76,14 @@ export function useDynamicConfigForm({
     // Validating on blur shows errors as focus moves to a nearby control, which
     // shifts the layout mid-click and swallows the click (e.g. adding a reference).
     mode: "onSubmit",
-    reValidateMode: "onChange",
+    // `useRecheckErrors` keeps shown errors current; a field without one is left in peace until the next submit.
+    reValidateMode: "onSubmit",
     ...formOptions,
   });
   const currentValues = useWatch({ control: form.control });
 
   useKeepEnumValuesAllowed(form, safeConfigSchema, currentValues);
+  useRecheckErrors(form);
   useResetOnSchemaChange({
     form,
     schemaKey: resolvedSchemaKey,

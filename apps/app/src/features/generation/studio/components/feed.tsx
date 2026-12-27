@@ -26,6 +26,9 @@ const ratioOf = (
 ) =>
   typeof config?.aspect_ratio === "string" ? config.aspect_ratio : undefined;
 
+/** Answers sit across from the requests: left, in Persian. */
+const ANSWER_SIDE = "flex w-full flex-col items-end";
+
 /** The conversation: each request, and under it what came of it. */
 export function StudioFeed({
   page,
@@ -59,7 +62,7 @@ export function StudioFeed({
             key={message.uuid}
             id={message.uuid}
             data-message-role="assistant"
-            className="w-full"
+            className={ANSWER_SIDE}
           >
             <FeedAnswer
               page={page}
@@ -83,7 +86,7 @@ export function StudioFeed({
             prompt={optimisticTurn.snapshot.prompt}
             referenceImages={getReferenceImages(optimisticTurn.snapshot.config)}
           />
-          <div data-message-role="assistant" className="w-full">
+          <div data-message-role="assistant" className={ANSWER_SIDE}>
             {optimisticTurn.status === "failed" ? (
               <GenerationFailure
                 title={t("pages.generation.image.chat.sendFailed")}

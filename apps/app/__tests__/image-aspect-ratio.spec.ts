@@ -61,7 +61,8 @@ for (const viewport of [
 
     const last = popup.getByRole("radio", { name: "2:3" });
     await last.scrollIntoViewIfNeeded();
-    await expect(last).toBeInViewport({ ratio: 1 });
+    // A scroller stops on whole pixels, which can cost the last row a fraction of one.
+    await expect(last).toBeInViewport({ ratio: 0.99 });
     await last.click();
     await expect(popup).toBeHidden();
     await expect(trigger).toContainText("2:3");

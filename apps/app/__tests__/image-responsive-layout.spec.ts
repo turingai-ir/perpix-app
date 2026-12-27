@@ -22,8 +22,11 @@ for (const viewport of viewports) {
     await page.evaluate(() => document.fonts.ready);
     const card = page.locator("[data-generation-composer-card]");
     await expect(page.locator("[data-generation-intro] h1")).toBeVisible();
-    // The composer is small at rest, so the page stays in sight above it.
-    expect((await card.boundingBox())!.height).toBeLessThanOrEqual(220);
+    // The composer is small at rest, so the page stays in sight above it. A phone needs one more row, because the
+    // model and the options are not squeezed into one.
+    expect((await card.boundingBox())!.height).toBeLessThanOrEqual(
+      viewport.width < 640 ? 270 : 230,
+    );
     const [model, submit] = await Promise.all([
       page.getByTestId("studio-model-control").boundingBox(),
       card.locator('button[type="submit"]').boundingBox(),

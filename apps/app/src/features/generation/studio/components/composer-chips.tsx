@@ -17,22 +17,18 @@ import { CameraPicker } from "./camera-picker";
 import { DurationPicker } from "./duration-picker";
 import { AudioToggle, CutoutToggle } from "./feature-toggles";
 import { FormatPicker } from "./format-picker";
-import { ModePicker } from "./mode-picker";
-import { ModelPicker } from "./model-picker";
 
-/** One chip per choice, each showing what is chosen now. */
+/** How the result should look: one chip per choice, each showing what is chosen now. */
 export function ComposerChips({
   media,
   studio,
   camera,
   onCameraChange,
-  isGenerating,
 }: {
   media: StudioMedia;
   studio: ReturnType<typeof useGenerationPromptBox>;
   camera?: CameraMoveId;
   onCameraChange: (move: CameraMoveId | undefined) => void;
-  isGenerating: boolean;
 }) {
   const { t } = useAppTranslate();
   const { dynamicForm, isFormBusy, model } = studio;
@@ -43,20 +39,9 @@ export function ComposerChips({
   return (
     <PromptComposerParams
       aria-label={t("pages.generation.studio.options")}
-      // Room for the focus ring, which the scroller would cut off.
-      className="min-w-0 flex-1 basis-32 p-1"
+      // One row to swipe on a phone, with room for the focus ring; from there on nothing is hidden.
+      className="-m-1 w-auto min-w-0 basis-full p-1 sm:m-0 sm:basis-auto sm:flex-wrap sm:overflow-visible sm:p-0"
     >
-      <ModelPicker
-        media={media}
-        model={model}
-        disabled={isGenerating || studio.isUploadingMedia}
-      />
-      {isVideo && shows("mode") ? (
-        <ModePicker
-          dynamicForm={dynamicForm}
-          disabled={isFormBusy || studio.isUploadingMedia}
-        />
-      ) : null}
       {(["aspect_ratio", "resolution"] as const).filter(shows).map((name) => (
         <FormatPicker
           key={name}

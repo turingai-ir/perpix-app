@@ -27,6 +27,8 @@ export const MediaUploadStrip: FC<MediaUploadStripProps> = ({
   uploadedItems,
   localItems,
   label = "",
+  fieldLabel,
+  fieldNote,
   showPlaceholder = true,
   accept = "image/jpeg, image/png",
   disabled = false,
@@ -81,10 +83,18 @@ export const MediaUploadStrip: FC<MediaUploadStripProps> = ({
           className="text-subhead font-medium"
           disabled={disabled || !showPlaceholder}
           data-media-upload-trigger
+          aria-label={
+            fieldLabel
+              ? [`${label}: ${fieldLabel}`, fieldNote].filter(Boolean).join(" ")
+              : undefined
+          }
           onClick={openFilePicker}
         >
           <AddIcon aria-hidden="true" />
-          {label}
+          {fieldLabel ?? label}
+          {fieldLabel && fieldNote ? (
+            <span className="text-footnote text-primary">{fieldNote}</span>
+          ) : null}
         </Button>
       ) : (
         <div className="flex w-full [scrollbar-width:none] items-center gap-group overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden">

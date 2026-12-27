@@ -21,6 +21,7 @@ import { isModelAllowed } from "../../model/model-access";
 import { usePriceLabel } from "../hooks/use-price-label";
 import { getModelDescriptionKey } from "../model/model-description";
 import type { StudioMedia } from "../model/templates";
+import { PickerCaption } from "./option-picker";
 
 const nameOf = (model: SchemaAiRegistryModelSummary) =>
   model.display_name || model.name;
@@ -90,17 +91,20 @@ export function ModelPicker({
             type="button"
             variant="outline"
             loading={model.modelsListState.isLoading}
-            className="max-w-56 text-subhead font-medium"
+            className="min-w-0 flex-1 justify-start sm:max-w-80 sm:flex-none"
           />
         }
       >
         {current ? <ModelLogo model={current} /> : null}
+        {current ? (
+          <PickerCaption>{t("pages.generation.studio.model")}</PickerCaption>
+        ) : null}
         <span dir="auto" className="min-w-0 truncate">
           {current ? nameOf(current) : label}
         </span>
         <ChevronDownIcon
           aria-hidden="true"
-          className="size-4 text-muted-foreground"
+          className="ms-auto size-4 text-muted-foreground sm:ms-0"
         />
       </ResponsivePickerTrigger>
       <ResponsivePickerContent

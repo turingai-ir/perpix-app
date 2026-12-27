@@ -141,9 +141,7 @@ function ResponsivePickerTrigger(props: ResponsivePickerTriggerProps) {
   const mode = useResponsivePickerMode();
 
   if (mode === "popover") {
-    return (
-      <PopoverTrigger data-slot="responsive-picker-trigger" {...props} />
-    );
+    return <PopoverTrigger data-slot="responsive-picker-trigger" {...props} />;
   }
   return <SheetTrigger data-slot="responsive-picker-trigger" {...props} />;
 }
@@ -195,7 +193,12 @@ function ResponsivePickerContent({
         collisionPadding={collisionPadding}
         anchor={anchor}
         closeLabel={closeLabel}
-        className={cn("rounded-overlay", className)}
+        className={cn(
+          "rounded-overlay",
+          // With a body, only the body scrolls. A second scroller around it would leave the wheel without effect.
+          "has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:flex has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:min-h-0 has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:flex-1 has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:flex-col has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:gap-group has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-viewport]:flex has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-viewport]:flex-col",
+          className,
+        )}
         {...props}
       >
         {children}
@@ -324,7 +327,10 @@ function ResponsivePickerBody({
     return (
       <div
         data-slot="responsive-picker-body"
-        className={cn("min-h-0 flex-1 py-1", className)}
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain py-1",
+          className,
+        )}
         {...props}
       />
     );

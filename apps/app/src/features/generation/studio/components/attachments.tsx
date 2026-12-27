@@ -12,7 +12,7 @@ import type { StudioMedia } from "../model/templates";
 
 const MAX_REFERENCE_IMAGES = 5;
 
-/** The files the request starts from. With none added, each field is one small button among the chips. */
+/** The files the request starts from. With none added, each field is one button that names itself, so all stay on one line. */
 export function StudioAttachments({
   media,
   studio,
@@ -56,14 +56,9 @@ export function StudioAttachments({
                 : "flex min-w-0 flex-col gap-1"
             }
           >
-            {showsLabel ? (
-              <span className="flex items-center gap-1 text-caption text-muted-foreground">
+            {showsLabel && hasFiles ? (
+              <span className="text-footnote text-muted-foreground">
                 {label}
-                {meta.required ? (
-                  <span className="text-primary">
-                    {t("pages.generation.video.studio.required")}
-                  </span>
-                ) : null}
               </span>
             ) : null}
             <DynamicConfigFileField
@@ -72,6 +67,12 @@ export function StudioAttachments({
               property={meta.property}
               label={label}
               compact
+              namesTrigger={showsLabel}
+              triggerNote={
+                meta.required
+                  ? t("pages.generation.video.studio.required")
+                  : undefined
+              }
               disabled={isFormBusy}
               maxItemsOverride={isImage ? MAX_REFERENCE_IMAGES : undefined}
               requestId={

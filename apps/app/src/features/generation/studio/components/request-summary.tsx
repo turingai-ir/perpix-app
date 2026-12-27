@@ -15,7 +15,7 @@ import { MediaPreviewItem } from "../../components/media-output/media-preview-it
 const LONG_PROMPT = 280;
 const LONG_PROMPT_LINES = 4;
 
-/** What the user asked for: the references, and the words with a way to copy them. */
+/** The user's side of the conversation, on the right as in every Persian chat: the references, and the words with a way to copy them. */
 export function RequestSummary({
   prompt,
   referenceImages,
@@ -35,10 +35,10 @@ export function RequestSummary({
     <div
       data-message-role="user"
       data-request-summary
-      className="ms-auto flex w-fit max-w-[min(95%,42rem)] min-w-0 flex-col items-end gap-group"
+      className="me-auto flex w-fit max-w-[min(95%,42rem)] min-w-0 flex-col items-start gap-group"
     >
       {referenceImages.length > 0 ? (
-        <div className="flex max-w-72 flex-wrap justify-end gap-group">
+        <div className="flex max-w-72 flex-wrap gap-group">
           {referenceImages.map((fileId, index) => (
             <div key={fileId} className="size-20">
               <MediaPreviewItem

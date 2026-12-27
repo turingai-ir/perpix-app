@@ -11,6 +11,7 @@ import type { StudioMedia } from "../model/templates";
 import { StudioAttachments } from "./attachments";
 import { ComposerChips } from "./composer-chips";
 import { ComposerFooter } from "./composer-footer";
+import { ComposerHeader } from "./composer-header";
 import { IntentNotice } from "./intent-notice";
 import { PromptInput } from "./prompt-input";
 
@@ -71,6 +72,11 @@ export function StudioComposer({
             onDismiss={onDismissIntent}
           />
         ) : null}
+        <ComposerHeader
+          media={media}
+          studio={studio}
+          isGenerating={isGenerating}
+        />
         {studio.isPromptFieldVisible ? (
           <PromptInput
             dynamicForm={dynamicForm}
@@ -96,7 +102,6 @@ export function StudioComposer({
             studio={studio}
             camera={camera}
             onCameraChange={onCameraChange}
-            isGenerating={isGenerating}
           />
         </div>
         <ComposerFooter

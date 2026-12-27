@@ -42,13 +42,19 @@ function getFieldProperty(
   return currentProperty;
 }
 
-function getFieldLabel(properties: DynamicFormProperties, fieldPath: string) {
+function getFieldLabel(
+  properties: DynamicFormProperties,
+  fieldPath: string,
+  labelOf: (name: string) => string,
+) {
+  if (!fieldPath.includes(".")) return labelOf(fieldPath);
   return getFieldProperty(properties, fieldPath)?.title ?? fieldPath;
 }
 
 function collectErrorMessages(
   errors: FieldErrors<DynamicConfigValues>,
   properties: DynamicFormProperties,
+  labelOf: (name: string) => string,
   parentPath = "",
 ): string[] {
   return Object.entries(errors).flatMap(([fieldName, error]) => {
@@ -58,7 +64,7 @@ function collectErrorMessages(
 
     if (isFieldError(error)) {
       return [
-        `${getFieldLabel(properties, fieldPath)}: ${String(error.message)}`,
+        `${getFieldLabel(properties, fieldPath, labelOf)}: ${String(error.message)}`,
       ];
     }
 
@@ -66,6 +72,7 @@ function collectErrorMessages(
       return collectErrorMessages(
         error as FieldErrors<DynamicConfigValues>,
         properties,
+        labelOf,
         fieldPath,
       );
     }
@@ -76,15 +83,18 @@ function collectErrorMessages(
 
 export function showDynamicFormErrorsToast({
   errors,
+  labelOf,
   properties,
   title,
 }: {
   errors: FieldErrors<DynamicConfigValues>;
+  /** The name of a field as the page shows it. */
+  labelOf: (name: string) => string;
   properties: DynamicFormProperties;
   title: string;
 }) {
   const messages: string[] = Array.from(
-    new Set(collectErrorMessages(errors, properties)),
+    new Set(collectErrorMessages(errors, properties, labelOf)),
   );
 
   if (messages.length === 0) return;

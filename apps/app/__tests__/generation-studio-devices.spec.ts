@@ -62,6 +62,36 @@ const smallTargets = (page: Page) =>
         .filter(({ width, height }) => width < 39.5 || height < 39.5),
     );
 
+/** What everything follows from comes before the words, on one line, and the options start at the first one. */
+async function expectOrderedLayout(page: Page, media: "image" | "video") {
+  const choices = card(page).locator("[data-composer-header] > *");
+  await expect(choices).toHaveCount(media === "video" ? 3 : 2);
+  const prompt = card(page).getByRole("textbox").first();
+  const header = (await page
+    .locator("[data-composer-header]")
+    .boundingBox())!;
+  expect(header.y + header.height).toBeLessThanOrEqual(
+    (await prompt.boundingBox())!.y + 1,
+  );
+  const wide = page.viewportSize()!.width >= 640;
+  if (wide) {
+    const centers = await choices.evaluateAll((items) =>
+      items.map((item) => {
+        const { top, height } = item.getBoundingClientRect();
+        return Math.round(top + height / 2);
+      }),
+    );
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
+  }
+  const options = card(page).locator('[data-slot="prompt-composer-params"]');
+  const { scrolled, hidden } = await options.evaluate((row) => ({
+    scrolled: Math.abs(row.scrollLeft),
+    hidden: row.scrollWidth - row.clientWidth,
+  }));
+  expect(scrolled).toBeLessThanOrEqual(1);
+  if (wide) expect(hidden).toBeLessThanOrEqual(1);
+}
+
 async function expectPanelFits(page: Page, chip: string) {
   await page.getByTestId(`studio-${chip}-control`).click();
   const panel = page.getByRole("dialog");
@@ -86,8 +116,8 @@ for (const device of DEVICES) {
           viewport: { width: device.width, height: device.height },
           hasTouch: device.touch,
           // Playwright cannot emulate a phone in Firefox; there only the size and the touch are a phone's.
-          isMobile: ({ browserName }, use) =>
-            use(device.touch && browserName !== "firefox"),
+          isMobile: ({ browserName }, provide) =>
+            provide(device.touch && browserName !== "firefox"),
           colorScheme: look.colorScheme,
           contextOptions: { reducedMotion: look.reducedMotion },
         });
@@ -104,6 +134,7 @@ for (const device of DEVICES) {
           const submit = card(page).locator('button[type="submit"]');
           await expect(submit).toBeEnabled({ timeout: 15_000 });
           await expectNoSidewaysOverflow(page);
+          await expectOrderedLayout(page, media);
           if (device.touch) expect(await smallTargets(page)).toEqual([]);
 
           const chips =

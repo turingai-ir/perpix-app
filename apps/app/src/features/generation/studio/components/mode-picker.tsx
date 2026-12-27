@@ -66,6 +66,7 @@ export function ModePicker({
       value={nameOf(value)}
       valueText={nameOf(value)}
       icon={<ValueIcon aria-hidden="true" className="size-4" />}
+      prominent
       disabled={disabled}
       testId="studio-mode-control"
     >

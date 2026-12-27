@@ -23,6 +23,8 @@ interface StudioPickerProps {
   /** The current choice in words, for the accessible name. */
   valueText: string;
   icon?: ReactNode;
+  /** For a choice the others follow from: it stands out and says what it is. */
+  prominent?: boolean;
   description?: string;
   disabled?: boolean;
   testId?: string;
@@ -31,12 +33,22 @@ interface StudioPickerProps {
   contentClassName?: string;
 }
 
+/** The name of a prominent choice, before its value. */
+export function PickerCaption({ children }: { children: ReactNode }) {
+  return (
+    <span className="shrink-0 text-footnote font-medium text-muted-foreground">
+      {children}
+    </span>
+  );
+}
+
 /** One chip of the composer: it shows the current choice and opens the panel that changes it. */
 export function StudioPicker({
   label,
   value,
   valueText,
   icon,
+  prominent = false,
   description,
   disabled,
   testId,
@@ -61,15 +73,24 @@ export function StudioPicker({
           <Button
             type="button"
             variant="outline"
-            className="max-w-56 min-w-touch text-subhead font-medium"
+            className={cn(
+              "min-w-touch",
+              prominent
+                ? "w-full max-w-full justify-start sm:w-auto sm:max-w-72"
+                : "max-w-56 text-subhead font-medium",
+            )}
           />
         }
       >
         {icon}
+        {prominent ? <PickerCaption>{label}</PickerCaption> : null}
         <span className="min-w-0 truncate">{value}</span>
         <ChevronDownIcon
           aria-hidden="true"
-          className="size-4 text-muted-foreground"
+          className={cn(
+            "size-4 text-muted-foreground",
+            prominent && "ms-auto sm:ms-0",
+          )}
         />
       </ResponsivePickerTrigger>
       <ResponsivePickerContent

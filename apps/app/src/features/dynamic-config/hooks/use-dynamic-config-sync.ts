@@ -42,6 +42,25 @@ export function useKeepEnumValuesAllowed(
   }, [currentValues, form, schema]);
 }
 
+/**
+ * What one field needs often depends on another: a picture is only required while the mode starts from one. React Hook
+ * Form checks just the field that changed, so an error on another field would stay after its reason is gone. Every
+ * change therefore checks the fields that have an error again. It never adds an error to a field without one, and
+ * leaves what the server said until the field itself changes.
+ */
+export function useRecheckErrors(form: ConfigForm) {
+  useEffect(() => {
+    const subscription = form.watch((values, { name: changed }) => {
+      const outdated = Object.keys(values).filter((name) => {
+        const { error } = form.getFieldState(name);
+        return error && (error.type !== "server" || name === changed);
+      });
+      if (outdated.length) void form.trigger(outdated);
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
+}
+
 interface ResetOnSchemaChangeInput {
   form: ConfigForm;
   schemaKey: string | number;

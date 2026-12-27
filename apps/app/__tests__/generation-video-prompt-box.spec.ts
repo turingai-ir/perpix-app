@@ -224,7 +224,7 @@ test("populated video references can be viewed, added and removed", async ({
   const preview = composer.getByRole("button", { name: "نمایش تصویر مرجع 1" });
   await expect(preview).toBeVisible();
   expect((await preview.boundingBox())!.width).toBeGreaterThanOrEqual(56);
-  const add = composer.getByRole("button", { name: "افزودن عکس", exact: true });
+  const add = composer.getByRole("button", { name: "افزودن عکس" });
   await expect(add).toBeVisible();
   await preview.click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -646,6 +646,7 @@ test("submits text-to-video prompt values with the selected model", async ({
   await promptInput.fill("N");
   await submitButton.click();
   await expect(promptInput).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator('[data-slot="toast"]')).toHaveCount(0);
   await promptInput.fill("A cinematic city shot");
   await expect(submitButton).toBeEnabled();
   await submitButton.click();

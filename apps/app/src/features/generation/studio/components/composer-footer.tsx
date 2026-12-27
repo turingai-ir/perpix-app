@@ -18,7 +18,6 @@ import type { useGenerationPromptBox } from "../../hooks/use-generation-prompt-b
 import { isModelAllowed } from "../../model/model-access";
 import { useStudioStatus } from "../hooks/use-studio-status";
 import type { StudioMedia } from "../model/templates";
-import { MediaSwitch } from "./media-switch";
 
 const STATUS_ICONS = {
   offline: WifiOffIcon,
@@ -62,33 +61,12 @@ export function ComposerFooter({
     label = t("pages.generation.studio.chargeAndCreate");
 
   return (
-    <div className="flex flex-col gap-1">
-      <PromptComposerActions>
-        <MediaSwitch
-          media={media}
-          dynamicForm={studio.dynamicForm}
-          disabled={studio.isUploadingMedia}
-        />
-        <PromptComposerSubmit
-          haptic="medium"
-          loading={isGenerating}
-          disabled={studio.isSubmitDisabled || kind === "offline"}
-          cost={
-            status.cost && kind !== "locked" ? (
-              <span className={cn(status.isStale && "opacity-60")}>
-                ~{status.cost}
-              </span>
-            ) : undefined
-          }
-        >
-          {label}
-        </PromptComposerSubmit>
-      </PromptComposerActions>
-      <div className="flex flex-wrap items-center justify-between gap-x-group">
+    <PromptComposerActions className="flex-nowrap">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-group">
         <div
           role="status"
           data-studio-status={kind}
-          className="flex min-w-0 items-center gap-1 text-caption text-muted-foreground"
+          className="flex min-w-0 items-center gap-1 text-footnote text-muted-foreground"
         >
           {Icon ? (
             <Icon aria-hidden="true" className="size-4 shrink-0" />
@@ -122,6 +100,20 @@ export function ComposerFooter({
           </Button>
         ) : null}
       </div>
-    </div>
+      <PromptComposerSubmit
+        haptic="medium"
+        loading={isGenerating}
+        disabled={studio.isSubmitDisabled || kind === "offline"}
+        cost={
+          status.cost && kind !== "locked" ? (
+            <span className={cn(status.isStale && "opacity-60")}>
+              ~{status.cost}
+            </span>
+          ) : undefined
+        }
+      >
+        {label}
+      </PromptComposerSubmit>
+    </PromptComposerActions>
   );
 }

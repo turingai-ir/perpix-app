@@ -387,3 +387,92 @@ test("a session gets one plan suggestion after a result", async ({ page }) => {
   await expect(steps(page)).toBeVisible();
   await expect(nudge).toHaveCount(0);
 });
+
+test("the keyboard meets the model and the way of making before the prompt", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "Safari tabs past buttons by default");
+  await open(page, "/generation/video");
+  await chip(page, "model").focus();
+  await page.keyboard.press("Tab");
+  await expect(chip(page, "mode")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(prompt(page)).toBeFocused();
+});
+
+test("taking the reference away leaves no error behind", async ({
+  page,
+  api,
+}) => {
+  api.setConversation("IMAGE");
+  await page.goto(`/generation/image/${IDS.task}`);
+  await steps(page).getByRole("button", { name: "مرجع" }).first().click();
+  const remove = composer(page).getByRole("button", {
+    name: "حذف تصویر مرجع 1",
+  });
+  await expect(remove).toBeVisible();
+  const references = composer(page).locator("[data-generation-mode]");
+  await expect(references).toHaveAttribute(
+    "data-generation-mode",
+    "image_to_image",
+  );
+  await remove.click();
+  await expect(references).toHaveAttribute(
+    "data-generation-mode",
+    "text_to_image",
+  );
+  await prompt(page).fill(PROMPT);
+  await expect(composer(page).getByRole("alert")).toHaveCount(0);
+  await submit(page).click();
+  await expect.poll(() => api.generated.length).toBe(1);
+  expect(JSON.stringify(api.generated[0])).toContain('"text_to_image"');
+  expect(JSON.stringify(api.generated[0])).not.toContain("reference_images");
+});
+
+test("the wheel scrolls a long list of models and the search stays", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await open(page, "/generation/image");
+  await chip(page, "model").click();
+  const body = page.locator('[data-slot="responsive-picker-body"]');
+  await body
+    .getByRole("radio")
+    .first()
+    .evaluate((tile) => {
+      for (let index = 0; index < 25; index += 1)
+        tile.parentElement!.append(tile.cloneNode(true));
+    });
+  // The panel moves while it opens and grows, so find it again for every turn of the wheel.
+  await expect(async () => {
+    const box = (await body.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 60);
+    await page.mouse.wheel(0, 400);
+    await expect
+      .poll(() => body.evaluate((element) => element.scrollTop), {
+        timeout: 1_000,
+      })
+      .toBeGreaterThan(200);
+  }).toPass({ timeout: 8_000 });
+  await expect(page.getByRole("searchbox")).toBeInViewport();
+});
+
+test("requests are on the right and answers on the left", async ({
+  page,
+  api,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  api.setConversation("IMAGE");
+  await page.goto(`/generation/image/${IDS.task}`);
+  await expect(steps(page)).toBeVisible();
+  const request = (await page
+    .locator('[data-message-role="user"]')
+    .boundingBox())!;
+  const answer = (await page
+    .locator('[data-message-role="assistant"] > *')
+    .first()
+    .boundingBox())!;
+  expect(request.x + request.width).toBeGreaterThan(answer.x + answer.width);
+  expect(answer.x).toBeLessThan(request.x);
+});

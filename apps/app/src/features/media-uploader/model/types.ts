@@ -17,6 +17,10 @@ export interface MediaUploadStripProps {
   uploadedItems: UploadedMediaItem[];
   localItems: LocalMediaItem[];
   label?: string;
+  /** Which files these are, on the empty button; the accessible name says what it does as well. */
+  fieldLabel?: string;
+  /** Follows the field name on the empty button, such as "required". */
+  fieldNote?: string;
   showPlaceholder?: boolean;
   accept?: string;
   disabled?: boolean;

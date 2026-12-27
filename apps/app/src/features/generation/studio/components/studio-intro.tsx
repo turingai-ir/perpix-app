@@ -74,7 +74,7 @@ export function StudioIntro({
   return (
     <div
       data-generation-intro
-      className="mx-auto flex w-full max-w-3xl flex-1 animate-intro-enter flex-col items-center justify-center gap-section py-6 text-center motion-reduce:animate-none"
+      className="mx-auto flex w-full flex-1 animate-intro-enter flex-col items-center justify-center gap-section py-6 text-center motion-reduce:animate-none"
     >
       <div className="flex flex-col gap-group">
         <h1 className="text-title-1 font-bold text-balance">
@@ -88,13 +88,13 @@ export function StudioIntro({
           {t("pages.generation.studio.subtitle")}
         </p>
       </div>
-      <ul className="grid w-full grid-cols-2 gap-group sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+      <ul className="grid w-full grid-cols-2 gap-group sm:flex sm:flex-wrap sm:justify-center">
         {templates.map((template) => {
           const Icon = ICONS[template.id] ?? SparklesIcon;
           return (
             <li
               key={template.id}
-              className="min-w-0 last:odd:col-span-2 sm:last:odd:col-span-1"
+              className="min-w-0 last:odd:col-span-2 sm:max-w-56 sm:flex-1 sm:basis-36"
             >
               <Card
                 interactive

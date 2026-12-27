@@ -40,6 +40,10 @@ export const DynamicConfigFileField: FC<{
   property?: JsonSchemaProperty;
   /** Inside the composer the field is only its files; the label is for screen readers. */
   compact?: boolean;
+  /** Puts the name of the field on its empty button, for when there are several. */
+  namesTrigger?: boolean;
+  /** Follows that name, such as "required". */
+  triggerNote?: string;
   requestId?: string;
   pasteFromParentForm?: boolean;
 }> = ({
@@ -53,6 +57,8 @@ export const DynamicConfigFileField: FC<{
   maxItemsOverride,
   property,
   compact = false,
+  namesTrigger = false,
+  triggerNote,
   requestId = "dynamic_config",
   pasteFromParentForm = false,
 }) => {
@@ -90,10 +96,13 @@ export const DynamicConfigFileField: FC<{
   useEffect(() => () => reportUploadIdle(), []);
 
   const setFileValue = (value: string | string[] | undefined) => {
+    const isEmpty = normalizeMediaIds(value).length === 0;
+    // Taking a file away is not a mistake; whether one is missing is only said on submit.
     dynamicForm.setValue(fieldName, value, {
       shouldDirty: true,
-      shouldValidate: true,
+      shouldValidate: !isEmpty,
     });
+    if (isEmpty) dynamicForm.clearErrors(fieldName);
     onValueChange?.(value);
   };
 
@@ -276,6 +285,8 @@ export const DynamicConfigFileField: FC<{
         onUploadedFileSelect={handleUploadedFileSelect}
         showPlaceholder={!hasReachedMaxItems}
         label={getUploadLabel(previewType, t)}
+        fieldLabel={namesTrigger ? label : undefined}
+        fieldNote={triggerNote}
         accept={acceptList.join(", ")}
         previewType={previewType}
         maxItems={maxItems}

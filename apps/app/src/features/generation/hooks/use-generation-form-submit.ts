@@ -138,21 +138,11 @@ export function useGenerationFormSubmit({
   const handleFormSubmit: SubmitEventHandler<HTMLFormElement> = async (
     event,
   ) => {
-    const isPromptInvalid = isGenerationPromptInvalid({
-      dynamicForm,
-      isPromptFieldVisible,
-      multiPrompt: dynamicForm.getValues("multi_prompt"),
-      prompt: dynamicForm.getValues("prompt"),
-    });
-
-    if (isSubmitDisabled) {
-      event.preventDefault();
-      return;
-    }
+    event.preventDefault();
+    if (isSubmitDisabled) return;
     if (isModelLocked) {
       // A locked model is an invitation, not a dead end: show the plans that
       // unlock it.
-      event.preventDefault();
       const modelName = model.modelState.data?.name;
       openPricingFeature({
         kind: "core",
@@ -160,22 +150,29 @@ export function useGenerationFormSubmit({
       });
       return;
     }
-    if (isPromptInvalid) {
-      event.preventDefault();
+    // Everything that is wrong is said at once, the prompt in its own words, before any talk of money.
+    const explainPrompt = () => {
+      const isInvalid = isGenerationPromptInvalid({
+        dynamicForm,
+        isPromptFieldVisible,
+        multiPrompt: dynamicForm.getValues("multi_prompt"),
+        prompt: dynamicForm.getValues("prompt"),
+      });
+      if (!isInvalid) return false;
       dynamicForm.form.setError("prompt", {
         type: "required",
         message: t("pages.generation.studio.promptRequired"),
       });
       dynamicForm.form.setFocus("prompt");
-      return;
-    }
-    // A subscription unlocks models, but generations are paid from the wallet
-    // and the backend rejects one it cannot reserve in full.
-    event.preventDefault();
-    if (await offerChargeWhenShort()) return;
+      return true;
+    };
 
     await dynamicForm.handleSubmit(
       async (data) => {
+        if (explainPrompt()) return;
+        // A subscription unlocks models, but generations are paid from the wallet
+        // and the backend rejects one it cannot reserve in full.
+        if (await offerChargeWhenShort()) return;
         try {
           await onSubmit(data, model.currentModel ?? "");
         } catch (error) {
@@ -218,12 +215,30 @@ export function useGenerationFormSubmit({
           }
         }
       },
-      (errors) =>
+      (errors) => {
+        const { prompt: _explained, ...others } = errors;
+        const isPromptExplained = explainPrompt();
+        // A missing prompt also breaks the rules that offer something in its place. With words in it, is all well?
+        const isOnlyPrompt =
+          isPromptExplained &&
+          dynamicForm.isComplete({
+            ...dynamicForm.getValues(),
+            prompt: "x".repeat(
+              dynamicForm.getFieldMeta("prompt")?.property.minLength ??
+                MIN_PROMPT_LENGTH,
+            ),
+          });
+        if (isOnlyPrompt) return;
         showDynamicFormErrorsToast({
-          errors,
+          errors: isPromptExplained ? others : errors,
+          labelOf: (name) =>
+            t(`common.dynamicConfig.fields.${name}`, {
+              defaultValue: dynamicForm.getFieldMeta(name)?.title ?? name,
+            }),
           properties: dynamicForm.properties,
           title: validationErrorTitle,
-        }),
+        });
+      },
     )(event);
   };
 

@@ -8,12 +8,13 @@ import { Textarea, type TextareaProps } from "@perpix/ui/components/textarea";
 import { cn } from "@perpix/ui/lib/utils";
 
 const promptComposerVariants = cva(
-  "relative flex w-full flex-col gap-group rounded-overlay p-inset-sm text-foreground transition-[background-color,border-color,box-shadow] duration-(--duration-press) motion-reduce:transition-none has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-ring forced-colors:border forced-colors:border-[CanvasText] sm:rounded-panel sm:p-inset",
+  "relative flex w-full flex-col gap-group rounded-overlay p-inset-sm text-foreground transition-[background-color,border-color,box-shadow] duration-(--duration-press) has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-ring motion-reduce:transition-none sm:rounded-panel sm:p-inset forced-colors:border forced-colors:border-[CanvasText]",
   {
     variants: {
       variant: {
-        glass: "glass",
-        flat: "glass-flat border border-border",
+        // The thick material: a conversation scrolls right behind the words being typed.
+        glass: "glass-thick",
+        flat: "border glass-flat border-border",
       },
     },
     defaultVariants: {
@@ -76,7 +77,7 @@ function PromptComposerAttachments({
       role="group"
       data-slot="prompt-composer-attachments"
       className={cn(
-        "flex w-full snap-x snap-mandatory items-center gap-group overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&>*]:snap-start",
+        "flex w-full snap-x snap-mandatory [scrollbar-width:none] items-center gap-group overflow-x-auto overscroll-x-contain pb-1 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&>*]:snap-start",
         className,
       )}
       {...props}
@@ -87,7 +88,8 @@ function PromptComposerAttachments({
 type PromptComposerParamsProps = ComponentProps<"div">;
 
 /**
- * Horizontal snap-scrolling strip for generation parameter chips (ratio, resolution, model, duration).
+ * Horizontal strip for generation parameter chips (ratio, resolution, duration).
+ * No scroll snap: chips that arrive later would pull the strip along to the one it had snapped to.
  */
 function PromptComposerParams({
   className,
@@ -99,7 +101,7 @@ function PromptComposerParams({
       role="group"
       data-slot="prompt-composer-params"
       className={cn(
-        "flex w-full snap-x snap-mandatory items-center gap-group overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&>*]:snap-start",
+        "flex w-full [scrollbar-width:none] items-center gap-group overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden [&>*]:shrink-0",
         className,
       )}
       {...props}

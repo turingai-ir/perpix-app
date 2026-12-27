@@ -31,7 +31,7 @@ export function FocusState({
       padding="sm"
       role="status"
       data-generation-focus
-      className="w-full max-w-3xl animate-reveal gap-group motion-reduce:animate-none"
+      className="ms-auto w-full max-w-3xl animate-reveal gap-group motion-reduce:animate-none"
     >
       <div className="flex items-start gap-group">
         <IconWell tone="primary">
