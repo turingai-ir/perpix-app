@@ -49,7 +49,7 @@ app  →  pages  →  features  →  shared
 | `file-manager`                              | `auth`                                                                                |
 | `ai-task-events`                            | `auth`                                                                                |
 | `payment`                                   | `auth`                                                                                |
-| `app-runtime`, `auth`, `boot-splash`, `pwa` | هیچ feature دیگری                                                                     |
+| `app-runtime`, `auth`, `pwa`                | هیچ feature دیگری                                                                     |
 
 تست‌ها هم نباید چرخه بسازند. تنها استثنا `file-manager/_tests/harness.tsx` است که `file-manager` را از راه UI واقعی `media-uploader` تست می‌کند (تست یکپارچه، نه وابستگی runtime).
 
@@ -152,7 +152,6 @@ export function AiTaskEventsProvider() {
 فهرست فعلی:
 
 - `auth`: `auth-celebration`، `login-artwork`
-- `boot-splash`: `boot-office`، `boot-slogan`
 - `dashboard`: `dashboard-scroll-companion`
 - `gallery`: `gallery-brand-entrance`
 - `editor`: `editor-onboarding-art`

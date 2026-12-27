@@ -1165,6 +1165,7 @@ test("the quality chosen for an export sets the size of the video", async ({
 
   const ready = page.getByTestId("export-preview");
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "کیفیت و فریم" }).click();
   await page.getByRole("radio", { name: /کم‌حجم/ }).click();
   await page.getByRole("button", { name: "ساخت خروجی" }).click();
   await expect(ready).toBeVisible({ timeout: 90_000 });
@@ -1189,6 +1190,7 @@ test("the quality chosen for an export sets the size of the video", async ({
   // The choice is kept for the next export.
   await page.reload();
   await page.getByRole("button", { name: "خروجی", exact: true }).click();
+  await page.getByRole("button", { name: "کیفیت و فریم" }).click();
   await expect(page.getByRole("radio", { name: /کم‌حجم/ })).toBeChecked();
 });
 

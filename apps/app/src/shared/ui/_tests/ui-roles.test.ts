@@ -6,18 +6,8 @@ const SRC = join(import.meta.dirname, "../../..");
 
 /** Not on a page of the app: no route reaches them. A file that comes into use has to leave this list. */
 const UNREACHED = [
-  "features/boot-splash/",
-  "features/dashboard/components/dashboard-account",
-  "features/dashboard/components/dashboard-activity.tsx",
-  "features/dashboard/components/dashboard-creation-stations.tsx",
-  "features/dashboard/components/dashboard-metric-card.tsx",
-  "features/dashboard/components/dashboard-models.tsx",
-  "features/dashboard/components/dashboard-transactions.tsx",
   "features/user/components/settings/onboarding-reset-settings.tsx",
   "pages/design-preview/",
-  "shared/ui/command.tsx",
-  "shared/ui/drawer.tsx",
-  "shared/ui/input-group.tsx",
 ];
 
 /** What the kit has a role for, so a page never picks a value of its own (UI kit standard, section 2). */
