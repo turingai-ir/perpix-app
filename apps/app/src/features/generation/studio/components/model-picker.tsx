@@ -1,9 +1,15 @@
 import { useRef, useState } from "react";
-import { ChevronDownIcon, SearchIcon, XIcon } from "@animateicons/react/lucide";
+import {
+  ChevronDownIcon,
+  SearchIcon,
+  SparklesIcon,
+  XIcon,
+} from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { ChoiceTile, ChoiceTileGroup } from "@perpix/ui/components/choice-tile";
 import { Input } from "@perpix/ui/components/input";
+import { ModelOwnerLogo } from "@perpix/ui/components/model-owner-logo";
 import {
   ResponsivePicker,
   ResponsivePickerBody,
@@ -16,7 +22,6 @@ import {
 import { useAppTranslate } from "@/shared/hooks";
 import type { SchemaAiRegistryModelSummary } from "@/shared/api";
 import type { useModel } from "../../hooks/use-model";
-import { ImageModelLogo } from "../../image/components/model-logo";
 import { isModelAllowed } from "../../model/model-access";
 import { usePriceLabel } from "../hooks/use-price-label";
 import { getModelDescriptionKey } from "../model/model-description";
@@ -26,13 +31,21 @@ import { PickerCaption } from "./option-picker";
 const nameOf = (model: SchemaAiRegistryModelSummary) =>
   model.display_name || model.name;
 
-function ModelLogo({ model }: { model: SchemaAiRegistryModelSummary }) {
+function ModelLogo({
+  model,
+  animateArrival,
+}: {
+  model: SchemaAiRegistryModelSummary;
+  animateArrival?: boolean;
+}) {
   return (
-    <ImageModelLogo
+    <ModelOwnerLogo
       key={model.uuid}
-      name={model.name}
-      displayName={model.display_name}
-      iconUrl={model.icon_url}
+      owner={model.model_owner}
+      fallbackSrc={model.icon_url}
+      fallback={<SparklesIcon className="size-5" />}
+      animateArrival={animateArrival}
+      className={animateArrival ? undefined : "size-6"}
     />
   );
 }
@@ -95,7 +108,7 @@ export function ModelPicker({
           />
         }
       >
-        {current ? <ModelLogo model={current} /> : null}
+        {current ? <ModelLogo model={current} animateArrival /> : null}
         {current ? (
           <PickerCaption>{t("pages.generation.studio.model")}</PickerCaption>
         ) : null}

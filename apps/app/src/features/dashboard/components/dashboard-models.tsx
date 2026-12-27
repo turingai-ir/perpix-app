@@ -11,6 +11,7 @@ import {
 
 import { Badge } from "@perpix/ui/components/badge";
 import { Card } from "@perpix/ui/components/card";
+import { ModelOwnerLogo } from "@perpix/ui/components/model-owner-logo";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
@@ -109,20 +110,12 @@ export function DashboardModels({
                   className="w-56 shrink-0 snap-start flex-row items-center gap-3 text-start sm:w-full"
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-control bg-muted">
-                    {model.icon_url ? (
-                      <img
-                        src={model.icon_url}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <OutputIcon
-                        className="size-5 text-primary"
-                        aria-hidden="true"
-                      />
-                    )}
+                    <ModelOwnerLogo
+                      owner={model.model_owner}
+                      fallbackSrc={model.icon_url}
+                      fallback={<OutputIcon className="size-5 text-primary" />}
+                      className="size-6"
+                    />
                   </span>
                   <span className="min-w-0 flex-1">
                     <Typography variant="subhead" weight="semibold" truncate>
@@ -140,7 +133,11 @@ export function DashboardModels({
                     </Typography>
                   </span>
                   {isLocked ? (
-                    <Badge variant="tinted" size="sm" className="shrink-0 gap-1">
+                    <Badge
+                      variant="tinted"
+                      size="sm"
+                      className="shrink-0 gap-1"
+                    >
                       <LockIcon className="size-3" aria-hidden />
                       پرو
                     </Badge>

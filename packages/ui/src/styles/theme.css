@@ -649,6 +649,31 @@
   --animate-portal-enter: portal-enter 360ms var(--ease-out-quint) both;
   --animate-drift: drift 900ms var(--ease-out-quint) both;
   --animate-reveal: reveal 280ms ease-out both;
+  /* The mark of a model owner, once per hover or choice. */
+  --animate-mark-turn: mark-turn 700ms var(--ease-out-quint);
+  --animate-mark-sway: mark-sway 600ms ease-in-out;
+  --animate-mark-pop: mark-pop 360ms var(--ease-out-quint);
+
+  @keyframes mark-turn {
+    from {
+      transform: rotate(-180deg);
+    }
+  }
+
+  @keyframes mark-sway {
+    30% {
+      transform: rotate(-10deg) translateY(-1px);
+    }
+    70% {
+      transform: rotate(7deg);
+    }
+  }
+
+  @keyframes mark-pop {
+    40% {
+      transform: scale(1.16);
+    }
+  }
 
   @keyframes rise {
     from {

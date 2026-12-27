@@ -13,7 +13,8 @@ library. GSAP belongs to the canvas studio and never to `packages/ui`.
    `--transform-origin`, and `motion-pop` uses it.
 4. **Exit faster than you enter.** The user should never wait for something to leave.
 5. **Respond to every touch.** Tappable controls use `pressable`, which presses in to 97% for 100ms.
-6. **Keep motion scarce.** No list stagger, no bouncy springs and no decorative motion.
+6. **Keep motion scarce.** No list stagger, no bouncy springs and no decorative motion. The one exception is
+   `ModelOwnerLogo`, whose mark moves once when its control is hovered or it was just chosen.
 
 ## Tokens
 

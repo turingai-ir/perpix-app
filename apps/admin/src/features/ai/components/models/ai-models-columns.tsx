@@ -1,3 +1,4 @@
+import { ModelOwnerLogo } from "@perpix/ui/components/model-owner-logo";
 import { useMemo } from "react";
 import { Link, generatePath } from "react-router";
 import {
@@ -47,13 +48,11 @@ export function useAiModelsColumns({
         }),
         cell: (item) => (
           <div className="flex items-center gap-2.5">
-            {item.icon_url && (
-              <img
-                src={item.icon_url}
-                alt={item.name}
-                className="size-7 rounded-md border object-cover"
-              />
-            )}
+            <ModelOwnerLogo
+              owner={item.model_owner}
+              fallbackSrc={item.icon_url}
+              className="size-7"
+            />
             <div className="space-y-0.5">
               <Link
                 to={modelDetailPath(item.uuid)}

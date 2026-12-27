@@ -208,6 +208,7 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `radio-group` | Base UI `RadioGroup` & `Radio` (`default`/`glass`, `sm`/`default`), `RadioGroupCard`, `triggerHaptic("selection")`, `pointer-coarse:before:min-h-11`. |
 | `alert-dialog` | Base UI `AlertDialog` (`glass`/`flat`, `sm`/`default`), non-dismissable outside click, `AlertDialogAction`, `AlertDialogCancel`. |
 | `choice-tile` | One of a few, shown as tiles on Base UI Radio: `ChoiceTileGroup` (`columns` 1–4) and `ChoiceTile` (`layout` `tile`/`row`, `media`, `label`, `description`, `meta`, `lockedLabel`). A locked choice stays selectable. For a short text-only choice use `toggle-group`. |
+| `model-owner-logo` | The mark of the company behind a model, by the `model_owner` of the API. Decorative; `fallbackSrc` then `fallback` for an unknown owner, `animateArrival` for the one just chosen. A new owner needs an SVG in `src/assets/model-owners` and a row in `lib/model-owner-logos.ts`. |
 | `media-frame` | The one frame for a photo or video: `status` (`ready`/`loading`/`empty`/`error`), reserved `ratio`, `fit`, `selected`, and `MediaFrameActions` (`top`/`bottom`) for `clear` buttons over the media. |
 | `upload-tile` | `UploadTile` (`icon`/`tile`/`wide`) asks for a file; `UploadItem` shows one (`ready`/`uploading`/`error`) with remove and retry. Choosing and uploading stay in the app. |
 | `empty-state` | Why there is nothing here and what to do next: `icon`, `tone`, `title`, `description`, `action`, `size`. |
