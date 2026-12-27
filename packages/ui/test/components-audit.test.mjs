@@ -23,13 +23,17 @@ const REQUIRED_COMPONENTS = [
   "chart.tsx",
   "checkbox.tsx",
   "chip.tsx",
+  "choice-tile.tsx",
   "compare-slider.tsx",
   "dialog.tsx",
   "direction-provider.tsx",
   "dropdown-menu.tsx",
+  "empty-state.tsx",
+  "field.tsx",
   "input.tsx",
   "link.tsx",
   "list.tsx",
+  "media-frame.tsx",
   "popover.tsx",
   "progress.tsx",
   "prompt-composer.tsx",
@@ -50,6 +54,7 @@ const REQUIRED_COMPONENTS = [
   "toolbar.tsx",
   "tooltip.tsx",
   "typography.tsx",
+  "upload-tile.tsx",
 ];
 
 describe("PerPix Component Audit - 6 Pillars", () => {

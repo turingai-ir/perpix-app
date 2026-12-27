@@ -207,6 +207,11 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `scroll-area` | Base UI `ScrollArea` (`vertical`/`horizontal`/`both`), `overscroll-contain`, logical `end-0.5` Liquid Glass `ScrollBar` & `Thumb`. |
 | `radio-group` | Base UI `RadioGroup` & `Radio` (`default`/`glass`, `sm`/`default`), `RadioGroupCard`, `triggerHaptic("selection")`, `pointer-coarse:before:min-h-11`. |
 | `alert-dialog` | Base UI `AlertDialog` (`glass`/`flat`, `sm`/`default`), non-dismissable outside click, `AlertDialogAction`, `AlertDialogCancel`. |
+| `choice-tile` | One of a few, shown as tiles on Base UI Radio: `ChoiceTileGroup` (`columns` 1–4) and `ChoiceTile` (`layout` `tile`/`row`, `media`, `label`, `description`, `meta`, `lockedLabel`). A locked choice stays selectable. For a short text-only choice use `toggle-group`. |
+| `media-frame` | The one frame for a photo or video: `status` (`ready`/`loading`/`empty`/`error`), reserved `ratio`, `fit`, `selected`, and `MediaFrameActions` (`top`/`bottom`) for `clear` buttons over the media. |
+| `upload-tile` | `UploadTile` (`icon`/`tile`/`wide`) asks for a file; `UploadItem` shows one (`ready`/`uploading`/`error`) with remove and retry. Choosing and uploading stay in the app. |
+| `empty-state` | Why there is nothing here and what to do next: `icon`, `tone`, `title`, `description`, `action`, `size`. |
+| `field` | Base UI Field: `Field`, `FieldLabel`, `FieldControl` (`render`), `FieldDescription`, `FieldError`. The form library stays in the app. |
 | `direction-provider` | Direction context for synchronous RTL and LTR subtrees. |
 
 ## 4. Icons

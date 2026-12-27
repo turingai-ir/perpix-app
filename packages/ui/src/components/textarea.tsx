@@ -6,6 +6,7 @@ import {
   type ChangeEvent,
   type ComponentProps,
 } from "react";
+import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { CircleXIcon } from "@animateicons/react/lucide";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
@@ -20,6 +21,8 @@ const SURFACE_BASE_CLASSES =
 const SURFACE_VARIANT_CLASSES = {
   default: "border-foreground/20 bg-card/80 shadow-raised",
   glass: "glass-flat border-glass-edge-light",
+  /** No surface of its own, for a field inside a surface that already has one. */
+  plain: "border-transparent bg-transparent",
 } as const;
 
 const textareaInputVariants = cva(
@@ -50,6 +53,7 @@ const textareaVariants = cva(
       variant: {
         default: `${SURFACE_VARIANT_CLASSES.default} focus:border-primary/60 focus:bg-card`,
         glass: `${SURFACE_VARIANT_CLASSES.glass} focus:bg-card/80`,
+        plain: SURFACE_VARIANT_CLASSES.plain,
       },
       size: {
         sm: "min-h-12",
@@ -125,6 +129,8 @@ function Textarea({
   readOnly,
   onChange,
   ref,
+  id,
+  name,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   ...props
@@ -225,45 +231,58 @@ function Textarea({
     autoResize && "field-sizing-content max-h-60 overflow-y-auto",
   ];
 
+  const resolvedInvalid = ariaInvalid ?? (isInvalid ? true : undefined);
+
+  // The Field part ties the label, hint and error of a surrounding Field to it; alone it is a plain textarea.
   const textareaElement = (
-    <textarea
-      ref={setRefs}
-      data-slot="textarea"
-      data-variant={resolvedVariant}
-      data-size={resolvedSize}
-      data-invalid={isInvalid ? "" : undefined}
-      aria-invalid={ariaInvalid ?? (isInvalid ? true : undefined)}
-      aria-describedby={resolvedDescribedBy}
+    <FieldPrimitive.Control
+      id={id}
+      name={name}
       value={value}
       defaultValue={defaultValue}
-      maxLength={maxLength}
-      rows={rows ?? (autoResize ? 1 : undefined)}
       disabled={disabled}
-      readOnly={readOnly}
-      onChange={handleChange}
-      className={
-        clearable
-          ? cn(
-              textareaInputVariants({
-                size: resolvedSize,
-                resize: resolvedResize,
-              }),
-              ...autoResizeClasses,
-              "min-w-0 flex-1 border-0 bg-transparent py-3 ps-4 shadow-none",
-              showClear ? "pe-1" : "pe-4",
-            )
-          : cn(
-              textareaVariants({
-                variant: resolvedVariant,
-                size: resolvedSize,
-                resize: resolvedResize,
-              }),
-              ...autoResizeClasses,
-              isInvalid && "border-destructive focus:border-destructive",
-              className,
-            )
+      {...(resolvedInvalid === undefined
+        ? {}
+        : { "aria-invalid": resolvedInvalid })}
+      {...(resolvedDescribedBy
+        ? { "aria-describedby": resolvedDescribedBy }
+        : {})}
+      render={
+        <textarea
+          ref={setRefs}
+          data-slot="textarea"
+          data-variant={resolvedVariant}
+          data-size={resolvedSize}
+          {...(isInvalid ? { "data-invalid": "" } : {})}
+          maxLength={maxLength}
+          rows={rows ?? (autoResize ? 1 : undefined)}
+          readOnly={readOnly}
+          onChange={handleChange}
+          className={
+            clearable
+              ? cn(
+                  textareaInputVariants({
+                    size: resolvedSize,
+                    resize: resolvedResize,
+                  }),
+                  ...autoResizeClasses,
+                  "min-w-0 flex-1 border-0 bg-transparent py-3 ps-4 shadow-none",
+                  showClear ? "pe-1" : "pe-4",
+                )
+              : cn(
+                  textareaVariants({
+                    variant: resolvedVariant,
+                    size: resolvedSize,
+                    resize: resolvedResize,
+                  }),
+                  ...autoResizeClasses,
+                  isInvalid && "border-destructive focus:border-destructive",
+                  className,
+                )
+          }
+          {...props}
+        />
       }
-      {...props}
     />
   );
 

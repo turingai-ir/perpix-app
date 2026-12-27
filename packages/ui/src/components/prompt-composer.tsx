@@ -125,7 +125,7 @@ function PromptComposerInput({
       className="w-full min-w-0 [&_textarea]:[scrollbar-width:none] [&_textarea::-webkit-scrollbar]:hidden"
     >
       <Textarea
-        variant="glass"
+        variant="plain"
         autoResize={autoResize}
         enterKeyHint={enterKeyHint}
         clearable={clearable}
