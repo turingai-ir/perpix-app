@@ -21,6 +21,11 @@ import {
 } from "@/shared/ui/form";
 import { Input } from "@perpix/ui/components/input";
 import { LegalLink, SUPPORT_EMAIL, supportMailto } from "@/features/legal";
+import {
+  TokenWorth,
+  resolveAllowedModelNames,
+  useActiveSubscription,
+} from "@/features/pricing";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatLocalizedNumber } from "@/shared/utils";
@@ -32,6 +37,13 @@ import {
 
 const PRESET_AMOUNTS = [500, 2_000, 5_000, 10_000] as const;
 const DEFAULT_PRESET_AMOUNT = 2_000;
+
+/** A suggested amount outside the server's range would only show an error. */
+function clampAmount(amount: string, min: number, max: number) {
+  const value = Number(amount);
+  if (!amount || !Number.isFinite(value)) return "";
+  return String(Math.min(Math.max(Math.ceil(value), min), max));
+}
 
 type TokenAmountStepProps = {
   balance: string;
@@ -71,10 +83,14 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
   });
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: { amount: props.initialAmount || fallbackAmount },
+    defaultValues: {
+      amount: clampAmount(props.initialAmount, minTokens, maxTokens) || fallbackAmount,
+    },
     mode: "onBlur",
   });
   const selectedAmount = useWatch({ control: form.control, name: "amount" });
+  const core = useActiveSubscription().data;
+  const caption = useActiveSubscription(true, "caption").data;
 
   return (
     <Form {...form}>
@@ -170,6 +186,12 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
                 minUsdmicro={props.limits.minUsdmicro}
                 maxUsdmicro={props.limits.maxUsdmicro}
               />
+              {core ? (
+                <TokenWorth
+                  usdmicro={Number(field.value) * 1000}
+                  allowedModelNames={resolveAllowedModelNames(core, caption)}
+                />
+              ) : null}
             </FormItem>
           )}
         />

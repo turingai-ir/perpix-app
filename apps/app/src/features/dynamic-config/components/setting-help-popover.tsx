@@ -4,8 +4,8 @@ import {
   LightbulbIcon,
 } from "@animateicons/react/lucide";
 
+import { Button } from "@perpix/ui/components/button";
 import { Popover, PopoverContent } from "@perpix/ui/components/popover";
-import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { useAppTranslate } from "@/shared/hooks";
 
 export function SettingHelpPopover({
@@ -49,10 +49,11 @@ export function SettingHelpPopover({
         }
       }}
     >
-      <button
+      <Button
         ref={anchorRef}
         type="button"
-        className="flex min-h-9 shrink-0 cursor-help items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs text-muted-foreground transition-colors outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+        variant="plain"
+        size="sm"
         aria-label={t("pages.generation.image.studio.settings.help", {
           field: label,
         })}
@@ -62,37 +63,34 @@ export function SettingHelpPopover({
         onBlur={() => setFocused(false)}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
-        {...withIconAnimation()}
       >
         <CircleQuestionMarkIcon aria-hidden="true" className="size-4" />
         {t("pages.generation.image.studio.settings.guide")}
-      </button>
+      </Button>
       <PopoverContent
         anchor={anchorRef}
         side="top"
         align="end"
         sideOffset={8}
-        className="w-[min(320px,calc(100vw-2rem))] gap-2 p-4"
+        className="w-80 max-w-[calc(100vw-2rem)] gap-group"
         initialFocus={false}
       >
-        <div className="flex items-center gap-2 text-sm font-semibold">
+        <div className="flex items-center gap-2 text-subhead font-semibold">
           <LightbulbIcon aria-hidden="true" className="size-4 text-primary" />
           {label}
         </div>
         <div>
-          <p className="mb-1 text-caption font-medium text-foreground/70">
+          <p className="mb-1 text-caption font-medium text-foreground">
             {t("pages.generation.image.studio.settings.effect")}
           </p>
-          <p className="text-xs leading-6 text-muted-foreground">
-            {description}
-          </p>
+          <p className="text-footnote text-muted-foreground">{description}</p>
         </div>
         {example && (
-          <div className="rounded-lg border border-primary/15 bg-primary/7 p-3">
+          <div className="rounded-control bg-muted p-inset-sm">
             <p className="mb-1 text-caption font-semibold text-primary">
               {t("pages.generation.image.studio.settings.example")}
             </p>
-            <p className="text-xs leading-6 text-foreground/80">{example}</p>
+            <p className="text-footnote text-foreground">{example}</p>
           </div>
         )}
       </PopoverContent>

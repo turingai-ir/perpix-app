@@ -13,7 +13,9 @@ import { usePricingFeature } from "@/features/pricing";
 import { useWallet, useWalletChargeDialog } from "@/features/wallet";
 import { isExplainedByForm } from "@/features/generation/model/generation-application-error";
 import { getGenerationErrorMessageKey } from "@/features/generation/model/generation-error-codes";
+import type { PendingGeneration } from "@/features/generation/studio/model/pending-generation";
 import {
+  getShortfallTokens,
   INSUFFICIENT_BALANCE_ERROR_CODE,
   isWalletInDebt,
 } from "@/features/generation/model/wallet-balance";
@@ -61,20 +63,23 @@ export function isGenerationPromptInvalid({
 
 type Input = Pick<GenerationPromptBoxProps, "isLoading" | "onSubmit"> & {
   dynamicForm: DynamicConfigForm;
-  estimatedCostUsdmicro?: number | null;
+  reservedCostUsdmicro?: number | null;
   isUploadingMedia: boolean;
   model: ReturnType<typeof useModel>;
+  /** The request is about to wait for a top-up; keep it, the gateway leaves the app. */
+  onShortfall?: (request: PendingGeneration) => void;
   validationErrorTitle: string;
   validationFieldErrorMessage: string;
 };
 
 export function useGenerationFormSubmit({
   dynamicForm,
-  estimatedCostUsdmicro,
+  reservedCostUsdmicro,
   isLoading,
   isUploadingMedia,
   model,
   onSubmit,
+  onShortfall,
   validationErrorTitle,
   validationFieldErrorMessage,
 }: Input) {
@@ -101,19 +106,33 @@ export function useGenerationFormSubmit({
     model.modelsListState.isError ||
     model.activeSubscriptionState.isError;
 
-  const suggestedAmountTokens = () => {
-    if (
-      typeof estimatedCostUsdmicro !== "number" ||
-      !Number.isFinite(estimatedCostUsdmicro) ||
-      estimatedCostUsdmicro <= 0
-    ) {
-      return undefined;
-    }
-    const balance = walletState.data?.balance_usdmicro ?? 0;
-    const shortfallUsdmicro = Math.max(0, estimatedCostUsdmicro - balance);
-    return shortfallUsdmicro > 0
-      ? String(Math.ceil(shortfallUsdmicro / 1000))
-      : undefined;
+  const shortfallTokens = getShortfallTokens(
+    reservedCostUsdmicro,
+    walletState.data?.balance_usdmicro,
+  );
+
+  const offerCharge = (missing: number | null | undefined) => {
+    onShortfall?.({
+      config: dynamicForm.cleanValues(dynamicForm.getValues()),
+      modelUuid: model.currentModel ?? "",
+    });
+    openWalletCharge(
+      "insufficientBalance",
+      missing ? String(missing) : undefined,
+    );
+  };
+
+  /** Opens the charge flow with what is missing; `true` when the wallet is short. */
+  const offerChargeWhenShort = async () => {
+    if (!shortfallTokens && !isWalletInDebt(walletState.data?.balance_usdmicro))
+      return false;
+    // The cached balance may predate a top-up made in another tab.
+    const { data: wallet } = await walletState.refetch();
+    const balance = wallet?.balance_usdmicro;
+    const missing = getShortfallTokens(reservedCostUsdmicro, balance);
+    if (!missing && !isWalletInDebt(balance)) return false;
+    offerCharge(missing);
+    return true;
   };
 
   const handleFormSubmit: SubmitEventHandler<HTMLFormElement> = async (
@@ -143,15 +162,17 @@ export function useGenerationFormSubmit({
     }
     if (isPromptInvalid) {
       event.preventDefault();
+      dynamicForm.form.setError("prompt", {
+        type: "required",
+        message: t("pages.generation.studio.promptRequired"),
+      });
+      dynamicForm.form.setFocus("prompt");
       return;
     }
-    if (isWalletInDebt(walletState.data?.balance_usdmicro)) {
-      // A subscription unlocks models, but generations are paid from the
-      // wallet and the backend rejects new ones while it is in debt.
-      event.preventDefault();
-      openWalletCharge("insufficientBalance", suggestedAmountTokens());
-      return;
-    }
+    // A subscription unlocks models, but generations are paid from the wallet
+    // and the backend rejects one it cannot reserve in full.
+    event.preventDefault();
+    if (await offerChargeWhenShort()) return;
 
     await dynamicForm.handleSubmit(
       async (data) => {
@@ -172,10 +193,8 @@ export function useGenerationFormSubmit({
             onFieldErrors: () => explain(),
             onUnmappedApplicationError: async (detail, code) => {
               if (code === INSUFFICIENT_BALANCE_ERROR_CODE) {
-                openWalletCharge(
-                  "insufficientBalance",
-                  suggestedAmountTokens(),
-                );
+                // Other running generations hold part of the balance.
+                offerCharge(shortfallTokens);
                 return;
               }
               const messageKey = getGenerationErrorMessageKey(code);
@@ -214,5 +233,6 @@ export function useGenerationFormSubmit({
     isModelLocked,
     isPromptFieldVisible,
     isSubmitDisabled,
+    shortfallTokens,
   };
 }

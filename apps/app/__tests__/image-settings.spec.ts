@@ -2,11 +2,11 @@ import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures/image-settings";
 
-const title = "تنظیمات تصویر";
+const title = "تنظیمات بیشتر";
 const professional = /کنترل‌های حرفه‌ای/;
 const guidanceLabel = "میزان پایبندی به توضیحات";
 const stepsLabel = "میزان پردازش جزئیات";
-const negativeLabel = "چه چیزهایی توی عکس نباشه؟";
+const negativeLabel = "چه چیزهایی نباشه؟";
 const promptText = "A quiet mountain lake at sunrise";
 
 async function openSettings(page: Page) {
@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
     timeout: 60_000,
   });
   await expect(
-    page.getByRole("combobox").filter({ hasText: "Nano Banana" }),
+    page.getByTestId("studio-model-control").filter({ hasText: "Nano Banana" }),
   ).toBeVisible({ timeout: 10_000 });
 });
 
@@ -32,7 +32,9 @@ test("safe harness loads the mocked image composer without generation", async ({
   page,
 }) => {
   await expect(page.getByRole("textbox").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: /ساخت تصویر/ })).toBeDisabled();
+  await expect(
+    page.locator('[data-generation-composer-card] button[type="submit"]'),
+  ).toBeEnabled();
 });
 
 test("model switch keeps the composer stable and preserves the prompt", async ({
@@ -40,12 +42,17 @@ test("model switch keeps the composer stable and preserves the prompt", async ({
 }) => {
   const prompt = page.getByRole("textbox").first();
   await prompt.fill(promptText);
-  await page.getByRole("combobox").filter({ hasText: "Nano Banana" }).click();
+  await page
+    .getByTestId("studio-model-control")
+    .filter({ hasText: "Nano Banana" })
+    .click();
   await page.getByText("Limited image fixture", { exact: true }).click();
   await expect(prompt).toBeVisible();
   await expect(prompt).toHaveValue(promptText);
   await expect(
-    page.getByRole("combobox").filter({ hasText: "Limited image fixture" }),
+    page
+      .getByTestId("studio-model-control")
+      .filter({ hasText: "Limited image fixture" }),
   ).toBeVisible();
   await expect(prompt).toHaveValue(promptText);
 });
@@ -86,7 +93,7 @@ test("model, ratio and resolution menus expose concise complete choices", async 
   page,
 }) => {
   const modelPicker = page
-    .getByRole("combobox")
+    .getByTestId("studio-model-control")
     .filter({ hasText: "Nano Banana" });
   await modelPicker.click();
   await expect(
@@ -96,20 +103,20 @@ test("model, ratio and resolution menus expose concise complete choices", async 
   ).toBeVisible();
   await page.keyboard.press("Escape");
 
-  await page.getByRole("combobox", { name: "قاب تصویر" }).click();
+  await page.getByTestId("studio-aspect_ratio-control").click();
   for (const ratio of ["1:1", "16:9", "9:16"]) {
     await expect(
-      page.getByRole("button", { name: ratio, exact: true }),
+      page.getByRole("dialog").getByRole("radio", { name: ratio }),
     ).toBeVisible();
   }
   await page.keyboard.press("Escape");
 
-  await page.getByRole("combobox", { name: "وضوح تصویر" }).click();
+  await page.getByTestId("studio-resolution-control").click();
   await expect(
-    page.getByRole("button", { name: /1K.*سریع و بهینه/ }),
+    page.getByRole("radio", { name: /1K.*سریع و بهینه/ }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /2K.*تعادل مناسب/ }),
+    page.getByRole("radio", { name: /2K.*تعادل مناسب/ }),
   ).toBeVisible();
 });
 
@@ -169,18 +176,12 @@ test("reset restores only advanced defaults and preserves prompt and main settin
 }) => {
   const prompt = page.getByRole("textbox").first();
   await prompt.fill(promptText);
-  const aspectRatio = page.getByRole("combobox", {
-    name: "قاب تصویر",
-    exact: true,
-  });
-  const resolution = page.getByRole("combobox", {
-    name: "وضوح تصویر",
-    exact: true,
-  });
+  const aspectRatio = page.getByTestId("studio-aspect_ratio-control");
+  const resolution = page.getByTestId("studio-resolution-control");
   await aspectRatio.click();
-  await page.getByRole("button", { name: "16:9", exact: true }).click();
+  await page.getByRole("dialog").getByRole("radio", { name: "16:9" }).click();
   await resolution.click();
-  await page.getByRole("button", { name: /2K.*تعادل مناسب/ }).click();
+  await page.getByRole("radio", { name: /2K.*تعادل مناسب/ }).click();
   const dialog = await openSettings(page);
   await dialog.getByRole("button", { name: professional }).click();
   await dialog.getByRole("spinbutton", { name: guidanceLabel }).fill("12");
@@ -207,7 +208,7 @@ test("reset restores only advanced defaults and preserves prompt and main settin
   await expect(aspectRatio).toHaveText("16:9");
   await expect(resolution).toHaveText("2K");
   await expect(
-    page.getByRole("combobox").filter({ hasText: "Nano Banana" }),
+    page.getByTestId("studio-model-control").filter({ hasText: "Nano Banana" }),
   ).toBeVisible();
 });
 
@@ -262,7 +263,7 @@ test("confirm validates hidden advanced errors and opens their section before cl
   ).toBeFocused();
 });
 
-test("settings is a bottom sheet on mobile and an inset dialog on desktop", async ({
+test("settings is a bottom sheet on mobile and a side sheet on desktop", async ({
   page,
   isMobile,
 }) => {
@@ -284,7 +285,11 @@ test("settings is a bottom sheet on mobile and an inset dialog on desktop", asyn
           Math.abs(bottomGap) <= 2 &&
           box.width >= viewport.width - 32
         );
-      return insideViewport && box.x > 16 && box.y > 16 && bottomGap > 16;
+      return (
+        insideViewport &&
+        box.width < viewport.width / 2 &&
+        box.height > viewport.height * 0.8
+      );
     })
     .toBe(true);
   await expect(
@@ -302,8 +307,11 @@ test("settings is a bottom sheet on mobile and an inset dialog on desktop", asyn
 test("switching schemas renders only supported advanced fields", async ({
   page,
 }) => {
-  await page.getByRole("combobox").filter({ hasText: "Nano Banana" }).click();
-  await page.getByRole("option", { name: /Limited image fixture/ }).click();
+  await page
+    .getByTestId("studio-model-control")
+    .filter({ hasText: "Nano Banana" })
+    .click();
+  await page.getByRole("radio", { name: /Limited image fixture/ }).click();
   const dialog = await openSettings(page);
   await dialog.getByRole("button", { name: professional }).click();
   await expect(

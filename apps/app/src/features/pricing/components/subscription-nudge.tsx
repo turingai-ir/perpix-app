@@ -1,4 +1,5 @@
-import { SparklesIcon } from "@animateicons/react/lucide";
+import { useEffect, useEffectEvent } from "react";
+import { SparklesIcon, XIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Typography } from "@perpix/ui/components/typography";
@@ -14,6 +15,11 @@ interface SubscriptionNudgeProps {
   /** The one-line pitch, already translated. Nothing is shown without it. */
   message: string | null;
   className?: string;
+  /** Called once, when it is really on the page. */
+  onView?: () => void;
+  onOpen?: () => void;
+  /** Adds a close button; the caller remembers that it was pressed. */
+  onDismiss?: () => void;
 }
 
 /**
@@ -24,14 +30,25 @@ export function SubscriptionNudge({
   kind,
   message,
   className,
+  onView,
+  onOpen,
+  onDismiss,
 }: SubscriptionNudgeProps) {
   const { t } = useAppTranslate();
   const { openPricingFeature } = usePricingFeature();
   const subscription = useActiveSubscription(true, kind).data;
-  if (!message || !subscription?.plan.is_default || isStoreBuild()) return null;
+  const visible = Boolean(
+    message && subscription?.plan.is_default && !isStoreBuild(),
+  );
+  const reportView = useEffectEvent(() => onView?.());
+  useEffect(() => {
+    if (visible) reportView();
+  }, [visible]);
+  if (!visible) return null;
 
   return (
     <div
+      data-subscription-nudge
       className={cn(
         "pointer-events-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center",
         className,
@@ -40,15 +57,30 @@ export function SubscriptionNudge({
       <Typography variant="footnote" tone="muted">
         {message}
       </Typography>
-      <Button
-        variant="tinted"
-        size="sm"
-        shape="pill"
-        onClick={() => openPricingFeature({ kind })}
-      >
-        <SparklesIcon aria-hidden />
-        {t("common.seePlans")}
-      </Button>
+      <div className="flex items-center gap-1">
+        <Button
+          variant="outline"
+          size="sm"
+          shape="pill"
+          onClick={() => {
+            onOpen?.();
+            openPricingFeature({ kind });
+          }}
+        >
+          <SparklesIcon aria-hidden />
+          {t("common.seePlans")}
+        </Button>
+        {onDismiss ? (
+          <Button
+            variant="plain"
+            size="icon-sm"
+            aria-label={t("common.close")}
+            onClick={onDismiss}
+          >
+            <XIcon aria-hidden />
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

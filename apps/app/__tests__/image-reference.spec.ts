@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
     timeout: 60_000,
   });
   await expect(
-    page.getByRole("combobox").filter({ hasText: "Nano Banana" }),
+    page.getByTestId("studio-model-control").filter({ hasText: "Nano Banana" }),
   ).toBeVisible({ timeout: 10_000 });
 });
 
@@ -62,7 +62,7 @@ for (const viewport of viewports) {
       await expect(references.getByRole("listitem")).toHaveCount(1);
       await expect(prompt).toHaveValue(promptText);
       await expect(
-        page.getByRole("button", { name: /ساخت تصویر/ }),
+        page.locator('[data-generation-composer-card] button[type="submit"]'),
       ).toBeEnabled();
       expect(
         await page.evaluate(
@@ -79,7 +79,7 @@ for (const viewport of viewports) {
       await expect(references).not.toBeVisible();
       await expect(prompt).toHaveValue(promptText);
       await expect(
-        page.getByRole("button", { name: /ساخت تصویر/ }),
+        page.locator('[data-generation-composer-card] button[type="submit"]'),
       ).toBeEnabled();
     });
   });

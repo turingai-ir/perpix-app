@@ -65,7 +65,7 @@ test.describe("Wallet checkout", () => {
         request.method() === "POST" &&
         new URL(request.url()).pathname === "/api/v1/wallet/charge",
     );
-    await page.getByRole("button", { name: "دیدن مبلغ نهایی" }).click();
+    await page.getByRole("button", { name: "ادامه به تأیید" }).click();
 
     expect((await chargeRequest).postDataJSON()).toEqual({
       amount_usdmicro: 500_000,
@@ -88,8 +88,8 @@ test.describe("Wallet checkout", () => {
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     await expect(page.getByLabel("تعداد توکن")).toHaveValue("500");
 
-    await page.getByRole("button", { name: "دیدن مبلغ نهایی" }).click();
-    await page.getByRole("button", { name: "ادامهٔ پرداخت" }).click();
+    await page.getByRole("button", { name: "ادامه به تأیید" }).click();
+    await page.getByRole("button", { name: "رفتن به درگاه پرداخت" }).click();
     await expect(page).toHaveURL(/\/mock-gateway$/);
     expect(gatewayVisits).toBe(1);
   });
@@ -123,9 +123,7 @@ test.describe("Wallet checkout", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(
-      dialog.getByText("حداقل ۲۰ و حداکثر ۲٬۰۰۰ توکن"),
-    ).toBeVisible();
+    await expect(dialog.getByText("حداقل ۲۰ توکن")).toBeVisible();
     await expect(
       dialog.getByRole("button", { name: "۵۰۰ توکن" }),
     ).toBeVisible();
@@ -133,13 +131,13 @@ test.describe("Wallet checkout", () => {
       dialog.getByRole("button", { name: "۵٬۰۰۰ توکن" }),
     ).toHaveCount(0);
     await dialog.getByRole("textbox").fill("5");
-    await dialog.getByRole("button", { name: "دیدن مبلغ نهایی" }).click();
+    await dialog.getByRole("button", { name: "ادامه به تأیید" }).click();
     await expect(
       dialog.getByText("یه عدد بین ۲۰ تا ۲٬۰۰۰ توکن وارد کن."),
     ).toBeVisible();
   });
 
-  test("shows what the discount is worth and what the next tier would give", async ({
+  test("shows what the discount is worth and the final price", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -153,6 +151,7 @@ test.describe("Wallet checkout", () => {
         json: {
           amount_usdmicro: Number(amount),
           discount_irr: 53_900,
+          payable_irr: 1_294_420,
           next_tier: { from_amount_usdmicro: 1_000_000, discount_irr: 134_750 },
         },
       });
@@ -161,12 +160,8 @@ test.describe("Wallet checkout", () => {
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "۵۰۰ توکن" }).click();
-    await expect(
-      dialog.getByText("با این شارژ ۵٬۳۹۰ تومان تخفیف می‌گیری"),
-    ).toBeVisible();
-    await expect(
-      dialog.getByText("با شارژ ۱٬۰۰۰ توکن یا بیشتر، تخفیفت می‌شه ۱۳٬۴۷۵ تومان"),
-    ).toBeVisible();
+    await expect(dialog.getByText("شامل ۵٬۳۹۰ تومان تخفیف")).toBeVisible();
+    await expect(dialog.getByText("۱۲۹٬۴۴۲ تومان")).toBeVisible();
     expect(quoted.at(-1)).toBe("500000");
   });
 
@@ -207,7 +202,7 @@ test.describe("Wallet checkout", () => {
           request.method() === "POST" &&
           new URL(request.url()).pathname === "/api/v1/wallet/charge",
       );
-      await page.getByRole("button", { name: "دیدن مبلغ نهایی" }).click();
+      await page.getByRole("button", { name: "ادامه به تأیید" }).click();
       expect((await chargeRequest).postDataJSON()).toEqual({
         amount_usdmicro: amountUsdmicro,
       });
@@ -218,7 +213,7 @@ test.describe("Wallet checkout", () => {
       // Escape has separate coverage; this scenario verifies unit conversion.
       await page
         .getByRole("dialog")
-        .getByRole("button", { name: "بستن", exact: true })
+        .getByRole("button", { name: "بستن فرایند افزایش موجودی" })
         .click();
       await expect(
         page.getByRole("heading", { name: "تأیید مبلغ پرداخت" }),
@@ -237,7 +232,7 @@ test.describe("Wallet checkout", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     await page.getByRole("button", { name: "۵۰۰ توکن" }).click();
-    await page.getByRole("button", { name: "دیدن مبلغ نهایی" }).click();
+    await page.getByRole("button", { name: "ادامه به تأیید" }).click();
     await expect(
       page.getByRole("heading", { name: "تأیید مبلغ پرداخت" }),
     ).toBeVisible();
@@ -258,7 +253,7 @@ test.describe("Wallet checkout", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "شارژ کیف پول" }).click();
     await page.getByLabel("تعداد توکن").fill("100");
-    await page.getByRole("button", { name: "دیدن مبلغ نهایی" }).click();
+    await page.getByRole("button", { name: "ادامه به تأیید" }).click();
 
     await expect(page.getByRole("alert")).toContainText(
       "مبلغ نهایی دریافت نشد",

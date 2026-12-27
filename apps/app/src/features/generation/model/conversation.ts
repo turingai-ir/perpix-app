@@ -33,6 +33,10 @@ export interface GenerationComposerIntent {
   /** Replace the whole draft instead of only setting the given fields. */
   replace?: boolean;
   requiredFields?: readonly string[];
+  /** Modes that can do the request, such as extending a video, best first; a model without any cannot take it. */
+  requiredModes?: readonly string[];
+  /** A finished video to work on. The model decides which of its fields takes it. */
+  sourceVideoId?: string;
   /** Alternate image field used when the primary image field is absent from the schema. */
   fallbackImageField?: string;
 }

@@ -13,6 +13,7 @@ import {
   type PickedCreateVideo,
 } from "../hooks/use-create-video-design";
 import { useDesignActions } from "../hooks/use-design-actions";
+import { useStartVideo } from "../hooks/use-start-video";
 import { useStorageSweep } from "../hooks/use-storage-sweep";
 import { useDesigns } from "../hooks/use-designs";
 import type { DesignSummary, NewDesign } from "../model/design";
@@ -36,7 +37,8 @@ export function StudioHome() {
   const designs = useDesigns();
   const { create, rename, remove } = useDesignActions();
   const { createFromVideo, isPending: creatingVideo } = useCreateVideoDesign();
-  const [creating, setCreating] = useState(false);
+  const { startVideo, isReady, clearStartVideo } = useStartVideo();
+  const [creating, setCreating] = useState(startVideo !== null);
   const [opening, setOpening] = useState(false);
   const [renaming, setRenaming] = useState<DesignSummary | null>(null);
   const [deleting, setDeleting] = useState<DesignSummary | null>(null);
@@ -121,8 +123,12 @@ export function StudioHome() {
       ) : null}
 
       <CreateDesignPanel
-        open={creating}
-        onOpenChange={setCreating}
+        open={creating && isReady}
+        onOpenChange={(next) => {
+          setCreating(next);
+          if (!next) clearStartVideo();
+        }}
+        startVideo={startVideo}
         pending={create.isPending || creatingVideo || opening}
         onSubmitEmpty={submitEmpty}
         onSubmitVideo={(...made) => void submitVideo(...made)}

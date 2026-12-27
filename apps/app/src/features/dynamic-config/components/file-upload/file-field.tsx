@@ -8,7 +8,6 @@ import {
   hasReachedMediaMaxItems,
   hasUploadingLocalItem,
   MediaUploadStrip,
-  type MediaUploadPresentation,
   normalizeMediaIds,
   removeMediaId,
   toLocalMediaItems,
@@ -29,8 +28,6 @@ import {
 import type { DynamicConfigForm } from "../../model/field-types";
 import { useFileLimitGuard } from "./use-file-limit-guard";
 
-const HINT_CLASS_NAME = "text-muted-foreground/60 text-caption leading-snug";
-
 export const DynamicConfigFileField: FC<{
   disabled?: boolean;
   dynamicForm: DynamicConfigForm;
@@ -41,7 +38,8 @@ export const DynamicConfigFileField: FC<{
   onUploadingChange?: (isUploading: boolean) => void;
   maxItemsOverride?: number;
   property?: JsonSchemaProperty;
-  presentation?: MediaUploadPresentation;
+  /** Inside the composer the field is only its files; the label is for screen readers. */
+  compact?: boolean;
   requestId?: string;
   pasteFromParentForm?: boolean;
 }> = ({
@@ -54,7 +52,7 @@ export const DynamicConfigFileField: FC<{
   onUploadingChange,
   maxItemsOverride,
   property,
-  presentation = "default",
+  compact = false,
   requestId = "dynamic_config",
   pasteFromParentForm = false,
 }) => {
@@ -252,36 +250,34 @@ export const DynamicConfigFileField: FC<{
     <div
       ref={containerRef}
       className={
-        presentation === "composer" || presentation === "video-dock"
+        compact
           ? "flex min-w-0 flex-col"
-          : "flex w-full min-w-0 flex-col gap-2 py-2"
+          : "flex w-full min-w-0 flex-col gap-group"
       }
     >
       <span
         className={
-          presentation === "composer" || presentation === "video-dock"
-            ? "sr-only"
-            : "text-sm font-normal text-muted-foreground"
+          compact ? "sr-only" : "text-footnote font-medium text-foreground"
         }
       >
         {label}
       </span>
-      {hint ? <p className={HINT_CLASS_NAME}>{hint}</p> : null}
+      {hint ? (
+        <p className="text-caption text-muted-foreground">{hint}</p>
+      ) : null}
       <MediaUploadStrip
         uploadedItems={toUploadedMediaItems(selectedFileIds)}
         localItems={localItems}
         disabled={disabled}
         onDeleteClick={handleDelete}
         onLocalDeleteClick={handleLocalDelete}
-        onFileSelect={(file) =>
-          handleFileSelect(file, presentation === "default")
-        }
+        onFileSelect={(file) => handleFileSelect(file, !compact)}
+        onRetryFile={(file) => void handleFileSelect(file)}
         onUploadedFileSelect={handleUploadedFileSelect}
         showPlaceholder={!hasReachedMaxItems}
         label={getUploadLabel(previewType, t)}
         accept={acceptList.join(", ")}
         previewType={previewType}
-        presentation={presentation}
         maxItems={maxItems}
       />
     </div>

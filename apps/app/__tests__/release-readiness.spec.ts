@@ -109,7 +109,7 @@ for (const viewport of [
       { path: "/", ready: "[data-dashboard-page] h2" },
       { path: "/gallery", ready: "h1" },
       { path: "/generation/image", ready: "[data-generation-intro]" },
-      { path: "/generation/video", ready: "[data-video-cinema]" },
+      { path: "/generation/video", ready: "[data-generation-intro]" },
       { path: "/profile/settings", ready: "main >> text=09120000000" },
       { path: "/profile/payments", ready: "[data-finance-page=payments] h2" },
       {

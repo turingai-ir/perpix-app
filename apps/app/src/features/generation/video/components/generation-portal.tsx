@@ -1,32 +1,35 @@
-import { useAppTranslate } from "@/shared/hooks";
-import { VideoBrandCinema } from "./brand-cinema";
+import { ClapperboardIcon } from "@animateicons/react/lucide";
 
+import { EmptyState } from "@perpix/ui/components/empty-state";
+import { MediaFrame } from "@perpix/ui/components/media-frame";
+import { useAppTranslate } from "@/shared/hooks";
+
+/** Holds the place of a video that is being made, in its own shape. */
 export function VideoGenerationPortal({
   aspectRatio,
 }: {
   aspectRatio: string;
 }) {
   const { t } = useAppTranslate();
+  const [width, height] = aspectRatio.split(":").map(Number);
+  const ratio = width > 0 && height > 0 ? width / height : 16 / 9;
 
   return (
-    <section
-      className="relative w-full min-w-0 animate-portal-enter overflow-hidden rounded-card glass-flat motion-reduce:animate-none sm:rounded-overlay"
+    <MediaFrame
+      status="loading"
+      ratio={ratio}
       data-video-generation-portal
+      role="status"
       aria-label={t("pages.generation.video.generationLoading.content")}
+      // A tall video keeps to the height of the screen.
+      style={{ maxWidth: `max(18rem, min(100%, calc(55dvh * ${ratio})))` }}
+      className="min-h-48 animate-portal-enter motion-reduce:animate-none"
     >
-      <VideoBrandCinema rendering aspectRatio={aspectRatio} />
-      <div
-        className="relative min-w-0 border-t border-border px-5 pt-4.5 pb-5.5 sm:px-6 sm:pt-5 sm:pb-6"
-        role="status"
-        aria-live="polite"
-      >
-        <strong className="mt-1.5 block text-[clamp(1.2rem,3vw,1.45rem)] leading-normal">
-          {t("pages.generation.video.studio.renderingTitle")}
-        </strong>
-        <p className="mt-1.5 text-subhead leading-[1.8] text-muted-foreground">
-          {t("pages.generation.video.studio.renderingHint")}
-        </p>
-      </div>
-    </section>
+      <EmptyState
+        icon={<ClapperboardIcon aria-hidden="true" />}
+        title={t("pages.generation.video.studio.renderingTitle")}
+        description={t("pages.generation.video.studio.renderingHint")}
+      />
+    </MediaFrame>
   );
 }

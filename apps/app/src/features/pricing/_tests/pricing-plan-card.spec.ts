@@ -31,7 +31,7 @@ test("plan card shows description, prices and gift credit only", async ({
   );
   await page.goto("/generation/image", { waitUntil: "domcontentloaded" });
   await expect(
-    page.getByRole("combobox").filter({ hasText: "Nano Banana" }),
+    page.getByTestId("studio-model-control").filter({ hasText: "Nano Banana" }),
   ).toBeVisible();
   await page.evaluate(async () => {
     const path = "/src/features/pricing/_tests/pricing-empty-harness.tsx";
@@ -77,7 +77,7 @@ test("plan card says what the studio gives and which subtitle limits it has", as
   );
   await page.goto("/generation/image", { waitUntil: "domcontentloaded" });
   await expect(
-    page.getByRole("combobox").filter({ hasText: "Nano Banana" }),
+    page.getByTestId("studio-model-control").filter({ hasText: "Nano Banana" }),
   ).toBeVisible();
   await page.evaluate(async () => {
     const path = "/src/features/pricing/_tests/pricing-empty-harness.tsx";

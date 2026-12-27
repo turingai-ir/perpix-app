@@ -12,11 +12,7 @@ import {
   toClipboardImageFile,
 } from "../services/clipboard-image";
 import { useMediaFilePicker } from "./use-media-file-picker";
-import type {
-  LocalMediaItem,
-  MediaPreviewType,
-  MediaUploadPresentation,
-} from "../model/types";
+import type { LocalMediaItem, MediaPreviewType } from "../model/types";
 
 export interface UseMediaFilePickerDialogOptions {
   accept: string;
@@ -27,7 +23,6 @@ export interface UseMediaFilePickerDialogOptions {
   label?: string;
   localItems: LocalMediaItem[];
   previewType: MediaPreviewType;
-  presentation?: MediaUploadPresentation;
   selectedIds: string[];
   maxItems?: number;
   onFileSelect?: (file: File) => void | Promise<string | void>;

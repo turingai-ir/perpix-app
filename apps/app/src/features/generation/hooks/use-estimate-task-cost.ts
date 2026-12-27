@@ -4,26 +4,14 @@ import { useWatch } from "react-hook-form";
 import type { DynamicConfigForm } from "@/features/dynamic-config";
 import type { useModel } from "@/features/generation/hooks/use-model";
 import {
-  NON_PRICED_TEXT_FIELDS,
   pricedSchema,
+  pricedValues,
 } from "@/features/generation/model/priced-schema";
+import { getReservedCostUsdmicro } from "@/features/generation/model/wallet-balance";
 import type { AiRegistryModelSupportedTypesEnumValue } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
 
 const ESTIMATE_DEBOUNCE_MS = 250;
-
-/**
- * What the backend prices: the form's own clean values, which leave out hidden fields and empty ones (an empty
- * list is not a reference), without the text it does not price.
- */
-function pricedValues(values: Record<string, unknown>) {
-  const priced: Record<string, unknown> = {};
-  for (const key of Object.keys(values).sort()) {
-    if (NON_PRICED_TEXT_FIELDS.has(key) || values[key] === undefined) continue;
-    priced[key] = values[key];
-  }
-  return priced;
-}
 
 type DebouncedTarget = {
   configJson: string;
@@ -135,13 +123,15 @@ export function useEstimateTaskCost({
     },
   );
 
-  const estimatedCostUsdmicro =
+  const estimate =
     isDebouncedReady && isComplete && !estimateQuery.isError
-      ? (estimateQuery.data?.estimated_cost_usdmicro ?? null)
-      : null;
+      ? estimateQuery.data
+      : undefined;
 
   return {
-    estimatedCostUsdmicro,
+    estimatedCostUsdmicro: estimate?.estimated_cost_usdmicro ?? null,
+    /** The free balance this request needs to start, and the most it can cost. */
+    reservedCostUsdmicro: estimate ? getReservedCostUsdmicro(estimate) : null,
     isEstimating:
       isModelReady &&
       isComplete &&

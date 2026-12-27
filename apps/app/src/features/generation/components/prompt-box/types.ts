@@ -1,11 +1,8 @@
-import type { ReactNode } from "react";
 import type {
   FailedGenerationRequest,
   GenerationComposerIntent,
 } from "../../model/conversation";
 
-import type { DynamicConfigForm } from "@/features/dynamic-config";
-import type { useModel } from "@/features/generation/hooks/use-model";
 import type {
   AiRegistryModelSupportedTypesEnumValue,
   SchemaAiTaskMessageResponse,
@@ -15,26 +12,9 @@ type ConfigDefaultsResolver = (
   lastMessageConfig: SchemaAiTaskMessageResponse["ai_model_config"] | undefined,
 ) => Record<string, unknown> | undefined;
 
-interface PromptBoxExtraContentProps {
-  dynamicForm: DynamicConfigForm;
-  isFormBusy: boolean;
-  isUploadingMedia: boolean;
-  setIsUploadingMedia: (isUploading: boolean) => void;
-}
-
 export interface GenerationPromptBoxProps {
   advancedExcludedFieldNames: ReadonlySet<string>;
   configDefaultsResolver?: ConfigDefaultsResolver;
-  extraContent?: (props: PromptBoxExtraContentProps) => ReactNode;
-  modelSelectionContent?: (props: {
-    disabled: boolean;
-    dynamicForm: DynamicConfigForm;
-    model: ReturnType<typeof useModel>;
-  }) => ReactNode;
-  primaryActionLabel?: string;
-  advancedSettingsLabel?: string;
-  composerLabel?: string;
-  modelLabel?: string;
   composerIntent?: GenerationComposerIntent;
   /** Failed request whose inputs are restored into the composer once. */
   failedRequest?: FailedGenerationRequest;
@@ -50,7 +30,5 @@ export interface GenerationPromptBoxProps {
   onComposerIntentApplied?: (intentId: string) => void;
   successfulMessageClearKey?: string;
   promptBoxFieldNames: ReadonlySet<string>;
-  promptPlaceholderKey: string;
-  showModeSection?: boolean;
   supportedOutputs: AiRegistryModelSupportedTypesEnumValue[];
 }

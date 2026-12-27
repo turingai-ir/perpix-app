@@ -1,10 +1,14 @@
 import type { FC } from "react";
-import { CircleAlertIcon, RefreshCwIcon } from "@animateicons/react/lucide";
+import { RefreshCwIcon } from "@animateicons/react/lucide";
 
-import { TrackingCode } from "./tracking-code";
-
-import { IconWell } from "@perpix/ui/components/icon-well";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
+import { TrackingCode } from "./tracking-code";
 
 interface GenerationFailureProps {
   description: string;
@@ -28,40 +32,28 @@ export const GenerationFailure: FC<GenerationFailureProps> = ({
   title,
   trackingCode,
 }) => (
-  <div
-    className="flex flex-col gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 sm:p-5"
-    role="alert"
-  >
-    <div className="flex items-start gap-3">
-      <IconWell tone="destructive">
-        <CircleAlertIcon
-          aria-hidden="true"
-          className="size-5 text-destructive"
-        />
-      </IconWell>
-      <div className="flex flex-col gap-1">
-        <p className="text-sm leading-6 font-semibold">{title}</p>
-        <p className="text-sm leading-6 text-muted-foreground">{description}</p>
-        {hint ? <p className="text-sm leading-6">{hint}</p> : null}
-        {notice ? (
-          <p className="text-xs leading-5 text-muted-foreground">{notice}</p>
-        ) : null}
-        {trackingCode ? <TrackingCode code={trackingCode} /> : null}
-      </div>
-    </div>
+  <Alert variant="destructive" className="max-w-3xl">
+    <AlertTitle>{title}</AlertTitle>
+    <AlertDescription className="flex flex-col gap-1">
+      <p>{description}</p>
+      {hint ? <p>{hint}</p> : null}
+      {notice ? <p className="text-muted-foreground">{notice}</p> : null}
+      {trackingCode ? <TrackingCode code={trackingCode} /> : null}
+    </AlertDescription>
     {onRetry ? (
-      <Button
-        className="min-h-touch w-fit gap-2"
-        disabled={isRetrying}
-        onClick={onRetry}
-        type="button"
-        variant="outline"
-      >
+      <AlertAction>
         {/* `isRetrying` is page-wide busy state, not this card's retry: the
             new turn shows its own progress, so the icon must not spin. */}
-        <RefreshCwIcon aria-hidden="true" />
-        {retryLabel}
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isRetrying}
+          onClick={onRetry}
+        >
+          <RefreshCwIcon aria-hidden="true" />
+          {retryLabel}
+        </Button>
+      </AlertAction>
     ) : null}
-  </div>
+  </Alert>
 );

@@ -1,4 +1,8 @@
-import { ClipboardPasteIcon, LoaderCircleIcon, UploadIcon } from "@animateicons/react/lucide";
+import {
+  ClipboardPasteIcon,
+  LoaderCircleIcon,
+  UploadIcon,
+} from "@animateicons/react/lucide";
 import type { ChangeEventHandler, FC } from "react";
 
 import { Button, buttonVariants } from "@perpix/ui/components/button";
@@ -26,12 +30,12 @@ export const NewFileUploadCard: FC<NewFileUploadCardProps> = ({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-3">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-control border bg-muted/40 p-3">
       <div className="min-w-0">
-        <div className="text-sm font-medium text-foreground">
+        <div className="text-subhead font-medium text-foreground">
           {t("features.mediaUploader.newFile.title")}
         </div>
-        <div className="mt-1 text-xs text-muted-foreground">
+        <div className="mt-1 text-caption text-muted-foreground">
           {t("features.mediaUploader.newFile.description")}
           {onPasteClick && (
             <span className="ms-1">

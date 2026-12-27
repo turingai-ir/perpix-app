@@ -1,54 +1,48 @@
 import type { FC, ReactNode } from "react";
 
+import { Card } from "@perpix/ui/components/card";
+import { cn } from "@perpix/ui/lib/utils";
 import type { JsonSchemaProperty } from "@/features/dynamic-config/hooks/use-dynamic-config-form.ts";
-import { cn } from "@/shared/lib/utils";
 
 import { resolvePropertyInputType } from "../../model/field-schema";
-import type { DynamicConfigFieldProps } from "../../model/field-types";
 
-type RenderDynamicConfigField = (props: {
+export type RenderDynamicConfigField = (props: {
   fieldName: string;
   property: JsonSchemaProperty;
 }) => ReactNode;
 
-export const DynamicConfigObjectField: FC<
-  DynamicConfigFieldProps & {
-    renderField: RenderDynamicConfigField;
-  }
-> = ({ disabled, dynamicForm, fieldName, label, property, renderField }) => (
-  <div className="flex w-full flex-col gap-3 rounded-lg border border-input p-3">
-    <span className="text-sm font-normal text-muted-foreground">{label}</span>
+export const DynamicConfigObjectField: FC<{
+  fieldName: string;
+  label: string;
+  property: JsonSchemaProperty;
+  renderField: RenderDynamicConfigField;
+}> = ({ fieldName, label, property, renderField }) => (
+  <Card variant="outline" padding="sm" role="group" aria-label={label}>
+    <p className="text-footnote font-medium">{label}</p>
     <DynamicConfigObjectFields
-      dynamicForm={dynamicForm}
       fieldName={fieldName}
       property={property}
-      disabled={disabled}
       renderField={renderField}
     />
-  </div>
+  </Card>
 );
 
 export const DynamicConfigObjectFields: FC<{
-  disabled?: boolean;
-  dynamicForm: DynamicConfigFieldProps["dynamicForm"];
   fieldName: string;
   property: JsonSchemaProperty;
   renderField: RenderDynamicConfigField;
 }> = ({ fieldName, property, renderField }) => (
-  <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-2">
+  <div className="grid w-full grid-cols-1 gap-block md:grid-cols-2">
     {Object.entries(property.properties ?? {}).map(
       ([childName, childProperty]) => {
         const childFieldName = `${fieldName}.${childName}`;
-
+        const isWide = ["array", "object"].includes(
+          resolvePropertyInputType(childProperty),
+        );
         return (
           <div
             key={childFieldName}
-            className={cn(
-              "min-w-0",
-              ["array", "object"].includes(
-                resolvePropertyInputType(childProperty),
-              ) && "md:col-span-2",
-            )}
+            className={cn("min-w-0", isWide && "md:col-span-2")}
           >
             {renderField({
               fieldName: childFieldName,

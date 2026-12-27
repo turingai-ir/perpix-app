@@ -5,6 +5,19 @@ export const NON_PRICED_TEXT_FIELDS: ReadonlySet<string> = new Set([
   "negative_prompt",
 ]);
 
+/**
+ * What the backend prices: the form's own clean values, which leave out hidden fields and empty ones (an empty
+ * list is not a reference), without the text it does not price.
+ */
+export function pricedValues(values: Record<string, unknown>) {
+  const priced: Record<string, unknown> = {};
+  for (const key of Object.keys(values).sort()) {
+    if (NON_PRICED_TEXT_FIELDS.has(key) || values[key] === undefined) continue;
+    priced[key] = values[key];
+  }
+  return priced;
+}
+
 type SchemaNode = Record<string, unknown>;
 
 /**

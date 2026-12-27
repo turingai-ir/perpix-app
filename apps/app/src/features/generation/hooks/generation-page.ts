@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useParams } from "react-router";
 
 import { useConversationTask } from "./use-conversation-task";
+import { useGenerationEvents } from "./use-generation-events";
 import { useGenerationRetry } from "./use-generation-retry";
 import { useGenerationSubmission } from "./use-generation-submission";
 import { useMessageHashScroll } from "./use-message-hash-scroll";
@@ -83,6 +84,7 @@ export function useGenerationPage({
     isAiTaskMessageReady(lastDisplayedAssistantMessage, generatedMediaField)
       ? `${taskData.uuid}:${lastDisplayedAssistantMessage.uuid}`
       : undefined;
+  useGenerationEvents(lastDisplayedAssistantMessage, generatedMediaField);
   const isTaskLoading = aiTaskState.isLoading;
   const isGenerating = aiGenerateState.isPending;
   const hasPendingGeneration = hasPendingAssistantMessage(

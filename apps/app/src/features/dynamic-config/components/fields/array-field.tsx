@@ -1,266 +1,200 @@
-import type { FC, ReactNode } from "react";
+import { useState, type FC } from "react";
 import { PlusIcon, Trash2Icon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
-import { Checkbox } from "@perpix/ui/components/checkbox";
-import { FormControl, FormField, FormItem, FormLabel } from "@/shared/ui/form";
+import { Card } from "@perpix/ui/components/card";
 import { Textarea } from "@perpix/ui/components/textarea";
-import {
-  getPrimaryType,
-  type JsonSchemaProperty,
-} from "@/features/dynamic-config/hooks/use-dynamic-config-form.ts";
+import { Toggle } from "@perpix/ui/components/toggle";
+import { getPrimaryType } from "@/features/dynamic-config/hooks/use-dynamic-config-form.ts";
+import { useAppTranslate } from "@/shared/hooks";
 
 import {
   getDefaultValueForProperty,
   normalizeArrayValue,
 } from "../../model/field-schema";
 import type { DynamicConfigFieldProps } from "../../model/field-types";
+import { ConfigField } from "./config-field";
+import {
+  DynamicConfigObjectFields,
+  type RenderDynamicConfigField,
+} from "./object-field";
 
-const HINT_CLASS_NAME = "text-muted-foreground/60 text-caption leading-snug";
+const EDITED = { shouldDirty: true, shouldValidate: true } as const;
 
-export const DynamicConfigArrayField: FC<
-  DynamicConfigFieldProps & {
-    renderObjectFields: (props: {
-      fieldName: string;
-      property: JsonSchemaProperty;
-    }) => ReactNode;
-  }
-> = ({
+type ArrayFieldProps = DynamicConfigFieldProps & {
+  renderField: RenderDynamicConfigField;
+};
+
+export const DynamicConfigArrayField: FC<ArrayFieldProps> = (props) => {
+  const { items } = props.property;
+  if (!items) return null;
+  if (getPrimaryType(items) === "object")
+    return <ObjectArrayField {...props} />;
+  if (items.enum?.length) return <EnumArrayField {...props} />;
+  return <TextArrayField {...props} />;
+};
+
+/** A list the user adds to, such as the shots of a video. */
+function ObjectArrayField({
   disabled,
   dynamicForm,
   fieldName,
   hint,
   label,
   property,
-  renderObjectFields,
-}) => {
-  const itemsProperty = property.items;
+  renderField,
+}: ArrayFieldProps) {
+  const { t } = useAppTranslate();
+  const itemProperty = property.items;
   const value = normalizeArrayValue(dynamicForm.watch(fieldName));
-  const hasReachedMax =
+  const isFull =
     property.maxItems !== undefined && value.length >= property.maxItems;
+  if (!itemProperty) return null;
 
-  if (!itemsProperty) return null;
-
-  if (getPrimaryType(itemsProperty) === "object") {
-    return (
-      <ObjectArrayField
-        disabled={disabled}
-        dynamicForm={dynamicForm}
-        fieldName={fieldName}
-        hasReachedMax={hasReachedMax}
-        hint={hint}
-        itemsProperty={itemsProperty}
-        label={label}
-        renderObjectFields={renderObjectFields}
-        value={value}
-      />
-    );
-  }
-
-  if (itemsProperty.enum?.length) {
-    return (
-      <EnumArrayField
-        disabled={disabled}
-        dynamicForm={dynamicForm}
-        fieldName={fieldName}
-        itemsProperty={itemsProperty}
-        hint={hint}
-        label={label}
-        value={value}
-      />
-    );
-  }
-
-  return (
-    <TextArrayField
-      disabled={disabled}
-      dynamicForm={dynamicForm}
-      fieldName={fieldName}
-      hint={hint}
-      label={label}
-    />
-  );
-};
-
-const ObjectArrayField: FC<{
-  disabled?: boolean;
-  dynamicForm: DynamicConfigFieldProps["dynamicForm"];
-  fieldName: string;
-  hasReachedMax: boolean;
-  hint?: string;
-  itemsProperty: JsonSchemaProperty;
-  label: string;
-  renderObjectFields: (props: {
-    fieldName: string;
-    property: JsonSchemaProperty;
-  }) => ReactNode;
-  value: unknown[];
-}> = ({
-  disabled,
-  dynamicForm,
-  fieldName,
-  hasReachedMax,
-  hint,
-  itemsProperty,
-  label,
-  renderObjectFields,
-  value,
-}) => {
-  const handleAdd = () => {
-    if (disabled || hasReachedMax) return;
-
+  const add = () =>
     dynamicForm.setValue(
       fieldName,
       [
         ...value,
-        getDefaultValueForProperty(itemsProperty, undefined, value.length),
+        getDefaultValueForProperty(itemProperty, undefined, value.length),
       ],
-      { shouldDirty: true, shouldValidate: true },
+      // The new item is empty: do not call it wrong before anyone has typed.
+      { shouldDirty: true },
     );
-  };
-
-  const handleRemove = (index: number) => {
-    if (disabled) return;
-
+  const remove = (index: number) =>
     dynamicForm.setValue(
       fieldName,
       value.filter((_, itemIndex) => itemIndex !== index),
-      { shouldDirty: true, shouldValidate: true },
+      EDITED,
     );
-  };
 
   return (
-    <div className="flex w-full flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-normal text-muted-foreground">
-          {label}
-        </span>
+    <div
+      role="group"
+      aria-label={label}
+      className="flex w-full flex-col gap-group"
+    >
+      <div className="flex items-center justify-between gap-group">
+        <span className="text-footnote font-medium">{label}</span>
         <Button
           type="button"
           variant="outline"
           size="sm"
-          disabled={disabled || hasReachedMax}
-          onClick={handleAdd}
+          disabled={disabled || isFull}
+          aria-label={`${t("common.dynamicConfig.addItem")} ${label}`}
+          onClick={add}
         >
-          <PlusIcon className="h-4 w-4" />
-          {label}
+          <PlusIcon aria-hidden="true" />
+          {t("common.dynamicConfig.addItem")}
         </Button>
       </div>
-      {hint ? <p className={HINT_CLASS_NAME}>{hint}</p> : null}
+      {hint ? (
+        <p className="text-caption text-muted-foreground">{hint}</p>
+      ) : null}
       {value.map((_, index) => (
-        <div
-          key={`${fieldName}-${index}`}
-          className="flex w-full flex-col gap-3 rounded-lg border border-input p-3"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-medium">
-              {label} {index + 1}
+        <Card key={`${fieldName}-${index}`} variant="outline" padding="sm">
+          <div className="flex items-center justify-between gap-group">
+            <span className="text-footnote font-medium">
+              {label} {(index + 1).toLocaleString("fa-IR")}
             </span>
             <Button
               type="button"
-              variant="ghost"
+              variant="plain"
               size="icon-sm"
               disabled={disabled}
-              onClick={() => handleRemove(index)}
+              aria-label={t("common.dynamicConfig.removeItem", {
+                name: `${label} ${(index + 1).toLocaleString("fa-IR")}`,
+              })}
+              onClick={() => remove(index)}
             >
-              <Trash2Icon className="h-4 w-4" />
+              <Trash2Icon aria-hidden="true" />
             </Button>
           </div>
-          {renderObjectFields({
-            fieldName: `${fieldName}.${index}`,
-            property: itemsProperty,
-          })}
-        </div>
+          <DynamicConfigObjectFields
+            fieldName={`${fieldName}.${index}`}
+            property={itemProperty}
+            renderField={renderField}
+          />
+        </Card>
       ))}
     </div>
   );
-};
+}
 
-const EnumArrayField: FC<{
-  disabled?: boolean;
-  dynamicForm: DynamicConfigFieldProps["dynamicForm"];
-  fieldName: string;
-  hint?: string;
-  itemsProperty: JsonSchemaProperty;
-  label: string;
-  value: unknown[];
-}> = ({
+function EnumArrayField({
   disabled,
   dynamicForm,
   fieldName,
   hint,
-  itemsProperty,
   label,
-  value,
-}) => {
-  const selectedValues = new Set(value.map(String));
-
+  property,
+}: ArrayFieldProps) {
+  const value = normalizeArrayValue(dynamicForm.watch(fieldName));
   return (
-    <div className="flex w-full flex-col gap-2">
-      <span className="text-sm font-normal text-muted-foreground">{label}</span>
-      {hint ? <p className={HINT_CLASS_NAME}>{hint}</p> : null}
-      <div className="flex flex-wrap gap-2">
-        {itemsProperty.enum
+    <div
+      role="group"
+      aria-label={label}
+      className="flex w-full flex-col gap-group"
+    >
+      <span className="text-footnote font-medium">{label}</span>
+      <div className="flex flex-wrap gap-group">
+        {property.items?.enum
           ?.filter((option) => option !== null)
           .map((option) => (
-            <label
+            <Toggle
               key={String(option)}
-              className="flex min-h-8 items-center gap-2 rounded-lg border border-input px-2.5 text-sm"
-            >
-              <Checkbox
-                checked={selectedValues.has(String(option))}
-                disabled={disabled}
-                onCheckedChange={(checked) => {
-                  const nextValue = checked
+              variant="outline"
+              disabled={disabled}
+              pressed={value.some((item) => Object.is(item, option))}
+              onPressedChange={(pressed) =>
+                dynamicForm.setValue(
+                  fieldName,
+                  pressed
                     ? [...value, option]
-                    : value.filter((item) => !Object.is(item, option));
-
-                  dynamicForm.setValue(fieldName, nextValue, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                }}
-              />
+                    : value.filter((item) => !Object.is(item, option)),
+                  EDITED,
+                )
+              }
+            >
               {String(option)}
-            </label>
+            </Toggle>
           ))}
       </div>
+      {hint ? (
+        <p className="text-caption text-muted-foreground">{hint}</p>
+      ) : null}
     </div>
   );
-};
+}
 
-const TextArrayField: FC<{
-  disabled?: boolean;
-  dynamicForm: DynamicConfigFieldProps["dynamicForm"];
-  fieldName: string;
-  hint?: string;
-  label: string;
-}> = ({ disabled, dynamicForm, fieldName, hint, label }) => (
-  <FormField
-    control={dynamicForm.control}
-    name={fieldName}
-    render={({ field }) => (
-      <FormItem className="flex w-full flex-col gap-2">
-        <FormLabel className="text-sm font-normal text-muted-foreground">
-          {label}
-        </FormLabel>
-        {hint ? <p className={HINT_CLASS_NAME}>{hint}</p> : null}
-        <FormControl>
+const parseLines = (text: string) =>
+  text
+    .split("\n")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+/** A list of words, one per line. The text is kept as typed, so a new empty line does not vanish. */
+function TextArrayField(props: ArrayFieldProps) {
+  const [draft, setDraft] = useState("");
+  return (
+    <ConfigField {...props}>
+      {(field) => {
+        const saved = normalizeArrayValue(field.value).join("\n");
+        const isCurrent = parseLines(draft).join("\n") === saved;
+        return (
           <Textarea
-            value={normalizeArrayValue(field.value).join("\n")}
-            onChange={(event) =>
-              field.onChange(
-                event.target.value
-                  .split("\n")
-                  .map((item) => item.trim())
-                  .filter(Boolean),
-              )
-            }
-            disabled={disabled}
-            placeholder={label}
+            ref={field.ref}
+            name={field.name}
+            onBlur={field.onBlur}
+            value={isCurrent ? draft : saved}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              field.onChange(parseLines(event.target.value));
+            }}
+            disabled={props.disabled}
           />
-        </FormControl>
-      </FormItem>
-    )}
-  />
-);
+        );
+      }}
+    </ConfigField>
+  );
+}

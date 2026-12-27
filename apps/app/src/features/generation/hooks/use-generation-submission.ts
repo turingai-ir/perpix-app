@@ -20,6 +20,7 @@ import type {
   SchemaAiTaskMessageResponse,
   SchemaAiTaskResponse,
 } from "@/shared/api";
+import { trackEvent } from "@/shared/lib/analytics";
 
 interface UseGenerationSubmissionInput {
   chatId: string | undefined;
@@ -111,6 +112,7 @@ export function useGenerationSubmission({
         return false;
       }
       submissionLockRef.current = true;
+      trackEvent("generation_submit");
       const existingMessageIds = new Set(
         displayedMessages.map((message) => message.uuid),
       );

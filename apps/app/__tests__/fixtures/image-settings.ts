@@ -175,7 +175,10 @@ export const test = base.extend<{
           return;
         }
         if (!["GET", "HEAD", "OPTIONS"].includes(request.method())) {
-          mutations.push(`${request.method()} ${request.url()}`);
+          // A production build also reports to the error tracker; that is not the app's API.
+          if (!path.includes("/envelope")) {
+            mutations.push(`${request.method()} ${request.url()}`);
+          }
           await route.abort("blockedbyclient");
           return;
         }

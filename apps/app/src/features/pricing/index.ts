@@ -21,4 +21,5 @@ export const PricingFeature = lazy(() => loadRouteModule(loadPricingDialog));
 export * from "./hooks/paid-action-guard";
 export { PlanBadges } from "./components/plan-badges";
 export { PlanWelcome } from "./components/plan-welcome";
+export { TokenWorth } from "./components/token-worth";
 export { SubscriptionNudge } from "./components/subscription-nudge";

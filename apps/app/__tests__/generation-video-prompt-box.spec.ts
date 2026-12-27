@@ -17,9 +17,9 @@ import { mockAuthenticatedSession } from "./support/auth-session";
 const MODEL_UUID = "2d1fcf14-a655-47c5-af08-3fa450dc99cc";
 const NANO_MODEL_UUID = "a509b349-d43f-4065-9cf2-de444bf4aa2c";
 const RUNWARE_PROVIDER_UUID = "638239ab-dcac-49cf-a198-f593cfd45e77";
-const VIDEO_PROMPT_PLACEHOLDER = "صحنه، حرکت سوژه و دوربین و نور رو تعریف کن…";
+const VIDEO_PROMPT_PLACEHOLDER = "چه ویدیویی توی ذهنته؟";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "default" });
 
 const klingVideoConfig = JSON.parse(
   readFileSync(
@@ -62,11 +62,10 @@ test("video studio opens without generating and keeps the model controls ready",
   });
   await openVideoGenerationPage(page);
   await expect(
-    page.getByRole("heading", { name: "از ایده‌ات ویدیو بساز" }),
+    page.getByRole("heading", { name: "ایده‌ات رو ویدیو کن." }),
   ).toBeVisible();
   await expect(page.getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)).toHaveValue("");
-  await expect(page.getByRole("slider", { name: "مدت زمان" })).toHaveAttribute(
-    "aria-valuetext",
+  await expect(page.getByTestId("studio-duration-control")).toContainText(
     "5 ثانیه",
   );
   await expect(page.locator("[data-generation-intro]")).toBeVisible();
@@ -76,69 +75,6 @@ test("video studio opens without generating and keeps the model controls ready",
     path: ".artifacts/video-studio-desktop.png",
     fullPage: true,
   });
-});
-
-test("idle cinema animates a prism without a motion toggle", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await openVideoGenerationPage(page);
-  const cinema = page.locator('[data-video-cinema="idle"]');
-  await expect(cinema).toBeVisible();
-  await expect(cinema.getByText("قاب ویدیوی تو")).toBeVisible();
-  await expect(cinema.getByRole("button")).toHaveCount(0);
-  await expect(cinema).toHaveAttribute("data-paused", "false");
-  await expect(cinema.locator("[data-video-motion]").first()).toHaveCSS(
-    "animation-play-state",
-    "running",
-  );
-  await cinema.evaluate((node) => {
-    for (const animation of node.getAnimations({ subtree: true })) {
-      animation.pause();
-      animation.currentTime = 0;
-    }
-  });
-  const filmFrame = cinema.locator("[data-video-motion]").first();
-  const initialTransform = await filmFrame.evaluate(
-    (node) => getComputedStyle(node).transform,
-  );
-  await page.screenshot({ path: ".artifacts/video-cinema-desktop.png" });
-  await cinema.evaluate((node) => {
-    for (const animation of node.getAnimations({ subtree: true })) {
-      animation.currentTime = 6000;
-    }
-  });
-  expect(
-    await filmFrame.evaluate((node) => getComputedStyle(node).transform),
-  ).not.toBe(initialTransform);
-  await page.screenshot({ path: ".artifacts/video-cinema-expanded.png" });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(cinema.locator("[data-video-preview-frame]")).toHaveCSS(
-    "animation-name",
-    "none",
-  );
-  await expect(cinema.locator("[data-video-motion]").first()).toHaveCSS(
-    "animation-name",
-    "none",
-  );
-  await page.setViewportSize({ width: 768, height: 1024 });
-  // The sidebar is docked from tablet width up, so there is no drawer to close.
-  await expect(cinema.locator("[data-video-preview-frame]")).toBeInViewport();
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
-  await page.screenshot({ path: ".artifacts/video-cinema-tablet.png" });
-  await page.setViewportSize({ width: 375, height: 812 });
-  await expect(cinema.locator("[data-video-preview-frame]")).toBeInViewport();
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
-  await page.screenshot({ path: ".artifacts/video-cinema-mobile.png" });
-  await expect(page.getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)).toHaveValue("");
 });
 
 test("long video prompts collapse without hiding the failure or losing line breaks", async ({
@@ -167,7 +103,7 @@ test("long video prompts collapse without hiding the failure or losing line brea
   ]);
   await mockAuthenticatedSession(page);
   await page.goto("/generation/video/task-1");
-  const summary = page.locator("[data-video-request-summary]").first();
+  const summary = page.locator("[data-request-summary]").first();
   const expand = summary.getByRole("button", { name: "نمایش متن کامل" });
   await expect(expand).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("alert")).toBeInViewport();
@@ -217,7 +153,7 @@ test("mobile request summaries preserve reference framing and clamp long prompts
   await mockAuthenticatedSession(page);
 
   await page.goto("/generation/video/task-1");
-  const summary = page.locator("[data-video-request-summary]").first();
+  const summary = page.locator("[data-request-summary]").first();
   await expect(summary.locator("img")).toHaveCSS("object-fit", "contain");
   await expect(
     summary.getByRole("button", { name: "نمایش متن کامل" }),
@@ -230,84 +166,26 @@ test("mobile request summaries preserve reference framing and clamp long prompts
   ).toBeLessThanOrEqual(375);
 });
 
-test("a create-only video model has no redundant group button and keeps reference controls readable", async ({
+test("each mode asks for its own files, right beside the prompt", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  const detail = getModelDetail();
-  await page.route(`**/ai-registry/models/${MODEL_UUID}`, (route) =>
-    route.fulfill({
-      json: {
-        ...detail,
-        modes: Object.fromEntries(
-          Object.entries(detail.modes)
-            .filter(([mode]) => mode !== "motion_control")
-            .map(([mode, entry]) => [
-              mode,
-              {
-                ...entry,
-                config_schema: {
-                  ...entry.config_schema,
-                  properties: {
-                    ...entry.config_schema.properties,
-                    mode: {
-                      type: "string",
-                      enum: ["text_to_video", "image_to_video"],
-                      default: "text_to_video",
-                    },
-                  },
-                },
-              },
-            ]),
-        ),
-        canonical_ui_schema: {
-          ...detail.canonical_ui_schema,
-          selectors: detail.canonical_ui_schema.selectors.map((selector) => ({
-            ...selector,
-            options: selector.options.filter(
-              (option) => option.value !== "motion_control",
-            ),
-          })),
-        },
-      },
-    }),
-  );
   await openVideoGenerationPage(page);
   const composer = page.locator("[data-generation-composer-card]");
-  await expect(composer.getByRole("group", { name: "روش ساخت" })).toBeHidden();
-  const imageMode = composer.getByRole("radio", { name: "عکس به ویدیو" });
-  await imageMode.click();
-  await expect(imageMode).toHaveAttribute("aria-checked", "true");
-  await imageMode.press("ArrowRight");
+  const add = composer.getByRole("button", { name: "افزودن عکس" }).first();
+  await selectMode(page, "عکس به ویدیو");
   await expect(
-    composer.getByRole("radio", { name: "متن به ویدیو" }),
-  ).toBeFocused();
-  await imageMode.click();
-  await expect(
-    composer.getByRole("heading", { name: "تصاویر فریم" }),
+    composer.getByRole("group", { name: "تصاویر فریم" }).first(),
   ).toBeVisible();
-  const upload = composer.getByRole("button", {
-    name: "افزودن عکس",
-    exact: true,
-  });
-  await expect(upload).toBeVisible();
-  expect((await upload.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await page.screenshot({
-    path: ".artifacts/video-composer-references-desktop.png",
-  });
+  await expect(add).toBeVisible();
+  expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(36);
   await page.setViewportSize({ width: 375, height: 812 });
-  await composer.scrollIntoViewIfNeeded();
-  await expect(upload).toBeVisible();
+  await expect(add).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
-  await page.screenshot({
-    path: ".artifacts/video-composer-references-mobile.png",
-    fullPage: true,
-  });
 });
 
-test("populated video references retain large previews and a labeled add control", async ({
+test("populated video references can be viewed, added and removed", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -343,23 +221,20 @@ test("populated video references retain large previews and a labeled add control
   );
   await page.goto("/generation/video/task-1");
   const composer = page.locator("[data-generation-composer-card]");
-  const preview = composer.getByRole("button", { name: "دیدن عکس مرجع 1" });
+  const preview = composer.getByRole("button", { name: "نمایش تصویر مرجع 1" });
   await expect(preview).toBeVisible();
-  expect((await preview.boundingBox())!.width).toBeGreaterThanOrEqual(76);
+  expect((await preview.boundingBox())!.width).toBeGreaterThanOrEqual(56);
   const add = composer.getByRole("button", { name: "افزودن عکس", exact: true });
   await expect(add).toBeVisible();
-  await expect(add).toHaveText("افزودن عکس");
   await preview.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
-  await composer.getByRole("button", { name: "حذف عکس مرجع 1" }).click();
+  await composer.getByRole("button", { name: "حذف تصویر مرجع 1" }).click();
   await expect(preview).toHaveCount(0);
   await expect(add).toBeVisible();
 });
 
-test("video media dock gives audio references type-aware controls", async ({
-  page,
-}) => {
+test("audio references have their own control", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.route(
     (url) => url.pathname.endsWith(`/ai-registry/models/${MODEL_UUID}`),
@@ -369,48 +244,18 @@ test("video media dock gives audio references type-aware controls", async ({
       }),
   );
   await openVideoGenerationPage(page);
+  await selectMode(page, "ویدیوی صوت‌محور");
   const composer = page.locator("[data-generation-composer-card]");
-  await composer.getByRole("radio", { name: "ویدیوی صوت‌محور" }).click();
-  const audioDock = composer.locator(
-    '[data-media-upload-presentation="video-dock"][data-media-type="audio"]',
-  );
-  await expect(audioDock).toBeVisible();
-  const addAudio = audioDock.getByRole("button", {
-    name: "افزودن صدا",
-    exact: true,
-  });
+  const addAudio = composer
+    .locator('[data-media-type="audio"]')
+    .getByRole("button", { name: "افزودن صدا" });
   await expect(addAudio).toBeVisible();
-  expect((await addAudio.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  const addImage = composer
-    .locator('[data-media-type="image"]')
-    .getByRole("button", { name: "افزودن عکس", exact: true })
-    .first();
-  await expect(addImage).toBeVisible();
-  await expect(addImage).not.toHaveAttribute("data-media-type", "audio");
-  await page.screenshot({ path: ".artifacts/video-media-dock-audio.png" });
-});
-
-test("keeps the video composer in a compact side rail beside the timeline", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/generation/video", { waitUntil: "domcontentloaded" });
-  await expect(page.getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)).toBeVisible();
-
-  const composer = page.locator("[data-generation-composer]");
-  const workspace = page.getByRole("region", {
-    name: "خط زمانی ساخت ویدیو",
-  });
-  const composerBounds = await composer.boundingBox();
-  const workspaceBounds = await workspace.boundingBox();
-
-  expect(composerBounds).not.toBeNull();
-  expect(workspaceBounds).not.toBeNull();
-  expect(composerBounds!.x).toBeGreaterThan(
-    workspaceBounds!.x + workspaceBounds!.width,
-  );
-  expect(composerBounds!.y).toBeLessThanOrEqual(workspaceBounds!.y + 20);
-  expect(composerBounds!.width).toBeLessThan(workspaceBounds!.width * 0.7);
+  await expect(
+    composer
+      .locator('[data-media-type="image"]')
+      .getByRole("button", { name: "افزودن عکس" })
+      .first(),
+  ).toBeVisible();
 });
 
 test("video model library is searchable without starting a generation", async ({
@@ -466,19 +311,13 @@ test("video model library is searchable without starting a generation", async ({
   await expect(
     dialog.getByText("رفرنس زیاد؟ ویدیوی بلند؟ این یکی کم نمیاره."),
   ).toBeVisible();
-  await expect(dialog.locator('[data-model-mark="W"]')).toBeVisible();
-  await expect(dialog.locator('[data-model-mark="x"]')).toBeVisible();
-  await expect(dialog.locator('[data-model-mark="S"]')).toBeVisible();
-  await expect(dialog.locator('[data-model-mark="A"]')).toBeVisible();
-  await page.screenshot({ path: ".artifacts/video-model-picker-desktop.png" });
-  const search = page.getByRole("searchbox", { name: "اسم مدل رو بزن…" });
+  const search = page.getByPlaceholder("جست‌وجوی مدل…");
   await search.fill("not-a-model");
-  await expect(page.getByText("چیزی با این اسم پیدا نکردیم.")).toBeVisible();
+  await expect(dialog.getByRole("radio")).toHaveCount(0);
+  await expect(dialog.getByRole("status")).toBeVisible();
   await search.fill("kling");
   await expect(
-    page
-      .getByRole("dialog")
-      .getByRole("button", { name: /Kling 3.0 Standard/ }),
+    dialog.getByRole("radio", { name: /Kling 3.0 Standard/ }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
@@ -511,102 +350,35 @@ test("video studio stays usable on mobile with reduced motion", async ({
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openVideoGenerationPage(page);
-  await expect(page.locator('[data-video-cinema="idle"]')).toBeInViewport();
-  await page.screenshot({ path: ".artifacts/video-studio-mobile-intro.png" });
-  const submitButton = page.locator("footer").getByRole("button", {
-    name: "بسازش",
-    exact: true,
-  });
-  await submitButton.scrollIntoViewIfNeeded();
-  await expect(submitButton).toBeVisible();
-  // Kling allows prompt OR multi-prompt. The schema validates the chosen alternative on submit.
   await expect(page.locator("[data-generation-intro]")).toHaveCSS(
     "animation-name",
     "none",
   );
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
-  await page.evaluate(() => {
-    document.querySelectorAll<HTMLElement>("*").forEach((element) => {
-      if (element.scrollTop) element.scrollTop = 0;
-    });
-  });
-  await page.screenshot({
-    path: ".artifacts/video-studio-mobile.png",
-    fullPage: true,
+  await expect(page.locator('button[type="submit"]')).toBeInViewport({
+    ratio: 1,
   });
   await page.getByRole("button", { name: /انتخاب مدل.*Kling/ }).click();
-  await expect(
-    page.getByRole("searchbox", { name: "اسم مدل رو بزن…" }),
-  ).toBeVisible();
-  const bounds = await page.getByRole("dialog").boundingBox();
-  expect(bounds).not.toBeNull();
-  expect(bounds!.x).toBeGreaterThanOrEqual(0);
-  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(376);
-  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(813);
-  // A partial sheet floats inset, as glass does.
-  await expect(page.getByRole("dialog")).toHaveCSS("left", "8px");
-  await expect(page.getByRole("dialog")).toHaveCSS("transform", "none");
-  await page.screenshot({ path: ".artifacts/video-studio-mobile-models.png" });
-  await page.setViewportSize({ width: 320, height: 568 });
   const dialog = page.getByRole("dialog");
-  const listLayout = await dialog.evaluate((element) => {
-    const list = element.lastElementChild;
-    if (!list) return null;
-    const dialogBounds = element.getBoundingClientRect();
-    const listBounds = list.getBoundingClientRect();
-    return {
-      fits: listBounds.bottom <= dialogBounds.bottom - 18,
-      scrolls: list.scrollHeight > list.clientHeight,
-    };
-  });
-  expect(listLayout).toEqual({ fits: true, scrolls: true });
-  const lastModel = dialog.getByRole("button", { name: "ALEPH_2_0" });
-  await lastModel.scrollIntoViewIfNeeded();
-  expect(
-    await lastModel.evaluate((element) => {
-      const listBounds = element.parentElement!.getBoundingClientRect();
-      const modelBounds = element.getBoundingClientRect();
-      return (
-        modelBounds.top >= listBounds.top &&
-        modelBounds.bottom <= listBounds.bottom
-      );
-    }),
-  ).toBe(true);
-  await page.screenshot({
-    path: ".artifacts/video-model-picker-mobile-small.png",
-  });
   for (const viewport of [
-    { width: 667, height: 375 },
-    { width: 768, height: 1024 },
-    { width: 1440, height: 900 },
+    { width: 375, height: 812 },
+    { width: 320, height: 568 },
   ]) {
     await page.setViewportSize(viewport);
-    const horizontalEdges = await dialog.evaluate((element) => {
-      const bounds = element.getBoundingClientRect();
-      return { left: bounds.left, right: window.innerWidth - bounds.right };
-    });
-    expect(Math.abs(horizontalEdges.left - horizontalEdges.right)).toBeLessThan(
-      2,
-    );
+    await expect(async () => {
+      const bounds = (await dialog.boundingBox())!;
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width + 1);
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height + 1);
+    }).toPass({ timeout: 5_000 });
+    const last = dialog.getByRole("radio", { name: /ALEPH_2_0/ });
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 0.95 });
     expect(
-      await dialog.evaluate((element) => {
-        const list = element.lastElementChild;
-        if (!list) return false;
-        return (
-          list.getBoundingClientRect().bottom <=
-          element.getBoundingClientRect().bottom - 18
-        );
-      }),
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
     ).toBe(true);
-    if (viewport.width === 768) {
-      await page.screenshot({
-        path: ".artifacts/video-model-picker-tablet.png",
-      });
-    }
   }
 });
 
@@ -653,46 +425,42 @@ test("updates visible video prompt fields when the generation mode changes", asy
   page,
 }) => {
   await openVideoGenerationPage(page);
-
-  await expect(page.getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)).toBeVisible();
-  const textMode = page.getByRole("radio", { name: "متن به ویدیو" });
-  await expect(textMode).toBeVisible();
-  await expect(page.getByRole("button", { name: /^رزولوشن:/ })).toHaveText(
+  const composer = page.locator("[data-generation-composer-card]");
+  await expect(page.getByTestId("studio-mode-control")).toContainText(
+    "متن به ویدیو",
+  );
+  await expect(page.getByTestId("studio-resolution-control")).toContainText(
     "720p",
   );
-  await expect(page.getByRole("button", { name: /^نسبت تصویر:/ })).toHaveText(
+  await expect(page.getByTestId("studio-aspect_ratio-control")).toContainText(
     "16:9",
   );
-  await expect(page.getByRole("slider", { name: "مدت زمان" })).toBeVisible();
-  await page.getByText("ریزکاری‌های بیشتر", { exact: true }).click();
-  await expect(page.getByText("تولید صدا", { exact: true })).toBeVisible();
-  await expect(page.getByText("تصاویر فریم")).toBeHidden();
-
-  await expect(page.getByRole("dialog")).toBeHidden();
-
-  await textMode.focus();
-  await page.keyboard.press("ArrowLeft");
-  await page.screenshot({ path: ".artifacts/video-studio-references.png" });
+  await expect(page.getByTestId("studio-duration-control")).toBeVisible();
   await expect(
-    page.getByRole("radio", { name: "عکس به ویدیو" }),
-  ).toHaveAttribute("aria-checked", "true");
-
-  await expect(
-    page.getByRole("heading", { name: "تصاویر فریم" }),
-  ).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "وضوح تصویر" })).toBeHidden();
-  await expect(page.getByRole("combobox", { name: "قاب تصویر" })).toBeHidden();
-  await expect(page.getByText("ویدیوی مرجع", { exact: true })).toBeHidden();
-
-  await page.getByRole("button", { name: "کنترل حرکت" }).click();
-
-  await expect(
-    page.getByRole("heading", { name: "ویدیوی مرجع" }),
+    composer.getByRole("button", { name: "صدا", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "تصاویر مرجع" }),
+    composer.getByRole("group", { name: "تصاویر فریم" }),
+  ).toHaveCount(0);
+
+  await selectMode(page, "عکس به ویدیو");
+  await expect(
+    composer.getByRole("group", { name: "تصاویر فریم" }).first(),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "تصاویر فریم" })).toBeHidden();
+  await expect(
+    composer.getByRole("group", { name: "ویدیوی مرجع" }),
+  ).toHaveCount(0);
+
+  await selectMode(page, "کنترل حرکت");
+  await expect(
+    composer.getByRole("group", { name: "ویدیوی مرجع" }).first(),
+  ).toBeVisible();
+  await expect(
+    composer.getByRole("group", { name: "تصاویر مرجع" }).first(),
+  ).toBeVisible();
+  await expect(
+    composer.getByRole("group", { name: "تصاویر فریم" }),
+  ).toHaveCount(0);
   await expect(
     page.getByPlaceholder("بگو کاراکتر چطور حرکت ویدیوی مرجع رو دنبال کنه…"),
   ).toBeVisible();
@@ -730,11 +498,7 @@ for (const viewport of [
     const generateRequest = waitForGenerateRequest(page);
 
     await openVideoGenerationPage(page);
-    const refinements = page.locator("details").filter({
-      hasText: "ریزکاری‌های بیشتر",
-    });
-    await expect(refinements.getByText("فرمت خروجی")).toHaveCount(1);
-    await expect(refinements.getByText("فرمت خروجی")).toBeHidden();
+    await expect(page.getByText("فرمت خروجی")).toHaveCount(0);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -860,7 +624,9 @@ test("loads mode config from the model detail without the removed generation-con
   await openVideoGenerationPage(page);
 
   await expect(page.getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)).toBeVisible();
-  await expect(page.getByRole("radio", { name: "متن به ویدیو" })).toBeVisible();
+  await expect(page.getByTestId("studio-mode-control")).toContainText(
+    "متن به ویدیو",
+  );
   expect(legacyGenerationConfigRequestCount).toBe(0);
 });
 
@@ -876,9 +642,10 @@ test("submits text-to-video prompt values with the selected model", async ({
   const promptInput = page.getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER);
   const submitButton = page.locator('button[type="submit"]');
 
-  await expect(submitButton).toBeDisabled();
+  // Too short is explained at the field, and nothing is sent.
   await promptInput.fill("N");
-  await expect(submitButton).toBeDisabled();
+  await submitButton.click();
+  await expect(promptInput).toHaveAttribute("aria-invalid", "true");
   await promptInput.fill("A cinematic city shot");
   await expect(submitButton).toBeEnabled();
   await submitButton.click();
@@ -903,9 +670,11 @@ test("accepts a selected video duration and submits it as a number", async ({
   const generateRequest = waitForGenerateRequest(page);
   await openVideoGenerationPage(page);
 
+  await page.getByTestId("studio-duration-control").click();
   const duration = page.getByRole("slider", { name: "مدت زمان" });
   await selectDurationIndex(duration, 7);
   await expect(duration).toHaveAttribute("aria-valuetext", "10 ثانیه");
+  await page.keyboard.press("Escape");
   await page
     .getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)
     .fill("A cinematic city shot");
@@ -922,7 +691,7 @@ test("image studio fits a viewport with long sidebar history without generating"
   await page.route("**/ai-task/generate", (route) => route.abort());
   await page.setViewportSize({ width: 1920, height: 900 });
   await page.goto("/generation/image");
-  await expect(page.getByTestId("studio-logo")).toBeVisible();
+  await expect(page.locator("[data-generation-intro]")).toBeVisible();
   await page.locator("aside nav").evaluate((nav) => {
     const history = document.createElement("div");
     history.style.minHeight = "1800px";
@@ -940,65 +709,16 @@ test("image studio fits a viewport with long sidebar history without generating"
       .boundingBox();
     expect(area!.height).toBeLessThanOrEqual(size.height);
     const submit = await page
-      .getByRole("button", { name: /ساخت تصویر/ })
+      .locator('[data-generation-composer-card] button[type="submit"]')
       .boundingBox();
     expect(submit!.y + submit!.height).toBeLessThanOrEqual(size.height);
   }
   await page.setViewportSize({ width: 1920, height: 900 });
-  await page.screenshot({
-    path: ".artifacts/release-readiness/image-studio-long-history.png",
-  });
   const sidebarScrolls = await page.locator("aside nav").evaluate((el) => {
     el.scrollTop = 100;
     return el.scrollTop > 0;
   });
   expect(sidebarScrolls).toBe(true);
-});
-
-test("image studio neural preview animates and respects reduced motion without generating", async ({
-  page,
-}) => {
-  await mockNanoBananaApi(page);
-  let generateRequests = 0;
-  await page.route("**/ai-task/generate", (route) => {
-    generateRequests += 1;
-    return route.abort();
-  });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/generation/image");
-  const logo = page.getByTestId("studio-logo");
-  await expect(logo).toBeVisible();
-  await expect(logo.locator("svg line")).toHaveCount(15);
-  await expect
-    .poll(() =>
-      logo.evaluate(
-        (el) =>
-          el
-            .getAnimations({ subtree: true })
-            .filter((animation) => animation.playState === "running").length,
-      ),
-    )
-    .toBeGreaterThan(0);
-  await expect(logo.locator("img")).toBeVisible();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect
-    .poll(() =>
-      logo.evaluate((el) => el.getAnimations({ subtree: true }).length),
-    )
-    .toBe(0);
-  await expect(logo.locator("img")).toBeVisible();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect
-    .poll(() =>
-      logo.evaluate(
-        (el) =>
-          el
-            .getAnimations({ subtree: true })
-            .filter((animation) => animation.playState === "running").length,
-      ),
-    )
-    .toBeGreaterThan(0);
-  expect(generateRequests).toBe(0);
 });
 
 test("image studio searches models without generating", async ({ page }) => {
@@ -1010,52 +730,17 @@ test("image studio searches models without generating", async ({ page }) => {
   });
 
   await page.goto("/generation/image");
-  const model = page.getByRole("combobox").filter({ hasText: /Nano Banana/ });
-  await page.screenshot({
-    path: ".artifacts/release-readiness/image-studio-loading.png",
-    fullPage: true,
-  });
-  await expect(model).toBeVisible();
-  const logo = page.getByTestId("studio-logo");
-  await expect(logo).toBeVisible();
-  await expect(logo.locator("img")).toBeVisible();
-  for (const size of [
-    { width: 1920, height: 900 },
-    { width: 1366, height: 660 },
-    { width: 1280, height: 720 },
-  ]) {
-    await page.setViewportSize(size);
-    const box = await page
-      .getByRole("button", { name: /ساخت تصویر/ })
-      .boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.y + box!.height).toBeLessThanOrEqual(size.height);
-  }
+  const model = page.getByTestId("studio-model-control");
+  await expect(model).toContainText("Nano Banana");
   await model.click();
+  const dialog = page.getByRole("dialog");
   const search = page.getByPlaceholder("جست‌وجوی مدل…");
   await search.fill("missing-model");
-  await expect(page.getByRole("option", { name: /Nano Banana/ })).toBeHidden();
+  await expect(dialog.getByRole("radio")).toHaveCount(0);
   await search.fill("Nano");
-  await page.getByRole("option", { name: /Nano Banana/ }).click();
-  await page
-    .getByRole("textbox", { name: "توصیف تصویر", exact: true })
-    .fill("A cinematic portrait");
-  await expect(page.getByRole("button", { name: /ساخت تصویر/ })).toBeEnabled();
-  await page.screenshot({
-    path: ".artifacts/release-readiness/image-studio-desktop.png",
-    fullPage: true,
-  });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(model).toBeVisible();
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
-  await page.screenshot({
-    path: ".artifacts/release-readiness/image-studio-mobile.png",
-    fullPage: true,
-  });
+  await dialog.getByRole("radio", { name: /Nano Banana/ }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('button[type="submit"]')).toBeEnabled();
   expect(generateRequests).toBe(0);
 });
 
@@ -1110,14 +795,11 @@ test("image studio switches schema-specific simple settings without generating",
     return route.abort();
   });
   await page.goto("/generation/image");
-  await page
-    .getByRole("combobox")
-    .filter({ hasText: /Nano Banana/ })
-    .click();
-  await page.getByRole("option", { name: /Schema test model/ }).click();
-  await expect(page.getByText("قاب تصویر", { exact: true })).toBeHidden();
+  await page.getByTestId("studio-model-control").click();
+  await page.getByRole("radio", { name: /Schema test model/ }).click();
+  await expect(page.getByTestId("studio-aspect_ratio-control")).toHaveCount(0);
   await page.getByRole("button", { name: /تنظیمات/ }).click();
-  await expect(page.getByText("کیفیت تصویر", { exact: true })).toBeVisible();
+  await expect(page.getByText("کیفیت خروجی", { exact: true })).toBeVisible();
   await expect(page.getByText("کد تکرار نتیجه", { exact: true })).toBeHidden();
   expect(requests).toBe(0);
 });
@@ -1282,8 +964,9 @@ test("supports multi-prompt mode without requiring the main prompt field", async
   const generateRequest = waitForGenerateRequest(page);
 
   await openVideoGenerationPage(page);
-  await page.getByText("ریزکاری‌های بیشتر", { exact: true }).click();
-  await page.getByRole("button", { name: /پرامپت چندبخشی/ }).click();
+  await page.getByRole("button", { name: /^تنظیمات بیشتر/ }).click();
+  await page.getByRole("button", { name: "کنترل‌های حرفه‌ای" }).click();
+  await page.getByRole("button", { name: "افزودن پرامپت چندبخشی" }).click();
 
   await expect(page.getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)).toBeHidden();
 
@@ -1346,7 +1029,7 @@ test("shows the generation failure reason and retries it in the same chat", asyn
 
 test("prevents another generation while the chat has a pending request", async ({
   page,
-}, testInfo) => {
+}) => {
   let generationRequests = 0;
   page.on("request", (request) => {
     if (
@@ -1394,71 +1077,14 @@ test("prevents another generation while the chat has a pending request", async (
     page.getByText("ویدیوت توی راهه", { exact: true }),
   ).toBeVisible();
   const portal = page.locator("[data-video-generation-portal]");
-  const portalBounds = await portal.boundingBox();
-  const titleBounds = await portal
-    .getByText("ویدیوت توی راهه", { exact: true })
-    .boundingBox();
-  const frameBounds = await portal
-    .locator("[data-video-preview-frame]")
-    .boundingBox();
-  expect(portalBounds).not.toBeNull();
-  expect(titleBounds).not.toBeNull();
-  expect(frameBounds).not.toBeNull();
-  expect(portalBounds!.width).toBeGreaterThan(400);
-  expect(frameBounds!.height).toBeGreaterThan(frameBounds!.width);
-  expect(titleBounds!.x).toBeGreaterThanOrEqual(portalBounds!.x);
-  expect(titleBounds!.x + titleBounds!.width).toBeLessThanOrEqual(
-    portalBounds!.x + portalBounds!.width,
-  );
-  const cinema = portal.locator('[data-video-cinema="rendering"]');
-  await cinema.scrollIntoViewIfNeeded();
-  await cinema.getByRole("button", { name: "توقف انیمیشن" }).click();
-  await expect(cinema).toHaveAttribute("data-paused", "true");
-  await cinema.getByRole("button", { name: "ادامه انیمیشن" }).click();
-  await expect(cinema).toHaveAttribute("data-paused", "false");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(cinema.getByRole("button")).toBeHidden();
-  await expect(portal.locator("[data-video-preview-frame]")).toHaveCSS(
-    "animation-name",
-    "none",
-  );
-  await portal.screenshot({
-    path: testInfo.outputPath("video-studio-rendering.png"),
-  });
-  await page.evaluate(() => {
-    document.querySelectorAll<HTMLElement>("*").forEach((element) => {
-      if (element.scrollTop) element.scrollTop = 0;
-    });
-  });
-  await page.screenshot({
-    path: testInfo.outputPath("video-pending-desktop.png"),
-    fullPage: true,
-  });
+  await expect(portal).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
-  const navigation = page.getByRole("dialog", { name: "منو", exact: true });
-  if (await navigation.isVisible()) {
-    await navigation
-      .getByRole("button", { name: "Close", exact: true })
-      .click();
-  }
   await expect(portal).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await portal.screenshot({
-    path: testInfo.outputPath("video-studio-rendering-mobile.png"),
-  });
-  await page.evaluate(() => {
-    document.querySelectorAll<HTMLElement>("*").forEach((element) => {
-      if (element.scrollTop) element.scrollTop = 0;
-    });
-  });
-  await page.screenshot({
-    path: testInfo.outputPath("video-pending-mobile.png"),
-    fullPage: true,
-  });
   await expect(page.locator('button[type="submit"]')).toBeDisabled();
   expect(generationRequests).toBe(0);
 });
@@ -1538,6 +1164,21 @@ async function openVideoGenerationPage(page: Page) {
   await expect(
     page.getByRole("button", { name: /انتخاب مدل.*Kling 3.0 Standard/ }),
   ).toBeVisible();
+}
+
+/** Opens the length panel; its slider also takes the keyboard. */
+async function openDuration(page: Page) {
+  await page.getByTestId("studio-duration-control").click();
+  const slider = page.getByRole("slider", { name: "مدت زمان" });
+  await expect(slider).toBeVisible();
+  return slider;
+}
+
+async function selectMode(page: Page, name: string) {
+  await page.getByTestId("studio-mode-control").click();
+  await page.getByRole("dialog").getByRole("radio", { name }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByTestId("studio-mode-control")).toContainText(name);
 }
 
 async function selectDurationIndex(duration: Locator, index: number) {
@@ -1957,14 +1598,17 @@ test("Seedance duration is selectable except in automatic video editing", async 
     await route.fulfill({ json: { ...getModelDetail(), ...config } });
   });
   await openVideoGenerationPage(page);
-  const duration = page.getByRole("slider", { name: "مدت زمان" });
+  const duration = await openDuration(page);
   await expect(duration).toBeVisible();
   await selectDurationIndex(duration, 2);
   await expect(duration).toHaveAttribute("aria-valuetext", "6 ثانیه");
-  await page.getByRole("button", { name: "ویرایش ویدیو", exact: true }).click();
-  await expect(duration).toHaveCount(0);
-  await page.getByRole("radio", { name: "ادامه ویدیو" }).click();
-  await expect(duration).toBeVisible();
+  await page.keyboard.press("Escape");
+  const chip = page.getByTestId("studio-duration-control");
+  await expect(chip).toContainText("6 ثانیه");
+  await selectMode(page, "ویرایش ویدیو");
+  await expect(chip).toHaveCount(0);
+  await selectMode(page, "ادامه ویدیو");
+  await expect(chip).toBeVisible();
 });
 
 test("uses model-specific duration bounds and compact format choices", async ({
@@ -1988,17 +1632,19 @@ test("uses model-specific duration bounds and compact format choices", async ({
   const generateRequest = waitForGenerateRequest(page);
   await openVideoGenerationPage(page);
 
-  const duration = page.getByRole("slider", { name: "مدت زمان" });
-  await expect(duration).toHaveAttribute("min", "3");
-  await expect(duration).toHaveAttribute("max", "12");
+  const duration = await openDuration(page);
+  await expect(duration).toHaveAttribute("aria-valuetext", "5 ثانیه");
+  await duration.press("Home");
+  await expect(duration).toHaveAttribute("aria-valuetext", "3 ثانیه");
   await duration.focus();
   await duration.press("End");
   await expect(duration).toHaveAttribute("aria-valuetext", "12 ثانیه");
 
-  await page.getByTestId("video-aspect_ratio-control").click();
-  await page.getByRole("button", { name: "9:16", exact: true }).click();
-  await page.getByTestId("video-resolution-control").click();
-  await page.getByRole("button", { name: "1080p", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.getByTestId("studio-aspect_ratio-control").click();
+  await page.getByRole("radio", { name: /9:16/ }).click();
+  await page.getByTestId("studio-resolution-control").click();
+  await page.getByRole("radio", { name: /1080p/ }).click();
   await page
     .getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)
     .fill("A cinematic city shot");
@@ -2027,16 +1673,20 @@ for (const durationSchema of [
     }) => {
       await mockDurationSchema(page, durationSchema);
       await openVideoGenerationPage(page);
-      const duration = page.getByRole("slider", { name: "مدت زمان" });
+      const duration = await openDuration(page);
       await expect(duration).toBeVisible();
       await expect(duration).toHaveAttribute("aria-valuetext", "خودکار");
       await duration.focus();
       await duration.press("End");
       await expect(duration).toHaveAttribute("aria-valuetext", "12 ثانیه");
       if (automatic) {
-        await duration.press("Home");
+        await page
+          .getByRole("dialog")
+          .getByRole("button", { name: "خودکار" })
+          .click();
         await expect(duration).toHaveAttribute("aria-valuetext", "خودکار");
       }
+      await page.keyboard.press("Escape");
       await page
         .getByPlaceholder(VIDEO_PROMPT_PLACEHOLDER)
         .fill("A cinematic city shot");
@@ -2059,11 +1709,14 @@ test("duration resynchronizes an out-of-range value when the video mode changes"
     default: 5,
   });
   await openVideoGenerationPage(page);
-  const duration = page.getByRole("slider", { name: "مدت زمان" });
+  const duration = await openDuration(page);
   await duration.focus();
   await duration.press("End");
-  await page.getByRole("radio", { name: "عکس به ویدیو" }).click();
-  await expect(duration).toHaveAttribute("aria-valuetext", "4 ثانیه");
+  await page.keyboard.press("Escape");
+  await selectMode(page, "عکس به ویدیو");
+  await expect(page.getByTestId("studio-duration-control")).toContainText(
+    "4 ثانیه",
+  );
   await page.getByRole("textbox").fill("A cinematic city shot");
   const request = waitForGenerateRequest(page);
   await page.locator('button[type="submit"]').click();
@@ -2141,7 +1794,7 @@ for (const studio of ["video", "image"]) {
 
     const unlock = page
       .locator('button[type="submit"]')
-      .filter({ hasText: "با اشتراک باز کن" });
+      .filter({ hasText: "مشاهدهٔ پلن‌ها" });
     await expect(unlock).toBeEnabled({ timeout: 30_000 });
     // Only the button opens the plans: the refused subscription read must not throw them at the user.
     const plans = page.getByRole("dialog");

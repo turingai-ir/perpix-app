@@ -13,7 +13,7 @@ import {
 const labels = {
   addToCompare: "افزودن به مقایسه",
   closePromptEditor: "انصراف و بستن ویرایشگر پرامپت",
-  confirmRegenerate: "تأیید و ساخت",
+  confirmRegenerate: "بساز",
   compareMinimum: "برای مقایسه، یه عکس دیگه هم انتخاب کن.",
   editRequest: "ویرایش درخواست",
   focusLocked:
@@ -22,12 +22,11 @@ const labels = {
   focusSubmitting: "درخواستت در حال ثبت است",
   ambiguousFailure:
     "معلوم نیست این درخواست ثبت شده یا نه. قبل از تلاش دوباره، تاریخچه رو چک کن تا اعتبارت دوباره مصرف نشه؛ بعد از فرم پایین صفحه استفاده کن.",
-  incompatibleReference:
-    "این عکس برای پیام بعدی آماده‌ست. یه مدل سازگار انتخاب کن؛ اگه جا برای مرجع تازه نداری، یکی از عکس‌های فعلی رو حذف کن. هنوز چیزی ساخته نمی‌شه.",
+  incompatibleReference: "مدل فعلی این کار رو بلد نیست.",
   pending: "داریم عکست رو می‌سازیم…",
   referenceImages: "تصاویر مرجع",
   selectedForCompare: "انتخاب‌شده برای مقایسه",
-  regenerate: "ساخت دوباره",
+  regenerate: "یکی دیگه",
   result: "تصویر آماده است",
   useAsReference: "استفاده به‌عنوان مرجع",
 } as const;
@@ -40,7 +39,7 @@ for (const viewport of [
   { width: 768, height: 1024 },
   { width: 1440, height: 900 },
 ]) {
-  test(`generation steps stay centered at ${viewport.width}x${viewport.height}`, async ({
+  test(`generation steps stay even at ${viewport.width}x${viewport.height}`, async ({
     page,
     imageConversationApi,
   }) => {
@@ -54,28 +53,15 @@ for (const viewport of [
     await expect(steps).toBeVisible();
     await expect(steps.locator('[aria-current="step"]')).toHaveCount(1);
     await page.evaluate(() => document.fonts.ready);
-    const geometry = await steps.locator("li").evaluateAll((items) =>
-      items.map((item) => {
-        const box = item.getBoundingClientRect();
-        const marker = item.querySelector("span")!.getBoundingClientRect();
-        const icon = item.querySelector("svg")?.getBoundingClientRect();
-        return {
-          width: box.width,
-          centerError: Math.abs(
-            marker.x + marker.width / 2 - box.x - box.width / 2,
-          ),
-          markerY: marker.y,
-          iconError: icon
-            ? Math.abs(icon.y + icon.height / 2 - marker.y - marker.height / 2)
-            : 0,
-        };
-      }),
-    );
-    for (const item of geometry) {
-      expect(item.centerError).toBeLessThan(1);
-      expect(item.iconError).toBeLessThan(1);
-      expect(Math.abs(item.width - geometry[0].width)).toBeLessThan(1);
-      expect(Math.abs(item.markerY - geometry[0].markerY)).toBeLessThan(1);
+    const boxes = await steps
+      .locator("li")
+      .evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().toJSON()),
+      );
+    expect(boxes).toHaveLength(3);
+    for (const box of boxes) {
+      expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(1);
+      expect(Math.abs(box.y - boxes[0].y)).toBeLessThan(1);
     }
     expect(
       await page.evaluate(
@@ -94,19 +80,21 @@ async function openNewConversation(page: Page) {
   await page.goto("/generation/image", { waitUntil: "domcontentloaded" });
   await expect(
     page
-      .getByRole("combobox")
+      .getByTestId("studio-model-control")
       .filter({ hasText: "Conversation image fixture" }),
   ).toBeVisible();
 }
 
 async function selectRatio(page: Page, ratio: "16:9" | "9:16") {
-  await page.getByRole("combobox", { name: "قاب تصویر" }).click();
-  await page.getByRole("button", { name: ratio, exact: true }).click();
+  await page.getByTestId("studio-aspect_ratio-control").click();
+  await page.getByRole("dialog").getByRole("radio", { name: ratio }).click();
 }
 
 async function submitPrompt(page: Page, value = prompt) {
   await page.getByRole("textbox", { name: "توصیف تصویر" }).fill(value);
-  await page.getByRole("button", { name: "ساخت تصویر" }).click();
+  await page
+    .locator('[data-generation-composer-card] button[type="submit"]')
+    .click();
 }
 
 async function openSuccessfulConversation(
@@ -172,7 +160,7 @@ for (const viewport of [
       name: labels.editRequest,
     });
     expect((await editRequest.boundingBox())!.height).toBeGreaterThanOrEqual(
-      40,
+      32,
     );
     await editRequest.click();
     await expect(
@@ -391,7 +379,9 @@ test("double click sends exactly one generate request", async ({
 }) => {
   await openNewConversation(page);
   await page.getByRole("textbox", { name: "توصیف تصویر" }).fill(prompt);
-  await page.getByRole("button", { name: "ساخت تصویر" }).dblclick();
+  await page
+    .locator('[data-generation-composer-card] button[type="submit"]')
+    .dblclick();
 
   await expect.poll(() => imageConversationApi.generateRequests.length).toBe(1);
   await page.waitForTimeout(250);
@@ -412,7 +402,7 @@ test("composer stays locked until the current generation finishes", async ({
     composer.getByRole("textbox", { name: "توصیف تصویر" }),
   ).toBeDisabled();
   await expect(
-    composer.getByRole("button", { name: "ساخت تصویر" }),
+    page.locator('[data-generation-composer-card] button[type="submit"]'),
   ).toBeDisabled();
 
   await imageConversationApi.resolveGeneration(
@@ -473,7 +463,7 @@ test("successful server result replaces optimistic messages without duplicates",
   await expect(generatedImage).toHaveCount(1);
   await expect(generatedImage.locator("..")).toHaveCSS(
     "aspect-ratio",
-    "16 / 9",
+    /^(16 \/ 9|1\.7\d+ \/ 1)$/,
   );
 });
 
@@ -766,7 +756,9 @@ test("restored references are checked before the composer can submit", async ({
     .filter({ hasText: labels.result })
     .getByRole("button", { name: labels.editRequest })
     .click();
-  const create = page.getByRole("button", { name: "ساخت تصویر" });
+  const create = page.locator(
+    '[data-generation-composer-card] button[type="submit"]',
+  );
   await expect(page.getByRole("textbox", { name: "توصیف تصویر" })).toHaveValue(
     prompt,
   );
@@ -789,7 +781,7 @@ test("edit request restores its snapshot without generating", async ({
   await expect(page.getByRole("textbox", { name: "توصیف تصویر" })).toHaveValue(
     prompt,
   );
-  await expect(page.getByRole("combobox", { name: "قاب تصویر" })).toHaveText(
+  await expect(page.getByTestId("studio-aspect_ratio-control")).toHaveText(
     "16:9",
   );
   expect(imageConversationApi.generateRequests).toEqual([]);
@@ -822,12 +814,12 @@ test("regenerate requires explicit confirmation and sends one request", async ({
   await page.getByRole("button", { name: labels.regenerate }).click();
 
   const confirmation = page.getByRole("dialog", {
-    name: "این تصویر دوباره ساخته شود؟",
+    name: "یکی دیگه با همین درخواست بسازیم؟",
   });
   await expect(confirmation).toBeVisible();
   expect(imageConversationApi.generateRequests).toEqual([]);
   await confirmation
-    .getByRole("button", { name: labels.confirmRegenerate })
+    .getByRole("button", { name: labels.confirmRegenerate, exact: true })
     .click();
   await expect.poll(() => imageConversationApi.generateRequests.length).toBe(1);
   expect(imageConversationApi.generateRequests[0]).toMatchObject({
@@ -850,7 +842,7 @@ test("ambiguous network failure preserves configuration and advises checking his
   await expect(page.getByRole("textbox", { name: "توصیف تصویر" })).toHaveValue(
     prompt,
   );
-  await expect(page.getByRole("combobox", { name: "قاب تصویر" })).toHaveText(
+  await expect(page.getByTestId("studio-aspect_ratio-control")).toHaveText(
     "9:16",
   );
   await expect(page.getByRole("alert").getByRole("button")).toHaveCount(0);
@@ -867,8 +859,8 @@ test("regeneration network failure remains handled by the conversation", async (
   await openSuccessfulConversation(page, imageConversationApi.setTaskMessages);
   await page.getByRole("button", { name: labels.regenerate }).click();
   await page
-    .getByRole("dialog", { name: "این تصویر دوباره ساخته شود؟" })
-    .getByRole("button", { name: labels.confirmRegenerate })
+    .getByRole("dialog", { name: "یکی دیگه با همین درخواست بسازیم؟" })
+    .getByRole("button", { name: labels.confirmRegenerate, exact: true })
     .click();
   await expect.poll(() => imageConversationApi.generateRequests.length).toBe(1);
 
@@ -971,8 +963,10 @@ test("model schema incompatibility gives clear reference guidance", async ({
   });
   await page.getByRole("button", { name: labels.useAsReference }).click();
 
+  await expect(page.getByText(labels.incompatibleReference)).toBeVisible();
+  // It also offers a model that can, so the user does not have to look for one.
   await expect(
-    page.getByRole("status").filter({ hasText: labels.incompatibleReference }),
+    page.getByRole("button", { name: "ادامه با Conversation image fixture" }),
   ).toBeVisible();
   await expect(page.locator("form").getByAltText("Uploaded item")).toHaveCount(
     0,

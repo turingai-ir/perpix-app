@@ -37,7 +37,9 @@ for (const scenario of [
     );
     await page.goto("/generation/image", { waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("combobox").filter({ hasText: "Nano Banana" }),
+      page
+        .getByTestId("studio-model-control")
+        .filter({ hasText: "Nano Banana" }),
     ).toBeVisible();
     await page.route("**/api/v1/user/subscription/active**", (route) =>
       route.fulfill({

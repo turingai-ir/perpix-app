@@ -5,7 +5,6 @@ import type {
 } from "@/features/dynamic-config/hooks/use-dynamic-config-form.ts";
 
 export type DynamicConfigForm = ReturnType<typeof useDynamicConfigForm>;
-export type FieldLayout = "inline" | "stacked";
 export type FieldInputType = FieldMeta["inputType"];
 type DynamicConfigOption = string | number | boolean | null;
 export type DynamicConfigOptions = readonly DynamicConfigOption[];
@@ -16,7 +15,6 @@ export interface DynamicConfigFieldProps {
   fieldName: string;
   hint?: string;
   label: string;
-  layout?: FieldLayout;
   property: JsonSchemaProperty;
 }
 

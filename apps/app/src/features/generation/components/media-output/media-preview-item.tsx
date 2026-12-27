@@ -1,9 +1,5 @@
 import type { FC } from "react";
-import {
-  DownloadIcon,
-  ImageIcon,
-  VideoIcon,
-} from "@animateicons/react/lucide";
+import { DownloadIcon, ImageIcon, VideoIcon } from "@animateicons/react/lucide";
 
 import { buttonVariants } from "@perpix/ui/components/button";
 import {
@@ -13,10 +9,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@perpix/ui/components/dialog";
-import { Skeleton } from "@perpix/ui/components/skeleton";
+import { MediaFrame } from "@perpix/ui/components/media-frame";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { useAppTranslate } from "@/shared/hooks";
-import { cn } from "@/shared/lib/utils";
+import { cn } from "@perpix/ui/lib/utils";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { MediaUnavailableState } from "./media-unavailable-state";
 import { useMediaPreview } from "../../hooks/use-media-preview";
@@ -75,13 +71,15 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
           mediaType: mediaLabel,
           index: (index ?? 0) + 1,
         });
+  let frameStatus: "ready" | "loading" | "empty" | "error" = "ready";
+  if (!mediaUrl) frameStatus = isPreviewLoading ? "loading" : "empty";
+  if (isError) frameStatus = isMissing ? "empty" : "error";
+
   return (
     <Dialog>
-      <div
-        className={cn(
-          "flex w-full items-center justify-center overflow-hidden rounded-lg border bg-background",
-          isError && !isMissing && "border-destructive/50 bg-destructive/5",
-        )}
+      <MediaFrame
+        status={frameStatus}
+        className={compact ? "h-full rounded-control" : undefined}
         style={{ aspectRatio }}
       >
         {!isError && mediaUrl ? (
@@ -89,7 +87,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
             render={
               <button
                 type="button"
-                className="group relative h-full w-full cursor-zoom-in overflow-hidden text-start outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="group relative h-full w-full cursor-zoom-in overflow-hidden text-start focus-ring-inset outline-none"
                 aria-label={previewLabel}
               />
             }
@@ -106,7 +104,6 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
               />
             ) : (
               <>
-                {}
                 <video
                   className={cn(
                     "h-full w-full motion-safe:transition-transform motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.02]",
@@ -118,7 +115,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
                   onError={() => markMediaFailed(mediaUrl)}
                 />
                 <span className="absolute inset-0 flex items-center justify-center bg-night/10 text-night-foreground">
-                  <VideoIcon className="h-8 w-8 drop-shadow" />
+                  <VideoIcon className="size-8 drop-shadow" />
                 </span>
               </>
             )}
@@ -140,16 +137,12 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
         {!isPreviewLoading && !isError && !mediaUrl && (
           <EmptyMediaPreview type={type} />
         )}
-
-        {isPreviewLoading && !mediaUrl && (
-          <Skeleton className="h-full w-full overflow-hidden rounded-lg motion-reduce:animate-none" />
-        )}
-      </div>
+      </MediaFrame>
 
       <DialogContent
         size="screen"
         variant="bare"
-        className="flex flex-col gap-3 bg-background/95"
+        className="flex flex-col gap-block bg-background/95"
         closeLabel={t("common.close")}
       >
         <DialogTitle className="sr-only">{mediaLabel}</DialogTitle>
@@ -167,7 +160,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
             />
           ) : type === "image" ? (
             <img
-              className="max-h-full max-w-full rounded-lg object-contain"
+              className="max-h-full max-w-full rounded-control object-contain"
               src={mediaUrl}
               alt={alt ?? `${mediaLabel} ${(index ?? 0) + 1}`}
               onError={() => markMediaFailed(mediaUrl)}
@@ -175,7 +168,7 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
           ) : (
             // oxlint-disable-next-line jsx-a11y/media-has-caption
             <video
-              className="max-h-full max-w-full rounded-lg"
+              className="max-h-full max-w-full rounded-control"
               src={mediaUrl}
               controls
               autoPlay
@@ -194,11 +187,8 @@ export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
               {...iconAnimationProps(!downloadUrl || isDownloading)}
               className={cn(
                 buttonVariants({ variant: "tinted", size: "lg" }),
-                "h-touch px-5 text-base",
-                cn(
-                  (!downloadUrl || isDownloading) &&
-                    "pointer-events-none opacity-50",
-                ),
+                (!downloadUrl || isDownloading) &&
+                  "pointer-events-none opacity-50",
               )}
             >
               <DownloadIcon aria-hidden="true" />
@@ -216,7 +206,7 @@ const EmptyMediaPreview: FC<{ type: MediaType }> = ({ type }) => {
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground">
-      <Icon className="h-6 w-6 opacity-40" />
+      <Icon className="size-6 opacity-40" />
     </div>
   );
 };

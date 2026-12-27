@@ -46,7 +46,7 @@ export function VideoOutputDialog({
   return (
     <DialogContent
       size="xl"
-      className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
+      className="flex flex-col gap-0 overflow-hidden p-0"
     >
       <VideoOutputHeader className="shrink-0">
         <DialogTitle>{label}</DialogTitle>
@@ -54,9 +54,8 @@ export function VideoOutputDialog({
           render={
             <Button
               type="button"
-              variant="ghost"
+              variant="plain"
               size="icon"
-              className="min-h-touch min-w-touch"
               aria-label={t("pages.generation.video.output.close")}
             />
           }
@@ -99,7 +98,7 @@ export function VideoOutputDialog({
           <Button
             variant="tinted"
             type="button"
-            className="min-h-touch shrink-0 gap-2 self-center"
+            className="shrink-0"
             disabled={!downloadUrl}
             onClick={onDownload}
           >

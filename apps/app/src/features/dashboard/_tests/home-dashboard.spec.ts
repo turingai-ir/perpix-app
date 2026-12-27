@@ -332,16 +332,15 @@ test("turns video generation into an immersive persistent workspace", async ({
   });
 
   await page.goto("http://localhost:5173/generation/video");
-  await expect(page.locator('[data-video-cinema="idle"]')).toBeVisible();
+  await expect(page.locator("[data-generation-intro]")).toBeVisible();
   const composer = page.locator("[data-generation-composer]");
   await expect(composer).toBeInViewport();
 
   await page.locator("textarea").fill("حرکت آرام دوربین به سمت یک شهر در مه");
-  await composer.getByRole("button", { name: "بسازش", exact: true }).click();
+  await composer.locator('button[type="submit"]').click();
   await expect(page.locator('[data-message-role="user"]')).toBeVisible();
   const generationPortal = page.locator("[data-video-generation-portal]");
   await expect(generationPortal).toBeVisible();
-  await expect(page.locator('[data-video-cinema="rendering"]')).toBeVisible();
   await expect(composer).toBeInViewport();
 
   // Resizing must target the persisted session after the optimistic turn remounts.
@@ -356,7 +355,6 @@ test("turns video generation into an immersive persistent workspace", async ({
     await page.setViewportSize(viewport);
     await composer.scrollIntoViewIfNeeded();
     await expect(composer).toBeInViewport();
-    // The narrow layout places the composer before the scrollable timeline.
     await generationPortal.scrollIntoViewIfNeeded();
     await expect(generationPortal).toBeInViewport();
     const pageWidth = await page.evaluate(() => ({

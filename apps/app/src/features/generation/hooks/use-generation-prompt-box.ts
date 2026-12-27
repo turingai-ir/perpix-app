@@ -30,6 +30,7 @@ type Input = Pick<
   | "successfulMessageClearKey"
   | "supportedOutputs"
 > & {
+  onShortfall?: Parameters<typeof useGenerationFormSubmit>[0]["onShortfall"];
   validationErrorTitle: string;
   validationFieldErrorMessage: string;
 };
@@ -45,18 +46,23 @@ export function useGenerationPromptBox(input: Input) {
   const restoredDraftRef = useRef(false);
   const draftMode = input.supportedOutputs[0] === "VIDEO" ? "VIDEO" : "IMAGE";
   const { dynamicForm, model } = useGenerationDynamicForm(input);
-  const { estimatedCostUsdmicro, isEstimating, needsMoreInput } =
-    useEstimateTaskCost({
-      dynamicForm,
-      model,
-      taskType: input.supportedOutputs[0],
-    });
+  const {
+    estimatedCostUsdmicro,
+    isEstimating,
+    needsMoreInput,
+    reservedCostUsdmicro,
+  } = useEstimateTaskCost({
+    dynamicForm,
+    model,
+    taskType: input.supportedOutputs[0],
+  });
   const submitState = useGenerationFormSubmit({
     dynamicForm,
-    estimatedCostUsdmicro,
+    reservedCostUsdmicro,
     isLoading: input.isLoading,
     isUploadingMedia,
     model,
+    onShortfall: input.onShortfall,
     onSubmit: async (data, modelUuid) => {
       const previous = lastSubmissionRef.current;
       const submission = { prompt: String(data.prompt ?? "") };
@@ -188,10 +194,12 @@ export function useGenerationPromptBox(input: Input) {
   return {
     advancedFieldNames,
     composerIntentBlocked: composerIntent.isBlocked,
+    composerIntentFull: composerIntent.isFull,
     dynamicForm,
     estimatedCostUsdmicro,
     isEstimating,
     needsMoreInput,
+    reservedCostUsdmicro,
     ...submitState,
     isUploadingMedia,
     model,

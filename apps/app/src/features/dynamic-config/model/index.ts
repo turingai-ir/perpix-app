@@ -19,3 +19,4 @@ export {
   isJsonConfigSchema,
   sanitizeConfigValues,
 } from "./form-schema";
+export { resolveUiFieldMeta } from "./field-meta";

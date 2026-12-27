@@ -44,7 +44,8 @@ const AppLayoutOutlet: FC = () => {
   const sectionKey = pathname.split("/")[1] ?? "";
 
   return (
-    <div className="min-h-0 min-w-0 [view-transition-name:page-content]">
+    // The studio fills the page, so its composer sits at the end even before the first result.
+    <div className="min-h-0 min-w-0 [view-transition-name:page-content] has-[[data-generation-studio]]:row-start-2 has-[[data-generation-studio]]:grid has-[[data-generation-studio]]:grid-cols-[minmax(0,1fr)]">
       <ErrorBoundary key={sectionKey} inline>
         {pendingPath ? (
           <RouteLoadingSkeleton pathname={pendingPath} />

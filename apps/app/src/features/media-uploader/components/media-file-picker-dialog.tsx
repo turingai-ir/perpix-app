@@ -31,7 +31,6 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
     label,
     localItems,
     previewType,
-    presentation = "default",
     selectedIds,
     maxItems,
   } = props;
@@ -63,11 +62,7 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent
-        className={
-          presentation === "video-dock"
-            ? "flex w-[calc(100vw-2rem)] max-w-3xl flex-col overflow-hidden border-night-foreground/15 p-0 sm:max-w-3xl"
-            : "flex w-[calc(100vw-2rem)] max-w-3xl flex-col overflow-hidden p-0 sm:max-w-3xl"
-        }
+        className="flex w-[calc(100vw-2rem)] max-w-3xl flex-col overflow-hidden p-0 sm:max-w-3xl"
         closeLabel={isUploading ? undefined : t("common.close")}
         onPaste={handlePaste}
       >
@@ -102,7 +97,7 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
 
             {localItems.length > 0 && (
               <div className="flex shrink-0 flex-col gap-2">
-                <span className="text-xs font-medium text-muted-foreground">
+                <span className="text-footnote font-medium text-muted-foreground">
                   {t("features.mediaUploader.uploadStatus")}
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -142,7 +137,10 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
 
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-muted/40 p-4">
           {maxItems !== undefined && (
-            <span className="text-xs text-muted-foreground" aria-live="polite">
+            <span
+              className="text-footnote text-muted-foreground"
+              aria-live="polite"
+            >
               {t("features.mediaUploader.composer.count", {
                 count: selectedIds.length + uploadingCount + stagedIds.length,
                 max: maxItems,
@@ -165,12 +163,9 @@ export const MediaFilePickerDialog: FC<MediaFilePickerDialogProps> = (
                 disabled={disabled || isUploading || stagedIds.length === 0}
                 onClick={handleConfirm}
               >
-                {t(
-                  presentation === "video-dock"
-                    ? `features.mediaUploader.videoDock.confirm.${previewType}`
-                    : "features.mediaUploader.composer.confirm",
-                  { count: stagedIds.length },
-                )}
+                {t(`features.mediaUploader.confirm.${previewType}`, {
+                  count: stagedIds.length,
+                })}
               </Button>
             )}
           </div>

@@ -8,10 +8,7 @@ import {
 } from "../../model/field-schema";
 import type { DynamicConfigPropertyFieldProps } from "../../model/field-types";
 import { DynamicConfigArrayField } from "./array-field";
-import {
-  DynamicConfigObjectField,
-  DynamicConfigObjectFields,
-} from "./object-field";
+import { DynamicConfigObjectField } from "./object-field";
 import { DynamicConfigPrimitiveField } from "./primitive-field";
 
 export const DynamicConfigPropertyField: FC<
@@ -23,7 +20,6 @@ export const DynamicConfigPropertyField: FC<
   hint,
   inputType,
   label,
-  layout = "inline",
   optionLabels,
   options,
   property,
@@ -55,7 +51,6 @@ export const DynamicConfigPropertyField: FC<
         options={nestedMeta.options}
         property={nestedMeta.property}
         disabled={disabled}
-        layout="stacked"
       />
     );
   };
@@ -87,15 +82,7 @@ export const DynamicConfigPropertyField: FC<
         label={label}
         property={property}
         disabled={disabled}
-        renderObjectFields={({ fieldName, property }) => (
-          <DynamicConfigObjectFields
-            dynamicForm={dynamicForm}
-            fieldName={fieldName}
-            property={property}
-            disabled={disabled}
-            renderField={renderNestedField}
-          />
-        )}
+        renderField={renderNestedField}
       />
     );
   }
@@ -103,11 +90,9 @@ export const DynamicConfigPropertyField: FC<
   if (resolvedInputType === "object") {
     return (
       <DynamicConfigObjectField
-        dynamicForm={dynamicForm}
         fieldName={fieldName}
         label={label}
         property={property}
-        disabled={disabled}
         renderField={renderNestedField}
       />
     );
@@ -124,7 +109,6 @@ export const DynamicConfigPropertyField: FC<
       options={options}
       property={property}
       disabled={disabled}
-      layout={layout}
     />
   );
 };

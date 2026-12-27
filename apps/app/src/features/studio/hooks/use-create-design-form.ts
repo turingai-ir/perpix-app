@@ -41,6 +41,8 @@ interface UseCreateDesignFormOptions {
   open: boolean;
   pending: boolean;
   defaultTitle: string;
+  /** The video the panel opens with, for a user who comes from its own page. */
+  startVideo?: PickedCreateVideo | null;
   onSubmitEmpty: (design: NewDesign) => void;
   onSubmitVideo: (
     title: string,
@@ -57,6 +59,7 @@ export function useCreateDesignForm({
   open,
   pending,
   defaultTitle,
+  startVideo = null,
   onSubmitEmpty,
   onSubmitVideo,
 }: UseCreateDesignFormOptions) {
@@ -65,7 +68,7 @@ export function useCreateDesignForm({
   const [title, setTitle] = useState(defaultTitle);
   const [titleEdited, setTitleEdited] = useState(false);
   const [pickedVideo, setPickedVideo] = useState<PickedCreateVideo | null>(
-    null,
+    startVideo,
   );
   const [speech, setSpeech] = useState<SpeechOptions>(DEFAULT_SPEECH);
   const { quota } = useTranscriptQuota(open && pickedVideo !== null);
@@ -84,7 +87,7 @@ export function useCreateDesignForm({
       setShowRename(false);
       setTitle(defaultTitle);
       setTitleEdited(false);
-      setPickedVideo(null);
+      setPickedVideo(startVideo);
       setSpeech(DEFAULT_SPEECH);
       setSizeId(FIRST_SIZE.id);
       setCustomWidth(String(FIRST_SIZE.width));

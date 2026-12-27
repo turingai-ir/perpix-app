@@ -2,6 +2,7 @@ import type { UISchemaElement } from "@jsonforms/core";
 
 import {
   isJsonConfigSchema,
+  resolveUiFieldMeta,
   type JsonConfigMeta,
   type JsonConfigSchema,
   type JsonSchemaProperty,
@@ -52,15 +53,23 @@ export function getModelDynamicConfig(model: unknown): ModelDynamicConfig {
   const modeValues = orderedModes.map(({ value }) => value);
   const defaultMode = modeValues[0];
 
-  return {
-    configDefaults: { mode: defaultMode },
-    configMeta: buildConfigMeta(canonicalUiSchema.elements, selector),
-    configSchema: buildCombinedModeSchema(
-      orderedModes,
-      modeValues,
-      defaultMode,
-    ),
-  };
+  const configMeta = buildConfigMeta(canonicalUiSchema.elements, selector);
+  const configSchema = buildCombinedModeSchema(
+    orderedModes,
+    modeValues,
+    defaultMode,
+  );
+  addFileRules(configSchema, configMeta);
+
+  return { configDefaults: { mode: defaultMode }, configMeta, configSchema };
+}
+
+/** The registry says which files a field takes in its UI schema only; whoever reads the properties needs it too. */
+function addFileRules(schema: JsonConfigSchema, meta: JsonConfigMeta | null) {
+  for (const [name, property] of Object.entries(schema.properties)) {
+    const file = resolveUiFieldMeta(meta, name)?.file;
+    if (file) property["x-file"] = file;
+  }
 }
 
 function buildCombinedModeSchema(

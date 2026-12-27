@@ -247,7 +247,10 @@ export const test = base.extend<{ imageConversationApi: ImageConversationApi }>(
         }
 
         if (!["GET", "HEAD", "OPTIONS"].includes(request.method())) {
-          forbiddenMutations.push(`${request.method()} ${path}`);
+          // A production build also reports to the error tracker; that is not the app's API.
+          if (!path.includes("/envelope")) {
+            forbiddenMutations.push(`${request.method()} ${path}`);
+          }
           await route.abort("blockedbyclient");
           return;
         }

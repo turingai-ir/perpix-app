@@ -37,7 +37,7 @@ export const GenerationRulesDialog: FC = () => {
             {t("pages.generation.rules.description")}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 leading-6">
+        <div className="flex flex-col gap-block text-subhead">
           <section>
             <h3 className="font-medium">
               {t("pages.generation.rules.prohibitedContent.title")}
@@ -54,7 +54,7 @@ export const GenerationRulesDialog: FC = () => {
               {t("pages.generation.rules.tokenProcessing.description")}
             </p>
           </section>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
             <LegalLink
               document="terms"
               className="font-medium text-primary underline underline-offset-4"

@@ -23,6 +23,7 @@ interface CreateDesignPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   pending: boolean;
+  startVideo?: PickedCreateVideo | null;
   onSubmitEmpty: (design: NewDesign) => void;
   /** `speech` is how to make its captions right away, or null to open it without them. */
   onSubmitVideo: (
@@ -37,6 +38,7 @@ export function CreateDesignPanel({
   open,
   onOpenChange,
   pending,
+  startVideo,
   onSubmitEmpty,
   onSubmitVideo,
 }: CreateDesignPanelProps) {
@@ -46,6 +48,7 @@ export function CreateDesignPanel({
     open,
     pending,
     defaultTitle,
+    startVideo,
     onSubmitEmpty,
     onSubmitVideo,
   });

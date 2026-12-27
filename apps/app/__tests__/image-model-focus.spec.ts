@@ -9,7 +9,7 @@ const touchViewports = [
 test.beforeEach(async ({ page }) => {
   await page.goto("/generation/image", { waitUntil: "domcontentloaded" });
   await expect(
-    page.getByRole("combobox").filter({ hasText: "Nano Banana" }),
+    page.getByTestId("studio-model-control").filter({ hasText: "Nano Banana" }),
   ).toBeVisible();
 });
 
@@ -21,20 +21,22 @@ for (const { name, width, height } of touchViewports) {
       page,
     }, testInfo) => {
       const trigger = page
-        .getByRole("combobox")
+        .getByTestId("studio-model-control")
         .filter({ hasText: "Nano Banana" });
       await trigger.tap();
-      const popup = page.locator('[data-slot="popover-content"]');
-      const search = popup.locator('[data-slot="command-input"]');
+      const popup = page.getByRole("dialog");
+      const search = popup.getByPlaceholder("جست‌وجوی مدل…");
       await expect(search).toBeVisible();
       await expect(search).not.toBeFocused();
       await expect(popup).toBeFocused();
-      const bounds = await popup.boundingBox();
-      expect(bounds).not.toBeNull();
-      expect(bounds!.x).toBeGreaterThanOrEqual(0);
-      expect(bounds!.y).toBeGreaterThanOrEqual(0);
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
-      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(height + 1);
+      // The sheet slides in, so its place is only final after that.
+      await expect(async () => {
+        const bounds = (await popup.boundingBox())!;
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.y).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(height + 1);
+      }).toPass({ timeout: 5_000 });
       await popup.screenshot({
         path: testInfo.outputPath("model-picker.png"),
         animations: "disabled",
@@ -49,10 +51,12 @@ for (const { name, width, height } of touchViewports) {
       await search.tap();
       await expect(search).toBeFocused();
       await search.fill("Limited");
-      await popup.getByRole("option", { name: /Limited image fixture/ }).tap();
+      await popup.getByRole("radio", { name: /Limited image fixture/ }).tap();
       await expect(popup).toBeHidden();
       await expect(
-        page.getByRole("combobox").filter({ hasText: "Limited image fixture" }),
+        page
+          .getByTestId("studio-model-control")
+          .filter({ hasText: "Limited image fixture" }),
       ).toBeVisible();
     });
   });
@@ -65,11 +69,11 @@ test.describe("desktop", () => {
     page,
   }) => {
     const trigger = page
-      .getByRole("combobox")
+      .getByTestId("studio-model-control")
       .filter({ hasText: "Nano Banana" });
     await trigger.focus();
     await trigger.press("Enter");
-    const search = page.locator('[data-slot="command-input"]');
+    const search = page.getByPlaceholder("جست‌وجوی مدل…");
     await expect(search).toBeFocused();
     await search.press("Escape");
     await expect(search).toBeHidden();
@@ -81,12 +85,17 @@ test.describe("desktop", () => {
     await search.press("Enter");
     await expect(search).toBeHidden();
     await expect(
-      page.getByRole("combobox").filter({ hasText: "Limited image fixture" }),
+      page
+        .getByTestId("studio-model-control")
+        .filter({ hasText: "Limited image fixture" }),
     ).toBeVisible();
   });
 
   test("mouse opening preserves automatic search focus", async ({ page }) => {
-    await page.getByRole("combobox").filter({ hasText: "Nano Banana" }).click();
-    await expect(page.locator('[data-slot="command-input"]')).toBeFocused();
+    await page
+      .getByTestId("studio-model-control")
+      .filter({ hasText: "Nano Banana" })
+      .click();
+    await expect(page.getByPlaceholder("جست‌وجوی مدل…")).toBeFocused();
   });
 });

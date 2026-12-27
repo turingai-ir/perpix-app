@@ -9,6 +9,7 @@ import {
 import { clearUserAppStorage } from "@/shared/lib/app-storage";
 import { clearPlanLook } from "@/shared/lib/plan-look";
 import { forgetPlanPurchase } from "@/shared/lib/plan-purchase";
+import { clearPendingGeneration } from "@/features/generation/session";
 import { purgeStudioData } from "@/features/studio/session";
 
 /**
@@ -32,6 +33,7 @@ onSessionEnded((reason) => {
     reason === "credentials-changed"
   ) {
     void purgeStudioData();
+    clearPendingGeneration();
     // Kept through an expired session: the user may be on the way back from the bank.
     forgetPlanPurchase();
   }

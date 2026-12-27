@@ -1,14 +1,33 @@
 import { useEffect, useRef } from "react";
 
-import type { DynamicConfigForm } from "../../dynamic-config";
+import {
+  getAcceptList,
+  getPreviewType,
+  isListFileField,
+  type DynamicConfigForm,
+} from "../../dynamic-config";
 import type { GenerationComposerIntent } from "../model/conversation";
 import type { useModel } from "./use-model";
+import { findPlaceholder } from "../studio/model/templates";
 import { withInferredMode } from "../model/retry-config";
 
 const strings = (value: unknown) =>
   Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string")
     : [];
+
+/** The field that takes the video to extend or edit: one made for a single video, else a list of videos. */
+export function findSourceVideoField(
+  properties: DynamicConfigForm["properties"],
+): string | undefined {
+  const fields = Object.entries(properties)
+    .filter(([, property]) => {
+      const accept = getAcceptList(property);
+      return accept.length > 0 && getPreviewType(accept) === "video";
+    })
+    .map(([name]) => name);
+  return fields.find((name) => !isListFileField(properties[name])) ?? fields[0];
+}
 
 export function useGenerationComposerIntent({
   dynamicForm,
@@ -32,13 +51,23 @@ export function useGenerationComposerIntent({
     new Set([...currentReferences, ...requestedReferences]).size >
       referenceLimit,
   );
+  const requiredMode = intent?.requiredModes?.find((mode) =>
+    dynamicForm.getFieldMeta("mode")?.options?.includes(mode),
+  );
   const requiredFieldMissing = Boolean(
     intent &&
     (!intent.modelUuid || intent.modelUuid === model.currentModel) &&
     dynamicForm.isReady &&
-    intent.requiredFields?.some(
-      (fieldName) => !dynamicForm.properties[fieldName],
-    ),
+    (intent.requiredFields?.some(
+      (fieldName) =>
+        !dynamicForm.properties[fieldName] &&
+        !(
+          intent.fallbackImageField &&
+          dynamicForm.properties[intent.fallbackImageField]
+        ),
+    ) ||
+      (intent.requiredModes && !requiredMode) ||
+      (intent.sourceVideoId && !findSourceVideoField(dynamicForm.properties))),
   );
 
   useEffect(() => {
@@ -67,9 +96,12 @@ export function useGenerationComposerIntent({
       return;
     if (requiredFieldMissing || limitExceeded) return;
 
-    const config = intent.replace
+    const requested = intent.replace
       ? withInferredMode(intent.config, dynamicForm.configSchema)
       : intent.config;
+    const config = requiredMode
+      ? { ...requested, mode: requiredMode }
+      : requested;
     const modeOptions = dynamicForm.getFieldMeta("mode")?.options;
     const rawEntries = Object.entries(config).flatMap(
       ([fieldName, nextValue]): Array<[string, unknown]> => {
@@ -85,7 +117,13 @@ export function useGenerationComposerIntent({
           return [[fieldName, nextValue]];
         }
         if (dynamicForm.properties[fieldName]) {
-          return [[fieldName, nextValue]];
+          // A ratio or size this model does not offer would only fail the form.
+          const options = dynamicForm.getFieldMeta(fieldName)?.options;
+          const isKnown =
+            !options?.length ||
+            Array.isArray(nextValue) ||
+            options.some((option) => Object.is(option, nextValue));
+          return isKnown ? [[fieldName, nextValue]] : [];
         }
         if (
           intent.fallbackImageField &&
@@ -100,6 +138,17 @@ export function useGenerationComposerIntent({
     const entries = rawEntries
       // Mode first, so the fields it reveals accept their values.
       .sort(([left]) => (left === "mode" ? -1 : 0));
+    const videoField = intent.sourceVideoId
+      ? findSourceVideoField(dynamicForm.properties)
+      : undefined;
+    if (videoField) {
+      entries.push([
+        videoField,
+        isListFileField(dynamicForm.properties[videoField])
+          ? [intent.sourceVideoId]
+          : intent.sourceVideoId,
+      ]);
+    }
     if (!entries.length) return;
     if (intent.replace) {
       // A restored request replaces the draft: inputs it did not use (e.g.
@@ -134,7 +183,13 @@ export function useGenerationComposerIntent({
     }
     appliedIntentRef.current = intent.id;
     onApplied?.(intent.id);
-    requestAnimationFrame(() => dynamicForm.form.setFocus("prompt"));
+    requestAnimationFrame(() => {
+      dynamicForm.form.setFocus("prompt");
+      const input = document.activeElement;
+      if (!(input instanceof HTMLTextAreaElement)) return;
+      const blank = findPlaceholder(input.value);
+      if (blank) input.setSelectionRange(blank.start, blank.end);
+    });
   }, [
     dynamicForm,
     intent,
@@ -143,7 +198,12 @@ export function useGenerationComposerIntent({
     onApplied,
     requestedReferences,
     requiredFieldMissing,
+    requiredMode,
   ]);
 
-  return { isBlocked: requiredFieldMissing || limitExceeded };
+  return {
+    isBlocked: requiredFieldMissing || limitExceeded,
+    /** The model has the field, there is just no room left in it. */
+    isFull: limitExceeded && !requiredFieldMissing,
+  };
 }

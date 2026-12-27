@@ -1,10 +1,10 @@
 import { useId } from "react";
 import { Link } from "react-router";
 
-import type { GenerationHistoryErrorKind } from "../model/conversation";
-
 import { Button, buttonVariants } from "@perpix/ui/components/button";
+import { Card } from "@perpix/ui/components/card";
 import { useAppTranslate } from "@/shared/hooks";
+import type { GenerationHistoryErrorKind } from "../model/conversation";
 
 interface Props {
   kind: GenerationHistoryErrorKind;
@@ -23,28 +23,25 @@ export function GenerationHistoryError({
   const titleId = useId();
 
   return (
-    <section
+    <Card
+      padding="lg"
       role="alert"
       aria-labelledby={titleId}
       aria-busy={isRetrying}
-      className="mx-auto flex max-h-full min-h-0 w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-overlay glass-flat p-inset-lg"
+      className="mx-auto my-6 w-full max-w-2xl"
     >
-      <h2 id={titleId} className="text-lg font-semibold">
+      <h2 id={titleId} className="text-title-3 font-semibold">
         {t(`pages.generation.historyError.${kind}.title`)}
       </h2>
-      <p className="text-sm leading-7 text-muted-foreground">
+      <p className="text-subhead text-muted-foreground">
         {t(`pages.generation.historyError.${kind}.description`)}
       </p>
-      <div className="flex flex-wrap gap-3">
-        {kind === "temporary" && (
-          <Button
-            variant="glass"
-            disabled={isRetrying}
-            onClick={() => onRetry()}
-          >
+      <div className="flex flex-wrap gap-group">
+        {kind === "temporary" ? (
+          <Button variant="tinted" disabled={isRetrying} onClick={onRetry}>
             {t("pages.generation.historyError.retry")}
           </Button>
-        )}
+        ) : null}
         <Link
           to={newConversationPath}
           className={buttonVariants({ variant: "outline" })}
@@ -52,6 +49,6 @@ export function GenerationHistoryError({
           {t("pages.generation.historyError.newConversation")}
         </Link>
       </div>
-    </section>
+    </Card>
   );
 }

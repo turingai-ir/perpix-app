@@ -54,7 +54,7 @@ export const UserFileCard: FC<UserFileCardProps> = ({
       type="button"
       aria-pressed={isSelected}
       className={cn(
-        "group relative flex min-w-0 flex-col overflow-hidden rounded-lg border bg-background text-start transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default",
+        "group relative flex min-w-0 flex-col overflow-hidden rounded-control border bg-card text-start focus-ring outline-none disabled:cursor-default",
         isSelected
           ? "border-primary ring-2 ring-primary/20"
           : "hover:border-primary/40",
@@ -111,8 +111,8 @@ export const UserFileCard: FC<UserFileCardProps> = ({
           <CheckIcon className="h-4 w-4" />
         </span>
       </div>
-      <div className="flex min-w-0 flex-col gap-0.5 p-2">
-        <span className="truncate text-xs font-medium">{fileName}</span>
+      <div className="flex min-w-0 flex-col gap-1 p-2">
+        <span className="truncate text-footnote font-medium">{fileName}</span>
         <span className="truncate text-caption text-muted-foreground">
           {formatFileSize(file.file_size)}
         </span>

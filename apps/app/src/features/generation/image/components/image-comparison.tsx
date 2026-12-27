@@ -9,6 +9,7 @@ import {
 import { MediaPreviewItem } from "@/features/generation/components/media-output/media-preview-item";
 import { useMediaPreview } from "@/features/generation/hooks/use-media-preview";
 import { Button } from "@perpix/ui/components/button";
+import { Card } from "@perpix/ui/components/card";
 import { CompareSlider } from "@perpix/ui/components/compare-slider";
 import {
   Dialog,
@@ -67,7 +68,7 @@ function TwoImageCompareSlider({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-block">
       <CompareSlider
         beforeSrc={firstPreview.mediaUrl}
         afterSrc={secondPreview.mediaUrl}
@@ -89,12 +90,12 @@ function TwoImageCompareSlider({
         {[first, second].map((item, index) => (
           <div
             key={item.fileId}
-            className="min-w-0 rounded-control border border-border bg-card/60 p-3"
+            className="min-w-0 rounded-control border border-border bg-card/60 p-inset-sm"
           >
             <strong className="text-footnote font-semibold">
               {t("pages.generation.image.compare.item", { index: index + 1 })}
             </strong>
-            <p className="mt-1 line-clamp-2 text-footnote leading-relaxed text-muted-foreground">
+            <p className="mt-1 line-clamp-2 text-footnote text-muted-foreground">
               {item.prompt}
             </p>
             <span
@@ -114,12 +115,10 @@ function TwoImageCompareSlider({
 }
 
 export function ImageComparison({
-  disabled,
   items,
   onClear,
   onRemove,
 }: {
-  disabled?: boolean;
   items: readonly ImageComparisonItem[];
   onClear: () => void;
   onRemove: (fileId: string) => void;
@@ -139,17 +138,17 @@ export function ImageComparison({
   if (items.length === 0) return null;
 
   const gridContent = (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-block sm:grid-cols-2">
       {items.map((item, index) => (
         <article
           key={item.fileId}
-          className="relative min-w-0 overflow-hidden rounded-card border border-border bg-card/60 [&>div:first-of-type]:rounded-none [&>div:first-of-type]:border-0"
+          className="relative min-w-0 overflow-hidden rounded-card border border-border bg-card/60"
         >
           <Button
             type="button"
             size="icon-sm"
-            variant="tinted"
-            className="absolute end-2 top-2 z-3 shadow-overlay"
+            variant="clear"
+            className="absolute end-2 top-2 z-3"
             aria-label={t("pages.generation.image.compare.remove")}
             onClick={() => handleRemove(item.fileId)}
           >
@@ -162,13 +161,13 @@ export function ImageComparison({
             aspectRatio={item.aspectRatio.replace(":", " / ")}
             alt={item.prompt}
           />
-          <div className="p-3">
+          <div className="p-inset-sm">
             <strong className="text-footnote font-semibold">
               {t("pages.generation.image.compare.item", {
                 index: index + 1,
               })}
             </strong>
-            <p className="mt-1 line-clamp-2 text-footnote leading-relaxed text-muted-foreground">
+            <p className="mt-1 line-clamp-2 text-footnote text-muted-foreground">
               {item.prompt}
             </p>
             <span
@@ -188,31 +187,32 @@ export function ImageComparison({
 
   return (
     <>
-      <aside
-        className="glass-flat mx-auto mb-2 grid min-h-14 w-[calc(100%-1rem)] animate-card-arrival grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-3 rounded-card border border-border p-3 shadow-raised motion-reduce:animate-none contrast-more:border-foreground/30 sm:flex sm:items-center sm:gap-2 sm:p-2"
-        aria-live="polite"
+      <Card
+        padding="sm"
+        role="status"
+        className="w-full animate-card-arrival flex-row flex-wrap items-center gap-group motion-reduce:animate-none"
       >
-        <IconWell tone="primary">
+        <IconWell tone="primary" size="sm">
           <Columns2Icon aria-hidden="true" />
         </IconWell>
-        <div className="min-w-0 flex-1 py-1 sm:py-0 [&_span]:mt-1 [&_span]:block [&_span]:text-footnote [&_span]:leading-relaxed [&_span]:text-muted-foreground [&_strong]:block [&_strong]:text-subhead [&_strong]:leading-snug sm:[&_strong]:text-footnote">
-          <strong>
+        <div className="min-w-0 flex-1 basis-40">
+          <p className="text-footnote font-semibold">
             {t("pages.generation.image.compare.selection", {
               count: items.length,
             })}
-          </strong>
-          <span>
+          </p>
+          <p className="text-caption text-muted-foreground">
             {items.length < 2
               ? t("pages.generation.image.compare.minimum")
               : t("pages.generation.image.compare.ready")}
-          </span>
+          </p>
         </div>
-        <div className="col-span-full grid w-full grid-cols-[minmax(0,1fr)_2.75rem] gap-2 rounded-control border border-border bg-foreground/3 p-1 sm:flex sm:w-auto sm:flex-none sm:items-center sm:border-0 sm:bg-transparent sm:p-0 [&>button]:min-h-touch [&>button]:w-full sm:[&>button]:w-auto">
+        <div className="flex items-center gap-1">
           <Button
             variant="tinted"
             type="button"
             size="sm"
-            disabled={disabled || items.length < 2}
+            disabled={items.length < 2}
             onClick={() => setOpen(true)}
           >
             {t("pages.generation.image.compare.open")}
@@ -220,20 +220,19 @@ export function ImageComparison({
           <Button
             type="button"
             size="icon-sm"
-            variant="ghost"
-            disabled={disabled}
+            variant="plain"
             aria-label={t("pages.generation.image.compare.clear")}
             onClick={onClear}
           >
             <Trash2Icon aria-hidden="true" />
           </Button>
         </div>
-      </aside>
+      </Card>
       <Dialog open={isOpen} onOpenChange={setOpen}>
         <DialogContent
           size="full"
           closeLabel={t("common.close")}
-          className="w-[min(74rem,calc(100%-1.5rem))] overflow-auto sm:max-h-[min(88dvh,60rem)] sm:max-w-296"
+          className="overflow-auto"
         >
           <DialogHeader className="gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">

@@ -1,6 +1,6 @@
 import type { ComponentProps, FC } from "react";
 
-import { cn } from "@/shared/lib/utils";
+import { cn } from "@perpix/ui/lib/utils";
 
 export const VideoOutputHeader: FC<ComponentProps<"div">> = ({
   className,
@@ -8,7 +8,7 @@ export const VideoOutputHeader: FC<ComponentProps<"div">> = ({
 }) => (
   <div
     className={cn(
-      "flex flex-wrap items-center justify-between gap-2 px-3.5 py-3 sm:flex-nowrap sm:gap-4 sm:px-5 sm:py-4",
+      "flex items-center justify-between gap-group px-inset py-3",
       className,
     )}
     {...props}
@@ -21,7 +21,7 @@ export const VideoOutputTitle: FC<ComponentProps<"span">> = ({
 }) => (
   <span
     className={cn(
-      "flex items-center gap-2.5 text-sm font-bold text-foreground [&_svg]:size-[18px] [&_svg]:text-primary",
+      "flex items-center gap-group text-subhead font-semibold text-foreground [&_svg]:size-4 [&_svg]:text-primary",
       className,
     )}
     {...props}
@@ -34,7 +34,7 @@ export const VideoOutputBadge: FC<ComponentProps<"span">> = ({
 }) => (
   <span
     className={cn(
-      "inline-flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5",
+      "inline-flex items-center gap-1 text-caption text-muted-foreground [&_svg]:size-4",
       className,
     )}
     {...props}
@@ -71,7 +71,7 @@ export const VideoOutputFooter: FC<ComponentProps<"div">> = ({
 }) => (
   <div
     className={cn(
-      "flex flex-wrap items-center gap-3 border-t border-border px-3.5 py-3 sm:px-5 sm:py-4",
+      "flex flex-wrap items-center gap-group border-t border-border px-inset py-3",
       className,
     )}
     {...props}
@@ -84,7 +84,7 @@ export const VideoOutputHint: FC<ComponentProps<"p">> = ({
 }) => (
   <p
     className={cn(
-      "m-0 flex-[1_1_160px] text-xs leading-[1.8] text-muted-foreground",
+      "m-0 flex-1 basis-40 text-caption text-muted-foreground",
       className,
     )}
     {...props}
@@ -97,7 +97,7 @@ export const VideoOutputActions: FC<ComponentProps<"div">> = ({
 }) => (
   <div
     className={cn(
-      "flex w-full flex-wrap items-center gap-2 *:flex-1 sm:w-auto sm:*:flex-none",
+      "flex w-full flex-wrap items-center gap-group *:flex-1 sm:w-auto sm:*:flex-none",
       className,
     )}
     {...props}
