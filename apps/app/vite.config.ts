@@ -174,7 +174,7 @@ export default defineConfig(({ mode }) => {
               },
               {
                 name: "ui-vendor",
-                test: /node_modules[\\/](?:@base-ui|@radix-ui|vaul)[\\/]/,
+                test: /node_modules[\\/](?:@base-ui|@radix-ui)[\\/]/,
                 priority: 25,
               },
               {

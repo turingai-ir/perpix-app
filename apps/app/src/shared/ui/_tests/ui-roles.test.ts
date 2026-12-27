@@ -5,10 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 const SRC = join(import.meta.dirname, "../../..");
 
 /** Not on a page of the app: no route reaches them. A file that comes into use has to leave this list. */
-const UNREACHED = [
-  "features/user/components/settings/onboarding-reset-settings.tsx",
-  "pages/design-preview/",
-];
+const UNREACHED = ["pages/design-preview/"];
 
 /** What the kit has a role for, so a page never picks a value of its own (UI kit standard, section 2). */
 const FORBIDDEN: Record<string, RegExp> = {
