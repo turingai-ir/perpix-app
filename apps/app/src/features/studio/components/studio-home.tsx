@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { PlusIcon } from "@animateicons/react/lucide";
+import { ClapperboardIcon, PlusIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { Typography } from "@perpix/ui/components/typography";
 import { studioDesignPath } from "@/app/router/routes";
 import { useAppTranslate, useInfiniteScroll } from "@/shared/hooks";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import { isOnOverlayEntry } from "@/shared/hooks/use-back-dismiss";
 import { useSettingsSync } from "../hooks/use-settings-sync";
 import {
@@ -86,18 +88,20 @@ export function StudioHome() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-8 sm:gap-5 sm:px-5 sm:py-6">
-      <div className="flex items-center justify-between gap-3">
-        <Typography variant="title-2" render={<h1 />}>
-          {t("features.studio.list.title")}
-        </Typography>
-        {/* The empty page has its own button. */}
-        {isEmpty ? null : (
-          <Button variant="tinted" shape="pill" size="sm" onClick={startCreate}>
-            <PlusIcon aria-hidden />
-            {t("features.studio.list.create")}
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title={t("features.studio.list.title")}
+        icon={<ClapperboardIcon />}
+        hue={AREA_HUES.studio}
+        // The empty page has its own button.
+        actions={
+          isEmpty ? undefined : (
+            <Button variant="tinted" size="sm" onClick={startCreate}>
+              <PlusIcon aria-hidden />
+              {t("features.studio.list.create")}
+            </Button>
+          )
+        }
+      />
       {designs.isSuccess ? (
         <HomeScreenNotice hasDesigns={designs.data.length > 0} />
       ) : null}

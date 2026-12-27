@@ -147,8 +147,8 @@ const UserFilesSkeleton = () => (
         <Skeleton className="aspect-square w-full rounded-none motion-reduce:animate-none" />
         <div className="space-y-2 p-2">
           <Skeleton className="h-3 w-4/5 animate-none" />
-          <Skeleton className="h-2.5 w-2/5 animate-none" />
-          <Skeleton className="h-2.5 w-3/5 animate-none" />
+          <Skeleton className="h-3 w-2/5 animate-none" />
+          <Skeleton className="h-3 w-3/5 animate-none" />
         </div>
       </div>
     ))}

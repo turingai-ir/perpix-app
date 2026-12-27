@@ -35,9 +35,9 @@ export function EditorActions({
 }: EditorActionsProps) {
   const { t } = useAppTranslate();
   return (
-    <div className="flex min-w-0 flex-1 items-center justify-between gap-1.5 sm:flex-initial sm:justify-end sm:gap-2">
+    <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:flex-initial sm:justify-end sm:gap-2">
       <SaveStatus status={status} onRetry={onRetry} />
-      <div className="flex items-center gap-0.5 rounded-full bg-foreground/[0.06] p-0.5 ring-1 ring-foreground/[0.08]">
+      <div className="flex items-center gap-1 rounded-full bg-foreground/[0.06] p-1 ring-1 ring-foreground/[0.08]">
         <Button
           size="icon-xs"
           variant="ghost"

@@ -60,9 +60,9 @@ export function SaveStyleForm({ object, onSaved }: SaveStyleFormProps) {
         variant="outline"
         disabled={!name.trim()}
         loading={save.isPending}
-        className="shrink-0 gap-1.5"
+        className="shrink-0 gap-2"
       >
-        <BookmarkPlusIcon className="size-3.5" aria-hidden />
+        <BookmarkPlusIcon className="size-4" aria-hidden />
         {t("features.studio.caption.savePresetAction")}
       </Button>
     </form>

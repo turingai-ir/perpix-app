@@ -10,10 +10,10 @@ type SummaryIcon = ComponentType<{
   "aria-hidden"?: boolean | "true" | "false";
 }>;
 
-const TONE_ICON_CLASS = {
-  positive: "text-success",
-  negative: "text-destructive",
-  neutral: "text-warning",
+const ICON_TONE = {
+  positive: "success",
+  negative: "destructive",
+  neutral: "warning",
 } as const;
 
 type FinanceSummaryItem = {
@@ -43,14 +43,14 @@ export function FinanceSummary({
           padding="sm"
           className="min-w-0 gap-2 sm:flex-row sm:items-center sm:gap-3"
         >
-          <IconWell className={cn("sm:size-touch", TONE_ICON_CLASS[tone])}>
+          <IconWell tone={ICON_TONE[tone]}>
             <Icon />
           </IconWell>
           <span className="flex min-w-0 flex-col gap-1">
             <span className="text-caption text-muted-foreground sm:text-footnote">
               {label}
             </span>
-            <strong className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-headline tabular-nums sm:text-title-3">
+            <strong className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-headline tabular-nums sm:text-title-3">
               <bdi className="wrap-anywhere">{value}</bdi>
               {unit ? (
                 <small className="text-footnote font-normal whitespace-nowrap text-muted-foreground">

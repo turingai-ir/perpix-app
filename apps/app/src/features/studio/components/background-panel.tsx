@@ -45,7 +45,7 @@ function Swatch({
     >
       {selected ? (
         <CheckIcon
-          className="rounded-full bg-background/80 p-0.5 text-foreground"
+          className="rounded-full bg-background/80 p-1 text-foreground"
           aria-hidden
         />
       ) : null}
@@ -84,7 +84,7 @@ export function BackgroundPanel({
     >
       <div className="flex flex-col gap-block">
         <h3 className="text-headline font-semibold">{key("colors")}</h3>
-        <div className="grid grid-cols-8 gap-1.5">
+        <div className="grid grid-cols-8 gap-2">
           {BACKGROUND_COLORS.map((color) => {
             const choice: Background = { kind: "color", color };
             return (
@@ -112,7 +112,7 @@ export function BackgroundPanel({
           />
         </label>
         <h3 className="text-headline font-semibold">{key("gradients")}</h3>
-        <div className="grid grid-cols-8 gap-1.5">
+        <div className="grid grid-cols-8 gap-2">
           {BACKGROUND_GRADIENTS.map((gradient, index) => (
             <Swatch
               key={backgroundCss(gradient)}

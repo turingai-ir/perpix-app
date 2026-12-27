@@ -138,7 +138,7 @@ export function AutoCaptionPanel({
                   {t("features.studio.caption.targetVideo")}
                 </legend>
                 <ScrollArea orientation="horizontal">
-                  <div className="flex w-max gap-1.5 pb-3">
+                  <div className="flex w-max gap-2 pb-3">
                     {candidates.map((candidate, index) => (
                       <Button
                         key={candidate.id}

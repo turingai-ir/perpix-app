@@ -74,7 +74,7 @@ export function CaptionFontPicker({
   };
 
   const chip = (name: string, chipFamily: string, removable?: boolean) => (
-    <div key={chipFamily} className="flex shrink-0 items-center gap-0.5">
+    <div key={chipFamily} className="flex shrink-0 items-center gap-1">
       <Button
         size="sm"
         shape="pill"
@@ -113,7 +113,7 @@ export function CaptionFontPicker({
     >
       <h3 className="text-subhead font-semibold">{key("title")}</h3>
       <ScrollArea orientation="horizontal" className="-mx-inset sm:mx-0">
-        <div className="flex w-max items-center gap-1.5 px-inset pt-1 pb-3 sm:px-1">
+        <div className="flex w-max items-center gap-2 px-inset pt-1 pb-3 sm:px-1">
           {system ? chip(family, family) : null}
           {chip(key("default"), BUILT_IN)}
           {STUDIO_SAMPLE_FONTS.map((font) => chip(font.label, font.family))}
@@ -147,7 +147,7 @@ export function CaptionFontPicker({
       {missing ? (
         <div className="flex items-start gap-2">
           <TriangleAlertIcon
-            className="mt-0.5 shrink-0 text-warning"
+            className="mt-1 shrink-0 text-warning"
             aria-hidden
           />
           <Typography variant="footnote" tone="muted">

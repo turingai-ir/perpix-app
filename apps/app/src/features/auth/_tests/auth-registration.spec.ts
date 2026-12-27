@@ -12,14 +12,14 @@ async function startRegistration(page: Page) {
   await page.goto("/auth/login");
   // The privacy policy is offered before the phone number is sent.
   await expect(
-    page.getByRole("link", { name: "سیاست حریم خصوصی" }),
+    page.locator("form").getByRole("link", { name: "سیاست حریم خصوصی" }),
   ).toBeVisible();
   await page.getByLabel("شماره موبایل").fill("09123456789");
   await page.getByRole("button", { name: "ادامه دادن" }).click();
 }
 
 async function completeForm(page: Page, otp: string, password = "StrongPass1") {
-  await page.getByLabel("کد تأیید").fill(otp);
+  await page.getByRole("textbox", { name: "کد تأیید" }).fill(otp);
   await page.getByLabel("رمز عبور", { exact: true }).fill(password);
   await page.getByLabel("تکرار رمز عبور").fill(password);
 }
@@ -54,10 +54,10 @@ test("registers with an OTP that keeps its leading zero and Persian digits", asy
 
   await startRegistration(page);
   await expect(
-    page.getByRole("link", { name: "شرایط استفاده" }),
+    page.locator("form").getByRole("link", { name: "شرایط استفاده" }),
   ).toHaveAttribute("href", "https://perpixai.ir/terms/");
   await expect(
-    page.getByRole("link", { name: "سیاست حریم خصوصی" }),
+    page.locator("form").getByRole("link", { name: "سیاست حریم خصوصی" }),
   ).toHaveAttribute("href", "https://perpixai.ir/privacy/");
   await completeForm(page, "۰۱۲۳۴۵");
   await page.getByRole("button", { name: "ثبت‌نام" }).click();
@@ -116,7 +116,7 @@ test("rejects mismatching passwords locally", async ({ page }) => {
   });
 
   await startRegistration(page);
-  await page.getByLabel("کد تأیید").fill("123456");
+  await page.getByRole("textbox", { name: "کد تأیید" }).fill("123456");
   await page.getByLabel("رمز عبور", { exact: true }).fill("StrongPass1");
   await page.getByLabel("تکرار رمز عبور").fill("Different1");
   await page.getByRole("button", { name: "ثبت‌نام" }).click();
@@ -236,6 +236,6 @@ test("restarting registration returns to the phone form when a password is now r
   await startRegistration(page);
   await page.getByRole("button", { name: "درخواست کد تازه" }).click();
   await expect(page.getByLabel("شماره موبایل")).toHaveValue("+989123456789");
-  await expect(page.getByLabel("کد تأیید")).toBeHidden();
+  await expect(page.getByRole("textbox", { name: "کد تأیید" })).toBeHidden();
   expect(starts).toBe(2);
 });

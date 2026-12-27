@@ -32,7 +32,7 @@ export function PwaInstallIosDialog({
         </DialogHeader>
 
         <div className="grid gap-3">
-          <div className="flex items-start gap-3 rounded-lg bg-muted/60 p-3">
+          <div className="flex items-start gap-3 rounded-control bg-muted/60 p-3">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background ring-1 ring-border">
               <ShareIcon className="size-4" />
             </span>
@@ -40,13 +40,13 @@ export function PwaInstallIosDialog({
               <p className="font-medium">
                 {t("features.pwaInstall.ios.steps.share.title")}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-body text-muted-foreground">
                 {t("features.pwaInstall.ios.steps.share.description")}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 rounded-lg bg-muted/60 p-3">
+          <div className="flex items-start gap-3 rounded-control bg-muted/60 p-3">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background ring-1 ring-border">
               <SquarePlusIcon className="size-4" />
             </span>
@@ -54,7 +54,7 @@ export function PwaInstallIosDialog({
               <p className="font-medium">
                 {t("features.pwaInstall.ios.steps.addToHome.title")}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-body text-muted-foreground">
                 {t("features.pwaInstall.ios.steps.addToHome.description")}
               </p>
             </div>

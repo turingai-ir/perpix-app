@@ -61,7 +61,10 @@ const PricingPlanAction: FC<PricingPlanActionProps> = ({
   return (
     <div className="space-y-3">
       {showConfirm ? (
-        <p role="status" className="text-xs leading-6 text-muted-foreground">
+        <p
+          role="status"
+          className="text-footnote leading-6 text-muted-foreground"
+        >
           {t("features.pricing.confirmNotice")}
         </p>
       ) : null}

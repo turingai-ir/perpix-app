@@ -90,13 +90,13 @@ export function PaymentReceipt(props: PaymentReceiptProps) {
         </div>
         <Card className="mb-6 gap-0" padding="lg">
           <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-sm text-muted-foreground">
+            <span className="text-body text-muted-foreground">
               {props.trackingLabel}
             </span>
             <div className="flex items-center gap-2">
               <bdi
                 dir="ltr"
-                className="font-mono text-sm font-semibold [overflow-wrap:anywhere] select-all"
+                className="font-mono text-body font-semibold [overflow-wrap:anywhere] select-all"
               >
                 {props.trackingCode}
               </bdi>
@@ -108,9 +108,9 @@ export function PaymentReceipt(props: PaymentReceiptProps) {
                 onClick={() => void copyTracking()}
               >
                 {copied ? (
-                  <CheckIcon aria-hidden="true" className="size-3.5" />
+                  <CheckIcon aria-hidden="true" className="size-4" />
                 ) : (
-                  <CopyIcon aria-hidden="true" className="size-3.5" />
+                  <CopyIcon aria-hidden="true" className="size-4" />
                 )}
                 <span>{copied ? props.copiedLabel : props.copyLabel}</span>
               </Button>
@@ -126,7 +126,7 @@ export function PaymentReceipt(props: PaymentReceiptProps) {
                   className={
                     index === props.rows.length - 1
                       ? "font-medium"
-                      : "text-sm text-muted-foreground"
+                      : "text-body text-muted-foreground"
                   }
                 >
                   {row.label}
@@ -134,7 +134,7 @@ export function PaymentReceipt(props: PaymentReceiptProps) {
                 <span
                   className={
                     index === props.rows.length - 1
-                      ? `text-lg font-bold tabular-nums ${stateStyle.color}`
+                      ? `text-title-3 font-bold tabular-nums ${stateStyle.color}`
                       : "font-medium tabular-nums"
                   }
                 >

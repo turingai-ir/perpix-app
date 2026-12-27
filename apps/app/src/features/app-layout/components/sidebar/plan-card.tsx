@@ -68,7 +68,7 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
   if (isWaiting) {
     if (!onOpenWalletCharge) {
       return (
-        <Skeleton className="h-48 w-full rounded-2xl" aria-hidden="true" />
+        <Skeleton className="h-48 w-full rounded-card" aria-hidden="true" />
       );
     }
     // The balance does not depend on the plans, so a slow answer about them must not hide it.
@@ -120,7 +120,7 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
       variant={surface}
       padding="default"
       data-tone={tone}
-      className="group/plan gap-2.5 overflow-hidden bg-[radial-gradient(120%_90%_at_90%_0%,color-mix(in_srgb,var(--plan-accent)_18%,transparent),transparent_62%)] data-[tone=top]:border-plan-ring"
+      className="group/plan gap-2 overflow-hidden bg-[radial-gradient(120%_90%_at_90%_0%,color-mix(in_srgb,var(--plan-accent)_18%,transparent),transparent_62%)] data-[tone=top]:border-plan-ring"
       aria-label={t(`${PREFIX}.label`)}
       onMouseEnter={(e) => triggerChildIcons(e.currentTarget, true)}
       onMouseLeave={(e) => triggerChildIcons(e.currentTarget, false)}
@@ -131,8 +131,8 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
       ) : null}
       <div
         className={cn(
-          "flex items-center gap-2.5",
-          onOpenWalletCharge && "border-t border-glass-edge-light pt-2.5",
+          "flex items-center gap-2",
+          onOpenWalletCharge && "border-t border-glass-edge-light pt-3",
         )}
       >
         <IconWell tone={isFree ? "primary" : "default"}>
@@ -195,7 +195,7 @@ const AppLayoutSidebarPlanCard: FC<AppLayoutSidebarPlanCardProps> = ({
           className="flex w-full cursor-pointer items-center justify-between px-1 text-caption font-medium text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-touch"
         >
           <span>{coreLabel}</span>
-          <ArrowUpLeftIcon className="size-3.5" aria-hidden="true" />
+          <ArrowUpLeftIcon className="size-4" aria-hidden="true" />
         </button>
       ) : null}
     </Card>

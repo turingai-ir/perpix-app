@@ -33,7 +33,7 @@ export function GallerySortSelect({
       >
         <SelectTrigger
           aria-label={t("pages.gallery.studio.sort")}
-          className="h-touch w-full justify-between rounded-full px-4 text-subhead data-[size=default]:h-touch max-md:min-w-0 max-md:text-base"
+          className="min-h-touch w-full rounded-full px-4"
         >
           <SelectValue />
         </SelectTrigger>
@@ -42,7 +42,6 @@ export function GallerySortSelect({
             <SelectItem
               key={item.value}
               value={item.value}
-              className="min-h-10 ps-3 pe-9 text-subhead max-md:min-h-touch max-md:text-base data-selected:bg-primary/16 data-selected:text-foreground"
             >
               {item.label}
             </SelectItem>

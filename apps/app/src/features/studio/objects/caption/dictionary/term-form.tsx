@@ -50,7 +50,7 @@ export function TermForm() {
         void add();
       }}
     >
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-1">
         <Typography variant="headline">
           {t("features.studio.caption.dictionary.formTitle")}
         </Typography>

@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
 
+import { Button } from "@perpix/ui/components/button";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
@@ -85,7 +86,7 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
     <header className="flex flex-col gap-1 px-1">
       <div className="flex flex-wrap items-center gap-2">
         {isUserLoading ? (
-          <Skeleton className="h-7 w-36 rounded-lg" />
+          <Skeleton className="h-7 w-36 rounded-control" />
         ) : (
           <Typography variant="title-1" render={<h1 />}>
             {t("pages.root.dashboard.welcome.greeting", {
@@ -115,13 +116,14 @@ export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
           })}
         </Typography>
         {isPaidPlan && isExpiringSoon && (
-          <button
+          <Button
             type="button"
+            variant="plain"
+            size="sm"
             onClick={() => openPricingFeature()}
-            className="inline-flex min-h-touch pressable cursor-pointer items-center rounded-control px-1 text-caption font-semibold text-primary focus-ring hover-capable:hover:underline"
           >
             {t("pages.root.dashboard.welcome.renewCta")}
-          </button>
+          </Button>
         )}
       </div>
     </header>

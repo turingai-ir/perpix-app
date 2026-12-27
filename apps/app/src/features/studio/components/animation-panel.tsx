@@ -107,7 +107,7 @@ export function AnimationPanel({
           </ToggleGroup>
           {/* One row that scrolls sideways, as a phone's own pickers do. Each choice shows itself moving. */}
           <ScrollArea orientation="horizontal" className="-mx-inset-lg">
-            <div className="flex w-max gap-1.5 px-inset-lg pt-1 pb-3">
+            <div className="flex w-max gap-2 px-inset-lg pt-1 pb-3">
               {[null, ...ANIMATION_PRESETS].map((preset) => {
                 const selected =
                   (object.animation[end]?.preset ?? null) === preset;
@@ -117,7 +117,7 @@ export function AnimationPanel({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => choose(end, preset)}
-                    className="flex w-20 shrink-0 flex-col items-center gap-1 rounded-control bg-muted/50 p-1.5 ring-1 ring-border transition-transform active:scale-95 aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary"
+                    className="flex w-20 shrink-0 flex-col items-center gap-1 rounded-control bg-muted/50 p-2 ring-1 ring-border transition-transform active:scale-95 aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary"
                   >
                     <AnimationPreview
                       end={end}

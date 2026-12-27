@@ -49,7 +49,7 @@ export const AuthReaction: FC<AuthReactionProps> = ({ kind, message }) => {
   return (
     <div
       ref={scope}
-      className="pointer-events-none absolute inset-0 z-[5] overflow-hidden rounded-3xl motion-reduce:hidden"
+      className="pointer-events-none absolute inset-0 z-[5] overflow-hidden rounded-panel motion-reduce:hidden"
       data-auth-reaction={kind}
       aria-hidden="true"
     >
@@ -80,7 +80,7 @@ export const AuthReaction: FC<AuthReactionProps> = ({ kind, message }) => {
         />
       </svg>
       <span
-        className="absolute inset-x-3.5 bottom-[18%] m-auto w-fit max-w-[calc(100%-28px)] rounded-full border border-primary bg-popover px-[18px] py-2.5 text-center font-bold text-popover-foreground shadow-[0_8px_32px] shadow-primary/40"
+        className="absolute inset-x-4 bottom-[18%] m-auto w-fit max-w-[calc(100%-28px)] rounded-full border border-primary bg-popover px-5 py-3 text-center font-bold text-popover-foreground shadow-[0_8px_32px] shadow-primary/40"
         data-reaction-caption
       >
         {message}

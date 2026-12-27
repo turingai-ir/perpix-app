@@ -202,15 +202,15 @@ export function WordEditor({
         </Button>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
         <Button
           variant="outline"
           size="sm"
-          className="flex-1 gap-1.5"
+          className="flex-1 gap-2"
           aria-pressed={word.emphasis === true}
           onClick={() => onEmphasis(word.emphasis !== true)}
         >
-          <SparklesIcon className="size-3.5" aria-hidden />
+          <SparklesIcon className="size-4" aria-hidden />
           {t("features.studio.caption.keyWord")}
         </Button>
         <div className="flex flex-1 items-center gap-1">
@@ -218,7 +218,7 @@ export function WordEditor({
             variant="outline"
             size="sm"
             className={cn(
-              "flex-1 gap-1.5",
+              "flex-1 gap-2",
               (word.emoji || emojiOpen) && "selected-state",
             )}
             aria-expanded={emojiOpen}

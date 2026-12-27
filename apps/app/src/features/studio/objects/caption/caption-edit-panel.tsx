@@ -1,10 +1,4 @@
-import {
-  memo,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { SearchIcon } from "@animateicons/react/lucide";
 import { type CaptionWord } from "@perpix/caption-renderer";
@@ -199,9 +193,9 @@ export function CaptionEditPanel({
         }
         closeLabel={t("features.studio.close")}
         footer={
-          <div className="flex w-full flex-col gap-2.5">
+          <div className="flex w-full flex-col gap-2">
             {word ? (
-              <div className="rounded-card border border-foreground/10 bg-foreground/[0.04] p-2.5">
+              <div className="rounded-card border border-foreground/10 bg-foreground/[0.04] p-3">
                 <WordEditor
                   word={word}
                   index={selected}
@@ -278,7 +272,7 @@ export function CaptionEditPanel({
           {visiblePhrases.map(({ from, to }) => (
             <li
               key={from}
-              className="flex flex-col gap-1.5 rounded-card border border-foreground/8 bg-foreground/[0.03] p-2.5"
+              className="flex flex-col gap-2 rounded-card border border-foreground/8 bg-foreground/[0.03] p-3"
             >
               <Typography
                 render={<span />}
@@ -288,7 +282,7 @@ export function CaptionEditPanel({
               >
                 {formatTime((words[from]?.startMs ?? 0) / 1000)}
               </Typography>
-              <div dir={direction} className="flex flex-wrap gap-1.5">
+              <div dir={direction} className="flex flex-wrap gap-2">
                 {displayWords.slice(from, to).map((item, offset) => (
                   <WordChip
                     key={from + offset}
@@ -307,10 +301,7 @@ export function CaptionEditPanel({
         </ol>
       </ResponsivePanel>
       <DictionaryPanel open={managing} onOpenChange={setManaging} />
-      <SuggestionsPanel
-        suggestions={suggestions}
-        onClose={clearSuggestions}
-      />
+      <SuggestionsPanel suggestions={suggestions} onClose={clearSuggestions} />
     </>
   );
 }

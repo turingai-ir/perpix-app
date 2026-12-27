@@ -77,9 +77,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("shows the animated brand in the gallery header", async ({ page }) => {
-  const header = page.locator("header").filter({
-    has: page.locator("[data-brand-entrance]"),
-  });
+  const header = page.locator("[data-gallery-header]");
   const brand = header.locator("[data-brand-entrance]");
   await expect(brand).toBeVisible();
   await expect(brand.locator("img")).toBeVisible();
@@ -96,9 +94,7 @@ test("keeps the gallery brand inside its slot around the mobile breakpoint", asy
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const header = page.locator("header").filter({
-    has: page.locator("[data-brand-entrance]"),
-  });
+  const header = page.locator("[data-gallery-header]");
   const brand = header.locator("[data-brand-entrance]");
 
   for (const { width, visible } of [

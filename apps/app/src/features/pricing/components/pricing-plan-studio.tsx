@@ -31,14 +31,14 @@ export function PricingPlanStudio({
   ];
 
   return (
-    <section className="flex flex-col gap-2 text-sm leading-relaxed">
-      <h4 className="m-0 flex items-center gap-2.5 text-sm font-semibold text-foreground/90">
+    <section className="flex flex-col gap-2 text-body leading-relaxed">
+      <h4 className="m-0 flex items-center gap-2 text-body font-semibold text-foreground/90">
         <ClapperboardIcon className="size-4 text-primary" aria-hidden />
         {t("features.pricing.studio.title")}
       </h4>
-      <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {videoLines.map((line) => (
-          <li key={line} className="flex items-start gap-2.5">
+          <li key={line} className="flex items-start gap-2">
             <CheckIcon
               className="mt-1 size-4 flex-none text-primary"
               aria-hidden
@@ -57,9 +57,9 @@ export function PricingPlanStudio({
             )}
           </p>
           {subtitleLimits.length ? (
-            <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {subtitleLimits.map(({ key, value }) => (
-                <li key={key} className="flex items-start gap-2.5">
+                <li key={key} className="flex items-start gap-2">
                   <CheckIcon
                     className="mt-1 size-4 flex-none text-primary"
                     aria-hidden

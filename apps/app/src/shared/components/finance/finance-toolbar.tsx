@@ -3,7 +3,6 @@ import { SearchIcon, XIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
 import { ScrollArea } from "@perpix/ui/components/scroll-area";
-import { cn } from "@/shared/lib/utils";
 
 type FinanceFilter = { value: string; label: string };
 
@@ -53,7 +52,7 @@ export function FinanceToolbar({
         onChange={(event) => onSearchChange(event.target.value)}
       />
       <ScrollArea orientation="horizontal" className="min-w-0">
-        <fieldset className="flex gap-2 p-0.5">
+        <fieldset className="flex gap-2 p-1">
           <legend className="sr-only">{filtersLabel}</legend>
           {filters.map((filter) => (
             <Button
@@ -61,11 +60,7 @@ export function FinanceToolbar({
               type="button"
               variant="ghost"
               aria-pressed={activeFilter === filter.value}
-              className={cn(
-                "flex-none border border-transparent",
-                activeFilter === filter.value &&
-                  "border-primary/25 bg-primary/12 text-primary",
-              )}
+              className="flex-none"
               onClick={() => onFilterChange(filter.value)}
             >
               {filter.label}

@@ -14,7 +14,7 @@ export function GalleryGrid({
     <div
       aria-hidden={hidden || undefined}
       className={cn(
-        "grid grid-cols-2 gap-[clamp(10px,1.7vw,22px)] max-[430px]:gap-2.5",
+        "grid grid-cols-2 gap-group sm:gap-3 lg:gap-block",
         compact
           ? "md:grid-cols-4 xl:grid-cols-5"
           : "md:grid-cols-3 xl:grid-cols-4",

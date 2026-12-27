@@ -1,6 +1,7 @@
 import { CircleAlertIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import {
@@ -20,10 +21,10 @@ export function SubscriptionRequiredStep({
   return (
     <div className="space-y-6">
       <header className="ps-12">
-        <div className="mb-4 flex size-touch items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
-          <CircleAlertIcon aria-hidden="true" className="size-5" />
-        </div>
-        <WalletChargeTitle className="text-xl font-semibold">
+        <IconWell tone="warning" className="mb-3">
+          <CircleAlertIcon />
+        </IconWell>
+        <WalletChargeTitle className="text-title-3 font-semibold">
           {t(`${key}.title`)}
         </WalletChargeTitle>
         <WalletChargeDescription className="mt-2 leading-6">
@@ -32,7 +33,8 @@ export function SubscriptionRequiredStep({
       </header>
       <Button
         variant="brand"
-        className="h-touch w-full font-semibold transition-transform duration-150 active:scale-[0.98]"
+        size="xl"
+        className="w-full"
         onClick={onOpenPricing}
       >
         {t(`${key}.cta`)}

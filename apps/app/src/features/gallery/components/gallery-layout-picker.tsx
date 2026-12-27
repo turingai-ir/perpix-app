@@ -12,7 +12,7 @@ export function GalleryLayoutPicker({
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   return (
-    <div className="flex flex-none gap-1 rounded-full border border-foreground/8 bg-muted/42 p-[0.2rem]">
+    <div className="flex flex-none gap-1 rounded-full glass-flat p-1">
       <Button
         variant="ghost"
         className="size-touch"

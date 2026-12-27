@@ -65,21 +65,21 @@ export function VideoGalleryList({
 
   if (isPending) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-body text-muted-foreground">
         {t("features.studio.video.galleryLoading")}
       </p>
     );
   }
   if (isError) {
     return (
-      <p className="text-sm text-destructive">
+      <p className="text-body text-destructive">
         {t("features.studio.video.galleryFailed")}
       </p>
     );
   }
   if (files.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-body text-muted-foreground">
         {t("features.studio.video.galleryEmpty")}
       </p>
     );

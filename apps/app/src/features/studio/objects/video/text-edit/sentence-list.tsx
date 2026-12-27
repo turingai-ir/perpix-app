@@ -23,7 +23,7 @@ function TextButton({
     <button
       type="button"
       className={cn(
-        "inline-flex min-h-touch-lg min-w-7 cursor-pointer items-center justify-center rounded-md px-1 align-middle focus-ring",
+        "inline-flex min-h-touch-lg min-w-7 cursor-pointer items-center justify-center rounded-control px-1 align-middle focus-ring",
         className,
       )}
       {...props}

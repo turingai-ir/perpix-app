@@ -45,7 +45,7 @@ export function WalletMobileList({
               {formatTokenAmount(transaction.balance_after)} {t("common.token")}
             </span>
             <span className="flex items-center gap-1">
-              <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
+              <CalendarDaysIcon aria-hidden="true" className="size-4" />
               {formatJalaliDate(transaction.created_at)}
             </span>
           </div>

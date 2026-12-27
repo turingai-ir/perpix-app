@@ -24,7 +24,7 @@ import { isStoreBuild } from "@/shared/lib/app-store";
 import { useSidebarUserProfile } from "../../hooks/use-sidebar-user-profile";
 
 const MENU_ITEM_CLASS =
-  "min-h-touch cursor-pointer gap-2.5 rounded-control px-2 py-1.5 text-footnote font-semibold data-highlighted:bg-primary/12 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
+  "min-h-touch cursor-pointer gap-2 rounded-control px-2 py-2 text-footnote font-semibold data-highlighted:bg-primary/12 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
 
 const MENU_ICON_CLASS =
   "size-8 rounded-control border-transparent bg-primary/10 text-primary";
@@ -43,10 +43,10 @@ const ProfileText: FC<ProfileTextProps> = ({
   badge,
   loading,
 }) => (
-  <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-start">
+  <div className="flex min-w-0 flex-1 flex-col items-start gap-1 text-start">
     <span className="w-full truncate text-footnote font-bold">{title}</span>
     {loading ? (
-      <Skeleton className="mt-0.5 h-3.5 w-20 rounded-full" />
+      <Skeleton className="mt-1 h-4 w-20 rounded-full" />
     ) : badge ? (
       <Badge variant={badge} size="sm" className="max-w-full">
         {badge === "plan" ? <CrownIcon aria-hidden="true" /> : null}
@@ -80,7 +80,7 @@ const AppLayoutSidebarUserProfileMenu: FC = () => {
           <Button
             variant="glass"
             size="lg"
-            className="group/profile h-auto min-h-13 w-full justify-start gap-3 rounded-control px-2.5 py-2 text-foreground [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/30 [&_[data-slot=avatar]]:bg-primary/14"
+            className="group/profile h-auto min-h-13 w-full justify-start gap-3 rounded-control px-3 py-2 text-foreground [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/30 [&_[data-slot=avatar]]:bg-primary/14"
           />
         }
       >
@@ -103,8 +103,8 @@ const AppLayoutSidebarUserProfileMenu: FC = () => {
         sideOffset={8}
       >
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="rounded-control bg-primary/8 p-2.5">
-            <div className="flex items-center gap-2.5 [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/25 [&_[data-slot=avatar]]:bg-primary/12">
+          <DropdownMenuLabel className="rounded-control bg-primary/8 p-3">
+            <div className="flex items-center gap-2 [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/25 [&_[data-slot=avatar]]:bg-primary/12">
               <AppLayoutSidebarUserAvatar />
               <ProfileText
                 title={t("pages.app.layout.sidebar.user.membership")}

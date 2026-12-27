@@ -1,5 +1,6 @@
 import { type FC } from "react";
 
+import { Badge } from "@perpix/ui/components/badge";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { PaymentAmount } from "@/features/payment";
@@ -47,9 +48,9 @@ const PricingPlanPrice: FC<PricingPlanPriceProps> = ({
   const hasDiscount = discountedPriceIrr < basePriceIrr;
 
   return (
-    <div className="flex flex-col gap-2 rounded-card border border-border bg-foreground/5 p-4">
+    <div className="flex flex-col gap-2 rounded-control bg-muted/60 p-inset-sm">
       <div className="flex flex-wrap items-baseline gap-2">
-        <strong className="text-3xl leading-tight font-extrabold tracking-tight whitespace-nowrap">
+        <strong className="text-title-1 font-bold whitespace-nowrap">
           <span className="sr-only">
             {t(
               hasDiscount
@@ -61,7 +62,7 @@ const PricingPlanPrice: FC<PricingPlanPriceProps> = ({
           <PaymentAmount amount={discountedPriceIrr} currency={currency} />
         </strong>
         {durationDays ? (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-footnote text-muted-foreground">
             {t("features.pricing.perDuration", {
               days: durationDays.toLocaleString("fa-IR"),
             })}
@@ -72,7 +73,7 @@ const PricingPlanPrice: FC<PricingPlanPriceProps> = ({
         {t("features.pricing.plusTax")}
       </span>
       {hasDiscount ? (
-        <div className="flex flex-wrap items-center gap-2.5 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-body text-muted-foreground">
           <s className="whitespace-nowrap decoration-1">
             <span className="sr-only">
               {t("features.pricing.previousPrice")}:{" "}
@@ -80,11 +81,11 @@ const PricingPlanPrice: FC<PricingPlanPriceProps> = ({
             <PaymentAmount amount={basePriceIrr} currency={currency} />
           </s>
           {discountPercent !== null ? (
-            <span className="rounded-full border border-success/30 bg-success/15 px-2 py-1 text-caption font-bold text-foreground">
+            <Badge variant="success" size="sm">
               {t("features.pricing.discountPercent", {
                 percent: discountPercent,
               })}
-            </span>
+            </Badge>
           ) : null}
         </div>
       ) : null}

@@ -79,7 +79,7 @@ export function TimelineHeader({
   return (
     <header
       dir="ltr"
-      className="flex items-center justify-between gap-2 border-b border-foreground/[0.08] px-2.5"
+      className="flex items-center justify-between gap-2 border-b border-foreground/[0.08] px-3"
       style={{ height: TIMELINE_HEADER }}
     >
       <div className="flex shrink-0 items-center gap-2">

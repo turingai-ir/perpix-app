@@ -93,7 +93,7 @@ export function VideoAddPanel({
             void add(() => importLocalVideo(designId, file))
           }
         />
-        <h3 className="text-sm font-medium">
+        <h3 className="text-body font-medium">
           {t("features.studio.video.fromGallery")}
         </h3>
         <VideoGalleryList

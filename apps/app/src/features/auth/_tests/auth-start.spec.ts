@@ -86,5 +86,5 @@ test("an incomplete registration response does not open the code form", async ({
   await expect(page.getByRole("alert")).toHaveText(
     "پاسخ سرور درست نبود. کمی بعد دوباره امتحان کن.",
   );
-  await expect(page.getByLabel("کد تأیید")).toBeHidden();
+  await expect(page.getByRole("textbox", { name: "کد تأیید" })).toBeHidden();
 });

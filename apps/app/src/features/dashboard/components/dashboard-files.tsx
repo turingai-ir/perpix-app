@@ -10,6 +10,7 @@ import {
 
 import { Button } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
+import { EmptyState } from "@perpix/ui/components/empty-state";
 import {
   Dialog,
   DialogBody,
@@ -33,6 +34,7 @@ import type { FilePreviewUrls, UserFileItem } from "@/features/file-manager";
 import { ErrorState } from "@/shared/components/error-state";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import { DashboardFileVisual } from "./dashboard-file-visual";
 import { DashboardSectionHeader } from "./dashboard-parts";
 
@@ -172,14 +174,13 @@ export function DashboardFiles({
           </div>
         </ScrollArea>
       ) : (
-        <Card
-          variant="flat"
-          padding="default"
-          className="items-center text-center"
-        >
-          <Typography variant="subhead" tone="muted">
-            {t("pages.root.dashboard.files.empty")}
-          </Typography>
+        <Card variant="flat" padding="none">
+          <EmptyState
+            size="sm"
+            icon={<ImageIcon />}
+            hue={AREA_HUES.gallery}
+            title={t("pages.root.dashboard.files.empty")}
+          />
         </Card>
       )}
 

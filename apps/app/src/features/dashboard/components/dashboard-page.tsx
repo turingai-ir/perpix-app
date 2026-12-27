@@ -108,7 +108,7 @@ export const DashboardPage: FC = () => {
               {t("pages.root.dashboard.apiPromo.description")}
             </Typography>
           </span>
-          <span className="hidden items-center gap-1.5 sm:flex">
+          <span className="hidden items-center gap-2 sm:flex">
             <Badge variant="outline" size="sm">
               <bdi dir="ltr">Claude Code</bdi>
             </Badge>

@@ -14,11 +14,8 @@ import {
 import { useDeleteUserFile } from "@/features/file-manager";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import { cn } from "@/shared/lib/utils";
 import { downloadFile } from "@/shared/utils";
 import type { GalleryFile } from "../model/types";
-
-const actionButton = "h-touch min-w-touch rounded-xl";
 
 export function GalleryActions({
   file,
@@ -44,10 +41,10 @@ export function GalleryActions({
     }
   }
   return (
-    <div className="flex flex-none gap-[0.1rem] rounded-xl border border-foreground/7 bg-background/36 p-0.5 transition-opacity duration-160 max-md:gap-0 max-md:border-0 max-md:bg-transparent">
+    <div className="flex flex-none gap-1">
       <Button
         variant="ghost"
-        className={actionButton}
+        size="icon"
         aria-label={t("common.download")}
         disabled={!downloadUrl}
         onClick={() => downloadUrl && downloadFile(downloadUrl)}
@@ -64,10 +61,8 @@ export function GalleryActions({
           render={
             <Button
               variant="ghost"
-              className={cn(
-                actionButton,
-                "text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
-              )}
+              size="icon"
+              className="hover-capable:hover:text-destructive"
               aria-label={t("pages.gallery.actions.delete")}
             />
           }
@@ -81,12 +76,11 @@ export function GalleryActions({
               fileName: file.file_name || t("common.emptyTitle"),
             })}
           </DialogDescription>
-          <DialogFooter className="-mx-5 -mb-5 rounded-none bg-background/42 px-5 py-4">
+          <DialogFooter>
             <DialogClose
               render={
                 <Button
                   variant="outline"
-                  className="h-touch"
                   disabled={deleteFileState.isPending}
                 />
               }
@@ -95,7 +89,6 @@ export function GalleryActions({
             </DialogClose>
             <Button
               variant="destructive"
-              className="h-touch"
               disabled={deleteFileState.isPending}
               onClick={remove}
             >

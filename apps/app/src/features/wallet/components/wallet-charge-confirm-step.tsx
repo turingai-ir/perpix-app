@@ -1,3 +1,4 @@
+import { IconWell } from "@perpix/ui/components/icon-well";
 import { useLocation } from "react-router";
 import { WalletCardsIcon } from "@animateicons/react/lucide";
 
@@ -49,19 +50,19 @@ export function WalletChargeConfirmStep({
   return (
     <div className="space-y-5">
       <header className="pe-12">
-        <div className="mb-3 flex size-touch items-center justify-center rounded-2xl bg-primary/12 text-primary">
-          <WalletCardsIcon aria-hidden="true" className="size-5" />
-        </div>
-        <WalletChargeTitle className="text-xl font-semibold">
+        <IconWell tone="primary" className="mb-3">
+          <WalletCardsIcon />
+        </IconWell>
+        <WalletChargeTitle className="text-title-3 font-semibold">
           {t("pages.payment.redirect.title")}
         </WalletChargeTitle>
-        <WalletChargeDescription className="mt-1.5 leading-6">
+        <WalletChargeDescription className="mt-2 leading-6">
           {t("pages.payment.redirect.description")}
         </WalletChargeDescription>
       </header>
 
       {usdmicro !== null ? (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-control bg-primary/8 p-inset-sm text-body">
           <span className="text-muted-foreground">
             {t("pages.app.layout.sidebar.balanceCard.chargeWallet.creditLabel")}
           </span>

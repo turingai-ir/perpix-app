@@ -29,7 +29,7 @@ export function GalleryToolbar(props: Props) {
   return (
     <section
       data-glass
-      className="sticky top-10 z-20 mt-4 mb-6 flex flex-col gap-2.5 rounded-panel glass p-2.5 max-lg:top-[max(0.5rem,env(safe-area-inset-top))] max-md:mt-3 max-md:mb-4 max-md:p-2 [&_button]:touch-manipulation"
+      className="sticky top-10 z-20 mt-4 mb-6 flex flex-col gap-2 rounded-panel glass p-3 max-lg:top-[max(0.5rem,env(safe-area-inset-top))] max-md:mt-3 max-md:mb-4 [&_button]:touch-manipulation"
       aria-label={t("pages.gallery.title")}
     >
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
@@ -37,7 +37,7 @@ export function GalleryToolbar(props: Props) {
           active={props.activeFilter}
           onFilter={props.onFilter}
         />
-        <div className="ms-auto flex shrink-0 items-center gap-1.5">
+        <div className="ms-auto flex shrink-0 items-center gap-2">
           <Button
             type="button"
             variant="ghost"

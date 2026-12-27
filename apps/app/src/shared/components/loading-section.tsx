@@ -37,7 +37,7 @@ const LoadingSection: FC<LoadingSectionProps> = ({
         )}
       >
         <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Skeleton className="h-6 w-40 rounded-full" />
             <Skeleton className="h-4 w-56 rounded-full" />
           </div>
@@ -135,16 +135,16 @@ const LoadingSection: FC<LoadingSectionProps> = ({
         role="status"
         aria-busy="true"
         data-loading-section
-        className={cn("flex w-full flex-col gap-2.5 py-1", className)}
+        className={cn("flex w-full flex-col gap-2 py-1", className)}
       >
         {Array.from({ length: 4 }).map((_, index) => (
           <div
             key={index}
-            className="flex items-center gap-3 rounded-card border border-foreground/8 bg-foreground/[0.03] p-2.5"
+            className="flex items-center gap-3 rounded-card border border-foreground/8 bg-foreground/[0.03] p-3"
           >
             <Skeleton className="size-10 shrink-0 rounded-control" />
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <Skeleton className="h-3.5 w-3/5 rounded-full" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Skeleton className="h-4 w-3/5 rounded-full" />
               <Skeleton className="h-3 w-2/5 rounded-full" />
             </div>
           </div>
@@ -159,10 +159,10 @@ const LoadingSection: FC<LoadingSectionProps> = ({
         role="status"
         aria-busy="true"
         data-loading-section
-        className={cn("flex w-full flex-col gap-3.5 py-2", className)}
+        className={cn("flex w-full flex-col gap-4 py-2", className)}
       >
         <Skeleton className="h-5 w-1/2 rounded-full" />
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           <Skeleton className="h-24 w-full rounded-card" />
           <Skeleton className="h-24 w-full rounded-card" />
         </div>

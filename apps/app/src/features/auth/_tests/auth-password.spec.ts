@@ -66,7 +66,7 @@ for (const password of ["+98Abcd1234", " Abcd1234 "]) {
       .filter({ visible: true })
       .fill(password);
     await page.getByLabel("تکرار رمز عبور", { exact: true }).fill(password);
-    await page.getByLabel("کد تأیید", { exact: true }).fill("123456");
+    await page.getByRole("textbox", { name: "کد تأیید" }).fill("123456");
     await page.getByRole("button", { name: "ثبت‌نام", exact: true }).click();
     await expect
       .poll(() => submittedBody)

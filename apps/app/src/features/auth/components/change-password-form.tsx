@@ -1,3 +1,4 @@
+import { Input } from "@perpix/ui/components/input";
 import { useMemo, type FC } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,7 +15,6 @@ import { FormAlert, SubmitButton } from "./form-feedback";
 import { NewPasswordFields } from "./new-password-fields";
 
 import { Form } from "@/shared/ui/form";
-import { PasswordInput } from "@/shared/ui/password-input";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -61,7 +61,8 @@ export const ChangePasswordForm: FC = () => {
           label={t("features.auth.changePassword.currentLabel")}
         >
           {(field) => (
-            <PasswordInput
+            <Input
+              type="password"
               dir="ltr"
               autoComplete="current-password"
               {...field}

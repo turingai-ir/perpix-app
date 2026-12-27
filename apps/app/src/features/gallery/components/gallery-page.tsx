@@ -1,9 +1,13 @@
 import { lazy, Suspense, type FC } from "react";
 import {
-  CircleAlertIcon,
   ImageIcon,
   SearchIcon,
 } from "@animateicons/react/lucide";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+} from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
 import { loadRouteModule } from "@/app/router/dynamic-import-recovery";
 import { GalleryFileCard } from "./gallery-file-card";
@@ -48,7 +52,7 @@ export const GalleryPage: FC = () => {
   return (
     <div
       data-gallery-page
-      className="relative isolate mx-auto min-h-full w-full max-w-[1800px] min-w-0 overflow-clip p-[clamp(12px,3vw,40px)] pt-[max(env(safe-area-inset-top),clamp(12px,3vw,40px))] [-webkit-tap-highlight-color:transparent] max-md:px-3"
+      className="relative isolate mx-auto min-h-full w-full max-w-7xl min-w-0 overflow-clip px-3 pt-[max(env(safe-area-inset-top),0.75rem)] pb-inset-lg md:px-6 lg:py-6"
     >
       <GalleryHeader
         refreshing={userFilesState.isFetching}
@@ -69,31 +73,32 @@ export const GalleryPage: FC = () => {
         <GallerySkeleton />
       ) : null}
       {userFilesState.isError ? (
-        <div role="alert" className="mb-6 space-y-3 rounded-2xl border p-5">
-          <p className="flex items-center gap-2">
-            <CircleAlertIcon className="size-5" />
+        <Alert variant="destructive" role="alert" className="mb-6">
+          <AlertDescription>
             {t("pages.gallery.error.description")}
-          </p>
-          <Button
-            variant="outline"
-            className="h-touch"
-            disabled={userFilesState.isFetching}
-            onClick={() => userFilesState.refetch()}
-          >
-            {t("pages.gallery.actions.refresh")}
-          </Button>
-        </div>
+          </AlertDescription>
+          <AlertAction>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={userFilesState.isFetching}
+              onClick={() => userFilesState.refetch()}
+            >
+              {t("pages.gallery.actions.refresh")}
+            </Button>
+          </AlertAction>
+        </Alert>
       ) : null}
       {isEmpty ? (
         <GalleryState
-          icon={<ImageIcon className="size-8" />}
+          icon={<ImageIcon />}
           title={t("pages.gallery.empty.title")}
           description={t("pages.gallery.empty.description")}
         />
       ) : null}
       {isSearchEmpty ? (
         <GalleryState
-          icon={<SearchIcon className="size-8" />}
+          icon={<SearchIcon />}
           title={t("pages.gallery.studio.noResults")}
           description={t("pages.gallery.studio.noResultsHint")}
         />
@@ -116,7 +121,6 @@ export const GalleryPage: FC = () => {
         >
           <Button
             variant="outline"
-            className="h-touch"
             disabled={userFilesState.isFetching}
             onClick={() => userFilesState.fetchNextPage()}
           >
@@ -129,7 +133,7 @@ export const GalleryPage: FC = () => {
         </div>
       ) : null}
       {!userFilesState.hasNextPage && files.length > 0 ? (
-        <p className="py-8 text-center text-xs text-muted-foreground">
+        <p className="py-8 text-center text-footnote text-muted-foreground">
           {t("pages.gallery.studio.end")}
         </p>
       ) : null}

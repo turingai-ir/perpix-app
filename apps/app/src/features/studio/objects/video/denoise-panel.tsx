@@ -91,7 +91,7 @@ export function DenoisePanel({
         {state === "on" ? (
           <div className="flex items-start gap-2">
             <CircleCheckIcon
-              className="mt-0.5 shrink-0 text-success"
+              className="mt-1 shrink-0 text-success"
               aria-hidden
             />
             <div className="flex flex-col gap-1">
@@ -105,11 +105,11 @@ export function DenoisePanel({
           </div>
         ) : null}
         {state === "off" ? (
-          <ul className="flex flex-col gap-2.5 rounded-card glass-flat p-inset">
+          <ul className="flex flex-col gap-2 rounded-card glass-flat p-inset">
             {POINTS.map((point) => (
               <li key={point} className="flex items-start gap-2">
                 <span
-                  className="mt-2 size-1.5 shrink-0 rounded-full bg-primary"
+                  className="mt-2 size-2 shrink-0 rounded-full bg-primary"
                   aria-hidden
                 />
                 <Typography variant="subhead" tone="muted">

@@ -84,12 +84,12 @@ export const PaymentResultPage: FC<Props> = ({ successNextStep }) => {
             </span>
           ) : null}
           {status === "failed" ? (
-            <span className="mt-2 block text-sm">
+            <span className="mt-2 block text-body">
               {t("pages.payment.result.failedReassurance")}
             </span>
           ) : null}
           {status === "pending" && slowPending ? (
-            <span className="mt-2 block text-sm">
+            <span className="mt-2 block text-body">
               {t("pages.payment.result.slowPendingHint")}
             </span>
           ) : null}

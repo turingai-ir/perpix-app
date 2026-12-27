@@ -31,7 +31,7 @@ test("password reset returns to the login page without signing in", async ({
   await page.getByLabel("شماره موبایل").fill("09123456789");
   await page.getByRole("button", { name: "ادامه دادن" }).click();
   await page.getByRole("button", { name: "رمزت رو فراموش کردی؟" }).click();
-  await page.getByLabel("کد تأیید").fill("012345");
+  await page.getByRole("textbox", { name: "کد تأیید" }).fill("012345");
   await page.getByLabel("رمز عبور جدید").fill("NewStrongPass1");
   await page.getByLabel("تکرار رمز عبور").fill("NewStrongPass1");
   await page.getByRole("button", { name: "تغییر رمز عبور" }).click();

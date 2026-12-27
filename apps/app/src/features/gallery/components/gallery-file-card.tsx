@@ -43,8 +43,8 @@ export const GalleryFileCard = memo(function GalleryFileCard({
         aria-label={name}
         onClick={(event) => onOpen(file.uuid, event.currentTarget)}
         className={cn(
-          "relative block w-full cursor-zoom-in overflow-hidden bg-[color-mix(in_srgb,var(--muted)_72%,var(--background))] bg-[radial-gradient(circle_at_50%_12%,color-mix(in_oklch,var(--night-foreground)_6%,transparent),transparent_45%)] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-          compact ? "aspect-square" : "aspect-[4/3]",
+          "relative block w-full cursor-zoom-in overflow-hidden bg-muted focus-ring-inset outline-none",
+          compact ? "aspect-square" : "aspect-4/3",
         )}
       >
         {previewUrls?.preview_url && (mediaType !== "video" || visible) && (
@@ -66,26 +66,26 @@ export const GalleryFileCard = memo(function GalleryFileCard({
         <GalleryAffordance video={mediaType === "video"} />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_62%,color-mix(in_oklch,var(--night)_16%,transparent))]"
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-60% to-night/16"
         />
       </button>
       <div
-        className={cn(cardBodyClass, compact && "max-[430px]:justify-center")}
+        className={cn(cardBodyClass, compact && "max-sm:justify-center")}
       >
         <div
           className={cn(
             "min-w-0 max-md:contents",
-            compact && "max-[430px]:hidden",
+            compact && "max-sm:hidden",
           )}
         >
           <h2
-            className="overflow-hidden text-subhead leading-[1.65] font-[620] text-ellipsis whitespace-nowrap text-foreground/92 max-md:w-full"
+            className="truncate text-subhead font-semibold max-md:w-full"
             dir="auto"
             title={name}
           >
             {name}
           </h2>
-          <span className="mt-[0.1rem] block text-caption leading-[1.4] text-foreground/52">
+          <span className="block text-caption text-muted-foreground">
             {t(`pages.gallery.mediaTypes.${mediaType}`)}
           </span>
         </div>

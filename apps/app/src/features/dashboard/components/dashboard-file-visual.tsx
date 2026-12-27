@@ -4,6 +4,10 @@ import {
   ImageIcon,
 } from "@animateicons/react/lucide";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
+import { HUE_CLASS, type Hue } from "@perpix/ui/lib/hue";
+import { cn } from "@perpix/ui/lib/utils";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import type { FilePreviewUrls, UserFileItem } from "@/features/file-manager";
 import { DASHBOARD_FILE_MEDIA_CLASS } from "../model/dashboard-styles";
 
@@ -38,23 +42,26 @@ export function DashboardFileVisual({
       />
     );
   }
-  const isVideo = file.content_type.startsWith("video/");
-  const isImage = file.content_type.startsWith("image/");
   let MediaIcon = AudioLinesIcon;
-  let iconTone = "text-primary";
-  if (isVideo) {
+  let hue: Hue = AREA_HUES.studio;
+  if (file.content_type.startsWith("video/")) {
     MediaIcon = FilmIcon;
-    iconTone = "text-(--video-accent)";
-  } else if (isImage) {
+    hue = AREA_HUES.video;
+  } else if (file.content_type.startsWith("image/")) {
     MediaIcon = ImageIcon;
-    iconTone = "text-(--image-accent)";
+    hue = AREA_HUES.image;
   }
 
   return (
-    <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary/10 via-card to-info/10 pb-6">
-      <span className="grid size-14 place-items-center rounded-full border border-border bg-card/90 shadow-raised">
-        <MediaIcon className={`size-6 ${iconTone}`} aria-hidden />
-      </span>
+    <div
+      className={cn(
+        "flex h-full w-full items-center justify-center bg-(--hue-soft) pb-6",
+        HUE_CLASS[hue],
+      )}
+    >
+      <IconWell hue={hue} size="lg">
+        <MediaIcon />
+      </IconWell>
     </div>
   );
 }

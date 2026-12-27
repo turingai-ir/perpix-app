@@ -97,7 +97,7 @@ export function StudioScreen({
         <div
           data-glass
           className={cn(
-            "mx-auto flex max-w-6xl items-center gap-1.5 rounded-full glass p-1.5 sm:gap-block sm:px-3 sm:py-2 short:py-1",
+            "mx-auto flex max-w-6xl items-center gap-2 rounded-full glass p-2 sm:gap-block sm:px-3 sm:py-2 short:py-1",
             fill && "pointer-events-auto",
           )}
         >

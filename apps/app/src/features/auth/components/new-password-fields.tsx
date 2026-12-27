@@ -1,8 +1,7 @@
+import { Input } from "@perpix/ui/components/input";
 import type { FC } from "react";
 
 import { AuthField } from "./auth-field";
-
-import { PasswordInput } from "@/shared/ui/password-input";
 
 interface NewPasswordFieldsProps {
   passwordName: string;
@@ -20,12 +19,22 @@ export const NewPasswordFields: FC<NewPasswordFieldsProps> = ({
   <>
     <AuthField name={passwordName} label={passwordLabel} hint={hint}>
       {(field) => (
-        <PasswordInput dir="ltr" autoComplete="new-password" {...field} />
+        <Input
+          type="password"
+          dir="ltr"
+          autoComplete="new-password"
+          {...field}
+        />
       )}
     </AuthField>
     <AuthField name="confirm_password" label={confirmLabel}>
       {(field) => (
-        <PasswordInput dir="ltr" autoComplete="new-password" {...field} />
+        <Input
+          type="password"
+          dir="ltr"
+          autoComplete="new-password"
+          {...field}
+        />
       )}
     </AuthField>
   </>

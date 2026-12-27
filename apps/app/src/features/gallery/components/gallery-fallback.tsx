@@ -1,11 +1,17 @@
 import type { FC } from "react";
-import {
-  FileMusicIcon,
-  FilmIcon,
-  ImageIcon,
-} from "@animateicons/react/lucide";
+import { FileMusicIcon, FilmIcon, ImageIcon } from "@animateicons/react/lucide";
 
+import { IconWell } from "@perpix/ui/components/icon-well";
+import { HUE_CLASS, type Hue } from "@perpix/ui/lib/hue";
+import { cn } from "@perpix/ui/lib/utils";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import type { GalleryMediaType } from "../model/types";
+
+const HUES: Record<GalleryMediaType, Hue> = {
+  image: AREA_HUES.image,
+  video: AREA_HUES.video,
+  audio: AREA_HUES.studio,
+};
 
 export const GalleryFallback: FC<{ mediaType: GalleryMediaType }> = ({
   mediaType,
@@ -18,11 +24,14 @@ export const GalleryFallback: FC<{ mediaType: GalleryMediaType }> = ({
     <div
       aria-hidden="true"
       data-gallery-fallback={mediaType}
-      className="flex h-full w-full items-center justify-center bg-radial from-primary/10 to-transparent text-muted-foreground"
+      className={cn(
+        "flex h-full w-full items-center justify-center bg-(--hue-soft)",
+        HUE_CLASS[HUES[mediaType]],
+      )}
     >
-      <span className="grid size-16 place-items-center rounded-2xl border border-border/60 bg-background/70">
-        <Icon className="size-7" />
-      </span>
+      <IconWell hue={HUES[mediaType]} size="lg">
+        <Icon />
+      </IconWell>
     </div>
   );
 };

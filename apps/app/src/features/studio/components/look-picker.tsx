@@ -61,7 +61,7 @@ export function LookPicker({ value, brand, onPick }: LookPickerProps) {
           variant="subtle"
           shape="rounded"
           aria-pressed={value === id}
-          className="h-auto min-w-0 flex-col gap-1 overflow-hidden p-1.5 whitespace-normal pointer-coarse:h-auto pointer-coarse:px-1.5"
+          className="h-auto min-w-0 flex-col gap-1 overflow-hidden p-2 whitespace-normal pointer-coarse:h-auto pointer-coarse:px-2"
           onClick={() => onPick(id)}
         >
           <PaintPreview

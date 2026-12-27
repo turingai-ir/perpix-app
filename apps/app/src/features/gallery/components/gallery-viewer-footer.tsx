@@ -31,9 +31,9 @@ export function GalleryViewerFooter(props: Props) {
   return (
     <GalleryViewerBar
       as="footer"
-      className="min-h-16 justify-between gap-3 p-[0.45rem] max-md:flex-col max-md:items-stretch max-md:p-2"
+      className="min-h-16 justify-between gap-3 p-2 max-md:flex-col max-md:items-stretch max-md:p-2"
     >
-      <div className="flex items-center gap-[0.4rem] max-md:justify-center">
+      <div className="flex items-center gap-group max-md:justify-center">
         <Button
           variant="outline"
           className={cn(viewerControlClass, "size-touch")}
@@ -45,7 +45,7 @@ export function GalleryViewerFooter(props: Props) {
         </Button>
         <span
           aria-live="polite"
-          className="min-w-18 text-center text-xs text-night-foreground/62 tabular-nums"
+          className="min-w-18 text-center text-footnote text-night-foreground/70 tabular-nums"
         >
           {t("pages.gallery.studio.position", {
             current: (props.index + 1).toLocaleString("fa-IR"),
@@ -62,7 +62,7 @@ export function GalleryViewerFooter(props: Props) {
           <ArrowLeftIcon className="ltr:rotate-180" />
         </Button>
       </div>
-      <div className="flex items-center gap-[0.4rem] max-md:justify-center max-md:[&>:last-child]:w-full max-md:[&>:last-child]:flex-1">
+      <div className="flex items-center gap-group max-md:justify-center max-md:[&>:last-child]:w-full max-md:[&>:last-child]:flex-1">
         {isImage && (
           <Button
             variant="outline"

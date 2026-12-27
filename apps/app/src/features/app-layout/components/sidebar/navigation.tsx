@@ -12,7 +12,7 @@ import { preloadRoute } from "@/app/router/route-preload";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
 const NAV_LINK_CLASS = [
-  "group/link relative flex min-h-touch w-full min-w-0 items-center gap-3 overflow-hidden rounded-control border border-transparent px-2.5 py-2 text-muted-foreground no-underline",
+  "group/link relative flex min-h-touch w-full min-w-0 items-center gap-3 overflow-hidden rounded-control border border-transparent px-3 py-2 text-muted-foreground no-underline",
   "[--item-accent:var(--primary)] [--item-glow:color-mix(in_srgb,var(--primary)_18%,transparent)]",
   "data-hue:[--item-accent:var(--hue)] data-hue:[--item-glow:var(--hue-soft)]",
   "transition-[background-color,border-color,color,transform,box-shadow] duration-(--duration-press) ease-(--ease-spring)",
@@ -30,13 +30,13 @@ const AppLayoutSidebarNavigation: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
-    <ul className="m-0 flex min-w-0 list-none flex-col gap-1.5 p-0">
+    <ul className="m-0 flex min-w-0 list-none flex-col gap-2 p-0">
       {edition.sidebar.map(({ key, label, href, Icon, hue, badge }) => (
         <li
           key={key}
           className={cn(
             "min-w-0",
-            key === "gallery" && "mt-2 border-t border-glass-edge-light pt-2.5",
+            key === "gallery" && "mt-2 border-t border-glass-edge-light pt-3",
           )}
         >
           <NavLink
@@ -52,7 +52,7 @@ const AppLayoutSidebarNavigation: FC = () => {
             })}
           >
             <IconTile className={NAV_ICON_CLASS}>
-              <Icon aria-hidden className="size-4.5" />
+              <Icon aria-hidden className="size-5" />
             </IconTile>
             <span className="truncate text-subhead font-semibold">
               {t(label)}

@@ -11,8 +11,12 @@ import {
   type FieldValues,
 } from "react-hook-form";
 
-import { cn } from "@/shared/lib/utils";
-import { Label } from "@/shared/ui/label";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@perpix/ui/components/field";
 
 const Form = FormProvider;
 
@@ -71,36 +75,22 @@ const FormItemContext = React.createContext<FormItemContextValue>(
   {} as FormItemContextValue,
 );
 
-const FormItem = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => {
+function FormItem(props: React.ComponentProps<typeof Field>) {
   const id = React.useId();
+  const { name } = React.useContext(FormFieldContext);
+  const { getFieldState, formState } = useFormContext();
 
   return (
     <FormItemContext.Provider value={{ id }}>
-      <div ref={ref} className={cn("space-y-2", className)} {...props} />
+      <Field invalid={getFieldState(name, formState).invalid} {...props} />
     </FormItemContext.Provider>
   );
-});
-FormItem.displayName = "FormItem";
+}
 
-const FormLabel = React.forwardRef<
-  HTMLLabelElement,
-  React.ComponentPropsWithoutRef<"label">
->(({ className, ...props }, ref) => {
-  const { error, formItemId } = useFormField();
-
-  return (
-    <Label
-      ref={ref}
-      className={cn(error && "text-destructive", className)}
-      htmlFor={formItemId}
-      {...props}
-    />
-  );
-});
-FormLabel.displayName = "FormLabel";
+function FormLabel(props: React.ComponentProps<typeof FieldLabel>) {
+  const { formItemId } = useFormField();
+  return <FieldLabel htmlFor={formItemId} {...props} />;
+}
 
 function FormControl({
   children,
@@ -124,46 +114,22 @@ function FormControl({
   });
 }
 
-const FormDescription = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => {
+function FormDescription(props: React.ComponentProps<typeof FieldDescription>) {
   const { formDescriptionId } = useFormField();
+  return <FieldDescription id={formDescriptionId} {...props} />;
+}
 
-  return (
-    <p
-      ref={ref}
-      id={formDescriptionId}
-      className={cn("text-[0.8rem] text-muted-foreground", className)}
-      {...props}
-    />
-  );
-});
-FormDescription.displayName = "FormDescription";
-
-const FormMessage = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, children, ...props }, ref) => {
+function FormMessage({
+  children,
+  ...props
+}: React.ComponentProps<typeof FieldError>) {
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message ?? "") : children;
-
-  if (!body) {
-    return null;
-  }
-
   return (
-    <p
-      ref={ref}
-      id={formMessageId}
-      className={cn("text-[0.8rem] font-medium text-destructive", className)}
-      {...props}
-    >
-      {body}
-    </p>
+    <FieldError id={formMessageId} {...props}>
+      {error ? String(error.message ?? "") : children}
+    </FieldError>
   );
-});
-FormMessage.displayName = "FormMessage";
+}
 
 export {
   useFormField,

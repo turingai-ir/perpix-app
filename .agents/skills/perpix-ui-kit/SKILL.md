@@ -222,6 +222,8 @@ export { Popover, PopoverContent, PopoverTrigger };
 | `media-frame` | The one frame for a photo or video: `status` (`ready`/`loading`/`empty`/`error`), reserved `ratio`, `fit`, `selected`, and `MediaFrameActions` (`top`/`bottom`) for `clear` buttons over the media. |
 | `upload-tile` | `UploadTile` (`icon`/`tile`/`wide`) asks for a file; `UploadItem` shows one (`ready`/`uploading`/`error`) with remove and retry. Choosing and uploading stay in the app. |
 | `empty-state` | Why there is nothing here and what to do next: `icon`, `tone`, `title`, `description`, `action`, `size`. |
+| `page-header` | The top of every page: its one `h1`, `icon` with the `hue` of the area, `description`, `actions`. `insetStart` leaves room for the floating back button. Do not hand-write a page title. |
+| `otp-field` | A one-time code on Base UI OTP Field, one box per digit, always left to right; `slotLabel` names the boxes. |
 | `field` | Base UI Field: `Field`, `FieldLabel`, `FieldControl` (`render`), `FieldDescription`, `FieldError`. The form library stays in the app. |
 | `direction-provider` | Direction context for synchronous RTL and LTR subtrees. |
 

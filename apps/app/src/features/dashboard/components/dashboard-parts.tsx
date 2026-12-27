@@ -19,19 +19,19 @@ export function DashboardSectionHeader({
   action,
 }: SectionHeaderProps) {
   return (
-    <div className="mb-4 flex min-w-0 items-end justify-between gap-4 max-[540px]:items-center">
+    <div className="mb-4 flex min-w-0 items-end justify-between gap-4">
       <div>
         <p
           className={cn(
-            "text-xs font-semibold",
-            tone === "pink" ? "text-(--image-accent)" : "text-(--video-accent)",
+            "text-footnote font-semibold text-(--hue-ink)",
+            tone === "pink" ? "hue-magenta" : "hue-cyan",
           )}
         >
           {eyebrow}
         </p>
         <h2
           id={titleId}
-          className="mt-1 text-lg font-semibold tracking-tight text-foreground"
+          className="mt-1 text-title-3 font-semibold text-foreground"
         >
           {title}
         </h2>

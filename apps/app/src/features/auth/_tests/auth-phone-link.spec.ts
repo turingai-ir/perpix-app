@@ -33,7 +33,7 @@ test("a new user's phone link follows the registration challenge", async ({
     route.fulfill({ json: { next_step: "registration", ...challenge() } }),
   );
   await page.goto(`/auth/login?phone=${encodeURIComponent("۰۹۰۳۸۲۷۶۸۶۰")}`);
-  await expect(page.getByLabel("کد تأیید")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "کد تأیید" })).toBeVisible();
   await expect(page).toHaveURL(/\/auth\/login$/);
 });
 

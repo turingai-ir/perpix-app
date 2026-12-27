@@ -1,4 +1,11 @@
-import { ScrollArea } from "@perpix/ui/components/scroll-area";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@perpix/ui/components/table";
 import { Button } from "@perpix/ui/components/button";
 import { getPaymentViewStatus, PaymentAmount } from "@/features/payment";
 import { useAppTranslate } from "@/shared/hooks";
@@ -8,7 +15,6 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 
 import { PaymentStatus } from "./payment-status";
 import {
-  FINANCE_TABLE_CLASS,
   FINANCE_TABLE_ID_CLASS,
   FINANCE_TABLE_SHELL_CLASS,
 } from "@/shared/components/finance/finance-styles";
@@ -23,67 +29,77 @@ export function PaymentTable({ payments, onOpenDetails }: Props) {
 
   return (
     <div className={FINANCE_TABLE_SHELL_CLASS}>
-      <ScrollArea orientation="horizontal">
-        <table className={FINANCE_TABLE_CLASS}>
-          <caption className="sr-only">
-            {t("pages.profile.finance.paymentArchive")}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{t("pages.profile.payments.trackingCode")}</th>
-              <th scope="col">{t("pages.profile.payments.paymentStatus")}</th>
-              <th scope="col">
-                {t("pages.profile.payments.fulfillmentStatus")}
-              </th>
-              <th scope="col">{t("pages.profile.payments.totalAmount")}</th>
-              <th scope="col">{t("pages.profile.payments.type")}</th>
-              <th scope="col">{t("pages.profile.payments.date")}</th>
-              <th scope="col">{t("pages.profile.payments.details")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {payments.map(({ payment, target_type, created_at }) => (
-              <tr key={payment.id}>
-                <td>
-                  <bdi className={FINANCE_TABLE_ID_CLASS} title={payment.id}>
-                    {payment.id}
-                  </bdi>
-                </td>
-                <td>
-                  <PaymentStatus status={getPaymentViewStatus(payment)} />
-                </td>
-                <td>
-                  {t(
-                    `pages.profile.payments.fulfillment.${payment.fulfillment_status}`,
-                  )}
-                </td>
-                <td className="font-semibold">
-                  <PaymentAmount
-                    amount={payment.amount}
-                    currency={payment.currency}
-                  />
-                </td>
-                <td>
-                  {t(`pages.profile.payments.targets.${target_type}`, {
-                    defaultValue: t("pages.profile.payments.targets.other"),
-                  })}
-                </td>
-                <td className="whitespace-nowrap">
-                  {formatJalaliDateTime(created_at)}
-                </td>
-                <td>
-                  <Button
-                    variant="outline"
-                    onClick={() => onOpenDetails(payment.id)}
-                  >
-                    {t("pages.profile.payments.details")}
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </ScrollArea>
+      <Table variant="plain">
+        <caption className="sr-only">
+          {t("pages.profile.finance.paymentArchive")}
+        </caption>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">
+              {t("pages.profile.payments.trackingCode")}
+            </TableHead>
+            <TableHead scope="col">
+              {t("pages.profile.payments.paymentStatus")}
+            </TableHead>
+            <TableHead scope="col">
+              {t("pages.profile.payments.fulfillmentStatus")}
+            </TableHead>
+            <TableHead scope="col">
+              {t("pages.profile.payments.totalAmount")}
+            </TableHead>
+            <TableHead scope="col">
+              {t("pages.profile.payments.type")}
+            </TableHead>
+            <TableHead scope="col">
+              {t("pages.profile.payments.date")}
+            </TableHead>
+            <TableHead scope="col">
+              {t("pages.profile.payments.details")}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {payments.map(({ payment, target_type, created_at }) => (
+            <TableRow key={payment.id}>
+              <TableCell>
+                <bdi className={FINANCE_TABLE_ID_CLASS} title={payment.id}>
+                  {payment.id}
+                </bdi>
+              </TableCell>
+              <TableCell>
+                <PaymentStatus status={getPaymentViewStatus(payment)} />
+              </TableCell>
+              <TableCell>
+                {t(
+                  `pages.profile.payments.fulfillment.${payment.fulfillment_status}`,
+                )}
+              </TableCell>
+              <TableCell className="font-semibold">
+                <PaymentAmount
+                  amount={payment.amount}
+                  currency={payment.currency}
+                />
+              </TableCell>
+              <TableCell>
+                {t(`pages.profile.payments.targets.${target_type}`, {
+                  defaultValue: t("pages.profile.payments.targets.other"),
+                })}
+              </TableCell>
+              <TableCell className="whitespace-nowrap">
+                {formatJalaliDateTime(created_at)}
+              </TableCell>
+              <TableCell>
+                <Button
+                  variant="outline"
+                  onClick={() => onOpenDetails(payment.id)}
+                >
+                  {t("pages.profile.payments.details")}
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }

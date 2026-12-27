@@ -136,7 +136,7 @@ export const ClipRow = memo(function ClipRow({
     >
       {reach ? (
         <div
-          className="pointer-events-none absolute top-0 rounded-lg"
+          className="pointer-events-none absolute top-0 rounded-control"
           style={{
             left: reach.x,
             width: reach.width,

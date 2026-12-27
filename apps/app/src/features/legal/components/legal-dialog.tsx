@@ -38,7 +38,7 @@ export const LegalDialog: FC<LegalDialogProps> = ({
         </DialogHeader>
         <div className="space-y-5 text-start">
           {LEGAL_SECTIONS.map((id) => (
-            <section key={id} className="space-y-1.5">
+            <section key={id} className="space-y-2">
               <Typography variant="headline" render={<h3 />}>
                 {t(`${key}.sections.${id}.title`)}
               </Typography>

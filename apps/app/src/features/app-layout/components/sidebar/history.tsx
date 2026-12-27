@@ -73,7 +73,7 @@ export default function AppLayoutSidebarHistory({
         type="button"
         variant="subtle"
         size="default"
-        className="w-full gap-2.5 text-footnote font-semibold aria-disabled:cursor-wait aria-disabled:opacity-65"
+        className="w-full gap-2 text-footnote font-semibold aria-disabled:cursor-wait aria-disabled:opacity-65"
         aria-controls="sidebar-history-list"
         aria-disabled={isFetchingNextPage}
         onClick={(event) => {
@@ -106,7 +106,7 @@ export default function AppLayoutSidebarHistory({
     >
       <header
         className={cn(
-          "flex items-center justify-between py-1.5",
+          "flex items-center justify-between py-2",
           isRow
             ? "px-inset sm:px-0"
             : "sticky top-0 z-1 bg-linear-to-b from-sidebar via-sidebar/85 to-transparent px-2",
@@ -118,12 +118,12 @@ export default function AppLayoutSidebarHistory({
         >
           <SparklesIcon
             aria-hidden="true"
-            className="size-3.5 text-primary drop-shadow-[0_0_0.4rem_var(--primary)]"
+            className="size-4 text-primary drop-shadow-[0_0_0.4rem_var(--primary)]"
           />
           {t("pages.app.layout.sidebar.history.title")}
         </h2>
         <span
-          className="min-w-6 rounded-full bg-foreground/8 px-1.5 text-center text-caption text-muted-foreground"
+          className="min-w-6 rounded-full bg-foreground/8 px-2 text-center text-caption text-muted-foreground"
           aria-hidden="true"
         >
           {total}
@@ -134,7 +134,7 @@ export default function AppLayoutSidebarHistory({
         className={cn(
           "group/list m-0 flex min-w-0 list-none p-0",
           isRow
-            ? "snap-x scroll-px-inset [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-inset pb-1 *:w-60 *:flex-none *:snap-start *:rounded-2xl *:bg-foreground/6 sm:px-0"
+            ? "snap-x scroll-px-inset [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-inset pb-1 *:w-60 *:flex-none *:snap-start *:rounded-card *:bg-foreground/6 sm:px-0"
             : "flex-col gap-1",
         )}
         data-entry-motion={animateEntry}

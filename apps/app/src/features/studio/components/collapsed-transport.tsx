@@ -63,7 +63,7 @@ export function CollapsedTransport({
         value={current}
         haptic={false}
         aria-label={t("features.studio.timeline.time")}
-        className="min-w-0 flex-1 px-2.5"
+        className="min-w-0 flex-1 px-3"
         onValueChange={(value) => {
           const next = Array.isArray(value) ? value[0] : value;
           if (typeof next !== "number") return;

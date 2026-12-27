@@ -56,7 +56,7 @@ function ReachedBody({
         })}
       </Typography>
       <Progress aria-hidden size="xs" variant="warning" value={100} />
-      <div className="flex items-center gap-2 rounded-card glass-flat px-inset py-2.5">
+      <div className="flex items-center gap-2 rounded-card glass-flat px-inset py-3">
         <HourglassIcon className="size-4 shrink-0 text-warning" aria-hidden />
         <Typography variant="subhead" className="min-w-0">
           {t("features.studio.caption.quota.reachedWhen", { when, wait })}
@@ -84,7 +84,7 @@ export function QuotaLimitView({
 
   return (
     <output className="flex flex-col gap-block rounded-card glass-flat p-inset">
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         <IconWell tone="warning">
           <ClockIcon className="size-5 text-warning" aria-hidden />
         </IconWell>

@@ -86,7 +86,7 @@ export function CanvasCaptionWordEditor({
       data-testid="canvas-caption-word-editor"
       className={
         md
-          ? "pointer-events-auto absolute z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-group rounded-panel border border-primary bg-popover px-2.5 py-1.5 shadow-popover"
+          ? "pointer-events-auto absolute z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-group rounded-panel border border-primary bg-popover px-3 py-2 shadow-popover"
           : "pointer-events-auto fixed inset-x-0 bottom-[var(--kb-inset,0px)] z-50 flex flex-col gap-group border-t border-primary/40 bg-background px-inset py-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-popover"
       }
       style={
@@ -108,7 +108,7 @@ export function CanvasCaptionWordEditor({
         }
       }}
     >
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
         <input
           ref={inputRef}
           type="text"

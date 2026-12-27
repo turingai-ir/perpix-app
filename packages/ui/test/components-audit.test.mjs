@@ -34,6 +34,8 @@ const REQUIRED_COMPONENTS = [
   "link.tsx",
   "list.tsx",
   "media-frame.tsx",
+  "otp-field.tsx",
+  "page-header.tsx",
   "popover.tsx",
   "progress.tsx",
   "prompt-composer.tsx",

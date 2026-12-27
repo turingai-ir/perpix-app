@@ -1,13 +1,14 @@
 import type { FC } from "react";
 import { ArrowLeftIcon, LoaderCircleIcon } from "@animateicons/react/lucide";
 
+import { Alert, AlertDescription } from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
 
 export const FormAlert: FC<{ message: string | null }> = ({ message }) =>
   message ? (
-    <p role="alert" className="text-sm text-destructive">
-      {message}
-    </p>
+    <Alert variant="destructive">
+      <AlertDescription>{message}</AlertDescription>
+    </Alert>
   ) : null;
 
 interface SubmitButtonProps {

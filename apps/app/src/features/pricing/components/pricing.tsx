@@ -51,10 +51,10 @@ export const PricingFeature: FC = () => {
         className="flex h-dvh w-full flex-col overflow-hidden"
       >
         <SheetHeader className="px-4 pt-4 pb-2 sm:px-6 sm:pt-5 sm:pb-3">
-          <SheetTitle className="text-center text-xl sm:text-3xl">
+          <SheetTitle className="text-center text-title-3 sm:text-title-1">
             {t(headerTitle, headerParams)}
           </SheetTitle>
-          <SheetDescription className="text-center text-sm sm:text-base">
+          <SheetDescription className="text-center">
             {t(headerDescription, headerParams)}
           </SheetDescription>
         </SheetHeader>
@@ -115,14 +115,14 @@ export const PricingFeature: FC = () => {
                 </div>
               ) : null}
               <div role="status" className="max-w-md space-y-2">
-                <h3 className="text-lg font-medium">
+                <h3 className="text-title-3 font-medium">
                   {t(
                     isTopTier
                       ? "features.pricing.topTierTitle"
                       : "features.pricing.emptyTitle",
                   )}
                 </h3>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-body text-muted-foreground">
                   {t(
                     isTopTier
                       ? "features.pricing.topTierDescription"

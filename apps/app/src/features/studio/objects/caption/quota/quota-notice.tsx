@@ -31,7 +31,7 @@ export function QuotaNotice({ quota, status, onUpgrade }: QuotaNoticeProps) {
       : t(`features.studio.caption.quota.${status.toLowerCase()}`, params);
 
   return (
-    <div className="flex flex-col gap-2 rounded-card glass-flat px-inset py-2.5">
+    <div className="flex flex-col gap-2 rounded-card glass-flat px-inset py-3">
       <div className="flex items-baseline justify-between gap-group">
         <Typography
           variant="footnote"

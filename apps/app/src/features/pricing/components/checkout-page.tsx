@@ -19,7 +19,7 @@ export const CheckoutPage: FC = () => {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 sm:pt-[calc(3rem+env(safe-area-inset-top))] sm:pb-12">
       <header className="space-y-2 text-center">
-        <h1 className="text-2xl font-extrabold sm:text-3xl">
+        <h1 className="text-title-1 font-bold">
           {t("features.pricing.checkout.title")}
         </h1>
         <p className="text-muted-foreground">
@@ -32,10 +32,10 @@ export const CheckoutPage: FC = () => {
 
       {status === "missing" ? (
         <div role="status" className="space-y-4 text-center">
-          <h2 className="text-lg font-medium">
+          <h2 className="text-title-3 font-medium">
             {t("features.pricing.checkout.missingTitle")}
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-body text-muted-foreground">
             {t("features.pricing.checkout.missingDescription")}
           </p>
           <Button type="button" variant="brand" onClick={checkout.openPlans}>

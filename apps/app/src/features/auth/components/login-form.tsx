@@ -1,3 +1,4 @@
+import { Input } from "@perpix/ui/components/input";
 import type { FC } from "react";
 
 import { useLoginForm } from "../hooks/use-login-form";
@@ -8,7 +9,6 @@ import { FormAlert, SubmitButton } from "./form-feedback";
 
 import { LoginActions } from "./login-actions";
 import { Form } from "@/shared/ui/form";
-import { PasswordInput } from "@/shared/ui/password-input";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -71,7 +71,8 @@ export const LoginForm: FC<LoginFormProps> = ({
             label={t("features.auth.login.passwordLabel")}
           >
             {(field) => (
-              <PasswordInput
+              <Input
+                type="password"
                 dir="ltr"
                 autoComplete="current-password"
                 {...field}

@@ -36,7 +36,8 @@ export function PaymentRedirectControls({
       <Button
         type="button"
         variant="brand"
-        className="h-touch w-full text-sm font-semibold transition-transform duration-150 active:scale-[0.98]"
+        size="xl"
+        className="w-full"
         onClick={redirect}
       >
         {t("pages.payment.redirect.continue")}

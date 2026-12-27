@@ -309,6 +309,7 @@
         "registrationDescription": "کدی که برات فرستادیم رو وارد کن و یه رمز برای حسابت بساز.",
         "resetTitle": "رمز تازه، شروع تازه",
         "description": "اگه این شماره شرایط لازم رو داشته باشه، براش کد تأیید فرستاده می‌شه.",
+        "otpSlot": "رقم {{position}} از {{total}}",
         "otpLabel": "کد تأیید",
         "wrongCodeReaction": "این کد درست نیست. دوباره چکش کن.",
         "passwordLabel": "رمز عبور",

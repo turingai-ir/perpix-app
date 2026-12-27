@@ -55,7 +55,7 @@ export function TopupDiscountHint({
   return (
     <div
       aria-live="polite"
-      className="mt-2 flex min-h-20 flex-col justify-center gap-2 rounded-2xl border border-border/70 bg-muted/30 px-4 py-3 text-sm"
+      className="mt-2 flex min-h-20 flex-col justify-center gap-2 rounded-control bg-muted/60 p-inset-sm text-body"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-muted-foreground">
@@ -67,21 +67,23 @@ export function TopupDiscountHint({
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-2">
-        <span className="text-muted-foreground">{t(`${KEY}.payableLabel`)}</span>
+        <span className="text-muted-foreground">
+          {t(`${KEY}.payableLabel`)}
+        </span>
         {payable > 0 && !waitingForQuote ? (
           <span className="font-semibold text-foreground tabular-nums">
             {t(`${KEY}.payableValue`, { amount: formatTomanAmount(payable) })}
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-footnote text-muted-foreground">
             {waitingForQuote ? t(`${KEY}.quoteLoading`) : "—"}
           </span>
         )}
       </div>
 
       {saving > 0 && !waitingForQuote ? (
-        <p className="flex items-center gap-1.5 text-xs font-medium text-accent-emerald tabular-nums">
-          <BadgePercentIcon aria-hidden="true" className="size-3.5 shrink-0" />
+        <p className="flex items-center gap-2 text-footnote font-medium text-success tabular-nums">
+          <BadgePercentIcon aria-hidden="true" className="size-4 shrink-0" />
           {t(`${KEY}.discountNow`, { amount: formatTomanAmount(saving) })}
         </p>
       ) : null}

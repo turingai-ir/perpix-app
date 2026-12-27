@@ -19,16 +19,16 @@ export function GalleryViewerHeader({
   return (
     <GalleryViewerBar
       as="header"
-      className="min-h-16 justify-between gap-4 py-[0.55rem] ps-[0.65rem] pe-4"
+      className="min-h-16 justify-between gap-4 p-2 ps-inset"
     >
       <div className="min-w-0">
         <DialogTitle
           dir="auto"
-          className="max-w-[min(64vw,46rem)] overflow-hidden text-headline leading-normal font-[650] text-ellipsis whitespace-nowrap text-night-foreground"
+          className="max-w-[min(64vw,46rem)] overflow-hidden text-headline font-semibold text-ellipsis whitespace-nowrap text-night-foreground"
         >
           {name}
         </DialogTitle>
-        <DialogDescription className="text-caption text-night-foreground/55">
+        <DialogDescription className="text-caption text-night-foreground/70">
           {t(`pages.gallery.mediaTypes.${mediaType}`)}
         </DialogDescription>
       </div>

@@ -111,7 +111,7 @@ export function PresetCard({
           onClick={onDelete}
           className="absolute start-2 top-2 size-7"
         >
-          <Trash2Icon className="size-3.5" aria-hidden />
+          <Trash2Icon className="size-4" aria-hidden />
         </Button>
       ) : null}
     </li>

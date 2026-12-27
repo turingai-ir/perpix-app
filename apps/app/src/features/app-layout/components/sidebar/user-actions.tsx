@@ -20,10 +20,10 @@ const AppLayoutSidebarUserActions: FC = () => {
         {...iconAnimationProps()}
         className={cn(
           buttonVariants({ variant: "glass", size: "default" }),
-          "w-full justify-start gap-2.5 rounded-control px-2.5 text-footnote font-semibold text-sidebar-foreground/90",
+          "w-full justify-start gap-2 rounded-control px-3 text-footnote font-semibold text-sidebar-foreground/90",
         )}
       >
-        <SendIcon aria-hidden="true" className="size-4 text-accent-sky" />
+        <SendIcon aria-hidden="true" className="size-4 text-(--hue) hue-cyan" />
         {t(support.label)}
       </a>
     </div>

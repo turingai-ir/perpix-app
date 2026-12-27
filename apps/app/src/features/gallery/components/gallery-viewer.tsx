@@ -20,7 +20,7 @@ interface Props {
 }
 
 const viewerClass =
-  "fixed inset-0 isolate flex h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-[clamp(10px,2vw,18px)] overflow-hidden rounded-none border-0 bg-night bg-[radial-gradient(circle_at_50%_0%,rgb(130_79_255/13%),transparent_32rem),radial-gradient(circle_at_0%_75%,rgb(28_157_238/8%),transparent_28rem)] p-[max(12px,env(safe-area-inset-top))_max(12px,env(safe-area-inset-right))_max(12px,env(safe-area-inset-bottom))_max(12px,env(safe-area-inset-left))] text-night-foreground before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(color-mix(in_oklch,var(--night-foreground)_2.5%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_oklch,var(--night-foreground)_2.5%,transparent)_1px,transparent_1px)] before:bg-size-[64px_64px] before:opacity-[0.18] before:mask-[radial-gradient(circle_at_center,black,transparent_82%)] before:content-[''] sm:max-w-none max-md:gap-2 max-md:px-2 rtl:translate-x-0 [&_a]:touch-manipulation [&_button]:touch-manipulation";
+  "fixed inset-0 isolate flex h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-group overflow-hidden rounded-none border-0 bg-night ps-[max(0.75rem,env(safe-area-inset-left))] pe-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] text-night-foreground sm:max-w-none md:gap-block rtl:translate-x-0 [&_a]:touch-manipulation [&_button]:touch-manipulation";
 
 export function GalleryViewer({
   files,
@@ -100,11 +100,11 @@ export function GalleryViewer({
           mediaType={mediaType}
           onClose={onClose}
         />
-        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[clamp(20px,3vw,32px)] border border-night-foreground/7 bg-night-foreground/[1.5%] bg-[radial-gradient(circle_at_50%_35%,color-mix(in_oklch,var(--night-foreground)_4%,transparent),transparent_54%)] inset-shadow-highlight-sm max-md:rounded-2xl">
+        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-panel border border-night-foreground/8 bg-night-foreground/2 max-md:rounded-card">
           <motion.div
             data-gallery-viewer-media
             data-dragging={swipe.isDragging}
-            className="flex size-full cursor-grab items-center justify-center p-[clamp(6px,1.5vw,18px)] opacity-100 transition-opacity duration-120 data-[dragging=true]:cursor-grabbing data-[dragging=true]:opacity-[0.86]"
+            className="flex size-full cursor-grab items-center justify-center p-2 md:p-inset opacity-100 transition-opacity duration-120 data-[dragging=true]:cursor-grabbing data-[dragging=true]:opacity-85"
             {...swipe.handlers}
             style={{
               touchAction: zoomed ? "auto" : "pan-y",
@@ -131,7 +131,7 @@ export function GalleryViewer({
           onMove={move}
           onToggleZoom={() => setZoomed(!zoomed)}
         />
-        <p className="hidden text-center text-caption text-night-foreground/45 md:block">
+        <p className="hidden text-center text-caption text-night-foreground/60 md:block">
           {t("pages.gallery.studio.viewerHint")}
         </p>
       </DialogContent>

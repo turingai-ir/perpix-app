@@ -1,7 +1,6 @@
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  CircleAlertIcon,
   InfoIcon,
   LoaderCircleIcon,
   WalletCardsIcon,
@@ -9,8 +8,13 @@ import {
 import { NumericFormat } from "react-number-format";
 import z from "zod";
 
-import { Alert, AlertDescription } from "@perpix/ui/components/alert";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+} from "@perpix/ui/components/alert";
 import { Button } from "@perpix/ui/components/button";
+import { IconWell } from "@perpix/ui/components/icon-well";
 import {
   Form,
   FormControl,
@@ -84,7 +88,9 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
-      amount: clampAmount(props.initialAmount, minTokens, maxTokens) || fallbackAmount,
+      amount:
+        clampAmount(props.initialAmount, minTokens, maxTokens) ||
+        fallbackAmount,
     },
     mode: "onBlur",
   });
@@ -99,13 +105,13 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
         onSubmit={form.handleSubmit(({ amount }) => props.onSubmit(amount))}
       >
         <header className="pe-12">
-          <div className="mb-3 flex size-touch items-center justify-center rounded-2xl bg-primary/12 text-primary">
-            <WalletCardsIcon aria-hidden="true" className="size-5" />
-          </div>
-          <WalletChargeTitle className="text-xl font-semibold">
+          <IconWell tone="primary" className="mb-3">
+            <WalletCardsIcon />
+          </IconWell>
+          <WalletChargeTitle className="text-title-3 font-semibold">
             {t("pages.app.layout.sidebar.balanceCard.chargeWallet.title")}
           </WalletChargeTitle>
-          <WalletChargeDescription className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 leading-6">
+          <WalletChargeDescription className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 leading-6">
             <span>
               {t(
                 "pages.app.layout.sidebar.balanceCard.chargeWallet.currentBalance",
@@ -135,7 +141,8 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
               type="button"
               variant="outline"
               aria-pressed={selectedAmount === String(amount)}
-              className="h-touch rounded-control px-2 text-sm whitespace-nowrap tabular-nums transition-transform duration-150 active:scale-[0.97]"
+              shape="rounded"
+              className="min-h-touch px-2 tabular-nums"
               onClick={() =>
                 form.setValue("amount", String(amount), {
                   shouldValidate: true,
@@ -168,13 +175,13 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
                   onBlur={field.onBlur}
                   thousandSeparator=","
                   autoComplete="off"
-                  className="h-12 px-4 text-base! tabular-nums"
+                  className="h-touch-lg px-4 text-base! tabular-nums"
                   onValueChange={({ value }) => field.onChange(value)}
                   value={field.value}
                   valueIsNumericString
                 />
               </FormControl>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-footnote text-muted-foreground">
                 {t(
                   "pages.app.layout.sidebar.balanceCard.chargeWallet.minHelper",
                   range,
@@ -197,23 +204,17 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
         />
 
         {props.isError ? (
-          <div
-            role="alert"
-            className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-destructive"
-          >
-            <CircleAlertIcon
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0"
-            />
-            <div>
-              <p className="font-medium">
-                {t(
-                  "pages.app.layout.sidebar.balanceCard.chargeWallet.errorTitle",
-                )}
-              </p>
-              <button
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>
+              {t(
+                "pages.app.layout.sidebar.balanceCard.chargeWallet.errorTitle",
+              )}
+            </AlertDescription>
+            <AlertAction>
+              <Button
                 type="button"
-                className="mt-1 underline underline-offset-4"
+                size="sm"
+                variant="outline"
                 onClick={() => {
                   props.onRetry();
                   void form.handleSubmit(({ amount }) =>
@@ -222,15 +223,16 @@ export function TokenAmountStep(props: TokenAmountStepProps) {
                 }}
               >
                 {t("pages.app.layout.sidebar.balanceCard.chargeWallet.retry")}
-              </button>
-            </div>
-          </div>
+              </Button>
+            </AlertAction>
+          </Alert>
         ) : null}
 
         <Button
           variant="brand"
           type="submit"
-          className="h-touch w-full text-sm font-semibold transition-transform duration-150 active:scale-[0.98]"
+          size="xl"
+          className="w-full"
           disabled={props.isPending}
         >
           {props.isPending ? (

@@ -37,11 +37,11 @@ export function EmojiStrip({
     EMOJI_CATEGORIES.find((cat) => cat.id === activeId) ?? EMOJI_CATEGORIES[0]!;
 
   return (
-    <div className="flex flex-col gap-1.5 rounded-control border border-foreground/10 bg-foreground/[0.03] p-2">
+    <div className="flex flex-col gap-2 rounded-control border border-foreground/10 bg-foreground/[0.03] p-2">
       <div
         role="tablist"
         aria-label={t("features.studio.caption.emoji.title")}
-        className="flex items-center justify-between gap-0.5 overflow-x-auto border-b border-foreground/8 pb-1.5"
+        className="flex items-center justify-between gap-1 overflow-x-auto border-b border-foreground/8 pb-2"
       >
         {EMOJI_CATEGORIES.map((category) => {
           const selected = category.id === current.id;
@@ -56,7 +56,7 @@ export function EmojiStrip({
               variant="ghost"
               size="icon-xs"
               shape="pill"
-              className={cn("shrink-0 text-base", selected && "selected-state")}
+              className={cn("shrink-0 text-title-3", selected && "selected-state")}
               onClick={() => setActiveId(category.id)}
             >
               {category.icon}

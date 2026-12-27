@@ -219,7 +219,7 @@ export const CustomKeyDialog: FC<Props> = ({
                   {t("pages.developers.scopes.planHint")}
                 </Typography>
                 {selectedEndpoints.length > 0 ? (
-                  <div className="flex flex-col gap-1.5 rounded-control border border-border/60 bg-muted/40 p-3 text-caption">
+                  <div className="flex flex-col gap-2 rounded-control border border-border/60 bg-muted/40 p-3 text-caption">
                     <span className="font-medium text-foreground">
                       {t("pages.developers.scopes.endpointsTitle")}
                     </span>

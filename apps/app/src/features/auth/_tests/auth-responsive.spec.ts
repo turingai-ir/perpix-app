@@ -21,7 +21,7 @@ for (const [width, height] of [
     await page.goto("/auth/login");
     await page.getByLabel("شماره موبایل").fill("09123456789");
     await page.getByRole("button", { name: "ادامه دادن" }).click();
-    await page.getByLabel("کد تأیید").fill("012345");
+    await page.getByRole("textbox", { name: "کد تأیید" }).fill("012345");
     await page.getByLabel("رمز عبور", { exact: true }).fill("StrongPass1");
     await page.getByLabel("تکرار رمز عبور").fill("StrongPass1");
     await page.getByRole("button", { name: "ثبت‌نام", exact: true }).click();

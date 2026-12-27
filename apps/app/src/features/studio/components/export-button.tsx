@@ -34,7 +34,7 @@ export function ExportButton({
         size="sm"
         variant={isEmpty ? "glass" : "tinted"}
         shape="pill"
-        className="shrink-0 gap-1.5 px-3.5 max-[22rem]:px-3 max-[22rem]:[&_svg]:hidden"
+        className="shrink-0 gap-2 px-4 max-[22rem]:px-3 max-[22rem]:[&_svg]:hidden"
         onClick={onOpen}
       >
         <DownloadIcon aria-hidden />

@@ -5,15 +5,18 @@ import {
   BookOpenIcon,
   CpuIcon,
   PlugIcon,
+  TerminalIcon,
 } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
+import { PageHeader } from "@perpix/ui/components/page-header";
 import { Typography } from "@perpix/ui/components/typography";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useWallet, useWalletChargeDialog } from "@/features/wallet";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import { useApiKeys } from "../hooks/use-api-keys";
 import { useMoney } from "../hooks/use-money";
 import { ConnectionsPanel } from "./connections/connections-panel";
@@ -100,13 +103,15 @@ export const DevelopersPage: FC = () => {
   const { pathname } = useLocation();
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-block px-4 pt-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))] pb-24 md:px-6 lg:py-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Typography variant="title-2" weight="semibold" render={<h2 />}>
-          {t("pages.developers.title")}
-        </Typography>
-        <Balance />
-      </header>
+    <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-block px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-24 md:px-6 lg:py-6">
+      <PageHeader
+        title={t("pages.developers.title")}
+        icon={<TerminalIcon />}
+        hue={AREA_HUES.developers}
+        insetStart
+        actions={<Balance />}
+        className="max-sm:*:data-[slot=page-header-actions]:w-full max-sm:*:data-[slot=page-header-actions]:*:flex-1"
+      />
 
       <nav
         aria-label={t("pages.developers.tabs.label")}

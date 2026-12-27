@@ -48,7 +48,7 @@ export function TermList({ terms, limit }: TermListProps) {
               key={term.uuid}
               className="flex items-center gap-group py-2 ps-inset pe-2"
             >
-              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
                 {term.variants.length > 0 ? (
                   <>
                     <Typography
