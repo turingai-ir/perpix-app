@@ -436,7 +436,8 @@ test("the wheel scrolls a long list of models and the search stays", async ({
   await page.setViewportSize({ width: 1440, height: 800 });
   await open(page, "/generation/image");
   await chip(page, "model").click();
-  const body = page.locator('[data-slot="responsive-picker-body"]');
+  const panel = page.locator('[data-slot="responsive-picker-body"]');
+  const body = panel.locator('[data-slot="scroll-area-viewport"]');
   await body
     .getByRole("radio")
     .first()
@@ -456,6 +457,25 @@ test("the wheel scrolls a long list of models and the search stays", async ({
       .toBeGreaterThan(200);
   }).toPass({ timeout: 8_000 });
   await expect(page.getByRole("searchbox")).toBeInViewport();
+
+  // The scrollbar of the kit shows where the list is, and can be dragged.
+  const thumb = panel.locator('[data-slot="scroll-area-thumb"]');
+  await expect(thumb).toBeVisible();
+  const grip = (await thumb.boundingBox())!;
+  const before = await body.evaluate((element) => element.scrollTop);
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    grip.x + grip.width / 2,
+    grip.y + grip.height / 2 + 80,
+    {
+      steps: 4,
+    },
+  );
+  await page.mouse.up();
+  await expect
+    .poll(() => body.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(before + 100);
 });
 
 test("requests are on the right and answers on the left", async ({

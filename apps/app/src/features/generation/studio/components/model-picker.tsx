@@ -156,7 +156,7 @@ export function ModelPicker({
           placeholder={t("pages.generation.studio.searchModels")}
           startIcon={<SearchIcon className="size-4" aria-hidden="true" />}
         />
-        <ResponsivePickerBody className="overflow-y-auto overscroll-contain px-1">
+        <ResponsivePickerBody>
           {matches.length > 0 ? (
             <ChoiceTileGroup
               aria-label={label}

@@ -19,6 +19,7 @@ import {
   type PopoverTitleProps,
   type PopoverTriggerProps,
 } from "@perpix/ui/components/popover";
+import { ScrollArea } from "@perpix/ui/components/scroll-area";
 import {
   Sheet,
   SheetBody,
@@ -196,7 +197,8 @@ function ResponsivePickerContent({
         className={cn(
           "rounded-overlay",
           // With a body, only the body scrolls. A second scroller around it would leave the wheel without effect.
-          "has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:flex has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:min-h-0 has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:flex-1 has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:flex-col has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-content]:gap-group has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-viewport]:flex has-data-[slot=responsive-picker-body]:**:data-[slot=scroll-area-viewport]:flex-col",
+          // Direct children only: the body is a scroll area of its own.
+          "[&:has([data-slot=responsive-picker-body])>[data-slot=scroll-area]>[data-slot=scroll-area-viewport]]:flex [&:has([data-slot=responsive-picker-body])>[data-slot=scroll-area]>[data-slot=scroll-area-viewport]]:flex-col [&:has([data-slot=responsive-picker-body])>[data-slot=scroll-area]>[data-slot=scroll-area-viewport]>[data-slot=scroll-area-content]]:flex [&:has([data-slot=responsive-picker-body])>[data-slot=scroll-area]>[data-slot=scroll-area-viewport]>[data-slot=scroll-area-content]]:min-h-0 [&:has([data-slot=responsive-picker-body])>[data-slot=scroll-area]>[data-slot=scroll-area-viewport]>[data-slot=scroll-area-content]]:flex-1 [&:has([data-slot=responsive-picker-body])>[data-slot=scroll-area]>[data-slot=scroll-area-viewport]>[data-slot=scroll-area-content]]:flex-col [&:has([data-slot=responsive-picker-body])>[data-slot=scroll-area]>[data-slot=scroll-area-viewport]>[data-slot=scroll-area-content]]:gap-group",
           className,
         )}
         {...props}
@@ -317,6 +319,7 @@ function ResponsivePickerDescription({
 
 type ResponsivePickerBodyProps = ComponentProps<"div">;
 
+/** The part that scrolls, with the scrollbar of the kit. Lay the content out in an element of its own inside it. */
 function ResponsivePickerBody({
   className,
   ...props
@@ -325,12 +328,12 @@ function ResponsivePickerBody({
 
   if (mode === "popover") {
     return (
-      <div
+      <ScrollArea
         data-slot="responsive-picker-body"
-        className={cn(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain py-1",
-          className,
-        )}
+        overscroll="contain"
+        className={cn("flex min-h-0 flex-1 flex-col", className)}
+        // Room for the focus ring, and at the end for the scrollbar beside the content.
+        viewportClassName="h-auto min-h-0 flex-1 py-1 ps-1 pe-3"
         {...props}
       />
     );

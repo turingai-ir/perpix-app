@@ -96,23 +96,25 @@ export const Playground: Story = {
             روی موبایل به‌صورت شیت پایین و روی دسکتاپ به‌صورت پاپ‌اور باز می‌شود.
           </ResponsivePickerDescription>
         </ResponsivePickerHeader>
-        <ResponsivePickerBody className="flex flex-col gap-group py-inset-sm">
-          {OPTIONS.map((option) => (
-            <Button
-              key={option.id}
-              variant="subtle"
-              className="h-auto justify-between rounded-control px-3 py-2 text-start"
-            >
-              <span className="flex flex-col items-start">
-                <span className="text-body font-medium text-foreground">
-                  {option.label}
+        <ResponsivePickerBody>
+          <div className="flex flex-col gap-group py-inset-sm">
+            {OPTIONS.map((option) => (
+              <Button
+                key={option.id}
+                variant="subtle"
+                className="h-auto justify-between rounded-control px-3 py-2 text-start"
+              >
+                <span className="flex flex-col items-start">
+                  <span className="text-body font-medium text-foreground">
+                    {option.label}
+                  </span>
+                  <span className="text-caption text-muted-foreground">
+                    {option.hint}
+                  </span>
                 </span>
-                <span className="text-caption text-muted-foreground">
-                  {option.hint}
-                </span>
-              </span>
-            </Button>
-          ))}
+              </Button>
+            ))}
+          </div>
         </ResponsivePickerBody>
       </ResponsivePickerContent>
     </ResponsivePicker>
@@ -157,34 +159,38 @@ function OpenControlledDemo() {
               وضعیت باز بودن از طریق state کنترل می‌شود.
             </ResponsivePickerDescription>
           </ResponsivePickerHeader>
-          <ResponsivePickerBody className="flex flex-col gap-group py-inset-sm">
-            {OPTIONS.map((option) => {
-              const isSelected = selected === option.id;
-              return (
-                <Button
-                  key={option.id}
-                  variant="subtle"
-                  aria-pressed={isSelected}
-                  className="h-auto justify-between rounded-control px-3 py-2 text-start"
-                  onClick={() => setSelected(option.id)}
-                >
-                  <span className="flex flex-col items-start">
-                    <span className="text-body font-medium text-foreground">
-                      {option.label}
+          <ResponsivePickerBody>
+            <div className="flex flex-col gap-group py-inset-sm">
+              {OPTIONS.map((option) => {
+                const isSelected = selected === option.id;
+                return (
+                  <Button
+                    key={option.id}
+                    variant="subtle"
+                    aria-pressed={isSelected}
+                    className="h-auto justify-between rounded-control px-3 py-2 text-start"
+                    onClick={() => setSelected(option.id)}
+                  >
+                    <span className="flex flex-col items-start">
+                      <span className="text-body font-medium text-foreground">
+                        {option.label}
+                      </span>
+                      <span className="text-caption text-muted-foreground">
+                        {option.hint}
+                      </span>
                     </span>
-                    <span className="text-caption text-muted-foreground">
-                      {option.hint}
-                    </span>
-                  </span>
-                  {isSelected ? (
-                    <CheckIcon aria-hidden="true" className="text-primary" />
-                  ) : null}
-                </Button>
-              );
-            })}
+                    {isSelected ? (
+                      <CheckIcon aria-hidden="true" className="text-primary" />
+                    ) : null}
+                  </Button>
+                );
+              })}
+            </div>
           </ResponsivePickerBody>
           <ResponsivePickerFooter>
-            <ResponsivePickerClose render={<Button variant="glass" size="sm" />}>
+            <ResponsivePickerClose
+              render={<Button variant="glass" size="sm" />}
+            >
               {m["common.cancel"]()}
             </ResponsivePickerClose>
             <ResponsivePickerClose
@@ -197,7 +203,8 @@ function OpenControlledDemo() {
       </ResponsivePicker>
       <p className="text-footnote text-muted-foreground">
         انتخاب فعلی:{" "}
-        {OPTIONS.find((item) => item.id === selected)?.label ?? OPTIONS[0].label}
+        {OPTIONS.find((item) => item.id === selected)?.label ??
+          OPTIONS[0].label}
       </p>
     </div>
   );
@@ -222,31 +229,33 @@ function WithFooterDemo() {
             گزینه موردنظر را انتخاب کرده و در پایان اعمال کنید.
           </ResponsivePickerDescription>
         </ResponsivePickerHeader>
-        <ResponsivePickerBody className="flex flex-col gap-group py-inset-sm">
-          {OPTIONS.map((option) => {
-            const isSelected = selected === option.id;
-            return (
-              <Button
-                key={option.id}
-                variant="subtle"
-                aria-pressed={isSelected}
-                className="h-auto justify-between rounded-control px-3 py-2 text-start"
-                onClick={() => setSelected(option.id)}
-              >
-                <span className="flex flex-col items-start">
-                  <span className="text-body font-medium text-foreground">
-                    {option.label}
+        <ResponsivePickerBody>
+          <div className="flex flex-col gap-group py-inset-sm">
+            {OPTIONS.map((option) => {
+              const isSelected = selected === option.id;
+              return (
+                <Button
+                  key={option.id}
+                  variant="subtle"
+                  aria-pressed={isSelected}
+                  className="h-auto justify-between rounded-control px-3 py-2 text-start"
+                  onClick={() => setSelected(option.id)}
+                >
+                  <span className="flex flex-col items-start">
+                    <span className="text-body font-medium text-foreground">
+                      {option.label}
+                    </span>
+                    <span className="text-caption text-muted-foreground">
+                      {option.hint}
+                    </span>
                   </span>
-                  <span className="text-caption text-muted-foreground">
-                    {option.hint}
-                  </span>
-                </span>
-                {isSelected ? (
-                  <CheckIcon aria-hidden="true" className="text-primary" />
-                ) : null}
-              </Button>
-            );
-          })}
+                  {isSelected ? (
+                    <CheckIcon aria-hidden="true" className="text-primary" />
+                  ) : null}
+                </Button>
+              );
+            })}
+          </div>
         </ResponsivePickerBody>
         <ResponsivePickerFooter>
           <ResponsivePickerClose render={<Button variant="glass" size="sm" />}>

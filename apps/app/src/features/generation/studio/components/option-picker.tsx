@@ -119,7 +119,7 @@ export function StudioPicker({
             <XIcon aria-hidden="true" />
           </ResponsivePickerClose>
         </ResponsivePickerHeader>
-        <ResponsivePickerBody className="overflow-y-auto overscroll-contain px-1">
+        <ResponsivePickerBody>
           {children(() => change(false))}
         </ResponsivePickerBody>
       </ResponsivePickerContent>
