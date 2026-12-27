@@ -14,6 +14,7 @@ import { IconWell } from "@perpix/ui/components/icon-well";
 import { toast } from "@perpix/ui/components/toast";
 import type { DynamicConfigForm } from "@/features/dynamic-config";
 import { useAppTranslate } from "@/shared/hooks";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import { trackEvent } from "@/shared/lib/analytics";
 import {
   getAvailableTemplates,
@@ -48,6 +49,7 @@ export function StudioIntro({
   onPick,
 }: StudioIntroProps) {
   const { t } = useAppTranslate();
+  const hue = media === "IMAGE" ? AREA_HUES.image : AREA_HUES.video;
   const templates = getAvailableTemplates(media, dynamicForm);
   const pick = (template: StudioTemplate) => {
     const previous = String(dynamicForm.getValues("prompt") ?? "");
@@ -98,12 +100,13 @@ export function StudioIntro({
             >
               <Card
                 interactive
+                hue={hue}
                 disabled={disabled}
                 className="h-full w-full items-start gap-group p-inset-sm text-start"
                 render={<button type="button" />}
                 onClick={() => pick(template)}
               >
-                <IconWell size="sm" tone="primary">
+                <IconWell size="sm" hue={hue}>
                   <Icon aria-hidden="true" />
                 </IconWell>
                 <span className="flex min-w-0 flex-col gap-1">

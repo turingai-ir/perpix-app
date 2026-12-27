@@ -278,7 +278,7 @@ test.describe("purchase flow", () => {
     await page
       .getByRole("dialog")
       .filter({ has: page.getByRole("heading", { name: "تأیید مبلغ پرداخت" }) })
-      .getByRole("button", { name: "ادامهٔ پرداخت" })
+      .getByRole("button", { name: "رفتن به درگاه پرداخت" })
       .click();
     await expect(page).toHaveURL("https://pay.example/checkout");
   });

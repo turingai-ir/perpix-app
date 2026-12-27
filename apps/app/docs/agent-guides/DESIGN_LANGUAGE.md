@@ -52,6 +52,7 @@ Change a colour by editing its **step**, never by adding a literal elsewhere. Co
 | Action / emphasis | `primary`, `secondary`, `accent` (+ `-foreground`), `ring` |
 | Status | `destructive`, `success`, `warning`, `info`, `review`, each with `-foreground` (text on solid) |
 | Borders | `border` (default edge), `input` (form control edge), `ring` (focus) |
+| Part of the product | `hue-<name>` → `--hue`, `--hue-ink`, `--hue-soft`, `--hue-edge`, `--hue-wash`; `hue` prop in the kit (UI kit standard, 2.4) |
 | Media type | `image-accent`, `video-accent` (+ `-soft`) |
 | Always-dark surfaces (composer, hero buttons, scrims over media) | `night`, `night-foreground` |
 | Always-dark glass widgets only | `accent-violet … accent-teal`, `on-accent` |

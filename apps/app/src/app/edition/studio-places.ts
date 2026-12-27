@@ -1,6 +1,7 @@
 import { WandSparklesIcon } from "@animateicons/react/lucide";
 
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 
 import type { EditionNavItem } from "./types";
 
@@ -15,7 +16,7 @@ export const studioSidebarItem: EditionNavItem = {
   label: "pages.app.layout.sidebar.menu.studio.label",
   href: studio.path,
   Icon: WandSparklesIcon,
-  tone: "video",
+  hue: AREA_HUES.studio,
   badge: "pages.app.layout.sidebar.menu.studio.badge",
 };
 
@@ -24,4 +25,5 @@ export const studioTab: EditionNavItem = {
   label: "pages.app.layout.mobileNav.studio",
   href: studio.path,
   Icon: WandSparklesIcon,
+  hue: AREA_HUES.studio,
 };

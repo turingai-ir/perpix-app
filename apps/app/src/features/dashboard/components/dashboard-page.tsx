@@ -7,6 +7,7 @@ import { Badge } from "@perpix/ui/components/badge";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
@@ -90,12 +91,13 @@ export const DashboardPage: FC = () => {
           variant="flat"
           padding="sm"
           interactive
+          hue={AREA_HUES.developers}
           render={
             <RouterLink to={APP_ROUTES_KEY.developers.path} viewTransition />
           }
           className="min-w-0 flex-row items-center gap-3 sm:p-inset"
         >
-          <IconWell tone="primary">
+          <IconWell hue={AREA_HUES.developers}>
             <TerminalIcon className="size-5" aria-hidden="true" />
           </IconWell>
           <span className="min-w-0 flex-1">

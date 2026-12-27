@@ -24,6 +24,7 @@ import type {
 } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import { formatTokenAmount } from "@/shared/utils";
 
 interface DashboardWorkspacesProps {
@@ -74,11 +75,12 @@ export const DashboardWorkspaces: FC<DashboardWorkspacesProps> = ({
       {/* Workspace 1: Studio / Subtitles */}
       <Card
         variant="flat"
+        hue={AREA_HUES.studio}
         className="flex h-full flex-col justify-between gap-5 border-border p-5 sm:p-6"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
-            <IconWell tone="primary" size="lg">
+            <IconWell hue={AREA_HUES.studio} size="lg">
               <WandSparklesIcon className="size-6" />
             </IconWell>
 
@@ -133,11 +135,12 @@ export const DashboardWorkspaces: FC<DashboardWorkspacesProps> = ({
       {/* Workspace 2: Image & Video Generation */}
       <Card
         variant="flat"
+        hue={AREA_HUES.image}
         className="flex h-full flex-col justify-between gap-5 border-border p-5 sm:p-6"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
-            <IconWell size="lg" className="text-(--image-accent)">
+            <IconWell hue={AREA_HUES.image} size="lg">
               <SparklesIcon className="size-6" />
             </IconWell>
 
@@ -201,7 +204,10 @@ export const DashboardWorkspaces: FC<DashboardWorkspacesProps> = ({
               size="lg"
               className="w-full gap-2"
             >
-              <ImageIcon className="size-4" aria-hidden />
+              <ImageIcon
+                className="size-4 text-(--hue) hue-magenta"
+                aria-hidden
+              />
               {t("pages.root.dashboard.workspaces.create.imageCta")}
             </Button>
             <Button
@@ -211,7 +217,7 @@ export const DashboardWorkspaces: FC<DashboardWorkspacesProps> = ({
               onClick={() => goToCreate("video")}
               className="w-full gap-2"
             >
-              <VideoIcon className="size-4" aria-hidden />
+              <VideoIcon className="size-4 text-(--hue) hue-cyan" aria-hidden />
               {t("pages.root.dashboard.workspaces.create.videoCta")}
             </Button>
           </div>

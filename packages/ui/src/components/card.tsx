@@ -3,6 +3,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
+import { HUE_CLASS, type Hue } from "@perpix/ui/lib/hue";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
 
@@ -43,6 +44,8 @@ const cardVariants = cva(
 
 type CardProps = useRender.ComponentProps<"div"> &
   VariantProps<typeof cardVariants> & {
+    /** Washes the card softly in the colour of the part of the product it belongs to. */
+    hue?: Hue;
     /** Disables interaction on interactive cards */
     disabled?: boolean;
     /** Triggers light tactile haptic feedback on interactive cards (defaults to true) */
@@ -62,6 +65,7 @@ function Card({
   selected = false,
   disabled = false,
   haptic = true,
+  hue,
   render,
   tabIndex,
   onClick,
@@ -98,6 +102,7 @@ function Card({
       {
         "data-slot": "card",
         "data-variant": resolvedVariant,
+        "data-hue": hue,
         "data-interactive": isInteractive ? "true" : undefined,
         "data-selected": selected ? "true" : undefined,
         "data-disabled": disabled ? "true" : undefined,
@@ -114,6 +119,7 @@ function Card({
             interactive: isInteractive,
             selected: Boolean(selected),
           }),
+          hue && [HUE_CLASS[hue], "hue-wash"],
           className,
         ),
       } as useRender.ComponentProps<"div">,

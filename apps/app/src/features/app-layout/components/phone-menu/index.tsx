@@ -65,13 +65,19 @@ export const PhoneMenu: FC<PhoneMenuProps> = ({
                 }
               />
               <ul className="m-0 grid list-none grid-cols-3 content-start gap-2 p-0">
-                {PHONE_PLACES.map(({ key, href, label, shortLabel, Icon }) => (
-                  <li key={key} className="min-w-0">
-                    <PlaceTile href={href} icon={<Icon aria-hidden />}>
-                      {t(shortLabel ?? label)}
-                    </PlaceTile>
-                  </li>
-                ))}
+                {PHONE_PLACES.map(
+                  ({ key, href, label, shortLabel, Icon, hue }) => (
+                    <li key={key} className="min-w-0">
+                      <PlaceTile
+                        href={href}
+                        icon={<Icon aria-hidden />}
+                        hue={hue}
+                      >
+                        {t(shortLabel ?? label)}
+                      </PlaceTile>
+                    </li>
+                  ),
+                )}
                 <li className="min-w-0">
                   <ExternalTile
                     href={supportLink().href}

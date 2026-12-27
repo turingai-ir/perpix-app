@@ -15,6 +15,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { triggerHaptic } from "@perpix/ui/lib/haptic";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
+import { HUE_CLASS, HUES, type Hue } from "@perpix/ui/lib/hue";
 import { cn } from "@perpix/ui/lib/utils";
 
 export type BottomNavigationLabelMode = "always" | "active" | "never";
@@ -214,6 +215,7 @@ function BottomNavigationList({
     width: number;
     height: number;
   } | null>(null);
+  const [hue, setHue] = useState<Hue>();
 
   const size = ctx?.size ?? "default";
   const variant = ctx?.variant ?? "glass";
@@ -234,6 +236,7 @@ function BottomNavigationList({
         setPillRect(null);
         return;
       }
+      setHue(HUES.find((name) => name === activeItem.dataset.hue));
       const listRect = listEl.getBoundingClientRect();
       const itemRect = activeItem.getBoundingClientRect();
       setPillRect({
@@ -271,7 +274,10 @@ function BottomNavigationList({
             height: `${pillRect.height}px`,
           }}
           className={cn(
-            "pointer-events-none absolute z-0 rounded-full bg-primary/14 transition-[transform,width,height,opacity] duration-(--duration-enter) ease-(--ease-spring) motion-reduce:transition-none dark:bg-primary/25 forced-colors:border forced-colors:border-[Highlight]",
+            "pointer-events-none absolute z-0 rounded-full transition-[transform,width,height,opacity,background-color] duration-(--duration-enter) ease-(--ease-spring) motion-reduce:transition-none forced-colors:border forced-colors:border-[Highlight]",
+            hue
+              ? [HUE_CLASS[hue], "bg-(--hue-soft)"]
+              : "bg-primary/14 dark:bg-primary/25",
           )}
         />
       ) : null}
@@ -301,6 +307,8 @@ type BottomNavigationItemProps = Omit<
   useRender.ComponentProps<"button">,
   "value"
 > & {
+  /** The part of the product it leads to; colours it while it is active. */
+  hue?: Hue;
   /** Unique identifier used when controlled/uncontrolled via `BottomNavigation` */
   value?: string;
   /** Explicit active state (useful when synchronized with React Router) */
@@ -338,6 +346,7 @@ function BottomNavigationItem({
   badge,
   disabled: itemDisabled = false,
   haptic = true,
+  hue,
   href,
   render,
   onClick,
@@ -376,6 +385,7 @@ function BottomNavigationItem({
       {
         type: href || render ? undefined : "button",
         "data-slot": "bottom-navigation-item",
+        "data-hue": hue,
         "data-active": isActive ? "true" : undefined,
         "data-disabled": isDisabled ? "true" : undefined,
         "aria-current": isActive ? "page" : undefined,
@@ -384,7 +394,11 @@ function BottomNavigationItem({
         onClick: handleClick,
         ...iconAnimationProps(isDisabled),
         ...(href && !isDisabled ? { href } : {}),
-        className: cn(bottomNavigationItemVariants({ size }), className),
+        className: cn(
+          bottomNavigationItemVariants({ size }),
+          hue && [HUE_CLASS[hue], "data-[active=true]:text-(--hue-ink)"],
+          className,
+        ),
         children: (
           <>
             {renderedIcon ? (

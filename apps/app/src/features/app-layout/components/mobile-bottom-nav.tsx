@@ -55,13 +55,14 @@ export const MobileBottomNav: FC = () => {
       size="default"
       showLabels="always"
       aria-label={t("pages.app.layout.mobileNav.label")}
-      className="lg:hidden max-lg:[view-transition-name:app-bottom-nav] [html[data-keyboard]_&]:hidden"
+      className="max-lg:[view-transition-name:app-bottom-nav] lg:hidden [html[data-keyboard]_&]:hidden"
     >
       <BottomNavigationList>
-        {edition.tabs.map(({ key, href, label, Icon }) => (
+        {edition.tabs.map(({ key, href, label, Icon, hue }) => (
           <BottomNavigationItem
             key={key}
             value={href}
+            hue={hue}
             icon={<Icon aria-hidden className="[&_svg]:size-5" />}
             label={t(label)}
             onPointerDown={() => preloadRoute(href)}

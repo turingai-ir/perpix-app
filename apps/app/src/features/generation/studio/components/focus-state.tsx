@@ -8,6 +8,7 @@ import {
 import { Card } from "@perpix/ui/components/card";
 import { IconWell } from "@perpix/ui/components/icon-well";
 import { cn } from "@perpix/ui/lib/utils";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import { useAppTranslate } from "@/shared/hooks";
 import type { GenerationFocusPhase } from "../hooks/use-studio-page";
 import type { StudioMedia } from "../model/templates";
@@ -34,7 +35,7 @@ export function FocusState({
       className="ms-auto w-full max-w-3xl animate-reveal gap-group motion-reduce:animate-none"
     >
       <div className="flex items-start gap-group">
-        <IconWell tone="primary">
+        <IconWell hue={media === "VIDEO" ? AREA_HUES.video : AREA_HUES.image}>
           {media === "VIDEO" ? (
             <ClapperboardIcon aria-hidden="true" />
           ) : (

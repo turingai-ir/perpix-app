@@ -12,6 +12,7 @@ import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import { cn } from "@perpix/ui/lib/utils";
+import { AREA_HUES } from "@/shared/lib/area-hues";
 import { useAppTranslate } from "@/shared/hooks";
 import type { PickedCreateVideo } from "../hooks/use-create-video-design";
 import { fitCanvasSize, formatSize } from "../model/design-sizes";
@@ -162,7 +163,7 @@ export function VideoStartPicker({
           dragging && "border-primary bg-primary/10",
         )}
       >
-        <IconWell tone="primary">
+        <IconWell hue={AREA_HUES.studio}>
           <SmartphoneIcon className="size-5" aria-hidden />
         </IconWell>
         <Typography render={<span />} variant="subhead" weight="medium">

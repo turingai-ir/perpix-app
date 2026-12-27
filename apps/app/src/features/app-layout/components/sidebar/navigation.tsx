@@ -3,6 +3,7 @@ import { NavLink } from "react-router";
 
 import { edition } from "#edition";
 import { Badge } from "@perpix/ui/components/badge";
+import { HUE_CLASS } from "@perpix/ui/lib/hue";
 import { withIconAnimation } from "@perpix/ui/lib/icon-animation";
 import { IconTile } from "./sidebar-parts";
 import { useAppTranslate } from "@/shared/hooks";
@@ -13,8 +14,7 @@ import { APP_I18_KEYS } from "@/shared/i18n";
 const NAV_LINK_CLASS = [
   "group/link relative flex min-h-touch w-full min-w-0 items-center gap-3 overflow-hidden rounded-control border border-transparent px-2.5 py-2 text-muted-foreground no-underline",
   "[--item-accent:var(--primary)] [--item-glow:color-mix(in_srgb,var(--primary)_18%,transparent)]",
-  "data-[tone=image]:[--item-accent:var(--image-accent)] data-[tone=image]:[--item-glow:var(--image-accent-soft)]",
-  "data-[tone=video]:[--item-accent:var(--video-accent)] data-[tone=video]:[--item-glow:var(--video-accent-soft)]",
+  "data-hue:[--item-accent:var(--hue)] data-hue:[--item-glow:var(--hue-soft)]",
   "transition-[background-color,border-color,color,transform,box-shadow] duration-(--duration-press) ease-(--ease-spring)",
   "before:absolute before:inset-y-2.5 before:start-0 before:w-0.5 before:scale-y-0 before:rounded-full before:bg-(--item-accent) before:opacity-0 before:shadow-[0_0_12px_var(--item-accent)] before:transition-[opacity,transform] before:duration-200 before:content-['']",
   "aria-[current=page]:border-glass-edge-light aria-[current=page]:bg-linear-110 aria-[current=page]:from-(--item-glow) aria-[current=page]:to-foreground/5 aria-[current=page]:text-foreground aria-[current=page]:inset-shadow-highlight aria-[current=page]:shadow-[0_6px_20px_var(--item-glow)] aria-[current=page]:before:scale-y-100 aria-[current=page]:before:opacity-100",
@@ -24,60 +24,52 @@ const NAV_LINK_CLASS = [
 ].join(" ");
 
 const NAV_ICON_CLASS =
-  "size-8 rounded-control border-glass-edge-light bg-foreground/8 text-muted-foreground inset-shadow-highlight-sm transition-[background-color,border-color,color,transform,box-shadow] duration-(--duration-press) ease-(--ease-spring) group-hover/link:bg-(--item-glow) group-hover/link:text-(--item-accent) group-hover/link:inset-shadow-highlight group-hover/link:shadow-[0_0_16px_var(--item-glow)] group-aria-[current=page]/link:bg-(--item-glow) group-aria-[current=page]/link:text-(--item-accent) group-aria-[current=page]/link:inset-shadow-highlight group-aria-[current=page]/link:shadow-[0_0_16px_var(--item-glow)] motion-reduce:transition-none";
+  "size-8 rounded-control border-glass-edge-light bg-foreground/8 text-muted-foreground inset-shadow-highlight-sm group-data-hue/link:border-(--hue-edge) group-data-hue/link:bg-(--hue-soft) group-data-hue/link:text-(--hue) transition-[background-color,border-color,color,transform,box-shadow] duration-(--duration-press) ease-(--ease-spring) group-hover/link:bg-(--item-glow) group-hover/link:text-(--item-accent) group-hover/link:inset-shadow-highlight group-hover/link:shadow-[0_0_16px_var(--item-glow)] group-aria-[current=page]/link:bg-(--item-glow) group-aria-[current=page]/link:text-(--item-accent) group-aria-[current=page]/link:inset-shadow-highlight group-aria-[current=page]/link:shadow-[0_0_16px_var(--item-glow)] motion-reduce:transition-none";
 
 const AppLayoutSidebarNavigation: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 
   return (
     <ul className="m-0 flex min-w-0 list-none flex-col gap-1.5 p-0">
-      {edition.sidebar.map(
-        ({ key, label, href, Icon, tone = "neutral", badge }) => (
-          <li
-            key={key}
-            className={cn(
-              "min-w-0",
-              key === "gallery" &&
-                "mt-2 border-t border-glass-edge-light pt-2.5",
-            )}
+      {edition.sidebar.map(({ key, label, href, Icon, hue, badge }) => (
+        <li
+          key={key}
+          className={cn(
+            "min-w-0",
+            key === "gallery" && "mt-2 border-t border-glass-edge-light pt-2.5",
+          )}
+        >
+          <NavLink
+            to={href}
+            end={key === "home"}
+            prefetch="intent"
+            viewTransition
+            data-hue={hue}
+            className={cn(NAV_LINK_CLASS, hue && HUE_CLASS[hue])}
+            {...withIconAnimation({
+              onMouseEnter: () => preloadRoute(href),
+              onPointerDown: () => preloadRoute(href),
+            })}
           >
-            <NavLink
-              to={href}
-              end={key === "home"}
-              prefetch="intent"
-              viewTransition
-              data-tone={tone}
-              className={NAV_LINK_CLASS}
-              {...withIconAnimation({
-                onMouseEnter: () => preloadRoute(href),
-                onPointerDown: () => preloadRoute(href),
-              })}
-            >
-              <IconTile className={NAV_ICON_CLASS}>
-                <Icon aria-hidden className="size-4.5" />
-              </IconTile>
-              <span className="truncate text-subhead font-semibold">
-                {t(label)}
-              </span>
-              {badge ? (
-                <Badge
-                  variant={key === "studio" ? "brand" : "outline"}
-                  size="sm"
-                  className={cn(
-                    "ms-auto",
-                    key === "image-generations" &&
-                      "border-(--image-accent)/30 bg-(--image-accent-soft) text-(--image-accent)",
-                    key === "video-generation" &&
-                      "border-(--video-accent)/30 bg-(--video-accent-soft) text-(--video-accent)",
-                  )}
-                >
-                  {t(badge)}
-                </Badge>
-              ) : null}
-            </NavLink>
-          </li>
-        ),
-      )}
+            <IconTile className={NAV_ICON_CLASS}>
+              <Icon aria-hidden className="size-4.5" />
+            </IconTile>
+            <span className="truncate text-subhead font-semibold">
+              {t(label)}
+            </span>
+            {badge ? (
+              <Badge
+                variant={key === "studio" ? "brand" : "outline"}
+                hue={key === "studio" ? undefined : hue}
+                size="sm"
+                className="ms-auto"
+              >
+                {t(badge)}
+              </Badge>
+            ) : null}
+          </NavLink>
+        </li>
+      ))}
     </ul>
   );
 };

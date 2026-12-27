@@ -29,7 +29,7 @@ Glass is the layer of controls and navigation that floats above the content. It 
 | R5 | Tint (`brand`, `tinted`) is the primary action only: at most one per screen or sheet. `brand` only for paying or for making something with AI; every other primary is `tinted`. In a toolbar the next step is `accent` (its colour, no fill). |
 | R6 | On or chosen is not tint: `aria-pressed` (or `selected-state`), a soft fill with a primary ring. One of a few in a track (`ToggleGroup`, segmented `Tabs`) is a raised pill in a capsule instead. |
 | R7 | Destructive is never the primary action; a red fill only inside a confirmation. |
-| R8 | Symbols and labels on glass are monochrome; colour only for the primary action or a status. |
+| R8 | Symbols and labels on glass are monochrome, except for the primary action, a status, or the hue of a part of the product (2.4). |
 | R9 | Capsule buttons, segmented controls, search and bars; circles for icon buttons; fields and tiles use `rounded-control`. |
 | R10 | Concentric: child radius = parent radius - padding. |
 | R11 | A partial-height sheet is inset and glassy; a full-height sheet meets the edges and is nearly solid. One sheet at a time. |
@@ -44,6 +44,7 @@ Glass is the layer of controls and navigation that floats above the content. It 
 | Before | Now | Reason |
 |---|---|---|
 | Content is glass too (`glass-flat` with the same edge and shine) | Content is a standard material | Apple HIG Materials: do not use Liquid Glass in the content layer; the two layers did not read apart |
+| Only violet and grey outside a status | A soft hue per part of the product (R8, 2.4) | The owner found the product colourless; the colours also help to find a place (2026-12-27) |
 | Pill shapes rejected | Capsule buttons (R9); cards and fields stay moderate | Apple's control shapes (WWDC25 session 356) |
 | White hairline only | Also a faint ink ring (`--glass-rim`) in the shadow of floating glass | A white edge is invisible on a white page |
 | Saturation up to 140% | 160% light, 140% dark | Colour has to show through a 72% fill |
@@ -121,6 +122,15 @@ Nested radii must look concentric: an inner radius is the outer radius minus the
 - **Shadows:** `shadow-raised`, `shadow-overlay`, `shadow-modal`. Glass utilities already add their own shadow.
 - **Colours:** semantic only: `primary`, `foreground`, `muted-foreground`, `destructive`, `border`, `card`, and the `accent-*` set for content tiles. A new colour becomes a token in `tokens.css` and is mapped in `theme.css`.
 - **Forbidden:** `text-[..px]`, `rounded-[..]`, `#hex`, `rgb()` in components, `transition-all`, and `!important`.
+
+### 2.4 Hues: which part of the product (`lib/hue.ts`)
+
+`violet`, `magenta`, `cyan`, `green`, `amber`. One hue, one meaning, everywhere; the app keeps the list in `shared/lib/area-hues.ts` (image magenta, video cyan, studio violet, gallery amber, developers green).
+
+- Pass `hue` to `IconWell` (tinted seat), `Card` (a wash from the starting corner), `Badge`, `EmptyState` or `BottomNavigationItem`. For anything else put `HUE_CLASS[hue]` on it and paint with `--hue` (symbol, 3:1), `--hue-ink` (text, 4.5:1), `--hue-soft`, `--hue-edge`.
+- Always soft: no solid fill, no coloured button (R5), no coloured heading or body text. At most one hue per card.
+- Not a status: `success`, `warning` and `destructive` stay what they are, and red is no hue. The hue always comes with a name or symbol.
+- A new part of the product takes a free hue; a new hue needs tokens in both themes and passes `hue.test.mjs`.
 
 ## 3. Components: Base UI with shadcn conventions
 

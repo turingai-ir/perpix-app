@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { RouteObject } from "react-router";
 
+import type { Hue } from "@perpix/ui/lib/hue";
 import type {
   SchemaAiTaskResponse,
   SchemaSubscriptionKind,
@@ -14,7 +15,8 @@ export type EditionNavItem = {
   /** For where the full name does not fit, such as a tile of the phone menu. */
   shortLabel?: string;
   Icon: ComponentType<{ "aria-hidden"?: boolean; className?: string }>;
-  tone?: "neutral" | "image" | "video";
+  /** Its colour in the menus (`AREA_HUES`); left out for a place that belongs to no product. */
+  hue?: Hue;
   badge?: string;
 };
 

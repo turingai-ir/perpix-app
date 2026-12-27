@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { IconWell } from "@perpix/ui/components/icon-well";
+import type { Hue } from "@perpix/ui/lib/hue";
 import { cn } from "@perpix/ui/lib/utils";
 
 const emptyStateVariants = cva(
@@ -20,6 +21,8 @@ type EmptyStateProps = Omit<ComponentProps<"div">, "title"> &
   VariantProps<typeof emptyStateVariants> & {
     icon?: ReactNode;
     tone?: "default" | "destructive";
+    /** The part of the product that is still empty. */
+    hue?: Hue;
     title: ReactNode;
     description?: ReactNode;
     /** The one thing to do next, and at most one quieter way out. */
@@ -32,6 +35,7 @@ function EmptyState({
   size = "default",
   icon,
   tone = "default",
+  hue,
   title,
   description,
   action,
@@ -45,7 +49,7 @@ function EmptyState({
       {...props}
     >
       {icon ? (
-        <IconWell tone={tone} size={size === "sm" ? "sm" : "lg"}>
+        <IconWell tone={tone} hue={hue} size={size === "sm" ? "sm" : "lg"}>
           {icon}
         </IconWell>
       ) : null}

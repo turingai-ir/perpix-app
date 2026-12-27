@@ -342,6 +342,69 @@
  * On, chosen, current: a soft fill, the primary colour and a 2px inner ring. The ring keeps 3:1 against
  * the surface and does not rely on colour alone. Tint (a solid fill) stays for the primary action.
  */
+/*
+ * A hue says which part of the product something belongs to. `hue-<name>` only sets `--hue`, `--hue-ink`, `--hue-soft`,
+ * `--hue-edge` and `--hue-wash` for what is inside it; components with a `hue` prop paint with them.
+ */
+@utility hue-base {
+  --hue-soft: color-mix(
+    in oklch,
+    var(--hue-fill) var(--hue-soft-share),
+    transparent
+  );
+  --hue-edge: color-mix(
+    in oklch,
+    var(--hue-fill) var(--hue-edge-share),
+    transparent
+  );
+  --hue-wash: color-mix(
+    in oklch,
+    var(--hue-fill) var(--hue-wash-share),
+    transparent
+  );
+}
+@utility hue-violet {
+  --hue: var(--hue-violet);
+  --hue-ink: var(--hue-violet-ink);
+  --hue-fill: var(--hue-violet-fill);
+  @apply hue-base;
+}
+@utility hue-magenta {
+  --hue: var(--hue-magenta);
+  --hue-ink: var(--hue-magenta-ink);
+  --hue-fill: var(--hue-magenta-fill);
+  @apply hue-base;
+}
+@utility hue-cyan {
+  --hue: var(--hue-cyan);
+  --hue-ink: var(--hue-cyan-ink);
+  --hue-fill: var(--hue-cyan-fill);
+  @apply hue-base;
+}
+@utility hue-green {
+  --hue: var(--hue-green);
+  --hue-ink: var(--hue-green-ink);
+  --hue-fill: var(--hue-green-fill);
+  @apply hue-base;
+}
+@utility hue-amber {
+  --hue: var(--hue-amber);
+  --hue-ink: var(--hue-amber-ink);
+  --hue-fill: var(--hue-amber-fill);
+  @apply hue-base;
+}
+/* A breath of the hue from the corner where reading starts. Paint only, no blur: fine in long lists. */
+@utility hue-wash {
+  background-image: radial-gradient(
+    110% 130% at calc(50% - var(--motion-dir, 1) * 50%) 0%,
+    var(--hue-wash),
+    transparent 70%
+  );
+
+  @media (prefers-contrast: more) {
+    background-image: none;
+  }
+}
 @utility selected-state {
   background-color: color-mix(in oklch, var(--primary) 16%, transparent);
   border-color: var(--primary);

@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { HUE_CLASS, type Hue } from "@perpix/ui/lib/hue";
 import { cn } from "@perpix/ui/lib/utils";
 
 const badgeVariants = cva(
@@ -90,6 +91,8 @@ function formatBadgeCount(
 
 type BadgeProps = ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & {
+    /** Tints the label softly for the part of the product it names. Not for a status. */
+    hue?: Hue;
     /** Shows a compact status indicator dot before the label */
     dot?: boolean;
     /** Color/variant of the status dot (defaults to `"default"`) */
@@ -131,6 +134,7 @@ function Badge({
   showZero = true,
   overflowCount = 99,
   locale = "fa-IR",
+  hue,
   children,
   ...props
 }: BadgeProps) {
@@ -188,6 +192,10 @@ function Badge({
       className={cn(
         badgeVariants({ variant: resolvedVariant, shape, size: resolvedSize }),
         isCountOnly && COUNT_SIZE_CLASSES[resolvedSize],
+        hue && [
+          HUE_CLASS[hue],
+          "border border-(--hue-edge) bg-(--hue-soft) text-(--hue-ink) shadow-none",
+        ],
         className,
       )}
       {...props}

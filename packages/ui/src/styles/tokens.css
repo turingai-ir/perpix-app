@@ -82,6 +82,28 @@
   --image-accent-soft: color-mix(in srgb, var(--image-accent) 12%, transparent);
   --video-accent-soft: color-mix(in srgb, var(--video-accent) 12%, transparent);
 
+  /* Hues: which part of the product something belongs to (see lib/hue.ts). For each one, `--hue-<name>` colours a
+     symbol (3:1), `-ink` text (4.5:1), and `-fill` is thinned out for soft surfaces. Used through `hue-<name>`. */
+  --hue-violet: var(--violet-9);
+  --hue-violet-ink: var(--violet-11);
+  --hue-violet-fill: var(--violet-brand);
+  --hue-magenta: oklch(0.57 0.24 330.274);
+  --hue-magenta-ink: var(--magenta-11);
+  --hue-magenta-fill: var(--magenta-9);
+  --hue-cyan: oklch(0.55 0.13 237.589);
+  --hue-cyan-ink: var(--cyan-11);
+  --hue-cyan-fill: var(--cyan-9);
+  --hue-green: oklch(0.53 0.115 168);
+  --hue-green-ink: var(--green-11);
+  --hue-green-fill: oklch(0.7 0.15 165);
+  --hue-amber: oklch(0.57 0.14 58);
+  --hue-amber-ink: var(--amber-11);
+  --hue-amber-fill: var(--accent-orange);
+  /* How much of the fill a soft surface, its edge and the wash of a card take. */
+  --hue-soft-share: 16%;
+  --hue-edge-share: 28%;
+  --hue-wash-share: 14%;
+
   /* Glass: the card colour at partial opacity; edge and highlight derive from the neutral ramp. */
   --glass-surface: color-mix(in oklch, var(--card) 97%, transparent);
   /* With no blur what is behind would show as a ghost, so a large surface is solid. */
@@ -211,6 +233,13 @@
   --sidebar: var(--neutral-2);
   --secondary: var(--violet-4);
   --accent: var(--violet-5);
+
+  --hue-magenta: var(--magenta-9);
+  --hue-cyan: var(--cyan-9);
+  --hue-green: var(--green-9);
+  --hue-amber: var(--amber-9);
+  --hue-soft-share: 20%;
+  --hue-wash-share: 16%;
 
   --glass-border: color-mix(in oklch, var(--neutral-12) 12%, transparent);
   --glass-highlight: oklch(0.94 0.02 295 / 12%);
