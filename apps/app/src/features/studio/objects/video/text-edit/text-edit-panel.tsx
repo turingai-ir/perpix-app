@@ -7,6 +7,7 @@ import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
+import { trackEvent } from "@/shared/lib/analytics";
 import { formatCount } from "@/shared/utils/persian-format";
 import { ResponsivePanel } from "../../../components/responsive-panel";
 import { formatTime } from "../../../model/timeline";
@@ -92,6 +93,7 @@ export function TextEditPanel({
       const list = byVideo.get(section.video.id) ?? [];
       byVideo.set(section.video.id, [...list, ...offer.indices]);
     }
+    trackEvent("studio_text_cut_applied");
     edit.cutMany(byVideo);
     setReviewing(false);
   };
@@ -130,7 +132,14 @@ export function TextEditPanel({
     const first = picked.items[chosen[0]!]!;
     return (
       <div className="flex w-full flex-wrap items-center gap-2">
-        <Button variant="tinted" className="flex-1" onClick={edit.apply}>
+        <Button
+          variant="tinted"
+          className="flex-1"
+          onClick={() => {
+            if (!edit.allCut) trackEvent("studio_text_cut_applied");
+            edit.apply();
+          }}
+        >
           {t(key(edit.allCut ? "restore" : "cut"))}
         </Button>
         <Button
@@ -234,6 +243,7 @@ export function TextEditPanel({
               variant="ghost"
               size="sm"
               onClick={() => {
+                trackEvent("studio_caption_fix_jumped");
                 close();
                 onFixCaption(firstCaptionId);
               }}

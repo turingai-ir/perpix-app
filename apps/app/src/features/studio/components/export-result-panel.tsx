@@ -4,6 +4,7 @@ import { DownloadIcon, ShareIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
+import { trackEvent } from "@/shared/lib/analytics";
 import type { FileDelivery } from "@/shared/platform";
 import type { ExportedVideo } from "../hooks/use-video-export";
 import { COARSE_POINTER } from "../model/pointer";
@@ -34,14 +35,17 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
   }, [video]);
 
   /** Once the video left, the panel has done its job; it stays only for a second try. */
-  const deliver = async (work: () => Promise<FileDelivery>) => {
+  const deliver = async (kind: "save" | "share", work: () => Promise<FileDelivery>) => {
     setBusy(true);
     try {
       const delivery = await work();
       if (delivery === "saved") {
         toast.success(t("features.studio.export.saved"));
       }
-      if (delivery !== "cancelled") onClose();
+      if (delivery !== "cancelled") {
+        trackEvent(`studio_export_${kind}`);
+        onClose();
+      }
     } catch {
       toast.error(t("features.studio.export.deliverFailed"));
     } finally {
@@ -65,7 +69,8 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
             className="gap-2 sm:flex-1"
             disabled={busy}
             onClick={() =>
-              video && void deliver(() => saveFile(video.blob, video.name))
+              video &&
+              void deliver("save", () => saveFile(video.blob, video.name))
             }
           >
             <DownloadIcon aria-hidden />
@@ -80,7 +85,7 @@ export function ExportResultPanel({ video, onClose }: ExportResultPanelProps) {
               variant="glass"
               className="gap-2 sm:flex-1"
               disabled={busy}
-              onClick={() => void deliver(() => shareFile(file))}
+              onClick={() => void deliver("share", () => shareFile(file))}
             >
               <ShareIcon aria-hidden />
               {t("features.studio.export.share")}

@@ -4,6 +4,7 @@ import { SmartphoneIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { toast } from "@perpix/ui/components/toast";
 import { useAppTranslate } from "@/shared/hooks";
+import { trackEvent } from "@/shared/lib/analytics";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import {
   importGalleryVideo,
@@ -35,12 +36,19 @@ export function VideoAddPanel({
   const picker = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
-  const add = async (load: () => Promise<VideoFacts>) => {
+  const add = async (
+    load: () => Promise<VideoFacts>,
+    fromRecorder = false,
+  ) => {
     setBusy(true);
     try {
       const facts = await load();
       onCreate(createVideoObject(facts, canvas, timing));
       if (!facts.kept) toast.warning(t("features.studio.video.notKept"));
+      else if (fromRecorder) {
+        trackEvent("studio_recorder_used");
+        toast.info(t("features.studio.recorder.smartTrimHint"));
+      }
       onOpenChange(false);
     } catch (error) {
       toast.error(t(videoErrorKey(error)));
@@ -90,7 +98,7 @@ export function VideoAddPanel({
         <RecordButton
           disabled={busy}
           onRecorded={(file) =>
-            void add(() => importLocalVideo(designId, file))
+            void add(() => importLocalVideo(designId, file), true)
           }
         />
         <h3 className="text-body font-medium">

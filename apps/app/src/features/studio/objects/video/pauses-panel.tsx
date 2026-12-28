@@ -1,7 +1,8 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { SparklesIcon, TextQuoteIcon } from "@animateicons/react/lucide";
 import type { CaptionWord } from "@perpix/caption-renderer";
 
+import { trackEvent } from "@/shared/lib/analytics";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { List, ListButton } from "@perpix/ui/components/list";
@@ -58,6 +59,9 @@ export function PausesPanel({
     video,
     open,
   );
+  useEffect(() => {
+    if (open) trackEvent("studio_smart_trim_opened");
+  }, [open]);
   const hasCaptions = Boolean(captionWords?.length);
   const analyzed = useMemo(() => {
     if (!speech || !captionWords?.length) return null;
@@ -96,6 +100,7 @@ export function PausesPanel({
       toast.error(t("features.studio.textEdit.tooShort"));
       return;
     }
+    trackEvent("studio_smart_trim_applied");
     onSkip(summary.preview, `smart-trim-${crypto.randomUUID()}`);
     close();
   };

@@ -510,7 +510,7 @@ test("creating a design from a rotated portrait phone video uses its upright dim
   expect(created).toMatchObject({ width: 180, height: 320 });
 });
 
-test("a video stays where it is until its move button is turned on", async ({
+test("a video can be dragged directly once selected without a move toggle", async ({
   page,
 }) => {
   const { saved } = await openEditor(page);
