@@ -147,7 +147,7 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
     timingAt(0, document.duration),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [movingId, setMovingId] = useState<string | null>(null);
+  const movingId: string | null = null;
 
   const {
     uncaptionedVideos,
@@ -560,18 +560,12 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           onOpenChange={setEditOpen}
           target={targetObject}
           playheadTime={playhead.time}
-          moving={targetObject?.id === movingId}
-          onToggleMove={() =>
-            setMovingId((id) =>
-              id === targetObject?.id ? null : (targetObject?.id ?? null),
-            )
-          }
-          onToggleMute={() => {
+          onChangeVolume={(volume) => {
             if (targetObject?.kind === "video") {
-              replace({
-                ...targetObject,
-                volume: targetObject.volume === 0 ? 1 : 0,
-              });
+              replace(
+                { ...targetObject, volume },
+                `volume:${targetObject.id}`,
+              );
             }
           }}
           clipActions={clipActions}

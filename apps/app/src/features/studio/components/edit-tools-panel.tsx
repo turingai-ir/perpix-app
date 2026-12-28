@@ -3,7 +3,6 @@ import {
   CopyIcon,
   FilmIcon,
   LayersIcon,
-  MoveIcon,
   RotateCcwIcon,
   ScissorsIcon,
   ZapIcon,
@@ -13,9 +12,12 @@ import {
 } from "@animateicons/react/lucide";
 
 import { ActionTile } from "@perpix/ui/components/action-tile";
-import { List, ListButton, ListSwitch } from "@perpix/ui/components/list";
-import { cn } from "@perpix/ui/lib/utils";
+import { Button } from "@perpix/ui/components/button";
+import { List, ListButton } from "@perpix/ui/components/list";
+import { Slider } from "@perpix/ui/components/slider";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { formatCount } from "@/shared/utils/persian-format";
 import type { ClipActions } from "../hooks/use-clip-actions";
 import { canSplitAt } from "../model/clip-edits";
 import type { DesignObject } from "../objects/registry";
@@ -27,9 +29,7 @@ interface EditToolsPanelProps {
   /** What the tools act on: the selected object, or the video on screen. */
   target: DesignObject | null;
   playheadTime: number;
-  moving: boolean;
-  onToggleMove: () => void;
-  onToggleMute: () => void;
+  onChangeVolume: (volume: number) => void;
   clipActions: ClipActions;
   timelineOpen: boolean;
   onToggleTimeline: () => void;
@@ -54,9 +54,7 @@ export function EditToolsPanel({
   onOpenChange,
   target,
   playheadTime,
-  moving,
-  onToggleMove,
-  onToggleMute,
+  onChangeVolume,
   clipActions,
   timelineOpen,
   onToggleTimeline,
@@ -71,7 +69,8 @@ export function EditToolsPanel({
     run();
   };
   const video = target?.kind === "video" ? target : null;
-  const muted = video?.volume === 0;
+  const volumePercent = Math.round((video?.volume ?? 1) * 100);
+  const muted = volumePercent === 0;
 
   return (
     <ResponsivePanel
@@ -82,10 +81,7 @@ export function EditToolsPanel({
     >
       <div className="flex flex-col gap-block">
         {target ? (
-          // As many columns as there are tiles, so no row is left half empty.
-          <div
-            className={cn("grid gap-2", video ? "grid-cols-4" : "grid-cols-3")}
-          >
+          <div className="grid grid-cols-3 gap-2">
             <ActionTile
               icon={<ScissorsIcon aria-hidden />}
               disabled={!canSplitAt(target, playheadTime)}
@@ -106,32 +102,50 @@ export function EditToolsPanel({
             >
               {t("features.studio.animation.title")}
             </ActionTile>
-            {video ? (
-              <ActionTile
-                icon={<MoveIcon aria-hidden />}
-                pressed={moving}
-                onClick={closeThen(onToggleMove)}
-              >
-                {t("features.studio.video.moveShort")}
-              </ActionTile>
-            ) : null}
           </div>
         ) : null}
         <List variant="subtle">
           {video?.hasAudio ? (
-            <ListSwitch
-              icon={
-                muted ? (
-                  <VolumeXIcon aria-hidden />
-                ) : (
-                  <Volume2Icon aria-hidden />
-                )
-              }
-              checked={!muted}
-              onCheckedChange={onToggleMute}
-            >
-              {t("features.studio.video.sound")}
-            </ListSwitch>
+            <div className="flex flex-col gap-2 px-inset py-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label={t(
+                      muted
+                        ? "features.studio.video.soundOn"
+                        : "features.studio.video.mute",
+                    )}
+                    onClick={() => onChangeVolume(muted ? 1 : 0)}
+                  >
+                    {muted ? (
+                      <VolumeXIcon aria-hidden />
+                    ) : (
+                      <Volume2Icon aria-hidden />
+                    )}
+                  </Button>
+                  <Typography variant="subhead" weight="medium">
+                    {t("features.studio.video.volume")}
+                  </Typography>
+                </div>
+                <Typography variant="footnote" tone="muted" numeric>
+                  {formatCount(volumePercent)}٪
+                </Typography>
+              </div>
+              <Slider
+                aria-label={t("features.studio.video.volume")}
+                min={0}
+                max={100}
+                step={5}
+                value={[volumePercent]}
+                onValueChange={(next) => {
+                  const raw = Array.isArray(next) ? next[0] : next;
+                  if (typeof raw === "number") onChangeVolume(raw / 100);
+                }}
+              />
+            </div>
           ) : null}
           {target ? (
             <ListButton

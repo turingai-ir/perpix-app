@@ -114,11 +114,15 @@ test("the panel says what it does before anything starts, then makes a clean sou
   // The sound runs with the picture: the same length, to a frame or two.
   expect(Math.abs((clean?.duration ?? 0) - 8)).toBeLessThan(0.15);
 
-  // The dock shows that it is on; going back is at once and keeps the clean sound for the next time.
+  // The dock shows that it is on; A/B comparison toggles instantly without deleting the clean sound.
   await page.getByRole("button", { name: "تمام" }).click();
   const button = page.getByRole("button", { name: "حذف نویز صدا" });
   await expect(button).toHaveAttribute("aria-pressed", "true");
   await button.click();
+  await page.getByRole("button", { name: "صدای اصلی", exact: true }).click();
+  await expect.poll(() => denoiseOf(saved.at(-1)?.document)).toBe(false);
+  await page.getByRole("button", { name: "بدون نویز" }).click();
+  await expect.poll(() => denoiseOf(saved.at(-1)?.document)).toBe(true);
   await page.getByRole("button", { name: "برگشت به صدای اصلی" }).click();
   await expect.poll(() => denoiseOf(saved.at(-1)?.document)).toBe(false);
   expect(await keptClean(page, mediaId)).not.toBeNull();

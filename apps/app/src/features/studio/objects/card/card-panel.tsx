@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import { Button } from "@perpix/ui/components/button";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { PaintPreview } from "../../components/brand/paint-preview";
 import { useBrand } from "../../components/brand/use-brand";
@@ -137,6 +138,9 @@ export function CardPanel({
           className="mx-auto max-h-48 w-auto max-w-full rounded-card"
         />
         <CardFields form={form} adding={!initial} brand={kit?.colors} />
+        <Typography variant="footnote" tone="muted">
+          {key("brandHint")}
+        </Typography>
       </div>
     </ResponsivePanel>
   );

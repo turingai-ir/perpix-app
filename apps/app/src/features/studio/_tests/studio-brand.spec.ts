@@ -81,7 +81,7 @@ test("a shop and a price are set up, applied once however often, exported and wi
   await page.goto(`/studio/${DESIGN_ID}`);
   await expect(page.getByTestId("design-canvas-area")).toBeVisible();
 
-  const openReady = () => addTool(page, "آماده‌ی فروش");
+  const openReady = () => addTool(page, "برند من");
   const roles = () =>
     objectsOf(saved.at(-1)?.document).map((object) => object.role);
 
@@ -117,7 +117,7 @@ test("a shop and a price are set up, applied once however often, exported and wi
   await page.waitForTimeout(1_500);
   expect(objectsOf(saved.at(-1)?.document)).toEqual(first);
 
-  panel = await addTool(page, "کارت قیمت");
+  panel = await addTool(page, "برچسب قیمت");
   await panel.getByRole("button", { name: "تخفیف", exact: true }).click();
   await panel.getByRole("textbox", { name: "قیمت (تومان)" }).fill("۱۵۰٬۰۰۰");
   await panel

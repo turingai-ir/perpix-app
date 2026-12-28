@@ -21,6 +21,7 @@ export function useVideoDenoise(
 ) {
   const { t } = useAppTranslate();
   const [percent, setPercent] = useState<number | null>(null);
+  const [hadClean, setHadClean] = useState(Boolean(video.denoise));
   const running = useRef<AbortController | null>(null);
 
   useEffect(() => () => running.current?.abort(), []);
@@ -41,8 +42,10 @@ export function useVideoDenoise(
         controller.signal,
       );
       if (controller.signal.aborted) return;
-      if (clean) onChange({ denoise: true });
-      else toast.warning(t("features.studio.denoise.noSound"));
+      if (clean) {
+        setHadClean(true);
+        onChange({ denoise: true });
+      } else toast.warning(t("features.studio.denoise.noSound"));
     } catch (error) {
       if (!controller.signal.aborted) {
         captureError(error);
@@ -58,14 +61,20 @@ export function useVideoDenoise(
   if (percent !== null) state = "working";
   else if (video.denoise) state = "on";
 
+  const hasClean = hadClean || Boolean(video.denoise);
+
   return {
     /** Whether this browser can do it at all; where it cannot, the control is left out. */
     available: canDenoise() && video.hasAudio,
     state,
     /** 0 to 100 while the clean sound is being made, `null` otherwise. */
     percent,
+    /** Whether a clean version is already available on this device for instant A/B comparison. */
+    hasClean,
+    enabled: Boolean(video.denoise),
     start: () => void start(),
     cancel: () => running.current?.abort(),
+    setEnabled: (denoise: boolean) => onChange({ denoise }),
     /** Back to the sound as recorded; the clean sound stays on the device for the next time. */
     remove: () => onChange({ denoise: false }),
   };

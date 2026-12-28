@@ -149,7 +149,7 @@ test("a video whose file this device no longer has is picked again, and plays fr
   await expect(relink).toBeHidden();
   await expectKept(page, browserName, "m1");
   await openEditTools(page);
-  await expect(page.getByRole("switch", { name: "صدای ویدیو" })).toBeChecked();
+  await expect(page.getByRole("slider", { name: "حجم صدا" })).toBeVisible();
 });
 
 test("picking a different video when re-selecting a missing file deletes the old video and adds the new one", async ({
@@ -193,7 +193,7 @@ test("picking a different video when re-selecting a missing file deletes the old
   await expect(relink).toBeHidden();
   await expect(page.getByText("این همان ویدیوی قبلی نیست.")).toHaveCount(0);
   await openEditTools(page);
-  await expect(page.getByRole("switch", { name: "صدای ویدیو" })).toBeChecked();
+  await expect(page.getByRole("slider", { name: "حجم صدا" })).toBeVisible();
 
   await expect.poll(() => saved.length).toBeGreaterThan(0);
   const document = saved.at(-1)?.document as {
@@ -217,19 +217,18 @@ test("picking a different video when re-selecting a missing file deletes the old
   await expectKept(page, browserName, String(document.objects[0]?.mediaId));
 });
 
-test("a video's sound is switched off and on in the edit menu, which stays open", async ({
+test("a video's volume is adjusted and muted in the edit menu, which stays open", async ({
   page,
 }) => {
   await openEditor(page);
   await addVideo(page);
   await openEditTools(page);
-  const sound = page.getByRole("switch", { name: "صدای ویدیو" });
-  await expect(sound).toBeChecked();
-  // The whole row can be tapped, not only the switch.
-  await page.getByText("صدای ویدیو").click();
-  await expect(sound).not.toBeChecked();
-  await sound.click();
-  await expect(sound).toBeChecked();
+  const slider = page.getByRole("slider", { name: "حجم صدا" });
+  await expect(slider).toHaveValue("100");
+  await page.getByRole("button", { name: "بی‌صدا کردن" }).click();
+  await expect(slider).toHaveValue("0");
+  await page.getByRole("button", { name: "روشن کردن صدا" }).click();
+  await expect(slider).toHaveValue("100");
 });
 
 test("an export of a design with a video has the video's sound", async ({
@@ -535,12 +534,8 @@ test("a video stays where it is until its move button is turned on", async ({
     await page.mouse.up();
   };
 
-  await drag();
-  await page.waitForTimeout(600);
-  expect(position()).toEqual(start);
-
-  await openEditTools(page);
-  await page.getByRole("button", { name: "جابه‌جایی" }).click();
+  // Selecting first, then dragging moves directly with no separate move button.
+  await page.mouse.click(centre.x, centre.y);
   await drag();
   await expect.poll(position).not.toEqual(start);
 });

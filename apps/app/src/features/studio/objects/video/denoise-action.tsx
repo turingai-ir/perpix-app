@@ -50,6 +50,9 @@ export function DenoiseAction({
         onOpenChange={setOpen}
         state={state}
         percent={percent}
+        hasClean={denoise.hasClean}
+        enabled={denoise.enabled}
+        onToggleEnabled={denoise.setEnabled}
         onStart={denoise.start}
         onCancel={denoise.cancel}
         onRemove={denoise.remove}

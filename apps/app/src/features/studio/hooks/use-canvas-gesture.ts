@@ -125,6 +125,7 @@ export function useCanvasGesture({
       if (!target || target.id === editingTextId) return;
       const canPinch =
         target.kind !== "video" ||
+        selected?.id === target.id ||
         target.id === movingId ||
         event.pointerType !== "touch";
       if (!canPinch) return;
@@ -223,6 +224,7 @@ export function useCanvasGesture({
     onSelect(hit.id);
     const canDrag =
       hit.kind !== "video" ||
+      wasSelected ||
       hit.id === movingId ||
       event.pointerType !== "touch";
     if (!canDrag) return;

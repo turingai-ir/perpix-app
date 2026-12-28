@@ -58,7 +58,7 @@ const videoOf = (document: unknown) =>
   );
 
 const openText = async (page: Page, row = "برش دستی از روی متن") => {
-  await page.getByRole("button", { name: "کوتاه کن", exact: true }).click();
+  await page.getByRole("button", { name: "برش AI", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: row }).click();
   const sheet = page.getByRole("dialog", { name: row });
   await expect(sheet).toBeVisible();

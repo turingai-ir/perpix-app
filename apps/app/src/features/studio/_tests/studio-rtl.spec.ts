@@ -176,7 +176,7 @@ for (const [language, words, firstOnLeft] of [
       .getByRole("figure")
       .getByRole("button", { name: "زیرنویس", exact: true })
       .click();
-    await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
+    await page.getByRole("button", { name: "اصلاح زیرنویس" }).click();
 
     const chips = page.getByTestId("caption-words").getByRole("button");
     await expect(chips).toHaveCount(2);

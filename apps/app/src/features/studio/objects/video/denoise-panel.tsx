@@ -2,6 +2,10 @@ import { CircleCheckIcon, SparklesIcon } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { Progress } from "@perpix/ui/components/progress";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@perpix/ui/components/toggle-group";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { AiNote } from "../../components/ai-note";
@@ -16,17 +20,23 @@ interface DenoisePanelProps {
   state: DenoiseState;
   /** 0 to 100 while the clean sound is being made. */
   percent: number | null;
+  hasClean: boolean;
+  enabled: boolean;
+  onToggleEnabled: (enabled: boolean) => void;
   onStart: () => void;
   onCancel: () => void;
   onRemove: () => void;
 }
 
-/** The AI noise remover of a video's sound: what it does, then its progress, then the way back to the original. */
+/** The AI noise remover of a video's sound: what it does, then its progress, then instant A/B compare. */
 export function DenoisePanel({
   open,
   onOpenChange,
   state,
   percent,
+  hasClean,
+  enabled,
+  onToggleEnabled,
   onStart,
   onCancel,
   onRemove,
@@ -87,6 +97,24 @@ export function DenoisePanel({
               {key("progress", { percent: shown })}
             </Typography>
           </div>
+        ) : null}
+        {hasClean && state !== "working" ? (
+          <ToggleGroup
+            aria-label={key("compare.label")}
+            className="w-full"
+            value={[enabled ? "clean" : "original"]}
+            onValueChange={([next]) => {
+              if (next === "clean") onToggleEnabled(true);
+              if (next === "original") onToggleEnabled(false);
+            }}
+          >
+            <ToggleGroupItem value="original" className="flex-1">
+              {key("compare.original")}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="clean" className="flex-1">
+              {key("compare.clean")}
+            </ToggleGroupItem>
+          </ToggleGroup>
         ) : null}
         {state === "on" ? (
           <div className="flex items-start gap-2">

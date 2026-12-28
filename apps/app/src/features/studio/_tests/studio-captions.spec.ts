@@ -168,7 +168,7 @@ test("a video from the device sends only its sound and gets a caption clip", asy
   ).toBeVisible();
   await page.getByRole("button", { name: "تمام" }).click();
   // The words are edited from the style sheet and from the caption on the canvas, not from a dock button.
-  await expect(page.getByRole("button", { name: "ویرایش کلمه‌ها" })).toHaveCount(
+  await expect(page.getByRole("button", { name: "اصلاح زیرنویس" })).toHaveCount(
     0,
   );
   await expect(
@@ -202,7 +202,7 @@ test("the words of a caption can be corrected and the style picked", async ({
     "true",
   );
 
-  await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
+  await page.getByRole("button", { name: "اصلاح زیرنویس" }).click();
 
   const words = page.getByTestId("caption-words").getByRole("button");
   await expect(words).toHaveCount(3);
@@ -243,7 +243,7 @@ test("on a phone, the style sheet leaves the video in view, the dock stays compa
   await expect(
     page.getByRole("button", { name: "زیرنویس", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "ویرایش کلمه‌ها" })).toHaveCount(
+  await expect(page.getByRole("button", { name: "اصلاح زیرنویس" })).toHaveCount(
     0,
   );
 
@@ -252,7 +252,7 @@ test("on a phone, the style sheet leaves the video in view, the dock stays compa
     .getByRole("toolbar", { name: "ابزارهای ویدیو" })
     .getByRole("button", { name: "زیرنویس", exact: true })
     .click();
-  await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
+  await page.getByRole("button", { name: "اصلاح زیرنویس" }).click();
   const words = page.getByTestId("caption-words").getByRole("button");
   await words.nth(2).click();
   await expect(page.locator("output[aria-label='زمان']")).toContainText(
@@ -398,7 +398,7 @@ test("a tap on the selected caption edits the words it shows, right on the video
   await page.getByRole("tab", { name: "جا و جلوه‌ها" }).click();
   await page.getByRole("button", { name: "وسط" }).click();
   // Its last word, so that the caption is on screen.
-  await page.getByRole("button", { name: "ویرایش کلمه‌ها" }).click();
+  await page.getByRole("button", { name: "اصلاح زیرنویس" }).click();
   await page.getByTestId("caption-words").getByRole("button").nth(2).click();
   await page.getByRole("button", { name: "تمام" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
