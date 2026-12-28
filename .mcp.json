@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "headroom": {
+      "command": "mise",
+      "args": [
+        "exec",
+        "--",
+        "headroom",
+        "mcp",
+        "serve"
+      ],
+      "env": {
+        "HEADROOM_BEACON": "off",
+        "HEADROOM_TELEMETRY": "off"
+      }
+    }
+  }
+}

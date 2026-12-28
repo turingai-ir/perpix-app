@@ -1,0 +1,23 @@
+# Project tools for humans and coding agents. Setup: mise trust && mise install && mise run ai:setup
+[tools]
+node = "24"
+uv = "0.14.0"
+"github:rtk-ai/rtk" = "1.4.0"
+"pipx:headroom-ai" = { version = "0.46.0", extras = "proxy,code" }
+
+[env]
+# No anonymous usage reporting from headroom.
+HEADROOM_BEACON = "off"
+HEADROOM_TELEMETRY = "off"
+
+[tasks."ai:setup"]
+description = "Link agent skills and install the TokenEconomizer plugin"
+run = "sh apps/app/scripts/setup-ai-tools.sh"
+
+[tasks."ai:claude"]
+description = "Claude Code through the headroom compression proxy"
+run = "headroom wrap claude"
+
+[tasks."ai:codex"]
+description = "Codex through the headroom compression proxy"
+run = "headroom wrap codex"
