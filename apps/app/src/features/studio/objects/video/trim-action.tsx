@@ -13,6 +13,7 @@ interface TrimActionProps {
   designId: string;
   video: VideoObject;
   captionWords?: readonly CaptionWord[];
+  className?: string;
   onSkip: (video: VideoObject, key?: string) => void;
   onOpenText: (view: TextEditView) => void;
 }
@@ -25,6 +26,7 @@ export function TrimAction({
   designId,
   video,
   captionWords,
+  className,
   onSkip,
   onOpenText,
 }: TrimActionProps) {
@@ -37,6 +39,7 @@ export function TrimAction({
   return (
     <>
       <DockAction
+        className={className}
         icon={<ScissorsIcon aria-hidden />}
         label={t("features.studio.trim.dock")}
         aria-pressed={Boolean(video.skips?.length)}

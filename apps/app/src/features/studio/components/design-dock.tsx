@@ -11,13 +11,20 @@ import {
   CaptionsIcon,
   CirclePlusIcon,
   PencilIcon,
+  ScissorsIcon,
   SparklesIcon,
+  StoreIcon,
+  TagIcon,
+  TypeIcon,
   VideoIcon,
 } from "@animateicons/react/lucide";
 
 import { Toolbar } from "@perpix/ui/components/toolbar";
 import { useAppTranslate } from "@/shared/hooks";
+import { useContentGoal } from "../hooks/use-content-goal";
 import { type Playhead } from "../hooks/use-playhead";
+import { canSplitAt } from "../model/clip-edits";
+import type { ContentGoal } from "../model/content-goal";
 import { resolveDockContext, type DockContext } from "../model/dock-context";
 import type { CanvasSize } from "../objects/base";
 import { type DesignObject } from "../objects/registry";
@@ -43,6 +50,39 @@ interface DesignDockProps {
 }
 
 const NOOP_UNSUBSCRIBE = () => {};
+/** Keeps each button at its natural width on phones so the toolbar scrolls cleanly instead of clipping labels. */
+const SCROLL_ITEM = "max-md:flex-none shrink-0 px-2";
+
+type DirectToolKind = "text" | "split" | "brand" | "card";
+const DIRECT_ORDER_BY_GOAL: Record<ContentGoal, readonly DirectToolKind[]> = {
+  creator: ["text", "split", "brand", "card"],
+  shop: ["card", "brand", "text", "split"],
+};
+
+function SplitDockButton({
+  target,
+  playhead,
+  onSplit,
+}: {
+  target: DesignObject;
+  playhead: Playhead;
+  onSplit: () => void;
+}) {
+  const { t } = useAppTranslate();
+  const splittable = useSyncExternalStore(
+    (listener) => playhead.subscribe(listener),
+    () => canSplitAt(target, playhead.time),
+  );
+  return (
+    <DockAction
+      className={SCROLL_ITEM}
+      icon={<ScissorsIcon aria-hidden />}
+      label={t("features.studio.timeline.splitShort")}
+      disabled={!splittable}
+      onClick={onSplit}
+    />
+  );
+}
 
 /**
  * Resolves dock context while avoiding 10Hz playback re-renders: only subscribes to the
@@ -139,7 +179,70 @@ function DockTools({
   const { designId, canvas, playhead } = meta;
   const { objects, duration, selectedId } = state;
   const context = useDockContext(objects, selectedId, playhead, duration);
+  const { goal } = useContentGoal();
   const toolbarVariant = embedded ? "plain" : "glass";
+
+  const renderDirectTool = (kind: DirectToolKind, target: DesignObject) => {
+    if (kind === "text") {
+      return (
+        <DockAction
+          key="text"
+          className={SCROLL_ITEM}
+          icon={<TypeIcon aria-hidden />}
+          label={t("features.studio.add.text")}
+          onClick={() => actions.openAddKind("text")}
+        />
+      );
+    }
+    if (kind === "split") {
+      return (
+        <SplitDockButton
+          key="split"
+          target={target}
+          playhead={playhead}
+          onSplit={actions.splitActive}
+        />
+      );
+    }
+    if (kind === "brand") {
+      return (
+        <DockAction
+          key="brand"
+          className={SCROLL_ITEM}
+          icon={<StoreIcon aria-hidden />}
+          label={t("features.studio.brand.tool")}
+          onClick={() => actions.openAddKind("brand")}
+        />
+      );
+    }
+    return (
+      <DockAction
+        key="card"
+        className={SCROLL_ITEM}
+        icon={<TagIcon aria-hidden />}
+        label={t("features.studio.card.tool")}
+        onClick={() => actions.openAddKind("card")}
+      />
+    );
+  };
+
+  const videoCommonTools = (target: DesignObject) => (
+    <>
+      {DIRECT_ORDER_BY_GOAL[goal].map((kind) => renderDirectTool(kind, target))}
+      <DockAction
+        className={SCROLL_ITEM}
+        icon={<CirclePlusIcon aria-hidden />}
+        label={t("features.studio.dock.add")}
+        onClick={actions.openAdd}
+      />
+      <DockAction
+        className={SCROLL_ITEM}
+        icon={<PencilIcon aria-hidden />}
+        label={t("features.studio.dock.edit")}
+        onClick={actions.openEdit}
+      />
+    </>
+  );
 
   const commonTools = (
     <>
@@ -171,6 +274,7 @@ function DockTools({
         />
         <DockAction
           variant="accent"
+          className={SCROLL_ITEM}
           icon={<CaptionsIcon aria-hidden />}
           label={t("features.studio.caption.style")}
           onClick={() => actions.styleCaption(caption)}
@@ -180,17 +284,19 @@ function DockTools({
           designId={designId}
           video={context.activeVideo}
           captionWords={caption.words}
+          className={SCROLL_ITEM}
           onSkip={actions.skipParts}
           onOpenText={onOpenText}
         />
         <DenoiseAction
           designId={designId}
           video={context.activeVideo}
+          className={SCROLL_ITEM}
           onChange={(patch) =>
             actions.replace({ ...context.activeVideo!, ...patch })
           }
         />
-        {commonTools}
+        {videoCommonTools(context.targetObject ?? context.activeVideo)}
       </Toolbar>
     );
   }
@@ -209,7 +315,9 @@ function DockTools({
         onSkip={actions.skipParts}
         onOpenText={onOpenText}
         toolbarVariant={toolbarVariant}
-        commonTools={commonTools}
+        commonTools={videoCommonTools(
+          context.targetObject ?? context.activeVideo,
+        )}
       />
     );
   }
@@ -271,7 +379,7 @@ function UncaptionedVideoDock({
       {!unavailable && video.hasAudio ? (
         <DockAction
           variant="tinted"
-          className="glass-brand hover:brightness-110 active:brightness-95"
+          className={`glass-brand hover:brightness-110 active:brightness-95 ${SCROLL_ITEM}`}
           icon={<SparklesIcon aria-hidden />}
           label={t("features.studio.caption.autoShort")}
           aria-label={t("features.studio.caption.auto")}
@@ -284,12 +392,14 @@ function UncaptionedVideoDock({
             key={video.id}
             designId={designId}
             video={video}
+            className={SCROLL_ITEM}
             onSkip={onSkip}
             onOpenText={onOpenText}
           />
           <DenoiseAction
             designId={designId}
             video={video}
+            className={SCROLL_ITEM}
             onChange={onDenoise}
           />
         </>

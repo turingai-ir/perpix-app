@@ -284,7 +284,9 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
       commitCaptionPage,
       cancelEditCaptionPage: () => setEditingCaptionPage(null),
       openAdd: () => setAddOpen(true),
+      openAddKind: openAddPanel,
       openEdit: () => setEditOpen(true),
+      splitActive: clipActions.split,
     },
     meta: {
       designId: design.uuid,

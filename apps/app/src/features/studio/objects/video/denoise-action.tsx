@@ -10,6 +10,7 @@ import type { VideoObject } from "./video-model";
 interface DenoiseActionProps {
   designId: string;
   video: VideoObject;
+  className?: string;
   onChange: (patch: { denoise: boolean }) => void;
 }
 
@@ -20,6 +21,7 @@ interface DenoiseActionProps {
 export function DenoiseAction({
   designId,
   video,
+  className,
   onChange,
 }: DenoiseActionProps) {
   const { t } = useAppTranslate();
@@ -31,6 +33,7 @@ export function DenoiseAction({
   return (
     <>
       <DockAction
+        className={className}
         icon={<AudioWaveformIcon aria-hidden />}
         label={
           state === "working"

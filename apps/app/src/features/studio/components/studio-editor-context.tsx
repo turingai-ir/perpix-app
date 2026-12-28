@@ -57,7 +57,9 @@ export interface StudioEditorActions {
   ) => void;
   cancelEditCaptionPage: () => void;
   openAdd: () => void;
+  openAddKind: (kind: string) => void;
   openEdit: () => void;
+  splitActive: () => void;
 }
 
 export interface StudioEditorMeta {
