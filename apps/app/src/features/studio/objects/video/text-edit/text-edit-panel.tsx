@@ -148,6 +148,17 @@ export function TextEditPanel({
         >
           {t(key("play"))}
         </Button>
+        {edit.canKeepOnly ? (
+          <Button
+            variant="outline"
+            onClick={() => {
+              trackEvent("studio_text_keep_only");
+              edit.keepOnly();
+            }}
+          >
+            {t(key("keepOnly"))}
+          </Button>
+        ) : null}
         {edit.wholeSentence ? (
           <Button variant="ghost" onClick={edit.clear}>
             {t(key("clear"))}

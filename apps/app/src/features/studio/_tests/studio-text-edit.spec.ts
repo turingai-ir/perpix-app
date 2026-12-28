@@ -213,6 +213,36 @@ test("manual text cut links clearly to caption spelling fix", async ({
   await expect(page.getByTestId("caption-words")).toBeVisible();
 });
 
+test("keep only keeps the selected sentence and cuts everything else in one undo step", async ({
+  page,
+}) => {
+  const { saved } = await openCaptioned(page);
+  const sheet = await openText(page);
+  await sheet
+    .getByRole("button", { name: /^انتخاب جملهٔ/ })
+    .nth(1)
+    .click();
+  await sheet.getByRole("button", { name: "فقط همین بمونه" }).click();
+
+  await expect
+    .poll(() => videoOf(saved.at(-1)?.document)?.cuts?.length ?? 0)
+    .toBe(2);
+  expect(videoOf(saved.at(-1)?.document)!.duration).toBeLessThan(6);
+  await expect(sheet.getByRole("button", { name: /^درباره/ })).not.toHaveCSS(
+    "text-decoration-line",
+    "line-through",
+  );
+  await expect(sheet.getByRole("button", { name: /^سلام/ })).toHaveCSS(
+    "text-decoration-line",
+    "line-through",
+  );
+
+  await sheet.getByRole("button", { name: "برگشت", exact: true }).click();
+  await expect
+    .poll(() => videoOf(saved.at(-1)?.document)?.cuts?.length ?? 0)
+    .toBe(0);
+});
+
 test("the exported video has neither the picture's time nor the sound of a cut sentence", async ({
   page,
 }) => {

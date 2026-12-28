@@ -203,6 +203,37 @@ export function useTextEdit({
     );
   };
 
+  const canKeepOnly = Boolean(
+    picked &&
+    chosen.length > 0 &&
+    !allCut &&
+    picked.sentences
+      .flat()
+      .some(
+        (index) =>
+          !chosen.includes(index) &&
+          !isItemCut(picked.items[index]!, picked.video.skips),
+      ),
+  );
+
+  /** Cuts everything in the picked video except the chosen words (one-tap highlight / short clip). */
+  const keepOnly = () => {
+    if (!picked || chosen.length === 0) return;
+    const kept = new Set(chosen);
+    const others = picked.sentences
+      .flat()
+      .filter(
+        (index) =>
+          !kept.has(index) &&
+          !isItemCut(picked.items[index]!, picked.video.skips),
+      );
+    if (others.length === 0) return;
+    put(
+      [cutItems(picked.video, picked.items, others, picked.envelope)],
+      "removed",
+    );
+  };
+
   /** Cuts the items of each video, all as one step. */
   const cutMany = (indices: ReadonlyMap<string, number[]>) =>
     put(
@@ -264,6 +295,8 @@ export function useTextEdit({
     pickWhole,
     clear: () => setSelection(null),
     apply,
+    canKeepOnly,
+    keepOnly,
     cutMany,
     undo,
     play,
