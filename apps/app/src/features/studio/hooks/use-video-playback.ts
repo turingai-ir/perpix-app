@@ -135,7 +135,11 @@ export function useVideoPlayback({
           const at = mediaTimeAt(video, time);
           if (playhead.playing) {
             const from = stretchStart(video.skips, at);
-            void entry.session.play(at, playhead.rate, from);
+            void entry.session.play(
+              at,
+              playhead.rate * (video.speed ?? 1),
+              from,
+            );
           } else {
             void entry.session.seek(at);
           }
@@ -152,13 +156,22 @@ export function useVideoPlayback({
         if (!entry || !video.hasAudio) return [];
         const file = sounds.current.get(video.id) ?? entry.file;
         return straightClips(video).map(
-          ({ start, duration: clipDuration, offset, volume, fadeIn, fadeOut }) => ({
+          ({
+            start,
+            duration: clipDuration,
+            offset,
+            volume,
+            speed,
+            fadeIn,
+            fadeOut,
+          }) => ({
             fadeIn,
             fadeOut,
             start,
             duration: clipDuration,
             offset,
             volume,
+            speed,
             file,
           }),
         );

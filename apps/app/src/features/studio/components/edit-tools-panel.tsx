@@ -15,11 +15,17 @@ import { ActionTile } from "@perpix/ui/components/action-tile";
 import { Button } from "@perpix/ui/components/button";
 import { List, ListButton } from "@perpix/ui/components/list";
 import { Slider } from "@perpix/ui/components/slider";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@perpix/ui/components/toggle-group";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { formatCount } from "@/shared/utils/persian-format";
 import type { ClipActions } from "../hooks/use-clip-actions";
 import { canSplitAt } from "../model/clip-edits";
+import { speedFits } from "../model/pauses";
+import { CLIP_SPEEDS, speedOf } from "../model/skips";
 import type { DesignObject } from "../objects/registry";
 import { ResponsivePanel } from "./responsive-panel";
 
@@ -30,6 +36,7 @@ interface EditToolsPanelProps {
   target: DesignObject | null;
   playheadTime: number;
   onChangeVolume: (volume: number) => void;
+  onChangeSpeed: (speed: number) => void;
   clipActions: ClipActions;
   timelineOpen: boolean;
   onToggleTimeline: () => void;
@@ -55,6 +62,7 @@ export function EditToolsPanel({
   target,
   playheadTime,
   onChangeVolume,
+  onChangeSpeed,
   clipActions,
   timelineOpen,
   onToggleTimeline,
@@ -71,6 +79,11 @@ export function EditToolsPanel({
   const video = target?.kind === "video" ? target : null;
   const volumePercent = Math.round((video?.volume ?? 1) * 100);
   const muted = volumePercent === 0;
+  const speed = video ? speedOf(video) : 1;
+  const canPickSpeed = (value: number) =>
+    !video || value === speed || speedFits(video, value);
+  const hasDisabledSpeed =
+    video !== null && CLIP_SPEEDS.some((value) => !canPickSpeed(value));
 
   return (
     <ResponsivePanel
@@ -145,6 +158,48 @@ export function EditToolsPanel({
                   if (typeof raw === "number") onChangeVolume(raw / 100);
                 }}
               />
+            </div>
+          ) : null}
+          {video ? (
+            <div className="flex flex-col gap-2 px-inset py-3">
+              <Typography variant="subhead" weight="medium">
+                {t("features.studio.video.speed")}
+              </Typography>
+              <ToggleGroup
+                aria-label={t("features.studio.video.speed")}
+                className="w-full"
+                value={[String(speed)]}
+                onValueChange={([next]) => {
+                  const chosen = CLIP_SPEEDS.find(
+                    (value) => String(value) === next,
+                  );
+                  if (
+                    chosen !== undefined &&
+                    chosen !== speed &&
+                    canPickSpeed(chosen)
+                  ) {
+                    onChangeSpeed(chosen);
+                  }
+                }}
+              >
+                {CLIP_SPEEDS.map((value) => (
+                  <ToggleGroupItem
+                    key={value}
+                    value={String(value)}
+                    disabled={!canPickSpeed(value)}
+                    className="flex-1 px-1 text-caption tabular-nums"
+                  >
+                    <span dir="ltr">{formatCount(value)}×</span>
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              <Typography variant="footnote" tone="muted">
+                {t(
+                  hasDisabledSpeed
+                    ? "features.studio.video.speedLimitHint"
+                    : "features.studio.video.speedHint",
+                )}
+              </Typography>
             </div>
           ) : null}
           {target ? (

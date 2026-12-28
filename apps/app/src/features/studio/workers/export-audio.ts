@@ -88,19 +88,22 @@ export async function createAudioMixer(
     ];
     for (const clip of clips) {
       const { video } = clip;
+      const clipEnd = Math.round(endOf(video) * MIX_RATE);
       const first = Math.max(mixed, Math.round(video.start * MIX_RATE));
-      const last = Math.min(mixed + count, Math.round(endOf(video) * MIX_RATE));
+      const last = Math.min(mixed + count, clipEnd);
       if (last <= first) continue;
+      const speed = video.speed ?? 1;
       clip.reader ??= new ClipReader(
         clip.openFeed,
-        video.offset + (first / MIX_RATE - video.start),
-        video.offset + video.duration,
+        video.offset + (first / MIX_RATE - video.start) * speed,
+        video.offset + video.duration * speed,
         video.volume,
         MIX_RATE,
         { in: video.fadeIn, out: video.fadeOut },
+        speed,
       );
       await clip.reader.addInto(mix, first - mixed, last - first);
-      if (last < mixed + count) clip.reader.close();
+      if (last >= clipEnd) clip.reader.close();
     }
     const data = new Float32Array(count * MIX_CHANNELS);
     for (let index = 0; index < count; index++) {

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { toast } from "@perpix/ui/components/toast";
 import { SubscriptionNudge, usePricingFeature } from "@/features/pricing";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { trackEvent } from "@/shared/lib/analytics";
 import { useSettingsSync } from "../hooks/use-settings-sync";
 import { useDesignDocument } from "../hooks/use-design-document";
 import { useEditorActions } from "../hooks/use-editor-actions";
@@ -14,6 +15,7 @@ import { useExportFlow } from "../hooks/use-export-flow";
 import { lanesOf } from "../model/lanes";
 import type { Design } from "../model/design";
 import type { DesignDocument } from "../model/document";
+import { speedFits, withSpeed } from "../model/pauses";
 import { isVisibleAt, timingAt, type Timing } from "../model/timeline";
 import { timelinePanelHeight } from "../model/timeline-layout";
 import { AutoCaptionPanel } from "../objects/caption/auto-caption-button";
@@ -568,6 +570,12 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
                 { ...targetObject, volume },
                 `volume:${targetObject.id}`,
               );
+            }
+          }}
+          onChangeSpeed={(speed) => {
+            if (targetObject?.kind === "video" && speedFits(targetObject, speed)) {
+              trackEvent(`studio_video_speed:${speed}`);
+              skipParts(withSpeed(targetObject, speed));
             }
           }}
           clipActions={clipActions}

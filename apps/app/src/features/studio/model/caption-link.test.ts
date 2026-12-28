@@ -101,6 +101,29 @@ describe("captions that follow a video", () => {
     expect(draft.objects).toHaveLength(1);
     expect(draft.objects[0]?.id).toBe("v2");
   });
+
+  it("syncs playback speed with the linked video and keeps split offsets accurate", () => {
+    const draft = doc(video({ duration: 5, speed: 2 }), caption());
+    followVideos(draft);
+    expect(draft.objects[1]).toMatchObject({
+      start: 0,
+      duration: 5,
+      offset: 0,
+      speed: 2,
+    });
+
+    splitObject("v1", 2, "v2")(draft);
+    followVideos(draft);
+    const captions = draft.objects
+      .filter((o) => o.kind === "caption")
+      .sort((a, b) => a.videoId!.localeCompare(b.videoId!));
+    expect(
+      captions.map((c) => [c.videoId, c.start, c.duration, c.offset, c.speed]),
+    ).toEqual([
+      ["v1", 0, 2, 0, 2],
+      ["v2", 2, 3, 4, 2],
+    ]);
+  });
 });
 
 describe("knownWords", () => {

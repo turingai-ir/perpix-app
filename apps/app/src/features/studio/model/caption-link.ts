@@ -61,6 +61,7 @@ export const followVideos = (draft: DesignDocument) => {
     if (caption.start !== video.start) caption.start = video.start;
     if (caption.duration !== video.duration) caption.duration = video.duration;
     if (caption.offset !== video.offset) caption.offset = video.offset;
+    if (caption.speed !== video.speed) caption.speed = video.speed;
     if (JSON.stringify(caption.skips) !== JSON.stringify(video.skips)) {
       caption.skips = video.skips?.map(([from, to]) => [from, to]);
     }

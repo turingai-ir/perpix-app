@@ -1,7 +1,7 @@
 import type { DesignObject } from "../objects/registry";
 import type { DesignDocument } from "./document";
 import { copyCaptions, subjectOf } from "./caption-link";
-import { clipMediaAt } from "./skips";
+import { clipMediaAt, speedOf } from "./skips";
 import { MAX_DURATION, endOf, roundTime, TIME_STEP } from "./timeline";
 
 /**
@@ -40,9 +40,12 @@ export const splitObject =
     };
     // What plays from a point in something longer (a video, its words) goes on from where the first part stopped.
     if ("offset" in second && "offset" in object) {
-      // A cut point keeps its exact place in a file that has pauses left out.
+      // A cut point keeps its exact place in a file that has pauses left out or non-1x speed.
       const moment = clipMediaAt(object, at);
-      second.offset = object.skips?.length ? moment : roundTime(moment);
+      second.offset =
+        object.skips?.length || speedOf(object) !== 1
+          ? moment
+          : roundTime(moment);
     }
     object.duration = roundTime(at - object.start);
     draft.objects.splice(index + 1, 0, second);

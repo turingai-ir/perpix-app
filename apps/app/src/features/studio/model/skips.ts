@@ -3,15 +3,28 @@ import type { Timing } from "./timeline";
 /** A stretch of a video, in seconds of its file. */
 export type Span = [from: number, to: number];
 
+/** A clip's playback speed presets, applied to preview, captions, audio, and exported video. */
+export const CLIP_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+export const MIN_SPEED = 0.5;
+export const MAX_SPEED = 2;
+
+export const clampSpeed = (speed: number): number =>
+  Math.min(MAX_SPEED, Math.max(MIN_SPEED, speed));
+
+export const speedOf = (clip: Pick<SkippingClip, "speed">): number =>
+  clip.speed ?? 1;
+
 /** A clip that plays a stretch of something longer, leaving out what is in `skips`. */
 export interface SkippingClip extends Timing {
   /** Where in the file the clip starts, in seconds. */
   offset: number;
   /** What is left out, in the file's time, in order and apart from one another. Absent: nothing is. */
   skips?: Span[];
+  /** Playback speed multiplier (0.5 to 2). Absent means 1. */
+  speed?: number;
 }
 
-type Start = Pick<SkippingClip, "start" | "offset" | "skips">;
+type Start = Pick<SkippingClip, "start" | "offset" | "skips" | "speed">;
 
 /** Float sums land a hair off an edge; this close counts as on it. */
 const HAIR = 1e-6;
@@ -46,7 +59,7 @@ export const mediaAfter = (
 
 /** The moment of the file a clip shows at design time `time`. */
 export const clipMediaAt = (clip: Start, time: number): number => {
-  const into = Math.max(0, time - clip.start);
+  const into = Math.max(0, time - clip.start) * speedOf(clip);
   if (!clip.skips?.length) return clip.offset + into;
   return mediaAfter(clip.skips, playedUntil(clip.skips, clip.offset) + into);
 };
@@ -64,16 +77,17 @@ export const stretchStart = (
 /** When in the design a clip shows the file's moment `media`; one that is left out is at its cut. */
 export const clipTimeOf = (clip: Start, media: number): number =>
   clip.start +
-  playedUntil(clip.skips, media) -
-  playedUntil(clip.skips, clip.offset);
+  (playedUntil(clip.skips, media) - playedUntil(clip.skips, clip.offset)) /
+    speedOf(clip);
 
 /** The moment of the file a clip runs to, with what is left out right after its end. */
 export const clipMediaEnd = (clip: SkippingClip): number => {
   const { skips } = clip;
-  if (!skips?.length) return clip.offset + clip.duration;
+  const speed = speedOf(clip);
+  if (!skips?.length) return clip.offset + clip.duration * speed;
   const end = clipMediaAt(clip, clip.start + clip.duration);
   const next = skips.find(
-    ([from]) => from >= end - HAIR && from <= end + END_SLACK,
+    ([from]) => from >= end - HAIR && from <= end + END_SLACK * speed,
   );
   return next ? next[1] : end;
 };
@@ -105,6 +119,7 @@ export type Piece<T> = T & { fadeIn?: boolean; fadeOut?: boolean };
 /** The clip as clips that leave nothing out, one after another, for what plays a file straight through (the sound). */
 export const straightClips = <T extends SkippingClip>(clip: T): Piece<T>[] => {
   if (!clip.skips?.length) return [clip];
+  const speed = speedOf(clip);
   const pieces: Piece<T>[] = [];
   const end = clip.start + clip.duration;
   let start = clip.start;
@@ -113,7 +128,7 @@ export const straightClips = <T extends SkippingClip>(clip: T): Piece<T>[] => {
     const next = clip.skips.find(([from]) => from > offset + HAIR);
     const duration = Math.min(
       end - start,
-      next ? next[0] - offset : Number.POSITIVE_INFINITY,
+      next ? (next[0] - offset) / speed : Number.POSITIVE_INFINITY,
     );
     pieces.push({
       ...clip,

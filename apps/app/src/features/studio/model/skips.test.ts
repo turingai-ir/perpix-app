@@ -98,4 +98,31 @@ describe("skips", () => {
       expect(piece.start).toBeCloseTo(before.start + before.duration);
     });
   });
+
+  it("maps design time, media time, and pieces consistently when speed is changed", () => {
+    const fast: SkippingClip = { ...clip, duration: 3.25, speed: 2 };
+    expect(clipMediaAt(fast, 2)).toBeCloseTo(1);
+    expect(clipMediaAt(fast, 3)).toBeCloseTo(4);
+    expect(clipMediaAt(fast, 4)).toBeCloseTo(8.5);
+    for (const time of [2, 2.5, 3, 3.5, 4, 5]) {
+      expect(clipTimeOf(fast, clipMediaAt(fast, time))).toBeCloseTo(time);
+    }
+    const pieces = straightClips(fast);
+    expect(pieces.map(({ offset }) => offset)).toEqual([1, 4, 8.5]);
+    expect(pieces.reduce((sum, { duration }) => sum + duration, 0)).toBeCloseTo(
+      3.25,
+    );
+    expect(pieces.every(({ speed }) => speed === 2)).toBe(true);
+    expect(clipMediaEnd(fast)).toBeCloseTo(11);
+
+    const slow: SkippingClip = {
+      start: 0,
+      duration: 6,
+      offset: 1,
+      speed: 0.5,
+    };
+    expect(clipMediaAt(slow, 4)).toBeCloseTo(3);
+    expect(clipTimeOf(slow, 3)).toBeCloseTo(4);
+    expect(clipMediaEnd(slow)).toBeCloseTo(4);
+  });
 });

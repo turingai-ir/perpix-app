@@ -1,5 +1,7 @@
 import { AudioSampleSink, type InputAudioTrack } from "mediabunny";
 
+import { WsolaStretcher } from "./time-stretch";
+
 /** A piece of decoded sound as plain arrays, so it can cross from the page to a worker. */
 export interface PcmPiece {
   left: Float32Array;
@@ -98,6 +100,10 @@ export class ClipReader {
   private started = false;
   /** Frames handed out, which says how far into the clip a frame is. */
   private given = 0;
+  private stretcher: WsolaStretcher | null = null;
+  private skipIn = 0;
+  private readonly outL = new Float32Array(1);
+  private readonly outR = new Float32Array(1);
 
   constructor(
     private readonly openFeed: (from: number, to: number) => AudioFeed,
@@ -107,6 +113,7 @@ export class ClipReader {
     private readonly mixRate = 48_000,
     /** Which ends of the clip are cuts. */
     private readonly fade: { in?: boolean; out?: boolean } = {},
+    private readonly speed = 1,
   ) {}
 
   private gain(): number {
@@ -114,7 +121,7 @@ export class ClipReader {
     let gain = 1;
     if (this.fade.in) gain = Math.min(gain, this.given / ramp);
     if (this.fade.out) {
-      const left = (this.to - this.from) * this.mixRate - this.given;
+      const left = ((this.to - this.from) / this.speed) * this.mixRate - this.given;
       gain = Math.min(gain, Math.max(0, left) / ramp);
     }
     return this.volume * gain;
@@ -127,14 +134,46 @@ export class ClipReader {
       this.ended = true;
       return false;
     }
+    const useStretch = Math.abs(this.speed - 1) > 1e-4;
     if (!this.started) {
       this.started = true;
+      const trim = Math.max(
+        0,
+        Math.round((this.from - piece.timestamp) * piece.sampleRate),
+      );
+      if (useStretch) {
+        this.stretcher = new WsolaStretcher(
+          this.speed,
+          piece.sampleRate,
+          this.mixRate,
+        );
+        this.skipIn = trim;
+        const drop = Math.min(this.skipIn, piece.left.length);
+        this.skipIn -= drop;
+        if (drop < piece.left.length) {
+          this.stretcher.pushInput(
+            drop > 0 ? piece.left.subarray(drop) : piece.left,
+            drop > 0 ? piece.right.subarray(drop) : piece.right,
+          );
+        }
+        return true;
+      }
       this.step = piece.sampleRate / this.mixRate;
       // The first piece may begin before the clip does.
       this.position = Math.max(
         0,
         (this.from - piece.timestamp) * piece.sampleRate,
       );
+    } else if (this.stretcher) {
+      const drop = Math.min(this.skipIn, piece.left.length);
+      this.skipIn -= drop;
+      if (drop < piece.left.length) {
+        this.stretcher.pushInput(
+          drop > 0 ? piece.left.subarray(drop) : piece.left,
+          drop > 0 ? piece.right.subarray(drop) : piece.right,
+        );
+      }
+      return true;
     }
     this.left = joinPcm(this.left, piece.left);
     this.right = joinPcm(this.right, piece.right);
@@ -143,6 +182,24 @@ export class ClipReader {
 
   /** Adds the next `count` frames of the clip into `mix` from `at`. */
   async addInto(mix: [Float32Array, Float32Array], at: number, count: number) {
+    if (Math.abs(this.speed - 1) > 1e-4) {
+      for (let index = 0; index < count; index++) {
+        while ((!this.stretcher || !this.stretcher.canSynthesize()) && !this.ended) {
+          await this.fill();
+        }
+        if (
+          !this.stretcher ||
+          !this.stretcher.pullSample(this.outL, this.outR, 0, this.ended)
+        ) {
+          return;
+        }
+        const gain = this.gain();
+        this.given += 1;
+        mix[0][at + index]! += this.outL[0]! * gain;
+        mix[1][at + index]! += this.outR[0]! * gain;
+      }
+      return;
+    }
     for (let index = 0; index < count; index++) {
       const whole = Math.floor(this.position);
       while (whole + 1 >= this.left.length && !this.ended) await this.fill();

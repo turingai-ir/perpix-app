@@ -8,28 +8,31 @@ import { roundTime, type Timing } from "./timeline";
  * carries the whole clip along instead.
  */
 export const retimeWithOffset = <
-  T extends Timing & { offset: number; skips?: Span[] },
+  T extends Timing & { offset: number; skips?: Span[]; speed?: number },
 >(
   object: T,
   timing: Timing,
   mediaDuration: number,
 ): T => {
   const { skips } = object;
-  if (!skips?.length) return retimeStraight(object, timing, mediaDuration);
-  // What is left out is not there to be trimmed: the clip is timed by what is played of the file, then put back.
+  const speed = object.speed ?? 1;
+  if (!skips?.length && speed === 1) {
+    return retimeStraight(object, timing, mediaDuration);
+  }
+  // Convert media time into clip (played / speed) time, retime, then map the offset back.
   const played = playedUntil(skips, object.offset);
   const next = retimeStraight(
-    { ...object, offset: played },
+    { ...object, offset: played / speed },
     timing,
-    playedUntil(skips, mediaDuration),
+    playedUntil(skips, mediaDuration) / speed,
   );
-  const trimmed = next.offset - roundTime(played);
+  const trimmed = next.offset - roundTime(played / speed);
   return {
     ...next,
     offset:
       Math.abs(trimmed) < 0.05
         ? object.offset
-        : mediaAfter(skips, Math.max(0, played + trimmed)),
+        : mediaAfter(skips, Math.max(0, played + trimmed * speed)),
   };
 };
 

@@ -21,6 +21,7 @@ export interface AudioClip {
   /** Where in the video the clip starts, in seconds. */
   offset: number;
   volume: number;
+  speed?: number;
   /** An end that is a cut, where the sound is faded. */
   fadeIn?: boolean;
   fadeOut?: boolean;
@@ -144,7 +145,7 @@ export class AudioPlayback {
     const generation = ++this.generation;
     this.active = true;
     this.base = context.currentTime;
-    const useWorklet = rate === 1 && canUseWorklet(context);
+    const useWorklet = canUseWorklet(context);
     this.clock = new AudioClock({
       startTime: time,
       rate,
@@ -155,7 +156,7 @@ export class AudioPlayback {
       wallTime: () => performance.now(),
     });
     if (useWorklet) {
-      void this.startWorklet(context, audible, time, generation).catch(
+      void this.startWorklet(context, audible, time, generation, rate).catch(
         () => {},
       );
       return;
@@ -168,12 +169,13 @@ export class AudioPlayback {
     clips: readonly AudioClip[],
     time: number,
     generation: number,
+    rate: number,
   ) {
     const ready = await this.ensureWorklet(context);
     if (generation !== this.generation || !this.active) return;
     if (!ready || !this.workletNode) {
       this.workletStarted = true;
-      this.startFallback(context, clips, time, generation);
+      this.startFallback(context, clips, time, generation, rate);
       return;
     }
     const channel = new MessageChannel();
@@ -203,6 +205,7 @@ export class AudioPlayback {
       generation,
       transfer(channel.port1, [channel.port1]),
       callback(decodeBytes),
+      rate,
     );
   }
 
@@ -253,8 +256,10 @@ export class AudioPlayback {
       gain.gain.setValueAtTime(clip.volume, Math.max(0, end - CUT_FADE));
       gain.gain.linearRampToValueAtTime(0, end);
     }
-    const from = clip.offset + Math.max(0, time - clip.start);
-    const to = clip.offset + clip.duration;
+    const clipSpeed = clip.speed ?? 1;
+    const effectiveRate = rate * clipSpeed;
+    const from = clip.offset + Math.max(0, time - clip.start) * clipSpeed;
+    const to = clip.offset + clip.duration * clipSpeed;
     // A clip far ahead is not decoded yet: a video with its pauses left out is many of them.
     while (
       generation === this.generation &&
@@ -269,18 +274,19 @@ export class AudioPlayback {
         if (generation !== this.generation) break;
         // `offset` into the buffer is `timestamp` in the video, which is this moment on the sound's clock.
         const at =
-          this.base + (clip.start + (timestamp - clip.offset) - time) / rate;
+          this.base +
+          (clip.start + (timestamp - clip.offset) / clipSpeed - time) / rate;
         const skip = Math.max(
           0,
           from - timestamp,
-          (context.currentTime - at) * rate,
+          (context.currentTime - at) * effectiveRate,
         );
         const length =
           Math.min(buffer.duration - offset, to - timestamp) - skip;
         if (length > 0) {
           const node = context.createBufferSource();
           node.buffer = buffer;
-          node.playbackRate.value = rate;
+          node.playbackRate.value = effectiveRate;
           node.connect(gain);
           node.start(Math.max(at, context.currentTime), offset + skip, length);
           this.nodes.add(node);

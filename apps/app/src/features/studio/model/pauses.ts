@@ -2,10 +2,12 @@ import type { DesignObject } from "../objects/registry";
 import type { VideoObject } from "../objects/video/video-model";
 import type { DesignDocument } from "./document";
 import {
+  clampSpeed,
   clipMediaAt,
   clipMediaEnd,
   clipTimeOf,
   playedUntil,
+  speedOf,
   unionSpans,
   type Span,
 } from "./skips";
@@ -80,8 +82,12 @@ export function pausesBetween(
  */
 export const mediaEndOf = (video: VideoObject): number => {
   const end = clipMediaEnd(video);
-  if (video.mediaDuration - end < TIME_STEP + 1e-6) return video.mediaDuration;
-  const whole = Math.ceil((end - video.offset) / TIME_STEP - 1e-3) * TIME_STEP;
+  const speed = speedOf(video);
+  if (video.mediaDuration - end < TIME_STEP * speed + 1e-6) {
+    return video.mediaDuration;
+  }
+  const unit = TIME_STEP * speed;
+  const whole = Math.ceil((end - video.offset) / unit - 1e-3) * unit;
   return Math.min(video.mediaDuration, video.offset + whole);
 };
 
@@ -89,11 +95,37 @@ export const mediaEndOf = (video: VideoObject): number => {
 export function withSkips(video: VideoObject, skips: Span[]): VideoObject {
   const end = mediaEndOf(video);
   const played = playedUntil(skips, end) - playedUntil(skips, video.offset);
+  const speed = speedOf(video);
   // Down to a tenth: a longer clip would show the first moment of what is left out after it.
-  const duration = Math.floor(played / TIME_STEP + 1e-6) * TIME_STEP;
+  const duration = Math.floor(played / speed / TIME_STEP + 1e-6) * TIME_STEP;
   return {
     ...video,
     skips: skips.length > 0 ? skips : undefined,
+    duration: Math.max(TIME_STEP, roundTime(duration)),
+  };
+}
+
+/** Whether `video` can run at `nextSpeed` without exceeding the timeline maximum (`MAX_DURATION`). */
+export const speedFits = (
+  video: VideoObject,
+  nextSpeed: number,
+  maxDuration = MAX_DURATION,
+): boolean =>
+  video.start + withSpeed(video, nextSpeed).duration <= maxDuration + 1e-6;
+
+/** The video running at `nextSpeed` over the exact same media range, with duration scaled accordingly. */
+export function withSpeed(
+  video: VideoObject,
+  nextSpeed: number,
+): VideoObject {
+  const speed = clampSpeed(nextSpeed);
+  const end = mediaEndOf(video);
+  const played =
+    playedUntil(video.skips, end) - playedUntil(video.skips, video.offset);
+  const duration = Math.floor(played / speed / TIME_STEP + 1e-6) * TIME_STEP;
+  return {
+    ...video,
+    speed: speed === 1 ? undefined : speed,
     duration: Math.max(TIME_STEP, roundTime(duration)),
   };
 }
@@ -160,6 +192,7 @@ export const applySkips = (changed: VideoObject) => (draft: DesignDocument) => {
     start: oldStart,
     offset: before.offset,
     skips: before.skips?.map(([from, to]): Span => [from, to]),
+    speed: before.speed,
   };
   const contentEnd = Math.max(...draft.objects.map(endOf));
   const moved = (time: number) => {

@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 import { retimeWithOffset } from "../../model/offset-clip";
-import { clipMediaAt } from "../../model/skips";
+import {
+  clipMediaAt,
+  MAX_SPEED,
+  MIN_SPEED,
+} from "../../model/skips";
 import { roundTime, type Timing } from "../../model/timeline";
 import {
   BASE_DEFAULTS,
@@ -48,6 +52,8 @@ export const videoObjectSchema = baseObjectSchema.extend({
   pauses: skipsSchema.optional(),
   /** Every other stretch between cuts is drawn a little closer, so a jump in the picture reads as an edit. */
   punch: z.boolean().optional(),
+  /** Playback speed multiplier (0.5 to 2). Absent means 1 (normal speed). */
+  speed: z.number().min(MIN_SPEED).max(MAX_SPEED).optional(),
   hasAudio: z.boolean().default(false),
   /** 0 is silent, 1 is as recorded. */
   volume: z.number().min(0).max(1).default(1),
@@ -110,6 +116,7 @@ export const createVideoObject = (
 /** Whether the clip is only a part of its video: it was cut or trimmed. */
 export const isTrimmed = (object: VideoObject): boolean =>
   Boolean(object.skips?.length) ||
+  Boolean(object.speed && object.speed !== 1) ||
   object.offset > 0.05 ||
   object.duration < object.mediaDuration - 0.05;
 
@@ -126,6 +133,7 @@ export const restoreVideo = (object: VideoObject): VideoObject => {
     cuts: undefined,
     pauses: undefined,
     punch: undefined,
+    speed: undefined,
     start,
     offset,
     duration: roundTime(object.mediaDuration - offset),

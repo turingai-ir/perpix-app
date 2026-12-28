@@ -6,6 +6,7 @@ import {
   type CaptionWord,
 } from "@perpix/caption-renderer";
 import { retimeWithOffset } from "../../model/offset-clip";
+import { MAX_SPEED, MIN_SPEED } from "../../model/skips";
 import type { Timing } from "../../model/timeline";
 import { liftHighlight } from "./highlight/baked";
 import {
@@ -84,6 +85,8 @@ const captionShape = baseObjectSchema.extend({
   offset: z.number().min(0).default(0),
   /** What its video leaves out, which its words jump over too. */
   skips: skipsSchema.optional(),
+  /** Its video's playback speed multiplier (0.5 to 2); absent means 1. */
+  speed: z.number().min(MIN_SPEED).max(MAX_SPEED).optional(),
   /** The style it was picked from, to show which one is in use; the template is what is drawn. */
   preset: z.string().optional(),
   words: z.array(wordSchema),

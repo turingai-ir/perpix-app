@@ -12,6 +12,7 @@ export interface WorkerAudioClip {
   duration: number;
   offset: number;
   volume: number;
+  speed?: number;
   /** An end that is a cut, where the sound is faded. */
   fadeIn?: boolean;
   fadeOut?: boolean;
@@ -33,6 +34,7 @@ export interface AudioWorkerApi {
     generation: number,
     workletPort: MessagePort,
     decodeBytes: DecodeBytesFn,
+    rate?: number,
   ) => Promise<void>;
   stop: (generation: number) => void;
 }
@@ -118,6 +120,7 @@ const api: AudioWorkerApi = {
     generation,
     workletPort,
     decodeBytes,
+    rate = 1,
   ) => {
     activeGeneration = generation;
     closeActivePort();
@@ -173,11 +176,14 @@ const api: AudioWorkerApi = {
         (max, item) =>
           Math.max(
             max,
-            Math.round((item.clip.start + item.clip.duration) * sampleRate),
+            Math.round(
+              ((item.clip.start + item.clip.duration - fromTime) / rate) *
+                sampleRate,
+            ),
           ),
         0,
       );
-      let mixed = Math.round(fromTime * sampleRate);
+      let mixed = 0;
 
       while (mixed < maxEndSample && activeGeneration === generation) {
         while (
@@ -198,24 +204,31 @@ const api: AudioWorkerApi = {
         let activeCount = 0;
         for (const item of opened) {
           const { clip } = item;
-          const first = Math.max(mixed, Math.round(clip.start * sampleRate));
-          const last = Math.min(
-            mixed + count,
-            Math.round((clip.start + clip.duration) * sampleRate),
-          );
+          const wallStart = (clip.start - fromTime) / rate;
+          const wallEnd = (clip.start + clip.duration - fromTime) / rate;
+          const startSample = Math.round(wallStart * sampleRate);
+          const clipEnd = Math.round(wallEnd * sampleRate);
+          const first = Math.max(mixed, startSample);
+          const last = Math.min(mixed + count, clipEnd);
           if (last <= first) continue;
           activeCount += 1;
+          const clipSpeed = clip.speed ?? 1;
+          const effectiveSpeed = clipSpeed * rate;
           item.reader ??= new ClipReader(
             item.openFeed,
-            clip.offset + (first / sampleRate - clip.start),
-            clip.offset + clip.duration,
+            clip.offset + (first / sampleRate - wallStart) * effectiveSpeed,
+            clip.offset + clip.duration * clipSpeed,
             clip.volume,
             sampleRate,
-            { in: clip.fadeIn, out: clip.fadeOut },
+            {
+              in: Boolean(clip.fadeIn && first <= startSample + 1),
+              out: clip.fadeOut,
+            },
+            effectiveSpeed,
           );
           await item.reader.addInto(mix, first - mixed, last - first);
           // Read to its end: its decoder is let go, as a phone has only a few.
-          if (last < mixed + count) item.reader.close();
+          if (last >= clipEnd) item.reader.close();
           if (activeGeneration !== generation) break;
         }
         if (activeGeneration !== generation) break;
