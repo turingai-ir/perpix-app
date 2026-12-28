@@ -7,9 +7,11 @@ import {
   type WorkerPort,
 } from "@/shared/lib/worker";
 import { CUT_FADE } from "../workers/audio-feed";
+import { WsolaStretcher } from "../workers/time-stretch";
 import { AudioClock } from "../model/audio-clock";
 import type { AudioWorkerApi, DecodedPcm } from "../workers/audio.worker";
 import { audioPieces } from "./audio-buffers";
+import { pullStretchedChunk } from "./fallback-stretch";
 import { ledger } from "./resource-ledger";
 
 /** A stretch of a video's sound on the design's time. */
@@ -258,6 +260,7 @@ export class AudioPlayback {
     }
     const clipSpeed = clip.speed ?? 1;
     const effectiveRate = rate * clipSpeed;
+    const useStretch = Math.abs(effectiveRate - 1) > 1e-4;
     const from = clip.offset + Math.max(0, time - clip.start) * clipSpeed;
     const to = clip.offset + clip.duration * clipSpeed;
     // A clip far ahead is not decoded yet: a video with its pauses left out is many of them.
@@ -268,6 +271,27 @@ export class AudioPlayback {
       await sleep(WAIT);
     }
     if (generation !== this.generation) return;
+    let stretcher: WsolaStretcher | null = null;
+    let nextAt = 0;
+    let outRate = context.sampleRate;
+    const playStretched = (
+      chunk: [Float32Array<ArrayBuffer>, Float32Array<ArrayBuffer>] | null,
+    ) => {
+      if (!chunk || generation !== this.generation) return;
+      const [left, right] = chunk;
+      const stretched = context.createBuffer(2, left.length, outRate);
+      stretched.copyToChannel(left, 0);
+      stretched.copyToChannel(right, 1);
+      const node = context.createBufferSource();
+      node.buffer = stretched;
+      node.playbackRate.value = 1;
+      node.connect(gain);
+      const startAt = Math.max(nextAt, context.currentTime);
+      node.start(startAt);
+      nextAt = startAt + stretched.duration;
+      this.nodes.add(node);
+      node.onended = () => this.nodes.delete(node);
+    };
     const pieces = audioPieces(clip.file, context, from, to);
     try {
       for await (const { buffer, timestamp, offset } of pieces) {
@@ -284,20 +308,48 @@ export class AudioPlayback {
         const length =
           Math.min(buffer.duration - offset, to - timestamp) - skip;
         if (length > 0) {
-          const node = context.createBufferSource();
-          node.buffer = buffer;
-          node.playbackRate.value = effectiveRate;
-          node.connect(gain);
-          node.start(Math.max(at, context.currentTime), offset + skip, length);
-          this.nodes.add(node);
-          node.onended = () => this.nodes.delete(node);
+          if (useStretch) {
+            const srcStart = Math.min(
+              buffer.length,
+              Math.max(0, Math.round((offset + skip) * buffer.sampleRate)),
+            );
+            const srcEnd = Math.min(
+              buffer.length,
+              srcStart + Math.round(length * buffer.sampleRate),
+            );
+            if (srcEnd > srcStart) {
+              const srcL = buffer.getChannelData(0).subarray(srcStart, srcEnd);
+              const srcR =
+                buffer.numberOfChannels > 1
+                  ? buffer.getChannelData(1).subarray(srcStart, srcEnd)
+                  : srcL;
+              if (!stretcher) {
+                outRate = buffer.sampleRate;
+                stretcher = new WsolaStretcher(effectiveRate, outRate, outRate);
+                nextAt = Math.max(at, context.currentTime);
+              }
+              stretcher.pushInput(srcL, srcR);
+              playStretched(pullStretchedChunk(stretcher, false));
+            }
+          } else {
+            const node = context.createBufferSource();
+            node.buffer = buffer;
+            node.playbackRate.value = 1;
+            node.connect(gain);
+            node.start(Math.max(at, context.currentTime), offset + skip, length);
+            this.nodes.add(node);
+            node.onended = () => this.nodes.delete(node);
+          }
         }
         while (
           generation === this.generation &&
-          at - context.currentTime > AHEAD
+          (useStretch ? nextAt : at) - context.currentTime > AHEAD
         ) {
           await sleep(WAIT);
         }
+      }
+      if (stretcher && generation === this.generation) {
+        playStretched(pullStretchedChunk(stretcher, true));
       }
     } finally {
       await pieces.return();
