@@ -1,8 +1,12 @@
+import { useMemo } from "react";
 import { SparklesIcon, TextQuoteIcon } from "@animateicons/react/lucide";
+import type { CaptionWord } from "@perpix/caption-renderer";
 
+import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { List, ListButton } from "@perpix/ui/components/list";
 import { Progress } from "@perpix/ui/components/progress";
+import { toast } from "@perpix/ui/components/toast";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -13,25 +17,32 @@ import { formatCount } from "@/shared/utils/persian-format";
 import { AiNote } from "../../components/ai-note";
 import { ResponsivePanel } from "../../components/responsive-panel";
 import { usePauses } from "../../hooks/use-pauses";
-import { PAUSE_LEVELS, withSkips } from "../../model/pauses";
+import { composeSkips, PAUSE_LEVELS } from "../../model/pauses";
+import {
+  buildSmartTrimSummary,
+  LONG_VIDEO_THRESHOLD,
+} from "../../model/smart-trim-summary";
 import { formatTime } from "../../model/timeline";
+import { offersFor, textItems } from "./text-edit/text-items";
 import type { TextEditView } from "./text-edit/text-edit-panel";
 import type { VideoObject } from "./video-model";
 
 interface PausesPanelProps {
   designId: string;
   video: VideoObject;
+  captionWords?: readonly CaptionWord[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSkip: (video: VideoObject) => void;
+  onSkip: (video: VideoObject, key?: string) => void;
   /** Goes on to what is cut by the words of the video. */
   onOpenText: (view: TextEditView) => void;
 }
 
-/** Finds the pauses in a video's speech and leaves them out; below them, the way to hesitations and sentences. */
+/** Unified smart trim sheet: free pause trimming + safe filler cuts in one tap, with review and manual cutting below. */
 export function PausesPanel({
   designId,
   video,
+  captionWords,
   open,
   onOpenChange,
   onSkip,
@@ -40,32 +51,94 @@ export function PausesPanel({
   const { t } = useAppTranslate();
   const key = (name: string, values?: Record<string, string>) =>
     t(`features.studio.pauses.${name}`, values);
-  const { heard, level, setLevel, plan, retry } = usePauses(
+  const trimKey = (name: string, values?: Record<string, string>) =>
+    t(`features.studio.trim.${name}`, values);
+  const { heard, speech, envelope, level, setLevel, retry } = usePauses(
     designId,
     video,
     open,
   );
+  const hasCaptions = Boolean(captionWords?.length);
+  const analyzed = useMemo(() => {
+    if (!speech || !captionWords?.length) return null;
+    const items = textItems(captionWords, video, {
+      speech,
+      envelope: envelope ?? [],
+    });
+    const offers = offersFor(items, video, envelope ?? undefined);
+    return { items, offers };
+  }, [speech, envelope, captionWords, video]);
+  const summary = useMemo(() => {
+    if (!speech) return null;
+    return buildSmartTrimSummary({
+      video,
+      speech,
+      level,
+      items: analyzed?.items,
+      offers: analyzed?.offers,
+      envelope,
+    });
+  }, [speech, video, level, analyzed, envelope]);
+
   const on = Boolean(video.skips?.length);
-  const silentVideo = heard.state === "found" && heard.speech.length === 0;
-  const canApply = Boolean(plan && plan.skips.length > 0 && !plan.applied);
+  const silentVideo = heard.state === "found" && speech?.length === 0;
+  const hasWork = Boolean(
+    summary && (summary.pauseCount > 0 || summary.autoIndices.length > 0),
+  );
+  const canApply = Boolean(summary && hasWork && !summary.applied);
+  const longVideo =
+    (summary?.before ?? composeSkips(video, { cuts: [], pauses: [] }).duration) >=
+    LONG_VIDEO_THRESHOLD;
   const close = () => onOpenChange(false);
-  const put = (skips: NonNullable<VideoObject["skips"]>) => {
-    onSkip(withSkips(video, skips));
+  const applyClean = () => {
+    if (!summary) return;
+    if (summary.tooShort) {
+      toast.error(t("features.studio.textEdit.tooShort"));
+      return;
+    }
+    onSkip(summary.preview, `smart-trim-${crypto.randomUUID()}`);
+    close();
+  };
+  const restore = () => {
+    onSkip(
+      composeSkips(video, { pauses: [], cuts: [] }),
+      `smart-trim-restore-${crypto.randomUUID()}`,
+    );
     close();
   };
 
-  const summary = () => {
-    if (!plan || silentVideo) return key("noSpeech");
-    if (plan.skips.length === 0) return key("nothing");
+  const parts = summary
+    ? [
+        summary.pauseCount > 0
+          ? trimKey("parts.pause", { count: formatCount(summary.pauseCount) })
+          : null,
+        summary.fillerCount > 0
+          ? trimKey("parts.filler", { count: formatCount(summary.fillerCount) })
+          : null,
+        summary.retakeCount > 0
+          ? trimKey("parts.retake", { count: formatCount(summary.retakeCount) })
+          : null,
+        summary.repeatCount > 0
+          ? trimKey("parts.repeat", { count: formatCount(summary.repeatCount) })
+          : null,
+        summary.soundCount > 0
+          ? trimKey("parts.sound", { count: formatCount(summary.soundCount) })
+          : null,
+      ].filter((item): item is string => Boolean(item))
+    : [];
+
+  const summaryText = () => {
+    if (!summary || silentVideo) return key("noSpeech");
+    if (!hasWork) return key("nothing");
     return key("result", {
-      before: formatTime(plan.before),
-      after: formatTime(plan.after),
+      before: formatTime(summary.before),
+      after: formatTime(summary.after),
     });
   };
   const heading = () => {
-    if (!plan || plan.skips.length === 0) return null;
-    if (plan.applied) return key("applied");
-    return key("found", { count: formatCount(plan.skips.length) });
+    if (!summary || silentVideo || !hasWork) return null;
+    if (summary.applied) return trimKey("appliedHeading");
+    return trimKey("savedHeading", { saved: formatTime(summary.saved) });
   };
   const mainAction = () => {
     if (heard.state === "failed") {
@@ -75,7 +148,7 @@ export function PausesPanel({
         </Button>
       );
     }
-    if (plan?.applied || silentVideo) {
+    if (summary?.applied || silentVideo) {
       return (
         <Button variant="tinted" onClick={close}>
           {key("done")}
@@ -83,29 +156,27 @@ export function PausesPanel({
       );
     }
     return (
-      <Button
-        variant="brand"
-        disabled={!canApply}
-        onClick={() => plan && put(plan.skips)}
-      >
+      <Button variant="brand" disabled={!canApply} onClick={applyClean}>
         <SparklesIcon aria-hidden />
-        {key("apply")}
+        {trimKey("cleanAction")}
       </Button>
     );
   };
+
+  const offersCount = analyzed?.offers.length ?? 0;
 
   return (
     <ResponsivePanel
       open={open}
       onOpenChange={onOpenChange}
-      title={t("features.studio.trim.title")}
-      description={t("features.studio.trim.intro")}
+      title={trimKey("title")}
+      description={trimKey("intro")}
       closeLabel={t("features.studio.close")}
       footer={
         <>
           {mainAction()}
           {on ? (
-            <Button variant="plain" onClick={() => put([])}>
+            <Button variant="plain" onClick={restore}>
               {key("restore")}
             </Button>
           ) : null}
@@ -155,11 +226,21 @@ export function PausesPanel({
               {heading() ? (
                 <Typography
                   render={<span />}
+                  variant="headline"
+                  weight="semibold"
+                  numeric
+                >
+                  {heading()}
+                </Typography>
+              ) : null}
+              {parts.length > 0 && !silentVideo ? (
+                <Typography
+                  render={<span />}
                   variant="subhead"
                   weight="medium"
                   numeric
                 >
-                  {heading()}
+                  {parts.join(" · ")}
                 </Typography>
               ) : null}
               <Typography
@@ -168,29 +249,55 @@ export function PausesPanel({
                 tone="muted"
                 numeric
               >
-                {summary()}
+                {summaryText()}
               </Typography>
             </output>
           </>
         ) : null}
-        <List variant="subtle">
-          <ListButton
-            navigates
-            icon={<SparklesIcon aria-hidden />}
-            description={t("features.studio.trim.offersHint")}
-            onClick={() => onOpenText("offers")}
-          >
-            {t("features.studio.trim.offers")}
-          </ListButton>
-          <ListButton
-            navigates
-            icon={<TextQuoteIcon aria-hidden />}
-            description={t("features.studio.trim.wordsHint")}
-            onClick={() => onOpenText("words")}
-          >
-            {t("features.studio.trim.words")}
-          </ListButton>
-        </List>
+        {silentVideo ? null : (
+          <List variant="subtle">
+            <ListButton
+              navigates
+              icon={<SparklesIcon aria-hidden />}
+              description={trimKey("offersHint")}
+              onClick={() => onOpenText("offers")}
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span>{trimKey("offers")}</span>
+                {offersCount > 0 ? (
+                  <Badge variant="outline" count={offersCount} />
+                ) : null}
+              </span>
+            </ListButton>
+            {longVideo ? (
+              <ListButton
+                navigates
+                icon={<TextQuoteIcon aria-hidden />}
+                description={trimKey("wordsHint")}
+                onClick={() => onOpenText("words")}
+              >
+                {trimKey("words")}
+              </ListButton>
+            ) : null}
+          </List>
+        )}
+        {!silentVideo && !longVideo ? (
+          <List variant="subtle">
+            <ListButton
+              navigates
+              icon={<TextQuoteIcon aria-hidden />}
+              description={trimKey("wordsHint")}
+              onClick={() => onOpenText("words")}
+            >
+              {trimKey("words")}
+            </ListButton>
+          </List>
+        ) : null}
+        {!silentVideo && !hasCaptions ? (
+          <Typography variant="footnote" tone="muted">
+            {trimKey("noCaptionHint")}
+          </Typography>
+        ) : null}
         <Typography variant="footnote" tone="muted">
           {key("private")}
         </Typography>

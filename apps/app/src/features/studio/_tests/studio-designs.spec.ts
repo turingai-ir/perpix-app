@@ -1081,7 +1081,7 @@ test("a text typed in the panel lands on the canvas, can be changed, and is save
     objects: [{ kind: "text", text: "سلام دنیا", x: 540, y: 675 }],
   });
 
-  await page.getByRole("button", { name: "ویرایش متن" }).click();
+  await page.getByRole("button", { name: "ویرایش نوشته" }).click();
   await expect(page.getByTestId("canvas-text-editor")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("textbox", { name: "متن" }).fill("سلام دنیا!");

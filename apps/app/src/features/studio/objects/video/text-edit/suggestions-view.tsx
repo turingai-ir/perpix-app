@@ -7,8 +7,17 @@ import { Checkbox } from "@perpix/ui/components/checkbox";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatCount } from "@/shared/utils/persian-format";
-import { SUGGESTION_KINDS } from "../../../model/speech-suggestions";
+import type { SuggestionKind } from "../../../model/speech-suggestions";
 import type { Listed, TextEdit } from "./use-text-edit";
+
+/** Retakes and fillers save the most time on mobile talking-head videos, so they appear first. */
+const REVIEW_ORDER: readonly SuggestionKind[] = [
+  "retake",
+  "filler",
+  "repeat",
+  "sound",
+  "maybe",
+];
 
 /** How many words of the sentence are shown on each side of what would go. */
 const AROUND = 4;
@@ -105,7 +114,7 @@ export function SuggestionsView({
   }
   return (
     <div className="flex flex-col gap-block">
-      {SUGGESTION_KINDS.map((kind) => {
+      {REVIEW_ORDER.map((kind) => {
         const group = offers.filter(({ offer }) => offer.kind === kind);
         if (group.length === 0) return null;
         const count = group.filter(isPicked).length;

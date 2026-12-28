@@ -31,7 +31,16 @@ vi.mock("./export-quality-pref", () => ({
   rememberExportQuality: vi.fn(),
 }));
 
-const { dropBrand, keepBrand, syncSettings } = await import("./settings-sync");
+let storedGoal: string | null = null;
+vi.mock("./content-goal-pref", () => ({
+  storedContentGoal: () => storedGoal,
+  rememberContentGoal: (goal: string) => {
+    storedGoal = goal;
+  },
+}));
+
+const { dropBrand, keepBrand, keepPreferencesNow, syncSettings } =
+  await import("./settings-sync");
 const { forgetBrand, loadBrand, saveBrand } =
   await import("../storage/brand-kit");
 
@@ -46,6 +55,7 @@ describe("brand on the account", () => {
     store.clear();
     forgetBrand();
     server = { brand: null, preferences: {} };
+    storedGoal = null;
     offline = false;
     patch.mockClear();
   });
@@ -86,5 +96,23 @@ describe("brand on the account", () => {
     await dropBrand();
     await syncSettings();
     expect(server.brand).toBeNull();
+  });
+
+  it("syncs the content goal to and from account preferences", async () => {
+    storedGoal = "shop";
+    await keepPreferencesNow();
+    expect(server.preferences).toMatchObject({ contentGoal: "shop" });
+
+    storedGoal = null;
+    server.preferences = { contentGoal: "creator" };
+    await syncSettings();
+    expect(storedGoal).toBe("creator");
+  });
+
+  it("ignores invalid content goals from remote preferences", async () => {
+    storedGoal = "shop";
+    server.preferences = { contentGoal: "unknown" };
+    await syncSettings();
+    expect(storedGoal).toBe("shop");
   });
 });

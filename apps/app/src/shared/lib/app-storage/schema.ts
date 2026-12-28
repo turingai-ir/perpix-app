@@ -61,6 +61,11 @@ export const PREF_DEFINITIONS = {
     defaultValue: "high",
     legacy: { kind: "local", key: "studio-v2:export-quality" },
   },
+  "studio:content-goal": {
+    key: "studio:content-goal",
+    version: 1,
+    defaultValue: null as string | null,
+  },
   "studio:timeline-open": {
     key: "studio:timeline-open",
     version: 1,

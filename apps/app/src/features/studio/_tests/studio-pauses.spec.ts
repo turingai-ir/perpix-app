@@ -73,10 +73,10 @@ test("the pauses are found, left out, kept with the design and put back", async 
   expect(cut).toEqual([]);
 
   const panel = await openPauses(page);
-  await expect(panel.getByText("۳ مکث پیدا شد")).toBeVisible();
+  await expect(panel.getByText(/۳ مکث/)).toBeVisible();
   // Nothing is cut before it is asked for.
   expect(videoOf(saved.at(-1)?.document)?.skips ?? []).toHaveLength(0);
-  await panel.getByRole("button", { name: "حذف مکث‌ها" }).click();
+  await panel.getByRole("button", { name: "تمیز کن" }).click();
 
   await expect(dockButton(page)).toHaveAttribute("aria-pressed", "true");
   await expect
@@ -97,7 +97,9 @@ test("the pauses are found, left out, kept with the design and put back", async 
 
   // It says so when it is opened again, and one press puts everything back.
   const again = await openPauses(page);
-  await expect(again.getByText("مکث‌های این ویدیو حذف شده")).toBeVisible();
+  await expect(
+    again.getByText("برش هوشمند روی این ویدیو اعمال شده"),
+  ).toBeVisible();
   await again.getByRole("button", { name: "برگشت مکث‌ها" }).click();
   await expect
     .poll(() => videoOf(saved.at(-1)?.document)?.duration ?? 0)
@@ -111,7 +113,10 @@ test("a video nobody speaks in is left as it is, and that is said", async ({
   await openWithVideo(page, NO_SPEECH);
   const panel = await openPauses(page);
   await expect(panel.getByText("حرف زدنی پیدا نشد")).toBeVisible();
-  await expect(panel.getByRole("button", { name: "حذف مکث‌ها" })).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "تمیز کن" })).toHaveCount(0);
+  await expect(
+    panel.getByRole("button", { name: /بازبینی تپق‌ها/ }),
+  ).toHaveCount(0);
 });
 
 test("the exported video is shorter and has no long quiet part between the sentences", async ({
@@ -122,7 +127,7 @@ test("the exported video is shorter and has no long quiet part between the sente
   );
   const { saved } = await openWithVideo(page, SPEECH);
   const panel = await openPauses(page);
-  await panel.getByRole("button", { name: "حذف مکث‌ها" }).click();
+  await panel.getByRole("button", { name: "تمیز کن" }).click();
   await expect
     .poll(() => videoOf(saved.at(-1)?.document)?.skips?.length ?? 0)
     .toBeGreaterThan(0);

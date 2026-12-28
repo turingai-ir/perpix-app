@@ -247,7 +247,7 @@ test("a selected text's tools are icons beside it, and the dock stays as it was"
   await page.getByRole("textbox").fill("سلام");
   await page.getByRole("button", { name: /ذخیر.* متن/ }).tap();
 
-  await expect(page.getByRole("button", { name: "ویرایش متن" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "ویرایش نوشته" })).toBeVisible();
   // They are over the picture only; the dock still offers what it did before.
   await expect(dock.getByRole("button", { name: "ظاهر متن" })).toHaveCount(0);
   await expect(

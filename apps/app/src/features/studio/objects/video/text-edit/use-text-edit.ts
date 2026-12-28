@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import { captionsOfVideo } from "../../../model/caption-link";
 import { composeSkips } from "../../../model/pauses";
 import { clipTimeOf } from "../../../model/skips";
+import { isAutoOffer } from "../../../model/smart-trim-summary";
 import { MIN_DURATION } from "../../../model/timeline";
 import { cutItems, isItemCut, restoreItems } from "../../../model/word-cuts";
 import type { Playhead } from "../../../hooks/use-playhead";
@@ -50,6 +51,7 @@ function useSections(designId: string, objects: readonly DesignObject[]) {
         return [
           {
             video,
+            captionId: caption.id,
             number: videos.indexOf(video) + 1,
             items,
             sentences: sentencesOf(items, video),
@@ -81,8 +83,7 @@ export const listOffers = (sections: readonly Section[]): Listed[] =>
   );
 
 /** Only hesitation sounds that can be cut cleanly are sure enough to be ticked for the user. */
-export const pickedByDefault = ({ offer }: Listed) =>
-  offer.kind === "filler" && !offer.unclean;
+export const pickedByDefault = ({ offer }: Listed) => isAutoOffer(offer);
 
 /** Picking words, cutting them and putting them back, and hearing a stretch. */
 export function useTextEdit({

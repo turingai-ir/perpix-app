@@ -57,7 +57,7 @@ const videoOf = (document: unknown) =>
     (object) => object.kind === "video",
   );
 
-const openText = async (page: Page, row = "بریدن از روی متن") => {
+const openText = async (page: Page, row = "برش دستی از روی متن") => {
   await page.getByRole("button", { name: "کوتاه کن", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: row }).click();
   const sheet = page.getByRole("dialog", { name: row });
@@ -188,14 +188,29 @@ test("one tap reaches from a word to its whole sentence", async ({ page }) => {
 
 test("the hesitation sound is suggested and ticked", async ({ page }) => {
   const { saved } = await openCaptioned(page);
-  const sheet = await openText(page, "تپق‌ها و تکرارها");
+  const sheet = await openText(page, "بازبینی تپق‌ها");
   await expect(
     sheet.getByRole("checkbox", { name: /صداهای اضافه/ }),
   ).toBeChecked();
+  await expect(sheet.getByText(/←/)).toBeVisible();
   await sheet.getByRole("button", { name: /^حذف .* مورد$/ }).click();
   await expect
     .poll(() => videoOf(saved.at(-1)?.document)?.cuts?.length ?? 0)
     .toBeGreaterThan(0);
+});
+
+test("manual text cut links clearly to caption spelling fix", async ({
+  page,
+}) => {
+  await openCaptioned(page);
+  const sheet = await openText(page);
+  await expect(
+    sheet.getByText("اینجا فقط تکهٔ ویدیو بریده می‌شه."),
+  ).toBeVisible();
+  await sheet
+    .getByRole("button", { name: "غلط املایی داری؟ اصلاح زیرنویس" })
+    .click();
+  await expect(page.getByTestId("caption-words")).toBeVisible();
 });
 
 test("the exported video has neither the picture's time nor the sound of a cut sentence", async ({

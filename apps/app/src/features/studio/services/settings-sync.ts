@@ -1,3 +1,4 @@
+import { isContentGoal } from "../model/content-goal";
 import { isExportQuality } from "../model/export-quality";
 import {
   keepPrompterSettings,
@@ -11,6 +12,10 @@ import {
   type BrandKit,
 } from "../storage/brand-kit";
 import { localStore } from "../storage/local-store";
+import {
+  rememberContentGoal,
+  storedContentGoal,
+} from "./content-goal-pref";
 import {
   rememberExportQuality,
   storedExportQuality,
@@ -54,7 +59,12 @@ const pushBrand = () =>
 const localPreferences = () => {
   // The microphone is this device's own.
   const { micId: _micId, ...prompter } = readPrompterSettings();
-  return { exportQuality: storedExportQuality(), prompter };
+  const contentGoal = storedContentGoal();
+  return {
+    exportQuality: storedExportQuality(),
+    prompter,
+    ...(contentGoal ? { contentGoal } : {}),
+  };
 };
 
 const pushPreferences = () =>
@@ -84,6 +94,13 @@ export function keepPreferences(): void {
   timer = setTimeout(() => void pushPreferences(), PUSH_DELAY_MS);
 }
 
+/** Sends preferences immediately (for explicit settings toggles like content goal). */
+export async function keepPreferencesNow(): Promise<void> {
+  clearTimeout(timer);
+  await writeState("prefs-sync", "pending");
+  await pushPreferences();
+}
+
 async function takeBrand(remote: unknown): Promise<void> {
   const state = await readState("brand-sync");
   // Changed here while the account was being asked.
@@ -102,8 +119,9 @@ async function takeBrand(remote: unknown): Promise<void> {
 
 async function takePreferences(remote: Record<string, unknown>) {
   if ((await readState("prefs-sync")) === "pending") return;
-  const { exportQuality, prompter } = remote;
+  const { exportQuality, prompter, contentGoal } = remote;
   if (isExportQuality(exportQuality)) rememberExportQuality(exportQuality);
+  if (isContentGoal(contentGoal)) rememberContentGoal(contentGoal);
   if (typeof prompter === "object" && prompter !== null) {
     const local = readPrompterSettings();
     // What makes no sense is dropped when the settings are next read.

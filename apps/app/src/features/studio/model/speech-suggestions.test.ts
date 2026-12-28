@@ -30,13 +30,22 @@ const found = (text: string) => {
 };
 
 describe("hesitation sounds", () => {
-  it.each(["اِ", "اِم", "امم", "اممم،", "آآ", "ممم", "اوم", "اا", "uh", "um"])(
-    "knows %s",
-    (word) => expect(isHesitation(word)).toBe(true),
-  );
-  it.each(["ام", "ا", "آم", "ما", "اما", "من", "او", "آن", "مامان"])(
+  it.each([
+    "اِ",
+    "اِم",
+    "امم",
+    "اممم،",
+    "آآ",
+    "آم",
+    "ممم",
+    "اوم",
+    "اا",
+    "uh",
+    "um",
+  ])("knows %s", (word) => expect(isHesitation(word)).toBe(true));
+  it.each(["ام", "ا", "ما", "اما", "من", "او", "آن", "مامان"])(
     "leaves %s, which may be a word",
-    (word) => expect(isHesitation(word)).toBe(word === "آم"),
+    (word) => expect(isHesitation(word)).toBe(false),
   );
 });
 
@@ -65,6 +74,25 @@ describe("suggestCuts", () => {
 
   it("offers a broken off word", () => {
     expect(found("می‌خوا ~ می‌خوام بگم")).toEqual(["maybe:می‌خوا"]);
+  });
+
+  it("matches retakes across ZWNJ differences", () => {
+    expect(
+      found("امروز می‌خوام درباره پوست | امروز میخوام درباره مو بگم"),
+    ).toEqual(["retake:امروز می‌خوام درباره پوست"]);
+  });
+
+  it("matches repeated English and mixed words", () => {
+    expect(found("reels reels خوبه")).toEqual(["repeat:reels"]);
+  });
+
+  it("keeps deliberate doubled numbers and adverbs", () => {
+    expect(found("سه سه نفر")).toEqual([]);
+    expect(found("تند تند حرف بزن")).toEqual([]);
+  });
+
+  it("leaves filler-like words when they are part of a continuous clause", () => {
+    expect(found("یعنی این‌که خوبی")).toEqual([]);
   });
 });
 

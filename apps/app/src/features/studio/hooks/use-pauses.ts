@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { captureError } from "@/shared/lib/observability";
 import { PAUSE_LEVELS, planPauses, type PauseLevel } from "../model/pauses";
 import type { Span } from "../model/skips";
+import type { Envelope } from "../model/word-cuts";
 import type { VideoObject } from "../objects/video/video-model";
 import { findSpeech } from "../services/find-speech";
 import { resolveMedia } from "../services/video-media";
@@ -10,7 +11,7 @@ import { resolveMedia } from "../services/video-media";
 type Heard =
   | { state: "finding"; percent: number }
   | { state: "failed" }
-  | { state: "found"; speech: Span[] };
+  | { state: "found"; speech: Span[]; envelope: Envelope };
 
 /**
  * The pauses of a video while `open`: its sound is listened to once on this device, and every level's result follows
@@ -44,7 +45,11 @@ export function usePauses(designId: string, video: VideoObject, open: boolean) {
         if (signal.aborted) return;
         setHeard(
           found
-            ? { state: "found", speech: found.speech }
+            ? {
+                state: "found",
+                speech: found.speech,
+                envelope: found.envelope,
+              }
             : { state: "failed" },
         );
       } catch (error) {
@@ -60,6 +65,7 @@ export function usePauses(designId: string, video: VideoObject, open: boolean) {
   }, [open, designId, mediaId, attempt]);
 
   const speech = heard.state === "found" ? heard.speech : null;
+  const envelope = heard.state === "found" ? heard.envelope : null;
   const plans = useMemo(
     () =>
       speech
@@ -72,6 +78,8 @@ export function usePauses(designId: string, video: VideoObject, open: boolean) {
 
   return {
     heard,
+    speech,
+    envelope,
     level,
     setLevel: setPicked,
     /** What the chosen level does; undefined until the sound has been heard. */

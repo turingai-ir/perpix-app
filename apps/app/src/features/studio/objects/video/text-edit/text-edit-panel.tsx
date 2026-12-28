@@ -10,6 +10,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { formatCount } from "@/shared/utils/persian-format";
 import { ResponsivePanel } from "../../../components/responsive-panel";
 import { formatTime } from "../../../model/timeline";
+import { cutItems } from "../../../model/word-cuts";
 import type { CanvasSize } from "../../base";
 import type { VideoObject } from "../video-model";
 import { PunchSwitch } from "./punch-switch";
@@ -31,6 +32,8 @@ interface TextEditPanelProps extends Omit<TextEditOptions, "onDone"> {
   initialView: TextEditView;
   /** Has the words of a video written, the way the caption button does. */
   onWriteWords: (video: VideoObject) => void;
+  /** Opens the caption spelling editor when the user came here looking to fix typos. */
+  onFixCaption?: (captionId: string) => void;
   onClose: () => void;
 }
 
@@ -44,6 +47,7 @@ export function TextEditPanel({
   canvas,
   initialView,
   onWriteWords,
+  onFixCaption,
   onClose,
   ...options
 }: TextEditPanelProps) {
@@ -70,6 +74,18 @@ export function TextEditPanel({
   const isPicked = (listed: Listed) =>
     choices.get(listed.key) ?? pickedByDefault(listed);
   const going = offers.filter(isPicked);
+  const previewAfter = going.length
+    ? sections.reduce((total, section) => {
+        const indices = going
+          .filter((item) => item.section.video.id === section.video.id)
+          .flatMap((item) => item.offer.indices);
+        const next = indices.length
+          ? cutItems(section.video, section.items, indices, section.envelope)
+          : section.video;
+        return total + next.duration;
+      }, 0)
+    : lengths.after;
+  const firstCaptionId = sections[0]?.captionId;
   const cutOffers = () => {
     const byVideo = new Map<string, number[]>();
     for (const { section, offer } of going) {
@@ -174,30 +190,58 @@ export function TextEditPanel({
     }
     if (reviewing) {
       return (
-        <SuggestionsView
-          offers={offers}
-          isPicked={isPicked}
-          onPick={(keys, value) =>
-            setChoices((map) => {
-              const next = new Map(map);
-              keys.forEach((name) => next.set(name, value));
-              return next;
-            })
-          }
-          edit={edit}
-        />
+        <div className="flex flex-col gap-block">
+          {lengths.before - previewAfter < SHORTENED ? null : (
+            <Typography variant="headline" weight="semibold" numeric>
+              {t(key("length"), {
+                before: formatTime(lengths.before),
+                after: formatTime(previewAfter),
+              })}
+            </Typography>
+          )}
+          <SuggestionsView
+            offers={offers}
+            isPicked={isPicked}
+            onPick={(keys, value) =>
+              setChoices((map) => {
+                const next = new Map(map);
+                keys.forEach((name) => next.set(name, value));
+                return next;
+              })
+            }
+            edit={edit}
+          />
+          <PunchSwitch videos={videos} canvas={canvas} onSkip={options.onSkip} />
+        </div>
       );
     }
     return (
       <div ref={listRef} tabIndex={-1} className="flex flex-col gap-block">
         {lengths.before - lengths.after < SHORTENED ? null : (
-          <Typography variant="headline" weight="semibold">
+          <Typography variant="headline" weight="semibold" numeric>
             {t(key("length"), {
               before: formatTime(lengths.before),
               after: formatTime(lengths.after),
             })}
           </Typography>
         )}
+        {firstCaptionId && onFixCaption ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-card glass-flat p-3">
+            <Typography variant="footnote" tone="muted">
+              {t(key("cutOnlyNote"))}
+            </Typography>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                close();
+                onFixCaption(firstCaptionId);
+              }}
+            >
+              {t(key("editCaptionLink"))}
+            </Button>
+          </div>
+        ) : null}
         {edit.listening ? (
           <Typography variant="footnote" role="status">
             {t(key("listening"))}

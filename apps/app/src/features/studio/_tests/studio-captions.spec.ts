@@ -405,7 +405,7 @@ test("a tap on the selected caption edits the words it shows, right on the video
 
   const canvas = page.getByRole("figure");
   await canvas.click();
-  await expect(page.getByRole("button", { name: "ویرایش متن" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "اصلاح زیرنویس" })).toBeVisible();
   await expect(page.getByTestId("canvas-caption-word-editor")).toHaveCount(0);
   await canvas.click();
   await expect(

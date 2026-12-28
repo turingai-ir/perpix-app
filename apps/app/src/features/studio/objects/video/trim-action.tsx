@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ScissorsIcon } from "@animateicons/react/lucide";
+import type { CaptionWord } from "@perpix/caption-renderer";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { DockAction } from "../../components/dock-action";
@@ -11,17 +12,19 @@ import type { VideoObject } from "./video-model";
 interface TrimActionProps {
   designId: string;
   video: VideoObject;
-  onSkip: (video: VideoObject) => void;
+  captionWords?: readonly CaptionWord[];
+  onSkip: (video: VideoObject, key?: string) => void;
   onOpenText: (view: TextEditView) => void;
 }
 
 /**
- * Leaving out of a video what it does not need, on the main dock. It opens on the pauses, which take one press and
- * no caption quota; hesitations and whole sentences, which need the words, are one step further in.
+ * Leaving out of a video what it does not need, on the main dock. It opens on the unified smart trim panel
+ * (free pause trimming + optional safe filler cleanup when captions exist), with deeper review steps below.
  */
 export function TrimAction({
   designId,
   video,
+  captionWords,
   onSkip,
   onOpenText,
 }: TrimActionProps) {
@@ -43,6 +46,7 @@ export function TrimAction({
         <PausesPanel
           designId={designId}
           video={video}
+          captionWords={captionWords}
           open={open}
           onOpenChange={setOpen}
           onSkip={onSkip}

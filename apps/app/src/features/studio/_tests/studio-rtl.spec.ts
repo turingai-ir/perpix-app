@@ -101,7 +101,7 @@ for (const [language, content] of [
       await closeSheet(page);
       await expectSide(() => canvasInk(page), side);
 
-      await page.getByRole("button", { name: "ویرایش متن" }).click();
+      await page.getByRole("button", { name: "ویرایش نوشته" }).click();
       const editor = page.getByRole("textbox", { name: "متن" });
       await expectSide(() => inkCentre(page, editor), side);
       await page.getByRole("button", { name: "ذخیرهٔ متن" }).click();
@@ -130,7 +130,7 @@ test("a mostly Persian text that starts in English reads right to left, on the c
   await addText(page, "MMMM ا ا");
   await expect.poll(() => canvasInk(page)).toBeGreaterThan(0.51);
 
-  await page.getByRole("button", { name: "ویرایش متن" }).click();
+  await page.getByRole("button", { name: "ویرایش نوشته" }).click();
   const editor = page.getByRole("textbox", { name: "متن" });
   await expect(editor).toHaveAttribute("dir", "rtl");
   await expect.poll(() => inkCentre(page, editor)).toBeGreaterThan(0.51);

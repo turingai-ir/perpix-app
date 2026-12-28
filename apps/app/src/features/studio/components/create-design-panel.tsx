@@ -9,12 +9,14 @@ import { Input } from "@perpix/ui/components/input";
 import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatLength } from "@/shared/utils/persian-format";
+import { useContentGoal } from "../hooks/use-content-goal";
 import { useCreateDesignForm } from "../hooks/use-create-design-form";
 import type { PickedCreateVideo } from "../hooks/use-create-video-design";
 import { DESIGN_TITLE_MAX_LENGTH, type NewDesign } from "../model/design";
 import { CUSTOM_SIZE_ID } from "../model/design-sizes";
 import { CreateCaptionOptions } from "../objects/caption/create-caption-options";
 import type { SpeechOptions } from "../objects/caption/caption-request";
+import { ContentGoalPicker } from "./content-goal-picker";
 import { ResponsivePanel } from "./responsive-panel";
 import { SizePicker } from "./size-picker";
 import { VideoStartPicker } from "./video-start-picker";
@@ -44,6 +46,7 @@ export function CreateDesignPanel({
 }: CreateDesignPanelProps) {
   const { t } = useAppTranslate();
   const defaultTitle = t("features.studio.create.defaultTitle");
+  const { chosen: contentGoal, setGoal: setContentGoal } = useContentGoal();
   const form = useCreateDesignForm({
     open,
     pending,
@@ -98,6 +101,15 @@ export function CreateDesignPanel({
           form.submit();
         }}
       >
+        {contentGoal === null ? (
+          <section className="rounded-card glass-flat p-inset">
+            <ContentGoalPicker
+              value={contentGoal}
+              onChange={setContentGoal}
+              disabled={pending}
+            />
+          </section>
+        ) : null}
         {form.mode === "video" ? (
           <>
             <VideoStartPicker

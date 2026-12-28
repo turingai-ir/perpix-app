@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { ClapperboardIcon, PlusIcon } from "@animateicons/react/lucide";
+import {
+  ClapperboardIcon,
+  PlusIcon,
+  SettingsIcon,
+} from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
 import { PageHeader } from "@perpix/ui/components/page-header";
@@ -30,6 +34,7 @@ import { DesignsError } from "./designs-error";
 import { DesignsEmpty } from "./designs-empty";
 import { HomeScreenNotice } from "./home-screen-notice";
 import { RenameDesignPanel } from "./rename-design-panel";
+import { StudioSettingsPanel } from "./studio-settings-panel";
 
 /** Studio v2's home: the user's designs, newest change first. */
 export function StudioHome() {
@@ -41,6 +46,7 @@ export function StudioHome() {
   const { createFromVideo, isPending: creatingVideo } = useCreateVideoDesign();
   const { startVideo, isReady, clearStartVideo } = useStartVideo();
   const [creating, setCreating] = useState(startVideo !== null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [opening, setOpening] = useState(false);
   const [renaming, setRenaming] = useState<DesignSummary | null>(null);
   const [deleting, setDeleting] = useState<DesignSummary | null>(null);
@@ -92,14 +98,24 @@ export function StudioHome() {
         title={t("features.studio.list.title")}
         icon={<ClapperboardIcon />}
         hue={AREA_HUES.studio}
-        // The empty page has its own button.
+        // The empty page has its own create button; settings stay reachable either way.
         actions={
-          isEmpty ? undefined : (
-            <Button variant="tinted" size="sm" onClick={startCreate}>
-              <PlusIcon aria-hidden />
-              {t("features.studio.list.create")}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("features.studio.settings.title")}
+              onClick={() => setSettingsOpen(true)}
+            >
+              <SettingsIcon aria-hidden />
             </Button>
-          )
+            {isEmpty ? null : (
+              <Button variant="tinted" size="sm" onClick={startCreate}>
+                <PlusIcon aria-hidden />
+                {t("features.studio.list.create")}
+              </Button>
+            )}
+          </div>
         }
       />
       {designs.isSuccess ? (
@@ -152,6 +168,10 @@ export function StudioHome() {
           setDeleting(null);
           remove.mutate(design.uuid);
         }}
+      />
+      <StudioSettingsPanel
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
       />
     </div>
   );

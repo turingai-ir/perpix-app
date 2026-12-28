@@ -109,6 +109,12 @@ export function DesignDock({ embedded = false }: DesignDockProps) {
             onSkip={actions.skipParts}
             onUndo={actions.undo}
             onWriteWords={actions.autoCaption}
+            onFixCaption={(captionId) => {
+              const target = state.objects.find(
+                (object) => object.kind === "caption" && object.id === captionId,
+              );
+              if (target?.kind === "caption") actions.editCaption(target);
+            }}
             onClose={() => setTextView(null)}
           />
         </Suspense>
@@ -173,6 +179,7 @@ function DockTools({
           key={context.activeVideo.id}
           designId={designId}
           video={context.activeVideo}
+          captionWords={caption.words}
           onSkip={actions.skipParts}
           onOpenText={onOpenText}
         />
