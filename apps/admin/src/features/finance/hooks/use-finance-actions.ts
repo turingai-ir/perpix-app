@@ -33,6 +33,8 @@ export function useFinanceActions() {
       void queryClient.invalidateQueries();
     },
     onError: (error: Error) => {
+      // The charge may have landed although the answer did not arrive.
+      void queryClient.invalidateQueries();
       toast.error(
         error.message ||
           t("features.finance.actions.chargeError", {

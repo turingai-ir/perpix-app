@@ -58,6 +58,10 @@ function handleFetchError(error: unknown): never {
   );
 }
 
+// Keys of charges not yet known to have landed. Trying one again must not add the money twice,
+// so it keeps its key until it succeeds; the core adds the money once for each key.
+const unsettledCharges = new Map<string, string>();
+
 export async function chargeWallet(
   walletUuid: string,
   params: {
@@ -66,8 +70,10 @@ export async function chargeWallet(
     reason?: string;
   },
 ) {
+  const intent = `${walletUuid}:${params.user_uuid}:${params.amount_usdmicro}`;
+  const idempotencyKey = unsettledCharges.get(intent) ?? crypto.randomUUID();
+  unsettledCharges.set(intent, idempotencyKey);
   try {
-    const idempotencyKey = crypto.randomUUID();
     const result = await apiClient.POST(
       "/api/admin/v1/wallets/{wallet_uuid}/charge",
       {
@@ -85,8 +91,16 @@ export async function chargeWallet(
     if (result.error) {
       throw new FinanceActionError("server");
     }
+    unsettledCharges.delete(intent);
     return result.data;
   } catch (error) {
+    if (error instanceof FetchHttpError && error.response.status === 409) {
+      unsettledCharges.delete(intent);
+      throw new FinanceActionError(
+        "validation",
+        "این شارژ قبلاً ثبت شده است. پیش از تلاش دوباره، تراکنش‌های کیف پول را ببینید.",
+      );
+    }
     handleFetchError(error);
   }
 }
