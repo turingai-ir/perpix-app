@@ -20,7 +20,7 @@ import {
   ResponsivePickerTrigger,
 } from "@perpix/ui/components/responsive-picker";
 import { useAppTranslate } from "@/shared/hooks";
-import type { SchemaAiRegistryModelSummary } from "@/shared/api";
+import type { SchemaModelSummary } from "@/shared/api";
 import type { useModel } from "../../hooks/use-model";
 import { isModelAllowed } from "../../model/model-access";
 import { usePriceLabel } from "../hooks/use-price-label";
@@ -28,14 +28,14 @@ import { getModelDescriptionKey } from "../model/model-description";
 import type { StudioMedia } from "../model/templates";
 import { PickerCaption } from "./option-picker";
 
-const nameOf = (model: SchemaAiRegistryModelSummary) =>
+const nameOf = (model: SchemaModelSummary) =>
   model.display_name || model.name;
 
 function ModelLogo({
   model,
   animateArrival,
 }: {
-  model: SchemaAiRegistryModelSummary;
+  model: SchemaModelSummary;
   animateArrival?: boolean;
 }) {
   return (

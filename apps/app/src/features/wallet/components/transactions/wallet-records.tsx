@@ -1,4 +1,4 @@
-import type { SchemaWalletTransactionResponse } from "@/shared/api";
+import type { SchemaTransactionBody } from "@/shared/api";
 
 import { WalletMobileList } from "./wallet-mobile-list";
 import { WalletTable } from "./wallet-table";
@@ -6,7 +6,7 @@ import { WalletTable } from "./wallet-table";
 export function WalletRecords({
   transactions,
 }: {
-  transactions: readonly SchemaWalletTransactionResponse[];
+  transactions: readonly SchemaTransactionBody[];
 }) {
   return (
     <>

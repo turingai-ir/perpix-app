@@ -1,4 +1,4 @@
-import { type SchemaSubscriptionPlanResponse } from "@/shared/api";
+import { type SchemaPlanBody } from "@/shared/api";
 
 /** The model subtitles are made with; a plan without it cannot make any, whatever its limits say. */
 const SUBTITLE_MODEL = "GOOGLE_GEMINI_3_5_TRANSCRIBE";
@@ -18,7 +18,7 @@ export interface StudioBenefits {
 /** What a plan gives in the studio, or null when it has no studio. A limit of 0 (or null) is no limit. */
 export const studioBenefits = (
   plan: Pick<
-    SchemaSubscriptionPlanResponse,
+    SchemaPlanBody,
     "scopes" | "allowed_models" | "settings" | "is_default" | "kind"
   >,
 ): StudioBenefits | null => {

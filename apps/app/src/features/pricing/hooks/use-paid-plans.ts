@@ -1,8 +1,8 @@
 import { edition } from "#edition";
 import type {
   SchemaSubscriptionKind,
-  SchemaSubscriptionPlanResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaPlanBody,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 import type { PlanLook, PlanTierLook } from "@/shared/lib/plan-look";
 import { HttpStatus } from "@/shared/utils";
@@ -26,7 +26,7 @@ const hasNoPlan = (error: unknown) =>
 function usePlanOfKind(kind: SchemaSubscriptionKind) {
   const active = useActiveSubscription(true, kind);
   const subscription = active.data as
-    | SchemaUserSubscriptionResponse
+    | SchemaSubscriptionBody
     | undefined;
   const plan = subscription?.plan;
   const isPaid = Boolean(
@@ -39,7 +39,7 @@ function usePlanOfKind(kind: SchemaSubscriptionKind) {
     if (!subscription) return hasNoPlan(active.error) ? "free" : undefined;
     if (!isPaid) return "free";
     const items = list.data?.items as
-      | readonly SchemaSubscriptionPlanResponse[]
+      | readonly SchemaPlanBody[]
       | undefined;
     if (!items) return "active";
     const { status } = resolvePlanTiers(items, subscription, Date.now(), kind);

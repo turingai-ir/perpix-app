@@ -1,4 +1,4 @@
-import type { SchemaLlmUserDailyUsageResponse } from "@/shared/api";
+import type { SchemaLlmUsage } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
 
 export function useGatewayDailyUsage(days: number) {
@@ -8,6 +8,6 @@ export function useGatewayDailyUsage(days: number) {
   });
   return {
     ...query,
-    data: query.data as SchemaLlmUserDailyUsageResponse | undefined,
+    data: query.data as SchemaLlmUsage | undefined,
   };
 }

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { SchemaLlmPublicModelResponse } from "@/shared/api";
+import type { SchemaLlmModel } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
 
 export function useGatewayModels() {
@@ -10,7 +10,7 @@ export function useGatewayModels() {
   // accepts there, so no card or setup command ever reads "undefined".
   const data = useMemo(
     () =>
-      (query.data as readonly SchemaLlmPublicModelResponse[] | undefined)?.map(
+      (query.data as readonly SchemaLlmModel[] | undefined)?.map(
         (model) => ({ ...model, public_id: model.public_id || model.name }),
       ),
     [query.data],

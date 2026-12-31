@@ -1,10 +1,10 @@
-import type { SchemaLlmPublicModelResponse } from "@/shared/api";
+import type { SchemaLlmModel } from "@/shared/api";
 
 /** Named in a command only until the model list has arrived. */
 export const FALLBACK_MODEL = "claude-haiku-5-5";
 
 type PricedModel = Pick<
-  SchemaLlmPublicModelResponse,
+  SchemaLlmModel,
   "public_id" | "customer_pricing"
 >;
 

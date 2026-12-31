@@ -2,8 +2,8 @@ import { useEffect, useMemo } from "react";
 import { useLocation } from "react-router";
 
 import type {
-  SchemaSubscriptionPlanResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaPlanBody,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -38,14 +38,14 @@ export function useCheckout() {
 
   const items = plansState.data?.items;
   const plans = useMemo(
-    () => Array.from(items ?? []) as SchemaSubscriptionPlanResponse[],
+    () => Array.from(items ?? []) as SchemaPlanBody[],
     [items],
   );
   const tiers = useMemo(
     () =>
       resolvePlanTiers(
         plans,
-        activeState.data as SchemaUserSubscriptionResponse | undefined,
+        activeState.data as SchemaSubscriptionBody | undefined,
         Date.now(),
         kind,
       ),

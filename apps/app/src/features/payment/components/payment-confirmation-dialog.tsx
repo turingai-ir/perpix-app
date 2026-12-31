@@ -9,14 +9,14 @@ import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import type { SchemaPaymentResponse } from "@/shared/api";
+import type { SchemaPaymentBody } from "@/shared/api";
 import { useLeaveWhenPaid } from "../hooks/use-leave-when-paid";
 import { usePaymentDetails } from "../hooks/use-payment-details";
 import { PaymentBreakdown } from "./payment-breakdown";
 import { PaymentRedirectControls } from "./payment-redirect-controls";
 
 type Props = {
-  payment: SchemaPaymentResponse & { payment_url: string };
+  payment: SchemaPaymentBody & { payment_url: string };
   onClose: () => void;
 };
 

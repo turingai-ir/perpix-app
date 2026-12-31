@@ -6,7 +6,7 @@ import {
   isAiTaskMessageTerminal,
 } from "../model/task-message-status";
 
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 import { trackEvent } from "@/shared/lib/analytics";
 
 /**
@@ -14,7 +14,7 @@ import { trackEvent } from "@/shared/lib/analytics";
  * here: opening an old conversation is not a new result.
  */
 export function useGenerationEvents(
-  message: SchemaAiTaskMessageResponse | undefined,
+  message: SchemaTaskMessage | undefined,
   generatedMediaField: GeneratedMediaField,
 ) {
   const awaitedUuidRef = useRef<string | undefined>(undefined);

@@ -2,7 +2,7 @@ import { useDeferredValue, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
-import type { SchemaPaymentHistoryItemResponse } from "@/shared/api";
+import type { SchemaItemBody } from "@/shared/api";
 import { usePayments } from "./payment-queries";
 import { getPaymentViewStatus } from "../model/payment-status";
 
@@ -35,7 +35,7 @@ export function usePaymentsPage() {
     : "all";
 
   const paymentsState = usePayments({ offset, limit: PAYMENT_PAGE_LIMIT });
-  const payments: SchemaPaymentHistoryItemResponse[] = Array.from(
+  const payments: SchemaItemBody[] = Array.from(
     paymentsState.data?.items ?? [],
   );
   const [detailsId, setDetailsId] = useState<string | null>(null);

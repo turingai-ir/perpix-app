@@ -9,7 +9,7 @@ import {
   useLeaveWhenPaid,
   usePaymentDetails,
 } from "@/features/payment";
-import type { SchemaPaymentResponse } from "@/shared/api";
+import type { SchemaPaymentBody } from "@/shared/api";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { useAppTranslate } from "@/shared/hooks";
@@ -23,7 +23,7 @@ import {
 
 type WalletChargeConfirmStepProps = {
   amountTokens: string;
-  payment: SchemaPaymentResponse & { payment_url: string };
+  payment: SchemaPaymentBody & { payment_url: string };
   onEdit: () => void;
   onClose: () => void;
 };

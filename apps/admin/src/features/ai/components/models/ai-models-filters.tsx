@@ -3,7 +3,7 @@ import { SearchInput } from "@/components/custom/search-input";
 import { Button } from "@perpix/ui/components/button";
 import { SelectField } from "@perpix/ui/components/select";
 import { useAppTranslate } from "@/hooks";
-import { aiRegistryModelOwnerEnumValues } from "@/services/api/api";
+import { newModelModel_ownerValues } from "@/services/api/api";
 
 type FilterValue = string | boolean | undefined;
 
@@ -58,7 +58,7 @@ export function AiModelsFilters({
             }
             options={[
               { value: "ALL", label: "همه مالکان (Owners)" },
-              ...aiRegistryModelOwnerEnumValues.map((owner) => ({
+              ...newModelModel_ownerValues.map((owner) => ({
                 value: owner,
                 label: owner,
               })),

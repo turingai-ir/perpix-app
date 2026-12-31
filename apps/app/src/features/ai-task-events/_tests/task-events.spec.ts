@@ -5,7 +5,7 @@ import { edition as studio } from "../../../app/edition/studio";
 import { edition as web } from "../../../app/edition/web";
 import type { AiTaskMessageEvent } from "../model/types";
 
-import type { SchemaAiTaskResponse } from "@/shared/api";
+import type { SchemaTask } from "@/shared/api";
 
 const event = (status = "SUCCESS") =>
   ({
@@ -15,8 +15,8 @@ const event = (status = "SUCCESS") =>
   }) as unknown as AiTaskMessageEvent;
 
 test("task url points to the video or image studio with the message hash", () => {
-  const video = { uuid: "t", task_type: "VIDEO" } as SchemaAiTaskResponse;
-  const image = { uuid: "t", task_type: "IMAGE" } as SchemaAiTaskResponse;
+  const video = { uuid: "t", task_type: "VIDEO" } as SchemaTask;
+  const image = { uuid: "t", task_type: "IMAGE" } as SchemaTask;
 
   expect(web.getTaskUrl(video, "m")).toMatch(/video\/t#m$/);
   expect(web.getTaskUrl(image, "m")).toMatch(/image\/t#m$/);

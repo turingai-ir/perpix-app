@@ -1,6 +1,6 @@
 import type {
   AiRegistryModelSupportedTypesEnumValue,
-  SchemaAiRegistryModelSummary,
+  SchemaModelSummary,
 } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
 
@@ -11,7 +11,7 @@ export function useVideoInputSupport(
   const { useQuery } = useReactQueryApi();
   const models = useQuery("get", "/api/v1/ai-registry/models", {
     params: { query: { supported_outputs: ["VIDEO"] } },
-  }).data as Array<SchemaAiRegistryModelSummary> | undefined;
+  }).data as Array<SchemaModelSummary> | undefined;
   return Boolean(
     models?.some((model) => model.supported_inputs.includes(input)),
   );

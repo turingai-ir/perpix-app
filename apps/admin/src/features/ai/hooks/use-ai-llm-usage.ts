@@ -1,7 +1,7 @@
 import { useReactQueryApi } from "@/hooks";
 import type { components } from "@/services/api/api";
 
-export type AiLlmUsage = components["schemas"]["LlmUsageReportSchema"];
+export type AiLlmUsage = components["schemas"]["UsageReport"];
 
 export function useAiLlmUsage(days: number) {
   const api = useReactQueryApi();

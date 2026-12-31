@@ -107,7 +107,7 @@ export async function refreshExchangeRate() {
 }
 
 export async function updateTopupPolicy(
-  body: components["schemas"]["UpdateTopupPolicyRequest"],
+  body: components["schemas"]["PolicyBody"],
 ) {
   try {
     const result = await apiClient.PUT("/api/admin/v1/wallet/topup-policy", {

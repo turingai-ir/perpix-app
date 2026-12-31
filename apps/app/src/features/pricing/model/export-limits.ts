@@ -1,4 +1,4 @@
-import { type SchemaSubscriptionPlanResponse } from "@/shared/api";
+import { type SchemaPlanBody } from "@/shared/api";
 
 /** How long a video may be and how many can be made in a day; null is no limit. */
 export interface ExportLimits {
@@ -10,7 +10,7 @@ export interface ExportLimits {
 export const FREE_EXPORT: ExportLimits = { maxSeconds: 60, perDay: 5 };
 export const PAID_EXPORT: ExportLimits = { maxSeconds: 600, perDay: 50 };
 
-type Plan = Pick<SchemaSubscriptionPlanResponse, "is_default" | "settings">;
+type Plan = Pick<SchemaPlanBody, "is_default" | "settings">;
 
 /** As the backend sends them; the generated types get these with their next generation. */
 interface ExportSettings {

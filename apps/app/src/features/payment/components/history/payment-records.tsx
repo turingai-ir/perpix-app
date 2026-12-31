@@ -1,10 +1,10 @@
-import type { SchemaPaymentHistoryItemResponse } from "@/shared/api";
+import type { SchemaItemBody } from "@/shared/api";
 
 import { PaymentMobileList } from "./payment-mobile-list";
 import { PaymentTable } from "./payment-table";
 
 type Props = {
-  payments: readonly SchemaPaymentHistoryItemResponse[];
+  payments: readonly SchemaItemBody[];
   onOpenDetails: (id: string) => void;
 };
 

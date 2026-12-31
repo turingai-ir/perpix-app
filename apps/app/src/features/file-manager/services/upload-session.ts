@@ -1,14 +1,14 @@
-import type { SchemaFileManagerMultipartCompleteRequest } from "@/shared/api/api";
+import type { SchemaFinishBody } from "@/shared/api/api";
 const completions = new Map<
   string,
-  SchemaFileManagerMultipartCompleteRequest
+  SchemaFinishBody
 >();
 export const uploadKey = (scope: string, file: File) =>
   `${scope}:${file.name}:${file.size}:${file.lastModified}`;
 export const getCompletion = (key: string) => completions.get(key);
 export function saveCompletion(
   key: string,
-  body: SchemaFileManagerMultipartCompleteRequest,
+  body: SchemaFinishBody,
 ) {
   completions.set(key, body);
 }

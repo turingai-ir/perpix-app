@@ -11,7 +11,7 @@ import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
 import { MediaFrameActions } from "@perpix/ui/components/media-frame";
 import { useAppTranslate } from "@/shared/hooks";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 import { MediaPreviewItem } from "../../components/media-output/media-preview-item";
 import { mergeRequestConfig } from "../../model/retry-config";
 import { AgainButton } from "../../studio/components/again-button";
@@ -39,8 +39,8 @@ export function ImageResultCard({
 }: {
   images: readonly string[];
   imageIndexOffset?: number;
-  message: SchemaAiTaskMessageResponse;
-  requestMessage?: SchemaAiTaskMessageResponse;
+  message: SchemaTaskMessage;
+  requestMessage?: SchemaTaskMessage;
   nextSteps: StudioPageState["nextSteps"];
   resolveRequest: StudioPageState["resolveMessageRequest"];
   comparison: ImageComparisonState;

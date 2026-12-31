@@ -1,7 +1,7 @@
 import { CheckIcon, ClapperboardIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
-import { type SchemaSubscriptionPlanResponse } from "@/shared/api";
+import { type SchemaPlanBody } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { exportLimits } from "../model/export-limits";
 import { studioBenefits } from "../model/studio-benefits";
@@ -10,7 +10,7 @@ import { studioBenefits } from "../model/studio-benefits";
 export function PricingPlanStudio({
   plan,
 }: {
-  plan: SchemaSubscriptionPlanResponse;
+  plan: SchemaPlanBody;
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const benefits = studioBenefits(plan);

@@ -1,4 +1,4 @@
-import type { SchemaLlmUserRefusalResponse } from "@/shared/api";
+import type { SchemaLlmRefusal } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
 
 /** Requests turned away before any model saw them, counted per key and reason. */
@@ -9,6 +9,6 @@ export function useGatewayRefusals(days: number) {
   });
   return {
     ...query,
-    data: query.data as readonly SchemaLlmUserRefusalResponse[] | undefined,
+    data: query.data as readonly SchemaLlmRefusal[] | undefined,
   };
 }

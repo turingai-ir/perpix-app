@@ -3,7 +3,7 @@ import { ArrowDownToLineIcon, ArrowUpFromLineIcon, RotateCcwIcon } from "@animat
 import { FinanceSummary } from "@/shared/components/finance/finance-summary";
 import {
   WalletTransactionTypeEnumMap,
-  type SchemaWalletTransactionResponse,
+  type SchemaTransactionBody,
 } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -12,10 +12,10 @@ import { formatTokenAmount } from "@/shared/utils";
 export function WalletSummary({
   transactions,
 }: {
-  transactions: readonly SchemaWalletTransactionResponse[];
+  transactions: readonly SchemaTransactionBody[];
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
-  const total = (type: SchemaWalletTransactionResponse["type"]) =>
+  const total = (type: SchemaTransactionBody["type"]) =>
     transactions
       .filter((transaction) => transaction.type === type)
       .reduce((sum, transaction) => sum + transaction.amount_usdmicro, 0);

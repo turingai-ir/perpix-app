@@ -85,3 +85,86 @@ export function normalizeRecursiveJsonTypes(source: string): string {
   }
   return `${RECURSIVE_JSON_HEADER}\n\n${updated}`;
 }
+
+/**
+ * openapi-typescript@7.13 emits broken `ReadonlyArray<...>` annotations for
+ * array-item enums (missing `[number]`) and enums nested under nullable objects.
+ */
+export function fixArrayEnumValueTypes(
+  source: string,
+  openapi: {
+    paths?: Record<
+      string,
+      Record<
+        string,
+        {
+          parameters?: Array<{
+            in?: string;
+            name?: string;
+            schema?: { type?: string | string[]; items?: { enum?: unknown } };
+          }>;
+        }
+      >
+    >;
+    components?: {
+      schemas?: Record<
+        string,
+        {
+          properties?: Record<
+            string,
+            {
+              type?: string | string[];
+              items?: { enum?: unknown };
+              properties?: Record<string, { enum?: unknown }>;
+            }
+          >;
+        }
+      >;
+    };
+  },
+): string {
+  const isArrayType = (t?: string | string[]) =>
+    t === "array" || (Array.isArray(t) && t.includes("array"));
+  const schemas = openapi.components?.schemas ?? {};
+  let updated = source;
+  for (const [schemaName, schema] of Object.entries(schemas)) {
+    for (const [propName, prop] of Object.entries(schema.properties ?? {})) {
+      if (isArrayType(prop.type) && Array.isArray(prop.items?.enum)) {
+        const ref = `["schemas"]["${schemaName}"]["${propName}"]`;
+        updated = updated.replaceAll(`${ref}\n>`, `${ref}[number]\n>`);
+        updated = updated.replaceAll(`${ref}>`, `${ref}[number]>`);
+      }
+      const nullable =
+        Array.isArray(prop.type) && prop.type.includes("null");
+      if (nullable && prop.properties) {
+        for (const [nestedName, nested] of Object.entries(prop.properties)) {
+          if (Array.isArray(nested.enum)) {
+            const target = `FlattenedDeepRequired<components>["schemas"]["${schemaName}"]["${propName}"]["${nestedName}"]`;
+            const fixed = `NonNullable<FlattenedDeepRequired<components>["schemas"]["${schemaName}"]["${propName}"]>["${nestedName}"]`;
+            updated = updated.replaceAll(target, fixed);
+          }
+        }
+      }
+    }
+  }
+  for (const [routePath, methods] of Object.entries(openapi.paths ?? {})) {
+    for (const [method, op] of Object.entries(methods ?? {})) {
+      for (const param of op.parameters ?? []) {
+        if (
+          param.in === "query" &&
+          param.name &&
+          isArrayType(param.schema?.type) &&
+          Array.isArray(param.schema.items?.enum)
+        ) {
+          const raw = `FlattenedDeepRequired<paths>["${routePath}"]["${method}"]["parameters"]["query"]["${param.name}"]`;
+          const isNullable =
+            Array.isArray(param.schema.type) &&
+            param.schema.type.includes("null");
+          const fixed = isNullable ? `NonNullable<${raw}>[number]` : `${raw}[number]`;
+          updated = updated.replaceAll(`${raw}>`, `${fixed}>`);
+        }
+      }
+    }
+  }
+  return updated;
+}

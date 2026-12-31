@@ -2,7 +2,7 @@ import { CircleAlertIcon, CircleCheckBigIcon, HourglassIcon } from "@animateicon
 
 import { getPaymentViewStatus } from "@/features/payment";
 import { FinanceSummary } from "@/shared/components/finance/finance-summary";
-import type { SchemaPaymentHistoryItemResponse } from "@/shared/api";
+import type { SchemaItemBody } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatLocalizedNumber, formatTomanAmount } from "@/shared/utils";
@@ -10,7 +10,7 @@ import { formatLocalizedNumber, formatTomanAmount } from "@/shared/utils";
 export function PaymentSummary({
   payments,
 }: {
-  payments: readonly SchemaPaymentHistoryItemResponse[];
+  payments: readonly SchemaItemBody[];
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   let paidTotal = 0n;

@@ -1,6 +1,6 @@
 import type {
   SchemaLlmRefusalReasonEnum,
-  SchemaLlmUserDailyUsagePointResponse,
+  SchemaLlmDay,
 } from "@/shared/api";
 
 export const USAGE_PERIODS = [1, 7, 30] as const;
@@ -29,7 +29,7 @@ const tehranDate = (moment: number) =>
 
 /** Every day of the period, oldest first: the report leaves out days without requests. */
 export function spendByDay(
-  daily: readonly SchemaLlmUserDailyUsagePointResponse[],
+  daily: readonly SchemaLlmDay[],
   days: number,
   now: number,
 ): { date: string; usdmicro: number }[] {

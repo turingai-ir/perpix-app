@@ -14,7 +14,7 @@ export const FILE_MANAGER_ALLOWED_CONTENT_TYPES = [
   "audio/x-m4a",
 ] as const;
 import { z } from "zod";
-import type { SchemaFileManagerUploadFileResponse } from "@/shared/api/api";
+import type { SchemaFileBody } from "@/shared/api/api";
 
 const mediaFactsSchema = z.object({
   kind: z.enum(["image", "video", "audio"]),
@@ -23,8 +23,16 @@ const mediaFactsSchema = z.object({
   duration_seconds: z.number().nonnegative().nullable().optional(),
 });
 type MediaFacts = z.infer<typeof mediaFactsSchema>;
-export type UserFileItem = SchemaFileManagerUploadFileResponse & {
+export type UserFileItem = Omit<
+  SchemaFileBody,
+  "uuid" | "meta" | "media_metadata" | "created_at" | "updated_at" | "expire_at"
+> & {
+  uuid?: string | null;
+  meta?: Record<string, unknown>;
   media_metadata?: MediaFacts | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  expire_at?: string | null;
 };
 export const previewListSchema = z.object({
   files: z.array(

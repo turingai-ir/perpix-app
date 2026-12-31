@@ -4,7 +4,7 @@ import { Card } from "@perpix/ui/components/card";
 import { Chip, ChipGroup } from "@perpix/ui/components/chip";
 import { Skeleton } from "@perpix/ui/components/skeleton";
 import { Typography } from "@perpix/ui/components/typography";
-import type { SchemaApiTokenResponse } from "@/shared/api";
+import type { SchemaTokenBody } from "@/shared/api";
 import {
   ProfileListEmpty,
   ProfileListError,
@@ -23,7 +23,7 @@ import { UsageProblems } from "./usage-problems";
 const SpendChart = lazy(() => import("./spend-chart"));
 
 interface Props {
-  allKeysById: ReadonlyMap<string, SchemaApiTokenResponse>;
+  allKeysById: ReadonlyMap<string, SchemaTokenBody>;
   now: number;
 }
 

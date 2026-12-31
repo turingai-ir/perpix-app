@@ -2,7 +2,7 @@ import { CalendarDaysIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
 import { formatJalaliDate } from "@/shared/lib/date";
-import type { SchemaWalletTransactionResponse } from "@/shared/api";
+import type { SchemaTransactionBody } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { formatTokenAmount } from "@/shared/utils";
 
@@ -20,7 +20,7 @@ import {
 export function WalletMobileList({
   transactions,
 }: {
-  transactions: readonly SchemaWalletTransactionResponse[];
+  transactions: readonly SchemaTransactionBody[];
 }) {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
 

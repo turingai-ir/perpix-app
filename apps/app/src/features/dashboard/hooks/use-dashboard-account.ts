@@ -2,10 +2,10 @@ import { useActiveSubscription } from "@/features/pricing";
 import { useUser } from "@/features/user";
 import { useWallet, useWalletTransactions } from "@/features/wallet";
 import type {
-  SchemaGetWalletResponse,
-  SchemaGetWalletTransactionsResponse,
-  SchemaUserGetInfoResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaWalletAnswerBody,
+  SchemaTransactionsAnswerBody,
+  SchemaProfileBody,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 
 export function useDashboardAccount() {
@@ -17,21 +17,21 @@ export function useDashboardAccount() {
 
   return {
     subscription: subscriptionState.data as unknown as
-      | SchemaUserSubscriptionResponse
+      | SchemaSubscriptionBody
       | undefined,
     captionSubscription: captionSubscriptionState.data as unknown as
-      | SchemaUserSubscriptionResponse
+      | SchemaSubscriptionBody
       | undefined,
     subscriptionState,
     transactions: (
       transactionsState.data as unknown as
-        | SchemaGetWalletTransactionsResponse
+        | SchemaTransactionsAnswerBody
         | undefined
     )?.transactions,
     transactionsState,
-    user: userState.data as unknown as SchemaUserGetInfoResponse | undefined,
+    user: userState.data as unknown as SchemaProfileBody | undefined,
     userState,
-    wallet: walletState.data as unknown as SchemaGetWalletResponse | undefined,
+    wallet: walletState.data as unknown as SchemaWalletAnswerBody | undefined,
     walletState,
   };
 }

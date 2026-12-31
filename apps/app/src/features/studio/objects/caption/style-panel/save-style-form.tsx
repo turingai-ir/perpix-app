@@ -4,7 +4,7 @@ import { BookmarkPlusIcon } from "@animateicons/react/lucide";
 import { Button } from "@perpix/ui/components/button";
 import { Input } from "@perpix/ui/components/input";
 import { toast } from "@perpix/ui/components/toast";
-import type { SchemaCaptionTemplateInput } from "@/shared/api";
+import type { SchemaTemplate } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionObject } from "../caption-model";
 import { usePresetActions } from "../presets/use-presets";
@@ -27,7 +27,7 @@ export function SaveStyleForm({ object, onSaved }: SaveStyleFormProps) {
     try {
       const saved = await save.mutateAsync({
         name: trimmed,
-        config: object.template as unknown as SchemaCaptionTemplateInput,
+        config: object.template as unknown as SchemaTemplate,
       });
       setName("");
       if (saved) onSaved(saved.uuid);

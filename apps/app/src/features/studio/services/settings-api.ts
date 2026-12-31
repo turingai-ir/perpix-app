@@ -1,4 +1,4 @@
-import { apiClient, type SchemaSaveStudioSettingsRequest } from "@/shared/api";
+import { apiClient, type SchemaSettingsChange } from "@/shared/api";
 
 /** The studio settings kept on the account: the brand (with its logo) and the preferences. */
 export const fetchSettings = async () => {
@@ -14,6 +14,6 @@ export const patchSettings = async (changes: {
 }): Promise<void> => {
   await apiClient.PATCH("/api/v1/studio/settings", {
     // Both sections are made of JSON values only.
-    body: changes as SchemaSaveStudioSettingsRequest,
+    body: changes as SchemaSettingsChange,
   });
 };

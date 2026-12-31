@@ -3,7 +3,7 @@ import {
   type JsonConfigSchema,
 } from "@/features/dynamic-config/model";
 import { getModelDynamicConfig } from "@/features/generation/model/model-dynamic-config";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 
 // Added by the server to stored configs; never part of a user request.
 const SERVER_OUTPUT_FIELDS = [
@@ -109,7 +109,7 @@ export function buildRetryConfig(
 }
 
 type TaskMessage = Pick<
-  SchemaAiTaskMessageResponse,
+  SchemaTaskMessage,
   "ai_model_config" | "ai_model_uuid" | "role" | "uuid"
 >;
 

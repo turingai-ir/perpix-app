@@ -7,7 +7,7 @@ import {
   useSubscriptionPlans,
   type ExportLimits,
 } from "@/features/pricing";
-import type { SchemaSubscriptionPlanResponse } from "@/shared/api";
+import type { SchemaPlanBody } from "@/shared/api";
 import { isStoreBuild } from "@/shared/lib/app-store";
 
 const KEY = "studio:export-plan";
@@ -50,7 +50,7 @@ export function useExportLimits(open: boolean) {
 
   const items: unknown = plans?.items;
   const paid = (
-    Array.isArray(items) ? (items as SchemaSubscriptionPlanResponse[]) : []
+    Array.isArray(items) ? (items as SchemaPlanBody[]) : []
   ).find((item) => !item.is_default);
   return {
     limits: known?.limits ?? null,

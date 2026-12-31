@@ -3,9 +3,9 @@ import { Link } from "react-router";
 import { useAppTranslate } from "@/hooks";
 import type { components } from "@/services/api/api";
 
-type Bucket = components["schemas"]["AdminReportBucket"];
-type LlmUsage = components["schemas"]["LlmUsageReportSchema"];
-type TranscriptReport = components["schemas"]["TranscriptReportResponse"];
+type Bucket = components["schemas"]["ReportBucket"];
+type LlmUsage = components["schemas"]["UsageReport"];
+type TranscriptReport = components["schemas"]["TranscriptReport"];
 
 const faNumber = (value: number) =>
   new Intl.NumberFormat("fa-IR").format(value);

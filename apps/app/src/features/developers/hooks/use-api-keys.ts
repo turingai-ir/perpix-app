@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 
 import {
   apiClient,
-  type SchemaApiTokenResponse,
-  type SchemaLlmKeyUsageSchema,
+  type SchemaTokenBody,
+  type SchemaLlmKeySpending,
   type SchemaMachineScope,
 } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
@@ -16,14 +16,14 @@ const PAGE_SIZE = 100;
 
 /** Every token page: revoked and other-scope tokens count too, so a live key can be on a later one. */
 async function fetchAllTokens(signal: AbortSignal) {
-  const tokens: SchemaApiTokenResponse[] = [];
+  const tokens: SchemaTokenBody[] = [];
   let hasNext = true;
   while (hasNext) {
     const { data } = await apiClient.GET("/api/v1/auth/api-tokens", {
       params: { query: { limit: PAGE_SIZE, offset: tokens.length } },
       signal,
     });
-    const items = (data?.items ?? []) as readonly SchemaApiTokenResponse[];
+    const items = (data?.items ?? []) as readonly SchemaTokenBody[];
     tokens.push(...items);
     hasNext = Boolean(data?.has_next) && items.length > 0;
   }
@@ -72,7 +72,7 @@ export function useApiKeys() {
   }, []);
 
   // The client's deep-readonly typing drops array types; restate them.
-  const usageRows = (usage.data ?? []) as readonly SchemaLlmKeyUsageSchema[];
+  const usageRows = (usage.data ?? []) as readonly SchemaLlmKeySpending[];
   const usageByKey = new Map(
     usageRows.map((entry) => [entry.token_uuid, entry]),
   );

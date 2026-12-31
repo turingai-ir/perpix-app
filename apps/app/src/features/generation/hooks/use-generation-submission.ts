@@ -17,14 +17,14 @@ import type { useAiGenerate } from "./use-ai-generate";
 
 import type {
   AiRegistryModelSupportedTypesEnumKey,
-  SchemaAiTaskMessageResponse,
-  SchemaAiTaskResponse,
+  SchemaTaskMessage,
+  SchemaTask,
 } from "@/shared/api";
 import { trackEvent } from "@/shared/lib/analytics";
 
 interface UseGenerationSubmissionInput {
   chatId: string | undefined;
-  displayedMessages: readonly SchemaAiTaskMessageResponse[];
+  displayedMessages: readonly SchemaTaskMessage[];
   generatedMediaField: GeneratedMediaField;
   hasPendingGeneration: boolean;
   historyPath: string;
@@ -142,7 +142,7 @@ export function useGenerationSubmission({
         ) {
           return;
         }
-        const responseTask = res as SchemaAiTaskResponse;
+        const responseTask = res as SchemaTask;
         const serverAssistant = findNewServerAssistant(
           responseTask.messages,
           existingMessageIds,

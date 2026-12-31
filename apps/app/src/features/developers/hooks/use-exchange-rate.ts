@@ -1,4 +1,4 @@
-import type { SchemaPublicExchangeRateResponse } from "@/shared/api";
+import type { SchemaPublicAnswerBody } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
 
 export function useExchangeRate() {
@@ -6,6 +6,6 @@ export function useExchangeRate() {
   const query = useQuery("get", "/api/v1/currency-exchange-rate");
   return {
     ...query,
-    data: query.data as SchemaPublicExchangeRateResponse | undefined,
+    data: query.data as SchemaPublicAnswerBody | undefined,
   };
 }

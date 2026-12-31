@@ -60,7 +60,7 @@ export async function transferFile(
   if (file.size <= 5 * 1024 * 1024) {
     try {
       const { data, response } = await apiClient.POST(routes.simple, {
-        body: { file: file.name },
+        body: { file },
         bodySerializer: () => fileForm(file),
       });
       if (!response.ok) throw responseError(response.status);

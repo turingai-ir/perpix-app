@@ -1,4 +1,4 @@
-import type { SchemaAiRegistryModelSummary } from "@/shared/api";
+import type { SchemaModelSummary } from "@/shared/api";
 import { getModelStrength } from "../../image/model/model-strength";
 import type { StudioMedia } from "./templates";
 
@@ -7,7 +7,7 @@ const VIDEO_KEY = "pages.generation.video.studio.modelDescriptions";
 /** The one line that tells a model from the others; `undefined` when we know nothing particular about it. */
 export function getModelDescriptionKey(
   media: StudioMedia,
-  model: SchemaAiRegistryModelSummary,
+  model: SchemaModelSummary,
 ): string | undefined {
   if (media === "IMAGE") {
     const strength = getModelStrength(

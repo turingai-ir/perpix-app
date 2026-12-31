@@ -1,6 +1,6 @@
 import type {
   AiRegistryModelSupportedTypesEnumValue,
-  SchemaAiRegistryModelSummary,
+  SchemaModelSummary,
 } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
 import {
@@ -18,7 +18,7 @@ export const useLockedModelCount = (
   const caption = useActiveSubscription(true, "caption").data;
   const models = useQuery("get", "/api/v1/ai-registry/models", {
     params: { query: { supported_outputs: supportedOutputs } },
-  }).data as Array<SchemaAiRegistryModelSummary> | undefined;
+  }).data as Array<SchemaModelSummary> | undefined;
   const allowed = resolveAllowedModelNames(core, caption);
   if (!models || !allowed) return 0;
   return models.filter((model) => !isModelAllowed(model, allowed)).length;

@@ -5,11 +5,11 @@ import type {
 
 import type {
   AiRegistryModelSupportedTypesEnumValue,
-  SchemaAiTaskMessageResponse,
+  SchemaTaskMessage,
 } from "@/shared/api";
 
 type ConfigDefaultsResolver = (
-  lastMessageConfig: SchemaAiTaskMessageResponse["ai_model_config"] | undefined,
+  lastMessageConfig: SchemaTaskMessage["ai_model_config"] | undefined,
 ) => Record<string, unknown> | undefined;
 
 export interface GenerationPromptBoxProps {
@@ -19,9 +19,9 @@ export interface GenerationPromptBoxProps {
   /** Failed request whose inputs are restored into the composer once. */
   failedRequest?: FailedGenerationRequest;
   isLoading?: boolean;
-  lastMessageConfig?: SchemaAiTaskMessageResponse["ai_model_config"];
-  lastMessageModelUuid?: SchemaAiTaskMessageResponse["ai_model_uuid"];
-  lastMessageStatus?: SchemaAiTaskMessageResponse["task_status"];
+  lastMessageConfig?: SchemaTaskMessage["ai_model_config"];
+  lastMessageModelUuid?: SchemaTaskMessage["ai_model_uuid"];
+  lastMessageStatus?: SchemaTaskMessage["task_status"];
   /** Return false when a guard prevents submission, so the draft stays unsent. */
   onSubmit: (
     data: Readonly<Record<string, unknown>>,

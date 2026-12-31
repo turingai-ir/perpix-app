@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type {
-  SchemaSubscriptionPlanResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaPlanBody,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 import { resolvePlanTiers } from "./plan-tiers";
 
@@ -9,23 +9,23 @@ const plan = (
   uuid: string,
   discounted: number,
   isActive = true,
-): SchemaSubscriptionPlanResponse =>
+): SchemaPlanBody =>
   ({
     uuid,
     is_active: isActive,
     is_default: false,
     duration_days: 30,
     discounted_price_usdmicro: discounted,
-  }) as unknown as SchemaSubscriptionPlanResponse;
+  }) as unknown as SchemaPlanBody;
 
 const subscriptionOn = (
-  current: SchemaSubscriptionPlanResponse,
-): SchemaUserSubscriptionResponse =>
+  current: SchemaPlanBody,
+): SchemaSubscriptionBody =>
   ({
     plan: current,
     is_default_plan: false,
     expires_at: new Date(Date.now() + 200 * 86_400_000).toISOString(),
-  }) as unknown as SchemaUserSubscriptionResponse;
+  }) as unknown as SchemaSubscriptionBody;
 
 describe("resolvePlanTiers renewal", () => {
   it("lets a paid active subtitle plan be renewed at any time", () => {

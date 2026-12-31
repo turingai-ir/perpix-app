@@ -6,7 +6,7 @@ import {
   ChartHeader,
   ChartTitle,
 } from "@perpix/ui/components/chart";
-import type { SchemaLlmUserDailyUsagePointResponse } from "@/shared/api";
+import type { SchemaLlmDay } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useMoney } from "../../hooks/use-money";
@@ -14,7 +14,7 @@ import { USDMICRO_PER_USD } from "../../model/money";
 import { spendByDay } from "../../model/usage";
 
 interface Props {
-  daily: readonly SchemaLlmUserDailyUsagePointResponse[];
+  daily: readonly SchemaLlmDay[];
   days: number;
   now: number;
 }

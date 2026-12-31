@@ -1,30 +1,25 @@
 import type { components } from "@/services/api/api";
 
-export type SubscriptionsRow = components["schemas"]["SubscriptionsRow"];
+export type SubscriptionsRow = components["schemas"]["SubscriptionRow"];
 export type AdminPageSubscriptionsRow =
-  components["schemas"]["AdminPage_SubscriptionsRow_"];
-export type PlansRow = components["schemas"]["PlansRow"];
-export type AdminPagePlansRow = components["schemas"]["AdminPage_PlansRow_"];
-export type SubscriptionPlanResponse =
-  components["schemas"]["SubscriptionPlanResponse"];
-export type CreateSubscriptionPlanRequest =
-  components["schemas"]["CreateSubscriptionPlanRequest"];
-export type UpdateSubscriptionPlanRequest =
-  components["schemas"]["UpdateSubscriptionPlanRequest"];
+  components["schemas"]["AdminPageSubscriptionRow"];
+export type PlansRow = components["schemas"]["PlanRow"];
+export type AdminPagePlansRow = components["schemas"]["ListAnswerBody"];
+export type SubscriptionPlanResponse = components["schemas"]["PlanBody"];
+export type CreateSubscriptionPlanRequest = components["schemas"]["NewPlan"];
+export type UpdateSubscriptionPlanRequest = components["schemas"]["PlanChange"];
 export type ActivateUserSubscriptionRequest =
-  components["schemas"]["ActivateUserSubscriptionRequest"];
+  components["schemas"]["ActivateInputBody"];
 export type DeactivateUserSubscriptionRequest =
-  components["schemas"]["DeactivateUserSubscriptionRequest"];
-export type UserSubscriptionResponse =
-  components["schemas"]["UserSubscriptionResponse"];
-export type SubscriptionOperationRow =
-  components["schemas"]["SubscriptionOperationRow"];
+  components["schemas"]["DeactivateInputBody"];
+export type UserSubscriptionResponse = components["schemas"]["SubscriptionBody"];
+export type SubscriptionOperationRow = components["schemas"]["OperationRow"];
 export type AdminPageSubscriptionOperationRow =
-  components["schemas"]["AdminPage_SubscriptionOperationRow_"];
-export type AdminReportBucket = components["schemas"]["AdminReportBucket"];
+  components["schemas"]["AdminPageOperationRow"];
+export type AdminReportBucket = components["schemas"]["ReportBucket"];
 export type AdminPageAdminReportBucket =
-  components["schemas"]["AdminPage_AdminReportBucket_"];
-export type AdminSort = components["schemas"]["AdminSort"];
+  components["schemas"]["AdminPageReportBucket"];
+export type AdminSort = "-created_at" | "created_at";
 
 export type SubscriptionStatus =
   | "active"

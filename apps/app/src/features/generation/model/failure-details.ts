@@ -1,8 +1,8 @@
 import {
   GenerationFailureReasonEnumMap,
-  type SchemaAiTaskMessageResponse,
+  type SchemaTaskMessage,
   type SchemaGenerationFailureReasonEnum,
-} from "@/shared/api/api";
+} from "@/shared/api";
 
 const R = GenerationFailureReasonEnumMap;
 
@@ -29,7 +29,7 @@ const FAILURE_TITLE_KEYS: Record<SchemaGenerationFailureReasonEnum, string> = {
 };
 
 type Message = Pick<
-  SchemaAiTaskMessageResponse,
+  SchemaTaskMessage,
   "error" | "task_status" | "under_review"
 >;
 

@@ -1,14 +1,14 @@
 import type { FC } from "react";
 
-import type { SchemaLlmPublicModelResponse } from "@/shared/api";
+import type { SchemaLlmModel } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useMoney } from "../../hooks/use-money";
 
 /** What a million text tokens cost, shown cleanly in USD. */
 export const ModelPrices: FC<{
-  pricing: SchemaLlmPublicModelResponse["customer_pricing"];
-  officialPricing?: SchemaLlmPublicModelResponse["official_pricing"];
+  pricing: SchemaLlmModel["customer_pricing"];
+  officialPricing?: SchemaLlmModel["official_pricing"];
 }> = ({ pricing, officialPricing }) => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const money = useMoney();

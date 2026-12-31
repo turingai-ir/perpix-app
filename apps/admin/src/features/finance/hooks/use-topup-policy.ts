@@ -15,7 +15,7 @@ export function useSaveTopupPolicy() {
   const { t } = useAppTranslate();
 
   return useMutation({
-    mutationFn: (body: components["schemas"]["UpdateTopupPolicyRequest"]) =>
+    mutationFn: (body: components["schemas"]["PolicyBody"]) =>
       updateTopupPolicy(body),
     onSuccess: () => {
       toast.success(

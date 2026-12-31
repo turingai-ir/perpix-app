@@ -3,8 +3,8 @@ import { useMemo } from "react";
 import { useActiveSubscription, useSubscriptionPlans } from "./pricing-queries";
 import type {
   SchemaSubscriptionKind,
-  SchemaSubscriptionPlanResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaPlanBody,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 import { resolvePlanTiers, type PlanTiers } from "../model/plan-tiers";
 
@@ -23,10 +23,10 @@ export const usePlanTiers = (
 
   // Query data is typed as a deep mapped type; narrow it to the schema types.
   const items = plansState.data?.items as
-    | readonly SchemaSubscriptionPlanResponse[]
+    | readonly SchemaPlanBody[]
     | undefined;
   const subscription = activeState.data as
-    | SchemaUserSubscriptionResponse
+    | SchemaSubscriptionBody
     | undefined;
   const isReady = plansState.isSuccess && activeState.isSuccess;
 

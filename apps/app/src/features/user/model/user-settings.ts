@@ -1,8 +1,6 @@
-import type { SchemaJsonObjectInput, SchemaJsonValueInput } from "@/shared/api";
+type JsonObject = Record<string, unknown>;
 
-function isJsonObject(
-  value: SchemaJsonValueInput | null | undefined,
-): value is SchemaJsonObjectInput {
+function isJsonObject(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
@@ -10,21 +8,19 @@ function isJsonObject(
 type UserSetting = Readonly<Record<string, unknown>> | null | undefined;
 
 /** Reads `user_setting.web_app` safely as a JSON object (empty object when missing/invalid). */
-export function readWebAppSettings(
-  userSetting: UserSetting,
-): SchemaJsonObjectInput {
-  const webApp = userSetting?.web_app as SchemaJsonValueInput | undefined;
+export function readWebAppSettings(userSetting: UserSetting): JsonObject {
+  const webApp = userSetting?.web_app;
   return isJsonObject(webApp) ? webApp : {};
 }
 
 /** Merges fields into `user_setting.web_app` without dropping sibling keys. */
 export function mergeWebAppSettings(
   userSetting: UserSetting,
-  patch: SchemaJsonObjectInput,
-): SchemaJsonObjectInput {
+  patch: JsonObject,
+): JsonObject {
   return {
     // It came from the API as JSON.
-    ...(userSetting as SchemaJsonObjectInput | null | undefined),
+    ...userSetting,
     web_app: {
       ...readWebAppSettings(userSetting),
       ...patch,

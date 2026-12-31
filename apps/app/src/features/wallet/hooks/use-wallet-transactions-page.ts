@@ -4,7 +4,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import {
   WalletTransactionTypeEnumMap,
-  type SchemaWalletTransactionResponse,
+  type SchemaTransactionBody,
   type SchemaWalletTransactionTypeEnum,
 } from "@/shared/api";
 import { useWalletTransactions } from "./wallet-queries";
@@ -48,7 +48,7 @@ export function useWalletTransactionsPage() {
     limit: WALLET_PAGE_LIMIT,
   });
 
-  const transactions: SchemaWalletTransactionResponse[] = Array.from(
+  const transactions: SchemaTransactionBody[] = Array.from(
     transactionsState.data?.transactions ?? [],
   );
   const visibleTransactions = transactions.filter((transaction) =>

@@ -1,12 +1,12 @@
-import type { SchemaAiRegistryModelSummary } from "@/shared/api";
+import type { SchemaModelSummary } from "@/shared/api";
 
 export const isModelAllowed = (
-  model: Pick<SchemaAiRegistryModelSummary, "name">,
+  model: Pick<SchemaModelSummary, "name">,
   allowedModelNames: readonly string[] | null | undefined,
 ) => !allowedModelNames || allowedModelNames.includes(model.name);
 
 export const getDefaultAccessibleModel = <
-  TModel extends Pick<SchemaAiRegistryModelSummary, "name" | "uuid">,
+  TModel extends Pick<SchemaModelSummary, "name" | "uuid">,
 >(
   models: readonly TModel[] | undefined,
   allowedModelNames: readonly string[] | null | undefined,

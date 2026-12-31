@@ -1,7 +1,7 @@
 import { useReactQueryApi } from "@/hooks";
 import type { components } from "@/services/api/api";
 
-export type ReportBucket = components["schemas"]["AdminReportBucket"];
+export type ReportBucket = components["schemas"]["ReportBucket"];
 
 export interface UseFileReportsParams {
   createdFrom?: string;

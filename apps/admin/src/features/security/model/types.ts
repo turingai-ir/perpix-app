@@ -1,19 +1,18 @@
 import type { components } from "@/services/api/api";
 
-export type AdminSort = components["schemas"]["AdminSort"];
+export type AdminSort = "-created_at" | "created_at";
 
-export type SessionsRow = components["schemas"]["SessionsRow"];
-export type AdminPageSessionsRow =
-  components["schemas"]["AdminPage_SessionsRow_"];
+export type SessionsRow = components["schemas"]["SessionRow"];
+export type AdminPageSessionsRow = components["schemas"]["AdminPageSessionRow"];
 
-export type TokensRow = components["schemas"]["TokensRow"];
-export type AdminPageTokensRow = components["schemas"]["AdminPage_TokensRow_"];
+export type TokensRow = components["schemas"]["TokenRow"];
+export type AdminPageTokensRow = components["schemas"]["AdminPageTokenRow"];
 
 export type AuditRow = components["schemas"]["AuditRow"];
-export type AdminPageAuditRow = components["schemas"]["AdminPage_AuditRow_"];
+export type AdminPageAuditRow = components["schemas"]["AdminPageAuditRow"];
 
-export type AdminReportBucket = components["schemas"]["AdminReportBucket"];
+export type AdminReportBucket = components["schemas"]["ReportBucket"];
 export type AdminPageAdminReportBucket =
-  components["schemas"]["AdminPage_AdminReportBucket_"];
+  components["schemas"]["AdminPageReportBucket"];
 
 export type SecurityStatusEnum = "active" | "revoked" | "expired";

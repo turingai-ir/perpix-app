@@ -45,7 +45,7 @@ import {
 } from "@/utils/usdmicro";
 import { UsdmicroInput } from "@/components/custom/usdmicro-input";
 
-type ReportBucket = components["schemas"]["AdminReportBucket"];
+type ReportBucket = components["schemas"]["ReportBucket"];
 
 const faNumber = (val: number) => new Intl.NumberFormat("fa-IR").format(val);
 

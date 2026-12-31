@@ -10,9 +10,9 @@ import type {
 } from "./conversation";
 
 import { FetchHttpError } from "@/shared/utils/custom-fetch/fetch-errors";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 
-type Message = SchemaAiTaskMessageResponse;
+type Message = SchemaTaskMessage;
 
 const isAssistant = (message: Message) => message.role === "ASSISTANT";
 

@@ -13,8 +13,8 @@ import type { GenerationHistoryErrorKind } from "../model/conversation";
 
 import { useReactQueryApi } from "@/shared/hooks/app";
 import type {
-  SchemaAiTaskMessageResponse,
-  SchemaAiTaskResponse,
+  SchemaTaskMessage,
+  SchemaTask,
 } from "@/shared/api";
 
 /** Loads the conversation of `chatId` and merges in the polled result. */
@@ -25,7 +25,7 @@ export function useConversationTask(
   const queryClient = useQueryClient();
   const { queryOptions } = useReactQueryApi();
   const { aiGenerateState, aiTaskState } = useAiGenerate(chatId);
-  const queriedTaskData = aiTaskState.data as SchemaAiTaskResponse | undefined;
+  const queriedTaskData = aiTaskState.data as SchemaTask | undefined;
   const taskData =
     chatId && queriedTaskData?.uuid === chatId ? queriedTaskData : undefined;
   const aiTaskMessages = useMemo(() => taskData?.messages ?? [], [taskData]);
@@ -42,7 +42,7 @@ export function useConversationTask(
     () =>
       mergePolledResult(
         aiTaskMessages,
-        aiTaskResultState.data as SchemaAiTaskMessageResponse | undefined,
+        aiTaskResultState.data as SchemaTaskMessage | undefined,
         generatedMediaField,
       ),
     [aiTaskMessages, aiTaskResultState.data, generatedMediaField],
@@ -56,7 +56,7 @@ export function useConversationTask(
     const options = queryOptions("get", "/api/v1/ai-task/{task_uuid}", {
       params: { path: { task_uuid: chatId } },
     });
-    const current = queryClient.getQueryState<SchemaAiTaskResponse>(
+    const current = queryClient.getQueryState<SchemaTask>(
       options.queryKey,
     );
     // A failed background refetch keeps the loaded conversation usable;

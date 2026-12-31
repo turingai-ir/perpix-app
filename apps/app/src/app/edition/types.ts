@@ -3,7 +3,7 @@ import type { RouteObject } from "react-router";
 
 import type { Hue } from "@perpix/ui/lib/hue";
 import type {
-  SchemaAiTaskResponse,
+  SchemaTask,
   SchemaSubscriptionKind,
 } from "@/shared/api";
 
@@ -36,7 +36,7 @@ export type Edition = {
   /** The plans its products use, the main one first. No other plan is shown or sold. */
   planKinds: [SchemaSubscriptionKind, ...SchemaSubscriptionKind[]];
   /** Where the "view" action of a finished AI task leads. */
-  getTaskUrl: (task: SchemaAiTaskResponse, messageUuid: string) => string;
+  getTaskUrl: (task: SchemaTask, messageUuid: string) => string;
 };
 
 export type EditionRoutes = {

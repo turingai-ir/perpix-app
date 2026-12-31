@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 
 import { getFailureHintKey } from "../model/failure-hint";
 import { getGenerationErrorMessageKey } from "../model/generation-error-codes";
@@ -20,9 +20,9 @@ test("other or missing codes fall back to the generic rejection", () => {
 });
 
 const failed = (
-  error: SchemaAiTaskMessageResponse["error"],
-): Pick<SchemaAiTaskMessageResponse, "error"> =>
-  ({ error }) as SchemaAiTaskMessageResponse;
+  error: SchemaTaskMessage["error"],
+): Pick<SchemaTaskMessage, "error"> =>
+  ({ error }) as SchemaTaskMessage;
 
 test("a failure is retryable unless the backend says it is not", () => {
   const error = {

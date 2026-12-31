@@ -1,12 +1,12 @@
 import {
-  type SchemaPaymentDetailsResponse,
+  type SchemaDetailsAnswerBody,
   type SchemaSupportedCurrency,
   SupportedCurrencyMap,
 } from "@/shared/api";
 import { formatTomanAmount } from "@/shared/utils";
 
 export type PaymentBreakdown = Pick<
-  SchemaPaymentDetailsResponse,
+  SchemaDetailsAnswerBody,
   "currency" | "base_amount" | "tax_amount" | "total_amount"
 >;
 

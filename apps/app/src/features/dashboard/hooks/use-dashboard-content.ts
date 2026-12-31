@@ -11,9 +11,9 @@ import {
   modelsQueryOptions,
 } from "../model/dashboard-queries";
 import type {
-  SchemaAiRegistryModelSummary,
-  SchemaAiTaskResponse,
-  SchemaFileManagerUserFilesResponse,
+  SchemaModelSummary,
+  SchemaTask,
+  SchemaListAnswerBody2,
 } from "@/shared/api";
 
 export function useDashboardContent(allowedModelNames: readonly string[]) {
@@ -24,7 +24,7 @@ export function useDashboardContent(allowedModelNames: readonly string[]) {
     limit: 6,
   }).getUserFilesState;
   const firstFilesPage = filesState.data?.pages[0] as unknown as
-    | SchemaFileManagerUserFilesResponse
+    | SchemaListAnswerBody2
     | undefined;
   const files = useMemo(() => firstFilesPage?.files ?? [], [firstFilesPage]);
   const fileUuids = useMemo(
@@ -36,7 +36,7 @@ export function useDashboardContent(allowedModelNames: readonly string[]) {
     !filesState.isError,
   ).getFilesPreviewsState;
   const tasksResponse = tasksState.data as unknown as
-    | { items: readonly SchemaAiTaskResponse[] }
+    | { items: readonly SchemaTask[] }
     | undefined;
   const tasks = useMemo(
     () => Array.from(tasksResponse?.items ?? []),
@@ -45,7 +45,7 @@ export function useDashboardContent(allowedModelNames: readonly string[]) {
   const models = useMemo(
     () =>
       Array.from(
-        (modelsState.data as unknown as readonly SchemaAiRegistryModelSummary[]) ??
+        (modelsState.data as unknown as readonly SchemaModelSummary[]) ??
           [],
       ),
     [modelsState.data],

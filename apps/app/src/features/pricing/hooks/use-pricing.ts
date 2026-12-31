@@ -5,10 +5,10 @@ import { useAppTranslate } from "@/shared/hooks";
 import { useReactQueryApi } from "@/shared/hooks/app";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import type {
-  SchemaSubscriptionPlanListResponse,
+  SchemaSoldAnswerBody,
   SchemaSubscriptionKind,
-  SchemaSubscriptionPlanResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaPlanBody,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 import { loadPageSafely } from "@/features/auth";
 import { usePaymentRedirect } from "@/features/payment";
@@ -28,7 +28,7 @@ const normalizeList = <T>(value: unknown): T[] => {
   return Array.isArray(value) ? [...value] : Array.from(value as ArrayLike<T>);
 };
 
-export const isPurchasablePrice = (plan: SchemaSubscriptionPlanResponse) =>
+export const isPurchasablePrice = (plan: SchemaPlanBody) =>
   typeof plan.base_price_irr === "number" &&
   Number.isSafeInteger(plan.base_price_irr) &&
   typeof plan.discounted_price_irr === "number" &&
@@ -92,7 +92,7 @@ export function usePricing() {
 
   const planItems = useMemo(
     () =>
-      normalizeList<SchemaSubscriptionPlanListResponse["items"][number]>(
+      normalizeList<SchemaSoldAnswerBody["items"][number]>(
         plansState.data?.items,
       ),
     [plansState.data?.items],
@@ -101,9 +101,9 @@ export function usePricing() {
   const tiers = useMemo(
     () =>
       resolvePlanTiers(
-        planItems as readonly SchemaSubscriptionPlanResponse[],
+        planItems as readonly SchemaPlanBody[],
         activeSubscriptionState.data as
-          | SchemaUserSubscriptionResponse
+          | SchemaSubscriptionBody
           | undefined,
         Date.now(),
         kind,
@@ -159,7 +159,7 @@ export function usePricing() {
     !hasPaidPlan && isCaption ? activeSubscriptionState.data?.plan : undefined;
   const dailySubtitles = freeCaptionPlan
     ? studioBenefits(
-        freeCaptionPlan as unknown as SchemaSubscriptionPlanResponse,
+        freeCaptionPlan as unknown as SchemaPlanBody,
       )?.subtitleLimits?.find(({ key }) => key === "dailyCount")?.value
     : undefined;
 

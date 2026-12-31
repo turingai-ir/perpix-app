@@ -1,7 +1,7 @@
-import type { SchemaPaymentResponse } from "@/shared/api";
+import type { SchemaPaymentBody } from "@/shared/api";
 
 type PaymentState = Pick<
-  SchemaPaymentResponse,
+  SchemaPaymentBody,
   "status" | "financial_status" | "fulfillment_status" | "requires_review"
 >;
 

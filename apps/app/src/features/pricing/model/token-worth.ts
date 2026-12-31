@@ -1,4 +1,4 @@
-import type { SchemaAiRegistryModelSummary } from "@/shared/api";
+import type { SchemaModelSummary } from "@/shared/api";
 
 export interface ModelWorth {
   output: "IMAGE" | "VIDEO";
@@ -8,7 +8,7 @@ export interface ModelWorth {
 }
 
 type PricedModel = Pick<
-  SchemaAiRegistryModelSummary,
+  SchemaModelSummary,
   "name" | "display_name" | "supported_outputs" | "max_cost"
 >;
 

@@ -2,7 +2,7 @@ import { type FC, type ReactNode } from "react";
 import { GiftIcon } from "@animateicons/react/lucide";
 
 import { useAppTranslate } from "@/shared/hooks";
-import { type SchemaSubscriptionPlanResponse } from "@/shared/api";
+import { type SchemaPlanBody } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { AREA_HUES } from "@/shared/lib/area-hues";
 import { formatTokenAmount } from "@/shared/utils";
@@ -14,7 +14,7 @@ import { Card } from "@perpix/ui/components/card";
 import { cn } from "@/shared/lib/utils";
 
 type PricingPlanCardProps = {
-  plan: SchemaSubscriptionPlanResponse;
+  plan: SchemaPlanBody;
   isCurrent: boolean;
   hasPrice: boolean;
   /** Position on the price ladder (1-based) and ladder size. */

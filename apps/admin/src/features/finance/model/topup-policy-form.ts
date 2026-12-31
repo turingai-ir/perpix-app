@@ -1,8 +1,8 @@
 import type { components } from "@/services/api/api";
 import { parseUsdmicro } from "@/utils/usdmicro";
 
-export type TopupPolicy = components["schemas"]["AdminTopupPolicyResponse"];
-type PolicyBody = components["schemas"]["UpdateTopupPolicyRequest"];
+export type TopupPolicy = components["schemas"]["PolicyBody"];
+type PolicyBody = components["schemas"]["PolicyBody"];
 
 export const MAX_TIERS = 20;
 export const MAX_PROFIT_PERCENT = 1000;

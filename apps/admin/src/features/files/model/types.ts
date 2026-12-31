@@ -1,21 +1,21 @@
 import type { components } from "@/services/api/api";
 
-export type AdminSort = components["schemas"]["AdminSort"];
+export type AdminSort = "-created_at" | "created_at";
 
-export type FilesRow = components["schemas"]["FilesRow"];
-export type AdminPageFilesRow = components["schemas"]["AdminPage_FilesRow_"];
+export type FilesRow = components["schemas"]["FileRow"];
+export type AdminPageFilesRow = components["schemas"]["AdminPageFileRow"];
 
 export type FileManagerAdminFileResponse =
-  components["schemas"]["FileManagerAdminFileResponse"];
+  components["schemas"]["AdminFileBody"];
 export type FileManagerAdminUpdateFileRequest =
-  components["schemas"]["FileManagerAdminUpdateFileRequest"];
+  components["schemas"]["DescribeBody"];
 export type FileManagerAdminDeleteBulkRequest =
-  components["schemas"]["FileManagerAdminDeleteBulkRequest"];
+  components["schemas"]["DeleteInputBody"];
 export type FileManagerAdminDeleteBulkResponse =
-  components["schemas"]["FileManagerAdminDeleteBulkResponse"];
+  components["schemas"]["AdminFilesAnswerBody"];
 export type FileManagerPresignedUrlsResponse =
-  components["schemas"]["FileManagerPresignedUrlsResponse"];
+  components["schemas"]["LinksBody"];
 
-export type AdminReportBucket = components["schemas"]["AdminReportBucket"];
+export type AdminReportBucket = components["schemas"]["ReportBucket"];
 export type AdminPageAdminReportBucket =
-  components["schemas"]["AdminPage_AdminReportBucket_"];
+  components["schemas"]["AdminPageReportBucket"];

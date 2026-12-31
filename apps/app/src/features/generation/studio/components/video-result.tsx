@@ -7,7 +7,7 @@ import {
 
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 import { VideoOutputItem } from "../../components/media-output/video-output-item";
 import { useVideoInputSupport } from "../hooks/use-input-support";
 import type { StudioPageState } from "../hooks/use-studio-page";
@@ -23,8 +23,8 @@ export function VideoResult({
   disabled,
 }: {
   files: readonly string[];
-  message: SchemaAiTaskMessageResponse;
-  requestMessage?: SchemaAiTaskMessageResponse;
+  message: SchemaTaskMessage;
+  requestMessage?: SchemaTaskMessage;
   nextSteps: StudioPageState["nextSteps"];
   resolveRequest: StudioPageState["resolveMessageRequest"];
   disabled?: boolean;

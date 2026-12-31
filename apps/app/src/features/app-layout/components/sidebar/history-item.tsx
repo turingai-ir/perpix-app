@@ -13,7 +13,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import {
   AiRegistryModelSupportedTypesEnumMap,
-  type SchemaAiTaskResponse,
+  type SchemaTask,
 } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { AREA_HUES } from "@/shared/lib/area-hues";
@@ -24,7 +24,7 @@ const historyDate = new Intl.DateTimeFormat("fa-IR", {
 });
 
 type HistoryItemProps = {
-  item: Pick<SchemaAiTaskResponse, "uuid" | "task_type" | "updated_at">;
+  item: Pick<SchemaTask, "uuid" | "task_type" | "updated_at">;
   message?: string | null;
 };
 

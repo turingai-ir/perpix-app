@@ -6,7 +6,11 @@ import openapiTS, { astToString } from "openapi-typescript";
 import { formatSource } from "@perpix/tooling/format-source";
 
 import { adminApiSchema } from "./admin-schema";
-import { makeBinaryTransform, makeJsonCycleTransform } from "./transform";
+import {
+  fixArrayEnumValueTypes,
+  makeBinaryTransform,
+  makeJsonCycleTransform,
+} from "./transform";
 
 type EnumDef = {
   name: string;
@@ -221,7 +225,13 @@ const generateClient = async (
   const enumMaps = renderEnumMaps(
     await collectEnumMaps(generatedJsonFileFullPath),
   );
-  const source = [astToString(ast), enumMaps].filter(Boolean).join("\n\n");
+  const openapi = JSON.parse(
+    await fs.readFile(generatedJsonFileFullPath, "utf-8"),
+  );
+  const source = fixArrayEnumValueTypes(
+    [astToString(ast), enumMaps].filter(Boolean).join("\n\n"),
+    openapi,
+  );
   const output = await formatSource(outputFilePath, source);
 
   await fs.mkdir(path.dirname(outputFilePath), { recursive: true });

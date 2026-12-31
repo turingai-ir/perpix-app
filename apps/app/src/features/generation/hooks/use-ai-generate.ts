@@ -9,8 +9,8 @@ import {
 import { useReactQueryApi } from "@/shared/hooks/app";
 import { PaidActionScope, usePaidActionGuard } from "@/features/pricing";
 import type {
-  SchemaAiTaskListResponse,
-  SchemaAiTaskResponse,
+  SchemaListAnswerBody3,
+  SchemaTask,
 } from "@/shared/api";
 
 export const useAiGenerate = (task_id: string | undefined) => {
@@ -37,7 +37,7 @@ export const useAiGenerate = (task_id: string | undefined) => {
 
   const aiGenerateState = useMutation("post", "/api/v1/ai-task/generate", {
     onSuccess(taskData) {
-      const task = taskData as SchemaAiTaskResponse;
+      const task = taskData as SchemaTask;
       void queryClient.invalidateQueries({ queryKey: userQueryKey });
       if (task?.uuid) {
         const singleTaskQueryKey = queryOptions(
@@ -49,7 +49,7 @@ export const useAiGenerate = (task_id: string | undefined) => {
         ).queryKey;
         queryClient.setQueryData(singleTaskQueryKey, task);
       }
-      queryClient.setQueriesData<InfiniteData<SchemaAiTaskListResponse>>(
+      queryClient.setQueriesData<InfiniteData<SchemaListAnswerBody3>>(
         {
           queryKey: aiTasksListQueryKey,
           predicate: (query) => isTaskInListScope(query.queryKey, task),

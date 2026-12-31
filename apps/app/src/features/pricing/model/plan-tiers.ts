@@ -1,7 +1,7 @@
 import type {
   SchemaSubscriptionKind,
-  SchemaSubscriptionPlanResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaPlanBody,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 
 type PlanTierStatus = "free" | "upgradable" | "top";
@@ -11,12 +11,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface PlanTiers {
   status: PlanTierStatus;
-  currentPlan: SchemaSubscriptionPlanResponse | null;
+  currentPlan: SchemaPlanBody | null;
   /** Every plan on the price ladder, cheapest first, current plan included. */
-  ladder: SchemaSubscriptionPlanResponse[];
+  ladder: SchemaPlanBody[];
   /** Plans that do not go down a tier, cheapest first. */
-  upgrades: SchemaSubscriptionPlanResponse[];
-  nextPlan: SchemaSubscriptionPlanResponse | null;
+  upgrades: SchemaPlanBody[];
+  nextPlan: SchemaPlanBody | null;
   daysLeft: number | null;
   expiresAt: string | null;
   /** 0..1 share of the paid period that is still left. */
@@ -30,7 +30,7 @@ const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
 /** Backend has no tier field yet, so the discounted price is the tier rank. */
-const getPlanRank = (plan: SchemaSubscriptionPlanResponse): number => {
+const getPlanRank = (plan: SchemaPlanBody): number => {
   if (isFiniteNumber(plan.discounted_price_usdmicro)) {
     return plan.discounted_price_usdmicro;
   }
@@ -39,7 +39,7 @@ const getPlanRank = (plan: SchemaSubscriptionPlanResponse): number => {
     : 0;
 };
 
-const getSellablePlans = (plans: readonly SchemaSubscriptionPlanResponse[]) =>
+const getSellablePlans = (plans: readonly SchemaPlanBody[]) =>
   plans
     .filter((plan) => plan.is_active !== false && plan.is_default !== true)
     .sort((a, b) => getPlanRank(a) - getPlanRank(b));
@@ -61,8 +61,8 @@ const getRemainingRatio = (
 };
 
 export function resolvePlanTiers(
-  plans: readonly SchemaSubscriptionPlanResponse[],
-  subscription: SchemaUserSubscriptionResponse | null | undefined,
+  plans: readonly SchemaPlanBody[],
+  subscription: SchemaSubscriptionBody | null | undefined,
   now: number = Date.now(),
   kind: SchemaSubscriptionKind = "core",
 ): PlanTiers {
@@ -130,7 +130,7 @@ type PlanAccess = "buy" | "upgrade" | "renew" | "current" | "lower";
 
 /** What the user may do with a plan given the plan they already own. */
 export function getPlanAccess(
-  plan: SchemaSubscriptionPlanResponse,
+  plan: SchemaPlanBody,
   tiers: PlanTiers,
 ): PlanAccess {
   const current = tiers.currentPlan;

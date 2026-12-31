@@ -5,7 +5,7 @@ import { Button, buttonVariants } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { useWalletChargeDialog } from "@/features/wallet";
-import type { SchemaApiTokenResponse } from "@/shared/api";
+import type { SchemaTokenBody } from "@/shared/api";
 import { ProfileListError } from "@/shared/components/finance";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -54,7 +54,7 @@ const FixButton: FC<{ fix: RefusalFix; connection: string }> = ({
 interface Props {
   days: number;
   now: number;
-  allKeysById: ReadonlyMap<string, SchemaApiTokenResponse>;
+  allKeysById: ReadonlyMap<string, SchemaTokenBody>;
 }
 
 /** Answers "why did my tool stop?"; nothing is shown when nothing was refused. */

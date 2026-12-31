@@ -1,4 +1,4 @@
-import { apiClient, type SchemaCaptionTemplateInput } from "@/shared/api";
+import { apiClient, type SchemaTemplate } from "@/shared/api";
 import { presetsSchema } from "./preset";
 
 export const listPresets = async (signal?: AbortSignal) => {
@@ -10,7 +10,7 @@ export const listPresets = async (signal?: AbortSignal) => {
 
 export const createPreset = async (input: {
   name: string;
-  config: SchemaCaptionTemplateInput;
+  config: SchemaTemplate;
 }) => {
   const { data } = await apiClient.POST("/api/v1/studio/caption-presets/mine", {
     body: {

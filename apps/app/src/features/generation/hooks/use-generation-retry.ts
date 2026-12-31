@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { buildRetryConfig, type resolveRequest } from "../model/retry-config";
 
 import { useReactQueryApi } from "@/shared/hooks/app";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 
 interface UseGenerationRetryInput {
   handleForm: (
@@ -13,7 +13,7 @@ interface UseGenerationRetryInput {
   ) => Promise<void | false>;
   isHistoryUnavailableNow: () => boolean;
   resolveMessageRequest: (
-    message: SchemaAiTaskMessageResponse,
+    message: SchemaTaskMessage,
   ) => ReturnType<typeof resolveRequest>;
 }
 
@@ -27,7 +27,7 @@ export function useGenerationRetry({
   const { queryOptions } = useReactQueryApi();
 
   return useCallback(
-    async (message: SchemaAiTaskMessageResponse) => {
+    async (message: SchemaTaskMessage) => {
       if (isHistoryUnavailableNow()) return;
       const { config, modelUuid: aiModelUuid } = resolveMessageRequest(message);
       if (!aiModelUuid) return;

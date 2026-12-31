@@ -4,7 +4,7 @@ import { Button } from "@perpix/ui/components/button";
 import { getPaymentViewStatus, PaymentAmount } from "@/features/payment";
 import { useAppTranslate } from "@/shared/hooks";
 import { formatJalaliDate } from "@/shared/lib/date";
-import type { SchemaPaymentHistoryItemResponse } from "@/shared/api";
+import type { SchemaItemBody } from "@/shared/api";
 import { APP_I18_KEYS } from "@/shared/i18n";
 
 import {
@@ -17,7 +17,7 @@ import {
 import { PaymentStatus } from "./payment-status";
 
 type Props = {
-  payments: readonly SchemaPaymentHistoryItemResponse[];
+  payments: readonly SchemaItemBody[];
   onOpenDetails: (id: string) => void;
 };
 

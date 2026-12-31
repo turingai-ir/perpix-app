@@ -9,7 +9,7 @@ import {
 import { isUnderReview } from "../model/failure-details";
 
 import { useReactQueryApi } from "@/shared/hooks/app";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 
 const AI_TASK_POLLING_INTERVAL = 10_000;
 // Support acts in minutes, not seconds; keep watching, just less often.
@@ -32,7 +32,7 @@ const useDelayedPollingStart = (shouldPoll: boolean, resetKey?: string) => {
 
 export const useAiTaskResultPolling = (
   taskUuid: string | undefined,
-  message: SchemaAiTaskMessageResponse | undefined,
+  message: SchemaTaskMessage | undefined,
   generatedMediaField: GeneratedMediaField,
 ) => {
   const { useQuery, queryOptions } = useReactQueryApi();
@@ -76,7 +76,7 @@ export const useAiTaskResultPolling = (
       enabled: canPollResult,
       refetchInterval: (query) => {
         const resultMessage = query.state.data as
-          | SchemaAiTaskMessageResponse
+          | SchemaTaskMessage
           | undefined;
 
         // Must stay pure: TanStack calls this on every options update.
@@ -89,7 +89,7 @@ export const useAiTaskResultPolling = (
       },
     },
   );
-  const result = resultState.data as SchemaAiTaskMessageResponse | undefined;
+  const result = resultState.data as SchemaTaskMessage | undefined;
   const terminalResultKey =
     result?.uuid && isAiTaskMessageTerminal(result, generatedMediaField)
       ? `${result.uuid}:${result.task_status}`

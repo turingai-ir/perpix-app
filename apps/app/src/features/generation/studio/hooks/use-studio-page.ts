@@ -2,7 +2,7 @@ import { startTransition, useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 
 import { APP_ROUTES_KEY } from "@/app/router/routes";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 import { trackEvent } from "@/shared/lib/analytics";
 import { appEventBus } from "@/shared/lib/event-bus";
 import { GeneratedMediaField, useGenerationPage } from "../../hooks";
@@ -121,13 +121,13 @@ export function useStudioPage(media: StudioMedia) {
         `${APP_ROUTES_KEY.studio.path}?${new URLSearchParams({ video: fileId }).toString()}`,
       );
     },
-    editRequest: (message: SchemaAiTaskMessageResponse) => {
+    editRequest: (message: SchemaTaskMessage) => {
       const { config, modelUuid } = page.resolveMessageRequest(message);
       if (!modelUuid) return;
       trackEvent("generation_next_step:edit_request");
       compose({ config, modelUuid, replace: true });
     },
-    again: (message: SchemaAiTaskMessageResponse) => {
+    again: (message: SchemaTaskMessage) => {
       trackEvent("generation_next_step:again");
       void page.handleRetry(message);
     },

@@ -21,7 +21,7 @@ import {
 } from "../../model/llm-pricing";
 import { JsonObjectField } from "../json-object-field";
 import { useAppTranslate } from "@/hooks";
-import { aiRegistryModelOwnerEnumValues } from "@/services/api/api";
+import { newModelModel_ownerValues } from "@/services/api/api";
 import type {
   AiRegistryModelDetail,
   AiRegistryModelOwnerEnum,
@@ -36,7 +36,7 @@ interface AiModelFormDialogProps {
   onSuccess?: () => void;
 }
 
-const MODEL_OWNERS = aiRegistryModelOwnerEnumValues;
+const MODEL_OWNERS = newModelModel_ownerValues;
 
 const SUPPORTED_TYPES: AiRegistryModelSupportedTypesEnum[] = [
   "TEXT",
@@ -69,7 +69,8 @@ function AiModelFormContent({
     initialModel?.description ?? "",
   );
   const [modelOwner, setModelOwner] = useState<AiRegistryModelOwnerEnum>(
-    initialModel?.model_owner ?? "OPEN_AI",
+    (initialModel?.model_owner as AiRegistryModelOwnerEnum | undefined) ??
+      "OPEN_AI",
   );
   const [iconUrl, setIconUrl] = useState(initialModel?.icon_url ?? "");
   const [selectedInputs, setSelectedInputs] = useState<

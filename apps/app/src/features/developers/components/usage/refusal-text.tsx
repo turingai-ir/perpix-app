@@ -1,13 +1,13 @@
 import { type FC, Fragment } from "react";
 
 import { Typography } from "@perpix/ui/components/typography";
-import type { SchemaLlmUserRefusalResponse } from "@/shared/api";
+import type { SchemaLlmRefusal } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { timeAgo } from "../../model/connection";
 
 interface Props {
-  refusal: SchemaLlmUserRefusalResponse;
+  refusal: SchemaLlmRefusal;
   now: number;
   /** Left out where the connection is already known. */
   keyName?: string;

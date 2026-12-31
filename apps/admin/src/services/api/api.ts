@@ -1,13 +1,13 @@
 export interface paths {
-  readonly "/api/admin/v1/payments": {
+  readonly "/api/admin/v1/ai-gateway/generations": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** List Payments */
-    readonly get: operations["admin_payment_list_payments"];
+    /** List Generations */
+    readonly get: operations["admin_ai_gateway_list_generations"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -16,51 +16,17 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/payment/reports/daily": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Payments Daily */
-    readonly get: operations["admin_payment_report_payments_daily"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/payment/reports/statuses": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Payments Statuses */
-    readonly get: operations["admin_payment_report_payments_statuses"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/payments/{resource_uuid}": {
+  readonly "/api/admin/v1/ai-gateway/generations/{generation_uuid}": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path: {
-        readonly resource_uuid: string;
+        readonly generation_uuid: string;
       };
       readonly cookie?: never;
     };
-    /** Get Payments */
-    readonly get: operations["admin_payment_get_payments"];
+    /** Get Generation */
+    readonly get: operations["admin_ai_gateway_get_generation"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -69,295 +35,81 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/wallets": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** List Wallets */
-    readonly get: operations["admin_wallet_list_wallets"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/wallet-transactions": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** List Transactions */
-    readonly get: operations["admin_wallet_list_transactions"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/wallet/reports/daily": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Transactions Daily */
-    readonly get: operations["admin_wallet_report_transactions_daily"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/wallet/reports/sources": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Transactions Sources */
-    readonly get: operations["admin_wallet_report_transactions_sources"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/wallets/{resource_uuid}": {
+  readonly "/api/admin/v1/ai-gateway/generations/{generation_uuid}/cost": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path: {
-        readonly resource_uuid: string;
+        readonly generation_uuid: string;
       };
       readonly cookie?: never;
     };
-    /** Get Wallets */
-    readonly get: operations["admin_wallet_get_wallets"];
+    readonly get?: never;
     readonly put?: never;
-    readonly post?: never;
+    /**
+     * Set Cost
+     * @description Completes a generation of which nobody knows the cost. The user pays no more than was held.
+     */
+    readonly post: operations["admin_ai_gateway_generation_set_cost"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/wallet/reports/balances": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Wallets Balances */
-    readonly get: operations["admin_wallet_report_wallets_balances"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/wallet/reports/directions": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Transactions Directions */
-    readonly get: operations["admin_wallet_report_transactions_directions"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/file-manager/files": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** List Files */
-    readonly get: operations["admin_file_manager_list_files"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/file-manager/reports/content-types": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Files Content Types */
-    readonly get: operations["admin_file_manager_report_files_content_types"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/file-manager/reports/daily": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Files Daily */
-    readonly get: operations["admin_file_manager_report_files_daily"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/subscriptions": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** List Subscriptions */
-    readonly get: operations["admin_subscription_list_subscriptions"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/subscription/reports/plans": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Subscriptions Plans */
-    readonly get: operations["admin_subscription_report_subscriptions_plans"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/subscription/reports/expirations": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Subscriptions Expirations */
-    readonly get: operations["admin_subscription_report_subscriptions_expirations"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/subscription/plans": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** List Plans */
-    readonly get: operations["admin_subscription_list_plans"];
-    readonly put?: never;
-    /** Create Subscription Plan */
-    readonly post: operations["admin_subscription_create_subscription_plan"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/subscriptions/{resource_uuid}": {
+  readonly "/api/admin/v1/ai-gateway/generations/{generation_uuid}/external-task": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path: {
-        readonly resource_uuid: string;
+        readonly generation_uuid: string;
       };
       readonly cookie?: never;
     };
-    /** Get Subscriptions */
-    readonly get: operations["admin_subscription_get_subscriptions"];
+    readonly get?: never;
     readonly put?: never;
-    readonly post?: never;
+    /**
+     * Record External Task
+     * @description Waits again for a task that was found at the provider.
+     */
+    readonly post: operations["admin_ai_gateway_generation_external_task"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/subscription/plans/{plan_uuid}": {
+  readonly "/api/admin/v1/ai-gateway/generations/{generation_uuid}/fail": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path: {
-        readonly plan_uuid: string;
+        readonly generation_uuid: string;
       };
       readonly cookie?: never;
     };
-    /** Get Plans */
-    readonly get: operations["admin_subscription_get_plans"];
+    readonly get?: never;
     readonly put?: never;
-    readonly post?: never;
+    /**
+     * Fail Generation
+     * @description Ends a generation in review as failed. The user pays nothing.
+     */
+    readonly post: operations["admin_ai_gateway_generation_fail"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
-    /** Update Subscription Plan */
-    readonly patch: operations["admin_subscription_update_subscription_plan"];
+    readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/subscription/operations": {
+  readonly "/api/admin/v1/ai-gateway/reports/daily": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** List Operations */
-    readonly get: operations["admin_subscription_operations"];
+    /** Report Generations: daily */
+    readonly get: operations["admin_ai_gateway_report_requests_daily"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -366,15 +118,235 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/ai-task/tasks": {
+  readonly "/api/admin/v1/ai-gateway/reports/models": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** List Tasks */
-    readonly get: operations["admin_ai_task_list_tasks"];
+    /** Report Generations: models */
+    readonly get: operations["admin_ai_gateway_report_requests_models"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-gateway/reports/providers": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Generations: providers */
+    readonly get: operations["admin_ai_gateway_report_requests_providers"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-gateway/reports/statuses": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Generations: statuses */
+    readonly get: operations["admin_ai_gateway_report_requests_statuses"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-registry/models": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Models */
+    readonly get: operations["admin_ai_registry_list_models"];
+    readonly put?: never;
+    /**
+     * Create Model
+     * @description The new model comes after all others in the catalog.
+     */
+    readonly post: operations["admin_ai_registry_create_model"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-registry/models/order": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /**
+     * Reorder Models
+     * @description Shows these models in this order, in the places that they have now. The others stay where they are.
+     */
+    readonly put: operations["admin_ai_registry_reorder_models"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-registry/models/{ai_model_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    /** Get Model */
+    readonly get: operations["admin_ai_registry_get_model"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    /**
+     * Update Model
+     * @description Changes only the fields that are sent.
+     */
+    readonly patch: operations["admin_ai_registry_update_model"];
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-registry/models/{ai_model_uuid}/providers": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Add Provider To Model */
+    readonly post: operations["admin_ai_registry_add_provider_to_model"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-registry/models/{ai_model_uuid}/providers/order": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /**
+     * Reorder Model Providers
+     * @description Gives the providers of the model new priorities, the first the highest.
+     */
+    readonly put: operations["admin_ai_registry_reorder_model_providers"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-registry/models/{ai_model_uuid}/providers/{ai_provider_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_uuid: string;
+        readonly ai_provider_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    /**
+     * Update Provider Link
+     * @description Changes only the fields that are sent.
+     */
+    readonly patch: operations["admin_ai_registry_update_provider_link"];
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-registry/providers": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Providers */
+    readonly get: operations["admin_ai_registry_list_providers"];
+    readonly put?: never;
+    /** Create Provider */
+    readonly post: operations["admin_ai_registry_create_provider"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-registry/providers/{ai_provider_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_provider_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    /** Get Provider */
+    readonly get: operations["admin_ai_registry_get_provider"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    /**
+     * Update Provider
+     * @description Changes only the fields that are sent.
+     */
+    readonly patch: operations["admin_ai_registry_update_provider"];
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/ai-registry/reports/statuses": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Models Statuses */
+    readonly get: operations["admin_ai_registry_report_models_statuses"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -417,17 +389,15 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/ai-task/tasks/{task_uuid}/messages": {
+  readonly "/api/admin/v1/ai-task/tasks": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
-      readonly path: {
-        readonly task_uuid: string;
-      };
+      readonly path?: never;
       readonly cookie?: never;
     };
-    /** List Messages */
-    readonly get: operations["admin_ai_task_messages"];
+    /** List Tasks */
+    readonly get: operations["admin_ai_task_list_tasks"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -455,34 +425,17 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/ai-gateway/generations": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** List Generations */
-    readonly get: operations["admin_ai_gateway_list_generations"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-gateway/generations/{generation_uuid}": {
+  readonly "/api/admin/v1/ai-task/tasks/{task_uuid}/messages": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path: {
-        readonly generation_uuid: string;
+        readonly task_uuid: string;
       };
       readonly cookie?: never;
     };
-    /** Get Generation */
-    readonly get: operations["admin_ai_gateway_get_generation"];
+    /** List Messages */
+    readonly get: operations["admin_ai_task_messages"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -491,15 +444,21 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/ai-gateway/reports/daily": {
+  readonly "/api/admin/v1/ai-task/users/{user_uuid}/messages/{task_message_uuid}": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
-      readonly path?: never;
+      readonly path: {
+        readonly user_uuid: string;
+        readonly task_message_uuid: string;
+      };
       readonly cookie?: never;
     };
-    /** Read Report */
-    readonly get: operations["admin_ai_gateway_report_requests_daily"];
+    /**
+     * Check User Task Result
+     * @description A message as its user sees it, also after the seven days that they do.
+     */
+    readonly get: operations["admin_ai_task_check_user_task_result"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -508,15 +467,15 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/ai-gateway/reports/models": {
+  readonly "/api/admin/v1/auth/api-tokens": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** Read Report */
-    readonly get: operations["admin_ai_gateway_report_requests_models"];
+    /** List Tokens */
+    readonly get: operations["admin_auth_list_tokens"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -525,15 +484,34 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/ai-gateway/reports/providers": {
+  readonly "/api/admin/v1/auth/api-tokens/{token_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly token_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    readonly post?: never;
+    /** Revoke the key of a user */
+    readonly delete: operations["admin_auth_revoke_api_token"];
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/auth/audit-events": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** Read Report */
-    readonly get: operations["admin_ai_gateway_report_requests_providers"];
+    /** List Audit */
+    readonly get: operations["admin_auth_audit_events"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -542,15 +520,18 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/ai-gateway/reports/statuses": {
+  readonly "/api/admin/v1/auth/me": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** Read Report */
-    readonly get: operations["admin_ai_gateway_report_requests_statuses"];
+    /**
+     * Get Identity
+     * @description Which admin is signed in, and what they may do.
+     */
+    readonly get: operations["admin_auth_identity"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -559,33 +540,15 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/ai-registry/models": {
+  readonly "/api/admin/v1/auth/reports/api-tokens": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** List Models */
-    readonly get: operations["admin_ai_registry_list_models"];
-    readonly put?: never;
-    /** Create Model */
-    readonly post: operations["admin_ai_registry_create_model"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-registry/reports/statuses": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Report Models Statuses */
-    readonly get: operations["admin_ai_registry_report_models_statuses"];
+    /** Report Tokens Api Tokens */
+    readonly get: operations["admin_auth_report_tokens_api_tokens"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -594,18 +557,687 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/ai-registry/providers": {
+  readonly "/api/admin/v1/auth/reports/sessions": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** List Providers */
-    readonly get: operations["admin_ai_registry_list_providers"];
+    /** Report Sessions Sessions */
+    readonly get: operations["admin_auth_report_sessions_sessions"];
     readonly put?: never;
-    /** Create Provider */
-    readonly post: operations["admin_ai_registry_create_provider"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/auth/sessions": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Sessions */
+    readonly get: operations["admin_auth_search_sessions"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/auth/sms-tests": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Send a code to see whether an SMS arrives
+     * @description The code is good for nothing. The answer says that the SMS waits to be sent, not that it arrived.
+     */
+    readonly post: operations["admin_auth_test_sms"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/auth/users/{user_uuid}/ban": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly user_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /**
+     * Keep a user out, and end their sessions and API tokens
+     * @description Only a superadmin may do this to an admin.
+     */
+    readonly put: operations["admin_auth_ban_user"];
+    readonly post?: never;
+    /**
+     * Let a user sign in again; what the ban ended stays so
+     * @description Only a superadmin may do this to an admin.
+     */
+    readonly delete: operations["admin_auth_unban_user"];
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/auth/users/{user_uuid}/sessions": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly user_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    /**
+     * List the sessions of a user, also the ended ones, the newest first
+     * @description Only a superadmin may do this to an admin.
+     */
+    readonly get: operations["admin_auth_list_sessions"];
+    readonly put?: never;
+    readonly post?: never;
+    /**
+     * Sign a user out on every device; they may sign in again
+     * @description Only a superadmin may do this to an admin.
+     */
+    readonly delete: operations["admin_auth_revoke_sessions"];
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/auth/users/{user_uuid}/sessions/{session_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly user_uuid: string;
+        readonly session_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    readonly post?: never;
+    /**
+     * End one session of a user
+     * @description Only a superadmin may do this to an admin.
+     */
+    readonly delete: operations["admin_auth_revoke_session"];
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/currency-exchange-rate": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Latest Exchange Rate */
+    readonly get: operations["admin_exchange_rate_latest"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/currency-exchange-rate/refresh": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Refresh Currency Exchange Rate */
+    readonly post: operations["admin_exchange_rate_refresh"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/file-manager/files": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Files */
+    readonly get: operations["admin_file_manager_list_files"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/file-manager/files/delete-bulk": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Delete Bulk Files
+     * @description Deletes files. Those that are not there, or that a generation needs, are left out of the answer.
+     */
+    readonly post: operations["admin_file_manager_delete_bulk_files"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/file-manager/files/{file_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly file_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    /** Get File */
+    readonly get: operations["admin_file_manager_get_file"];
+    readonly put?: never;
+    readonly post?: never;
+    /**
+     * Delete File
+     * @description Deletes a file, unless a generation that has not ended needs it.
+     */
+    readonly delete: operations["admin_file_manager_delete_file"];
+    readonly options?: never;
+    readonly head?: never;
+    /** Update File */
+    readonly patch: operations["admin_file_manager_update_file"];
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/file-manager/files/{file_uuid}/presigned-urls": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly file_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    /** Preview File */
+    readonly get: operations["admin_file_preview"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/file-manager/reports/content-types": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Files Content Types */
+    readonly get: operations["admin_file_manager_report_files_content_types"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/file-manager/reports/daily": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Files Daily */
+    readonly get: operations["admin_file_manager_report_files_daily"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/llm-gateway/links/{link_id}/pricing": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly link_id: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /**
+     * Set Link Pricing
+     * @description Sells the tokens of a model at a provider for these prices.
+     */
+    readonly put: operations["admin_llm_gateway_set_link_pricing_route"];
+    readonly post?: never;
+    /**
+     * Clear Link Pricing
+     * @description Stops selling the tokens of a model at a provider. What runs now is still charged.
+     */
+    readonly delete: operations["admin_llm_gateway_clear_link_pricing_route"];
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/llm-gateway/model-imports": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Import Model
+     * @description Keeps a model, its providers and the prices of its tokens: all of it, or nothing.
+     */
+    readonly post: operations["admin_llm_gateway_import_model_route"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/llm-gateway/models/{ai_model_id}/links": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_id: string;
+      };
+      readonly cookie?: never;
+    };
+    /**
+     * List Link Pricing
+     * @description The prices of the tokens at every provider of a model, the preferred first.
+     */
+    readonly get: operations["admin_llm_gateway_list_link_pricing_route"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/llm-gateway/usage": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /**
+     * Usage Report
+     * @description What was sold and what it cost, by model, provider and user.
+     */
+    readonly get: operations["admin_llm_gateway_report_usage"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/payment/reports/daily": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Payments Daily */
+    readonly get: operations["admin_payment_report_payments_daily"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/payment/reports/statuses": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Payments Statuses */
+    readonly get: operations["admin_payment_report_payments_statuses"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/payments": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Payments */
+    readonly get: operations["admin_payment_list_payments"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/payments/{resource_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly resource_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    /** Get Payments */
+    readonly get: operations["admin_payment_get_payments"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/studio/caption-presets": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /**
+     * List Caption Presets
+     * @description The presets of the admins in order, also the hidden ones.
+     */
+    readonly get: operations["admin_studio_list_caption_presets"];
+    readonly put?: never;
+    /** Create Caption Preset */
+    readonly post: operations["admin_studio_create_caption_preset"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/studio/caption-presets/order": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /**
+     * Reorder Caption Presets
+     * @description Shows these presets first, in this order. The others follow as they are.
+     */
+    readonly put: operations["admin_studio_reorder_caption_presets"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/studio/caption-presets/{preset_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly preset_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /**
+     * Update Caption Preset
+     * @description Replaces every field of a preset of the admins.
+     */
+    readonly put: operations["admin_studio_update_caption_preset"];
+    readonly post?: never;
+    /**
+     * Delete Caption Preset
+     * @description Removes a preset of the admins. Copies that users saved stay.
+     */
+    readonly delete: operations["admin_studio_delete_caption_preset"];
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/studio/transcripts/report": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Transcripts */
+    readonly get: operations["admin_studio_report_transcripts"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/subscription/activate": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Activate User Subscription
+     * @description Gives a user a plan without a payment, with its gift, in the place of what they have of its kind.
+     */
+    readonly post: operations["admin_subscription_activate_user_subscription"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/subscription/deactivate": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Deactivate User Subscription
+     * @description Ends what a user has of a kind now. The default plan stays.
+     */
+    readonly post: operations["admin_subscription_deactivate_user_subscription"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/subscription/operations": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Operations */
+    readonly get: operations["admin_subscription_list_operations"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/subscription/plans": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /**
+     * List Plans
+     * @description All plans, also those that are not sold.
+     */
+    readonly get: operations["admin_subscription_list_plans"];
+    readonly put?: never;
+    /** Create Subscription Plan */
+    readonly post: operations["admin_subscription_create_subscription_plan"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/subscription/plans/{plan_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly plan_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    /** Get Plans */
+    readonly get: operations["admin_subscription_get_plans"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    /** Update Subscription Plan */
+    readonly patch: operations["admin_subscription_update_subscription_plan"];
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/subscription/reports/expirations": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Subscriptions Expirations */
+    readonly get: operations["admin_subscription_report_subscriptions_expirations"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/subscription/reports/plans": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Subscriptions Plans */
+    readonly get: operations["admin_subscription_report_subscriptions_plans"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/subscriptions": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Subscriptions */
+    readonly get: operations["admin_subscription_list_subscriptions"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/subscriptions/{resource_uuid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly resource_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    /** Get Subscriptions */
+    readonly get: operations["admin_subscription_get_subscriptions"];
+    readonly put?: never;
+    readonly post?: never;
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
@@ -623,8 +1255,11 @@ export interface paths {
     readonly get: operations["admin_user_list_users"];
     readonly put?: never;
     readonly post?: never;
-    /** Hard Delete User */
-    readonly delete: operations["admin_users_hard_delete_user"];
+    /**
+     * Hard Delete User
+     * @description Deletes a user for good, with their wallet, subscriptions, files and tasks. Only for a superadmin. A user who paid, or whose money was ever held, cannot be deleted: ban them instead.
+     */
+    readonly delete: operations["admin_hard_delete_user"];
     readonly options?: never;
     readonly head?: never;
     readonly patch?: never;
@@ -664,6 +1299,23 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/admin/v1/users/reports/verification": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Report Users Verification */
+    readonly get: operations["admin_user_report_users_verification"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/admin/v1/users/{resource_uuid}": {
     readonly parameters: {
       readonly query?: never;
@@ -683,15 +1335,15 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/users/reports/verification": {
+  readonly "/api/admin/v1/wallet-transactions": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** Report Users Verification */
-    readonly get: operations["admin_user_report_users_verification"];
+    /** List Transactions */
+    readonly get: operations["admin_wallet_list_transactions"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -700,15 +1352,15 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/auth/api-tokens": {
+  readonly "/api/admin/v1/wallet/reports/balances": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** List Tokens */
-    readonly get: operations["admin_auth_list_tokens"];
+    /** Report Wallets Balances */
+    readonly get: operations["admin_wallet_report_wallets_balances"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -717,15 +1369,15 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/auth/reports/api-tokens": {
+  readonly "/api/admin/v1/wallet/reports/daily": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** Report Tokens Api Tokens */
-    readonly get: operations["admin_auth_report_tokens_api_tokens"];
+    /** Report Transactions Daily */
+    readonly get: operations["admin_wallet_report_transactions_daily"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -734,15 +1386,15 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/auth/sessions": {
+  readonly "/api/admin/v1/wallet/reports/directions": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** List Sessions */
-    readonly get: operations["admin_auth_search_sessions"];
+    /** Report Transactions Directions */
+    readonly get: operations["admin_wallet_report_transactions_directions"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -751,284 +1403,15 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/auth/reports/sessions": {
+  readonly "/api/admin/v1/wallet/reports/sources": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** Report Sessions Sessions */
-    readonly get: operations["admin_auth_report_sessions_sessions"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/auth/me": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Get Identity */
-    readonly get: operations["admin_auth_identity"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/auth/audit-events": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** List Audit */
-    readonly get: operations["admin_auth_audit_events"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/auth/users/{user_uuid}/sessions": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly user_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    /**
-     * List a user's sessions
-     * @description Requires a live administrator session. Managing administrators requires superadmin. Includes revoked and expired sessions, ordered by creation time and UUID descending.
-     */
-    readonly get: operations["admin_auth_list_sessions"];
-    readonly put?: never;
-    readonly post?: never;
-    /**
-     * Revoke all current sessions without banning the user
-     * @description Requires a live administrator session; superadmin for administrator targets. Does not prevent signing in again. Idempotent.
-     */
-    readonly delete: operations["admin_auth_revoke_sessions"];
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/auth/users/{user_uuid}/sessions/{session_uuid}": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly user_uuid: string;
-        readonly session_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    readonly post?: never;
-    /**
-     * Revoke one owned session without banning the user
-     * @description Requires a live administrator session; superadmin for administrator targets. Idempotent.
-     */
-    readonly delete: operations["admin_auth_revoke_session"];
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/auth/users/{user_uuid}/ban": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly user_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    /**
-     * Deactivate a user and revoke all sessions atomically
-     * @description Requires a live administrator session; superadmin for administrator targets. Idempotent.
-     */
-    readonly put: operations["admin_auth_ban_user"];
-    readonly post?: never;
-    /**
-     * Reactivate a user without restoring old credentials
-     * @description Requires a live administrator session; superadmin for administrator targets. Idempotent.
-     */
-    readonly delete: operations["admin_auth_unban_user"];
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/auth/api-tokens/{token_uuid}": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly token_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    readonly post?: never;
-    /** Revoke a user's machine credential with current administrator permissions */
-    readonly delete: operations["admin_auth_revoke_api_token"];
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/auth/sms-tests": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Queue a verification SMS delivery test
-     * @description Requires a live administrator browser session. Sends a random six-digit code using the existing verification SMS template. The code cannot authenticate or reset a password; existing challenges are unchanged. A 202 response confirms queue acceptance, not delivery. Limited to 5 requests per minute per administrator and the shared phone send budget. Each retry queues another message and consumes the same budgets.
-     */
-    readonly post: operations["admin_auth_test_sms"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/subscription/activate": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Activate User Subscription */
-    readonly post: operations["admin_subscription_activate_user_subscription"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/subscription/deactivate": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Deactivate User Subscription */
-    readonly post: operations["admin_subscription_deactivate_user_subscription"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/studio/caption-presets": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /**
-     * List Caption Presets
-     * @description The admin's presets in display order, hidden ones included.
-     */
-    readonly get: operations["admin_studio_list_caption_presets"];
-    readonly put?: never;
-    /** Create Caption Preset */
-    readonly post: operations["admin_studio_create_caption_preset"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/studio/caption-presets/order": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    /**
-     * Reorder Caption Presets
-     * @description Show these presets first, in this order, in one step.
-     */
-    readonly put: operations["admin_studio_reorder_caption_presets"];
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/studio/caption-presets/{preset_uuid}": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly preset_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    /**
-     * Update Caption Preset
-     * @description Replace every field of one of the admin's presets.
-     */
-    readonly put: operations["admin_studio_update_caption_preset"];
-    readonly post?: never;
-    /**
-     * Delete Caption Preset
-     * @description Remove one of the admin's presets; copies users already saved are theirs and stay.
-     */
-    readonly delete: operations["admin_studio_delete_caption_preset"];
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/studio/transcripts/report": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /**
-     * Report Transcripts
-     * @description Summary of live (non-expired) transcript rows created within the last `days` days.
-     */
-    readonly get: operations["admin_studio_report_transcripts"];
+    /** Report Transactions Sources */
+    readonly get: operations["admin_wallet_report_transactions_sources"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -1055,17 +1438,34 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/wallets/{wallet_uuid}/transactions": {
+  readonly "/api/admin/v1/wallets": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Wallets */
+    readonly get: operations["admin_wallet_list_wallets"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/wallets/{resource_uuid}": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
       readonly path: {
-        readonly wallet_uuid: string;
+        readonly resource_uuid: string;
       };
       readonly cookie?: never;
     };
-    /** Get Wallet Transactions */
-    readonly get: operations["admin_wallets_get_wallet_transactions"];
+    /** Get Wallets */
+    readonly get: operations["admin_wallet_get_wallets"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -1085,7 +1485,10 @@ export interface paths {
     };
     readonly get?: never;
     readonly put?: never;
-    /** Charge Wallet */
+    /**
+     * Charge Wallet
+     * @description Adds money to the wallet of a user, without a payment.
+     */
     readonly post: operations["admin_wallets_charge_wallet"];
     readonly delete?: never;
     readonly options?: never;
@@ -1093,595 +1496,19 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
-  readonly "/api/admin/v1/currency-exchange-rate/refresh": {
+  readonly "/api/admin/v1/wallets/{wallet_uuid}/transactions": {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
-      readonly path?: never;
+      readonly path: {
+        readonly wallet_uuid: string;
+      };
       readonly cookie?: never;
     };
-    readonly get?: never;
-    readonly put?: never;
-    /** Refresh Currency Exchange Rate */
-    readonly post: operations["admin_exchange_rate_refresh"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/currency-exchange-rate": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Latest Exchange Rate */
-    readonly get: operations["admin_exchange_rate_latest"];
+    /** Get Wallet Transactions */
+    readonly get: operations["admin_wallets_get_wallet_transactions"];
     readonly put?: never;
     readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/file-manager/files/{file_uuid}": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly file_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    /** Get File */
-    readonly get: operations["admin_file_manager_get_file"];
-    readonly put?: never;
-    readonly post?: never;
-    /**
-     * Delete File
-     * @description Delete an active file as administrator. Managed deletion commits a logical retirement before success and preserves held bytes for claimed cleanup. Legacy deletion retains existing storage behavior. Failed or unknown commits return an error; inspect state before retrying.
-     */
-    readonly delete: operations["admin_file_manager_delete_file"];
-    readonly options?: never;
-    readonly head?: never;
-    /** Update File */
-    readonly patch: operations["admin_file_manager_update_file"];
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/file-manager/files/delete-bulk": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Delete Bulk Files
-     * @description Delete active files as administrator. Managed-only batches retire atomically before success and deduplicate UUIDs in first-occurrence order. Missing/expired/deleted targets return 404 before mutation. Mixed managed/legacy batches return 409 without mutation; submit separate batches. Legacy-only batches retain existing storage deletion behavior. Failed or unknown commits require reading current state before retrying.
-     */
-    readonly post: operations["admin_file_manager_delete_bulk_files"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/file-manager/files/{file_uuid}/presigned-urls": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly file_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    /** Preview File */
-    readonly get: operations["admin_file_preview"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-task/users/{user_uuid}/messages/{task_message_uuid}": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly user_uuid: string;
-        readonly task_message_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    /** Check User Task Result */
-    readonly get: operations["admin_ai_task_check_user_task_result"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-gateway/generations/{generation_uuid}/external-task": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly generation_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Record External Task */
-    readonly post: operations["admin_ai_gateway_generation_external_task"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-gateway/generations/{generation_uuid}/cost": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly generation_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Set Cost */
-    readonly post: operations["admin_ai_gateway_generation_set_cost"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-gateway/generations/{generation_uuid}/fail": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly generation_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Fail Generation */
-    readonly post: operations["admin_ai_gateway_generation_fail"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-registry/providers/{ai_provider_uuid}": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_provider_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    /** Get Provider */
-    readonly get: operations["admin_ai_registry_get_provider"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    /** Update Provider */
-    readonly patch: operations["admin_ai_registry_update_provider"];
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-registry/models/{ai_model_uuid}": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    /** Get Model */
-    readonly get: operations["admin_ai_registry_get_model"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    /** Update Model */
-    readonly patch: operations["admin_ai_registry_update_model"];
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-registry/models/{ai_model_uuid}/providers": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Add Provider To Model */
-    readonly post: operations["admin_ai_registry_add_provider_to_model"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-registry/models/order": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    /**
-     * Reorder Models
-     * @description Show these models to users in this order, within the places they already hold in the catalog.
-     */
-    readonly put: operations["admin_ai_registry_reorder_models"];
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-registry/models/{ai_model_uuid}/providers/order": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    /** Reorder Model Providers */
-    readonly put: operations["admin_ai_registry_reorder_model_providers"];
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/ai-registry/models/{ai_model_uuid}/providers/{ai_provider_uuid}": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_uuid: string;
-        readonly ai_provider_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    /** Update Provider Link */
-    readonly patch: operations["admin_ai_registry_update_provider_link"];
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/llm-gateway/model-imports": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Create or update a model, its provider links and their LLM prices in one transaction */
-    readonly post: operations["admin_llm_gateway_import_model_route"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/llm-gateway/models/{ai_model_id}/links": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_id: string;
-      };
-      readonly cookie?: never;
-    };
-    /** The LLM prices of every provider link of a model; null where a link has none */
-    readonly get: operations["admin_llm_gateway_list_link_pricing_route"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/llm-gateway/links/{link_id}/pricing": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly link_id: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    /** Set the per-1M-token customer and upstream prices that make a registry link an LLM target */
-    readonly put: operations["admin_llm_gateway_set_link_pricing_route"];
-    readonly post?: never;
-    /** Withdraw a registry link from the LLM gateway */
-    readonly delete: operations["admin_llm_gateway_clear_link_pricing_route"];
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/admin/v1/llm-gateway/usage": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** What was sold and what it cost, by model, provider and user */
-    readonly get: operations["admin_llm_gateway_usage_report_route"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/login": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Sign in with a phone number and password */
-    readonly post: operations["auth_login"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/csrf": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    /** Recover the refresh CSRF value after a page reload */
-    readonly get: operations["auth_csrf"];
-    readonly put?: never;
-    readonly post?: never;
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/refresh": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Refresh an existing session
-     * @description Use credentials: include and X-CSRF-TOKEN. Coordinate refresh across tabs. Requests within 60 seconds share one new token; the session expires 30 days after its last refresh.
-     */
-    readonly post: operations["auth_refresh"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/logout": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Revoke this session
-     * @description Repeated logout with a valid refresh signature and CSRF returns 204.
-     */
-    readonly post: operations["auth_logout"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/logout-all": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Revoke all of your browser sessions */
-    readonly post: operations["auth_logout_all"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/registration-challenges": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Request a registration code
-     * @description Returns the same challenge shape for new and existing accounts. No session is created.
-     */
-    readonly post: operations["auth_registration_challenge"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/registrations": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /** Verify a registration code and create a session */
-    readonly post: operations["auth_register"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/challenges/{challenge_id}/resend": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly challenge_id: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Resend a registration or password reset code
-     * @description Requires an unexpired challenge. Replaces the code without resetting its attempt budget.
-     */
-    readonly post: operations["auth_challenge_resend"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/password-reset-challenges": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Request a password reset code
-     * @description Returns the same challenge shape for eligible and unknown phone numbers.
-     */
-    readonly post: operations["auth_password_reset_challenge"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/password-resets": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Reset a password with an OTP and revoke all sessions
-     * @description Does not sign in automatically. Registration codes cannot reset passwords.
-     */
-    readonly post: operations["auth_password_reset"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/password-changes": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Change a password and revoke all sessions
-     * @description Requires the current password and a live access session. Sign in again after success.
-     */
-    readonly post: operations["auth_password_change"];
-    readonly delete?: never;
-    readonly options?: never;
-    readonly head?: never;
-    readonly patch?: never;
-    readonly trace?: never;
-  };
-  readonly "/api/v1/auth/start": {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly get?: never;
-    readonly put?: never;
-    /**
-     * Start sign-in or registration with a phone number
-     * @description Returns password for existing or unavailable accounts. Registerable numbers receive a registration challenge and an SMS is queued. This endpoint reveals account registration state. Repeated requests consume the shared phone/IP send budget and replace the registration code.
-     */
-    readonly post: operations["auth_start"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
@@ -1695,10 +1522,10 @@ export interface paths {
       readonly path?: never;
       readonly cookie?: never;
     };
-    /** List your machine credentials without raw tokens */
+    /** List your keys, without the keys themselves */
     readonly get: operations["auth_list_api_tokens"];
     readonly put?: never;
-    /** Create a machine credential; raw token is returned only once */
+    /** Create a key for a program; it is told only once */
     readonly post: operations["auth_create_api_token"];
     readonly delete?: never;
     readonly options?: never;
@@ -1718,879 +1545,525 @@ export interface paths {
     readonly get?: never;
     readonly put?: never;
     readonly post?: never;
-    /** Revoke your token; repeat revocation is idempotent */
+    /** Revoke your key; the second time changes nothing */
     readonly delete: operations["auth_revoke_api_token"];
     readonly options?: never;
     readonly head?: never;
-    /** Update an active token's name or daily/monthly spend limits without revoking it */
+    /** Change the name or the limits of a key that still works */
     readonly patch: operations["auth_update_api_token"];
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/challenges/{challenge_id}/resend": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly challenge_id: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Send another code
+     * @description The code before ends. Wrong attempts still count.
+     */
+    readonly post: operations["auth_challenge_resend"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/csrf": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Get the CSRF value again after a page was loaded again */
+    readonly get: operations["auth_csrf"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/login": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Sign in with a phone number and password
+     * @description The refresh token comes in a cookie that a script cannot read. The answer to a wrong password and to an unknown number is the same.
+     */
+    readonly post: operations["auth_login"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/logout": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Sign out on this device; the second time changes nothing */
+    readonly post: operations["auth_logout"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/logout-all": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Sign out on every device */
+    readonly post: operations["auth_logout_all"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/password-changes": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Change your password
+     * @description Needs the current one. Signs you out everywhere and ends your API tokens.
+     */
+    readonly post: operations["auth_password_change"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/password-reset-challenges": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Send a code for a new password
+     * @description The answer is the same for a number without an account, which gets no code.
+     */
+    readonly post: operations["auth_password_reset_challenge"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/password-resets": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Set a new password with a code
+     * @description Signs the user out everywhere and ends their API tokens. They sign in with the new password.
+     */
+    readonly post: operations["auth_password_reset"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/refresh": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Get a new access token
+     * @description Send the cookies (`credentials: include`) and X-CSRF-TOKEN. Requests within a minute share one new refresh token. The session ends 30 days after its last refresh.
+     */
+    readonly post: operations["auth_refresh"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/registration-challenges": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Send a code for the registration
+     * @description The answer is the same for a number that has an account, which gets no code.
+     */
+    readonly post: operations["auth_registration_challenge"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/registrations": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Make an account with a code
+     * @description Signs the user in, as POST /auth/login does.
+     */
+    readonly post: operations["auth_register"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/v1/auth/start": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Start with a phone number
+     * @description Tells whether to ask for a password or to register. Sends a code for a number that may register, which ends the one before.
+     */
+    readonly post: operations["auth_start"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
     readonly trace?: never;
   };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    /** ActivateUserSubscriptionRequest */
-    readonly ActivateUserSubscriptionRequest: {
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /**
-       * Plan Uuid
-       * Format: uuid
-       */
+    readonly ActivateInputBody: {
+      /** Format: uuid */
       readonly plan_uuid: string;
-    };
-    /**
-     * AdminCaptionPresetResponse
-     * @description A preset as the admin lists it: one the template cannot read is still listed, so that it can be deleted.
-     */
-    readonly AdminCaptionPresetResponse: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /** Name */
-      readonly name: string;
-      /** @description Null when the stored look is not a valid template; such a preset can only be deleted. */
-      readonly config: components["schemas"]["CaptionTemplate-Output"] | null;
-      /** Schema Version */
-      readonly schema_version: number;
-      /** Is Active */
-      readonly is_active: boolean;
-      /** Sort Order */
-      readonly sort_order: number;
-      /** Source Preset Uuid */
-      readonly source_preset_uuid: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      readonly updated_at: string;
-    };
-    /** AdminIdentityResponse */
-    readonly AdminIdentityResponse: {
-      /**
-       * User Uuid
-       * Format: uuid
-       */
+      /** Format: uuid */
       readonly user_uuid: string;
-      /** Scopes */
-      readonly scopes: readonly string[];
     };
-    /** AdminPage */
-    readonly AdminPage_AdminReportBucket_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["AdminReportBucket"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_AuditRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["AuditRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_FilesRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["FilesRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_GenerationDetail_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["GenerationDetail"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_MessageRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["MessageRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_ModelsRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["ModelsRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_PaymentsRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["PaymentsRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_PlansRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["PlansRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_ProvidersRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["ProvidersRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_SessionsRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["SessionsRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_SubscriptionOperationRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["SubscriptionOperationRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_SubscriptionsRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["SubscriptionsRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_TasksRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["TasksRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_TokensRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["TokensRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_TransactionsRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["TransactionsRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_UsersRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["UsersRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminPage */
-    readonly AdminPage_WalletsRow_: {
-      /** Items */
-      readonly items: readonly components["schemas"]["WalletsRow"][];
-      /** Total Count */
-      readonly total_count: number;
-      /** Offset */
-      readonly offset: number;
-      /** Limit */
-      readonly limit: number;
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminReasonRequest */
-    readonly AdminReasonRequest: {
-      /** Reason */
-      readonly reason: string;
-    };
-    /** AdminReportBucket */
-    readonly AdminReportBucket: {
-      /** Key */
-      readonly key: string;
-      /** Count */
-      readonly count: number;
-      /**
-       * Amount Usdmicro
-       * @default 0
-       */
-      readonly amount_usdmicro: number;
-      /**
-       * Amount Irr
-       * @default 0
-       */
-      readonly amount_irr: number;
-      /**
-       * Bytes
-       * @default 0
-       */
-      readonly bytes: number;
-    };
-    /** AdminSessionListResponse */
-    readonly AdminSessionListResponse: {
-      /** Items */
-      readonly items: readonly components["schemas"]["AdminSessionResponse"][];
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** AdminSessionResponse */
-    readonly AdminSessionResponse: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
+    readonly AdminFileBody: {
+      readonly content_type: string;
+      /** Format: date-time */
       readonly created_at: string;
-      /**
-       * Expires At
-       * Format: date-time
-       */
-      readonly expires_at: string;
-      /** Revoked At */
-      readonly revoked_at: string | null;
-    };
-    /**
-     * AdminSort
-     * @enum {string}
-     */
-    readonly AdminSort: "-created_at" | "created_at";
-    /** AdminTopupPolicyResponse */
-    readonly AdminTopupPolicyResponse: {
-      /** Min Amount Usdmicro */
-      readonly min_amount_usdmicro: number;
-      /** Max Amount Usdmicro */
-      readonly max_amount_usdmicro: number;
-      /** Tiers */
-      readonly tiers: readonly components["schemas"]["TopupTierSchema"][];
-      /** Profit Percent */
-      readonly profit_percent: number;
-    };
-    /**
-     * AiRegistryModeDefinition
-     * @description A mode a model offers.
-     */
-    readonly AiRegistryModeDefinition: {
-      /** Value */
-      readonly value: string;
-    };
-    /** AiRegistryModelCreateRequest */
-    readonly AiRegistryModelCreateRequest: {
-      readonly model_owner: components["schemas"]["AiRegistryModelOwnerEnum"];
-      /** Name */
-      readonly name: string;
-      /** Display Name */
-      readonly display_name?: string | null;
-      /** Description */
-      readonly description?: string | null;
-      /** Icon Url */
-      readonly icon_url?: string | null;
-      /** Modes Supported */
-      readonly modes_supported?: {
-        readonly [
-          key: string
-        ]: components["schemas"]["AiRegistryModeDefinition"];
-      };
-      /** Canonical Ui Schema */
-      readonly canonical_ui_schema?: {
-        readonly [key: string]: unknown;
-      };
-      /** Tags */
-      readonly tags?: readonly string[];
-      /** Supported Inputs */
-      readonly supported_inputs?: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-      /** Supported Outputs */
-      readonly supported_outputs?: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-      /**
-       * Is Active
-       * @default true
-       */
-      readonly is_active: boolean;
-      /** Meta */
-      readonly meta?: {
-        readonly [key: string]: unknown;
-      };
-    };
-    /** AiRegistryModelDetail */
-    readonly AiRegistryModelDetail: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      readonly model_owner: components["schemas"]["AiRegistryModelOwnerEnum"];
-      /** Name */
-      readonly name: string;
-      /** Display Name */
-      readonly display_name: string | null;
-      /** Description */
-      readonly description: string | null;
-      /** Icon Url */
-      readonly icon_url: string | null;
-      /** Modes Supported */
-      readonly modes_supported: {
-        readonly [
-          key: string
-        ]: components["schemas"]["AiRegistryModeDefinition"];
-      };
-      /** Canonical Ui Schema */
-      readonly canonical_ui_schema: {
-        readonly [key: string]: unknown;
-      };
-      /** Tags */
-      readonly tags: readonly string[];
-      /** Supported Inputs */
-      readonly supported_inputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-      /** Supported Outputs */
-      readonly supported_outputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-      /** Min Cost */
-      readonly min_cost?: number | null;
-      /** Max Cost */
-      readonly max_cost?: number | null;
-      /** Is Active */
-      readonly is_active: boolean;
-      /**
-       * Display Order
-       * @default 0
-       */
-      readonly display_order: number;
-      /** Meta */
+      /** Format: date-time */
+      readonly expire_at: string;
+      readonly file_name: string;
+      /** Format: int64 */
+      readonly file_size: number;
+      readonly is_public: boolean;
       readonly meta: {
         readonly [key: string]: unknown;
       };
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
+      /** Format: date-time */
       readonly updated_at: string;
-      /** Provider Links */
-      readonly provider_links?: readonly components["schemas"]["AiRegistryModelProviderLinkDetail"][];
+      /** Format: int32 */
+      readonly user_id: number;
+      /** Format: uuid */
+      readonly uuid: string;
     };
-    /** AiRegistryModelOrderRequest */
-    readonly AiRegistryModelOrderRequest: {
-      /** Ai Model Uuids */
-      readonly ai_model_uuids: readonly string[];
+    readonly AdminFilesAnswerBody: {
+      readonly files: readonly components["schemas"]["AdminFileBody"][];
     };
-    /**
-     * AiRegistryModelOwnerEnum
-     * @enum {string}
-     */
-    readonly AiRegistryModelOwnerEnum:
-      | "ALIBABA"
-      | "OPEN_AI"
-      | "GOOGLE"
-      | "BLACK_FOREST_LABS"
-      | "K_LING_AI"
-      | "BRIA"
-      | "BYTE_DANCE"
-      | "HEYGEN"
-      | "IMAGINE_ART"
-      | "LIGHT_TICKS"
-      | "MID_JOURNEY"
-      | "META"
-      | "MINI_MAX"
-      | "PIX_VERSE"
-      | "PRUNA_AI"
-      | "RUNWAY"
-      | "SOURCE_FUL"
-      | "VIDU"
-      | "IDEOGRAM"
-      | "X_AI"
-      | "ANTHROPIC"
-      | "DEEP_SEEK";
-    /** AiRegistryModelProviderLinkCreateRequest */
-    readonly AiRegistryModelProviderLinkCreateRequest: {
-      /**
-       * Ai Provider Uuid
-       * Format: uuid
-       */
-      readonly ai_provider_uuid: string;
-      /**
-       * Priority
-       * @default 10
-       */
-      readonly priority: number;
-      /**
-       * Is Active
-       * @default true
-       */
-      readonly is_active: boolean;
-      /** Modes */
-      readonly modes?: {
-        readonly [key: string]: unknown;
-      };
-      /** Workflow Modes */
-      readonly workflow_modes?: readonly string[];
+    readonly AdminIdentityAnswerBody: {
+      readonly scopes: readonly string[];
+      /** Format: uuid */
+      readonly user_uuid: string;
     };
-    /** AiRegistryModelProviderLinkDetail */
-    readonly AiRegistryModelProviderLinkDetail: {
-      /** Ai Provider Id */
-      readonly ai_provider_id: number | null;
-      /** Ai Model Id */
+    readonly AdminLink: {
+      /** Format: int32 */
       readonly ai_model_id: number | null;
-      /** Provider Uuid */
-      readonly provider_uuid?: string | null;
-      /** Priority */
-      readonly priority: number;
-      /** Is Active */
+      /** Format: int32 */
+      readonly ai_provider_id: number | null;
       readonly is_active: boolean;
-      /** Modes */
+      /** @description The settings of each mode; _shared has those of all */
       readonly modes: {
         readonly [key: string]: unknown;
       };
-      /** Workflow Modes */
-      readonly workflow_modes?: readonly string[];
+      /**
+       * Format: int32
+       * @description The highest is preferred
+       */
+      readonly priority: number;
+      /** Format: uuid */
+      readonly provider_uuid: string | null;
+      /** @description The modes that are switched on */
+      readonly workflow_modes: readonly string[];
     };
-    /** AiRegistryModelProviderLinkUpdateRequest */
-    readonly AiRegistryModelProviderLinkUpdateRequest: {
-      /** Priority */
-      readonly priority?: number | null;
-      /** Is Active */
-      readonly is_active?: boolean | null;
-      /** Modes */
-      readonly modes?: {
-        readonly [key: string]: unknown;
-      } | null;
-      /** Workflow Modes */
-      readonly workflow_modes?: readonly string[] | null;
-    };
-    /** AiRegistryModelProviderOrderRequest */
-    readonly AiRegistryModelProviderOrderRequest: {
-      /** Ai Provider Uuids */
-      readonly ai_provider_uuids: readonly string[];
-    };
-    /**
-     * AiRegistryModelSupportedTypesEnum
-     * @enum {string}
-     */
-    readonly AiRegistryModelSupportedTypesEnum:
-      | "TEXT"
-      | "IMAGE"
-      | "AUDIO"
-      | "VIDEO";
-    /** AiRegistryModelUpdateRequest */
-    readonly AiRegistryModelUpdateRequest: {
-      readonly model_owner?:
-        | components["schemas"]["AiRegistryModelOwnerEnum"]
-        | null;
-      /** Name */
-      readonly name?: string | null;
-      /** Display Name */
-      readonly display_name?: string | null;
-      /** Description */
-      readonly description?: string | null;
-      /** Icon Url */
-      readonly icon_url?: string | null;
-      /** Modes Supported */
-      readonly modes_supported?: {
-        readonly [
-          key: string
-        ]: components["schemas"]["AiRegistryModeDefinition"];
-      } | null;
-      /** Canonical Ui Schema */
-      readonly canonical_ui_schema?: {
-        readonly [key: string]: unknown;
-      } | null;
-      /** Tags */
-      readonly tags?: readonly string[] | null;
-      /** Supported Inputs */
-      readonly supported_inputs?:
-        | readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][]
-        | null;
-      /** Supported Outputs */
-      readonly supported_outputs?:
-        | readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][]
-        | null;
-      /** Is Active */
-      readonly is_active?: boolean | null;
-      /** Meta */
-      readonly meta?: {
-        readonly [key: string]: unknown;
-      } | null;
-    };
-    /** AiRegistryProviderCreateRequest */
-    readonly AiRegistryProviderCreateRequest: {
-      readonly name: components["schemas"]["AiRegistryProviderNameEnum"];
-      /** Display Name */
-      readonly display_name?: string | null;
-      /** Base Api Url */
-      readonly base_api_url?: string | null;
-      /** Api Keys */
-      readonly api_keys?: readonly components["schemas"]["AiRegistryProviderKeyRequest"][];
-      /** Rate Limit Per Min */
-      readonly rate_limit_per_min?: number | null;
-      /** Cost To Usdmicro */
-      readonly cost_to_usdmicro?: number | null;
-      /** Meta */
-      readonly meta?: {
+    readonly AdminModel: {
+      readonly canonical_ui_schema: {
         readonly [key: string]: unknown;
       };
-    };
-    /** AiRegistryProviderDetail */
-    readonly AiRegistryProviderDetail: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      readonly name: components["schemas"]["AiRegistryProviderNameEnum"];
-      /** Display Name */
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly description: string | null;
       readonly display_name: string | null;
-      /** Base Api Url */
-      readonly base_api_url: string | null;
-      /** Rate Limit Per Min */
-      readonly rate_limit_per_min: number | null;
-      /** Cost To Usdmicro */
-      readonly cost_to_usdmicro?: number | null;
-      readonly unavailable_reason?:
-        | components["schemas"]["AiRegistryProviderUnavailableReasonEnum"]
-        | null;
       /**
-       * Has Api Key
-       * @default false
+       * Format: int32
+       * @description Its place in the catalog; the lowest comes first
        */
-      readonly has_api_key: boolean;
-      /** Api Keys */
-      readonly api_keys?: readonly components["schemas"]["AiRegistryProviderKeyDetail"][];
-      /** Meta */
+      readonly display_order: number;
+      readonly icon_url: string | null;
+      readonly is_active: boolean;
+      /**
+       * Format: int64
+       * @description In micro-dollars; null when nothing has a price
+       */
+      readonly max_cost: number | null;
       readonly meta: {
         readonly [key: string]: unknown;
       };
       /**
-       * Created At
-       * Format: date-time
+       * Format: int64
+       * @description In micro-dollars; null when nothing has a price
        */
-      readonly created_at: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
+      readonly min_cost: number | null;
+      readonly model_owner: string;
+      readonly modes_supported: {
+        readonly [key: string]: components["schemas"]["ModeDefinition"];
+      };
+      readonly name: string;
+      readonly provider_links: readonly components["schemas"]["AdminLink"][];
+      readonly supported_inputs: readonly (
+        | "TEXT"
+        | "IMAGE"
+        | "AUDIO"
+        | "VIDEO"
+      )[];
+      readonly supported_outputs: readonly (
+        | "TEXT"
+        | "IMAGE"
+        | "AUDIO"
+        | "VIDEO"
+      )[];
+      readonly tags: readonly string[];
+      /** Format: date-time */
       readonly updated_at: string;
-    };
-    /**
-     * AiRegistryProviderKeyDetail
-     * @description A key as an admin sees it: never its value.
-     */
-    readonly AiRegistryProviderKeyDetail: {
-      /**
-       * Id
-       * Format: uuid
-       */
-      readonly id: string;
-      /** Label */
-      readonly label: string | null;
-      readonly unavailable_reason?:
-        | components["schemas"]["AiRegistryProviderUnavailableReasonEnum"]
-        | null;
-    };
-    /**
-     * AiRegistryProviderKeyRequest
-     * @description An existing key by `id` (its value is kept unless `api_key` is sent), or a new one with its value.
-     */
-    readonly AiRegistryProviderKeyRequest: {
-      /** Id */
-      readonly id?: string | null;
-      /** Label */
-      readonly label?: string | null;
-      /** Api Key */
-      readonly api_key?: string | null;
-    };
-    /**
-     * AiRegistryProviderNameEnum
-     * @enum {string}
-     */
-    readonly AiRegistryProviderNameEnum:
-      | "RUNWARE"
-      | "AIMLAPI"
-      | "KIE"
-      | "OPENAI"
-      | "GOOGLE"
-      | "OPENROUTER";
-    /**
-     * AiRegistryProviderUnavailableReasonEnum
-     * @description Why routing skips a provider for new requests until it is cleared.
-     * @enum {string}
-     */
-    readonly AiRegistryProviderUnavailableReasonEnum:
-      | "OUT_OF_CREDIT"
-      | "AUTH_FAILED";
-    /** AiRegistryProviderUpdateRequest */
-    readonly AiRegistryProviderUpdateRequest: {
-      /** Display Name */
-      readonly display_name?: string | null;
-      /** Base Api Url */
-      readonly base_api_url?: string | null;
-      /** Api Keys */
-      readonly api_keys?:
-        | readonly components["schemas"]["AiRegistryProviderKeyRequest"][]
-        | null;
-      /** Rate Limit Per Min */
-      readonly rate_limit_per_min?: number | null;
-      /** Cost To Usdmicro */
-      readonly cost_to_usdmicro?: number | null;
-      readonly unavailable_reason?:
-        | components["schemas"]["AiRegistryProviderUnavailableReasonEnum"]
-        | null;
-      /** Meta */
-      readonly meta?: {
-        readonly [key: string]: unknown;
-      } | null;
-    };
-    /**
-     * AiTaskMessageError
-     * @description Structured, actionable error details for client applications.
-     */
-    readonly AiTaskMessageError: {
-      /** @description High-level category of the generation failure. */
-      readonly reason: components["schemas"]["GenerationFailureReasonEnum"];
-      /**
-       * Message
-       * @description Persian localized user-facing explanation.
-       */
-      readonly message: string;
-      /**
-       * Message Key
-       * @description Translation key for client-side localization.
-       */
-      readonly message_key?: string | null;
-      /** @description Prescribed client action after this failure. */
-      readonly action: components["schemas"]["GenerationFailureActionEnum"];
-      /**
-       * Retryable
-       * @description Whether the client should allow resubmitting the request.
-       */
-      readonly retryable: boolean;
-      /**
-       * Target
-       * @description Specific target component of the failure if known (prompt, reference_image).
-       */
-      readonly target?: string | null;
-    };
-    /**
-     * AiTaskMessageResponse
-     * @description Standardized representation of a single message within an AI task conversation.
-     */
-    readonly AiTaskMessageResponse: {
-      /**
-       * Uuid
-       * Format: uuid
-       * @description Unique identifier of this task message.
-       */
+      /** Format: uuid */
       readonly uuid: string;
-      /**
-       * @description Role of the message creator: USER for user requests, ASSISTANT for AI outputs.
-       * @example ASSISTANT
-       */
-      readonly role: components["schemas"]["AiTaskRuleEnum"];
-      /**
-       * @description Current processing status of this message (e.g. SUCCESS, FAILED, IN_PROGRESS).
-       * @example SUCCESS
-       */
-      readonly task_status?:
-        | components["schemas"]["AiTaskMessageStatusEnum"]
-        | null;
-      /**
-       * Message
-       * @description Text content, normalized prompt, or error explanation associated with this message.
-       */
-      readonly message?: string | null;
-      /**
-       * Ai Model Uuid
-       * @description UUID of the AI model executed for this message, if applicable.
-       */
-      readonly ai_model_uuid?: string | null;
-      /**
-       * Ai Model Config
-       * @description Model parameters used and internal output registry.
-       */
-      readonly ai_model_config?: {
-        readonly [key: string]: unknown;
-      };
-      /**
-       * Under Review
-       * @description The generation stopped for a support review while still PENDING or IN_PROGRESS. It is not generating; support will finish or fail it, and nothing is charged before that. Keep polling: the status moves on once support acts.
-       * @default false
-       */
-      readonly under_review: boolean;
-      /** @description Structured error details when the message failed, parsed from internal config. */
-      readonly error: components["schemas"]["AiTaskMessageError"] | null;
-      /**
-       * Metadata
-       * @description Non-sensitive generation metadata (seed, dimensions) if returned by the provider.
-       */
-      readonly metadata: {
-        readonly [key: string]: unknown;
-      };
-      /**
-       * Output File Uuids
-       * @description Strongly-typed list of generated output file UUIDs extracted from generation results.
-       */
-      readonly output_file_uuids: readonly string[];
     };
-    /**
-     * AiTaskMessageStatusEnum
-     * @enum {string}
-     */
-    readonly AiTaskMessageStatusEnum:
-      | "PENDING"
-      | "IN_PROGRESS"
-      | "SUCCESS"
-      | "FAILED";
-    /**
-     * AiTaskRuleEnum
-     * @enum {string}
-     */
-    readonly AiTaskRuleEnum:
-      | "SYSTEM"
-      | "USER"
-      | "ASSISTANT"
-      | "TOOL"
-      | "FUNCTION"
-      | "INLINE";
-    /**
-     * AiTaskTypeEnum
-     * @enum {string}
-     */
-    readonly AiTaskTypeEnum: "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
-    /** Animator */
+    readonly AdminPageAuditRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["AuditRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageFileRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["FileRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageGenerationRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["GenerationRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageMessageRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["MessageRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageModelRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["ModelRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageOperationRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["OperationRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPagePaymentRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["PaymentRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageProviderRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["ProviderRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageReportBucket: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["ReportBucket"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageSessionRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["SessionRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageSubscriptionRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["SubscriptionRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageTaskRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["TaskRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageTokenRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["TokenRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageTransactionRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["TransactionRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageUserRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["UserRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly AdminPageWalletRow: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["WalletRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
     readonly Animator: {
-      readonly select: components["schemas"]["Selector"];
-      /**
-       * Trigger
-       * @enum {string}
-       */
-      readonly trigger: "enter" | "exit" | "active" | "loop";
-      /**
-       * From
-       * @enum {string}
-       */
-      readonly from: "page" | "word";
-      /** Durationms */
-      readonly durationMs: number;
-      /** Delayms */
+      /** @enum {string} */
+      readonly after: "revert" | "keep";
+      /** Format: double */
       readonly delayMs: number;
-      /** Staggerms */
-      readonly staggerMs: number;
-      /**
-       * Ease
-       * @enum {string}
-       */
+      /** Format: double */
+      readonly durationMs: number;
+      /** @enum {string} */
       readonly ease:
         | "linear"
         | "power2.out"
@@ -2601,431 +2074,116 @@ export interface components {
         | "elastic.out"
         | "expo.out"
         | "sine.inOut";
-      /**
-       * Props
-       * @description Each is [from, to]. Opacity, scale, scaleX, scaleY and reveal multiply; x and y (in font sizes), rotate and skewX (degrees), blur (px) and glow add; tint (0 to 1) mixes the text colour toward `tint`.
-       */
-      readonly props: {
-        readonly [key: string]: readonly [number, number];
-      };
+      /** @enum {string} */
+      readonly from: "page" | "word";
       readonly jitter: components["schemas"]["Jitter"];
-      /**
-       * Tint
-       * @description The colour `tint` mixes toward and the colour of `glow`.
-       */
-      readonly tint: string;
-      /** Seed */
-      readonly seed: number;
-      /**
-       * After
-       * @enum {string}
-       */
-      readonly after: "revert" | "keep";
-      /** Periodms */
+      /** Format: double */
       readonly periodMs: number;
+      /** @description Each is [from, to]. opacity, scale, scaleX, scaleY and reveal multiply; x and y (in font sizes), rotate and skewX (degrees), blur (px) and glow add; tint (0 to 1) mixes the colour of the text toward tint. */
+      readonly props: {
+        readonly [key: string]: readonly number[] | null;
+      };
+      /** Format: int32 */
+      readonly seed: number;
+      readonly select: components["schemas"]["Selector"];
+      /** Format: double */
+      readonly staggerMs: number;
+      /** @description The colour that the property tint mixes toward, and that of glow */
+      readonly tint: string;
+      /** @enum {string} */
+      readonly trigger: "enter" | "exit" | "active" | "loop";
     };
-    /**
-     * ApplicationErrorCode
-     * @enum {integer}
-     */
-    readonly ApplicationErrorCode:
-      | 900
-      | 901
-      | 902
-      | 999
-      | 1000
-      | 1100
-      | 1103
-      | 1104
-      | 1106
-      | 1107
-      | 1108
-      | 1109
-      | 1200
-      | 1201
-      | 1202
-      | 1203
-      | 1204
-      | 1205
-      | 1206
-      | 1300
-      | 1301
-      | 1302
-      | 1303
-      | 1304
-      | 1305
-      | 1306
-      | 1307
-      | 1308
-      | 1309
-      | 1310
-      | 1400
-      | 1401
-      | 1402
-      | 1500
-      | 1501
-      | 1502
-      | 1503
-      | 1504
-      | 1505
-      | 1506
-      | 1507
-      | 1600
-      | 1601
-      | 1602
-      | 1603
-      | 1604
-      | 1605
-      | 1700
-      | 1701
-      | 1702
-      | 1800
-      | 1801
-      | 1802
-      | 1803
-      | 1804
-      | 1805
-      | 1806
-      | 1807
-      | 1808
-      | 1810
-      | 1811
-      | 1812
-      | 1813
-      | 1814
-      | 1815
-      | 1816
-      | 1900
-      | 1901
-      | 1904
-      | 1906
-      | 1907
-      | 1908
-      | 1909
-      | 1910
-      | 1911
-      | 1912
-      | 1913
-      | 1914
-      | 1915
-      | 1916;
-    /** ApplicationErrorResponse */
-    readonly ApplicationErrorResponse: {
-      /**
-       * Detail
-       * @description Translated error message or validation details.
-       */
-      readonly detail: unknown;
-      /** @description Stable application status code for frontend handling. */
-      readonly status_code: components["schemas"]["ApplicationErrorCode"];
-      /**
-       * Request Id
-       * @description Correlation id for tracing the request.
-       */
-      readonly request_id?: string | null;
-      /**
-       * Retry After
-       * @description Seconds until a rate-limited request can retry.
-       */
-      readonly retry_after?: number | null;
-      /**
-       * Required Scopes
-       * @description Subscription scopes required to perform the operation.
-       */
-      readonly required_scopes?: readonly string[] | null;
-      /**
-       * Required Kind
-       * @description Subscription kind (core or caption) the user has to buy to perform the operation.
-       */
-      readonly required_kind?: string | null;
+    readonly ArrangeModelsInputBody: {
+      /** @description Each once, the first to show first */
+      readonly ai_model_uuids: readonly string[];
     };
-    /** AuditRow */
-    readonly AuditRow: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * Actor Uuid
-       * Format: uuid
-       */
-      readonly actor_uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Action */
-      readonly action: string;
-      /** Resource Uuid */
-      readonly resource_uuid: string | null;
-      /** Reason */
-      readonly reason: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-    };
-    /** Base */
-    readonly Base: {
-      readonly font: components["schemas"]["Font"];
-      readonly text: components["schemas"]["Text"];
-      readonly fill: components["schemas"]["Fill"];
-      readonly stroke: components["schemas"]["Stroke"];
-      readonly shadow: components["schemas"]["Shadow"];
-    };
-    /** Box */
-    readonly Box: {
-      /** Enabled */
-      readonly enabled: boolean;
-      /** Color */
-      readonly color: string;
-      /** Opacity */
-      readonly opacity: number;
-      /** Padding */
-      readonly padding: number;
-      /** Radius */
-      readonly radius: number;
-    };
-    /** CaptionPresetListResponse */
-    readonly CaptionPresetListResponse: {
-      /** Items */
-      readonly items: readonly components["schemas"]["AdminCaptionPresetResponse"][];
-    };
-    /** CaptionPresetOrderRequest */
-    readonly CaptionPresetOrderRequest: {
-      /**
-       * Preset Uuids
-       * @description Presets to show first, in this order; each at most once.
-       */
+    readonly ArrangeRequest: {
+      /** @description Those to show first, in this order, each once */
       readonly preset_uuids: readonly string[];
     };
-    /** CaptionPresetResponse */
-    readonly CaptionPresetResponse: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
+    readonly AuditRow: {
+      readonly action: string;
+      /** Format: uuid */
+      readonly actor_uuid: string;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly reason: string | null;
+      /** Format: uuid */
+      readonly resource_uuid: string | null;
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
       readonly uuid: string;
-      /** Name */
-      readonly name: string;
-      readonly config: components["schemas"]["CaptionTemplate-Output"];
-      /** Schema Version */
-      readonly schema_version: number;
-      /** Is Active */
-      readonly is_active: boolean;
-      /** Sort Order */
-      readonly sort_order: number;
-      /** Source Preset Uuid */
-      readonly source_preset_uuid: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
+    };
+    readonly Base: {
+      readonly fill: components["schemas"]["Fill"];
+      readonly font: components["schemas"]["Font"];
+      readonly shadow: components["schemas"]["Shadow"];
+      readonly stroke: components["schemas"]["Stroke"];
+      readonly text: components["schemas"]["Letter"];
+    };
+    readonly Box: {
+      readonly color: string;
+      readonly enabled: boolean;
+      /** Format: double */
+      readonly opacity: number;
+      /** Format: double */
+      readonly padding: number;
+      /** Format: double */
+      readonly radius: number;
+    };
+    readonly Coded: {
+      readonly code: string;
+      /** @description The code, or one that says more */
+      readonly detail: string;
+    };
+    readonly CreditAnswerBody: {
+      /** Format: int64 */
+      readonly amount_usdmicro: number;
+      /** Format: date-time */
       readonly created_at: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      readonly updated_at: string;
-    };
-    /** CaptionTemplate */
-    readonly "CaptionTemplate-Input": {
-      /**
-       * Version
-       * @constant
-       */
-      readonly version: 1;
-      /**
-       * Requires
-       * @description Drawing capabilities a client must have to show this template as designed. Recorded now; a client that lacks one is not yet asked to degrade.
-       */
-      readonly requires: readonly string[];
-      readonly base: components["schemas"]["Base"];
-      readonly layout: components["schemas"]["Layout"];
-      readonly box: components["schemas"]["Box"];
-      readonly states: components["schemas"]["States-Input"];
-      /** Roles */
-      readonly roles: {
-        readonly [key: string]: components["schemas"]["RoleStyle-Input"];
-      };
-      /** Rolerules */
-      readonly roleRules: readonly components["schemas"]["RoleRule"][];
-      /** Animators */
-      readonly animators: readonly components["schemas"]["Animator"][];
-      /** Decorations */
-      readonly decorations: readonly components["schemas"]["Decoration"][];
-      readonly emoji: components["schemas"]["Emoji"];
-    };
-    /** CaptionTemplate */
-    readonly "CaptionTemplate-Output": {
-      /**
-       * Version
-       * @constant
-       */
-      readonly version: 1;
-      /**
-       * Requires
-       * @description Drawing capabilities a client must have to show this template as designed. Recorded now; a client that lacks one is not yet asked to degrade.
-       */
-      readonly requires: readonly string[];
-      readonly base: components["schemas"]["Base"];
-      readonly layout: components["schemas"]["Layout"];
-      readonly box: components["schemas"]["Box"];
-      readonly states: components["schemas"]["States-Output"];
-      /** Roles */
-      readonly roles: {
-        readonly [key: string]: components["schemas"]["RoleStyle-Output"];
-      };
-      /** Rolerules */
-      readonly roleRules: readonly components["schemas"]["RoleRule"][];
-      /** Animators */
-      readonly animators: readonly components["schemas"]["Animator"][];
-      /** Decorations */
-      readonly decorations: readonly components["schemas"]["Decoration"][];
-      readonly emoji: components["schemas"]["Emoji"];
-    };
-    /** ChargeWalletRequest */
-    readonly ChargeWalletRequest: {
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Amount Usdmicro */
-      readonly amount_usdmicro: number;
-      /** Meta */
-      readonly meta?: {
-        readonly [key: string]: unknown;
-      };
-    };
-    /**
-     * CreateSubscriptionPlanRequest
-     * @description Request payload for creating a subscription plan.
-     */
-    readonly CreateSubscriptionPlanRequest: {
-      /**
-       * @description The product the plan is for. It is fixed when the plan is created.
-       * @default core
-       */
-      readonly kind: components["schemas"]["SubscriptionKind"];
-      /** Name */
-      readonly name: string;
-      /** Display Name */
-      readonly display_name?: string | null;
-      /** Description */
-      readonly description?: string | null;
-      /** Scopes */
-      readonly scopes?: readonly string[];
-      /** Allowed Models */
-      readonly allowed_models?: readonly string[];
-      /** Base Price Usdmicro */
-      readonly base_price_usdmicro: number;
-      /** Discounted Price Usdmicro */
-      readonly discounted_price_usdmicro: number;
-      /**
-       * Duration Days
-       * @default 30
-       */
-      readonly duration_days: number;
-      /** Balance Gift Amount Usdmicro */
-      readonly balance_gift_amount_usdmicro?: number | null;
-      readonly settings?: components["schemas"]["PlanSettings"];
-      /** Meta */
-      readonly meta?: {
-        readonly [key: string]: unknown;
-      } | null;
-      /**
-       * Is Active
-       * @default true
-       */
-      readonly is_active: boolean;
-      /**
-       * Is Recommended
-       * @default false
-       */
-      readonly is_recommended: boolean;
-      /**
-       * Is Default
-       * @default false
-       */
-      readonly is_default: boolean;
-    };
-    /** CreateWalletTransactionResponse */
-    readonly CreateWalletTransactionResponse: {
-      /**
-       * Wallet Uuid
-       * Format: uuid
-       */
-      readonly wallet_uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Amount Usdmicro */
-      readonly amount_usdmicro: number;
-      /** Old Balance Usdmicro */
-      readonly old_balance_usdmicro: number;
-      /** New Balance Usdmicro */
+      readonly meta: unknown;
+      /** Format: int64 */
       readonly new_balance_usdmicro: number;
-      /**
-       * Transaction Uuid
-       * Format: uuid
-       */
+      /** Format: int64 */
+      readonly old_balance_usdmicro: number;
+      /** Format: uuid */
+      readonly performed_by_admin_uuid: string;
+      /** Format: uuid */
       readonly transaction_uuid: string;
-      /** Meta */
-      readonly meta: {
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly wallet_uuid: string;
+    };
+    readonly CreditInputBody: {
+      /** Format: int64 */
+      readonly amount_usdmicro: number;
+      readonly meta?: {
         readonly [key: string]: unknown;
       };
-      /** Performed By Admin Uuid */
-      readonly performed_by_admin_uuid: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      readonly updated_at: string;
-    };
-    /** CurrencyExchangeRateRefreshResponse */
-    readonly CurrencyExchangeRateRefreshResponse: {
-      readonly from_currency: components["schemas"]["CurrencyUnitEnum"];
-      readonly to_currency: components["schemas"]["CurrencyUnitEnum"];
-      /** Value */
-      readonly value: string;
-      /**
-       * Date
-       * Format: date-time
-       */
-      readonly date: string;
-    };
-    /**
-     * CurrencyUnitEnum
-     * @enum {string}
-     */
-    readonly CurrencyUnitEnum: "USD" | "IRR" | "USDMICRO";
-    /** DeactivateUserSubscriptionRequest */
-    readonly DeactivateUserSubscriptionRequest: {
-      /**
-       * User Uuid
-       * Format: uuid
-       */
+      /** Format: uuid */
       readonly user_uuid: string;
-      /** @default core */
-      readonly kind: components["schemas"]["SubscriptionKind"];
     };
-    /** Decoration */
-    readonly Decoration: {
+    readonly DeactivateInputBody: {
       /**
-       * Kind
+       * @default core
        * @enum {string}
        */
+      readonly kind: "core" | "caption";
+      /** Format: uuid */
+      readonly user_uuid: string;
+    };
+    readonly Decoration: {
+      readonly color: string;
+      /**
+       * Format: int32
+       * @description How many stars a sparkle throws
+       */
+      readonly count: number;
+      /** @enum {string} */
       readonly kind:
         | "pill"
         | "underline"
@@ -3038,1783 +2196,1688 @@ export interface components {
         | "sparkle"
         | "shine"
         | "progress";
-      readonly select: components["schemas"]["DecorationSelect"];
-      /** Color */
-      readonly color: string;
-      /**
-       * Size
-       * @description Thickness of an underline or marker, or padding of a pill.
-       */
-      readonly size: number;
-      /** Radius */
+      /** Format: double */
       readonly radius: number;
-      /**
-       * Reveal
-       * @enum {string}
-       */
+      /** @enum {string} */
       readonly reveal: "fade" | "sweep";
+      readonly select: components["schemas"]["DecorationSelect"];
       /**
-       * Count
-       * @description How many stars a `sparkle` throws.
+       * Format: double
+       * @description How thick a line is, or the padding of a pill
        */
-      readonly count: number;
-    };
-    /** DecorationSelect */
-    readonly DecorationSelect: {
-      /** Roles */
-      readonly roles: readonly string[];
-      /** States */
-      readonly states: readonly components["schemas"]["WordState"][];
-    };
-    /** Emoji */
-    readonly Emoji: {
-      /** Enabled */
-      readonly enabled: boolean;
-      /** Size */
       readonly size: number;
     };
-    /** FileManagerAdminDeleteBulkRequest */
-    readonly FileManagerAdminDeleteBulkRequest: {
-      /** File Uuids */
+    readonly DecorationSelect: {
+      readonly roles: readonly string[];
+      readonly states: readonly ("upcoming" | "active" | "spoken")[];
+    };
+    readonly DeleteInputBody: {
       readonly file_uuids: readonly string[];
     };
-    /** FileManagerAdminDeleteBulkResponse */
-    readonly FileManagerAdminDeleteBulkResponse: {
-      /** Files */
-      readonly files: readonly components["schemas"]["FileManagerAdminFileResponse"][];
-    };
-    /** FileManagerAdminFileResponse */
-    readonly FileManagerAdminFileResponse: {
-      /** User Id */
-      readonly user_id: number;
-      /** File Name */
+    readonly DescribeBody: {
       readonly file_name: string;
-      /** File Size */
-      readonly file_size: number;
-      /** Content Type */
+      /** @description Takes the place of the whole meta */
+      readonly meta?: {
+        readonly [key: string]: unknown;
+      };
+    };
+    readonly Emoji: {
+      readonly enabled: boolean;
+      /** Format: double */
+      readonly size: number;
+    };
+    readonly FailGeneration: {
+      /** @description Kept with the action */
+      readonly reason: string;
+    } & {
+      readonly [key: string]: unknown;
+    };
+    readonly FileRow: {
       readonly content_type: string;
-      /**
-       * Is Public
-       * @default true
-       */
-      readonly is_public: boolean;
-      /** Meta */
-      readonly meta?: {
-        readonly [key: string]: unknown;
-      };
-      /** Created At */
-      readonly created_at?: string | null;
-      /** Updated At */
-      readonly updated_at?: string | null;
-      /** Expire At */
-      readonly expire_at?: string | null;
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-    };
-    /** FileManagerAdminUpdateFileRequest */
-    readonly FileManagerAdminUpdateFileRequest: {
-      /** File Name */
-      readonly file_name: string;
-      /** Meta */
-      readonly meta?: {
-        readonly [key: string]: unknown;
-      };
-    };
-    /** FileManagerPresignedUrlsResponse */
-    readonly FileManagerPresignedUrlsResponse: {
-      /**
-       * File Uuid
-       * Format: uuid
-       */
-      readonly file_uuid: string;
-      /** Preview Url */
-      readonly preview_url: string;
-      /** Download Url */
-      readonly download_url: string;
-      /**
-       * Expire At
-       * Format: date-time
-       */
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
       readonly expire_at: string;
-      /** File Size */
+      readonly file_name: string;
+      /** Format: int64 */
       readonly file_size: number;
-      /** Content Type */
-      readonly content_type: string;
-    };
-    /** FilesRow */
-    readonly FilesRow: {
+      readonly is_public: boolean;
       /**
-       * Uuid
        * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
+       * @description The owner
        */
       readonly user_uuid: string;
-      /** File Name */
-      readonly file_name: string;
-      /** File Size */
-      readonly file_size: number;
-      /** Content Type */
-      readonly content_type: string;
-      /** Is Public */
-      readonly is_public: boolean;
-      /** Expire At */
-      readonly expire_at: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
+      /** Format: uuid */
+      readonly uuid: string;
     };
-    /** Fill */
     readonly Fill: {
-      /** Color */
       readonly color: string;
       readonly gradient: components["schemas"]["Gradient"];
-      /**
-       * Palette
-       * @description Colours the words take in turn, when a word has none of its own.
-       */
+      /** @description The words take these in turn, when they have none of their own */
       readonly palette: readonly string[];
     };
-    /** Font */
-    readonly Font: {
-      /** Family */
-      readonly family: string;
-      /** Size */
-      readonly size: number;
-      /** Weight */
-      readonly weight: number;
-      /** Italic */
-      readonly italic: boolean;
-    };
-    /** GenerationActionRequest */
-    readonly GenerationActionRequest: {
-      /** Reason */
-      readonly reason: string;
-    };
-    /**
-     * GenerationDetail
-     * @description The workflow state of one generation, with its endpoint and the Wallet reservation it holds.
-     */
-    readonly GenerationDetail: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Model Uuid */
-      readonly model_uuid: string | null;
-      /** Model Name */
-      readonly model_name: string | null;
-      /** Provider Uuid */
-      readonly provider_uuid: string | null;
-      /** Provider Name */
-      readonly provider_name: string | null;
-      readonly status: components["schemas"]["GenerationStatusEnum"];
-      readonly review_reason:
-        | components["schemas"]["GenerationReviewReasonEnum"]
-        | null;
-      /** Last Error */
-      readonly last_error: string | null;
-      /** Attempts */
-      readonly attempts: number;
-      /** Unreadable Polls */
-      readonly unreadable_polls: number;
-      /** Next Run At */
-      readonly next_run_at: string | null;
-      /** Has External Task */
-      readonly has_external_task: boolean;
-      /** Estimated Cost Usdmicro */
-      readonly estimated_cost_usdmicro: number | null;
-      /** Actual Cost Usdmicro */
-      readonly actual_cost_usdmicro: number | null;
-      /** Reservation Status */
-      readonly reservation_status: string | null;
-      /** Reserved Usdmicro */
-      readonly reserved_usdmicro: number | null;
-      /** Release Reason */
-      readonly release_reason: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      readonly updated_at: string;
-    };
-    /** GenerationExternalTaskRequest */
-    readonly GenerationExternalTaskRequest: {
-      /** Reason */
-      readonly reason: string;
-      /** External Task Id */
+    readonly FindGenerationTask: {
+      /** @description What the provider calls the task */
       readonly external_task_id: string;
-    };
-    /**
-     * GenerationFailureActionEnum
-     * @description What the client should offer the user after a failure.
-     * @enum {string}
-     */
-    readonly GenerationFailureActionEnum:
-      | "MODIFY_INPUT"
-      | "RETRY_LATER"
-      | "RETRY_NOW"
-      | "CONTACT_SUPPORT";
-    /**
-     * GenerationFailureReasonEnum
-     * @description Why a generation failed, as far as the user can act on it; the provider's own code is kept apart.
-     * @enum {string}
-     */
-    readonly GenerationFailureReasonEnum:
-      | "CONTENT_POLICY"
-      | "INVALID_INPUT"
-      | "RATE_LIMITED"
-      | "PROVIDER_UNAVAILABLE"
-      | "PROVIDER_TIMEOUT"
-      | "PROVIDER_OUT_OF_CREDIT"
-      | "PROVIDER_AUTH_FAILED"
-      | "PLATFORM_CONFIGURATION"
-      | "PROVIDER_FAILED"
-      | "INTERNAL"
-      | "OPERATOR";
-    /**
-     * GenerationReviewReasonEnum
-     * @enum {string}
-     */
-    readonly GenerationReviewReasonEnum:
-      | "COST_UNRESOLVED"
-      | "RESULT_UNREADABLE";
-    /** GenerationReviewResponse */
-    readonly GenerationReviewResponse: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      readonly status: components["schemas"]["GenerationStatusEnum"];
-      readonly review_reason:
-        | components["schemas"]["GenerationReviewReasonEnum"]
-        | null;
-    };
-    /** GenerationSetCostRequest */
-    readonly GenerationSetCostRequest: {
-      /** Reason */
+      /** @description Kept with the action */
       readonly reason: string;
-      /** Actual Cost Usdmicro */
-      readonly actual_cost_usdmicro: number;
+    } & {
+      readonly [key: string]: unknown;
     };
-    /**
-     * GenerationStatusEnum
-     * @enum {string}
-     */
-    readonly GenerationStatusEnum:
-      | "PENDING"
-      | "SUBMITTING"
-      | "WAITING_RESULT"
-      | "PROCESSING_OUTPUT"
-      | "COMPLETED"
-      | "FAILED"
-      | "NEEDS_REVIEW";
-    /** GetWalletTransactionsResponse */
-    readonly GetWalletTransactionsResponse: {
-      /**
-       * Wallet Uuid
-       * Format: uuid
-       */
-      readonly wallet_uuid: string;
-      /**
-       * Owner User Uuid
-       * Format: uuid
-       */
-      readonly owner_user_uuid: string;
-      /** Transactions */
-      readonly transactions: readonly components["schemas"]["WalletTransactionResponse"][];
-      /** Has Next */
-      readonly has_next: boolean;
-      /**
-       * Created At
-       * Format: date-time
-       */
+    readonly Font: {
+      readonly family: string;
+      readonly italic: boolean;
+      /** Format: double */
+      readonly size: number;
+      /** Format: int32 */
+      readonly weight: number;
+    };
+    readonly GenerationReview: {
+      /** @enum {string|null} */
+      readonly review_reason: "COST_UNRESOLVED" | "RESULT_UNREADABLE" | null;
+      /** @enum {string} */
+      readonly status:
+        | "PENDING"
+        | "SUBMITTING"
+        | "WAITING_RESULT"
+        | "PROCESSING_OUTPUT"
+        | "COMPLETED"
+        | "FAILED"
+        | "NEEDS_REVIEW";
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly GenerationRow: {
+      /** Format: int64 */
+      readonly actual_cost_usdmicro: number | null;
+      /** Format: int32 */
+      readonly attempts: number;
+      /** Format: date-time */
       readonly created_at: string;
+      /** Format: int64 */
+      readonly estimated_cost_usdmicro: number | null;
+      /** @description Whether the provider has a task for it */
+      readonly has_external_task: boolean;
+      readonly last_error: string | null;
+      readonly model_name: string | null;
+      /** Format: uuid */
+      readonly model_uuid: string | null;
+      /** Format: date-time */
+      readonly next_run_at: string;
+      readonly provider_name: string | null;
+      /** Format: uuid */
+      readonly provider_uuid: string | null;
+      readonly release_reason: string | null;
+      /** @description null when the wallet holds nothing */
+      readonly reservation_status: string | null;
+      /** Format: int64 */
+      readonly reserved_usdmicro: number | null;
       /**
-       * Updated At
-       * Format: date-time
+       * @description Only while an admin must look at it
+       * @enum {string|null}
        */
+      readonly review_reason: "COST_UNRESOLVED" | "RESULT_UNREADABLE" | null;
+      /** @enum {string} */
+      readonly status:
+        | "PENDING"
+        | "SUBMITTING"
+        | "WAITING_RESULT"
+        | "PROCESSING_OUTPUT"
+        | "COMPLETED"
+        | "FAILED"
+        | "NEEDS_REVIEW";
+      /**
+       * Format: int32
+       * @description How many answers of the provider in a row could not be read
+       */
+      readonly unreadable_polls: number;
+      /** Format: date-time */
       readonly updated_at: string;
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
     };
-    /** Gradient */
     readonly Gradient: {
-      /** Enabled */
       readonly enabled: boolean;
-      /** From */
       readonly from: string;
-      /** To */
       readonly to: string;
     };
-    /** HTTPValidationError */
-    readonly HTTPValidationError: {
-      /** Detail */
-      readonly detail?: readonly components["schemas"]["ValidationError"][];
-    };
-    /** Jitter */
-    readonly Jitter: {
-      /** Rotate */
-      readonly rotate: number;
-      /** X */
-      readonly x: number;
-      /** Y */
-      readonly y: number;
-      /** Scale */
-      readonly scale: number;
-    };
-    /** Layout */
-    readonly Layout: {
+    readonly ImportedLink: {
+      /** Format: uuid */
+      readonly ai_provider_uuid: string;
+      /** @default true */
+      readonly is_active: boolean;
+      /** @description For an LLM. Without it the prices stay as they are */
+      readonly llm_pricing?: components["schemas"]["NewPricing"] | null;
+      /** @description The settings of each mode; _shared has those of all */
+      readonly modes?: {
+        readonly [key: string]: unknown;
+      };
       /**
-       * Anchor
-       * @enum {string}
+       * Format: int32
+       * @description The highest is preferred
+       * @default 10
        */
-      readonly anchor: "top" | "middle" | "bottom";
-      /** Offset */
-      readonly offset: number;
-      /** Maxwidth */
-      readonly maxWidth: number;
-      /** Wordsperpage */
-      readonly wordsPerPage: number;
+      readonly priority: number;
+      /** @description The modes to switch on, each once */
+      readonly workflow_modes?: readonly string[];
+    };
+    readonly ImportedModel: {
+      /** Format: uuid */
+      readonly ai_model_uuid: string;
+    };
+    readonly Jitter: {
+      /** Format: double */
+      readonly rotate: number;
+      /** Format: double */
+      readonly scale: number;
+      /** Format: double */
+      readonly x: number;
+      /** Format: double */
+      readonly y: number;
+    };
+    readonly KeyBody: {
+      /** Format: uuid */
+      readonly id: string;
+      readonly label: string | null;
       /**
-       * Paging
+       * @description Why the key is skipped
+       * @enum {string|null}
+       */
+      readonly unavailable_reason: "OUT_OF_CREDIT" | "AUTH_FAILED" | null;
+    };
+    readonly Layout: {
+      /** @enum {string} */
+      readonly anchor: "top" | "middle" | "bottom";
+      /** Format: double */
+      readonly maxWidth: number;
+      /** Format: double */
+      readonly offset: number;
+      /**
+       * @description One word, one sentence, or as many whole sentences as ten words hold
        * @default auto
        * @enum {string}
        */
       readonly paging: "word" | "sentence" | "auto";
-      /** Pausems */
+      /** Format: double */
       readonly pauseMs: number;
-      /**
-       * Safezone
-       * @enum {string}
-       */
+      /** @enum {string} */
       readonly safeZone: "none" | "reels";
+      /**
+       * Format: int32
+       * @description Not used any more: see paging
+       */
+      readonly wordsPerPage: number;
     };
-    /** LinkPricingEntrySchema */
-    readonly LinkPricingEntrySchema: {
-      /** Link Id */
-      readonly link_id: number;
-      /** Ai Provider Id */
+    readonly Letter: {
+      /** @enum {string} */
+      readonly align: "center" | "left" | "right";
+      /** Format: double */
+      readonly letterSpacing: number;
+      /** Format: double */
+      readonly lineHeight: number;
+      readonly uppercase: boolean;
+    };
+    readonly LinkChange: {
+      /** @description null switches the link off */
+      readonly is_active?: boolean | null;
+      /** @description Replaces all of them */
+      readonly modes?: {
+        readonly [key: string]: unknown;
+      } | null;
+      /**
+       * Format: int32
+       * @description Not null. The highest is preferred
+       */
+      readonly priority?: number | null;
+      /** @description The modes to switch on, each once */
+      readonly workflow_modes?: readonly string[] | null;
+    };
+    readonly LinkPricing: {
+      /** Format: int32 */
       readonly ai_provider_id: number;
-      readonly pricing: components["schemas"]["LinkPricingSchema"] | null;
+      /** Format: int32 */
+      readonly link_id: number;
+      /** @description null for a link that sells no tokens */
+      readonly pricing: components["schemas"]["Pricing"] | null;
     };
-    /** LinkPricingSchema */
-    readonly LinkPricingSchema: {
-      /** Upstream Model */
-      readonly upstream_model: string;
-      readonly protocol: components["schemas"]["LlmProtocolEnum"];
-      readonly customer: components["schemas"]["TokenRatesSchema"];
-      readonly upstream: components["schemas"]["TokenRatesSchema"];
-    };
-    /** LlmErrorResponse */
-    readonly LlmErrorResponse: {
-      /** Code */
-      readonly code: string;
-      /** Detail */
-      readonly detail: string;
-    };
-    /** LlmModelUsageSchema */
-    readonly LlmModelUsageSchema: {
-      /** Model Name */
-      readonly model_name: string;
-      /** Requests */
-      readonly requests: number;
-      /** Unanswered */
-      readonly unanswered: number;
-      /** Input Tokens */
-      readonly input_tokens: number;
-      /** Output Tokens */
-      readonly output_tokens: number;
-      /** Charged Usdmicro */
-      readonly charged_usdmicro: number;
-      /** Upstream Cost Usdmicro */
-      readonly upstream_cost_usdmicro: number;
-      /** Loss Usdmicro */
-      readonly loss_usdmicro: number;
-    };
-    /**
-     * LlmProtocolEnum
-     * @description Wire format the Go gateway speaks to the upstream for one target.
-     * @enum {string}
-     */
-    readonly LlmProtocolEnum:
-      | "openai_chat"
-      | "openai_responses"
-      | "anthropic_messages";
-    /** LlmProviderUsageSchema */
-    readonly LlmProviderUsageSchema: {
-      /** Provider Name */
-      readonly provider_name: string | null;
-      /** Requests */
-      readonly requests: number;
-      /** Charged Usdmicro */
-      readonly charged_usdmicro: number;
-      /** Upstream Cost Usdmicro */
-      readonly upstream_cost_usdmicro: number;
-    };
-    /** LlmUsageReportSchema */
-    readonly LlmUsageReportSchema: {
-      /** Days */
-      readonly days: number;
-      /** Models */
-      readonly models: readonly components["schemas"]["LlmModelUsageSchema"][];
-      /** Providers */
-      readonly providers: readonly components["schemas"]["LlmProviderUsageSchema"][];
-      /** Top Users */
-      readonly top_users: readonly components["schemas"]["LlmUserUsageSchema"][];
-    };
-    /** LlmUserUsageSchema */
-    readonly LlmUserUsageSchema: {
-      /** User Id */
-      readonly user_id: number;
-      /** Requests */
-      readonly requests: number;
-      /** Charged Usdmicro */
-      readonly charged_usdmicro: number;
-    };
-    /** MessageRow */
-    readonly MessageRow: {
+    readonly LinksBody: {
+      readonly content_type: string;
+      /** @description A browser saves the file */
+      readonly download_url: string;
       /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * Task Uuid
-       * Format: uuid
-       */
-      readonly task_uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Ai Model Uuid */
-      readonly ai_model_uuid: string | null;
-      /** Task Status */
-      readonly task_status: string | null;
-      /** Role */
-      readonly role: string;
-      /** Message */
-      readonly message: string | null;
-      /**
-       * Created At
        * Format: date-time
+       * @description Until when both work
        */
-      readonly created_at: string;
+      readonly expire_at: string;
+      /** Format: int64 */
+      readonly file_size: number;
+      /** Format: uuid */
+      readonly file_uuid: string;
+      /** @description A browser shows the file */
+      readonly preview_url: string;
     };
-    /**
-     * ModelImportProviderSchema
-     * @description One provider link of the imported model, with the LLM price when it is an LLM link.
-     */
-    readonly ModelImportProviderSchema: {
+    readonly ListAnswerBody: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["PlanRow"][];
+      /** Format: int32 */
+      readonly limit: number;
+      /** Format: int64 */
+      readonly offset: number;
+      /** Format: int64 */
+      readonly total_count: number;
+    };
+    readonly MessageRow: {
+      /** Format: uuid */
+      readonly ai_model_uuid: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly message: string | null;
+      readonly role: string;
+      readonly task_status: string | null;
+      /** Format: uuid */
+      readonly task_uuid: string;
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly ModeDefinition: {
+      /** @description What an app sends to choose it */
+      readonly value: string;
+    };
+    readonly ModelChange: {
+      readonly canonical_ui_schema?: {
+        readonly [key: string]: unknown;
+      } | null;
+      readonly description?: string | null;
+      readonly display_name?: string | null;
+      readonly icon_url?: string | null;
+      /** @description null switches the model off */
+      readonly is_active?: boolean | null;
+      readonly meta?: {
+        readonly [key: string]: unknown;
+      } | null;
       /**
-       * Ai Provider Uuid
-       * Format: uuid
+       * @description Not null
+       * @enum {string|null}
        */
-      readonly ai_provider_uuid: string;
+      readonly model_owner?:
+        | "ALIBABA"
+        | "OPEN_AI"
+        | "GOOGLE"
+        | "BLACK_FOREST_LABS"
+        | "K_LING_AI"
+        | "BRIA"
+        | "BYTE_DANCE"
+        | "HEYGEN"
+        | "IMAGINE_ART"
+        | "LIGHT_TICKS"
+        | "MID_JOURNEY"
+        | "META"
+        | "MINI_MAX"
+        | "PIX_VERSE"
+        | "PRUNA_AI"
+        | "RUNWAY"
+        | "SOURCE_FUL"
+        | "VIDU"
+        | "IDEOGRAM"
+        | "X_AI"
+        | "ANTHROPIC"
+        | "DEEP_SEEK"
+        | null;
       /**
-       * Priority
-       * @default 10
+       * @deprecated
+       * @description The old name of modes_supported
        */
-      readonly priority: number;
+      readonly modes?: {
+        readonly [key: string]: components["schemas"]["ModeDefinition"];
+      } | null;
+      /** @description Replaces all of them */
+      readonly modes_supported?: {
+        readonly [key: string]: components["schemas"]["ModeDefinition"];
+      } | null;
+      /** @description Not null */
+      readonly name?: string | null;
+      readonly supported_inputs?:
+        | readonly ("TEXT" | "IMAGE" | "AUDIO" | "VIDEO")[]
+        | null;
+      readonly supported_outputs?:
+        | readonly ("TEXT" | "IMAGE" | "AUDIO" | "VIDEO")[]
+        | null;
+      readonly tags?: readonly string[] | null;
+    };
+    readonly ModelRow: {
+      /** Format: int64 */
+      readonly active_provider_count: number;
       /**
-       * Is Active
-       * @default true
+       * Format: int64
+       * @description Those of them that have a key that works, or need none
        */
+      readonly available_provider_count: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly description: string | null;
+      readonly display_name: string | null;
+      /** Format: int32 */
+      readonly display_order: number;
+      readonly icon_url: string | null;
       readonly is_active: boolean;
-      /** Modes */
+      readonly is_llm: boolean;
+      /** @description Whether a provider has a price for its tokens */
+      readonly llm_priced: boolean;
+      /**
+       * Format: int64
+       * @description In micro-dollars; null when nothing has a price
+       */
+      readonly max_cost: number | null;
+      /**
+       * Format: int64
+       * @description In micro-dollars; null when nothing has a price
+       */
+      readonly min_cost: number | null;
+      readonly model_owner: string;
+      readonly name: string;
+      readonly supported_inputs: readonly (
+        | "TEXT"
+        | "IMAGE"
+        | "AUDIO"
+        | "VIDEO"
+      )[];
+      readonly supported_outputs: readonly (
+        | "TEXT"
+        | "IMAGE"
+        | "AUDIO"
+        | "VIDEO"
+      )[];
+      readonly tags: readonly string[];
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly ModelUsage: {
+      readonly charged_usdmicro: number;
+      readonly input_tokens: number;
+      /** @description What requests cost over what they were sold for */
+      readonly loss_usdmicro: number;
+      readonly model_name: string;
+      readonly output_tokens: number;
+      /** Format: int64 */
+      readonly requests: number;
+      /**
+       * Format: int64
+       * @description Those that nobody paid for
+       */
+      readonly unanswered: number;
+      readonly upstream_cost_usdmicro: number;
+    };
+    readonly NewImport: {
+      /**
+       * Format: uuid
+       * @description The model to change; without it there is a new one
+       */
+      readonly ai_model_uuid?: string | null;
+      /** @description Replaces all of a model that exists */
+      readonly model: components["schemas"]["NewModel"];
+      /** @description Those that the model has and are not here stay */
+      readonly providers?: readonly components["schemas"]["ImportedLink"][];
+    };
+    readonly NewLink: {
+      /** Format: uuid */
+      readonly ai_provider_uuid: string;
+      /** @default true */
+      readonly is_active: boolean;
+      /** @description The settings of each mode; _shared has those of all */
       readonly modes?: {
         readonly [key: string]: unknown;
       };
-      /** Workflow Modes */
+      /**
+       * Format: int32
+       * @description The highest is preferred
+       * @default 10
+       */
+      readonly priority: number;
+      /** @description The modes to switch on, each once */
       readonly workflow_modes?: readonly string[];
-      readonly llm_pricing?: components["schemas"]["LinkPricingSchema"] | null;
     };
-    /** ModelImportResultSchema */
-    readonly ModelImportResultSchema: {
-      /**
-       * Ai Model Uuid
-       * Format: uuid
-       */
-      readonly ai_model_uuid: string;
-    };
-    /**
-     * ModelImportSchema
-     * @description A model, its provider links and their LLM prices, applied together or not at all.
-     */
-    readonly ModelImportSchema: {
-      /**
-       * Ai Model Uuid
-       * @description The model to update; omitted, a new model is created.
-       */
-      readonly ai_model_uuid?: string | null;
-      readonly model: components["schemas"]["AiRegistryModelCreateRequest"];
-      /** Providers */
-      readonly providers?: readonly components["schemas"]["ModelImportProviderSchema"][];
-    };
-    /** ModelsRow */
-    readonly ModelsRow: {
-      /** Description */
-      readonly description: string | null;
-      /** Icon Url */
-      readonly icon_url: string | null;
-      /** Supported Inputs */
-      readonly supported_inputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-      /** Supported Outputs */
-      readonly supported_outputs: readonly components["schemas"]["AiRegistryModelSupportedTypesEnum"][];
-      /** Min Cost */
-      readonly min_cost?: number | null;
-      /** Max Cost */
-      readonly max_cost?: number | null;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      readonly updated_at: string;
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /** Name */
-      readonly name: string;
-      /** Display Name */
-      readonly display_name: string | null;
-      /** Model Owner */
-      readonly model_owner: string;
-      /** Tags */
-      readonly tags: readonly string[];
-      /** Is Active */
+    readonly NewModel: {
+      readonly canonical_ui_schema?: {
+        readonly [key: string]: unknown;
+      };
+      readonly description?: string | null;
+      readonly display_name?: string | null;
+      readonly icon_url?: string | null;
+      /** @default true */
       readonly is_active: boolean;
-      /** Display Order */
-      readonly display_order: number;
+      readonly meta?: {
+        readonly [key: string]: unknown;
+      };
+      /** @enum {string} */
+      readonly model_owner:
+        | "ALIBABA"
+        | "OPEN_AI"
+        | "GOOGLE"
+        | "BLACK_FOREST_LABS"
+        | "K_LING_AI"
+        | "BRIA"
+        | "BYTE_DANCE"
+        | "HEYGEN"
+        | "IMAGINE_ART"
+        | "LIGHT_TICKS"
+        | "MID_JOURNEY"
+        | "META"
+        | "MINI_MAX"
+        | "PIX_VERSE"
+        | "PRUNA_AI"
+        | "RUNWAY"
+        | "SOURCE_FUL"
+        | "VIDU"
+        | "IDEOGRAM"
+        | "X_AI"
+        | "ANTHROPIC"
+        | "DEEP_SEEK";
       /**
-       * Created At
-       * Format: date-time
+       * @deprecated
+       * @description The old name of modes_supported
        */
-      readonly created_at: string;
-      /**
-       * Is Llm
-       * @default false
-       */
-      readonly is_llm: boolean;
-      /**
-       * Llm Priced
-       * @default false
-       */
-      readonly llm_priced: boolean;
-      /**
-       * Active Provider Count
-       * @default 0
-       */
-      readonly active_provider_count: number;
-      /**
-       * Available Provider Count
-       * @default 0
-       */
-      readonly available_provider_count: number;
+      readonly modes?: {
+        readonly [key: string]: components["schemas"]["ModeDefinition"];
+      };
+      readonly modes_supported?: {
+        readonly [key: string]: components["schemas"]["ModeDefinition"];
+      };
+      readonly name: string;
+      readonly supported_inputs?: readonly (
+        | "TEXT"
+        | "IMAGE"
+        | "AUDIO"
+        | "VIDEO"
+      )[];
+      readonly supported_outputs?: readonly (
+        | "TEXT"
+        | "IMAGE"
+        | "AUDIO"
+        | "VIDEO"
+      )[];
+      readonly tags?: readonly string[];
     };
-    /**
-     * PaymentFinancialStatus
-     * @enum {string}
-     */
-    readonly PaymentFinancialStatus: "PENDING" | "SUCCEEDED" | "CLOSED";
-    /**
-     * PaymentFulfillmentStatus
-     * @enum {string}
-     */
-    readonly PaymentFulfillmentStatus:
-      | "NOT_READY"
-      | "PENDING"
-      | "SUCCEEDED"
-      | "NEEDS_REVIEW";
-    /** PaymentsRow */
-    readonly PaymentsRow: {
+    readonly NewPlan: {
+      readonly allowed_models?: readonly string[];
       /**
-       * Uuid
-       * Format: uuid
+       * Format: int64
+       * @description Only core plans give one
        */
-      readonly uuid: string;
+      readonly balance_gift_amount_usdmicro?: number | null;
+      /** Format: int64 */
+      readonly base_price_usdmicro: number;
+      readonly description?: string | null;
+      /** Format: int64 */
+      readonly discounted_price_usdmicro: number;
+      readonly display_name?: string | null;
       /**
-       * User Uuid
-       * Format: uuid
+       * Format: int32
+       * @default 30
        */
-      readonly user_uuid: string;
-      /** Target Type */
-      readonly target_type: string;
-      /** Target Id */
-      readonly target_id: string;
-      /** Financial Status */
-      readonly financial_status: string;
-      /** Fulfillment Status */
-      readonly fulfillment_status: string;
-      /** Total Usdmicro */
-      readonly total_usdmicro: number;
-      /** Total Irr */
-      readonly total_irr: number;
+      readonly duration_days: number;
+      /** @default true */
+      readonly is_active: boolean;
+      /** @description Takes the place of the default plan of the kind */
+      readonly is_default?: boolean;
+      readonly is_recommended?: boolean;
       /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-      /**
-       * Expires At
-       * Format: date-time
-       */
-      readonly expires_at: string;
-    };
-    /**
-     * PlanSettings
-     * @description What one subscription plan allows, one key per area of the product, each with its own rules.
-     *
-     *     Stored as a single JSON object on the plan, so a new area or a new limit needs no migration: add a
-     *     section here (like `studio`) or a field in a section, each with a default. A key nobody defined is
-     *     rejected, so a typo made in the admin panel is not silently stored and ignored.
-     */
-    readonly PlanSettings: {
-      readonly studio?: components["schemas"]["StudioPlanSettings"];
-    };
-    /** PlansRow */
-    readonly PlansRow: {
-      /**
-       * Kind
+       * @description The product the plan is for. It does not change later.
+       * @default core
        * @enum {string}
        */
       readonly kind: "core" | "caption";
-      /** Description */
-      readonly description: string | null;
-      /** Scopes */
-      readonly scopes: readonly string[];
-      /** Allowed Models */
-      readonly allowed_models: readonly string[];
-      /** Balance Gift Amount Usdmicro */
-      readonly balance_gift_amount_usdmicro: number | null;
-      readonly settings: components["schemas"]["PlanSettings"];
-      /** Meta */
-      readonly meta: {
+      readonly meta?: {
         readonly [key: string]: unknown;
       } | null;
-      /** Is Recommended */
-      readonly is_recommended: boolean;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      readonly updated_at: string;
-      /** Base Price Irr */
-      readonly base_price_irr: number | null;
-      /** Discounted Price Irr */
-      readonly discounted_price_irr: number | null;
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /** Name */
       readonly name: string;
-      /** Display Name */
-      readonly display_name: string | null;
-      /** Is Active */
-      readonly is_active: boolean;
-      /** Is Default */
-      readonly is_default: boolean;
-      /** Duration Days */
-      readonly duration_days: number;
-      /** Base Price Usdmicro */
-      readonly base_price_usdmicro: number;
-      /** Discounted Price Usdmicro */
-      readonly discounted_price_usdmicro: number;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
+      readonly scopes?: readonly string[];
+      /** @description Takes the place of all settings */
+      readonly settings?: {
+        readonly studio?: components["schemas"]["StudioRequest"];
+      } | null;
     };
-    /** ProvidersRow */
-    readonly ProvidersRow: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /** Name */
-      readonly name: string;
-      /** Display Name */
-      readonly display_name: string | null;
-      /** Has Api Key */
-      readonly has_api_key: boolean;
-      readonly unavailable_reason:
-        | components["schemas"]["AiRegistryProviderUnavailableReasonEnum"]
+    readonly NewPricing: {
+      /** @description What a million tokens cost our users, in micro-dollars */
+      readonly customer: components["schemas"]["NewRates"];
+      /** @enum {string} */
+      readonly protocol:
+        | "openai_chat"
+        | "openai_responses"
+        | "anthropic_messages";
+      readonly protocols?:
+        | readonly ("openai_chat" | "openai_responses" | "anthropic_messages")[]
         | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
+      /** @description What they cost us */
+      readonly upstream: components["schemas"]["NewRates"];
+      /** @description Its name at the provider, of 1 to 128 characters */
+      readonly upstream_model: string;
     };
-    /** RoleRule */
-    readonly RoleRule: {
-      /** Role */
-      readonly role: string;
+    readonly NewProvider: {
+      /** @description In the order in which they are tried. Only GOOGLE takes more than one */
+      readonly api_keys?: readonly components["schemas"]["SentKey"][];
+      readonly base_api_url?: string | null;
       /**
-       * When
+       * Format: double
+       * @description What a unit of the provider, as a credit, is worth in micro-dollars
+       */
+      readonly cost_to_usdmicro?: number | null;
+      readonly display_name?: string | null;
+      readonly meta?: {
+        readonly [key: string]: unknown;
+      };
+      /** @enum {string} */
+      readonly name:
+        | "RUNWARE"
+        | "AIMLAPI"
+        | "KIE"
+        | "OPENAI"
+        | "GOOGLE"
+        | "OPENROUTER";
+      /** Format: int32 */
+      readonly rate_limit_per_min?: number | null;
+    };
+    readonly NewRates: {
+      /**
+       * Format: int64
+       * @description null when these cost as much as the input
+       */
+      readonly cache_creation?: number | null;
+      /**
+       * Format: int64
+       * @description null when these cost as much as the input
+       */
+      readonly cache_read?: number | null;
+      /** Format: int64 */
+      readonly input: number;
+      /** @description Both of the last two, or none */
+      readonly long_context?: components["schemas"]["NewTier"] | null;
+      /**
+       * Format: int64
+       * @description From how many tokens of input the other prices hold
+       */
+      readonly long_context_above?: number | null;
+      /** Format: int64 */
+      readonly output: number;
+    };
+    readonly NewTier: {
+      /**
+       * Format: int64
+       * @description null when these cost as much as the input
+       */
+      readonly cache_creation?: number | null;
+      /**
+       * Format: int64
+       * @description null when these cost as much as the input
+       */
+      readonly cache_read?: number | null;
+      /** Format: int64 */
+      readonly input: number;
+      /** Format: int64 */
+      readonly output: number;
+    };
+    readonly OperationRow: {
+      /** Format: uuid */
+      readonly actor_uuid: string;
+      readonly completed: boolean;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly operation: string;
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly PaymentRow: {
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly expires_at: string;
+      readonly financial_status: string;
+      readonly fulfillment_status: string;
+      readonly target_id: string;
+      readonly target_type: string;
+      /** Format: int64 */
+      readonly total_irr: number;
+      /** Format: int64 */
+      readonly total_usdmicro: number;
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly PhoneRequest: {
+      /** @example +989123456789 */
+      readonly phone_number: string;
+    };
+    readonly PlanBody: {
+      readonly allowed_models: readonly string[];
+      /** Format: int64 */
+      readonly balance_gift_amount_usdmicro: number | null;
+      /** @description Null while no exchange rate is known */
+      readonly base_price_irr: number | null;
+      /** Format: int64 */
+      readonly base_price_usdmicro: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      /**
+       * @description That of the prices in rials
        * @enum {string}
        */
-      readonly when: "number" | "longest" | "last";
+      readonly currency: "IRR";
+      readonly description: string | null;
+      readonly discounted_price_irr: number | null;
+      /**
+       * Format: int64
+       * @description What the user pays, without the tax
+       */
+      readonly discounted_price_usdmicro: number;
+      readonly display_name: string | null;
+      /** Format: int32 */
+      readonly duration_days: number;
+      readonly is_active: boolean;
+      readonly is_default: boolean;
+      readonly is_recommended: boolean;
+      /**
+       * @description The product the plan is for
+       * @enum {string}
+       */
+      readonly kind: "core" | "caption";
+      readonly meta: {
+        readonly [key: string]: unknown;
+      };
+      readonly name: string;
+      readonly scopes: readonly string[];
+      readonly settings: components["schemas"]["SettingsBody"];
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** Format: uuid */
+      readonly uuid: string;
     };
-    /**
-     * RoleStyle
-     * @description What a role changes about a word. A missing key changes nothing.
-     */
-    readonly "RoleStyle-Input": {
-      /** Color */
-      readonly color?: string | null;
-      /** Scale */
-      readonly scale?: number | null;
-      /** Weight */
-      readonly weight?: number | null;
-      /** Italic */
-      readonly italic?: boolean | null;
-      /** Family */
-      readonly family?: string | null;
-      /** Uppercase */
-      readonly uppercase?: boolean | null;
-      /** Strokecolor */
-      readonly strokeColor?: string | null;
-      /** Strokewidth */
-      readonly strokeWidth?: number | null;
+    readonly PlanChange: {
+      readonly allowed_models?: readonly string[] | null;
+      /**
+       * Format: int64
+       * @description null takes it away
+       */
+      readonly balance_gift_amount_usdmicro?: number | null;
+      /** Format: int64 */
+      readonly base_price_usdmicro?: number | null;
+      /** @description null takes it away */
+      readonly description?: string | null;
+      /** Format: int64 */
+      readonly discounted_price_usdmicro?: number | null;
+      /** @description null takes it away */
+      readonly display_name?: string | null;
+      /** Format: int32 */
+      readonly duration_days?: number | null;
+      readonly is_active?: boolean | null;
+      readonly is_default?: boolean | null;
+      readonly is_recommended?: boolean | null;
+      /** @description null empties it */
+      readonly meta?: {
+        readonly [key: string]: unknown;
+      } | null;
+      readonly name?: string | null;
+      readonly scopes?: readonly string[] | null;
+      /** @description Takes the place of all settings */
+      readonly settings?: {
+        readonly studio?: components["schemas"]["StudioRequest"];
+      } | null;
     };
-    readonly "RoleStyle-Output": {
+    readonly PlanRow: {
+      readonly allowed_models: readonly string[];
+      /** Format: int64 */
+      readonly balance_gift_amount_usdmicro: number | null;
+      /** @description Null while no exchange rate is known */
+      readonly base_price_irr: number | null;
+      /** Format: int64 */
+      readonly base_price_usdmicro: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly description: string | null;
+      readonly discounted_price_irr: number | null;
+      /**
+       * Format: int64
+       * @description What the user pays, without the tax
+       */
+      readonly discounted_price_usdmicro: number;
+      readonly display_name: string | null;
+      /** Format: int32 */
+      readonly duration_days: number;
+      readonly is_active: boolean;
+      readonly is_default: boolean;
+      readonly is_recommended: boolean;
+      /**
+       * @description The product the plan is for
+       * @enum {string}
+       */
+      readonly kind: "core" | "caption";
+      readonly meta: {
+        readonly [key: string]: unknown;
+      };
+      readonly name: string;
+      readonly scopes: readonly string[];
+      readonly settings: components["schemas"]["SettingsBody"];
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly PolicyBody: {
+      /** Format: int64 */
+      readonly max_amount_usdmicro: number;
+      /** Format: int64 */
+      readonly min_amount_usdmicro: number;
+      /** Format: int64 */
+      readonly profit_percent: number;
+      readonly tiers: readonly components["schemas"]["TierBody"][];
+    };
+    readonly PreferInputBody: {
+      /** @description Every provider of the model once, the preferred first */
+      readonly ai_provider_uuids: readonly string[];
+    };
+    readonly PresetBody: {
+      readonly config: components["schemas"]["Template"];
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly is_active: boolean;
+      readonly name: string;
+      /** Format: int32 */
+      readonly schema_version: number;
+      /** Format: int32 */
+      readonly sort_order: number;
+      /**
+       * Format: uuid
+       * @description What it was copied from
+       */
+      readonly source_preset_uuid: string | null;
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly Pricing: {
+      readonly customer: components["schemas"]["TokenRates"];
+      /** @enum {string} */
+      readonly protocol:
+        | "openai_chat"
+        | "openai_responses"
+        | "anthropic_messages";
+      readonly protocols?:
+        | readonly ("openai_chat" | "openai_responses" | "anthropic_messages")[]
+        | null;
+      readonly upstream: components["schemas"]["TokenRates"];
+      /** @description Its name at the provider */
+      readonly upstream_model: string;
+    };
+    readonly ProviderBody: {
+      readonly api_keys: readonly components["schemas"]["KeyBody"][];
+      readonly base_api_url: string | null;
+      /** Format: double */
+      readonly cost_to_usdmicro: number | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly display_name: string | null;
+      readonly has_api_key: boolean;
+      readonly meta: {
+        readonly [key: string]: unknown;
+      };
+      readonly name: string;
+      /** Format: int32 */
+      readonly rate_limit_per_min: number | null;
+      /**
+       * @description Why the provider is skipped: set once every key is
+       * @enum {string|null}
+       */
+      readonly unavailable_reason: "OUT_OF_CREDIT" | "AUTH_FAILED" | null;
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly ProviderChange: {
+      /** @description All of them, in the order in which they are tried: one that is left out is removed */
+      readonly api_keys?: readonly components["schemas"]["SentKey"][] | null;
+      readonly base_api_url?: string | null;
+      /** Format: double */
+      readonly cost_to_usdmicro?: number | null;
+      readonly display_name?: string | null;
+      readonly meta?: {
+        readonly [key: string]: unknown;
+      } | null;
+      /** Format: int32 */
+      readonly rate_limit_per_min?: number | null;
+      /**
+       * @description Only null: the keys that were skipped are used again
+       * @enum {string|null}
+       */
+      readonly unavailable_reason?: "OUT_OF_CREDIT" | "AUTH_FAILED" | null;
+    };
+    readonly ProviderRow: {
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly display_name: string | null;
+      readonly has_api_key: boolean;
+      readonly name: string;
+      /**
+       * @description Set once no key works
+       * @enum {string|null}
+       */
+      readonly unavailable_reason: "OUT_OF_CREDIT" | "AUTH_FAILED" | null;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly ProviderUsage: {
+      readonly charged_usdmicro: number;
+      /** @description null when the provider no longer serves the model */
+      readonly provider_name: string | null;
+      /** Format: int64 */
+      readonly requests: number;
+      readonly upstream_cost_usdmicro: number;
+    };
+    readonly Refusal: {
+      /** @description A message, or for a validation error the list of what is wrong */
+      readonly detail: unknown;
+      readonly request_id: string;
+      /** @description With 426: the kind of plan that has it */
+      readonly required_kind?: string;
+      /** @description With 426: what the plan of the user lacks */
+      readonly required_scopes?: readonly string[] | null;
+      /**
+       * Format: int64
+       * @description With 429: seconds to wait
+       */
+      readonly retry_after?: number;
+      /**
+       * Format: int64
+       * @description The application's own code, not the HTTP status
+       */
+      readonly status_code: number;
+    } & {
       readonly [key: string]: unknown;
     };
-    /**
-     * SaveAdminCaptionPresetRequest
-     * @description An admin preset: which users are offered it, and where in the list.
-     */
-    readonly SaveAdminCaptionPresetRequest: {
-      /** @description Shown to the user. */
-      readonly name: components["schemas"]["StoredName"];
-      /** @description The look of the caption; every field is checked when it is saved. */
-      readonly config: components["schemas"]["CaptionTemplate-Input"];
+    readonly ReportBucket: {
+      readonly amount_irr: number;
+      readonly amount_usdmicro: number;
+      readonly bytes: number;
+      /** Format: int64 */
+      readonly count: number;
+      readonly key: string;
+    };
+    readonly RoleRule: {
+      readonly role: string;
+      /** @enum {string} */
+      readonly when: "number" | "longest" | "last";
+    };
+    readonly RoleStyle: {
+      readonly color?: string | null;
+      readonly family?: string | null;
+      readonly italic?: boolean | null;
+      /** Format: double */
+      readonly scale?: number | null;
+      readonly strokeColor?: string | null;
+      /** Format: double */
+      readonly strokeWidth?: number | null;
+      readonly uppercase?: boolean | null;
+      /** Format: int32 */
+      readonly weight?: number | null;
+    };
+    readonly Selector: {
+      /** @enum {string} */
+      readonly position: "any" | "first" | "last" | "odd" | "even";
+      /** @description None is every role */
+      readonly roles: readonly string[];
+      /** @enum {string} */
+      readonly scope: "page" | "line" | "word" | "char";
+      /** @description None is every state. Only words have one */
+      readonly states: readonly ("upcoming" | "active" | "spoken")[];
+    };
+    readonly SentKey: {
+      /** @description 1 to 512 characters. A key that is kept needs none */
+      readonly api_key?: string | null;
       /**
-       * Schema Version
-       * @description The version of the caption template format.
-       * @default 1
-       * @constant
+       * Format: uuid
+       * @description That of a key to keep; left out for a new one
        */
-      readonly schema_version: 1;
+      readonly id?: string | null;
+      /** @description Up to 128 characters */
+      readonly label?: string | null;
+    };
+    readonly SessionBody: {
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly expires_at: string;
+      /** Format: date-time */
+      readonly revoked_at: string | null;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly SessionRow: {
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly expires_at: string;
+      /** Format: date-time */
+      readonly revoked_at: string | null;
+      /** @enum {string} */
+      readonly status: "active" | "revoked" | "expired";
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly SessionsAnswerBody: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["SessionBody"][];
+    };
+    readonly SetGenerationCost: {
       /**
-       * Is Active
-       * @description A hidden preset is no longer offered to users.
+       * Format: int64
+       * @description What the provider took, in micro-dollars
+       */
+      readonly actual_cost_usdmicro: number;
+      /** @description Kept with the action */
+      readonly reason: string;
+    } & {
+      readonly [key: string]: unknown;
+    };
+    readonly SettingsBody: {
+      readonly studio: components["schemas"]["StudioBody"];
+    };
+    readonly Shadow: {
+      /** Format: double */
+      readonly blur: number;
+      readonly color: string;
+      readonly enabled: boolean;
+      /** Format: double */
+      readonly offsetX: number;
+      /** Format: double */
+      readonly offsetY: number;
+      /** Format: double */
+      readonly opacity: number;
+    };
+    readonly SharedPresetBody: {
+      /** @description null when what is kept is no valid template. Such a preset can only be deleted */
+      readonly config: components["schemas"]["Template"] | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly is_active: boolean;
+      readonly name: string;
+      /** Format: int32 */
+      readonly schema_version: number;
+      /** Format: int32 */
+      readonly sort_order: number;
+      /**
+       * Format: uuid
+       * @description What it was copied from
+       */
+      readonly source_preset_uuid: string | null;
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly SharedPresetsAnswerBody: {
+      readonly items: readonly components["schemas"]["SharedPresetBody"][];
+    };
+    readonly SharedRequest: {
+      readonly config: components["schemas"]["Template"];
+      /**
+       * @description A hidden preset is not offered to users
        * @default true
        */
       readonly is_active: boolean;
+      /** @description 1 to 64 characters, without the spaces around it */
+      readonly name: string;
       /**
-       * Sort Order
-       * @description Lower comes first.
-       * @default 0
+       * Format: int32
+       * @description The version of the format of config
+       * @default 1
+       * @enum {integer}
        */
-      readonly sort_order: number;
+      readonly schema_version: 1;
+      /**
+       * Format: int32
+       * @description The lowest comes first
+       */
+      readonly sort_order?: number;
     };
-    /** Selector */
-    readonly Selector: {
+    readonly Shown: {
+      /** Format: date-time */
+      readonly date: string;
+      /** @enum {string} */
+      readonly from_currency: "USD" | "IRR" | "USDMICRO";
+      /** @enum {string} */
+      readonly to_currency: "USD" | "IRR" | "USDMICRO";
       /**
-       * Scope
-       * @enum {string}
+       * @description Rials for one micro-dollar, a decimal number
+       * @example 1.23456789
        */
-      readonly scope: "page" | "line" | "word" | "char";
-      /**
-       * Roles
-       * @description Empty means every role.
-       */
-      readonly roles: readonly string[];
-      /**
-       * States
-       * @description Empty means every state; only words have one.
-       */
-      readonly states: readonly components["schemas"]["WordState"][];
-      /**
-       * Position
-       * @enum {string}
-       */
-      readonly position: "any" | "first" | "last" | "odd" | "even";
+      readonly value: string;
     };
-    /** SessionsRow */
-    readonly SessionsRow: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /**
-       * Expires At
-       * Format: date-time
-       */
-      readonly expires_at: string;
-      /** Revoked At */
-      readonly revoked_at: string | null;
-      /** Status */
-      readonly status: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-    };
-    /** Shadow */
-    readonly Shadow: {
-      /** Enabled */
-      readonly enabled: boolean;
-      /** Color */
-      readonly color: string;
-      /** Blur */
-      readonly blur: number;
-      /** Offsetx */
-      readonly offsetX: number;
-      /** Offsety */
-      readonly offsetY: number;
-      /** Opacity */
-      readonly opacity: number;
-    };
-    /**
-     * SmsTestRequest
-     * @example {
-     *       "phone_number": "+989123456789"
-     *     }
-     */
-    readonly SmsTestRequest: {
-      /**
-       * Phone Number
-       * @example +989123456789
-       */
-      readonly phone_number: string;
-    };
-    /** SmsTestResponse */
-    readonly SmsTestResponse: {
-      /**
-       * Status
-       * @default queued
-       * @constant
-       */
-      readonly status: "queued";
-    };
-    /** StateStyle */
-    readonly "StateStyle-Input": {
-      /** Color */
+    readonly StateStyle: {
       readonly color?: string | null;
-      /** Opacity */
+      /** Format: double */
       readonly opacity?: number | null;
-      /** Scale */
+      /** Format: double */
       readonly scale?: number | null;
-      /** Strokecolor */
       readonly strokeColor?: string | null;
     };
-    /** States */
-    readonly "States-Input": {
-      readonly upcoming: components["schemas"]["StateStyle-Input"];
-      readonly active: components["schemas"]["StateStyle-Input"];
-      readonly spoken: components["schemas"]["StateStyle-Input"];
-      readonly previous?: components["schemas"]["StateStyle-Input"] | null;
+    readonly States: {
+      readonly active: components["schemas"]["StateStyle"];
+      readonly previous?: components["schemas"]["StateStyle"];
+      readonly spoken: components["schemas"]["StateStyle"];
+      readonly upcoming: components["schemas"]["StateStyle"];
     };
-    readonly "States-Output": {
-      readonly [key: string]: unknown;
-    };
-    readonly StoredName: components["schemas"]["StoredText"];
-    readonly StoredText: string;
-    /** Stroke */
     readonly Stroke: {
-      /** Width */
-      readonly width: number;
-      /** Color */
       readonly color: string;
+      /** Format: double */
+      readonly width: number;
     };
-    /**
-     * StudioPlanSettings
-     * @description What one subscription plan allows in the studio; a new limit is a new field with a default here.
-     *
-     *     Stored as one JSON object on the plan, so a new limit needs no migration. A key nobody defined is
-     *     rejected, so a typo made in the admin panel is not silently stored and ignored.
-     */
-    readonly StudioPlanSettings: {
+    readonly StudioBody: {
       /**
-       * Caption Preset Limit
-       * @description How many caption presets of their own a user on this plan can keep; 0 means no limit of the plan's own (nobody keeps more than 100).
+       * Format: int64
+       * @description How many caption presets of their own a user can keep; 0 is no limit of the plan
+       */
+      readonly caption_preset_limit: number;
+      /**
+       * Format: int64
+       * @description How many videos a user can make in a day; 0 is no limit, null the default of the app
+       */
+      readonly export_daily_limit: number | null;
+      /**
+       * Format: int64
+       * @description How long a video that a user makes may be; 0 is no limit, null the default of the app
+       */
+      readonly export_max_duration_seconds: number | null;
+      /**
+       * Format: int64
+       * @description How many new transcripts a user can start in 24 hours; 0 is no limit
+       */
+      readonly transcript_daily_limit: number;
+      /**
+       * Format: int64
+       * @description How many minutes of sound a user can use in 24 hours; 0 is no limit
+       */
+      readonly transcript_daily_minutes_limit: number;
+      /**
+       * Format: int64
+       * @description How long a video or a sound may be; 0 is no limit
+       */
+      readonly transcript_max_duration_seconds: number;
+      /**
+       * Format: int64
+       * @description How many minutes of sound a user can use in 30 days; 0 is no limit
+       */
+      readonly transcript_monthly_minutes_limit: number;
+    };
+    readonly StudioRequest: {
+      /**
+       * Format: int64
+       * @description 0 is no limit of the plan
        * @default 0
        */
       readonly caption_preset_limit: number;
       /**
-       * Transcript Daily Limit
-       * @description How many new subtitle transcripts a user on this plan can start in 24 hours; 0 means no limit. Every attempt that reaches the model counts, a failed one too; a transcript that is reused does not.
+       * Format: int64
+       * @description 0 is no limit, null the default of the app
+       */
+      readonly export_daily_limit?: number | null;
+      /**
+       * Format: int64
+       * @description 0 is no limit, null the default of the app
+       */
+      readonly export_max_duration_seconds?: number | null;
+      /**
+       * Format: int64
+       * @description 0 is no limit
        * @default 20
        */
-      readonly transcript_daily_limit: number;
+      readonly transcript_daily_limit: number | null;
       /**
-       * Transcript Max Duration Seconds
-       * @description How long, in seconds, the sound of one video or audio file may be for a user on this plan to ask for its subtitles; 0 means no limit. A longer file is refused, and the app does not offer it.
+       * Format: int64
+       * @description 0 is no limit
+       * @default 0
+       */
+      readonly transcript_daily_minutes_limit: number | null;
+      /**
+       * Format: int64
+       * @description 0 is no limit
        * @default 600
        */
-      readonly transcript_max_duration_seconds: number;
+      readonly transcript_max_duration_seconds: number | null;
       /**
-       * Transcript Daily Minutes Limit
-       * @description How many minutes of sound a user on this plan can ask subtitles for in 24 hours, all files together; 0 means no limit. Like the count, a failed attempt uses its minutes too; a reused transcript does not.
+       * Format: int64
+       * @description 0 is no limit
        * @default 0
        */
-      readonly transcript_daily_minutes_limit: number;
-      /**
-       * Transcript Monthly Minutes Limit
-       * @description How many minutes of sound a user on this plan can ask subtitles for in 30 days, all files together; 0 means no limit.
-       * @default 0
-       */
-      readonly transcript_monthly_minutes_limit: number;
+      readonly transcript_monthly_minutes_limit: number | null;
     };
-    /**
-     * SubscriptionKind
-     * @description The product a subscription is for; a user holds at most one live subscription of each kind.
-     *
-     *     `core` is the content-generation plan (images and videos, the wallet gift). `caption` is the monthly,
-     *     renewable subtitle plan: it is bought and renewed on its own, so neither can replace the other.
-     * @enum {string}
-     */
-    readonly SubscriptionKind: "core" | "caption";
-    /** SubscriptionOperationRow */
-    readonly SubscriptionOperationRow: {
-      /** Operation */
-      readonly operation: string;
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * Actor Uuid
-       * Format: uuid
-       */
-      readonly actor_uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Completed */
-      readonly completed: boolean;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-    };
-    /** SubscriptionPlanResponse */
-    readonly SubscriptionPlanResponse: {
-      /**
-       * @description Currency of the converted *_irr prices.
-       * @default IRR
-       */
-      readonly currency: components["schemas"]["SupportedCurrency"];
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      readonly kind: components["schemas"]["SubscriptionKind"];
-      /** Name */
-      readonly name: string;
-      /** Display Name */
-      readonly display_name: string | null;
-      /** Description */
-      readonly description: string | null;
-      /** Scopes */
-      readonly scopes: readonly string[];
-      /** Allowed Models */
-      readonly allowed_models: readonly string[];
-      /** Base Price Usdmicro */
-      readonly base_price_usdmicro: number;
-      /** Discounted Price Usdmicro */
-      readonly discounted_price_usdmicro: number;
-      /** Base Price Irr */
-      readonly base_price_irr?: number | null;
-      /** Discounted Price Irr */
-      readonly discounted_price_irr?: number | null;
-      /** Duration Days */
-      readonly duration_days: number;
-      /** Balance Gift Amount Usdmicro */
-      readonly balance_gift_amount_usdmicro: number | null;
-      readonly settings: components["schemas"]["PlanSettings"];
-      /** Meta */
-      readonly meta: {
-        readonly [key: string]: unknown;
-      } | null;
-      /** Is Active */
-      readonly is_active: boolean;
-      /** Is Recommended */
-      readonly is_recommended: boolean;
-      /** Is Default */
-      readonly is_default: boolean;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      readonly updated_at: string;
-    };
-    /** SubscriptionsRow */
-    readonly SubscriptionsRow: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * Kind
-       * @enum {string}
-       */
-      readonly kind: "core" | "caption";
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /**
-       * Plan Uuid
-       * Format: uuid
-       */
-      readonly plan_uuid: string;
-      /** Plan Name */
-      readonly plan_name: string;
-      /** Status */
-      readonly status: string;
-      /**
-       * Started At
-       * Format: date-time
-       */
-      readonly started_at: string;
-      /**
-       * Expires At
-       * Format: date-time
-       */
-      readonly expires_at: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-    };
-    /** SuperadminDeleteUserRequest */
-    readonly SuperadminDeleteUserRequest: {
-      /**
-       * Phone Number
-       * @example +989123456789
-       */
-      readonly phone_number: string;
-    };
-    /**
-     * SupportedCurrency
-     * @enum {string}
-     */
-    readonly SupportedCurrency: "IRR";
-    /** TasksRow */
-    readonly TasksRow: {
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      readonly updated_at: string;
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Task Type */
-      readonly task_type: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-    };
-    /** Text */
-    readonly Text: {
-      /** Uppercase */
-      readonly uppercase: boolean;
-      /**
-       * Align
-       * @enum {string}
-       */
-      readonly align: "center" | "left" | "right";
-      /** Lineheight */
-      readonly lineHeight: number;
-      /** Letterspacing */
-      readonly letterSpacing: number;
-    };
-    /**
-     * TokenRatesSchema
-     * @description `long_context` replaces every rate when the prompt is above `long_context_above` tokens; set both or
-     *     neither.
-     */
-    readonly TokenRatesSchema: {
-      /** Input */
-      readonly input: number;
-      /** Output */
-      readonly output: number;
-      /** Cache Read */
-      readonly cache_read?: number | null;
-      /** Cache Creation */
-      readonly cache_creation?: number | null;
-      /** Long Context Above */
-      readonly long_context_above?: number | null;
-      readonly long_context?: components["schemas"]["TokenTierSchema"] | null;
-    };
-    /**
-     * TokenTierSchema
-     * @description usdmicro per 1M tokens; a null cache rate bills cache tokens at the input rate.
-     */
-    readonly TokenTierSchema: {
-      /** Input */
-      readonly input: number;
-      /** Output */
-      readonly output: number;
-      /** Cache Read */
-      readonly cache_read?: number | null;
-      /** Cache Creation */
-      readonly cache_creation?: number | null;
-    };
-    /** TokensRow */
-    readonly TokensRow: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Name */
-      readonly name: string;
-      /** Scopes */
-      readonly scopes: readonly string[];
-      /**
-       * Expires At
-       * Format: date-time
-       */
-      readonly expires_at: string;
-      /** Revoked At */
-      readonly revoked_at: string | null;
-      /** Status */
-      readonly status: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-    };
-    /** TopupTierSchema */
-    readonly TopupTierSchema: {
-      /** From Amount Usdmicro */
-      readonly from_amount_usdmicro: number;
-      /** Discount Percent */
-      readonly discount_percent: number;
-    };
-    /** TransactionsRow */
-    readonly TransactionsRow: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * Wallet Uuid
-       * Format: uuid
-       */
-      readonly wallet_uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Type */
-      readonly type: string;
-      /** Source */
-      readonly source: string;
-      /** Amount Usdmicro */
-      readonly amount_usdmicro: number | null;
-      /** Balance Before */
-      readonly balance_before: number | null;
-      /** Balance After */
-      readonly balance_after: number | null;
-      /** Performed By Admin Uuid */
-      readonly performed_by_admin_uuid: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-    };
-    /** TranscriptReportResponse */
-    readonly TranscriptReportResponse: {
-      /** Days */
-      readonly days: number;
-      /** Total */
-      readonly total: number;
-      /** Completed */
-      readonly completed: number;
-      /** Failed */
-      readonly failed: number;
-      /** Processing */
-      readonly processing: number;
-      /** Unique Users */
-      readonly unique_users: number;
-      /** Total Requested Seconds */
-      readonly total_requested_seconds: number;
-    };
-    /** UpdateSubscriptionPlanRequest */
-    readonly UpdateSubscriptionPlanRequest: {
-      /** Name */
-      readonly name?: string | null;
-      /** Display Name */
-      readonly display_name?: string | null;
-      /** Description */
-      readonly description?: string | null;
-      /** Scopes */
-      readonly scopes?: readonly string[] | null;
-      /** Allowed Models */
-      readonly allowed_models?: readonly string[] | null;
-      /** Base Price Usdmicro */
-      readonly base_price_usdmicro?: number | null;
-      /** Discounted Price Usdmicro */
-      readonly discounted_price_usdmicro?: number | null;
-      /** Duration Days */
-      readonly duration_days?: number | null;
-      /** Balance Gift Amount Usdmicro */
-      readonly balance_gift_amount_usdmicro?: number | null;
-      readonly settings?: components["schemas"]["PlanSettings"] | null;
-      /** Meta */
-      readonly meta?: {
-        readonly [key: string]: unknown;
-      } | null;
-      /** Is Active */
-      readonly is_active?: boolean | null;
-      /** Is Recommended */
-      readonly is_recommended?: boolean | null;
-      /** Is Default */
-      readonly is_default?: boolean | null;
-    };
-    /** UpdateTopupPolicyRequest */
-    readonly UpdateTopupPolicyRequest: {
-      /** Profit Percent */
-      readonly profit_percent: number;
-      /** Min Amount Usdmicro */
-      readonly min_amount_usdmicro: number;
-      /** Max Amount Usdmicro */
-      readonly max_amount_usdmicro: number;
-      /** Tiers */
-      readonly tiers: readonly components["schemas"]["TopupTierSchema"][];
-    };
-    /** UserSubscriptionResponse */
-    readonly UserSubscriptionResponse: {
-      /** Uuid */
-      readonly uuid: string | null;
-      readonly plan: components["schemas"]["SubscriptionPlanResponse"];
-      /**
-       * Started At
-       * Format: date-time
-       */
-      readonly started_at: string;
-      /** Expires At */
+    readonly SubscriptionBody: {
+      /** Format: date-time */
       readonly expires_at: string | null;
-      /**
-       * Is Default Plan
-       * @default false
-       */
       readonly is_default_plan: boolean;
+      readonly plan: components["schemas"]["PlanBody"];
+      /** Format: date-time */
+      readonly started_at: string;
+      /**
+       * Format: uuid
+       * @description Null for the default plan, which nobody bought
+       */
+      readonly uuid: string | null;
     };
-    /** UsersRow */
-    readonly UsersRow: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /**
-       * User Uuid
-       * Format: uuid
-       */
-      readonly user_uuid: string;
-      /** Email */
-      readonly email: string | null;
-      /** Phone Number */
-      readonly phone_number: string;
-      /** Name */
-      readonly name: string | null;
-      /** Is Active */
-      readonly is_active: boolean;
-      /** Is Verified */
-      readonly is_verified: boolean;
-      /** Scopes */
-      readonly scopes: readonly string[];
-      /** Default Wallet Uuid */
-      readonly default_wallet_uuid: string | null;
-      /**
-       * Created At
-       * Format: date-time
-       */
+    readonly SubscriptionRow: {
+      /** Format: date-time */
       readonly created_at: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      readonly updated_at: string;
+      /** Format: date-time */
+      readonly expires_at: string;
+      /** @enum {string} */
+      readonly kind: "core" | "caption";
+      readonly plan_name: string;
+      /** Format: uuid */
+      readonly plan_uuid: string;
+      /** Format: date-time */
+      readonly started_at: string;
+      /** @enum {string} */
+      readonly status: "active" | "expired" | "replaced" | "scheduled";
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
     };
-    /** ValidationError */
-    readonly ValidationError: {
-      /** Location */
-      readonly loc: readonly (string | number)[];
-      /** Message */
-      readonly msg: string;
-      /** Error Type */
-      readonly type: string;
-      /** Input */
-      readonly input?: unknown;
-      /** Context */
-      readonly ctx?: Record<string, never>;
-    };
-    /**
-     * WalletOperationSourceEnum
-     * @description Stable namespaces used in wallet transaction idempotency keys.
-     * @enum {string}
-     */
-    readonly WalletOperationSourceEnum:
-      | "admin"
-      | "ai_gateway_request"
-      | "ai_task_message"
-      | "llm_gateway_request"
-      | "subscription";
-    /** WalletTransactionResponse */
-    readonly WalletTransactionResponse: {
+    readonly TaskError: {
       /**
-       * Transaction Uuid
-       * Format: uuid
+       * @description What to offer the user
+       * @enum {string}
        */
-      readonly transaction_uuid: string;
-      readonly type: components["schemas"]["WalletTransactionTypeEnum"];
-      /** Amount Usdmicro */
-      readonly amount_usdmicro: number;
-      /** Balance Before */
-      readonly balance_before: number;
-      /** Balance After */
-      readonly balance_after: number;
-      /** Meta */
-      readonly meta: {
+      readonly action:
+        | "MODIFY_INPUT"
+        | "RETRY_LATER"
+        | "RETRY_NOW"
+        | "CONTACT_SUPPORT";
+      /** @description For the user, in Persian */
+      readonly message: string;
+      /** @description Names the text for a translation */
+      readonly message_key: string | null;
+      /** @enum {string} */
+      readonly reason:
+        | "CONTENT_POLICY"
+        | "INVALID_INPUT"
+        | "RATE_LIMITED"
+        | "PROVIDER_UNAVAILABLE"
+        | "PROVIDER_TIMEOUT"
+        | "PROVIDER_OUT_OF_CREDIT"
+        | "PROVIDER_AUTH_FAILED"
+        | "PLATFORM_CONFIGURATION"
+        | "PROVIDER_FAILED"
+        | "INTERNAL"
+        | "OPERATOR";
+      readonly retryable: boolean;
+      /** @description What was wrong, as prompt or reference_image */
+      readonly target: string | null;
+    };
+    readonly TaskMessage: {
+      /** @description The settings of the model, and what was made */
+      readonly ai_model_config: {
         readonly [key: string]: unknown;
       };
+      /** Format: uuid */
+      readonly ai_model_uuid: string | null;
+      /** @description Why it failed */
+      readonly error: components["schemas"]["TaskError"] | null;
+      /** @description The prompt, the text that was made, or why it failed */
+      readonly message: string | null;
+      /** @description What the provider told of the result, as its size */
+      readonly metadata: {
+        readonly [key: string]: unknown;
+      };
+      /** @description The files that were made */
+      readonly output_file_uuids: readonly string[];
       /**
-       * Created At
-       * Format: date-time
+       * @description USER for a request, ASSISTANT for an answer
+       * @enum {string}
        */
+      readonly role:
+        | "SYSTEM"
+        | "USER"
+        | "ASSISTANT"
+        | "TOOL"
+        | "FUNCTION"
+        | "INLINE";
+      /** @enum {string|null} */
+      readonly task_status:
+        | "PENDING"
+        | "IN_PROGRESS"
+        | "SUCCESS"
+        | "FAILED"
+        | null;
+      /** @description Nothing is made now: support will finish it or let it fail, and nothing is charged before. The status changes then */
+      readonly under_review: boolean;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly TaskRow: {
+      /** Format: date-time */
       readonly created_at: string;
+      readonly task_type: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly Template: {
+      readonly animators: readonly components["schemas"]["Animator"][];
+      readonly base: components["schemas"]["Base"];
+      readonly box: components["schemas"]["Box"];
+      readonly decorations: readonly components["schemas"]["Decoration"][];
+      readonly emoji: components["schemas"]["Emoji"];
+      readonly layout: components["schemas"]["Layout"];
+      /** @description What an app must be able to draw to show the look as it was made */
+      readonly requires: readonly string[];
+      readonly roleRules: readonly components["schemas"]["RoleRule"][];
+      readonly roles: {
+        readonly [key: string]: components["schemas"]["RoleStyle"];
+      };
+      readonly states: components["schemas"]["States"];
       /**
-       * Updated At
-       * Format: date-time
+       * Format: int32
+       * @enum {integer}
        */
+      readonly version: 1;
+    };
+    readonly TestAnswerBody: {
+      /** @enum {string} */
+      readonly status: "queued";
+    };
+    readonly TierBody: {
+      /**
+       * Format: int64
+       * @description The part of our profit that is given back
+       */
+      readonly discount_percent: number;
+      /** Format: int64 */
+      readonly from_amount_usdmicro: number;
+    };
+    readonly TokenRates: {
+      /**
+       * Format: int64
+       * @description null when these cost as much as the input
+       */
+      readonly cache_creation: number | null;
+      /**
+       * Format: int64
+       * @description null when these cost as much as the input
+       */
+      readonly cache_read: number | null;
+      /** Format: int64 */
+      readonly input: number;
+      readonly long_context: components["schemas"]["TokenTier"] | null;
+      /**
+       * Format: int64
+       * @description From how many tokens of input the other prices hold
+       */
+      readonly long_context_above: number | null;
+      /** Format: int64 */
+      readonly output: number;
+    };
+    readonly TokenRow: {
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly expires_at: string;
+      readonly name: string;
+      /** Format: date-time */
+      readonly revoked_at: string | null;
+      readonly scopes: readonly string[];
+      /** @enum {string} */
+      readonly status: "active" | "revoked" | "expired";
+      /** Format: uuid */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly TokenTier: {
+      /**
+       * Format: int64
+       * @description null when these cost as much as the input
+       */
+      readonly cache_creation: number | null;
+      /**
+       * Format: int64
+       * @description null when these cost as much as the input
+       */
+      readonly cache_read: number | null;
+      /** Format: int64 */
+      readonly input: number;
+      /** Format: int64 */
+      readonly output: number;
+    };
+    readonly TransactionBody: {
+      /**
+       * Format: int64
+       * @description Negative for money that left the wallet
+       */
+      readonly amount_usdmicro: number;
+      /** Format: int64 */
+      readonly balance_after: number;
+      /** Format: int64 */
+      readonly balance_before: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly meta: unknown;
+      /** Format: uuid */
+      readonly transaction_uuid: string;
+      /** @enum {string} */
+      readonly type: "DEPOSIT" | "WITHDRAW" | "REFUND";
+      /** Format: date-time */
       readonly updated_at: string;
     };
-    /**
-     * WalletTransactionTypeEnum
-     * @enum {string}
-     */
-    readonly WalletTransactionTypeEnum: "DEPOSIT" | "WITHDRAW" | "REFUND";
-    /** WalletsRow */
-    readonly WalletsRow: {
+    readonly TransactionRow: {
       /**
-       * Uuid
-       * Format: uuid
+       * Format: int64
+       * @description Negative for money that left the wallet
        */
-      readonly uuid: string;
+      readonly amount_usdmicro: number | null;
+      /** Format: int64 */
+      readonly balance_after: number | null;
+      /** Format: int64 */
+      readonly balance_before: number | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: uuid */
+      readonly performed_by_admin_uuid: string | null;
+      readonly source: string;
+      readonly type: string;
       /**
-       * User Uuid
        * Format: uuid
+       * @description The owner of the wallet
        */
       readonly user_uuid: string;
-      /** Name */
-      readonly name: string;
-      /** Balance Usdmicro */
-      readonly balance_usdmicro: number;
-      /** Is Active */
-      readonly is_active: boolean;
-      /** Is Locked */
-      readonly is_locked: boolean;
+      /** Format: uuid */
+      readonly uuid: string;
+      /** Format: uuid */
+      readonly wallet_uuid: string;
+    };
+    readonly TransactionsAnswerBody: {
       /**
-       * Created At
        * Format: date-time
+       * @description That of the wallet
        */
       readonly created_at: string;
+      readonly has_next: boolean;
+      /** Format: uuid */
+      readonly owner_user_uuid: string;
+      readonly transactions: readonly components["schemas"]["TransactionBody"][];
+      /**
+       * Format: date-time
+       * @description That of the wallet
+       */
+      readonly updated_at: string;
+      /** Format: uuid */
+      readonly wallet_uuid: string;
     };
-    /**
-     * WordState
-     * @enum {string}
-     */
-    readonly WordState: "upcoming" | "active" | "spoken";
-    /** AccessTokenResponse */
-    readonly AccessTokenResponse: {
-      /** Access Token */
+    readonly TranscriptReport: {
+      /** Format: int64 */
+      readonly completed: number;
+      /** Format: int64 */
+      readonly days: number;
+      /** Format: int64 */
+      readonly failed: number;
+      /** Format: int64 */
+      readonly processing: number;
+      /** Format: int64 */
+      readonly total: number;
+      /** Format: int64 */
+      readonly total_requested_seconds: number;
+      /** Format: int64 */
+      readonly unique_users: number;
+    };
+    readonly UsageReport: {
+      /** Format: int64 */
+      readonly days: number;
+      readonly models: readonly components["schemas"]["ModelUsage"][];
+      readonly providers: readonly components["schemas"]["ProviderUsage"][];
+      /** @description The 20 who paid most */
+      readonly top_users: readonly components["schemas"]["UserUsage"][];
+    };
+    readonly UserRow: {
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: uuid */
+      readonly default_wallet_uuid: string | null;
+      readonly email: string | null;
+      readonly is_active: boolean;
+      readonly is_verified: boolean;
+      readonly name: string | null;
+      readonly phone_number: string;
+      readonly scopes: readonly string[];
+      /** Format: date-time */
+      readonly updated_at: string;
+      /**
+       * Format: uuid
+       * @description The same as uuid
+       */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly UserUsage: {
+      readonly charged_usdmicro: number;
+      /** Format: int64 */
+      readonly requests: number;
+      /** Format: int32 */
+      readonly user_id: number;
+    };
+    readonly WalletRow: {
+      /** Format: int64 */
+      readonly balance_usdmicro: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly is_active: boolean;
+      readonly is_locked: boolean;
+      readonly name: string;
+      /**
+       * Format: uuid
+       * @description The owner
+       */
+      readonly user_uuid: string;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly AccessAnswerBody: {
       readonly access_token: string;
       /**
-       * Token Type
-       * @default bearer
-       * @constant
+       * Format: int64
+       * @description Seconds
        */
-      readonly token_type: "bearer";
-      /** Expires In */
       readonly expires_in: number;
+      /** @enum {string} */
+      readonly token_type: "bearer";
     };
-    /** ApiTokenListResponse */
-    readonly ApiTokenListResponse: {
-      /** Items */
-      readonly items: readonly components["schemas"]["ApiTokenResponse"][];
-      /** Has Next */
-      readonly has_next: boolean;
-    };
-    /** ApiTokenResponse */
-    readonly ApiTokenResponse: {
-      /**
-       * Uuid
-       * Format: uuid
-       */
-      readonly uuid: string;
-      /** Name */
-      readonly name: string;
-      /** Scopes */
-      readonly scopes: readonly components["schemas"]["MachineScope"][];
-      /**
-       * Created At
-       * Format: date-time
-       */
-      readonly created_at: string;
-      /**
-       * Expires At
-       * Format: date-time
-       */
-      readonly expires_at: string;
-      /** Revoked At */
-      readonly revoked_at: string | null;
-      /** Spend Limit Usdmicro */
-      readonly spend_limit_usdmicro?: number | null;
-      /**
-       * Spent Usdmicro
-       * @default 0
-       */
-      readonly spent_usdmicro: number;
-      /** Daily Limit Usdmicro */
-      readonly daily_limit_usdmicro?: number | null;
-      /** Monthly Limit Usdmicro */
-      readonly monthly_limit_usdmicro?: number | null;
-      /** Key Last4 */
-      readonly key_last4?: string | null;
-      /** Last Used At */
-      readonly last_used_at?: string | null;
-    };
-    /** AuthStartRequest */
-    readonly AuthStartRequest: {
-      /**
-       * Phone Number
-       * @example +989123456789
-       */
-      readonly phone_number: string;
-    };
-    readonly AuthStartResponse:
-      | components["schemas"]["PasswordStepResponse"]
-      | components["schemas"]["RegistrationStepResponse"];
-    /** ChallengeResponse */
-    readonly ChallengeResponse: {
-      /**
-       * Challenge Id
-       * Format: uuid
-       */
+    readonly ChallengeAnswerBody: {
+      /** Format: uuid */
       readonly challenge_id: string;
-      /**
-       * Expires At
-       * Format: date-time
-       */
+      /** Format: date-time */
       readonly expires_at: string;
-      /**
-       * Resend Available At
-       * Format: date-time
-       */
+      /** Format: date-time */
       readonly resend_available_at: string;
     };
-    /**
-     * CreateApiTokenRequest
-     * @example {
-     *       "expires_in_days": 30,
-     *       "name": "AI worker",
-     *       "scopes": [
-     *         "ai_task:read",
-     *         "ai_task:write"
-     *       ]
-     *     }
-     */
-    readonly CreateApiTokenRequest: {
-      /** Name */
+    readonly CsrfAnswerBody: {
+      readonly csrf_token: string;
+    };
+    readonly LoginRequest: {
+      /** Format: password */
+      readonly password: string;
+      /** @example +989123456789 */
+      readonly phone_number: string;
+    };
+    readonly NewTokenBody: {
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: int64 */
+      readonly daily_limit_usdmicro: number | null;
+      /** Format: date-time */
+      readonly expires_at: string;
+      readonly key_last4: string | null;
+      /** Format: date-time */
+      readonly last_used_at: string | null;
+      /** Format: int64 */
+      readonly monthly_limit_usdmicro: number | null;
       readonly name: string;
-      /** Scopes */
-      readonly scopes: readonly components["schemas"]["MachineScope"][];
+      /** Format: date-time */
+      readonly revoked_at: string | null;
+      readonly scopes: readonly (
+        | "ai_registry:read"
+        | "ai_task:read"
+        | "ai_task:write"
+        | "file_manager:read"
+        | "file_manager:write"
+        | "llm_gateway:write"
+        | "studio:read"
+        | "studio:write"
+      )[];
+      /** Format: int64 */
+      readonly spend_limit_usdmicro: number | null;
+      /** Format: int64 */
+      readonly spent_usdmicro: number;
+      /** @description The key, which is told only now */
+      readonly token: string;
+      /** @enum {string} */
+      readonly token_type: "bearer";
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly NewTokenRequest: {
       /**
-       * Expires In Days
+       * Format: int64
+       * @description Starts again at midnight in Tehran
+       */
+      readonly daily_limit_usdmicro?: number | null;
+      /**
+       * Format: int64
        * @default 30
        */
       readonly expires_in_days: number;
-      /** Spend Limit Usdmicro */
-      readonly spend_limit_usdmicro?: number | null;
-      /** Daily Limit Usdmicro */
-      readonly daily_limit_usdmicro?: number | null;
-      /** Monthly Limit Usdmicro */
-      readonly monthly_limit_usdmicro?: number | null;
-    };
-    /** CreatedApiTokenResponse */
-    readonly CreatedApiTokenResponse: {
       /**
-       * Uuid
-       * Format: uuid
+       * Format: int64
+       * @description Starts again on the first of the Persian month, in Tehran
        */
-      readonly uuid: string;
-      /** Name */
+      readonly monthly_limit_usdmicro?: number | null;
+      /**
+       * @description 1 to 100 characters; the spaces around it are taken away
+       * @example AI worker
+       */
       readonly name: string;
-      /** Scopes */
-      readonly scopes: readonly components["schemas"]["MachineScope"][];
+      /** @description Each only once */
+      readonly scopes: readonly (
+        | "ai_registry:read"
+        | "ai_task:read"
+        | "ai_task:write"
+        | "file_manager:read"
+        | "file_manager:write"
+        | "llm_gateway:write"
+        | "studio:read"
+        | "studio:write"
+      )[];
       /**
-       * Created At
-       * Format: date-time
+       * Format: int64
+       * @description What the key may spend in all on the LLM gateway, in micro-dollars
        */
-      readonly created_at: string;
-      /**
-       * Expires At
-       * Format: date-time
-       */
-      readonly expires_at: string;
-      /** Revoked At */
-      readonly revoked_at: string | null;
-      /** Spend Limit Usdmicro */
       readonly spend_limit_usdmicro?: number | null;
-      /**
-       * Spent Usdmicro
-       * @default 0
-       */
-      readonly spent_usdmicro: number;
-      /** Daily Limit Usdmicro */
-      readonly daily_limit_usdmicro?: number | null;
-      /** Monthly Limit Usdmicro */
-      readonly monthly_limit_usdmicro?: number | null;
-      /** Key Last4 */
-      readonly key_last4?: string | null;
-      /** Last Used At */
-      readonly last_used_at?: string | null;
-      /** Token */
-      readonly token: string;
-      /**
-       * Token Type
-       * @default bearer
-       * @constant
-       */
-      readonly token_type: "bearer";
     };
-    /** CsrfResponse */
-    readonly CsrfResponse: {
-      /** Csrf Token */
-      readonly csrf_token: string;
-    };
-    /**
-     * LoginRequest
-     * @example {
-     *       "password": "example-password-only",
-     *       "phone_number": "+989123456789"
-     *     }
-     */
-    readonly LoginRequest: {
-      /**
-       * Phone Number
-       * @example +989123456789
-       */
-      readonly phone_number: string;
-      /**
-       * Password
-       * Format: password
-       */
-      readonly password: string;
-    };
-    /**
-     * MachineScope
-     * @enum {string}
-     */
-    readonly MachineScope:
-      | "ai_registry:read"
-      | "ai_task:read"
-      | "ai_task:write"
-      | "file_manager:read"
-      | "file_manager:write"
-      | "llm_gateway:write"
-      | "studio:read"
-      | "studio:write";
-    /**
-     * PasswordChangeRequest
-     * @example {
-     *       "current_password": "example-password-only",
-     *       "new_password": "new-example-password-only"
-     *     }
-     */
-    readonly PasswordChangeRequest: {
-      /**
-       * Current Password
-       * Format: password
-       */
+    readonly PasswordInputBody: {
+      /** Format: password */
       readonly current_password: string;
-      /**
-       * New Password
-       * Format: password
-       */
+      /** Format: password */
       readonly new_password: string;
     };
-    /**
-     * PasswordResetChallengeRequest
-     * @example {
-     *       "phone_number": "+989123456789"
-     *     }
-     */
-    readonly PasswordResetChallengeRequest: {
-      /**
-       * Phone Number
-       * @example +989123456789
-       */
-      readonly phone_number: string;
-    };
-    /**
-     * PasswordResetRequest
-     * @example {
-     *       "challenge_id": "11111111-1111-4111-8111-111111111111",
-     *       "new_password": "new-example-password-only",
-     *       "otp_code": "123456"
-     *     }
-     */
-    readonly PasswordResetRequest: {
-      /**
-       * Challenge Id
-       * Format: uuid
-       */
+    readonly RegisterInputBody: {
+      /** Format: uuid */
       readonly challenge_id: string;
-      /** Otp Code */
+      /** @example 123456 */
       readonly otp_code: string;
-      /**
-       * New Password
-       * Format: password
-       */
-      readonly new_password: string;
-    };
-    /** PasswordStepResponse */
-    readonly PasswordStepResponse: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      readonly next_step: "password";
-    };
-    /**
-     * RegistrationChallengeRequest
-     * @example {
-     *       "phone_number": "+989123456789"
-     *     }
-     */
-    readonly RegistrationChallengeRequest: {
-      /**
-       * Phone Number
-       * @example +989123456789
-       */
-      readonly phone_number: string;
-    };
-    /**
-     * RegistrationRequest
-     * @example {
-     *       "challenge_id": "11111111-1111-4111-8111-111111111111",
-     *       "otp_code": "123456",
-     *       "password": "example-password-only"
-     *     }
-     */
-    readonly RegistrationRequest: {
-      /**
-       * Challenge Id
-       * Format: uuid
-       */
-      readonly challenge_id: string;
-      /** Otp Code */
-      readonly otp_code: string;
-      /**
-       * Password
-       * Format: password
-       */
+      /** Format: password */
       readonly password: string;
     };
-    /** RegistrationStepResponse */
-    readonly RegistrationStepResponse: {
-      /**
-       * Challenge Id
-       * Format: uuid
-       */
+    readonly ResetInputBody: {
+      /** Format: uuid */
       readonly challenge_id: string;
+      /** Format: password */
+      readonly new_password: string;
+      /** @example 123456 */
+      readonly otp_code: string;
+    };
+    readonly StartAnswerBody: {
+      /** Format: uuid */
+      readonly challenge_id?: string;
+      /** Format: date-time */
+      readonly expires_at?: string;
       /**
-       * Expires At
-       * Format: date-time
-       */
-      readonly expires_at: string;
-      /**
-       * Resend Available At
-       * Format: date-time
-       */
-      readonly resend_available_at: string;
-      /**
-       * @description discriminator enum property added by openapi-typescript
+       * @description With registration the other fields are there too
        * @enum {string}
        */
-      readonly next_step: "registration";
+      readonly next_step: "password" | "registration";
+      /** Format: date-time */
+      readonly resend_available_at?: string;
     };
-    /** UpdateApiTokenRequest */
-    readonly UpdateApiTokenRequest: {
-      /** Name */
-      readonly name?: string | null;
-      /** Daily Limit Usdmicro */
+    readonly TokenBody: {
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: int64 */
+      readonly daily_limit_usdmicro: number | null;
+      /** Format: date-time */
+      readonly expires_at: string;
+      readonly key_last4: string | null;
+      /** Format: date-time */
+      readonly last_used_at: string | null;
+      /** Format: int64 */
+      readonly monthly_limit_usdmicro: number | null;
+      readonly name: string;
+      /** Format: date-time */
+      readonly revoked_at: string | null;
+      readonly scopes: readonly (
+        | "ai_registry:read"
+        | "ai_task:read"
+        | "ai_task:write"
+        | "file_manager:read"
+        | "file_manager:write"
+        | "llm_gateway:write"
+        | "studio:read"
+        | "studio:write"
+      )[];
+      /** Format: int64 */
+      readonly spend_limit_usdmicro: number | null;
+      /** Format: int64 */
+      readonly spent_usdmicro: number;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly TokenChange: {
+      /**
+       * Format: int64
+       * @description null takes the limit away
+       */
       readonly daily_limit_usdmicro?: number | null;
-      /** Monthly Limit Usdmicro */
+      /**
+       * Format: int64
+       * @description null takes the limit away
+       */
       readonly monthly_limit_usdmicro?: number | null;
+      /** @description 1 to 100 characters; the spaces around it are taken away */
+      readonly name?: string | null;
+    };
+    readonly TokensAnswerBody: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["TokenBody"][];
     };
   };
   responses: never;
@@ -4823,1840 +3886,196 @@ export interface components {
   headers: never;
   pathItems: never;
 }
-export type SchemaActivateUserSubscriptionRequest =
-  components["schemas"]["ActivateUserSubscriptionRequest"];
-export type SchemaAdminCaptionPresetResponse =
-  components["schemas"]["AdminCaptionPresetResponse"];
-export type SchemaAdminIdentityResponse =
-  components["schemas"]["AdminIdentityResponse"];
-export type SchemaAdminPageAdminReportBucket =
-  components["schemas"]["AdminPage_AdminReportBucket_"];
+export type SchemaActivateInputBody =
+  components["schemas"]["ActivateInputBody"];
+export type SchemaAdminFileBody = components["schemas"]["AdminFileBody"];
+export type SchemaAdminFilesAnswerBody =
+  components["schemas"]["AdminFilesAnswerBody"];
+export type SchemaAdminIdentityAnswerBody =
+  components["schemas"]["AdminIdentityAnswerBody"];
+export type SchemaAdminLink = components["schemas"]["AdminLink"];
+export type SchemaAdminModel = components["schemas"]["AdminModel"];
 export type SchemaAdminPageAuditRow =
-  components["schemas"]["AdminPage_AuditRow_"];
-export type SchemaAdminPageFilesRow =
-  components["schemas"]["AdminPage_FilesRow_"];
-export type SchemaAdminPageGenerationDetail =
-  components["schemas"]["AdminPage_GenerationDetail_"];
+  components["schemas"]["AdminPageAuditRow"];
+export type SchemaAdminPageFileRow = components["schemas"]["AdminPageFileRow"];
+export type SchemaAdminPageGenerationRow =
+  components["schemas"]["AdminPageGenerationRow"];
 export type SchemaAdminPageMessageRow =
-  components["schemas"]["AdminPage_MessageRow_"];
-export type SchemaAdminPageModelsRow =
-  components["schemas"]["AdminPage_ModelsRow_"];
-export type SchemaAdminPagePaymentsRow =
-  components["schemas"]["AdminPage_PaymentsRow_"];
-export type SchemaAdminPagePlansRow =
-  components["schemas"]["AdminPage_PlansRow_"];
-export type SchemaAdminPageProvidersRow =
-  components["schemas"]["AdminPage_ProvidersRow_"];
-export type SchemaAdminPageSessionsRow =
-  components["schemas"]["AdminPage_SessionsRow_"];
-export type SchemaAdminPageSubscriptionOperationRow =
-  components["schemas"]["AdminPage_SubscriptionOperationRow_"];
-export type SchemaAdminPageSubscriptionsRow =
-  components["schemas"]["AdminPage_SubscriptionsRow_"];
-export type SchemaAdminPageTasksRow =
-  components["schemas"]["AdminPage_TasksRow_"];
-export type SchemaAdminPageTokensRow =
-  components["schemas"]["AdminPage_TokensRow_"];
-export type SchemaAdminPageTransactionsRow =
-  components["schemas"]["AdminPage_TransactionsRow_"];
-export type SchemaAdminPageUsersRow =
-  components["schemas"]["AdminPage_UsersRow_"];
-export type SchemaAdminPageWalletsRow =
-  components["schemas"]["AdminPage_WalletsRow_"];
-export type SchemaAdminReasonRequest =
-  components["schemas"]["AdminReasonRequest"];
-export type SchemaAdminReportBucket =
-  components["schemas"]["AdminReportBucket"];
-export type SchemaAdminSessionListResponse =
-  components["schemas"]["AdminSessionListResponse"];
-export type SchemaAdminSessionResponse =
-  components["schemas"]["AdminSessionResponse"];
-export type SchemaAdminSort = components["schemas"]["AdminSort"];
-export type SchemaAdminTopupPolicyResponse =
-  components["schemas"]["AdminTopupPolicyResponse"];
-export type SchemaAiRegistryModeDefinition =
-  components["schemas"]["AiRegistryModeDefinition"];
-export type SchemaAiRegistryModelCreateRequest =
-  components["schemas"]["AiRegistryModelCreateRequest"];
-export type SchemaAiRegistryModelDetail =
-  components["schemas"]["AiRegistryModelDetail"];
-export type SchemaAiRegistryModelOrderRequest =
-  components["schemas"]["AiRegistryModelOrderRequest"];
-export type SchemaAiRegistryModelOwnerEnum =
-  components["schemas"]["AiRegistryModelOwnerEnum"];
-export type SchemaAiRegistryModelProviderLinkCreateRequest =
-  components["schemas"]["AiRegistryModelProviderLinkCreateRequest"];
-export type SchemaAiRegistryModelProviderLinkDetail =
-  components["schemas"]["AiRegistryModelProviderLinkDetail"];
-export type SchemaAiRegistryModelProviderLinkUpdateRequest =
-  components["schemas"]["AiRegistryModelProviderLinkUpdateRequest"];
-export type SchemaAiRegistryModelProviderOrderRequest =
-  components["schemas"]["AiRegistryModelProviderOrderRequest"];
-export type SchemaAiRegistryModelSupportedTypesEnum =
-  components["schemas"]["AiRegistryModelSupportedTypesEnum"];
-export type SchemaAiRegistryModelUpdateRequest =
-  components["schemas"]["AiRegistryModelUpdateRequest"];
-export type SchemaAiRegistryProviderCreateRequest =
-  components["schemas"]["AiRegistryProviderCreateRequest"];
-export type SchemaAiRegistryProviderDetail =
-  components["schemas"]["AiRegistryProviderDetail"];
-export type SchemaAiRegistryProviderKeyDetail =
-  components["schemas"]["AiRegistryProviderKeyDetail"];
-export type SchemaAiRegistryProviderKeyRequest =
-  components["schemas"]["AiRegistryProviderKeyRequest"];
-export type SchemaAiRegistryProviderNameEnum =
-  components["schemas"]["AiRegistryProviderNameEnum"];
-export type SchemaAiRegistryProviderUnavailableReasonEnum =
-  components["schemas"]["AiRegistryProviderUnavailableReasonEnum"];
-export type SchemaAiRegistryProviderUpdateRequest =
-  components["schemas"]["AiRegistryProviderUpdateRequest"];
-export type SchemaAiTaskMessageError =
-  components["schemas"]["AiTaskMessageError"];
-export type SchemaAiTaskMessageResponse =
-  components["schemas"]["AiTaskMessageResponse"];
-export type SchemaAiTaskMessageStatusEnum =
-  components["schemas"]["AiTaskMessageStatusEnum"];
-export type SchemaAiTaskRuleEnum = components["schemas"]["AiTaskRuleEnum"];
-export type SchemaAiTaskTypeEnum = components["schemas"]["AiTaskTypeEnum"];
+  components["schemas"]["AdminPageMessageRow"];
+export type SchemaAdminPageModelRow =
+  components["schemas"]["AdminPageModelRow"];
+export type SchemaAdminPageOperationRow =
+  components["schemas"]["AdminPageOperationRow"];
+export type SchemaAdminPagePaymentRow =
+  components["schemas"]["AdminPagePaymentRow"];
+export type SchemaAdminPageProviderRow =
+  components["schemas"]["AdminPageProviderRow"];
+export type SchemaAdminPageReportBucket =
+  components["schemas"]["AdminPageReportBucket"];
+export type SchemaAdminPageSessionRow =
+  components["schemas"]["AdminPageSessionRow"];
+export type SchemaAdminPageSubscriptionRow =
+  components["schemas"]["AdminPageSubscriptionRow"];
+export type SchemaAdminPageTaskRow = components["schemas"]["AdminPageTaskRow"];
+export type SchemaAdminPageTokenRow =
+  components["schemas"]["AdminPageTokenRow"];
+export type SchemaAdminPageTransactionRow =
+  components["schemas"]["AdminPageTransactionRow"];
+export type SchemaAdminPageUserRow = components["schemas"]["AdminPageUserRow"];
+export type SchemaAdminPageWalletRow =
+  components["schemas"]["AdminPageWalletRow"];
 export type SchemaAnimator = components["schemas"]["Animator"];
-export type SchemaApplicationErrorCode =
-  components["schemas"]["ApplicationErrorCode"];
-export type SchemaApplicationErrorResponse =
-  components["schemas"]["ApplicationErrorResponse"];
+export type SchemaArrangeModelsInputBody =
+  components["schemas"]["ArrangeModelsInputBody"];
+export type SchemaArrangeRequest = components["schemas"]["ArrangeRequest"];
 export type SchemaAuditRow = components["schemas"]["AuditRow"];
 export type SchemaBase = components["schemas"]["Base"];
 export type SchemaBox = components["schemas"]["Box"];
-export type SchemaCaptionPresetListResponse =
-  components["schemas"]["CaptionPresetListResponse"];
-export type SchemaCaptionPresetOrderRequest =
-  components["schemas"]["CaptionPresetOrderRequest"];
-export type SchemaCaptionPresetResponse =
-  components["schemas"]["CaptionPresetResponse"];
-export type SchemaCaptionTemplateInput =
-  components["schemas"]["CaptionTemplate-Input"];
-export type SchemaCaptionTemplateOutput =
-  components["schemas"]["CaptionTemplate-Output"];
-export type SchemaChargeWalletRequest =
-  components["schemas"]["ChargeWalletRequest"];
-export type SchemaCreateSubscriptionPlanRequest =
-  components["schemas"]["CreateSubscriptionPlanRequest"];
-export type SchemaCreateWalletTransactionResponse =
-  components["schemas"]["CreateWalletTransactionResponse"];
-export type SchemaCurrencyExchangeRateRefreshResponse =
-  components["schemas"]["CurrencyExchangeRateRefreshResponse"];
-export type SchemaCurrencyUnitEnum = components["schemas"]["CurrencyUnitEnum"];
-export type SchemaDeactivateUserSubscriptionRequest =
-  components["schemas"]["DeactivateUserSubscriptionRequest"];
+export type SchemaCoded = components["schemas"]["Coded"];
+export type SchemaCreditAnswerBody = components["schemas"]["CreditAnswerBody"];
+export type SchemaCreditInputBody = components["schemas"]["CreditInputBody"];
+export type SchemaDeactivateInputBody =
+  components["schemas"]["DeactivateInputBody"];
 export type SchemaDecoration = components["schemas"]["Decoration"];
 export type SchemaDecorationSelect = components["schemas"]["DecorationSelect"];
+export type SchemaDeleteInputBody = components["schemas"]["DeleteInputBody"];
+export type SchemaDescribeBody = components["schemas"]["DescribeBody"];
 export type SchemaEmoji = components["schemas"]["Emoji"];
-export type SchemaFileManagerAdminDeleteBulkRequest =
-  components["schemas"]["FileManagerAdminDeleteBulkRequest"];
-export type SchemaFileManagerAdminDeleteBulkResponse =
-  components["schemas"]["FileManagerAdminDeleteBulkResponse"];
-export type SchemaFileManagerAdminFileResponse =
-  components["schemas"]["FileManagerAdminFileResponse"];
-export type SchemaFileManagerAdminUpdateFileRequest =
-  components["schemas"]["FileManagerAdminUpdateFileRequest"];
-export type SchemaFileManagerPresignedUrlsResponse =
-  components["schemas"]["FileManagerPresignedUrlsResponse"];
-export type SchemaFilesRow = components["schemas"]["FilesRow"];
+export type SchemaFailGeneration = components["schemas"]["FailGeneration"];
+export type SchemaFileRow = components["schemas"]["FileRow"];
 export type SchemaFill = components["schemas"]["Fill"];
+export type SchemaFindGenerationTask =
+  components["schemas"]["FindGenerationTask"];
 export type SchemaFont = components["schemas"]["Font"];
-export type SchemaGenerationActionRequest =
-  components["schemas"]["GenerationActionRequest"];
-export type SchemaGenerationDetail = components["schemas"]["GenerationDetail"];
-export type SchemaGenerationExternalTaskRequest =
-  components["schemas"]["GenerationExternalTaskRequest"];
-export type SchemaGenerationFailureActionEnum =
-  components["schemas"]["GenerationFailureActionEnum"];
-export type SchemaGenerationFailureReasonEnum =
-  components["schemas"]["GenerationFailureReasonEnum"];
-export type SchemaGenerationReviewReasonEnum =
-  components["schemas"]["GenerationReviewReasonEnum"];
-export type SchemaGenerationReviewResponse =
-  components["schemas"]["GenerationReviewResponse"];
-export type SchemaGenerationSetCostRequest =
-  components["schemas"]["GenerationSetCostRequest"];
-export type SchemaGenerationStatusEnum =
-  components["schemas"]["GenerationStatusEnum"];
-export type SchemaGetWalletTransactionsResponse =
-  components["schemas"]["GetWalletTransactionsResponse"];
+export type SchemaGenerationReview = components["schemas"]["GenerationReview"];
+export type SchemaGenerationRow = components["schemas"]["GenerationRow"];
 export type SchemaGradient = components["schemas"]["Gradient"];
-export type SchemaHttpValidationError =
-  components["schemas"]["HTTPValidationError"];
+export type SchemaImportedLink = components["schemas"]["ImportedLink"];
+export type SchemaImportedModel = components["schemas"]["ImportedModel"];
 export type SchemaJitter = components["schemas"]["Jitter"];
+export type SchemaKeyBody = components["schemas"]["KeyBody"];
 export type SchemaLayout = components["schemas"]["Layout"];
-export type SchemaLinkPricingEntrySchema =
-  components["schemas"]["LinkPricingEntrySchema"];
-export type SchemaLinkPricingSchema =
-  components["schemas"]["LinkPricingSchema"];
-export type SchemaLlmErrorResponse = components["schemas"]["LlmErrorResponse"];
-export type SchemaLlmModelUsageSchema =
-  components["schemas"]["LlmModelUsageSchema"];
-export type SchemaLlmProtocolEnum = components["schemas"]["LlmProtocolEnum"];
-export type SchemaLlmProviderUsageSchema =
-  components["schemas"]["LlmProviderUsageSchema"];
-export type SchemaLlmUsageReportSchema =
-  components["schemas"]["LlmUsageReportSchema"];
-export type SchemaLlmUserUsageSchema =
-  components["schemas"]["LlmUserUsageSchema"];
+export type SchemaLetter = components["schemas"]["Letter"];
+export type SchemaLinkChange = components["schemas"]["LinkChange"];
+export type SchemaLinkPricing = components["schemas"]["LinkPricing"];
+export type SchemaLinksBody = components["schemas"]["LinksBody"];
+export type SchemaListAnswerBody = components["schemas"]["ListAnswerBody"];
 export type SchemaMessageRow = components["schemas"]["MessageRow"];
-export type SchemaModelImportProviderSchema =
-  components["schemas"]["ModelImportProviderSchema"];
-export type SchemaModelImportResultSchema =
-  components["schemas"]["ModelImportResultSchema"];
-export type SchemaModelImportSchema =
-  components["schemas"]["ModelImportSchema"];
-export type SchemaModelsRow = components["schemas"]["ModelsRow"];
-export type SchemaPaymentFinancialStatus =
-  components["schemas"]["PaymentFinancialStatus"];
-export type SchemaPaymentFulfillmentStatus =
-  components["schemas"]["PaymentFulfillmentStatus"];
-export type SchemaPaymentsRow = components["schemas"]["PaymentsRow"];
-export type SchemaPlanSettings = components["schemas"]["PlanSettings"];
-export type SchemaPlansRow = components["schemas"]["PlansRow"];
-export type SchemaProvidersRow = components["schemas"]["ProvidersRow"];
+export type SchemaModeDefinition = components["schemas"]["ModeDefinition"];
+export type SchemaModelChange = components["schemas"]["ModelChange"];
+export type SchemaModelRow = components["schemas"]["ModelRow"];
+export type SchemaModelUsage = components["schemas"]["ModelUsage"];
+export type SchemaNewImport = components["schemas"]["NewImport"];
+export type SchemaNewLink = components["schemas"]["NewLink"];
+export type SchemaNewModel = components["schemas"]["NewModel"];
+export type SchemaNewPlan = components["schemas"]["NewPlan"];
+export type SchemaNewPricing = components["schemas"]["NewPricing"];
+export type SchemaNewProvider = components["schemas"]["NewProvider"];
+export type SchemaNewRates = components["schemas"]["NewRates"];
+export type SchemaNewTier = components["schemas"]["NewTier"];
+export type SchemaOperationRow = components["schemas"]["OperationRow"];
+export type SchemaPaymentRow = components["schemas"]["PaymentRow"];
+export type SchemaPhoneRequest = components["schemas"]["PhoneRequest"];
+export type SchemaPlanBody = components["schemas"]["PlanBody"];
+export type SchemaPlanChange = components["schemas"]["PlanChange"];
+export type SchemaPlanRow = components["schemas"]["PlanRow"];
+export type SchemaPolicyBody = components["schemas"]["PolicyBody"];
+export type SchemaPreferInputBody = components["schemas"]["PreferInputBody"];
+export type SchemaPresetBody = components["schemas"]["PresetBody"];
+export type SchemaPricing = components["schemas"]["Pricing"];
+export type SchemaProviderBody = components["schemas"]["ProviderBody"];
+export type SchemaProviderChange = components["schemas"]["ProviderChange"];
+export type SchemaProviderRow = components["schemas"]["ProviderRow"];
+export type SchemaProviderUsage = components["schemas"]["ProviderUsage"];
+export type SchemaRefusal = components["schemas"]["Refusal"];
+export type SchemaReportBucket = components["schemas"]["ReportBucket"];
 export type SchemaRoleRule = components["schemas"]["RoleRule"];
-export type SchemaRoleStyleInput = components["schemas"]["RoleStyle-Input"];
-export type SchemaRoleStyleOutput = components["schemas"]["RoleStyle-Output"];
-export type SchemaSaveAdminCaptionPresetRequest =
-  components["schemas"]["SaveAdminCaptionPresetRequest"];
+export type SchemaRoleStyle = components["schemas"]["RoleStyle"];
 export type SchemaSelector = components["schemas"]["Selector"];
-export type SchemaSessionsRow = components["schemas"]["SessionsRow"];
+export type SchemaSentKey = components["schemas"]["SentKey"];
+export type SchemaSessionBody = components["schemas"]["SessionBody"];
+export type SchemaSessionRow = components["schemas"]["SessionRow"];
+export type SchemaSessionsAnswerBody =
+  components["schemas"]["SessionsAnswerBody"];
+export type SchemaSetGenerationCost =
+  components["schemas"]["SetGenerationCost"];
+export type SchemaSettingsBody = components["schemas"]["SettingsBody"];
 export type SchemaShadow = components["schemas"]["Shadow"];
-export type SchemaSmsTestRequest = components["schemas"]["SmsTestRequest"];
-export type SchemaSmsTestResponse = components["schemas"]["SmsTestResponse"];
-export type SchemaStateStyleInput = components["schemas"]["StateStyle-Input"];
-export type SchemaStatesInput = components["schemas"]["States-Input"];
-export type SchemaStatesOutput = components["schemas"]["States-Output"];
-export type SchemaStoredName = components["schemas"]["StoredName"];
-export type SchemaStoredText = components["schemas"]["StoredText"];
+export type SchemaSharedPresetBody = components["schemas"]["SharedPresetBody"];
+export type SchemaSharedPresetsAnswerBody =
+  components["schemas"]["SharedPresetsAnswerBody"];
+export type SchemaSharedRequest = components["schemas"]["SharedRequest"];
+export type SchemaShown = components["schemas"]["Shown"];
+export type SchemaStateStyle = components["schemas"]["StateStyle"];
+export type SchemaStates = components["schemas"]["States"];
 export type SchemaStroke = components["schemas"]["Stroke"];
-export type SchemaStudioPlanSettings =
-  components["schemas"]["StudioPlanSettings"];
-export type SchemaSubscriptionKind = components["schemas"]["SubscriptionKind"];
-export type SchemaSubscriptionOperationRow =
-  components["schemas"]["SubscriptionOperationRow"];
-export type SchemaSubscriptionPlanResponse =
-  components["schemas"]["SubscriptionPlanResponse"];
-export type SchemaSubscriptionsRow = components["schemas"]["SubscriptionsRow"];
-export type SchemaSuperadminDeleteUserRequest =
-  components["schemas"]["SuperadminDeleteUserRequest"];
-export type SchemaSupportedCurrency =
-  components["schemas"]["SupportedCurrency"];
-export type SchemaTasksRow = components["schemas"]["TasksRow"];
-export type SchemaText = components["schemas"]["Text"];
-export type SchemaTokenRatesSchema = components["schemas"]["TokenRatesSchema"];
-export type SchemaTokenTierSchema = components["schemas"]["TokenTierSchema"];
-export type SchemaTokensRow = components["schemas"]["TokensRow"];
-export type SchemaTopupTierSchema = components["schemas"]["TopupTierSchema"];
-export type SchemaTransactionsRow = components["schemas"]["TransactionsRow"];
-export type SchemaTranscriptReportResponse =
-  components["schemas"]["TranscriptReportResponse"];
-export type SchemaUpdateSubscriptionPlanRequest =
-  components["schemas"]["UpdateSubscriptionPlanRequest"];
-export type SchemaUpdateTopupPolicyRequest =
-  components["schemas"]["UpdateTopupPolicyRequest"];
-export type SchemaUserSubscriptionResponse =
-  components["schemas"]["UserSubscriptionResponse"];
-export type SchemaUsersRow = components["schemas"]["UsersRow"];
-export type SchemaValidationError = components["schemas"]["ValidationError"];
-export type SchemaWalletOperationSourceEnum =
-  components["schemas"]["WalletOperationSourceEnum"];
-export type SchemaWalletTransactionResponse =
-  components["schemas"]["WalletTransactionResponse"];
-export type SchemaWalletTransactionTypeEnum =
-  components["schemas"]["WalletTransactionTypeEnum"];
-export type SchemaWalletsRow = components["schemas"]["WalletsRow"];
-export type SchemaWordState = components["schemas"]["WordState"];
-export type SchemaAccessTokenResponse =
-  components["schemas"]["AccessTokenResponse"];
-export type SchemaApiTokenListResponse =
-  components["schemas"]["ApiTokenListResponse"];
-export type SchemaApiTokenResponse = components["schemas"]["ApiTokenResponse"];
-export type SchemaAuthStartRequest = components["schemas"]["AuthStartRequest"];
-export type SchemaAuthStartResponse =
-  components["schemas"]["AuthStartResponse"];
-export type SchemaChallengeResponse =
-  components["schemas"]["ChallengeResponse"];
-export type SchemaCreateApiTokenRequest =
-  components["schemas"]["CreateApiTokenRequest"];
-export type SchemaCreatedApiTokenResponse =
-  components["schemas"]["CreatedApiTokenResponse"];
-export type SchemaCsrfResponse = components["schemas"]["CsrfResponse"];
+export type SchemaStudioBody = components["schemas"]["StudioBody"];
+export type SchemaStudioRequest = components["schemas"]["StudioRequest"];
+export type SchemaSubscriptionBody = components["schemas"]["SubscriptionBody"];
+export type SchemaSubscriptionRow = components["schemas"]["SubscriptionRow"];
+export type SchemaTaskError = components["schemas"]["TaskError"];
+export type SchemaTaskMessage = components["schemas"]["TaskMessage"];
+export type SchemaTaskRow = components["schemas"]["TaskRow"];
+export type SchemaTemplate = components["schemas"]["Template"];
+export type SchemaTestAnswerBody = components["schemas"]["TestAnswerBody"];
+export type SchemaTierBody = components["schemas"]["TierBody"];
+export type SchemaTokenRates = components["schemas"]["TokenRates"];
+export type SchemaTokenRow = components["schemas"]["TokenRow"];
+export type SchemaTokenTier = components["schemas"]["TokenTier"];
+export type SchemaTransactionBody = components["schemas"]["TransactionBody"];
+export type SchemaTransactionRow = components["schemas"]["TransactionRow"];
+export type SchemaTransactionsAnswerBody =
+  components["schemas"]["TransactionsAnswerBody"];
+export type SchemaTranscriptReport = components["schemas"]["TranscriptReport"];
+export type SchemaUsageReport = components["schemas"]["UsageReport"];
+export type SchemaUserRow = components["schemas"]["UserRow"];
+export type SchemaUserUsage = components["schemas"]["UserUsage"];
+export type SchemaWalletRow = components["schemas"]["WalletRow"];
+export type SchemaAccessAnswerBody = components["schemas"]["AccessAnswerBody"];
+export type SchemaChallengeAnswerBody =
+  components["schemas"]["ChallengeAnswerBody"];
+export type SchemaCsrfAnswerBody = components["schemas"]["CsrfAnswerBody"];
 export type SchemaLoginRequest = components["schemas"]["LoginRequest"];
-export type SchemaMachineScope = components["schemas"]["MachineScope"];
-export type SchemaPasswordChangeRequest =
-  components["schemas"]["PasswordChangeRequest"];
-export type SchemaPasswordResetChallengeRequest =
-  components["schemas"]["PasswordResetChallengeRequest"];
-export type SchemaPasswordResetRequest =
-  components["schemas"]["PasswordResetRequest"];
-export type SchemaPasswordStepResponse =
-  components["schemas"]["PasswordStepResponse"];
-export type SchemaRegistrationChallengeRequest =
-  components["schemas"]["RegistrationChallengeRequest"];
-export type SchemaRegistrationRequest =
-  components["schemas"]["RegistrationRequest"];
-export type SchemaRegistrationStepResponse =
-  components["schemas"]["RegistrationStepResponse"];
-export type SchemaUpdateApiTokenRequest =
-  components["schemas"]["UpdateApiTokenRequest"];
+export type SchemaNewTokenBody = components["schemas"]["NewTokenBody"];
+export type SchemaNewTokenRequest = components["schemas"]["NewTokenRequest"];
+export type SchemaPasswordInputBody =
+  components["schemas"]["PasswordInputBody"];
+export type SchemaRegisterInputBody =
+  components["schemas"]["RegisterInputBody"];
+export type SchemaResetInputBody = components["schemas"]["ResetInputBody"];
+export type SchemaStartAnswerBody = components["schemas"]["StartAnswerBody"];
+export type SchemaTokenBody = components["schemas"]["TokenBody"];
+export type SchemaTokenChange = components["schemas"]["TokenChange"];
+export type SchemaTokensAnswerBody = components["schemas"]["TokensAnswerBody"];
 export type $defs = Record<string, never>;
 export interface operations {
-  readonly admin_payment_list_payments: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly amount_min_usdmicro?: number | null;
-        readonly amount_max_usdmicro?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly financial_status?:
-          | components["schemas"]["PaymentFinancialStatus"]
-          | null;
-        readonly fulfillment_status?:
-          | components["schemas"]["PaymentFulfillmentStatus"]
-          | null;
-        readonly target_type?: string | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_PaymentsRow_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_payment_report_payments_daily: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly amount_min_usdmicro?: number | null;
-        readonly amount_max_usdmicro?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly financial_status?:
-          | components["schemas"]["PaymentFinancialStatus"]
-          | null;
-        readonly fulfillment_status?:
-          | components["schemas"]["PaymentFulfillmentStatus"]
-          | null;
-        readonly target_type?: string | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_payment_report_payments_statuses: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly amount_min_usdmicro?: number | null;
-        readonly amount_max_usdmicro?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly financial_status?:
-          | components["schemas"]["PaymentFinancialStatus"]
-          | null;
-        readonly fulfillment_status?:
-          | components["schemas"]["PaymentFulfillmentStatus"]
-          | null;
-        readonly target_type?: string | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_payment_get_payments: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly resource_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["PaymentsRow"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Resource not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallet_list_wallets: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly is_active?: boolean | null;
-        readonly is_locked?: boolean | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_WalletsRow_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallet_list_transactions: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly amount_min_usdmicro?: number | null;
-        readonly amount_max_usdmicro?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly wallet_uuid?: string | null;
-        readonly type?:
-          | components["schemas"]["WalletTransactionTypeEnum"]
-          | null;
-        readonly source?:
-          | components["schemas"]["WalletOperationSourceEnum"]
-          | null;
-        readonly performed_by_admin_uuid?: string | null;
-        readonly direction?: ("credit" | "debit") | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_TransactionsRow_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallet_report_transactions_daily: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly amount_min_usdmicro?: number | null;
-        readonly amount_max_usdmicro?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly wallet_uuid?: string | null;
-        readonly type?:
-          | components["schemas"]["WalletTransactionTypeEnum"]
-          | null;
-        readonly source?:
-          | components["schemas"]["WalletOperationSourceEnum"]
-          | null;
-        readonly performed_by_admin_uuid?: string | null;
-        readonly direction?: ("credit" | "debit") | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallet_report_transactions_sources: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly amount_min_usdmicro?: number | null;
-        readonly amount_max_usdmicro?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly wallet_uuid?: string | null;
-        readonly type?:
-          | components["schemas"]["WalletTransactionTypeEnum"]
-          | null;
-        readonly source?:
-          | components["schemas"]["WalletOperationSourceEnum"]
-          | null;
-        readonly performed_by_admin_uuid?: string | null;
-        readonly direction?: ("credit" | "debit") | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallet_get_wallets: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly resource_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["WalletsRow"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Resource not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallet_report_wallets_balances: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly is_active?: boolean | null;
-        readonly is_locked?: boolean | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallet_report_transactions_directions: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly amount_min_usdmicro?: number | null;
-        readonly amount_max_usdmicro?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly wallet_uuid?: string | null;
-        readonly type?:
-          | components["schemas"]["WalletTransactionTypeEnum"]
-          | null;
-        readonly source?:
-          | components["schemas"]["WalletOperationSourceEnum"]
-          | null;
-        readonly performed_by_admin_uuid?: string | null;
-        readonly direction?: ("credit" | "debit") | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_file_manager_list_files: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly size_min_bytes?: number | null;
-        readonly size_max_bytes?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly content_type?: string | null;
-        readonly is_public?: boolean | null;
-        readonly expired?: boolean | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_FilesRow_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_file_manager_report_files_content_types: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly size_min_bytes?: number | null;
-        readonly size_max_bytes?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly content_type?: string | null;
-        readonly is_public?: boolean | null;
-        readonly expired?: boolean | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_file_manager_report_files_daily: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly size_min_bytes?: number | null;
-        readonly size_max_bytes?: number | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly content_type?: string | null;
-        readonly is_public?: boolean | null;
-        readonly expired?: boolean | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_list_subscriptions: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly expires_from?: string | null;
-        readonly expires_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly plan_uuid?: string | null;
-        readonly kind?: components["schemas"]["SubscriptionKind"] | null;
-        readonly status?:
-          | ("active" | "expired" | "replaced" | "scheduled")
-          | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_SubscriptionsRow_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_report_subscriptions_plans: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly expires_from?: string | null;
-        readonly expires_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly plan_uuid?: string | null;
-        readonly kind?: components["schemas"]["SubscriptionKind"] | null;
-        readonly status?:
-          | ("active" | "expired" | "replaced" | "scheduled")
-          | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_report_subscriptions_expirations: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly expires_from?: string | null;
-        readonly expires_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly plan_uuid?: string | null;
-        readonly kind?: components["schemas"]["SubscriptionKind"] | null;
-        readonly status?:
-          | ("active" | "expired" | "replaced" | "scheduled")
-          | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_list_plans: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly search?: string | null;
-        readonly is_active?: boolean | null;
-        readonly is_default?: boolean | null;
-        readonly kind?: components["schemas"]["SubscriptionKind"] | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_PlansRow_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_create_subscription_plan: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["CreateSubscriptionPlanRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["SubscriptionPlanResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_get_subscriptions: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly resource_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["SubscriptionsRow"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Resource not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_get_plans: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly plan_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["PlansRow"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Resource not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_update_subscription_plan: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly plan_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["UpdateSubscriptionPlanRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["SubscriptionPlanResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_operations: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly actor_uuid?: string | null;
-        readonly user_uuid?: string | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_SubscriptionOperationRow_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_task_list_tasks: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly task_type?: components["schemas"]["AiTaskTypeEnum"] | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_TasksRow_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_task_report_tasks_daily: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly task_type?: components["schemas"]["AiTaskTypeEnum"] | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_task_report_tasks_types: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly task_type?: components["schemas"]["AiTaskTypeEnum"] | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_task_messages: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-      };
-      readonly header?: never;
-      readonly path: {
-        readonly task_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_MessageRow_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_task_get_tasks: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly resource_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["TasksRow"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Resource not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
   readonly admin_ai_gateway_list_generations: {
     readonly parameters: {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
-        readonly review_reason?:
-          | components["schemas"]["GenerationReviewReasonEnum"]
-          | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the id, or of the task id of the provider */
+        readonly search?: string;
+        readonly status?:
+          | "PENDING"
+          | "SUBMITTING"
+          | "WAITING_RESULT"
+          | "PROCESSING_OUTPUT"
+          | "COMPLETED"
+          | "FAILED"
+          | "NEEDS_REVIEW";
+        readonly review_reason?: "COST_UNRESOLVED" | "RESULT_UNREADABLE";
+        /** @description Whether to leave out those that are COMPLETED or FAILED */
         readonly open_only?: boolean;
-        readonly model_uuid?: string | null;
-        readonly provider_uuid?: string | null;
+        readonly model_uuid?: string;
+        readonly provider_uuid?: string;
       };
       readonly header?: never;
       readonly path?: never;
@@ -6664,36 +4083,50 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_GenerationDetail_"];
+          readonly "application/json": components["schemas"]["AdminPageGenerationRow"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -6709,36 +4142,302 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["GenerationDetail"];
+          readonly "application/json": components["schemas"]["GenerationRow"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_gateway_generation_set_cost: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly generation_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SetGenerationCost"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["GenerationReview"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_gateway_generation_external_task: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly generation_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["FindGenerationTask"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["GenerationReview"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_gateway_generation_fail: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly generation_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["FailGeneration"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["GenerationReview"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -6748,19 +4447,28 @@ export interface operations {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
-        readonly review_reason?:
-          | components["schemas"]["GenerationReviewReasonEnum"]
-          | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the id, or of the task id of the provider */
+        readonly search?: string;
+        readonly status?:
+          | "PENDING"
+          | "SUBMITTING"
+          | "WAITING_RESULT"
+          | "PROCESSING_OUTPUT"
+          | "COMPLETED"
+          | "FAILED"
+          | "NEEDS_REVIEW";
+        readonly review_reason?: "COST_UNRESOLVED" | "RESULT_UNREADABLE";
+        /** @description Whether to leave out those that are COMPLETED or FAILED */
         readonly open_only?: boolean;
-        readonly model_uuid?: string | null;
-        readonly provider_uuid?: string | null;
+        readonly model_uuid?: string;
+        readonly provider_uuid?: string;
       };
       readonly header?: never;
       readonly path?: never;
@@ -6768,36 +4476,50 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -6807,19 +4529,28 @@ export interface operations {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
-        readonly review_reason?:
-          | components["schemas"]["GenerationReviewReasonEnum"]
-          | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the id, or of the task id of the provider */
+        readonly search?: string;
+        readonly status?:
+          | "PENDING"
+          | "SUBMITTING"
+          | "WAITING_RESULT"
+          | "PROCESSING_OUTPUT"
+          | "COMPLETED"
+          | "FAILED"
+          | "NEEDS_REVIEW";
+        readonly review_reason?: "COST_UNRESOLVED" | "RESULT_UNREADABLE";
+        /** @description Whether to leave out those that are COMPLETED or FAILED */
         readonly open_only?: boolean;
-        readonly model_uuid?: string | null;
-        readonly provider_uuid?: string | null;
+        readonly model_uuid?: string;
+        readonly provider_uuid?: string;
       };
       readonly header?: never;
       readonly path?: never;
@@ -6827,36 +4558,50 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -6866,19 +4611,28 @@ export interface operations {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
-        readonly review_reason?:
-          | components["schemas"]["GenerationReviewReasonEnum"]
-          | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the id, or of the task id of the provider */
+        readonly search?: string;
+        readonly status?:
+          | "PENDING"
+          | "SUBMITTING"
+          | "WAITING_RESULT"
+          | "PROCESSING_OUTPUT"
+          | "COMPLETED"
+          | "FAILED"
+          | "NEEDS_REVIEW";
+        readonly review_reason?: "COST_UNRESOLVED" | "RESULT_UNREADABLE";
+        /** @description Whether to leave out those that are COMPLETED or FAILED */
         readonly open_only?: boolean;
-        readonly model_uuid?: string | null;
-        readonly provider_uuid?: string | null;
+        readonly model_uuid?: string;
+        readonly provider_uuid?: string;
       };
       readonly header?: never;
       readonly path?: never;
@@ -6886,36 +4640,50 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -6925,19 +4693,28 @@ export interface operations {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly status?: components["schemas"]["GenerationStatusEnum"] | null;
-        readonly review_reason?:
-          | components["schemas"]["GenerationReviewReasonEnum"]
-          | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the id, or of the task id of the provider */
+        readonly search?: string;
+        readonly status?:
+          | "PENDING"
+          | "SUBMITTING"
+          | "WAITING_RESULT"
+          | "PROCESSING_OUTPUT"
+          | "COMPLETED"
+          | "FAILED"
+          | "NEEDS_REVIEW";
+        readonly review_reason?: "COST_UNRESOLVED" | "RESULT_UNREADABLE";
+        /** @description Whether to leave out those that are COMPLETED or FAILED */
         readonly open_only?: boolean;
-        readonly model_uuid?: string | null;
-        readonly provider_uuid?: string | null;
+        readonly model_uuid?: string;
+        readonly provider_uuid?: string;
       };
       readonly header?: never;
       readonly path?: never;
@@ -6945,36 +4722,50 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -6984,24 +4775,44 @@ export interface operations {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly tag?: string | null;
-        readonly input_type?:
-          | components["schemas"]["AiRegistryModelSupportedTypesEnum"]
-          | null;
-        readonly output_type?:
-          | components["schemas"]["AiRegistryModelSupportedTypesEnum"]
-          | null;
-        readonly provider_uuid?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly search?: string | null;
-        readonly is_active?: boolean | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description Only models that this provider is linked to */
+        readonly provider_uuid?: string;
+        /** @description A part of the name */
+        readonly search?: string;
         readonly model_owner?:
-          | components["schemas"]["AiRegistryModelOwnerEnum"]
-          | null;
-        readonly kind?: ("llm" | "media") | null;
+          | "ALIBABA"
+          | "OPEN_AI"
+          | "GOOGLE"
+          | "BLACK_FOREST_LABS"
+          | "K_LING_AI"
+          | "BRIA"
+          | "BYTE_DANCE"
+          | "HEYGEN"
+          | "IMAGINE_ART"
+          | "LIGHT_TICKS"
+          | "MID_JOURNEY"
+          | "META"
+          | "MINI_MAX"
+          | "PIX_VERSE"
+          | "PRUNA_AI"
+          | "RUNWAY"
+          | "SOURCE_FUL"
+          | "VIDU"
+          | "IDEOGRAM"
+          | "X_AI"
+          | "ANTHROPIC"
+          | "DEEP_SEEK";
+        readonly tag?: string;
+        readonly input_type?: "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
+        readonly output_type?: "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
+        readonly is_active?: boolean;
+        readonly kind?: "llm" | "media";
       };
       readonly header?: never;
       readonly path?: never;
@@ -7009,36 +4820,50 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_ModelsRow_"];
+          readonly "application/json": components["schemas"]["AdminPageModelRow"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -7052,90 +4877,497 @@ export interface operations {
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["AiRegistryModelCreateRequest"];
+        readonly "application/json": components["schemas"]["NewModel"];
       };
     };
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AiRegistryModelDetail"];
+          readonly "application/json": components["schemas"]["AdminModel"];
         };
       };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_registry_report_models_statuses: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly tag?: string | null;
-        readonly input_type?:
-          | components["schemas"]["AiRegistryModelSupportedTypesEnum"]
-          | null;
-        readonly output_type?:
-          | components["schemas"]["AiRegistryModelSupportedTypesEnum"]
-          | null;
-        readonly provider_uuid?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly search?: string | null;
-        readonly is_active?: boolean | null;
-        readonly model_owner?:
-          | components["schemas"]["AiRegistryModelOwnerEnum"]
-          | null;
-        readonly kind?: ("llm" | "media") | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_registry_reorder_models: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ArrangeModelsInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_registry_get_model: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminModel"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_registry_update_model: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ModelChange"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminModel"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_registry_add_provider_to_model: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["NewLink"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminModel"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_registry_reorder_model_providers: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["PreferInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminModel"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_registry_update_provider_link: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_uuid: string;
+        readonly ai_provider_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["LinkChange"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminModel"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -7145,11 +5377,14 @@ export interface operations {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly search?: string | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description A part of the name */
+        readonly search?: string;
       };
       readonly header?: never;
       readonly path?: never;
@@ -7157,36 +5392,50 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_ProvidersRow_"];
+          readonly "application/json": components["schemas"]["AdminPageProviderRow"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -7200,132 +5449,250 @@ export interface operations {
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["AiRegistryProviderCreateRequest"];
+        readonly "application/json": components["schemas"]["NewProvider"];
       };
     };
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AiRegistryProviderDetail"];
+          readonly "application/json": components["schemas"]["ProviderBody"];
         };
       };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_user_list_users: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly is_active?: boolean | null;
-        readonly is_verified?: boolean | null;
-        readonly role?: ("user" | "admin" | "superadmin") | null;
-        readonly plan_uuid?: string | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_UsersRow_"];
-        };
-      };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_users_hard_delete_user: {
+  readonly admin_ai_registry_get_provider: {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
-      readonly path?: never;
+      readonly path: {
+        readonly ai_provider_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ProviderBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_registry_update_provider: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_provider_uuid: string;
+      };
       readonly cookie?: never;
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["SuperadminDeleteUserRequest"];
+        readonly "application/json": components["schemas"]["ProviderChange"];
       };
     };
     readonly responses: {
-      /** @description Successful Response */
-      readonly 204: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ProviderBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_user_report_users_daily: {
+  readonly admin_ai_registry_report_models_statuses: {
     readonly parameters: {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly is_active?: boolean | null;
-        readonly is_verified?: boolean | null;
-        readonly role?: ("user" | "admin" | "superadmin") | null;
-        readonly plan_uuid?: string | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description Only models that this provider is linked to */
+        readonly provider_uuid?: string;
+        /** @description A part of the name */
+        readonly search?: string;
+        readonly model_owner?:
+          | "ALIBABA"
+          | "OPEN_AI"
+          | "GOOGLE"
+          | "BLACK_FOREST_LABS"
+          | "K_LING_AI"
+          | "BRIA"
+          | "BYTE_DANCE"
+          | "HEYGEN"
+          | "IMAGINE_ART"
+          | "LIGHT_TICKS"
+          | "MID_JOURNEY"
+          | "META"
+          | "MINI_MAX"
+          | "PIX_VERSE"
+          | "PRUNA_AI"
+          | "RUNWAY"
+          | "SOURCE_FUL"
+          | "VIDU"
+          | "IDEOGRAM"
+          | "X_AI"
+          | "ANTHROPIC"
+          | "DEEP_SEEK";
+        readonly tag?: string;
+        readonly input_type?: "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
+        readonly output_type?: "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
+        readonly is_active?: boolean;
+        readonly kind?: "llm" | "media";
       };
       readonly header?: never;
       readonly path?: never;
@@ -7333,55 +5700,69 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_user_report_users_statuses: {
+  readonly admin_ai_task_report_tasks_daily: {
     readonly parameters: {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly is_active?: boolean | null;
-        readonly is_verified?: boolean | null;
-        readonly role?: ("user" | "admin" | "superadmin") | null;
-        readonly plan_uuid?: string | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the id */
+        readonly search?: string;
+        readonly task_type?: "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
       };
       readonly header?: never;
       readonly path?: never;
@@ -7389,41 +5770,195 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_user_get_users: {
+  readonly admin_ai_task_report_tasks_types: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the id */
+        readonly search?: string;
+        readonly task_type?: "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_task_list_tasks: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the id */
+        readonly search?: string;
+        readonly task_type?: "TEXT" | "IMAGE" | "AUDIO" | "VIDEO";
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageTaskRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_task_get_tasks: {
     readonly parameters: {
       readonly query?: never;
       readonly header?: never;
@@ -7434,99 +5969,204 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["UsersRow"];
+          readonly "application/json": components["schemas"]["TaskRow"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Resource not found */
+      /** @description Not Found */
       readonly 404: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_user_report_users_verification: {
+  readonly admin_ai_task_messages: {
     readonly parameters: {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly is_active?: boolean | null;
-        readonly is_verified?: boolean | null;
-        readonly role?: ("user" | "admin" | "superadmin") | null;
-        readonly plan_uuid?: string | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
       };
       readonly header?: never;
-      readonly path?: never;
+      readonly path: {
+        readonly task_uuid: string;
+      };
       readonly cookie?: never;
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
+          readonly "application/json": components["schemas"]["AdminPageMessageRow"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_ai_task_check_user_task_result: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly user_uuid: string;
+        readonly task_message_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TaskMessage"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -7536,13 +6176,16 @@ export interface operations {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly status?: ("active" | "revoked" | "expired") | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the name */
+        readonly search?: string;
+        readonly status?: "active" | "revoked" | "expired";
       };
       readonly header?: never;
       readonly path?: never;
@@ -7550,104 +6193,134 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_TokensRow_"];
+          readonly "application/json": components["schemas"]["AdminPageTokenRow"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_auth_report_tokens_api_tokens: {
+  readonly admin_auth_revoke_api_token: {
     readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly search?: string | null;
-        readonly status?: ("active" | "revoked" | "expired") | null;
-      };
+      readonly query?: never;
       readonly header?: never;
-      readonly path?: never;
+      readonly path: {
+        readonly token_uuid: string;
+      };
       readonly cookie?: never;
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
+      /** @description No Content */
+      readonly 204: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
-        content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
+        content?: never;
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_auth_search_sessions: {
+  readonly admin_auth_audit_events: {
     readonly parameters: {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly status?: ("active" | "revoked" | "expired") | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        /** @description The admin */
+        readonly actor_uuid?: string;
+        readonly user_uuid?: string;
+        readonly action?: string;
       };
       readonly header?: never;
       readonly path?: never;
@@ -7655,88 +6328,50 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_SessionsRow_"];
+          readonly "application/json": components["schemas"]["AdminPageAuditRow"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-    };
-  };
-  readonly admin_auth_report_sessions_sessions: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly resource_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly status?: ("active" | "revoked" | "expired") | null;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
+      /** @description Internal Server Error */
+      readonly 500: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_AdminReportBucket_"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -7750,42 +6385,60 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminIdentityResponse"];
+          readonly "application/json": components["schemas"]["AdminIdentityAnswerBody"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
     };
   };
-  readonly admin_auth_audit_events: {
+  readonly admin_auth_report_tokens_api_tokens: {
     readonly parameters: {
       readonly query?: {
         readonly offset?: number;
         readonly limit?: number;
-        readonly sort?: components["schemas"]["AdminSort"];
-        readonly created_from?: string | null;
-        readonly created_to?: string | null;
-        readonly actor_uuid?: string | null;
-        readonly user_uuid?: string | null;
-        readonly action?: string | null;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the name */
+        readonly search?: string;
+        readonly status?: "active" | "revoked" | "expired";
       };
       readonly header?: never;
       readonly path?: never;
@@ -7793,36 +6446,402 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminPage_AuditRow_"];
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
         };
       };
-      /** @description Live browser session required */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Administrator role required */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_auth_report_sessions_sessions: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        readonly status?: "active" | "revoked" | "expired";
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_auth_search_sessions: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        readonly status?: "active" | "revoked" | "expired";
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageSessionRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_auth_test_sms: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["PhoneRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description Accepted */
+      readonly 202: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TestAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Too Many Requests */
+      readonly 429: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_auth_ban_user: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly user_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: {
+      readonly content: {
+        readonly "application/json": {
+          /** @description 1 to 1000 characters */
+          readonly reason: string;
+        } | null;
+      };
+    };
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_auth_unban_user: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly user_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: {
+      readonly content: {
+        readonly "application/json": {
+          /** @description 1 to 1000 characters */
+          readonly reason: string;
+        } | null;
+      };
+    };
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -7841,43 +6860,59 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AdminSessionListResponse"];
+          readonly "application/json": components["schemas"]["SessionsAnswerBody"];
         };
       };
-      /** @description Invalid or revoked access session */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Current role cannot manage this user */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description User or owned session not found */
+      /** @description Not Found */
       readonly 404: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -7893,47 +6928,64 @@ export interface operations {
     };
     readonly requestBody?: {
       readonly content: {
-        readonly "application/json":
-          | components["schemas"]["AdminReasonRequest"]
-          | null;
+        readonly "application/json": {
+          /** @description 1 to 1000 characters */
+          readonly reason: string;
+        } | null;
       };
     };
     readonly responses: {
-      /** @description Successful Response */
+      /** @description No Content */
       readonly 204: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content?: never;
       };
-      /** @description Invalid or revoked access session */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Current role cannot manage this user */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description User or owned session not found */
+      /** @description Not Found */
       readonly 404: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -7950,699 +7002,64 @@ export interface operations {
     };
     readonly requestBody?: {
       readonly content: {
-        readonly "application/json":
-          | components["schemas"]["AdminReasonRequest"]
-          | null;
+        readonly "application/json": {
+          /** @description 1 to 1000 characters */
+          readonly reason: string;
+        } | null;
       };
     };
     readonly responses: {
-      /** @description Successful Response */
+      /** @description No Content */
       readonly 204: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content?: never;
       };
-      /** @description Invalid or revoked access session */
+      /** @description Unauthorized */
       readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Current role cannot manage this user */
+      /** @description Forbidden */
       readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description User or owned session not found */
+      /** @description Not Found */
       readonly 404: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-    };
-  };
-  readonly admin_auth_ban_user: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly user_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: {
-      readonly content: {
-        readonly "application/json":
-          | components["schemas"]["AdminReasonRequest"]
-          | null;
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 204: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invalid or revoked access session */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Current role cannot manage this user */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description User or owned session not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_auth_unban_user: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly user_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: {
-      readonly content: {
-        readonly "application/json":
-          | components["schemas"]["AdminReasonRequest"]
-          | null;
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 204: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invalid or revoked access session */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Current role cannot manage this user */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description User or owned session not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_auth_revoke_api_token: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly token_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 204: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Live administrator session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Insufficient current role */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Token not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_auth_test_sms: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["SmsTestRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 202: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["SmsTestResponse"];
-        };
-      };
-      /** @description Invalid or revoked access session */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Administrator role required */
-      readonly 403: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-      /** @description Send budget exhausted; retry after the Retry-After header */
-      readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unable to queue the SMS test */
+      /** @description Internal Server Error */
       readonly 500: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
-      };
-    };
-  };
-  readonly admin_subscription_activate_user_subscription: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header: {
-        readonly "Idempotency-Key": string;
-      };
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["ActivateUserSubscriptionRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
         content: {
-          readonly "application/json": components["schemas"]["UserSubscriptionResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_subscription_deactivate_user_subscription: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header: {
-        readonly "Idempotency-Key": string;
-      };
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["DeactivateUserSubscriptionRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["UserSubscriptionResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_studio_list_caption_presets: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["CaptionPresetListResponse"];
-        };
-      };
-    };
-  };
-  readonly admin_studio_create_caption_preset: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["SaveAdminCaptionPresetRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["CaptionPresetResponse"];
-        };
-      };
-      /** @description Unprocessable Content */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-        };
-      };
-    };
-  };
-  readonly admin_studio_reorder_caption_presets: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["CaptionPresetOrderRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["CaptionPresetListResponse"];
-        };
-      };
-      /** @description Not Found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-        };
-      };
-      /** @description Unprocessable Content */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-        };
-      };
-    };
-  };
-  readonly admin_studio_update_caption_preset: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly preset_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["SaveAdminCaptionPresetRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["CaptionPresetResponse"];
-        };
-      };
-      /** @description Not Found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-        };
-      };
-      /** @description Unprocessable Content */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-        };
-      };
-    };
-  };
-  readonly admin_studio_delete_caption_preset: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly preset_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 204: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Not Found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_studio_report_transcripts: {
-    readonly parameters: {
-      readonly query?: {
-        readonly days?: number;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["TranscriptReportResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallet_get_topup_policy: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminTopupPolicyResponse"];
-        };
-      };
-    };
-  };
-  readonly admin_wallet_update_topup_policy: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["UpdateTopupPolicyRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AdminTopupPolicyResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallets_get_wallet_transactions: {
-    readonly parameters: {
-      readonly query: {
-        readonly user_uuid: string;
-        readonly type?:
-          | components["schemas"]["WalletTransactionTypeEnum"]
-          | null;
-        readonly source?:
-          | components["schemas"]["WalletOperationSourceEnum"]
-          | null;
-        readonly offset?: number;
-        readonly limit?: number;
-      };
-      readonly header?: never;
-      readonly path: {
-        readonly wallet_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["GetWalletTransactionsResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_wallets_charge_wallet: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header: {
-        readonly "Idempotency-Key": string;
-      };
-      readonly path: {
-        readonly wallet_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["ChargeWalletRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 201: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["CreateWalletTransactionResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_exchange_rate_refresh: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["CurrencyExchangeRateRefreshResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -8656,13 +7073,252 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Shown"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["CurrencyExchangeRateRefreshResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_exchange_rate_refresh: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Shown"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Bad Gateway */
+      readonly 502: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Service Unavailable */
+      readonly 503: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_file_manager_list_files: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description The owner */
+        readonly user_uuid?: string;
+        /** @description A part of the name */
+        readonly search?: string;
+        readonly content_type?: string;
+        readonly is_public?: boolean;
+        readonly expired?: boolean;
+        readonly size_min_bytes?: number;
+        readonly size_max_bytes?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageFileRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_file_manager_delete_bulk_files: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["DeleteInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminFilesAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -8678,22 +7334,59 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminFileBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["FileManagerAdminFileResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Validation Error */
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -8709,13 +7402,32 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminFileBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["FileManagerAdminFileResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
       /** @description Not Found */
@@ -8724,7 +7436,7 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
       /** @description Conflict */
@@ -8733,16 +7445,16 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
       /** @description Internal Server Error */
@@ -8751,7 +7463,7 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -8767,50 +7479,36 @@ export interface operations {
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["FileManagerAdminUpdateFileRequest"];
+        readonly "application/json": components["schemas"]["DescribeBody"];
       };
     };
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["FileManagerAdminFileResponse"];
+          readonly "application/json": components["schemas"]["AdminFileBody"];
         };
       };
-      /** @description Validation Error */
-      readonly 422: {
+      /** @description Unauthorized */
+      readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-    };
-  };
-  readonly admin_file_manager_delete_bulk_files: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["FileManagerAdminDeleteBulkRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
+      /** @description Forbidden */
+      readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["FileManagerAdminDeleteBulkResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
       /** @description Not Found */
@@ -8819,25 +7517,16 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Conflict */
-      readonly 409: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-        };
-      };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
       /** @description Internal Server Error */
@@ -8846,7 +7535,7 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -8862,383 +7551,32 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["FileManagerPresignedUrlsResponse"];
+          readonly "application/json": components["schemas"]["LinksBody"];
         };
       };
-      /** @description Validation Error */
-      readonly 422: {
+      /** @description Unauthorized */
+      readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-    };
-  };
-  readonly admin_ai_task_check_user_task_result: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly user_uuid: string;
-        readonly task_message_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
+      /** @description Forbidden */
+      readonly 403: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AiTaskMessageResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_gateway_generation_external_task: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly generation_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["GenerationExternalTaskRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["GenerationReviewResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_gateway_generation_set_cost: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly generation_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["GenerationSetCostRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["GenerationReviewResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_gateway_generation_fail: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly generation_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["GenerationActionRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["GenerationReviewResponse"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_registry_get_provider: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_provider_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AiRegistryProviderDetail"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_registry_update_provider: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_provider_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["AiRegistryProviderUpdateRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AiRegistryProviderDetail"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_registry_get_model: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AiRegistryModelDetail"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_registry_update_model: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["AiRegistryModelUpdateRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AiRegistryModelDetail"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_registry_add_provider_to_model: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["AiRegistryModelProviderLinkCreateRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AiRegistryModelDetail"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_registry_reorder_models: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["AiRegistryModelOrderRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 204: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unprocessable Content */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
-        };
-      };
-    };
-  };
-  readonly admin_ai_registry_reorder_model_providers: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["AiRegistryModelProviderOrderRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AiRegistryModelDetail"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
       /** @description Not Found */
@@ -9247,125 +7585,175 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Unprocessable Content */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ApplicationErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-    };
-  };
-  readonly admin_ai_registry_update_provider_link: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_uuid: string;
-        readonly ai_provider_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["AiRegistryModelProviderLinkUpdateRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
+      /** @description Internal Server Error */
+      readonly 500: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AiRegistryModelDetail"];
-        };
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_llm_gateway_import_model_route: {
+  readonly admin_file_manager_report_files_content_types: {
     readonly parameters: {
-      readonly query?: never;
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description The owner */
+        readonly user_uuid?: string;
+        /** @description A part of the name */
+        readonly search?: string;
+        readonly content_type?: string;
+        readonly is_public?: boolean;
+        readonly expired?: boolean;
+        readonly size_min_bytes?: number;
+        readonly size_max_bytes?: number;
+      };
       readonly header?: never;
       readonly path?: never;
       readonly cookie?: never;
     };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["ModelImportSchema"];
-      };
-    };
+    readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ModelImportResultSchema"];
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
         };
       };
-      /** @description Not Found */
-      readonly 404: {
+      /** @description Unauthorized */
+      readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["LlmErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Unprocessable Content */
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["LlmErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_llm_gateway_list_link_pricing_route: {
+  readonly admin_file_manager_report_files_daily: {
     readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly ai_model_id: number;
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description The owner */
+        readonly user_uuid?: string;
+        /** @description A part of the name */
+        readonly search?: string;
+        readonly content_type?: string;
+        readonly is_public?: boolean;
+        readonly expired?: boolean;
+        readonly size_min_bytes?: number;
+        readonly size_max_bytes?: number;
       };
+      readonly header?: never;
+      readonly path?: never;
       readonly cookie?: never;
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": readonly components["schemas"]["LinkPricingEntrySchema"][];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Validation Error */
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -9381,16 +7769,35 @@ export interface operations {
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["LinkPricingSchema"];
+        readonly "application/json": components["schemas"]["NewPricing"];
       };
     };
     readonly responses: {
-      /** @description Successful Response */
+      /** @description No Content */
       readonly 204: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
       /** @description Not Found */
       readonly 404: {
@@ -9398,16 +7805,25 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["LlmErrorResponse"];
+          readonly "application/json": components["schemas"]["Coded"];
         };
       };
-      /** @description Unprocessable Content */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["LlmErrorResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -9423,12 +7839,31 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description No Content */
       readonly 204: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
       /** @description Not Found */
       readonly 404: {
@@ -9436,23 +7871,173 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["LlmErrorResponse"];
+          readonly "application/json": components["schemas"]["Coded"];
         };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
   };
-  readonly admin_llm_gateway_usage_report_route: {
+  readonly admin_llm_gateway_import_model_route: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["NewImport"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ImportedModel"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_llm_gateway_list_link_pricing_route: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly ai_model_id: number;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json":
+            | readonly components["schemas"]["LinkPricing"][]
+            | null;
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_llm_gateway_report_usage: {
     readonly parameters: {
       readonly query?: {
+        /** @description How many days back */
         readonly days?: number;
       };
       readonly header?: never;
@@ -9461,22 +8046,3205 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["UsageReport"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["LlmUsageReportSchema"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Validation Error */
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_payment_report_payments_daily: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the UUID or of target_id */
+        readonly search?: string;
+        readonly financial_status?: "PENDING" | "SUCCEEDED" | "CLOSED";
+        readonly fulfillment_status?:
+          | "NOT_READY"
+          | "PENDING"
+          | "SUCCEEDED"
+          | "NEEDS_REVIEW";
+        readonly target_type?: string;
+        readonly amount_min_usdmicro?: number;
+        readonly amount_max_usdmicro?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_payment_report_payments_statuses: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the UUID or of target_id */
+        readonly search?: string;
+        readonly financial_status?: "PENDING" | "SUCCEEDED" | "CLOSED";
+        readonly fulfillment_status?:
+          | "NOT_READY"
+          | "PENDING"
+          | "SUCCEEDED"
+          | "NEEDS_REVIEW";
+        readonly target_type?: string;
+        readonly amount_min_usdmicro?: number;
+        readonly amount_max_usdmicro?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_payment_list_payments: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the UUID or of target_id */
+        readonly search?: string;
+        readonly financial_status?: "PENDING" | "SUCCEEDED" | "CLOSED";
+        readonly fulfillment_status?:
+          | "NOT_READY"
+          | "PENDING"
+          | "SUCCEEDED"
+          | "NEEDS_REVIEW";
+        readonly target_type?: string;
+        readonly amount_min_usdmicro?: number;
+        readonly amount_max_usdmicro?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPagePaymentRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_payment_get_payments: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly resource_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["PaymentRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_studio_list_caption_presets: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SharedPresetsAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_studio_create_caption_preset: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SharedRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["PresetBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_studio_reorder_caption_presets: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ArrangeRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SharedPresetsAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_studio_update_caption_preset: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly preset_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SharedRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["PresetBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_studio_delete_caption_preset: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly preset_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_studio_report_transcripts: {
+    readonly parameters: {
+      readonly query?: {
+        /** @description How many days back */
+        readonly days?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TranscriptReport"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_activate_user_subscription: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header: {
+        /** @description It is done once for each key */
+        readonly "Idempotency-Key": string;
+      };
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ActivateInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SubscriptionBody"];
+        };
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Upgrade Required */
+      readonly 426: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_deactivate_user_subscription: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header: {
+        /** @description It is done once for each key */
+        readonly "Idempotency-Key": string;
+      };
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["DeactivateInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SubscriptionBody"];
+        };
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_list_operations: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        /** @description The admin */
+        readonly actor_uuid?: string;
+        readonly user_uuid?: string;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageOperationRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_list_plans: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description A part of a name */
+        readonly search?: string;
+        readonly is_active?: boolean;
+        readonly is_default?: boolean;
+        readonly kind?: "core" | "caption";
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ListAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_create_subscription_plan: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["NewPlan"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["PlanBody"];
+        };
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_get_plans: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly plan_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["PlanRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_update_subscription_plan: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly plan_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["PlanChange"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["PlanBody"];
+        };
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_report_subscriptions_expirations: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        readonly plan_uuid?: string;
+        /** @description A part of the name of the plan */
+        readonly search?: string;
+        readonly kind?: "core" | "caption";
+        readonly status?: "active" | "expired" | "replaced" | "scheduled";
+        readonly expires_from?: string;
+        /** @description Not included */
+        readonly expires_to?: string;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_report_subscriptions_plans: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        readonly plan_uuid?: string;
+        /** @description A part of the name of the plan */
+        readonly search?: string;
+        readonly kind?: "core" | "caption";
+        readonly status?: "active" | "expired" | "replaced" | "scheduled";
+        readonly expires_from?: string;
+        /** @description Not included */
+        readonly expires_to?: string;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_list_subscriptions: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        readonly plan_uuid?: string;
+        /** @description A part of the name of the plan */
+        readonly search?: string;
+        readonly kind?: "core" | "caption";
+        readonly status?: "active" | "expired" | "replaced" | "scheduled";
+        readonly expires_from?: string;
+        /** @description Not included */
+        readonly expires_to?: string;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageSubscriptionRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_subscription_get_subscriptions: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly resource_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SubscriptionRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_user_list_users: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        /** @description The same as user_uuid */
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the name, the email or the phone number */
+        readonly search?: string;
+        readonly is_active?: boolean;
+        readonly is_verified?: boolean;
+        readonly role?: "user" | "admin" | "superadmin";
+        /** @description A plan that the user has now */
+        readonly plan_uuid?: string;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageUserRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_hard_delete_user: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["PhoneRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_user_report_users_daily: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        /** @description The same as user_uuid */
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the name, the email or the phone number */
+        readonly search?: string;
+        readonly is_active?: boolean;
+        readonly is_verified?: boolean;
+        readonly role?: "user" | "admin" | "superadmin";
+        /** @description A plan that the user has now */
+        readonly plan_uuid?: string;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_user_report_users_statuses: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        /** @description The same as user_uuid */
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the name, the email or the phone number */
+        readonly search?: string;
+        readonly is_active?: boolean;
+        readonly is_verified?: boolean;
+        readonly role?: "user" | "admin" | "superadmin";
+        /** @description A plan that the user has now */
+        readonly plan_uuid?: string;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_user_report_users_verification: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        /** @description The same as user_uuid */
+        readonly resource_uuid?: string;
+        readonly user_uuid?: string;
+        /** @description A part of the name, the email or the phone number */
+        readonly search?: string;
+        readonly is_active?: boolean;
+        readonly is_verified?: boolean;
+        readonly role?: "user" | "admin" | "superadmin";
+        /** @description A plan that the user has now */
+        readonly plan_uuid?: string;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_user_get_users: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly resource_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["UserRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallet_list_transactions: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description The owner of the wallet */
+        readonly user_uuid?: string;
+        readonly wallet_uuid?: string;
+        readonly performed_by_admin_uuid?: string;
+        /** @description A part of the UUID */
+        readonly search?: string;
+        readonly type?: "DEPOSIT" | "WITHDRAW" | "REFUND";
+        readonly source?:
+          | "admin"
+          | "ai_gateway_request"
+          | "ai_task_message"
+          | "llm_gateway_request"
+          | "subscription";
+        readonly direction?: "credit" | "debit";
+        readonly amount_min_usdmicro?: number;
+        readonly amount_max_usdmicro?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageTransactionRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallet_report_wallets_balances: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description The owner */
+        readonly user_uuid?: string;
+        /** @description A part of the name or the UUID */
+        readonly search?: string;
+        readonly is_active?: boolean;
+        readonly is_locked?: boolean;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallet_report_transactions_daily: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description The owner of the wallet */
+        readonly user_uuid?: string;
+        readonly wallet_uuid?: string;
+        readonly performed_by_admin_uuid?: string;
+        /** @description A part of the UUID */
+        readonly search?: string;
+        readonly type?: "DEPOSIT" | "WITHDRAW" | "REFUND";
+        readonly source?:
+          | "admin"
+          | "ai_gateway_request"
+          | "ai_task_message"
+          | "llm_gateway_request"
+          | "subscription";
+        readonly direction?: "credit" | "debit";
+        readonly amount_min_usdmicro?: number;
+        readonly amount_max_usdmicro?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallet_report_transactions_directions: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description The owner of the wallet */
+        readonly user_uuid?: string;
+        readonly wallet_uuid?: string;
+        readonly performed_by_admin_uuid?: string;
+        /** @description A part of the UUID */
+        readonly search?: string;
+        readonly type?: "DEPOSIT" | "WITHDRAW" | "REFUND";
+        readonly source?:
+          | "admin"
+          | "ai_gateway_request"
+          | "ai_task_message"
+          | "llm_gateway_request"
+          | "subscription";
+        readonly direction?: "credit" | "debit";
+        readonly amount_min_usdmicro?: number;
+        readonly amount_max_usdmicro?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallet_report_transactions_sources: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description The owner of the wallet */
+        readonly user_uuid?: string;
+        readonly wallet_uuid?: string;
+        readonly performed_by_admin_uuid?: string;
+        /** @description A part of the UUID */
+        readonly search?: string;
+        readonly type?: "DEPOSIT" | "WITHDRAW" | "REFUND";
+        readonly source?:
+          | "admin"
+          | "ai_gateway_request"
+          | "ai_task_message"
+          | "llm_gateway_request"
+          | "subscription";
+        readonly direction?: "credit" | "debit";
+        readonly amount_min_usdmicro?: number;
+        readonly amount_max_usdmicro?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageReportBucket"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallet_get_topup_policy: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["PolicyBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallet_update_topup_policy: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["PolicyBody"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["PolicyBody"];
+        };
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallet_list_wallets: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+        /** @description A report is in the order of its keys */
+        readonly sort?: "-created_at" | "created_at";
+        readonly created_from?: string;
+        /** @description Not included */
+        readonly created_to?: string;
+        readonly resource_uuid?: string;
+        /** @description The owner */
+        readonly user_uuid?: string;
+        /** @description A part of the name or the UUID */
+        readonly search?: string;
+        readonly is_active?: boolean;
+        readonly is_locked?: boolean;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AdminPageWalletRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallet_get_wallets: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly resource_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["WalletRow"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallets_charge_wallet: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header: {
+        /** @description The money is added once for each key */
+        readonly "Idempotency-Key": string;
+      };
+      readonly path: {
+        readonly wallet_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["CreditInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description Created */
+      readonly 201: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["CreditAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_wallets_get_wallet_transactions: {
+    readonly parameters: {
+      readonly query: {
+        readonly type?: "DEPOSIT" | "WITHDRAW" | "REFUND";
+        readonly source?:
+          | "admin"
+          | "ai_gateway_request"
+          | "ai_task_message"
+          | "llm_gateway_request"
+          | "subscription";
+        readonly offset?: number;
+        readonly limit?: number;
+        readonly user_uuid: string;
+      };
+      readonly header?: never;
+      readonly path: {
+        readonly wallet_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TransactionsAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_list_api_tokens: {
+    readonly parameters: {
+      readonly query?: {
+        readonly offset?: number;
+        readonly limit?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TokensAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_create_api_token: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["NewTokenRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description Created */
+      readonly 201: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["NewTokenBody"];
+        };
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Too Many Requests */
+      readonly 429: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_revoke_api_token: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly token_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_update_api_token: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly token_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["TokenChange"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["TokenBody"];
+        };
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_challenge_resend: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly challenge_id: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ChallengeAnswerBody"];
+        };
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Too Many Requests */
+      readonly 429: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_csrf: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: {
+        /** @description Set by this service; a script cannot read it */
+        readonly refresh_token_cookie?: string;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["CsrfAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -9494,14 +11262,16 @@ export interface operations {
       };
     };
     readonly responses: {
-      /** @description Access token; refresh token is set in a Secure HttpOnly cookie. */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
+          readonly "Set-Cookie"?: string;
           readonly "X-CSRF-TOKEN"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AccessTokenResponse"];
+          readonly "application/json": components["schemas"]["AccessAnswerBody"];
         };
       };
       /** @description Unauthorized */
@@ -9509,113 +11279,59 @@ export interface operations {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Rate limit exceeded */
+      /** @description Too Many Requests */
       readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  readonly auth_csrf: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["CsrfResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Unauthorized */
-      readonly 401: {
+      /** @description Internal Server Error */
+      readonly 500: {
         headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Rate limit exceeded */
-      readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  readonly auth_refresh: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header: {
-        /** @description CSRF value from login/refresh response header or GET /auth/csrf. */
-        readonly "X-CSRF-TOKEN": string;
-      };
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Access token; refresh token is set in a Secure HttpOnly cookie. */
-      readonly 200: {
-        headers: {
-          readonly "X-CSRF-TOKEN"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AccessTokenResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
-      };
-      /** @description Unauthorized */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Rate limit exceeded */
-      readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
       };
     };
   };
   readonly auth_logout: {
     readonly parameters: {
       readonly query?: never;
-      readonly header: {
-        /** @description CSRF value from login/refresh response header or GET /auth/csrf. */
-        readonly "X-CSRF-TOKEN": string;
+      readonly header?: {
+        /** @description Required. The value from the header of the last refresh, or from GET /auth/csrf */
+        readonly "X-CSRF-TOKEN"?: string;
       };
       readonly path?: never;
-      readonly cookie?: never;
+      readonly cookie?: {
+        /** @description Set by this service; a script cannot read it */
+        readonly refresh_token_cookie?: string;
+      };
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description No Content */
       readonly 204: {
         headers: {
+          readonly "Cache-Control"?: string;
+          readonly "Set-Cookie"?: string;
           readonly [name: string]: unknown;
         };
         content?: never;
@@ -9625,14 +11341,27 @@ export interface operations {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Rate limit exceeded */
-      readonly 429: {
+      /** @description Unprocessable Entity */
+      readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
     };
   };
@@ -9645,9 +11374,11 @@ export interface operations {
     };
     readonly requestBody?: never;
     readonly responses: {
-      /** @description Successful Response */
+      /** @description No Content */
       readonly 204: {
         headers: {
+          readonly "Cache-Control"?: string;
+          readonly "Set-Cookie"?: string;
           readonly [name: string]: unknown;
         };
         content?: never;
@@ -9657,267 +11388,18 @@ export interface operations {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
-      };
-      /** @description Rate limit exceeded */
-      readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
         };
-        content?: never;
       };
-    };
-  };
-  readonly auth_registration_challenge: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["RegistrationChallengeRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 201: {
+      /** @description Internal Server Error */
+      readonly 500: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ChallengeResponse"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
-      };
-      /** @description Unauthorized */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-      /** @description Rate limit exceeded */
-      readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  readonly auth_register: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["RegistrationRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Access token; refresh token is set in a Secure HttpOnly cookie. */
-      readonly 201: {
-        headers: {
-          readonly "X-CSRF-TOKEN"?: string;
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["AccessTokenResponse"];
-        };
-      };
-      /** @description Invalid challenge or code */
-      readonly 400: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-      /** @description Rate limit exceeded */
-      readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  readonly auth_challenge_resend: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly challenge_id: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ChallengeResponse"];
-        };
-      };
-      /** @description Invalid challenge or code */
-      readonly 400: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-      /** @description Rate limit exceeded */
-      readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  readonly auth_password_reset_challenge: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["PasswordResetChallengeRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 201: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ChallengeResponse"];
-        };
-      };
-      /** @description Unauthorized */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-      /** @description Rate limit exceeded */
-      readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  readonly auth_password_reset: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["PasswordResetRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 204: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invalid challenge or code */
-      readonly 400: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unauthorized */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-      /** @description Rate limit exceeded */
-      readonly 429: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
       };
     };
   };
@@ -9930,13 +11412,15 @@ export interface operations {
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["PasswordChangeRequest"];
+        readonly "application/json": components["schemas"]["PasswordInputBody"];
       };
     };
     readonly responses: {
-      /** @description Successful Response */
+      /** @description No Content */
       readonly 204: {
         headers: {
+          readonly "Cache-Control"?: string;
+          readonly "Set-Cookie"?: string;
           readonly [name: string]: unknown;
         };
         content?: never;
@@ -9946,23 +11430,327 @@ export interface operations {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Rate limit exceeded */
+      /** @description Too Many Requests */
       readonly 429: {
         headers: {
           readonly [name: string]: unknown;
         };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_password_reset_challenge: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["PhoneRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description Created */
+      readonly 201: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ChallengeAnswerBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Too Many Requests */
+      readonly 429: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_password_reset: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ResetInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
         content?: never;
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Too Many Requests */
+      readonly 429: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_refresh: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        /** @description Required. The value from the header of the last refresh, or from GET /auth/csrf */
+        readonly "X-CSRF-TOKEN"?: string;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        /** @description Set by this service; a script cannot read it */
+        readonly refresh_token_cookie?: string;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly "Set-Cookie"?: string;
+          readonly "X-CSRF-TOKEN"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AccessAnswerBody"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Too Many Requests */
+      readonly 429: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_registration_challenge: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["PhoneRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description Created */
+      readonly 201: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ChallengeAnswerBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Too Many Requests */
+      readonly 429: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly auth_register: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["RegisterInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description Created */
+      readonly 201: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly "Set-Cookie"?: string;
+          readonly "X-CSRF-TOKEN"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["AccessAnswerBody"];
+        };
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Too Many Requests */
+      readonly 429: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
     };
   };
@@ -9975,239 +11763,45 @@ export interface operations {
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["AuthStartRequest"];
+        readonly "application/json": components["schemas"]["PhoneRequest"];
       };
     };
     readonly responses: {
-      /** @description Successful Response */
+      /** @description OK */
       readonly 200: {
         headers: {
+          readonly "Cache-Control"?: string;
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["AuthStartResponse"];
+          readonly "application/json": components["schemas"]["StartAnswerBody"];
         };
       };
-      /** @description Unauthorized */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
+      /** @description Unprocessable Entity */
       readonly 422: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
-      /** @description Rate limit exceeded */
+      /** @description Too Many Requests */
       readonly 429: {
         headers: {
           readonly [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
       };
-    };
-  };
-  readonly auth_list_api_tokens: {
-    readonly parameters: {
-      readonly query?: {
-        readonly offset?: number;
-        readonly limit?: number;
-      };
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
+      /** @description Internal Server Error */
+      readonly 500: {
         headers: {
           readonly [name: string]: unknown;
         };
         content: {
-          readonly "application/json": components["schemas"]["ApiTokenListResponse"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Owned token not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly auth_create_api_token: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path?: never;
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["CreateApiTokenRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 201: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["CreatedApiTokenResponse"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Owned token not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Maximum 20 active tokens */
-      readonly 409: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-      /** @description Current plan must grant every non-PAYG requested scope */
-      readonly 426: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  readonly auth_revoke_api_token: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly token_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody?: never;
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 204: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Owned token not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  readonly auth_update_api_token: {
-    readonly parameters: {
-      readonly query?: never;
-      readonly header?: never;
-      readonly path: {
-        readonly token_uuid: string;
-      };
-      readonly cookie?: never;
-    };
-    readonly requestBody: {
-      readonly content: {
-        readonly "application/json": components["schemas"]["UpdateApiTokenRequest"];
-      };
-    };
-    readonly responses: {
-      /** @description Successful Response */
-      readonly 200: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["ApiTokenResponse"];
-        };
-      };
-      /** @description Live browser session required */
-      readonly 401: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Owned token not found */
-      readonly 404: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      readonly 422: {
-        headers: {
-          readonly [name: string]: unknown;
-        };
-        content: {
-          readonly "application/json": components["schemas"]["HTTPValidationError"];
+          readonly "application/json": components["schemas"]["Refusal"];
         };
       };
     };
@@ -10223,62 +11817,96 @@ type FlattenedDeepRequired<T> = {
 type ReadonlyArray<T> = [Exclude<T, undefined>] extends [unknown[]]
   ? Readonly<Exclude<T, undefined>>
   : Readonly<Exclude<T, undefined>[]>;
-export const pathsApiAdminV1WalletTransactionsGetParametersQueryDirectionAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/wallet-transactions"]["get"]["parameters"]["query"]["direction"]
-> = ["credit", "debit"];
-export const pathsApiAdminV1WalletReportsDailyGetParametersQueryDirectionAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/daily"]["get"]["parameters"]["query"]["direction"]
-> = ["credit", "debit"];
-export const pathsApiAdminV1WalletReportsSourcesGetParametersQueryDirectionAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/sources"]["get"]["parameters"]["query"]["direction"]
-> = ["credit", "debit"];
-export const pathsApiAdminV1WalletReportsDirectionsGetParametersQueryDirectionAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/directions"]["get"]["parameters"]["query"]["direction"]
-> = ["credit", "debit"];
-export const pathsApiAdminV1SubscriptionsGetParametersQueryStatusAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/subscriptions"]["get"]["parameters"]["query"]["status"]
-> = ["active", "expired", "replaced", "scheduled"];
-export const pathsApiAdminV1SubscriptionReportsPlansGetParametersQueryStatusAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/reports/plans"]["get"]["parameters"]["query"]["status"]
-> = ["active", "expired", "replaced", "scheduled"];
-export const pathsApiAdminV1SubscriptionReportsExpirationsGetParametersQueryStatusAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/reports/expirations"]["get"]["parameters"]["query"]["status"]
-> = ["active", "expired", "replaced", "scheduled"];
-export const pathsApiAdminV1AiRegistryModelsGetParametersQueryKindAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/models"]["get"]["parameters"]["query"]["kind"]
-> = ["llm", "media"];
-export const pathsApiAdminV1AiRegistryReportsStatusesGetParametersQueryKindAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/reports/statuses"]["get"]["parameters"]["query"]["kind"]
-> = ["llm", "media"];
-export const pathsApiAdminV1UsersGetParametersQueryRoleAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/users"]["get"]["parameters"]["query"]["role"]
-> = ["user", "admin", "superadmin"];
-export const pathsApiAdminV1UsersReportsDailyGetParametersQueryRoleAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/users/reports/daily"]["get"]["parameters"]["query"]["role"]
-> = ["user", "admin", "superadmin"];
-export const pathsApiAdminV1UsersReportsStatusesGetParametersQueryRoleAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/users/reports/statuses"]["get"]["parameters"]["query"]["role"]
-> = ["user", "admin", "superadmin"];
-export const pathsApiAdminV1UsersReportsVerificationGetParametersQueryRoleAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/users/reports/verification"]["get"]["parameters"]["query"]["role"]
-> = ["user", "admin", "superadmin"];
-export const pathsApiAdminV1AuthApiTokensGetParametersQueryStatusAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/auth/api-tokens"]["get"]["parameters"]["query"]["status"]
-> = ["active", "revoked", "expired"];
-export const pathsApiAdminV1AuthReportsApiTokensGetParametersQueryStatusAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/auth/reports/api-tokens"]["get"]["parameters"]["query"]["status"]
-> = ["active", "revoked", "expired"];
-export const pathsApiAdminV1AuthSessionsGetParametersQueryStatusAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/auth/sessions"]["get"]["parameters"]["query"]["status"]
-> = ["active", "revoked", "expired"];
-export const pathsApiAdminV1AuthReportsSessionsGetParametersQueryStatusAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<paths>["/api/admin/v1/auth/reports/sessions"]["get"]["parameters"]["query"]["status"]
-> = ["active", "revoked", "expired"];
-export const adminSortValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["AdminSort"]
+export const pathsApiAdminV1AiGatewayGenerationsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/generations"]["get"]["parameters"]["query"]["sort"]
 > = ["-created_at", "created_at"];
-export const aiRegistryModelOwnerEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["AiRegistryModelOwnerEnum"]
+export const pathsApiAdminV1AiGatewayGenerationsGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/generations"]["get"]["parameters"]["query"]["status"]
+> = [
+  "PENDING",
+  "SUBMITTING",
+  "WAITING_RESULT",
+  "PROCESSING_OUTPUT",
+  "COMPLETED",
+  "FAILED",
+  "NEEDS_REVIEW",
+];
+export const pathsApiAdminV1AiGatewayGenerationsGetParametersQueryReview_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/generations"]["get"]["parameters"]["query"]["review_reason"]
+> = ["COST_UNRESOLVED", "RESULT_UNREADABLE"];
+export const pathsApiAdminV1AiGatewayReportsDailyGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/daily"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiGatewayReportsDailyGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/daily"]["get"]["parameters"]["query"]["status"]
+> = [
+  "PENDING",
+  "SUBMITTING",
+  "WAITING_RESULT",
+  "PROCESSING_OUTPUT",
+  "COMPLETED",
+  "FAILED",
+  "NEEDS_REVIEW",
+];
+export const pathsApiAdminV1AiGatewayReportsDailyGetParametersQueryReview_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/daily"]["get"]["parameters"]["query"]["review_reason"]
+> = ["COST_UNRESOLVED", "RESULT_UNREADABLE"];
+export const pathsApiAdminV1AiGatewayReportsModelsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/models"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiGatewayReportsModelsGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/models"]["get"]["parameters"]["query"]["status"]
+> = [
+  "PENDING",
+  "SUBMITTING",
+  "WAITING_RESULT",
+  "PROCESSING_OUTPUT",
+  "COMPLETED",
+  "FAILED",
+  "NEEDS_REVIEW",
+];
+export const pathsApiAdminV1AiGatewayReportsModelsGetParametersQueryReview_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/models"]["get"]["parameters"]["query"]["review_reason"]
+> = ["COST_UNRESOLVED", "RESULT_UNREADABLE"];
+export const pathsApiAdminV1AiGatewayReportsProvidersGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/providers"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiGatewayReportsProvidersGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/providers"]["get"]["parameters"]["query"]["status"]
+> = [
+  "PENDING",
+  "SUBMITTING",
+  "WAITING_RESULT",
+  "PROCESSING_OUTPUT",
+  "COMPLETED",
+  "FAILED",
+  "NEEDS_REVIEW",
+];
+export const pathsApiAdminV1AiGatewayReportsProvidersGetParametersQueryReview_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/providers"]["get"]["parameters"]["query"]["review_reason"]
+> = ["COST_UNRESOLVED", "RESULT_UNREADABLE"];
+export const pathsApiAdminV1AiGatewayReportsStatusesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/statuses"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiGatewayReportsStatusesGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/statuses"]["get"]["parameters"]["query"]["status"]
+> = [
+  "PENDING",
+  "SUBMITTING",
+  "WAITING_RESULT",
+  "PROCESSING_OUTPUT",
+  "COMPLETED",
+  "FAILED",
+  "NEEDS_REVIEW",
+];
+export const pathsApiAdminV1AiGatewayReportsStatusesGetParametersQueryReview_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-gateway/reports/statuses"]["get"]["parameters"]["query"]["review_reason"]
+> = ["COST_UNRESOLVED", "RESULT_UNREADABLE"];
+export const pathsApiAdminV1AiRegistryModelsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/models"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiRegistryModelsGetParametersQueryModel_ownerValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/models"]["get"]["parameters"]["query"]["model_owner"]
 > = [
   "ALIBABA",
   "OPEN_AI",
@@ -10303,30 +11931,299 @@ export const aiRegistryModelOwnerEnumValues: ReadonlyArray<
   "ANTHROPIC",
   "DEEP_SEEK",
 ];
-export const aiRegistryModelSupportedTypesEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["AiRegistryModelSupportedTypesEnum"]
+export const pathsApiAdminV1AiRegistryModelsGetParametersQueryInput_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/models"]["get"]["parameters"]["query"]["input_type"]
 > = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
-export const aiRegistryProviderNameEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["AiRegistryProviderNameEnum"]
-> = ["RUNWARE", "AIMLAPI", "KIE", "OPENAI", "GOOGLE", "OPENROUTER"];
-export const aiRegistryProviderUnavailableReasonEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["AiRegistryProviderUnavailableReasonEnum"]
-> = ["OUT_OF_CREDIT", "AUTH_FAILED"];
-export const aiTaskMessageStatusEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["AiTaskMessageStatusEnum"]
-> = ["PENDING", "IN_PROGRESS", "SUCCESS", "FAILED"];
-export const aiTaskRuleEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["AiTaskRuleEnum"]
-> = ["SYSTEM", "USER", "ASSISTANT", "TOOL", "FUNCTION", "INLINE"];
-export const aiTaskTypeEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["AiTaskTypeEnum"]
+export const pathsApiAdminV1AiRegistryModelsGetParametersQueryOutput_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/models"]["get"]["parameters"]["query"]["output_type"]
 > = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
-export const animatorTriggerValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Animator"]["trigger"]
-> = ["enter", "exit", "active", "loop"];
-export const animatorFromValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Animator"]["from"]
-> = ["page", "word"];
+export const pathsApiAdminV1AiRegistryModelsGetParametersQueryKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/models"]["get"]["parameters"]["query"]["kind"]
+> = ["llm", "media"];
+export const pathsApiAdminV1AiRegistryProvidersGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/providers"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiRegistryReportsStatusesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/reports/statuses"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiRegistryReportsStatusesGetParametersQueryModel_ownerValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/reports/statuses"]["get"]["parameters"]["query"]["model_owner"]
+> = [
+  "ALIBABA",
+  "OPEN_AI",
+  "GOOGLE",
+  "BLACK_FOREST_LABS",
+  "K_LING_AI",
+  "BRIA",
+  "BYTE_DANCE",
+  "HEYGEN",
+  "IMAGINE_ART",
+  "LIGHT_TICKS",
+  "MID_JOURNEY",
+  "META",
+  "MINI_MAX",
+  "PIX_VERSE",
+  "PRUNA_AI",
+  "RUNWAY",
+  "SOURCE_FUL",
+  "VIDU",
+  "IDEOGRAM",
+  "X_AI",
+  "ANTHROPIC",
+  "DEEP_SEEK",
+];
+export const pathsApiAdminV1AiRegistryReportsStatusesGetParametersQueryInput_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/reports/statuses"]["get"]["parameters"]["query"]["input_type"]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const pathsApiAdminV1AiRegistryReportsStatusesGetParametersQueryOutput_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/reports/statuses"]["get"]["parameters"]["query"]["output_type"]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const pathsApiAdminV1AiRegistryReportsStatusesGetParametersQueryKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-registry/reports/statuses"]["get"]["parameters"]["query"]["kind"]
+> = ["llm", "media"];
+export const pathsApiAdminV1AiTaskReportsDailyGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-task/reports/daily"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiTaskReportsDailyGetParametersQueryTask_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-task/reports/daily"]["get"]["parameters"]["query"]["task_type"]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const pathsApiAdminV1AiTaskReportsTypesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-task/reports/types"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiTaskReportsTypesGetParametersQueryTask_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-task/reports/types"]["get"]["parameters"]["query"]["task_type"]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const pathsApiAdminV1AiTaskTasksGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-task/tasks"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AiTaskTasksGetParametersQueryTask_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-task/tasks"]["get"]["parameters"]["query"]["task_type"]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const pathsApiAdminV1AiTaskTasksTask_uuidMessagesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/ai-task/tasks/{task_uuid}/messages"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AuthApiTokensGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/auth/api-tokens"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AuthApiTokensGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/auth/api-tokens"]["get"]["parameters"]["query"]["status"]
+> = ["active", "revoked", "expired"];
+export const pathsApiAdminV1AuthAuditEventsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/auth/audit-events"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AuthReportsApiTokensGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/auth/reports/api-tokens"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AuthReportsApiTokensGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/auth/reports/api-tokens"]["get"]["parameters"]["query"]["status"]
+> = ["active", "revoked", "expired"];
+export const pathsApiAdminV1AuthReportsSessionsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/auth/reports/sessions"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AuthReportsSessionsGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/auth/reports/sessions"]["get"]["parameters"]["query"]["status"]
+> = ["active", "revoked", "expired"];
+export const pathsApiAdminV1AuthSessionsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/auth/sessions"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1AuthSessionsGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/auth/sessions"]["get"]["parameters"]["query"]["status"]
+> = ["active", "revoked", "expired"];
+export const pathsApiAdminV1FileManagerFilesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/file-manager/files"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1FileManagerReportsContentTypesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/file-manager/reports/content-types"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1FileManagerReportsDailyGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/file-manager/reports/daily"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1PaymentReportsDailyGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/payment/reports/daily"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1PaymentReportsDailyGetParametersQueryFinancial_statusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/payment/reports/daily"]["get"]["parameters"]["query"]["financial_status"]
+> = ["PENDING", "SUCCEEDED", "CLOSED"];
+export const pathsApiAdminV1PaymentReportsDailyGetParametersQueryFulfillment_statusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/payment/reports/daily"]["get"]["parameters"]["query"]["fulfillment_status"]
+> = ["NOT_READY", "PENDING", "SUCCEEDED", "NEEDS_REVIEW"];
+export const pathsApiAdminV1PaymentReportsStatusesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/payment/reports/statuses"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1PaymentReportsStatusesGetParametersQueryFinancial_statusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/payment/reports/statuses"]["get"]["parameters"]["query"]["financial_status"]
+> = ["PENDING", "SUCCEEDED", "CLOSED"];
+export const pathsApiAdminV1PaymentReportsStatusesGetParametersQueryFulfillment_statusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/payment/reports/statuses"]["get"]["parameters"]["query"]["fulfillment_status"]
+> = ["NOT_READY", "PENDING", "SUCCEEDED", "NEEDS_REVIEW"];
+export const pathsApiAdminV1PaymentsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/payments"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1PaymentsGetParametersQueryFinancial_statusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/payments"]["get"]["parameters"]["query"]["financial_status"]
+> = ["PENDING", "SUCCEEDED", "CLOSED"];
+export const pathsApiAdminV1PaymentsGetParametersQueryFulfillment_statusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/payments"]["get"]["parameters"]["query"]["fulfillment_status"]
+> = ["NOT_READY", "PENDING", "SUCCEEDED", "NEEDS_REVIEW"];
+export const pathsApiAdminV1SubscriptionOperationsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/operations"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1SubscriptionPlansGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/plans"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1SubscriptionPlansGetParametersQueryKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/plans"]["get"]["parameters"]["query"]["kind"]
+> = ["core", "caption"];
+export const pathsApiAdminV1SubscriptionReportsExpirationsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/reports/expirations"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1SubscriptionReportsExpirationsGetParametersQueryKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/reports/expirations"]["get"]["parameters"]["query"]["kind"]
+> = ["core", "caption"];
+export const pathsApiAdminV1SubscriptionReportsExpirationsGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/reports/expirations"]["get"]["parameters"]["query"]["status"]
+> = ["active", "expired", "replaced", "scheduled"];
+export const pathsApiAdminV1SubscriptionReportsPlansGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/reports/plans"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1SubscriptionReportsPlansGetParametersQueryKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/reports/plans"]["get"]["parameters"]["query"]["kind"]
+> = ["core", "caption"];
+export const pathsApiAdminV1SubscriptionReportsPlansGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscription/reports/plans"]["get"]["parameters"]["query"]["status"]
+> = ["active", "expired", "replaced", "scheduled"];
+export const pathsApiAdminV1SubscriptionsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscriptions"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1SubscriptionsGetParametersQueryKindValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscriptions"]["get"]["parameters"]["query"]["kind"]
+> = ["core", "caption"];
+export const pathsApiAdminV1SubscriptionsGetParametersQueryStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/subscriptions"]["get"]["parameters"]["query"]["status"]
+> = ["active", "expired", "replaced", "scheduled"];
+export const pathsApiAdminV1UsersGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/users"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1UsersGetParametersQueryRoleValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/users"]["get"]["parameters"]["query"]["role"]
+> = ["user", "admin", "superadmin"];
+export const pathsApiAdminV1UsersReportsDailyGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/users/reports/daily"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1UsersReportsDailyGetParametersQueryRoleValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/users/reports/daily"]["get"]["parameters"]["query"]["role"]
+> = ["user", "admin", "superadmin"];
+export const pathsApiAdminV1UsersReportsStatusesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/users/reports/statuses"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1UsersReportsStatusesGetParametersQueryRoleValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/users/reports/statuses"]["get"]["parameters"]["query"]["role"]
+> = ["user", "admin", "superadmin"];
+export const pathsApiAdminV1UsersReportsVerificationGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/users/reports/verification"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1UsersReportsVerificationGetParametersQueryRoleValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/users/reports/verification"]["get"]["parameters"]["query"]["role"]
+> = ["user", "admin", "superadmin"];
+export const pathsApiAdminV1WalletTransactionsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet-transactions"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1WalletTransactionsGetParametersQueryTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet-transactions"]["get"]["parameters"]["query"]["type"]
+> = ["DEPOSIT", "WITHDRAW", "REFUND"];
+export const pathsApiAdminV1WalletTransactionsGetParametersQuerySourceValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet-transactions"]["get"]["parameters"]["query"]["source"]
+> = [
+  "admin",
+  "ai_gateway_request",
+  "ai_task_message",
+  "llm_gateway_request",
+  "subscription",
+];
+export const pathsApiAdminV1WalletTransactionsGetParametersQueryDirectionValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet-transactions"]["get"]["parameters"]["query"]["direction"]
+> = ["credit", "debit"];
+export const pathsApiAdminV1WalletReportsBalancesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/balances"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1WalletReportsDailyGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/daily"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1WalletReportsDailyGetParametersQueryTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/daily"]["get"]["parameters"]["query"]["type"]
+> = ["DEPOSIT", "WITHDRAW", "REFUND"];
+export const pathsApiAdminV1WalletReportsDailyGetParametersQuerySourceValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/daily"]["get"]["parameters"]["query"]["source"]
+> = [
+  "admin",
+  "ai_gateway_request",
+  "ai_task_message",
+  "llm_gateway_request",
+  "subscription",
+];
+export const pathsApiAdminV1WalletReportsDailyGetParametersQueryDirectionValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/daily"]["get"]["parameters"]["query"]["direction"]
+> = ["credit", "debit"];
+export const pathsApiAdminV1WalletReportsDirectionsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/directions"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1WalletReportsDirectionsGetParametersQueryTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/directions"]["get"]["parameters"]["query"]["type"]
+> = ["DEPOSIT", "WITHDRAW", "REFUND"];
+export const pathsApiAdminV1WalletReportsDirectionsGetParametersQuerySourceValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/directions"]["get"]["parameters"]["query"]["source"]
+> = [
+  "admin",
+  "ai_gateway_request",
+  "ai_task_message",
+  "llm_gateway_request",
+  "subscription",
+];
+export const pathsApiAdminV1WalletReportsDirectionsGetParametersQueryDirectionValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/directions"]["get"]["parameters"]["query"]["direction"]
+> = ["credit", "debit"];
+export const pathsApiAdminV1WalletReportsSourcesGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/sources"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1WalletReportsSourcesGetParametersQueryTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/sources"]["get"]["parameters"]["query"]["type"]
+> = ["DEPOSIT", "WITHDRAW", "REFUND"];
+export const pathsApiAdminV1WalletReportsSourcesGetParametersQuerySourceValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/sources"]["get"]["parameters"]["query"]["source"]
+> = [
+  "admin",
+  "ai_gateway_request",
+  "ai_task_message",
+  "llm_gateway_request",
+  "subscription",
+];
+export const pathsApiAdminV1WalletReportsSourcesGetParametersQueryDirectionValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallet/reports/sources"]["get"]["parameters"]["query"]["direction"]
+> = ["credit", "debit"];
+export const pathsApiAdminV1WalletsGetParametersQuerySortValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallets"]["get"]["parameters"]["query"]["sort"]
+> = ["-created_at", "created_at"];
+export const pathsApiAdminV1WalletsWallet_uuidTransactionsGetParametersQueryTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallets/{wallet_uuid}/transactions"]["get"]["parameters"]["query"]["type"]
+> = ["DEPOSIT", "WITHDRAW", "REFUND"];
+export const pathsApiAdminV1WalletsWallet_uuidTransactionsGetParametersQuerySourceValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/wallets/{wallet_uuid}/transactions"]["get"]["parameters"]["query"]["source"]
+> = [
+  "admin",
+  "ai_gateway_request",
+  "ai_task_message",
+  "llm_gateway_request",
+  "subscription",
+];
+export const adminModelSupported_inputsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminModel"]["supported_inputs"][number]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const adminModelSupported_outputsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AdminModel"]["supported_outputs"][number]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const animatorAfterValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Animator"]["after"]
+> = ["revert", "keep"];
 export const animatorEaseValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Animator"]["ease"]
 > = [
@@ -10340,23 +12237,15 @@ export const animatorEaseValues: ReadonlyArray<
   "expo.out",
   "sine.inOut",
 ];
-export const animatorAfterValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Animator"]["after"]
-> = ["revert", "keep"];
-export const applicationErrorCodeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["ApplicationErrorCode"]
-> = [
-  900, 901, 902, 999, 1000, 1100, 1103, 1104, 1106, 1107, 1108, 1109, 1200,
-  1201, 1202, 1203, 1204, 1205, 1206, 1300, 1301, 1302, 1303, 1304, 1305, 1306,
-  1307, 1308, 1309, 1310, 1400, 1401, 1402, 1500, 1501, 1502, 1503, 1504, 1505,
-  1506, 1507, 1600, 1601, 1602, 1603, 1604, 1605, 1700, 1701, 1702, 1800, 1801,
-  1802, 1803, 1804, 1805, 1806, 1807, 1808, 1810, 1811, 1812, 1813, 1814, 1815,
-  1816, 1900, 1901, 1904, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914,
-  1915, 1916,
-];
-export const currencyUnitEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["CurrencyUnitEnum"]
-> = ["USD", "IRR", "USDMICRO"];
+export const animatorFromValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Animator"]["from"]
+> = ["page", "word"];
+export const animatorTriggerValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Animator"]["trigger"]
+> = ["enter", "exit", "active", "loop"];
+export const deactivateInputBodyKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["DeactivateInputBody"]["kind"]
+> = ["core", "caption"];
 export const decorationKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Decoration"]["kind"]
 > = [
@@ -10375,11 +12264,201 @@ export const decorationKindValues: ReadonlyArray<
 export const decorationRevealValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Decoration"]["reveal"]
 > = ["fade", "sweep"];
-export const generationFailureActionEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["GenerationFailureActionEnum"]
+export const decorationSelectStatesValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["DecorationSelect"]["states"][number]
+> = ["upcoming", "active", "spoken"];
+export const generationReviewReview_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["GenerationReview"]["review_reason"]
+> = ["COST_UNRESOLVED", "RESULT_UNREADABLE"];
+export const generationReviewStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["GenerationReview"]["status"]
+> = [
+  "PENDING",
+  "SUBMITTING",
+  "WAITING_RESULT",
+  "PROCESSING_OUTPUT",
+  "COMPLETED",
+  "FAILED",
+  "NEEDS_REVIEW",
+];
+export const generationRowReview_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["GenerationRow"]["review_reason"]
+> = ["COST_UNRESOLVED", "RESULT_UNREADABLE"];
+export const generationRowStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["GenerationRow"]["status"]
+> = [
+  "PENDING",
+  "SUBMITTING",
+  "WAITING_RESULT",
+  "PROCESSING_OUTPUT",
+  "COMPLETED",
+  "FAILED",
+  "NEEDS_REVIEW",
+];
+export const keyBodyUnavailable_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["KeyBody"]["unavailable_reason"]
+> = ["OUT_OF_CREDIT", "AUTH_FAILED"];
+export const layoutAnchorValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Layout"]["anchor"]
+> = ["top", "middle", "bottom"];
+export const layoutPagingValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Layout"]["paging"]
+> = ["word", "sentence", "auto"];
+export const layoutSafeZoneValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Layout"]["safeZone"]
+> = ["none", "reels"];
+export const letterAlignValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Letter"]["align"]
+> = ["center", "left", "right"];
+export const modelChangeModel_ownerValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ModelChange"]["model_owner"]
+> = [
+  "ALIBABA",
+  "OPEN_AI",
+  "GOOGLE",
+  "BLACK_FOREST_LABS",
+  "K_LING_AI",
+  "BRIA",
+  "BYTE_DANCE",
+  "HEYGEN",
+  "IMAGINE_ART",
+  "LIGHT_TICKS",
+  "MID_JOURNEY",
+  "META",
+  "MINI_MAX",
+  "PIX_VERSE",
+  "PRUNA_AI",
+  "RUNWAY",
+  "SOURCE_FUL",
+  "VIDU",
+  "IDEOGRAM",
+  "X_AI",
+  "ANTHROPIC",
+  "DEEP_SEEK",
+];
+export const modelChangeSupported_inputsValues: ReadonlyArray<
+  NonNullable<
+    FlattenedDeepRequired<components>["schemas"]["ModelChange"]["supported_inputs"]
+  >[number]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const modelChangeSupported_outputsValues: ReadonlyArray<
+  NonNullable<
+    FlattenedDeepRequired<components>["schemas"]["ModelChange"]["supported_outputs"]
+  >[number]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const modelRowSupported_inputsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ModelRow"]["supported_inputs"][number]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const modelRowSupported_outputsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ModelRow"]["supported_outputs"][number]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const newModelModel_ownerValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewModel"]["model_owner"]
+> = [
+  "ALIBABA",
+  "OPEN_AI",
+  "GOOGLE",
+  "BLACK_FOREST_LABS",
+  "K_LING_AI",
+  "BRIA",
+  "BYTE_DANCE",
+  "HEYGEN",
+  "IMAGINE_ART",
+  "LIGHT_TICKS",
+  "MID_JOURNEY",
+  "META",
+  "MINI_MAX",
+  "PIX_VERSE",
+  "PRUNA_AI",
+  "RUNWAY",
+  "SOURCE_FUL",
+  "VIDU",
+  "IDEOGRAM",
+  "X_AI",
+  "ANTHROPIC",
+  "DEEP_SEEK",
+];
+export const newModelSupported_inputsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewModel"]["supported_inputs"][number]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const newModelSupported_outputsValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewModel"]["supported_outputs"][number]
+> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
+export const newPlanKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewPlan"]["kind"]
+> = ["core", "caption"];
+export const newPricingProtocolValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewPricing"]["protocol"]
+> = ["openai_chat", "openai_responses", "anthropic_messages"];
+export const newPricingProtocolsValues: ReadonlyArray<
+  NonNullable<
+    FlattenedDeepRequired<components>["schemas"]["NewPricing"]["protocols"]
+  >[number]
+> = ["openai_chat", "openai_responses", "anthropic_messages"];
+export const newProviderNameValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewProvider"]["name"]
+> = ["RUNWARE", "AIMLAPI", "KIE", "OPENAI", "GOOGLE", "OPENROUTER"];
+export const planBodyCurrencyValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PlanBody"]["currency"]
+> = ["IRR"];
+export const planBodyKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PlanBody"]["kind"]
+> = ["core", "caption"];
+export const planRowKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["PlanRow"]["kind"]
+> = ["core", "caption"];
+export const pricingProtocolValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Pricing"]["protocol"]
+> = ["openai_chat", "openai_responses", "anthropic_messages"];
+export const pricingProtocolsValues: ReadonlyArray<
+  NonNullable<
+    FlattenedDeepRequired<components>["schemas"]["Pricing"]["protocols"]
+  >[number]
+> = ["openai_chat", "openai_responses", "anthropic_messages"];
+export const providerBodyUnavailable_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ProviderBody"]["unavailable_reason"]
+> = ["OUT_OF_CREDIT", "AUTH_FAILED"];
+export const providerChangeUnavailable_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ProviderChange"]["unavailable_reason"]
+> = ["OUT_OF_CREDIT", "AUTH_FAILED"];
+export const providerRowUnavailable_reasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["ProviderRow"]["unavailable_reason"]
+> = ["OUT_OF_CREDIT", "AUTH_FAILED"];
+export const roleRuleWhenValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["RoleRule"]["when"]
+> = ["number", "longest", "last"];
+export const selectorPositionValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Selector"]["position"]
+> = ["any", "first", "last", "odd", "even"];
+export const selectorScopeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Selector"]["scope"]
+> = ["page", "line", "word", "char"];
+export const selectorStatesValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Selector"]["states"][number]
+> = ["upcoming", "active", "spoken"];
+export const sessionRowStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SessionRow"]["status"]
+> = ["active", "revoked", "expired"];
+export const sharedRequestSchema_versionValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SharedRequest"]["schema_version"]
+> = [1];
+export const shownFrom_currencyValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Shown"]["from_currency"]
+> = ["USD", "IRR", "USDMICRO"];
+export const shownTo_currencyValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Shown"]["to_currency"]
+> = ["USD", "IRR", "USDMICRO"];
+export const subscriptionRowKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SubscriptionRow"]["kind"]
+> = ["core", "caption"];
+export const subscriptionRowStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SubscriptionRow"]["status"]
+> = ["active", "expired", "replaced", "scheduled"];
+export const taskErrorActionValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TaskError"]["action"]
 > = ["MODIFY_INPUT", "RETRY_LATER", "RETRY_NOW", "CONTACT_SUPPORT"];
-export const generationFailureReasonEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["GenerationFailureReasonEnum"]
+export const taskErrorReasonValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TaskError"]["reason"]
 > = [
   "CONTENT_POLICY",
   "INVALID_INPUT",
@@ -10393,79 +12472,29 @@ export const generationFailureReasonEnumValues: ReadonlyArray<
   "INTERNAL",
   "OPERATOR",
 ];
-export const generationReviewReasonEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["GenerationReviewReasonEnum"]
-> = ["COST_UNRESOLVED", "RESULT_UNREADABLE"];
-export const generationStatusEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["GenerationStatusEnum"]
-> = [
-  "PENDING",
-  "SUBMITTING",
-  "WAITING_RESULT",
-  "PROCESSING_OUTPUT",
-  "COMPLETED",
-  "FAILED",
-  "NEEDS_REVIEW",
-];
-export const layoutAnchorValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Layout"]["anchor"]
-> = ["top", "middle", "bottom"];
-export const layoutPagingValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Layout"]["paging"]
-> = ["word", "sentence", "auto"];
-export const layoutSafeZoneValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Layout"]["safeZone"]
-> = ["none", "reels"];
-export const llmProtocolEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["LlmProtocolEnum"]
-> = ["openai_chat", "openai_responses", "anthropic_messages"];
-export const paymentFinancialStatusValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["PaymentFinancialStatus"]
-> = ["PENDING", "SUCCEEDED", "CLOSED"];
-export const paymentFulfillmentStatusValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["PaymentFulfillmentStatus"]
-> = ["NOT_READY", "PENDING", "SUCCEEDED", "NEEDS_REVIEW"];
-export const plansRowKindValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["PlansRow"]["kind"]
-> = ["core", "caption"];
-export const roleRuleWhenValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["RoleRule"]["when"]
-> = ["number", "longest", "last"];
-export const selectorScopeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Selector"]["scope"]
-> = ["page", "line", "word", "char"];
-export const selectorPositionValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Selector"]["position"]
-> = ["any", "first", "last", "odd", "even"];
-export const subscriptionKindValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["SubscriptionKind"]
-> = ["core", "caption"];
-export const subscriptionsRowKindValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["SubscriptionsRow"]["kind"]
-> = ["core", "caption"];
-export const supportedCurrencyValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["SupportedCurrency"]
-> = ["IRR"];
-export const textAlignValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["Text"]["align"]
-> = ["center", "left", "right"];
-export const walletOperationSourceEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["WalletOperationSourceEnum"]
-> = [
-  "admin",
-  "ai_gateway_request",
-  "ai_task_message",
-  "llm_gateway_request",
-  "subscription",
-];
-export const walletTransactionTypeEnumValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["WalletTransactionTypeEnum"]
+export const taskMessageRoleValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TaskMessage"]["role"]
+> = ["SYSTEM", "USER", "ASSISTANT", "TOOL", "FUNCTION", "INLINE"];
+export const taskMessageTask_statusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TaskMessage"]["task_status"]
+> = ["PENDING", "IN_PROGRESS", "SUCCESS", "FAILED"];
+export const templateVersionValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["Template"]["version"]
+> = [1];
+export const testAnswerBodyStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TestAnswerBody"]["status"]
+> = ["queued"];
+export const tokenRowStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TokenRow"]["status"]
+> = ["active", "revoked", "expired"];
+export const transactionBodyTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TransactionBody"]["type"]
 > = ["DEPOSIT", "WITHDRAW", "REFUND"];
-export const wordStateValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["WordState"]
-> = ["upcoming", "active", "spoken"];
-export const machineScopeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["MachineScope"]
+export const accessAnswerBodyToken_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AccessAnswerBody"]["token_type"]
+> = ["bearer"];
+export const newTokenBodyScopesValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewTokenBody"]["scopes"][number]
 > = [
   "ai_registry:read",
   "ai_task:read",
@@ -10476,342 +12505,33 @@ export const machineScopeValues: ReadonlyArray<
   "studio:read",
   "studio:write",
 ];
-export const passwordStepResponseNext_stepValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["PasswordStepResponse"]["next_step"]
-> = ["password"];
-export const registrationStepResponseNext_stepValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["RegistrationStepResponse"]["next_step"]
-> = ["registration"];
-
-export const AdminSortMap = {
-  "-created_at": "-created_at",
-  created_at: "created_at",
-} as const;
-export type AdminSortKey = keyof typeof AdminSortMap;
-export type AdminSortValue = (typeof AdminSortMap)[AdminSortKey];
-
-export const AiRegistryModelOwnerEnumMap = {
-  ALIBABA: "ALIBABA",
-  OPEN_AI: "OPEN_AI",
-  GOOGLE: "GOOGLE",
-  BLACK_FOREST_LABS: "BLACK_FOREST_LABS",
-  K_LING_AI: "K_LING_AI",
-  BRIA: "BRIA",
-  BYTE_DANCE: "BYTE_DANCE",
-  HEYGEN: "HEYGEN",
-  IMAGINE_ART: "IMAGINE_ART",
-  LIGHT_TICKS: "LIGHT_TICKS",
-  MID_JOURNEY: "MID_JOURNEY",
-  META: "META",
-  MINI_MAX: "MINI_MAX",
-  PIX_VERSE: "PIX_VERSE",
-  PRUNA_AI: "PRUNA_AI",
-  RUNWAY: "RUNWAY",
-  SOURCE_FUL: "SOURCE_FUL",
-  VIDU: "VIDU",
-  IDEOGRAM: "IDEOGRAM",
-  X_AI: "X_AI",
-  ANTHROPIC: "ANTHROPIC",
-  DEEP_SEEK: "DEEP_SEEK",
-} as const;
-export type AiRegistryModelOwnerEnumKey =
-  keyof typeof AiRegistryModelOwnerEnumMap;
-export type AiRegistryModelOwnerEnumValue =
-  (typeof AiRegistryModelOwnerEnumMap)[AiRegistryModelOwnerEnumKey];
-
-export const AiRegistryModelSupportedTypesEnumMap = {
-  TEXT: "TEXT",
-  IMAGE: "IMAGE",
-  AUDIO: "AUDIO",
-  VIDEO: "VIDEO",
-} as const;
-export type AiRegistryModelSupportedTypesEnumKey =
-  keyof typeof AiRegistryModelSupportedTypesEnumMap;
-export type AiRegistryModelSupportedTypesEnumValue =
-  (typeof AiRegistryModelSupportedTypesEnumMap)[AiRegistryModelSupportedTypesEnumKey];
-
-export const AiRegistryProviderNameEnumMap = {
-  RUNWARE: "RUNWARE",
-  AIMLAPI: "AIMLAPI",
-  KIE: "KIE",
-  OPENAI: "OPENAI",
-  GOOGLE: "GOOGLE",
-  OPENROUTER: "OPENROUTER",
-} as const;
-export type AiRegistryProviderNameEnumKey =
-  keyof typeof AiRegistryProviderNameEnumMap;
-export type AiRegistryProviderNameEnumValue =
-  (typeof AiRegistryProviderNameEnumMap)[AiRegistryProviderNameEnumKey];
-
-export const AiRegistryProviderUnavailableReasonEnumMap = {
-  OUT_OF_CREDIT: "OUT_OF_CREDIT",
-  AUTH_FAILED: "AUTH_FAILED",
-} as const;
-export type AiRegistryProviderUnavailableReasonEnumKey =
-  keyof typeof AiRegistryProviderUnavailableReasonEnumMap;
-export type AiRegistryProviderUnavailableReasonEnumValue =
-  (typeof AiRegistryProviderUnavailableReasonEnumMap)[AiRegistryProviderUnavailableReasonEnumKey];
-
-export const AiTaskMessageStatusEnumMap = {
-  PENDING: "PENDING",
-  IN_PROGRESS: "IN_PROGRESS",
-  SUCCESS: "SUCCESS",
-  FAILED: "FAILED",
-} as const;
-export type AiTaskMessageStatusEnumKey =
-  keyof typeof AiTaskMessageStatusEnumMap;
-export type AiTaskMessageStatusEnumValue =
-  (typeof AiTaskMessageStatusEnumMap)[AiTaskMessageStatusEnumKey];
-
-export const AiTaskRuleEnumMap = {
-  SYSTEM: "SYSTEM",
-  USER: "USER",
-  ASSISTANT: "ASSISTANT",
-  TOOL: "TOOL",
-  FUNCTION: "FUNCTION",
-  INLINE: "INLINE",
-} as const;
-export type AiTaskRuleEnumKey = keyof typeof AiTaskRuleEnumMap;
-export type AiTaskRuleEnumValue = (typeof AiTaskRuleEnumMap)[AiTaskRuleEnumKey];
-
-export const AiTaskTypeEnumMap = {
-  TEXT: "TEXT",
-  IMAGE: "IMAGE",
-  AUDIO: "AUDIO",
-  VIDEO: "VIDEO",
-} as const;
-export type AiTaskTypeEnumKey = keyof typeof AiTaskTypeEnumMap;
-export type AiTaskTypeEnumValue = (typeof AiTaskTypeEnumMap)[AiTaskTypeEnumKey];
-
-export const ApplicationErrorCodeMap = {
-  900: 900,
-  901: 901,
-  902: 902,
-  999: 999,
-  1000: 1000,
-  1100: 1100,
-  1103: 1103,
-  1104: 1104,
-  1106: 1106,
-  1107: 1107,
-  1108: 1108,
-  1109: 1109,
-  1200: 1200,
-  1201: 1201,
-  1202: 1202,
-  1203: 1203,
-  1204: 1204,
-  1205: 1205,
-  1206: 1206,
-  1300: 1300,
-  1301: 1301,
-  1302: 1302,
-  1303: 1303,
-  1304: 1304,
-  1305: 1305,
-  1306: 1306,
-  1307: 1307,
-  1308: 1308,
-  1309: 1309,
-  1310: 1310,
-  1400: 1400,
-  1401: 1401,
-  1402: 1402,
-  1500: 1500,
-  1501: 1501,
-  1502: 1502,
-  1503: 1503,
-  1504: 1504,
-  1505: 1505,
-  1506: 1506,
-  1507: 1507,
-  1600: 1600,
-  1601: 1601,
-  1602: 1602,
-  1603: 1603,
-  1604: 1604,
-  1605: 1605,
-  1700: 1700,
-  1701: 1701,
-  1702: 1702,
-  1800: 1800,
-  1801: 1801,
-  1802: 1802,
-  1803: 1803,
-  1804: 1804,
-  1805: 1805,
-  1806: 1806,
-  1807: 1807,
-  1808: 1808,
-  1810: 1810,
-  1811: 1811,
-  1812: 1812,
-  1813: 1813,
-  1814: 1814,
-  1815: 1815,
-  1816: 1816,
-  1900: 1900,
-  1901: 1901,
-  1904: 1904,
-  1906: 1906,
-  1907: 1907,
-  1908: 1908,
-  1909: 1909,
-  1910: 1910,
-  1911: 1911,
-  1912: 1912,
-  1913: 1913,
-  1914: 1914,
-  1915: 1915,
-  1916: 1916,
-} as const;
-export type ApplicationErrorCodeKey = keyof typeof ApplicationErrorCodeMap;
-export type ApplicationErrorCodeValue =
-  (typeof ApplicationErrorCodeMap)[ApplicationErrorCodeKey];
-
-export const CurrencyUnitEnumMap = {
-  USD: "USD",
-  IRR: "IRR",
-  USDMICRO: "USDMICRO",
-} as const;
-export type CurrencyUnitEnumKey = keyof typeof CurrencyUnitEnumMap;
-export type CurrencyUnitEnumValue =
-  (typeof CurrencyUnitEnumMap)[CurrencyUnitEnumKey];
-
-export const GenerationFailureActionEnumMap = {
-  MODIFY_INPUT: "MODIFY_INPUT",
-  RETRY_LATER: "RETRY_LATER",
-  RETRY_NOW: "RETRY_NOW",
-  CONTACT_SUPPORT: "CONTACT_SUPPORT",
-} as const;
-export type GenerationFailureActionEnumKey =
-  keyof typeof GenerationFailureActionEnumMap;
-export type GenerationFailureActionEnumValue =
-  (typeof GenerationFailureActionEnumMap)[GenerationFailureActionEnumKey];
-
-export const GenerationFailureReasonEnumMap = {
-  CONTENT_POLICY: "CONTENT_POLICY",
-  INVALID_INPUT: "INVALID_INPUT",
-  RATE_LIMITED: "RATE_LIMITED",
-  PROVIDER_UNAVAILABLE: "PROVIDER_UNAVAILABLE",
-  PROVIDER_TIMEOUT: "PROVIDER_TIMEOUT",
-  PROVIDER_OUT_OF_CREDIT: "PROVIDER_OUT_OF_CREDIT",
-  PROVIDER_AUTH_FAILED: "PROVIDER_AUTH_FAILED",
-  PLATFORM_CONFIGURATION: "PLATFORM_CONFIGURATION",
-  PROVIDER_FAILED: "PROVIDER_FAILED",
-  INTERNAL: "INTERNAL",
-  OPERATOR: "OPERATOR",
-} as const;
-export type GenerationFailureReasonEnumKey =
-  keyof typeof GenerationFailureReasonEnumMap;
-export type GenerationFailureReasonEnumValue =
-  (typeof GenerationFailureReasonEnumMap)[GenerationFailureReasonEnumKey];
-
-export const GenerationReviewReasonEnumMap = {
-  COST_UNRESOLVED: "COST_UNRESOLVED",
-  RESULT_UNREADABLE: "RESULT_UNREADABLE",
-} as const;
-export type GenerationReviewReasonEnumKey =
-  keyof typeof GenerationReviewReasonEnumMap;
-export type GenerationReviewReasonEnumValue =
-  (typeof GenerationReviewReasonEnumMap)[GenerationReviewReasonEnumKey];
-
-export const GenerationStatusEnumMap = {
-  PENDING: "PENDING",
-  SUBMITTING: "SUBMITTING",
-  WAITING_RESULT: "WAITING_RESULT",
-  PROCESSING_OUTPUT: "PROCESSING_OUTPUT",
-  COMPLETED: "COMPLETED",
-  FAILED: "FAILED",
-  NEEDS_REVIEW: "NEEDS_REVIEW",
-} as const;
-export type GenerationStatusEnumKey = keyof typeof GenerationStatusEnumMap;
-export type GenerationStatusEnumValue =
-  (typeof GenerationStatusEnumMap)[GenerationStatusEnumKey];
-
-export const LlmProtocolEnumMap = {
-  openai_chat: "openai_chat",
-  openai_responses: "openai_responses",
-  anthropic_messages: "anthropic_messages",
-} as const;
-export type LlmProtocolEnumKey = keyof typeof LlmProtocolEnumMap;
-export type LlmProtocolEnumValue =
-  (typeof LlmProtocolEnumMap)[LlmProtocolEnumKey];
-
-export const PaymentFinancialStatusMap = {
-  PENDING: "PENDING",
-  SUCCEEDED: "SUCCEEDED",
-  CLOSED: "CLOSED",
-} as const;
-export type PaymentFinancialStatusKey = keyof typeof PaymentFinancialStatusMap;
-export type PaymentFinancialStatusValue =
-  (typeof PaymentFinancialStatusMap)[PaymentFinancialStatusKey];
-
-export const PaymentFulfillmentStatusMap = {
-  NOT_READY: "NOT_READY",
-  PENDING: "PENDING",
-  SUCCEEDED: "SUCCEEDED",
-  NEEDS_REVIEW: "NEEDS_REVIEW",
-} as const;
-export type PaymentFulfillmentStatusKey =
-  keyof typeof PaymentFulfillmentStatusMap;
-export type PaymentFulfillmentStatusValue =
-  (typeof PaymentFulfillmentStatusMap)[PaymentFulfillmentStatusKey];
-
-export const SubscriptionKindMap = {
-  core: "core",
-  caption: "caption",
-} as const;
-export type SubscriptionKindKey = keyof typeof SubscriptionKindMap;
-export type SubscriptionKindValue =
-  (typeof SubscriptionKindMap)[SubscriptionKindKey];
-
-export const SupportedCurrencyMap = {
-  IRR: "IRR",
-} as const;
-export type SupportedCurrencyKey = keyof typeof SupportedCurrencyMap;
-export type SupportedCurrencyValue =
-  (typeof SupportedCurrencyMap)[SupportedCurrencyKey];
-
-export const WalletOperationSourceEnumMap = {
-  admin: "admin",
-  ai_gateway_request: "ai_gateway_request",
-  ai_task_message: "ai_task_message",
-  llm_gateway_request: "llm_gateway_request",
-  subscription: "subscription",
-} as const;
-export type WalletOperationSourceEnumKey =
-  keyof typeof WalletOperationSourceEnumMap;
-export type WalletOperationSourceEnumValue =
-  (typeof WalletOperationSourceEnumMap)[WalletOperationSourceEnumKey];
-
-export const WalletTransactionTypeEnumMap = {
-  DEPOSIT: "DEPOSIT",
-  WITHDRAW: "WITHDRAW",
-  REFUND: "REFUND",
-} as const;
-export type WalletTransactionTypeEnumKey =
-  keyof typeof WalletTransactionTypeEnumMap;
-export type WalletTransactionTypeEnumValue =
-  (typeof WalletTransactionTypeEnumMap)[WalletTransactionTypeEnumKey];
-
-export const WordStateMap = {
-  upcoming: "upcoming",
-  active: "active",
-  spoken: "spoken",
-} as const;
-export type WordStateKey = keyof typeof WordStateMap;
-export type WordStateValue = (typeof WordStateMap)[WordStateKey];
-
-export const MachineScopeMap = {
-  "ai_registry:read": "ai_registry:read",
-  "ai_task:read": "ai_task:read",
-  "ai_task:write": "ai_task:write",
-  "file_manager:read": "file_manager:read",
-  "file_manager:write": "file_manager:write",
-  "llm_gateway:write": "llm_gateway:write",
-  "studio:read": "studio:read",
-  "studio:write": "studio:write",
-} as const;
-export type MachineScopeKey = keyof typeof MachineScopeMap;
-export type MachineScopeValue = (typeof MachineScopeMap)[MachineScopeKey];
+export const newTokenBodyToken_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewTokenBody"]["token_type"]
+> = ["bearer"];
+export const newTokenRequestScopesValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewTokenRequest"]["scopes"][number]
+> = [
+  "ai_registry:read",
+  "ai_task:read",
+  "ai_task:write",
+  "file_manager:read",
+  "file_manager:write",
+  "llm_gateway:write",
+  "studio:read",
+  "studio:write",
+];
+export const startAnswerBodyNext_stepValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StartAnswerBody"]["next_step"]
+> = ["password", "registration"];
+export const tokenBodyScopesValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TokenBody"]["scopes"][number]
+> = [
+  "ai_registry:read",
+  "ai_task:read",
+  "ai_task:write",
+  "file_manager:read",
+  "file_manager:write",
+  "llm_gateway:write",
+  "studio:read",
+  "studio:write",
+];

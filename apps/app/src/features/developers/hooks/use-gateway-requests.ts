@@ -1,5 +1,5 @@
 import type {
-  SchemaLlmRequestLogListResponse,
+  SchemaLlmRequests,
   SchemaLlmRequestStatusEnum,
 } from "@/shared/api";
 import { useReactQueryApi } from "@/shared/hooks/app";
@@ -27,6 +27,6 @@ export function useGatewayRequests(params: GatewayRequestsParams) {
   });
   return {
     ...query,
-    data: query.data as SchemaLlmRequestLogListResponse | undefined,
+    data: query.data as SchemaLlmRequests | undefined,
   };
 }

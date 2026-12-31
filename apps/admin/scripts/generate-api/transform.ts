@@ -86,3 +86,44 @@ export function makeJsonCycleTransform() {
     }
   };
 }
+
+/**
+ * openapi-typescript@7.13 emits broken `ReadonlyArray<...>` annotations for
+ * array-item enums (missing `[number]`) including nullable `["array", "null"]`.
+ */
+export function fixArrayEnumValueTypes(
+  source: string,
+  openapi: {
+    components?: {
+      schemas?: Record<
+        string,
+        {
+          properties?: Record<
+            string,
+            { type?: string | string[]; items?: { enum?: unknown } }
+          >;
+        }
+      >;
+    };
+  },
+): string {
+  const isArrayType = (t?: string | string[]) =>
+    t === "array" || (Array.isArray(t) && t.includes("array"));
+  const schemas = openapi.components?.schemas ?? {};
+  let updated = source;
+  for (const [schemaName, schema] of Object.entries(schemas)) {
+    for (const [propName, prop] of Object.entries(schema.properties ?? {})) {
+      if (isArrayType(prop.type) && Array.isArray(prop.items?.enum)) {
+        const raw = `FlattenedDeepRequired<components>["schemas"]["${schemaName}"]["${propName}"]`;
+        const isNullable =
+          Array.isArray(prop.type) && prop.type.includes("null");
+        const fixed = isNullable
+          ? `NonNullable<${raw}>[number]`
+          : `${raw}[number]`;
+        updated = updated.replaceAll(`${raw}\n>`, `${fixed}\n>`);
+        updated = updated.replaceAll(`${raw}>`, `${fixed}>`);
+      }
+    }
+  }
+  return updated;
+}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { atom, useAtom } from "jotai";
 
 import { loadPageSafely } from "@/features/auth";
-import type { SchemaPaymentResponse } from "@/shared/api";
+import type { SchemaPaymentBody } from "@/shared/api";
 import ErrorSection from "@/shared/components/error-section";
 import LoadingSection from "@/shared/components/loading-section";
 import { useAppTranslate } from "@/shared/hooks";
@@ -28,13 +28,13 @@ type WalletChargeFlowProps = {
   suggestedAmountTokens?: string;
 };
 
-type PendingPayment = SchemaPaymentResponse & { payment_url: string };
+type PendingPayment = SchemaPaymentBody & { payment_url: string };
 
 // The flow mounts only while the dialog is open, so the last amount lives outside it.
 const lastChargeAmountAtom = atom("");
 
 function canConfirmPayment(
-  response: SchemaPaymentResponse,
+  response: SchemaPaymentBody,
 ): response is PendingPayment {
   return Boolean(
     response.payment_url &&

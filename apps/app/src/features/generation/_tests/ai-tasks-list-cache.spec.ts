@@ -12,19 +12,19 @@ import {
 } from "../model/task-message-status";
 
 import type {
-  SchemaAiTaskListResponse,
-  SchemaAiTaskMessageResponse,
-  SchemaAiTaskResponse,
+  SchemaListAnswerBody3,
+  SchemaTaskMessage,
+  SchemaTask,
 } from "@/shared/api";
 
 const task = (uuid: string, taskType = "IMAGE") =>
-  ({ uuid, task_type: taskType }) as unknown as SchemaAiTaskResponse;
+  ({ uuid, task_type: taskType }) as unknown as SchemaTask;
 
 const page = (uuids: string[], hasNext = false) =>
   ({
     items: uuids.map((uuid) => task(uuid)),
     has_next: hasNext,
-  }) as unknown as SchemaAiTaskListResponse;
+  }) as unknown as SchemaListAnswerBody3;
 
 const listKey = (taskType?: string) => [
   "get",
@@ -69,7 +69,7 @@ const message = (status: string, images?: string[]) =>
   ({
     task_status: status,
     ai_model_config: images ? { images_generated: images } : {},
-  }) as unknown as SchemaAiTaskMessageResponse;
+  }) as unknown as SchemaTaskMessage;
 
 test("a message is ready only when SUCCESS has media", () => {
   const field = GeneratedMediaField.IMAGE;

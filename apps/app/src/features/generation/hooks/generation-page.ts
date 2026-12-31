@@ -21,7 +21,7 @@ import { resolveRequest } from "../model/retry-config";
 
 import type {
   AiRegistryModelSupportedTypesEnumKey,
-  SchemaAiTaskMessageResponse,
+  SchemaTaskMessage,
 } from "@/shared/api";
 
 interface UseGenerationPageInput {
@@ -47,12 +47,12 @@ export function useGenerationPage({
     taskData,
   } = useConversationTask(chatId, generatedMediaField);
   const resolveMessageRequest = useCallback(
-    (message: SchemaAiTaskMessageResponse) =>
+    (message: SchemaTaskMessage) =>
       resolveRequest(displayedMessages, message),
     [displayedMessages],
   );
   const getRequestConfig = useCallback(
-    (message: SchemaAiTaskMessageResponse) =>
+    (message: SchemaTaskMessage) =>
       resolveMessageRequest(message).config,
     [resolveMessageRequest],
   );

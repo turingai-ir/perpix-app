@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 import { GenerationFailure } from "../../components/generation-failure";
 import { GenerationReview } from "../../components/generation-review";
 import {
@@ -17,8 +17,8 @@ import type { StudioFeedProps } from "./feed";
 
 interface FeedAnswerProps {
   page: StudioPageState;
-  message: SchemaAiTaskMessageResponse;
-  requestMessage?: SchemaAiTaskMessageResponse;
+  message: SchemaTaskMessage;
+  requestMessage?: SchemaTaskMessage;
   renderResult: StudioFeedProps["renderResult"];
   placeholder: ReactNode;
 }

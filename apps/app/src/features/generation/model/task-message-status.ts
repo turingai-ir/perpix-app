@@ -1,4 +1,4 @@
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 
 export enum GeneratedMediaField {
   IMAGE = "images_generated",
@@ -6,7 +6,7 @@ export enum GeneratedMediaField {
 }
 
 const getGeneratedMedia = (
-  message: SchemaAiTaskMessageResponse | undefined,
+  message: SchemaTaskMessage | undefined,
   generatedMediaField: GeneratedMediaField,
 ) => {
   const value = message?.ai_model_config?.[generatedMediaField];
@@ -16,7 +16,7 @@ const getGeneratedMedia = (
 };
 
 export const isAiTaskMessageReady = (
-  message: SchemaAiTaskMessageResponse | undefined,
+  message: SchemaTaskMessage | undefined,
   generatedMediaField: GeneratedMediaField,
 ) => {
   const generatedMedia = getGeneratedMedia(message, generatedMediaField);
@@ -30,7 +30,7 @@ export const isAiTaskMessageReady = (
 
 /** The backend marks failures that resubmitting the same input cannot fix. */
 export const isRetryableFailure = (
-  message: SchemaAiTaskMessageResponse | undefined,
+  message: SchemaTaskMessage | undefined,
 ) => message?.error?.retryable !== false;
 
 /**
@@ -38,7 +38,7 @@ export const isRetryableFailure = (
  * update, so SUCCESS is final even when the provider returned no output.
  */
 export const isAiTaskMessageTerminal = (
-  message: SchemaAiTaskMessageResponse | undefined,
+  message: SchemaTaskMessage | undefined,
   // Kept for call-site symmetry with isAiTaskMessageReady.
   _generatedMediaField: GeneratedMediaField,
 ) => message?.task_status === "FAILED" || message?.task_status === "SUCCESS";

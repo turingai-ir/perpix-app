@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { useAppTranslate } from "@/shared/hooks";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 import { GenerationFailure } from "../../components/generation-failure";
 import type { StudioPageState } from "../hooks/use-studio-page";
 import { FeedAnswer } from "./feed-answer";
@@ -12,8 +12,8 @@ export interface StudioFeedProps {
   page: StudioPageState;
   renderResult: (input: {
     files: string[];
-    message: SchemaAiTaskMessageResponse;
-    requestMessage?: SchemaAiTaskMessageResponse;
+    message: SchemaTaskMessage;
+    requestMessage?: SchemaTaskMessage;
   }) => ReactNode;
   renderPlaceholder: (input: {
     aspectRatio?: string;
@@ -37,7 +37,7 @@ export function StudioFeed({
 }: StudioFeedProps) {
   const { t } = useAppTranslate();
   const { displayedMessages, optimisticTurn, media } = page;
-  let request: SchemaAiTaskMessageResponse | undefined;
+  let request: SchemaTaskMessage | undefined;
 
   return (
     <>

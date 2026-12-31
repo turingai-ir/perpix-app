@@ -1,9 +1,9 @@
 import type { components } from "@/services/api/api";
 import { persianNumbersToEnglish } from "@/utils/number";
 
-export type LlmLinkPricing = components["schemas"]["LinkPricingSchema"];
+export type LlmLinkPricing = components["schemas"]["Pricing"];
 type Rates = LlmLinkPricing["customer"];
-type Tier = components["schemas"]["TokenTierSchema"];
+type Tier = components["schemas"]["TokenTier"];
 export type Protocol = LlmLinkPricing["protocol"];
 
 /** Prices as the admin types them: US dollars per one million tokens. */
@@ -214,8 +214,8 @@ export function pricingFromForm(form: LlmPricingForm): LlmLinkPricing | string {
     return {
       upstream_model: upstreamModel,
       protocol: form.protocol,
-      upstream,
-      customer,
+      upstream: { ...upstream, long_context_above: null, long_context: null },
+      customer: { ...customer, long_context_above: null, long_context: null },
     };
   }
   const above = Number(persianNumbersToEnglish(form.longAbove.trim()));

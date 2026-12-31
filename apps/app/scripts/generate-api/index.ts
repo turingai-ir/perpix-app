@@ -4,7 +4,11 @@ import path from "path";
 import openapiTS, { astToString } from "openapi-typescript";
 
 import { publicApiSchema } from "./public-schema";
-import { makeBinaryTransform, normalizeRecursiveJsonTypes } from "./transform";
+import {
+  fixArrayEnumValueTypes,
+  makeBinaryTransform,
+  normalizeRecursiveJsonTypes,
+} from "./transform";
 
 type EnumDef = {
   name: string;
@@ -124,8 +128,14 @@ const generateClient = async (
   const enumMaps = renderEnumMaps(
     await collectEnumMaps(generatedJsonFileFullPath),
   );
-  const output = normalizeRecursiveJsonTypes(
-    [astToString(ast), enumMaps].filter(Boolean).join("\n\n"),
+  const openapi = JSON.parse(
+    await fs.readFile(generatedJsonFileFullPath, "utf-8"),
+  );
+  const output = fixArrayEnumValueTypes(
+    normalizeRecursiveJsonTypes(
+      [astToString(ast), enumMaps].filter(Boolean).join("\n\n"),
+    ),
+    openapi,
   );
 
   await fs.mkdir(path.dirname(outputFilePath), { recursive: true });

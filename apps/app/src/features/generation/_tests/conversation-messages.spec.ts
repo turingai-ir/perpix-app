@@ -17,7 +17,7 @@ import { GeneratedMediaField } from "../model/task-message-status";
 import type { OptimisticGenerationTurn } from "../model/conversation";
 
 import { FetchHttpError } from "@/shared/utils/custom-fetch/fetch-errors";
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 
 const IMAGE = GeneratedMediaField.IMAGE;
 
@@ -34,7 +34,7 @@ const msg = (
     ai_model_uuid: null,
     ai_model_config: {},
     ...extra,
-  }) as unknown as SchemaAiTaskMessageResponse;
+  }) as unknown as SchemaTaskMessage;
 
 const httpError = (status: number) =>
   new FetchHttpError(new Response(null, { status }), new Request("http://x"));

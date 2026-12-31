@@ -5,7 +5,7 @@ import { Badge } from "@perpix/ui/components/badge";
 import { buttonVariants } from "@perpix/ui/components/button";
 import { Card } from "@perpix/ui/components/card";
 import { Typography } from "@perpix/ui/components/typography";
-import type { SchemaLlmPublicModelResponse } from "@/shared/api";
+import type { SchemaLlmModel } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useMoney } from "../../hooks/use-money";
@@ -13,14 +13,14 @@ import { CopyButton } from "../copy-button";
 import { ModelPrices } from "./model-prices";
 
 interface Props {
-  model: SchemaLlmPublicModelResponse;
+  model: SchemaLlmModel;
   /** Where to connect a tool with this model; left out when there is no other model to choose from. */
   connectPath?: string;
 }
 
 function savingsPercent(
-  customer: SchemaLlmPublicModelResponse["customer_pricing"],
-  official: SchemaLlmPublicModelResponse["official_pricing"],
+  customer: SchemaLlmModel["customer_pricing"],
+  official: SchemaLlmModel["official_pricing"],
 ): number | null {
   if (!official) return null;
   const pct = (actual: number, list: number) =>

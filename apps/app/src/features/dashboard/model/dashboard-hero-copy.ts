@@ -1,10 +1,10 @@
 import type {
-  SchemaAiTaskResponse,
-  SchemaFileManagerUserFilesResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaTask,
+  SchemaListAnswerBody2,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 
-type DashboardFile = SchemaFileManagerUserFilesResponse["files"][number];
+type DashboardFile = SchemaListAnswerBody2["files"][number];
 
 export type SmartTitleKey =
   | "offline"
@@ -40,9 +40,9 @@ interface ResolveSmartTitleInput {
   isWalletLoading: boolean;
   balanceUsdmicro: number;
   daysRemaining: number | null;
-  tasks: readonly SchemaAiTaskResponse[];
+  tasks: readonly SchemaTask[];
   files: readonly DashboardFile[];
-  captionSubscription?: SchemaUserSubscriptionResponse;
+  captionSubscription?: SchemaSubscriptionBody;
   now?: Date;
 }
 

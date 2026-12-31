@@ -7,11 +7,11 @@ import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { PlanBadges, usePricingFeature } from "@/features/pricing";
 import type {
-  SchemaAiTaskResponse,
-  SchemaFileManagerUserFilesResponse,
-  SchemaGetWalletResponse,
-  SchemaUserGetInfoResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaTask,
+  SchemaListAnswerBody2,
+  SchemaWalletAnswerBody,
+  SchemaProfileBody,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -25,12 +25,12 @@ const getRemainingDays = (expiresAt?: string | null): number | null => {
 };
 
 interface DashboardHeroHeaderProps {
-  user?: SchemaUserGetInfoResponse;
-  wallet?: SchemaGetWalletResponse;
-  subscription?: SchemaUserSubscriptionResponse;
-  captionSubscription?: SchemaUserSubscriptionResponse;
-  tasks: readonly SchemaAiTaskResponse[];
-  files: readonly SchemaFileManagerUserFilesResponse["files"][number][];
+  user?: SchemaProfileBody;
+  wallet?: SchemaWalletAnswerBody;
+  subscription?: SchemaSubscriptionBody;
+  captionSubscription?: SchemaSubscriptionBody;
+  tasks: readonly SchemaTask[];
+  files: readonly SchemaListAnswerBody2["files"][number][];
   isOnline: boolean;
   isUserLoading: boolean;
   isWalletLoading: boolean;

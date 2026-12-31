@@ -13,14 +13,14 @@ const path = (linkId: number) => ({
 
 export async function listLinkPricing(
   aiModelId: number,
-): Promise<readonly components["schemas"]["LinkPricingEntrySchema"][]> {
+): Promise<readonly components["schemas"]["LinkPricing"][]> {
   const res = await apiClient.GET(
     "/api/admin/v1/llm-gateway/models/{ai_model_id}/links",
     { params: { path: { ai_model_id: aiModelId } } },
   );
   if (res.error || !res.data)
     throw new Error("link pricing could not be loaded");
-  return res.data as unknown as readonly components["schemas"]["LinkPricingEntrySchema"][];
+  return res.data as unknown as readonly components["schemas"]["LinkPricing"][];
 }
 
 export async function getLinkPricing(

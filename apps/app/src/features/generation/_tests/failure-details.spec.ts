@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 import {
   generationFailureReasonEnumValues,
-  type SchemaAiTaskMessageResponse,
+  type SchemaTaskMessage,
   type SchemaGenerationFailureReasonEnum,
-} from "@/shared/api/api";
+} from "@/shared/api";
 import locale from "@/shared/i18n/locales/fa.json" with { type: "json" };
 
 import {
@@ -14,7 +14,7 @@ import {
 } from "../model/failure-details";
 
 type Message = Pick<
-  SchemaAiTaskMessageResponse,
+  SchemaTaskMessage,
   "error" | "task_status" | "under_review"
 >;
 

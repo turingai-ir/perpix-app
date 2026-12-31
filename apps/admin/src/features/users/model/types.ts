@@ -1,15 +1,16 @@
 import type { components } from "@/services/api/api";
 
-export type UsersRow = components["schemas"]["UsersRow"];
-export type AdminPageUsersRow = components["schemas"]["AdminPage_UsersRow_"];
-export type AdminSessionResponse =
-  components["schemas"]["AdminSessionResponse"];
+export type UsersRow = components["schemas"]["UserRow"];
+export type AdminPageUsersRow = components["schemas"]["AdminPageUserRow"];
+export type AdminSessionResponse = components["schemas"]["SessionBody"];
 export type AdminSessionListResponse =
-  components["schemas"]["AdminSessionListResponse"];
-export type AdminReasonRequest = components["schemas"]["AdminReasonRequest"];
-export type SuperadminDeleteUserRequest =
-  components["schemas"]["SuperadminDeleteUserRequest"];
-export type AdminSort = components["schemas"]["AdminSort"];
+  components["schemas"]["SessionsAnswerBody"];
+export type AdminReasonRequest = { readonly reason?: string | null };
+export type SuperadminDeleteUserRequest = {
+  readonly reason?: string | null;
+  readonly confirm_phone_number?: string;
+};
+export type AdminSort = "-created_at" | "created_at";
 
 export type UserRole = "user" | "admin" | "superadmin";
 

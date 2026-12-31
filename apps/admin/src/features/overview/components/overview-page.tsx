@@ -148,7 +148,7 @@ export function OverviewPage() {
           planBreakdown={Array.from(data.planBreakdown.data?.items ?? [])}
           llmUsage={
             data.llmUsage.data as
-              | components["schemas"]["LlmUsageReportSchema"]
+              | components["schemas"]["UsageReport"]
               | undefined
           }
           llmUsageLoading={data.llmUsage.isPending}

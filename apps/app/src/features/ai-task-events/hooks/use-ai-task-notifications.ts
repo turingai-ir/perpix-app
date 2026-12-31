@@ -11,7 +11,7 @@ import { createProcessedEventTracker } from "../model/task-events";
 
 import { useReactQueryApi } from "@/shared/hooks/app";
 import { useAppTranslate } from "@/shared/hooks";
-import type { SchemaAiTaskResponse } from "@/shared/api";
+import type { SchemaTask } from "@/shared/api";
 
 // Module scope: shared by every mount, like the stream connection itself.
 const processedEvents = createProcessedEventTracker();
@@ -78,7 +78,7 @@ export function useAiTaskNotifications() {
       if (!task) return;
 
       const taskUrl = edition.getTaskUrl(
-        task as SchemaAiTaskResponse,
+        task as SchemaTask,
         payload.task_message_uuid,
       );
       const isSuccess = payload.task_status === "SUCCESS";

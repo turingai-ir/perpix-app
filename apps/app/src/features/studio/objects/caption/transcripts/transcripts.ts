@@ -1,9 +1,9 @@
-import { apiClient, type SchemaRequestTranscriptRequest } from "@/shared/api";
+import { apiClient, type SchemaTranscriptRequest } from "@/shared/api";
 import { transcriptSchema } from "./transcript";
 
 /** Reuses the current transcript unless its completed UUID was selected for a rebuild. */
 export const requestTranscript = async (
-  body: SchemaRequestTranscriptRequest,
+  body: SchemaTranscriptRequest,
 ) => {
   const { data } = await apiClient.POST("/api/v1/studio/transcripts", {
     body,

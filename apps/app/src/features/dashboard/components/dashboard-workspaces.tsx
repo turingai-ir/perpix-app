@@ -19,8 +19,8 @@ import { Typography } from "@perpix/ui/components/typography";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
 import { usePricingFeature } from "@/features/pricing";
 import type {
-  SchemaGetWalletResponse,
-  SchemaUserSubscriptionResponse,
+  SchemaWalletAnswerBody,
+  SchemaSubscriptionBody,
 } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
@@ -28,8 +28,8 @@ import { AREA_HUES } from "@/shared/lib/area-hues";
 import { formatTokenAmount } from "@/shared/utils";
 
 interface DashboardWorkspacesProps {
-  wallet?: SchemaGetWalletResponse;
-  captionSubscription?: SchemaUserSubscriptionResponse;
+  wallet?: SchemaWalletAnswerBody;
+  captionSubscription?: SchemaSubscriptionBody;
   isWalletLoading: boolean;
   isSubscriptionLoading: boolean;
 }

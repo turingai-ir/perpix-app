@@ -20,7 +20,7 @@ import {
 } from "@/features/generation/model/model-access";
 import type {
   AiRegistryModelSupportedTypesEnumValue,
-  SchemaAiRegistryModelSummary,
+  SchemaModelSummary,
 } from "@/shared/api";
 
 const NO_MODELS: readonly string[] = [];
@@ -67,7 +67,7 @@ export const useModel = (
   });
 
   const models = modelsListState.data as
-    | Array<SchemaAiRegistryModelSummary>
+    | Array<SchemaModelSummary>
     | undefined;
   const selectedModelSummary = models?.find(
     (model) => model.uuid === currentSelectedModel,
@@ -108,7 +108,7 @@ export const useModel = (
     modelState,
     modelsListState: {
       ...modelsListState,
-      data: modelsListState.data as unknown as Array<SchemaAiRegistryModelSummary>,
+      data: modelsListState.data as unknown as Array<SchemaModelSummary>,
     } as const,
   };
 };

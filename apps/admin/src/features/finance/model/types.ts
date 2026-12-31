@@ -1,31 +1,40 @@
 import type { components } from "@/services/api/api";
 
-export type PaymentsRow = components["schemas"]["PaymentsRow"];
-export type AdminPagePaymentsRow =
-  components["schemas"]["AdminPage_PaymentsRow_"];
-export type WalletsRow = components["schemas"]["WalletsRow"];
-export type AdminPageWalletsRow =
-  components["schemas"]["AdminPage_WalletsRow_"];
-export type TransactionsRow = components["schemas"]["TransactionsRow"];
+export type PaymentsRow = components["schemas"]["PaymentRow"];
+export type AdminPagePaymentsRow = components["schemas"]["AdminPagePaymentRow"];
+export type WalletsRow = components["schemas"]["WalletRow"];
+export type AdminPageWalletsRow = components["schemas"]["AdminPageWalletRow"];
+export type TransactionsRow = components["schemas"]["TransactionRow"];
 export type AdminPageTransactionsRow =
-  components["schemas"]["AdminPage_TransactionsRow_"];
-export type ChargeWalletRequest = components["schemas"]["ChargeWalletRequest"];
+  components["schemas"]["AdminPageTransactionRow"];
+export type ChargeWalletRequest = components["schemas"]["CreditInputBody"];
 export type CreateWalletTransactionResponse =
-  components["schemas"]["CreateWalletTransactionResponse"];
-export type CurrencyExchangeRateRefreshResponse =
-  components["schemas"]["CurrencyExchangeRateRefreshResponse"];
-export type AdminReportBucket = components["schemas"]["AdminReportBucket"];
+  components["schemas"]["CreditAnswerBody"];
+export type CurrencyExchangeRateRefreshResponse = components["schemas"]["Shown"];
+export type AdminReportBucket = components["schemas"]["ReportBucket"];
 export type AdminPageAdminReportBucket =
-  components["schemas"]["AdminPage_AdminReportBucket_"];
-export type AdminSort = components["schemas"]["AdminSort"];
-export type WalletTransactionTypeEnum =
-  components["schemas"]["WalletTransactionTypeEnum"];
-export type WalletOperationSourceEnum =
-  components["schemas"]["WalletOperationSourceEnum"];
-export type PaymentFinancialStatus =
-  components["schemas"]["PaymentFinancialStatus"];
-export type PaymentFulfillmentStatus =
-  components["schemas"]["PaymentFulfillmentStatus"];
+  components["schemas"]["AdminPageReportBucket"];
+export type AdminSort = "-created_at" | "created_at";
+export type WalletTransactionTypeEnum = NonNullable<
+  NonNullable<
+    import("@/services/api/api").paths["/api/admin/v1/wallet-transactions"]["get"]["parameters"]["query"]
+  >["type"]
+>;
+export type WalletOperationSourceEnum = NonNullable<
+  NonNullable<
+    import("@/services/api/api").paths["/api/admin/v1/wallet-transactions"]["get"]["parameters"]["query"]
+  >["source"]
+>;
+export type PaymentFinancialStatus = NonNullable<
+  NonNullable<
+    import("@/services/api/api").paths["/api/admin/v1/payments"]["get"]["parameters"]["query"]
+  >["financial_status"]
+>;
+export type PaymentFulfillmentStatus = NonNullable<
+  NonNullable<
+    import("@/services/api/api").paths["/api/admin/v1/payments"]["get"]["parameters"]["query"]
+  >["fulfillment_status"]
+>;
 
 export type FinancialStatusEnum = PaymentFinancialStatus;
 export type FulfillmentStatusEnum = PaymentFulfillmentStatus;

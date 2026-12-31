@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { PaymentConfirmationDialog } from "./payment-confirmation-dialog";
-import type { SchemaPaymentResponse } from "@/shared/api";
+import type { SchemaPaymentBody } from "@/shared/api";
 import { isSafeExternalUrl } from "@/shared/utils/safe-external-url";
 
-type PendingPayment = SchemaPaymentResponse & { payment_url: string };
+type PendingPayment = SchemaPaymentBody & { payment_url: string };
 type PaymentRedirectListener = (payment: PendingPayment) => void;
 const paymentRedirectListeners = new Set<PaymentRedirectListener>();
 
-function emitPaymentRedirect(payment: SchemaPaymentResponse): boolean {
+function emitPaymentRedirect(payment: SchemaPaymentBody): boolean {
   if (
     !payment.payment_url ||
     !isSafeExternalUrl(payment.payment_url) ||

@@ -13,13 +13,13 @@ import { Typography } from "@perpix/ui/components/typography";
 import { progressOrbScene } from "@/shared/fx/scenes/progress-orb";
 import { useFxScene } from "@/shared/fx/use-fx-scene";
 import { APP_ROUTES_KEY } from "@/app/router/routes";
-import type { SchemaAiTaskResponse } from "@/shared/api";
+import type { SchemaTask } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { AREA_HUES } from "@/shared/lib/area-hues";
 
 interface DashboardResumeProps {
-  task?: SchemaAiTaskResponse;
+  task?: SchemaTask;
 }
 
 export function DashboardResume({ task }: DashboardResumeProps) {

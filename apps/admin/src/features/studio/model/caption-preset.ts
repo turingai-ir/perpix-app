@@ -5,8 +5,7 @@ import type { CaptionPresetItem } from "../hooks/use-caption-presets";
 export type CaptionPreset = Omit<CaptionPresetItem, "config"> & {
   config: CaptionPresetItem["config"] | null;
 };
-export type SaveCaptionPresetBody =
-  components["schemas"]["SaveAdminCaptionPresetRequest"];
+export type SaveCaptionPresetBody = components["schemas"]["SharedRequest"];
 
 /** The backend refuses more; the form stops it first. */
 export const MAX_PRESET_NAME_LENGTH = 64;

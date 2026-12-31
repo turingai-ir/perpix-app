@@ -1,4 +1,4 @@
-import type { SchemaAiTaskMessageResponse } from "@/shared/api";
+import type { SchemaTaskMessage } from "@/shared/api";
 import type { StudioMedia } from "./templates";
 
 const strings = (value: unknown): string[] =>
@@ -13,7 +13,7 @@ type Config = Readonly<Record<string, unknown>> | null | undefined;
 /** The files a message brought back. */
 export const getOutputFiles = (
   media: StudioMedia,
-  message: Pick<SchemaAiTaskMessageResponse, "ai_model_config">,
+  message: Pick<SchemaTaskMessage, "ai_model_config">,
 ): string[] =>
   strings(
     message.ai_model_config?.[

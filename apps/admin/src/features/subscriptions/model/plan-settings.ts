@@ -1,6 +1,6 @@
 import type { components } from "@/services/api/api";
 
-export type PlanSettings = components["schemas"]["PlanSettings"];
+export type PlanSettings = components["schemas"]["SettingsBody"];
 
 /** The two scopes that let a user into the studio; a plan needs both. */
 export const STUDIO_SCOPES: readonly string[] = ["studio:read", "studio:write"];

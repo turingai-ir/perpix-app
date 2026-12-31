@@ -1,7 +1,7 @@
 import type { FC } from "react";
 
 import { Badge } from "@perpix/ui/components/badge";
-import type { SchemaLlmRequestLogResponse } from "@/shared/api";
+import type { SchemaLlmRequest } from "@/shared/api";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useMoney } from "../../hooks/use-money";
@@ -14,7 +14,7 @@ const STATUS_BADGES = {
 } as const;
 
 export const RequestRow: FC<{
-  request: SchemaLlmRequestLogResponse;
+  request: SchemaLlmRequest;
   keyName: string;
   modelLabel: string;
 }> = ({ request, keyName, modelLabel }) => {

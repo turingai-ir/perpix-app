@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { mockAuthenticatedSession } from "../../../../__tests__/support/auth-session";
-import type { SchemaPaymentDetailsResponse } from "../../../shared/api";
+import type { SchemaDetailsAnswerBody } from "../../../shared/api";
 
 const paymentId = "c0202000-0000-4000-8000-000000000005";
 const walletId = "d0202000-0000-4000-8000-000000000005";
@@ -344,7 +344,7 @@ for (const viewport of [
     const history = paymentHistory();
     history.items[0].payment.amount = "90071992547409930";
     history.items[0].payment.fulfillment_status = "PENDING";
-    const details: SchemaPaymentDetailsResponse = {
+    const details: SchemaDetailsAnswerBody = {
       id: paymentId,
       currency: "IRR",
       base_amount_usdmicro: "1000000",

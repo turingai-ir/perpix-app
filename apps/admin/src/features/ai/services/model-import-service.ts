@@ -1,5 +1,5 @@
 import { apiClient } from "@/services/api";
-import type { SchemaModelImportSchema } from "@/services/api/api";
+import type { components } from "@/services/api/api";
 
 import type { ModelImportPlan } from "../model/model-import";
 
@@ -15,7 +15,7 @@ export type ImportStep = { label: string; ok: boolean; detail?: string };
 function toRequest(
   plan: ModelImportPlan,
   target: ImportTarget,
-): SchemaModelImportSchema {
+): components["schemas"]["NewImport"] {
   return {
     ai_model_uuid: target.modelUuid.trim() || null,
     model: plan.model,

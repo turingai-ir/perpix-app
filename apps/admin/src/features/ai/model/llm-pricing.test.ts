@@ -15,6 +15,8 @@ const rates = {
   output: 4_000_000,
   cache_read: 40_000,
   cache_creation: 1_000_000,
+  long_context: null,
+  long_context_above: null,
 };
 const stored = {
   upstream_model: "claude-sonnet-5-5",
@@ -35,7 +37,12 @@ describe("LLM link pricing form", () => {
   it("detects a sale price that differs from the cost", () => {
     const marked = formFromPricing({
       ...stored!,
-      customer: { ...rates, input: 1_200_000 },
+      customer: {
+        ...rates,
+        input: 1_200_000,
+        long_context: null,
+        long_context_above: null,
+      },
     });
     expect(marked.sameAsCost).toBe(false);
     expect(form.sameAsCost).toBe(true);

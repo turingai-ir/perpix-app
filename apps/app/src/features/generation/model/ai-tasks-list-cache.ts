@@ -2,8 +2,8 @@ import type { InfiniteData } from "@tanstack/react-query";
 
 import type {
   AiRegistryModelSupportedTypesEnumKey,
-  SchemaAiTaskListResponse,
-  SchemaAiTaskResponse,
+  SchemaListAnswerBody3,
+  SchemaTask,
 } from "@/shared/api";
 
 type AiTasksListQueryInit =
@@ -23,7 +23,7 @@ export const getAiTasksListTaskType = (queryKey: readonly unknown[]) =>
 /** A list without a task-type filter, or with the task's type, shows the task. */
 export const isTaskInListScope = (
   queryKey: readonly unknown[],
-  task: SchemaAiTaskResponse,
+  task: SchemaTask,
 ) => {
   const listTaskType = getAiTasksListTaskType(queryKey);
 
@@ -32,8 +32,8 @@ export const isTaskInListScope = (
 
 /** Moves the task to the top of the first page and removes older copies. */
 export const upsertTaskInListPages = (
-  currentData: InfiniteData<SchemaAiTaskListResponse> | undefined,
-  task: SchemaAiTaskResponse,
+  currentData: InfiniteData<SchemaListAnswerBody3> | undefined,
+  task: SchemaTask,
 ) => {
   if (!currentData?.pages?.length) {
     return currentData;
