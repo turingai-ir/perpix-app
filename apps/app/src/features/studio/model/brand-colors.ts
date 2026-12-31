@@ -6,10 +6,47 @@ export interface BrandColors {
   accent: string;
 }
 
+export interface BrandColorPreset {
+  id: string;
+  colors: BrandColors;
+}
+
 export const DEFAULT_BRAND_COLORS: BrandColors = {
   primary: "#6d28d9",
   onPrimary: "#ffffff",
   accent: "#facc15",
+};
+
+const makePreset = (
+  id: string,
+  primary: string,
+  accent: string,
+): BrandColorPreset => ({
+  id,
+  colors: { primary, onPrimary: readableOn(primary), accent },
+});
+
+/** Curated palettes tailored for social-commerce videos. */
+export const BRAND_COLOR_PRESETS: readonly BrandColorPreset[] = [
+  makePreset("violet", "#6d28d9", "#facc15"),
+  makePreset("obsidian", "#18181b", "#f59e0b"),
+  makePreset("navy", "#1e3a8a", "#38bdf8"),
+  makePreset("emerald", "#047857", "#fde047"),
+  makePreset("crimson", "#be123c", "#fda4af"),
+  makePreset("sunset", "#ea580c", "#fef08a"),
+  makePreset("teal", "#0f766e", "#fb923c"),
+  makePreset("rose", "#9d174d", "#fbcfe8"),
+];
+
+/** Normalizes a typed hex value (with or without leading `#`) into `#rrggbb`, or null when invalid. */
+export const normalizeHexColor = (value: string): string | null => {
+  const cleaned = value.trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) return `#${cleaned.toLowerCase()}`;
+  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+    const [r, g, b] = cleaned.toLowerCase().split("");
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  return null;
 };
 
 /** A second colour has to be this far round the wheel from the first. */

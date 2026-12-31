@@ -1,54 +1,45 @@
 import { useState } from "react";
 
-import type { DesignDocument } from "../../model/document";
-import { priceCardOf, type Product } from "../../model/brand-apply";
-import { DEFAULT_BRAND_COLORS } from "../../model/brand-colors";
+import {
+  DEFAULT_BRAND_COLORS,
+  type BrandColors,
+} from "../../model/brand-colors";
 import { readableOn } from "../../model/color";
-import { LogoRejected, readLogo } from "../../model/logo-image";
-import { formatPrice, parsePrice } from "../../model/price";
+import {
+  extractColorsFromDataUrl,
+  LogoRejected,
+  readLogo,
+} from "../../model/logo-image";
 import type { BrandKit, OrderChannel } from "../../storage/brand-kit";
 
 const emptyKit: BrandKit = { version: 1, colors: DEFAULT_BRAND_COLORS };
 
-export type ReadyError = "price" | "old" | "handle" | "contact";
+export type ReadyError = "handle" | "contact";
 
 export const channelOf = (kit: BrandKit): OrderChannel =>
   kit.order?.channel ?? "dm";
 
 /** What a buyer is still missing to order: the page for a direct message, else the number or name. */
-const shopProblem = (kit: BrandKit): ReadyError | null => {
+export const shopProblem = (kit: BrandKit): ReadyError | null => {
   if (channelOf(kit) === "dm") return kit.handle?.trim() ? null : "handle";
   return kit.order?.contact?.trim() ? null : "contact";
 };
 
-const written = (price: number | undefined) =>
-  price === undefined ? "" : formatPrice(price);
-
-const productOf = (objects: DesignDocument["objects"]) => {
-  const card = priceCardOf(objects);
-  return {
-    title: card?.title ?? "",
-    price: written(card?.price),
-    oldPrice: written(card?.oldPrice),
-  };
-};
-
 /**
- * The sheet's fields: this video's product, read from the design, and the shop, read from the account. Each
- * opening starts from what is saved, and what the user typed is never written over.
+ * Shared form state for account Brand Settings and the Studio "My Brand" panel.
+ * Strictly manages brand identity (logo, colors, font, shop & order info).
  */
 export function useReadyForm(
   open: boolean,
   kit: BrandKit | null | undefined,
-  objects: DesignDocument["objects"],
 ) {
   const [loaded, setLoaded] = useState<BrandKit | null | undefined>(undefined);
   const [touched, setTouched] = useState(false);
   const [draft, setDraft] = useState<BrandKit>(emptyKit);
-  const [product, setProduct] = useState(() => productOf(objects));
   const [error, setError] = useState<ReadyError | null>(null);
-  const [editingShop, setEditingShop] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [logoChanged, setLogoChanged] = useState(false);
   const [logoProblem, setLogoProblem] = useState<LogoRejected["reason"] | null>(
     null,
   );
@@ -56,47 +47,37 @@ export function useReadyForm(
   if (open && kit !== undefined && kit !== loaded && !touched) {
     setLoaded(kit);
     setDraft(kit ?? emptyKit);
-    setProduct(productOf(objects));
-    setEditingShop(!kit || shopProblem(kit) !== null);
     setError(null);
     setLogoProblem(null);
+    setLogoChanged(false);
   }
   if (!open && loaded !== undefined) {
     setLoaded(undefined);
     setTouched(false);
+    setLogoChanged(false);
   }
 
   const patch = (next: Partial<BrandKit>) => {
     setTouched(true);
     setError(null);
+    if ("logoPosition" in next || "logoScale" in next || "logo" in next) {
+      setLogoChanged(true);
+    }
     setDraft((before) => ({ ...before, ...next }));
   };
 
-  const price = parsePrice(product.price);
-  const oldPrice = parsePrice(product.oldPrice);
-  const said: Product = {
-    title: product.title.trim() || undefined,
-    price: Number.isNaN(price) ? undefined : price,
-    oldPrice: oldPrice > price ? oldPrice : undefined,
-  };
-
-  const problem = (): ReadyError | null => {
-    if (product.price.trim() && Number.isNaN(price)) return "price";
-    if (product.oldPrice.trim() && !(oldPrice > price)) return "old";
-    return shopProblem(draft);
-  };
-
-  /** The shop to keep, or null when a field is at fault; it is then marked. */
+  /** The shop to keep, or null when a required contact field is missing. */
   const finished = (): BrandKit | null => {
-    const found = problem();
+    const found = shopProblem(draft);
     setError(found);
-    if (found === "handle" || found === "contact") setEditingShop(true);
     if (found) return null;
     const channel = channelOf(draft);
     const contact = draft.order?.contact?.trim() || undefined;
     return {
       ...draft,
+      shopName: draft.shopName?.trim() || undefined,
       handle: draft.handle?.trim() || undefined,
+      ctaText: draft.ctaText?.trim() || undefined,
       delivery: draft.delivery?.trim() || undefined,
       order: { channel, contact: channel === "dm" ? undefined : contact },
     };
@@ -119,32 +100,46 @@ export function useReadyForm(
     }
   };
 
+  const extractLogoColors = async (): Promise<boolean> => {
+    if (!draft.logo) return false;
+    setExtracting(true);
+    try {
+      const colors = await extractColorsFromDataUrl(draft.logo.src);
+      if (!colors) return false;
+      patch({ colors });
+      return true;
+    } finally {
+      setExtracting(false);
+    }
+  };
+
+  const applyColors = (colors: BrandColors) => {
+    patch({
+      colors: { ...colors, onPrimary: readableOn(colors.primary) },
+    });
+  };
+
   return {
     draft,
-    product,
-    /** What the fields say about the product so far. */
-    said,
     error,
-    editingShop,
     busy,
+    extracting,
+    logoChanged,
     logoProblem,
     patch,
     pickLogo,
+    extractLogoColors,
+    applyColors,
     finished,
-    editShop: () => setEditingShop(true),
-    setProduct: (next: Partial<typeof product>) => {
-      setTouched(true);
-      setError(null);
-      setProduct((before) => ({ ...before, ...next }));
-    },
     setColor: (name: "primary" | "accent", value: string) => {
       const colors = { ...draft.colors, [name]: value };
       patch({ colors: { ...colors, onPrimary: readableOn(colors.primary) } });
     },
+    resetColors: () => patch({ colors: DEFAULT_BRAND_COLORS }),
     forget: () => {
       setDraft(emptyKit);
-      setEditingShop(true);
       setTouched(false);
+      setLogoChanged(false);
     },
   };
 }

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import { toast } from "@perpix/ui/components/toast";
+import { TooltipProvider } from "@perpix/ui/components/tooltip";
 import { SubscriptionNudge, usePricingFeature } from "@/features/pricing";
 import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
 import { trackEvent } from "@/shared/lib/analytics";
@@ -298,7 +299,8 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
   };
 
   return (
-    <StudioEditorContext value={editorContext}>
+    <TooltipProvider delay={250}>
+      <StudioEditorContext value={editorContext}>
       <StudioScreen
         title={design.title}
         titleHiddenOnPhone
@@ -563,7 +565,6 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
           open={editOpen}
           onOpenChange={setEditOpen}
           target={targetObject}
-          playheadTime={playhead.time}
           onChangeVolume={(volume) => {
             if (targetObject?.kind === "video") {
               replace(
@@ -614,5 +615,6 @@ export function DesignEditor({ design, back, restored }: DesignEditorProps) {
         {PERF_WANTED ? <PerfOverlay /> : null}
       </StudioScreen>
     </StudioEditorContext>
+    </TooltipProvider>
   );
 }

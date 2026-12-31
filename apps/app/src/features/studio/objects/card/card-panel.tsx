@@ -31,23 +31,27 @@ interface CardPanelProps {
   onOpenChange: (open: boolean) => void;
   /** The card being changed; none for a new one. */
   initial?: CardObject;
+  /** Total video duration in seconds, used for the quick "whole video" chip when adding. */
+  total?: number;
   /** `seconds` is how long a new card stays. */
   onConfirm: (draft: CardDraft, seconds: number) => void;
 }
 
-/** The sheet of a card: its words and look, with the card as it will be. */
+/** Unified product tag / card dialog: product name, price, discount, look and duration. */
 export function CardPanel({
   onOpenChange,
   initial,
+  total,
   onConfirm,
 }: CardPanelProps) {
   const { t } = useAppTranslate();
   const key = (name: string) => t(`features.studio.card.${name}`);
   const { kit } = useBrand(true);
-  const form = useCardForm(initial, {
-    unit: key("unit"),
-    offLabel: key("off"),
-  });
+  const form = useCardForm(
+    initial,
+    { unit: key("unit"), offLabel: key("off") },
+    total,
+  );
 
   // A new card is in the brand's font; a changed one keeps its own unless the brand's look is picked.
   let colors: Partial<CardDraft> = {};
@@ -112,6 +116,7 @@ export function CardPanel({
     <ResponsivePanel
       open
       onOpenChange={onOpenChange}
+      size="lg"
       detent="tall"
       title={key(initial ? "editTitle" : "title")}
       closeLabel={t("features.studio.close")}
@@ -131,13 +136,20 @@ export function CardPanel({
       }
     >
       <div className="flex flex-col gap-block">
-        <PaintPreview
-          document={preview.document}
-          size={preview.size}
-          label={key("preview")}
-          className="mx-auto max-h-48 w-auto max-w-full rounded-card"
+        <div className="flex items-center justify-center rounded-card border border-border/60 bg-night/30 p-3">
+          <PaintPreview
+            document={preview.document}
+            size={preview.size}
+            label={key("preview")}
+            className="mx-auto max-h-48 w-auto max-w-full rounded-control"
+          />
+        </div>
+        <CardFields
+          form={form}
+          adding={!initial}
+          total={total}
+          brand={kit?.colors}
         />
-        <CardFields form={form} adding={!initial} brand={kit?.colors} />
         <Typography variant="footnote" tone="muted">
           {key("brandHint")}
         </Typography>

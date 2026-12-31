@@ -27,6 +27,8 @@ interface CaptionFontPickerProps {
   /** The family the caption draws with now. */
   family: string;
   onSelect: (family: string) => void;
+  /** "scroll" keeps one horizontal row (default); "wrap" displays all fonts together without clipping. */
+  layout?: "scroll" | "wrap";
 }
 
 /**
@@ -36,6 +38,7 @@ interface CaptionFontPickerProps {
 export function CaptionFontPicker({
   family,
   onSelect,
+  layout = "scroll",
 }: CaptionFontPickerProps) {
   const { t } = useAppTranslate();
   const { fonts, add, remove } = useUserFonts();
@@ -105,6 +108,39 @@ export function CaptionFontPicker({
     </div>
   );
 
+  const items = (
+    <>
+      {system ? chip(family, family) : null}
+      {chip(key("default"), BUILT_IN)}
+      {STUDIO_SAMPLE_FONTS.map((font) => chip(font.label, font.family))}
+      {own.map((font) => chip(font.name, font.family, true))}
+      <Button
+        size="sm"
+        shape="pill"
+        variant="outline"
+        className="shrink-0 border-dashed"
+        disabled={adding}
+        loading={adding}
+        onClick={() => picker.current?.click()}
+      >
+        <PlusIcon aria-hidden />
+        {key("add")}
+      </Button>
+      <input
+        ref={picker}
+        type="file"
+        accept={FONT_ACCEPT}
+        hidden
+        data-testid="caption-font-input"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          void bring(file);
+        }}
+      />
+    </>
+  );
+
   return (
     <section
       aria-label={key("title")}
@@ -112,38 +148,15 @@ export function CaptionFontPicker({
       data-testid="caption-font-picker"
     >
       <h3 className="text-subhead font-semibold">{key("title")}</h3>
-      <ScrollArea orientation="horizontal" className="-mx-inset sm:mx-0">
-        <div className="flex w-max items-center gap-2 px-inset pt-1 pb-3 sm:px-1">
-          {system ? chip(family, family) : null}
-          {chip(key("default"), BUILT_IN)}
-          {STUDIO_SAMPLE_FONTS.map((font) => chip(font.label, font.family))}
-          {own.map((font) => chip(font.name, font.family, true))}
-          <Button
-            size="sm"
-            shape="pill"
-            variant="outline"
-            className="shrink-0 border-dashed"
-            disabled={adding}
-            loading={adding}
-            onClick={() => picker.current?.click()}
-          >
-            <PlusIcon aria-hidden />
-            {key("add")}
-          </Button>
-          <input
-            ref={picker}
-            type="file"
-            accept={FONT_ACCEPT}
-            hidden
-            data-testid="caption-font-input"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              void bring(file);
-            }}
-          />
-        </div>
-      </ScrollArea>
+      {layout === "wrap" ? (
+        <div className="flex flex-wrap items-center gap-2">{items}</div>
+      ) : (
+        <ScrollArea orientation="horizontal" className="-mx-inset sm:mx-0">
+          <div className="flex w-max items-center gap-2 px-inset pt-1 pb-3 sm:px-1">
+            {items}
+          </div>
+        </ScrollArea>
+      )}
       {missing ? (
         <div className="flex items-start gap-2">
           <TriangleAlertIcon

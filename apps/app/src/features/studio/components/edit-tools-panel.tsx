@@ -4,7 +4,6 @@ import {
   FilmIcon,
   LayersIcon,
   RotateCcwIcon,
-  ScissorsIcon,
   ZapIcon,
   TrashIcon,
   Volume2Icon,
@@ -20,10 +19,9 @@ import {
   ToggleGroupItem,
 } from "@perpix/ui/components/toggle-group";
 import { Typography } from "@perpix/ui/components/typography";
-import { useAppTranslate, useViewportBreakpoint } from "@/shared/hooks";
+import { useAppTranslate } from "@/shared/hooks";
 import { formatCount } from "@/shared/utils/persian-format";
 import type { ClipActions } from "../hooks/use-clip-actions";
-import { canSplitAt } from "../model/clip-edits";
 import { speedFits } from "../model/pauses";
 import { CLIP_SPEEDS, speedOf } from "../model/skips";
 import type { DesignObject } from "../objects/registry";
@@ -34,7 +32,6 @@ interface EditToolsPanelProps {
   onOpenChange: (open: boolean) => void;
   /** What the tools act on: the selected object, or the video on screen. */
   target: DesignObject | null;
-  playheadTime: number;
   onChangeVolume: (volume: number) => void;
   onChangeSpeed: (speed: number) => void;
   clipActions: ClipActions;
@@ -60,7 +57,6 @@ export function EditToolsPanel({
   open,
   onOpenChange,
   target,
-  playheadTime,
   onChangeVolume,
   onChangeSpeed,
   clipActions,
@@ -71,7 +67,6 @@ export function EditToolsPanel({
   onDelete,
 }: EditToolsPanelProps) {
   const { t } = useAppTranslate();
-  const { md } = useViewportBreakpoint();
   const closeThen = (run: () => void) => () => {
     onOpenChange(false);
     run();
@@ -94,15 +89,7 @@ export function EditToolsPanel({
     >
       <div className="flex flex-col gap-block">
         {target ? (
-          <div className="grid grid-cols-3 gap-2">
-            <ActionTile
-              icon={<ScissorsIcon aria-hidden />}
-              disabled={!canSplitAt(target, playheadTime)}
-              onClick={closeThen(clipActions.split)}
-            >
-              {/* The key is worth naming only where there is a keyboard. */}
-              {t(`features.studio.timeline.${md ? "split" : "splitShort"}`)}
-            </ActionTile>
+          <div className="grid grid-cols-2 gap-2">
             <ActionTile
               icon={<CopyIcon aria-hidden />}
               onClick={closeThen(clipActions.duplicate)}
@@ -205,6 +192,7 @@ export function EditToolsPanel({
           {target ? (
             <ListButton
               icon={<ClockIcon aria-hidden />}
+              description={t("features.studio.edit.timingDesc")}
               navigates
               onClick={closeThen(onOpenTiming)}
             >
@@ -213,6 +201,11 @@ export function EditToolsPanel({
           ) : null}
           <ListButton
             icon={<FilmIcon aria-hidden />}
+            description={
+              timelineOpen
+                ? undefined
+                : t("features.studio.edit.openTimelineDesc")
+            }
             onClick={closeThen(onToggleTimeline)}
           >
             {t(
@@ -238,6 +231,7 @@ export function EditToolsPanel({
           {video && clipActions.restore ? (
             <ListButton
               icon={<RotateCcwIcon aria-hidden />}
+              description={t("features.studio.edit.restoreDesc")}
               onClick={closeThen(clipActions.restore)}
             >
               {t("features.studio.timeline.restoreShort")}

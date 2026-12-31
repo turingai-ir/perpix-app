@@ -9,6 +9,7 @@ import {
   type Playhead,
 } from "../hooks/use-playhead";
 import { PlaybackSpeedButton } from "./playback-speed-button";
+import { StudioTooltip } from "./studio-tooltip";
 import { TimeReadout } from "./time-readout";
 
 interface CollapsedTransportProps {
@@ -41,20 +42,23 @@ export function CollapsedTransport({
       data-glass
       className="flex w-full items-center gap-2 rounded-full glass px-2 py-2 sm:gap-3 sm:px-3"
     >
-      <Button
-        size="icon-sm"
-        variant="glass"
-        shape="pill"
-        className="shrink-0"
-        aria-label={t(
-          playing
-            ? "features.studio.timeline.pause"
-            : "features.studio.timeline.play",
-        )}
-        onClick={playhead.toggle}
-      >
-        {playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
-      </Button>
+      <StudioTooltip content={t("features.studio.dock.hints.playPause")}>
+        <Button
+          size="icon-sm"
+          variant="glass"
+          shape="pill"
+          className="shrink-0"
+          aria-label={t(
+            playing
+              ? "features.studio.timeline.pause"
+              : "features.studio.timeline.play",
+          )}
+          aria-description={t("features.studio.dock.hints.playPause")}
+          onClick={playhead.toggle}
+        >
+          {playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
+        </Button>
+      </StudioTooltip>
       <Slider
         dir="ltr"
         min={0}
@@ -77,17 +81,30 @@ export function CollapsedTransport({
         className="flex-none shrink-0 ps-0 tabular-nums"
       />
       <PlaybackSpeedButton playhead={playhead} />
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        shape="pill"
-        className="shrink-0"
-        aria-label={t("features.studio.timeline.toggle")}
-        aria-pressed={timelineOpen}
-        onClick={onToggleTimeline}
+      <StudioTooltip
+        content={t(
+          timelineOpen
+            ? "features.studio.dock.hints.timelineClose"
+            : "features.studio.dock.hints.timelineOpen",
+        )}
       >
-        <FilmIcon aria-hidden />
-      </Button>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          shape="pill"
+          className="shrink-0"
+          aria-label={t("features.studio.timeline.toggle")}
+          aria-description={t(
+            timelineOpen
+              ? "features.studio.dock.hints.timelineClose"
+              : "features.studio.dock.hints.timelineOpen",
+          )}
+          aria-pressed={timelineOpen}
+          onClick={onToggleTimeline}
+        >
+          <FilmIcon aria-hidden />
+        </Button>
+      </StudioTooltip>
     </div>
   );
 }

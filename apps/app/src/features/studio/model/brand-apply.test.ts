@@ -151,6 +151,60 @@ describe("applyReady", () => {
     expect(read.objects.map((o) => o.kind)).toEqual(["image", "card", "card"]);
     expect(versionOf(read)).toBe(3);
   });
+
+  it("places the logo in the chosen corner with scale and opacity", () => {
+    const document = fresh();
+    applyReady(
+      plan({
+        kit: {
+          ...kit,
+          logoPosition: "top-right",
+          logoScale: 1.2,
+          logoOpacity: 0.65,
+        },
+        repositionLogo: true,
+      }),
+    )(document);
+    const logo = one(document, "logo") as Placed & { opacity?: number };
+    expect(logo.x).toBeGreaterThan(540);
+    expect(logo.y).toBeLessThan(960);
+    expect(logo.opacity).toBeCloseTo(0.65);
+  });
+
+  it("uses custom CTA text and shop name on the order strip", () => {
+    const document = fresh();
+    applyReady(
+      plan({
+        kit: {
+          ...kit,
+          shopName: "آناهیتا",
+          ctaText: "موجودی محدود — سفارش",
+        },
+      }),
+    )(document);
+    expect(one(document, "order")).toMatchObject({
+      title: "موجودی محدود — سفارش",
+      text: "آناهیتا · @myshop",
+    });
+  });
+
+  it("respects includeLogo and includeOrder flags", () => {
+    const document = fresh();
+    applyReady(plan({ includeLogo: false, includeOrder: false }))(document);
+    expect(document.objects.map((o) => (o as Placed).role)).toEqual(["price"]);
+  });
+
+  it("leaves existing product price cards untouched when product is omitted", () => {
+    const document = fresh();
+    applyReady(plan({ product: { price: 120_000, title: "کیف" } }))(document);
+    applyReady(plan({ product: undefined }))(document);
+    expect(byRole(document, "price")).toHaveLength(1);
+    expect(one(document, "price")).toMatchObject({
+      variant: "price",
+      title: "کیف",
+      price: 120_000,
+    });
+  });
 });
 
 describe("withBrand", () => {

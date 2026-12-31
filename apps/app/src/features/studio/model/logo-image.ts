@@ -91,3 +91,22 @@ export async function readLogo(
     bitmap.close();
   }
 }
+
+/** Extracts dominant colours from an existing saved logo data URL without re-uploading. */
+export async function extractColorsFromDataUrl(
+  src: string,
+): Promise<BrandColors | null> {
+  const response = await fetch(src).catch(() => null);
+  if (!response?.ok) return null;
+  const blob = await response.blob();
+  const bitmap = await createImageBitmap(blob).catch(() => null);
+  if (!bitmap) return null;
+  try {
+    const sample = drawn(bitmap, SAMPLE_SIDE, SAMPLE_SIDE).context;
+    return colorsFromPixels(
+      sample.getImageData(0, 0, SAMPLE_SIDE, SAMPLE_SIDE).data,
+    );
+  } finally {
+    bitmap.close();
+  }
+}

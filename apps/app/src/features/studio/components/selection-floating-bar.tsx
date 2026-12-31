@@ -3,12 +3,14 @@ import {
   NotebookPenIcon,
   TrashIcon,
 } from "@animateicons/react/lucide";
+import type { ReactNode } from "react";
 
 import { Button } from "@perpix/ui/components/button";
 import { useAppTranslate } from "@/shared/hooks";
 import type { CaptionObject } from "../objects/caption/caption-model";
 import type { IconObject } from "../objects/icon/icon-model";
 import type { DesignObject } from "../objects/registry";
+import { StudioTooltip } from "./studio-tooltip";
 
 /**
  * The bar sits above the selection with room for the turn handle between them (the handle floats 26 pixels over
@@ -17,6 +19,31 @@ import type { DesignObject } from "../objects/registry";
 const ABOVE_OFFSET = 76;
 /** Under this much room above the selection the bar goes below it. */
 const ABOVE_ROOM = 84;
+
+function FloatingAction({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <StudioTooltip content={label}>
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="ghost"
+        shape="pill"
+        aria-label={label}
+        onClick={onClick}
+      >
+        {children}
+      </Button>
+    </StudioTooltip>
+  );
+}
 
 interface SelectionFloatingBarProps {
   selected: DesignObject;
@@ -69,94 +96,66 @@ export function SelectionFloatingBar({
       {selected.kind === "caption" ? (
         <>
           {onEditCaptionPage ? (
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              shape="pill"
-              aria-label={t("features.studio.caption.editWord")}
+            <FloatingAction
+              label={t("features.studio.caption.editWord")}
               onClick={() => onEditCaptionPage(selected)}
             >
               <NotebookPenIcon aria-hidden />
-            </Button>
+            </FloatingAction>
           ) : null}
           {onStyleCaption ? (
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              shape="pill"
-              aria-label={t("features.studio.caption.style")}
+            <FloatingAction
+              label={t("features.studio.caption.style")}
               onClick={() => onStyleCaption(selected)}
             >
               <PaletteIcon aria-hidden />
-            </Button>
+            </FloatingAction>
           ) : null}
         </>
       ) : null}
       {selected.kind === "text" ? (
         <>
           {onEditText ? (
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              shape="pill"
-              aria-label={t("features.studio.dock.editText")}
+            <FloatingAction
+              label={t("features.studio.dock.editText")}
               onClick={() => onEditText(selected.id)}
             >
               <NotebookPenIcon aria-hidden />
-            </Button>
+            </FloatingAction>
           ) : null}
           {onStyleText ? (
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              shape="pill"
-              aria-label={t("features.studio.textAppearance.title")}
+            <FloatingAction
+              label={t("features.studio.textAppearance.title")}
               onClick={() => onStyleText(selected)}
             >
               <PaletteIcon aria-hidden />
-            </Button>
+            </FloatingAction>
           ) : null}
         </>
       ) : null}
       {selected.kind === "card" && onStyleText ? (
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          shape="pill"
-          aria-label={t("features.studio.card.editTitle")}
+        <FloatingAction
+          label={t("features.studio.card.editTitle")}
           onClick={() => onStyleText(selected)}
         >
           <NotebookPenIcon aria-hidden />
-        </Button>
+        </FloatingAction>
       ) : null}
       {selected.kind === "icon" && onColorIcon ? (
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          shape="pill"
-          aria-label={t("features.studio.editor.color")}
+        <FloatingAction
+          label={t("features.studio.editor.color")}
           onClick={() => onColorIcon(selected)}
         >
           <PaletteIcon aria-hidden />
-        </Button>
+        </FloatingAction>
       ) : null}
       {onDeleteObject ? (
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          shape="pill"
-          aria-label={t("features.studio.dock.delete")}
+        <FloatingAction
+          label={t("features.studio.dock.delete")}
           onClick={() => onDeleteObject(selected)}
         >
           <TrashIcon aria-hidden />
-        </Button>
+        </FloatingAction>
       ) : null}
     </div>
   );

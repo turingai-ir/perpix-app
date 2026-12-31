@@ -8,6 +8,7 @@ import {
   useExportPercent,
   type ExportProgress,
 } from "../hooks/use-export-progress";
+import { StudioTooltip } from "./studio-tooltip";
 
 interface ExportButtonProps {
   /** Nothing on the design yet: adding a video is the primary action, not this. */
@@ -30,16 +31,19 @@ export function ExportButton({
 
   if (percent === null) {
     return (
-      <Button
-        size="sm"
-        variant={isEmpty ? "glass" : "tinted"}
-        shape="pill"
-        className="shrink-0 gap-2 px-4 max-[22rem]:px-3 max-[22rem]:[&_svg]:hidden"
-        onClick={onOpen}
-      >
-        <DownloadIcon aria-hidden />
-        {t("features.studio.export.short")}
-      </Button>
+      <StudioTooltip content={t("features.studio.dock.hints.export")} side="bottom">
+        <Button
+          size="sm"
+          variant={isEmpty ? "glass" : "tinted"}
+          shape="pill"
+          className="shrink-0 gap-2 px-4 max-[22rem]:px-3 max-[22rem]:[&_svg]:hidden"
+          aria-description={t("features.studio.dock.hints.export")}
+          onClick={onOpen}
+        >
+          <DownloadIcon aria-hidden />
+          {t("features.studio.export.short")}
+        </Button>
+      </StudioTooltip>
     );
   }
   return (

@@ -87,10 +87,10 @@ test("a shop and a price are set up, applied once however often, exported and wi
 
   let panel = await openReady();
   const apply = () =>
-    panel.getByRole("button", { name: "بذار روی ویدیو" }).click();
+    panel.getByRole("button", { name: "اعمال برند روی ویدیو" }).click();
   await apply();
   await expect(panel.getByText("آیدی پیج رو بنویس.")).toBeVisible();
-  await panel.getByRole("button", { name: "ظاهر: لوگو، رنگ و فونت" }).click();
+  // Appearance controls (logo, colors, font) are directly visible without expanding a toggle.
   await panel.getByTestId("brand-logo-input").setInputFiles({
     name: "logo.png",
     mimeType: "image/png",
@@ -98,26 +98,24 @@ test("a shop and a price are set up, applied once however often, exported and wi
   });
   await expect(panel.getByRole("img", { name: "لوگوی برند" })).toBeVisible();
   await panel.getByRole("textbox", { name: "آیدی پیج" }).fill("@myshop");
-  await panel.getByRole("textbox", { name: "قیمت (تومان)" }).fill("۲۰۰۰۰۰");
   await expect(
     panel.getByRole("img", { name: "پیش‌نمایش روی ویدیوی خودت" }),
   ).toBeVisible();
   await apply();
-  await expect.poll(roles).toEqual(["logo", "order", "price"]);
+  await expect.poll(roles).toEqual(["logo", "order"]);
   const first = objectsOf(saved.at(-1)?.document);
 
-  // The shop is asked once: the next time only the price is there to change.
+  // The shop is asked once: next time the brand tab opens with quick summary and direct tabs.
   panel = await openReady();
-  await expect(
-    panel.getByRole("textbox", { name: "قیمت (تومان)" }),
-  ).toHaveValue("۲۰۰٬۰۰۰");
-  await expect(panel.getByRole("textbox", { name: "آیدی پیج" })).toHaveCount(0);
+  await expect(panel.getByRole("tab", { name: "اعمال برند" })).toBeVisible();
+  await expect(panel.getByRole("tab", { name: "ظاهر برند" })).toBeVisible();
+  await expect(panel.getByRole("tab", { name: "فروشگاه" })).toBeVisible();
   await apply();
   await expect(page.getByText("ویدیو به‌روز شد.")).toBeVisible();
   await page.waitForTimeout(1_500);
   expect(objectsOf(saved.at(-1)?.document)).toEqual(first);
 
-  panel = await addTool(page, "برچسب قیمت");
+  panel = await addTool(page, "برچسب محصول");
   await panel.getByRole("button", { name: "تخفیف", exact: true }).click();
   await panel.getByRole("textbox", { name: "قیمت (تومان)" }).fill("۱۵۰٬۰۰۰");
   await panel
@@ -132,7 +130,7 @@ test("a shop and a price are set up, applied once however often, exported and wi
     .getByRole("textbox", { name: "قیمت قبلی (تومان)" })
     .fill("۱۵۰۰۰۰");
   await panel.getByRole("button", { name: "اضافه کن" }).click();
-  await expect.poll(() => objectsOf(saved.at(-1)?.document).length).toBe(4);
+  await expect.poll(() => objectsOf(saved.at(-1)?.document).length).toBe(3);
   const objects = objectsOf(saved.at(-1)?.document);
   const logo = objects.find((o) => o.role === "logo")!;
   const strip = objects.find((o) => o.role === "order")!;

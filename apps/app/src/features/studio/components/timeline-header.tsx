@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "@perpix/ui/components/button";
 import { Slider } from "@perpix/ui/components/slider";
+import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 import { usePlaying, type Playhead } from "../hooks/use-playhead";
 import {
@@ -19,12 +20,15 @@ import {
   clampZoom,
 } from "../model/timeline-layout";
 import { PlaybackSpeedButton } from "./playback-speed-button";
+import { StudioTooltip } from "./studio-tooltip";
 import { TimeReadout } from "./time-readout";
+import type { TimelineReach } from "../hooks/use-timeline-reach";
 
 interface TimelineHeaderProps {
   playhead: Playhead;
   duration: number;
   zoom: number;
+  reach: TimelineReach;
   onZoomChange: (zoom: number) => void;
   /** Makes the design as long as its objects and shows all of it. */
   onFit: () => void;
@@ -35,38 +39,45 @@ interface TimelineHeaderProps {
 
 const Tool = ({
   label,
+  tooltip,
   onClick,
   disabled,
   children,
   className,
 }: {
   label: string;
+  tooltip: string;
   className?: string;
   onClick: () => void;
   disabled?: boolean;
   children: ReactNode;
 }) => (
-  <Button
-    size="icon-xs"
-    variant="ghost"
-    shape="pill"
-    aria-label={label}
-    title={label}
-    disabled={disabled}
-    onClick={onClick}
-    className={className}
-  >
-    {children}
-  </Button>
+  <StudioTooltip content={tooltip}>
+    <span className="inline-flex">
+      <Button
+        size="icon-xs"
+        variant="ghost"
+        shape="pill"
+        aria-label={label}
+        aria-description={tooltip}
+        disabled={disabled}
+        onClick={onClick}
+        className={className}
+      >
+        {children}
+      </Button>
+    </span>
+  </StudioTooltip>
 );
 
 /**
- * The timeline's compact bar: play/pause, time, zoom, fit, and collapse.
+ * The timeline's compact bar: play/pause, time, live cut guidance, zoom, fit, and collapse.
  */
 export function TimelineHeader({
   playhead,
   duration,
   zoom,
+  reach,
   onZoomChange,
   onFit,
   onClose,
@@ -75,6 +86,7 @@ export function TimelineHeader({
   const { t } = useAppTranslate();
   const playing = usePlaying(playhead);
   const key = (name: string) => t(`features.studio.timeline.${name}`);
+  const hint = (name: string) => t(`features.studio.dock.hints.${name}`);
 
   return (
     <header
@@ -83,16 +95,19 @@ export function TimelineHeader({
       style={{ height: TIMELINE_HEADER }}
     >
       <div className="flex shrink-0 items-center gap-2">
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          shape="pill"
-          className="size-8"
-          aria-label={key(playing ? "pause" : "play")}
-          onClick={playhead.toggle}
-        >
-          {playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
-        </Button>
+        <StudioTooltip content={hint("playPause")}>
+          <Button
+            size="icon-xs"
+            variant="ghost"
+            shape="pill"
+            className="size-8"
+            aria-label={key(playing ? "pause" : "play")}
+            aria-description={hint("playPause")}
+            onClick={playhead.toggle}
+          >
+            {playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
+          </Button>
+        </StudioTooltip>
         <TimeReadout
           playhead={playhead}
           duration={duration}
@@ -100,10 +115,27 @@ export function TimelineHeader({
         />
         <PlaybackSpeedButton playhead={playhead} />
       </div>
+
+      {reach !== "cut" ? (
+        <Typography
+          render={<output />}
+          dir="rtl"
+          variant="caption"
+          tone="muted"
+          truncate
+          className="hidden min-w-0 flex-1 text-center md:block"
+        >
+          {hint(reach === "none" ? "noClip" : "needPlayheadInside")}
+        </Typography>
+      ) : (
+        <div className="hidden flex-1 md:block" />
+      )}
+
       <div className="flex min-w-0 items-center gap-1">
         <div className="hidden items-center gap-1 sm:flex short:hidden">
           <Tool
             label={key("zoomOut")}
+            tooltip={hint("zoomOut")}
             disabled={zoom <= MIN_ZOOM}
             onClick={() => onZoomChange(clampZoom(zoom / ZOOM_STEP))}
           >
@@ -128,26 +160,30 @@ export function TimelineHeader({
           />
           <Tool
             label={key("zoomIn")}
+            tooltip={hint("zoomIn")}
             disabled={zoom >= maxZoom}
             onClick={() => onZoomChange(clampZoom(zoom * ZOOM_STEP, maxZoom))}
           >
             <ZoomInIcon aria-hidden />
           </Tool>
         </div>
-        <Tool label={key("fit")} onClick={onFit}>
+        <Tool label={key("fit")} tooltip={hint("fit")} onClick={onFit}>
           <ChevronsRightLeftIcon aria-hidden />
         </Tool>
         {onClose ? (
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            shape="pill"
-            className="size-8"
-            aria-label={key("toggle")}
-            onClick={onClose}
-          >
-            <ChevronDownIcon aria-hidden />
-          </Button>
+          <StudioTooltip content={hint("timelineClose")}>
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              shape="pill"
+              className="size-8"
+              aria-label={key("toggle")}
+              aria-description={hint("timelineClose")}
+              onClick={onClose}
+            >
+              <ChevronDownIcon aria-hidden />
+            </Button>
+          </StudioTooltip>
         ) : null}
       </div>
     </header>

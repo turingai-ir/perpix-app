@@ -4,9 +4,18 @@ import { localStore } from "./local-store";
 
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
+export const LOGO_POSITIONS = [
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+] as const;
+export type LogoPosition = (typeof LOGO_POSITIONS)[number];
+
 /** The shop's look, kept on the account with a copy on this device. What is put on a design is copied into it. */
 const brandSchema = z.object({
   version: z.literal(1),
+  shopName: z.string().max(60).optional(),
   handle: z.string().max(60).optional(),
   logo: z
     .object({
@@ -18,6 +27,9 @@ const brandSchema = z.object({
       height: z.number().positive(),
     })
     .optional(),
+  logoPosition: z.enum(LOGO_POSITIONS).optional(),
+  logoScale: z.number().min(0.6).max(1.6).optional(),
+  logoOpacity: z.number().min(0.3).max(1).optional(),
   colors: z.object({ primary: color, onPrimary: color, accent: color }),
   fontFamily: z.string().max(100).optional(),
   /** How a buyer orders; none means by direct message. */
@@ -27,7 +39,15 @@ const brandSchema = z.object({
       contact: z.string().max(40).optional(),
     })
     .optional(),
+  ctaText: z.string().max(60).optional(),
   delivery: z.string().max(60).optional(),
+  defaults: z
+    .object({
+      includeLogo: z.boolean().optional(),
+      includeOrder: z.boolean().optional(),
+      applyCaptions: z.boolean().optional(),
+    })
+    .optional(),
 });
 export type BrandKit = z.infer<typeof brandSchema>;
 export type OrderChannel = NonNullable<BrandKit["order"]>["channel"];

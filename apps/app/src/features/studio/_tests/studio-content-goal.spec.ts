@@ -54,7 +54,7 @@ test("asks content goal once, syncs via settings API, reorders Add tools without
   const shopLabels = (
     await addDialog.getByRole("button").allTextContents()
   ).filter(Boolean);
-  expect(shopLabels.slice(0, 2)).toEqual(["برند من", "برچسب قیمت"]);
+  expect(shopLabels.slice(0, 2)).toEqual(["برند من", "برچسب محصول"]);
   expect(shopLabels).toHaveLength(6);
 
   // 3. Change later in Studio settings back to creator mode
@@ -79,6 +79,6 @@ test("asks content goal once, syncs via settings API, reorders Add tools without
   ).filter(Boolean);
   expect(creatorLabels[0]).toBe("ویدیو");
   expect(creatorLabels).toContain("برند من");
-  expect(creatorLabels).toContain("برچسب قیمت");
+  expect(creatorLabels).toContain("برچسب محصول");
   expect(creatorLabels).toHaveLength(6);
 });

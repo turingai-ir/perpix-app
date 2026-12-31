@@ -24,12 +24,14 @@ export function ReadyPreview({
   const { preview, time } = useReadyPreview(document, plan, at);
 
   return (
-    <PaintPreview
-      document={preview}
-      size={canvas}
-      time={time}
-      label={t("features.studio.brand.preview")}
-      className="mx-auto h-[min(32dvh,18rem)] w-auto max-w-full rounded-card"
-    />
+    <div className="flex items-center justify-center rounded-card border border-border/60 bg-night/30 p-2">
+      <PaintPreview
+        document={preview}
+        size={canvas}
+        time={time}
+        label={t("features.studio.brand.preview")}
+        className="mx-auto h-[min(32dvh,18rem)] w-auto max-w-full rounded-control"
+      />
+    </div>
   );
 }

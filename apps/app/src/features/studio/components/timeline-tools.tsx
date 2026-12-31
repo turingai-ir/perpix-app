@@ -5,13 +5,13 @@ import {
   ScissorsIcon,
   TrashIcon,
 } from "@animateicons/react/lucide";
-import { useSyncExternalStore } from "react";
-
+import { toast } from "@perpix/ui/components/toast";
 import { Toolbar } from "@perpix/ui/components/toolbar";
+import { cn } from "@perpix/ui/lib/utils";
 import { useAppTranslate } from "@/shared/hooks";
 import type { ClipActions } from "../hooks/use-clip-actions";
 import type { Playhead } from "../hooks/use-playhead";
-import { canSplitAt } from "../model/clip-edits";
+import { useTimelineReach } from "../hooks/use-timeline-reach";
 import { TIMELINE_TOOLS } from "../model/timeline-layout";
 import { DockAction } from "./dock-action";
 
@@ -24,22 +24,34 @@ interface TimelineToolsProps {
   actions: ClipActions;
 }
 
-/** What can be done to the clip at the playhead: "none" without a clip, "cut" where it can be cut in two. */
-const useReach = (playhead: Playhead, actions: ClipActions) =>
-  useSyncExternalStore(
-    (listener) => playhead.subscribe(listener),
-    () => {
-      const target = actions.target();
-      if (!target) return "none";
-      return canSplitAt(target, playhead.time) ? "cut" : "whole";
-    },
-  );
-
 /** The timeline's tools, always in reach: cut at the playhead, drop what is before or after it, copy, delete. */
 export function TimelineTools({ playhead, actions }: TimelineToolsProps) {
   const { t } = useAppTranslate();
-  const reach = useReach(playhead, actions);
+  const reach = useTimelineReach(playhead, actions);
   const key = (name: string) => t(`features.studio.timeline.${name}`);
+  const hint = (name: string) => t(`features.studio.dock.hints.${name}`);
+
+  const canCut = reach === "cut";
+  const hasClip = reach !== "none";
+  const cutBlockedHint = hint(
+    reach === "none" ? "noClip" : "needPlayheadInside",
+  );
+
+  const runCutAction = (fn: () => void) => () => {
+    if (!canCut) {
+      toast.info(cutBlockedHint);
+      return;
+    }
+    fn();
+  };
+
+  const runClipAction = (fn: () => void) => () => {
+    if (!hasClip) {
+      toast.info(hint("noClip"));
+      return;
+    }
+    fn();
+  };
 
   return (
     <Toolbar
@@ -51,39 +63,44 @@ export function TimelineTools({ playhead, actions }: TimelineToolsProps) {
       style={{ height: TIMELINE_TOOLS }}
     >
       <DockAction
-        className={TOOL_CLASS}
+        className={cn(TOOL_CLASS, !canCut && "opacity-55")}
         icon={<ArrowLeftToLineIcon aria-hidden />}
         label={key("trimBefore")}
-        disabled={reach !== "cut"}
-        onClick={actions.trimBefore}
+        tooltip={canCut ? hint("trimBefore") : cutBlockedHint}
+        aria-disabled={!canCut}
+        onClick={runCutAction(actions.trimBefore)}
       />
       <DockAction
-        className={TOOL_CLASS}
+        className={cn(TOOL_CLASS, !canCut && "opacity-55")}
         icon={<ScissorsIcon aria-hidden />}
         label={key("splitShort")}
-        disabled={reach !== "cut"}
-        onClick={actions.split}
+        tooltip={canCut ? hint("split") : cutBlockedHint}
+        aria-disabled={!canCut}
+        onClick={runCutAction(actions.split)}
       />
       <DockAction
-        className={TOOL_CLASS}
+        className={cn(TOOL_CLASS, !canCut && "opacity-55")}
         icon={<ArrowRightToLineIcon aria-hidden />}
         label={key("trimAfter")}
-        disabled={reach !== "cut"}
-        onClick={actions.trimAfter}
+        tooltip={canCut ? hint("trimAfter") : cutBlockedHint}
+        aria-disabled={!canCut}
+        onClick={runCutAction(actions.trimAfter)}
       />
       <DockAction
-        className={TOOL_CLASS}
+        className={cn(TOOL_CLASS, !hasClip && "opacity-55")}
         icon={<CopyIcon aria-hidden />}
         label={key("duplicateShort")}
-        disabled={reach === "none"}
-        onClick={actions.duplicate}
+        tooltip={hasClip ? hint("duplicate") : hint("noClip")}
+        aria-disabled={!hasClip}
+        onClick={runClipAction(actions.duplicate)}
       />
       <DockAction
-        className={TOOL_CLASS}
+        className={cn(TOOL_CLASS, !hasClip && "opacity-55")}
         icon={<TrashIcon aria-hidden />}
         label={key("delete")}
-        disabled={reach === "none"}
-        onClick={actions.remove}
+        tooltip={hasClip ? hint("delete") : hint("noClip")}
+        aria-disabled={!hasClip}
+        onClick={runClipAction(actions.remove)}
       />
     </Toolbar>
   );

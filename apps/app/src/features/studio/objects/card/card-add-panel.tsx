@@ -16,6 +16,7 @@ export function CardAddPanel({
   if (!open) return null;
   return (
     <CardPanel
+      total={total}
       onOpenChange={onOpenChange}
       onConfirm={(draft, seconds) => {
         const duration = Math.min(seconds, total ?? seconds);

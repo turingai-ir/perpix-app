@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScissorsIcon } from "@animateicons/react/lucide";
+import { WandSparklesIcon } from "@animateicons/react/lucide";
 import type { CaptionWord } from "@perpix/caption-renderer";
 
 import { useAppTranslate } from "@/shared/hooks";
@@ -40,8 +40,9 @@ export function TrimAction({
     <>
       <DockAction
         className={className}
-        icon={<ScissorsIcon aria-hidden />}
+        icon={<WandSparklesIcon aria-hidden />}
         label={t("features.studio.trim.dock")}
+        tooltip={t("features.studio.dock.hints.trimAi")}
         aria-pressed={Boolean(video.skips?.length)}
         onClick={() => (hearsPauses ? setOpen(true) : onOpenText("offers"))}
       />

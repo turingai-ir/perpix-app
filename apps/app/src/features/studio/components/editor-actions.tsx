@@ -6,6 +6,7 @@ import { useAppTranslate } from "@/shared/hooks";
 import type { ExportProgress } from "../hooks/use-export-progress";
 import { ExportButton } from "./export-button";
 import { SaveStatus } from "./save-status";
+import { StudioTooltip } from "./studio-tooltip";
 
 interface EditorActionsProps {
   isEmpty: boolean;
@@ -38,28 +39,38 @@ export function EditorActions({
     <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:flex-initial sm:justify-end sm:gap-2">
       <SaveStatus status={status} onRetry={onRetry} />
       <div className="flex items-center gap-1 rounded-full bg-foreground/[0.06] p-1 ring-1 ring-foreground/[0.08]">
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          shape="pill"
-          className="text-foreground/85 hover:text-foreground"
-          aria-label={t("features.studio.editor.undo")}
-          disabled={!canUndo}
-          onClick={onUndo}
-        >
-          <UndoIcon aria-hidden className="rtl:-scale-x-100" />
-        </Button>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          shape="pill"
-          className="text-foreground/85 hover:text-foreground"
-          aria-label={t("features.studio.editor.redo")}
-          disabled={!canRedo}
-          onClick={onRedo}
-        >
-          <RedoIcon aria-hidden className="rtl:-scale-x-100" />
-        </Button>
+        <StudioTooltip content={t("features.studio.dock.hints.undo")} side="bottom">
+          <span className="inline-flex">
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              shape="pill"
+              className="text-foreground/85 hover:text-foreground"
+              aria-label={t("features.studio.editor.undo")}
+              aria-description={t("features.studio.dock.hints.undo")}
+              disabled={!canUndo}
+              onClick={onUndo}
+            >
+              <UndoIcon aria-hidden className="rtl:-scale-x-100" />
+            </Button>
+          </span>
+        </StudioTooltip>
+        <StudioTooltip content={t("features.studio.dock.hints.redo")} side="bottom">
+          <span className="inline-flex">
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              shape="pill"
+              className="text-foreground/85 hover:text-foreground"
+              aria-label={t("features.studio.editor.redo")}
+              aria-description={t("features.studio.dock.hints.redo")}
+              disabled={!canRedo}
+              onClick={onRedo}
+            >
+              <RedoIcon aria-hidden className="rtl:-scale-x-100" />
+            </Button>
+          </span>
+        </StudioTooltip>
       </div>
       <ExportButton
         isEmpty={isEmpty}

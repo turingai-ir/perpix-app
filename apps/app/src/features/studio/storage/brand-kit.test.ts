@@ -53,4 +53,17 @@ describe("brand kit", () => {
     forgetBrand();
     expect(await loadBrand()).toBeNull();
   });
+
+  it("accepts optional placement, opacity, scale, shopName and ctaText", async () => {
+    const extended = {
+      ...kit,
+      shopName: "فروشگاه نمونه",
+      ctaText: "سفارش سریع",
+      logoPosition: "bottom-right" as const,
+      logoScale: 1.25,
+      logoOpacity: 0.75,
+    };
+    expect(await saveBrand(extended)).toBe(true);
+    expect(await loadBrand()).toEqual(extended);
+  });
 });

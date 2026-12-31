@@ -9,7 +9,7 @@ import {
   type CardObject,
 } from "../objects/card/card-model";
 import type { ImageObject } from "../objects/image/image-model";
-import type { BrandKit } from "../storage/brand-kit";
+import type { BrandKit, LogoPosition } from "../storage/brand-kit";
 import { DEFAULT_BRAND_COLORS } from "./brand-colors";
 import type { DesignDocument } from "./document";
 import { cardLook } from "./look";
@@ -36,7 +36,8 @@ export interface ReadyWords {
 
 export interface ReadyPlan {
   kit: BrandKit;
-  product: Product;
+  /** Optional product card update. When omitted, existing price/discount cards are left untouched. */
+  product?: Product;
   words: ReadyWords;
   canvas: CanvasSize;
   /** What the logo is called on the timeline. */
@@ -45,6 +46,12 @@ export interface ReadyPlan {
   captionBands: readonly Band[];
   /** Whether the captions take the shop's colour and font. */
   captions: boolean;
+  /** Whether to place the logo when one is set (defaults to true). */
+  includeLogo?: boolean;
+  /** Whether to place the order strip (defaults to true). */
+  includeOrder?: boolean;
+  /** When true, recomputes logo coordinates and size from kit settings instead of keeping prior position. */
+  repositionLogo?: boolean;
 }
 
 /** Whether the shop picked a colour or a font of its own. */
@@ -99,10 +106,33 @@ const marginsOf = ({ width, height }: CanvasSize) => {
   const portrait = height > width;
   return {
     left: width * (portrait ? REELS_SAFE.side : 0.04),
+    right: width * (portrait ? REELS_SAFE.side : 0.04),
     top: height * (portrait ? REELS_SAFE.top : 0.04),
     bottom: height * (portrait ? REELS_SAFE.bottom : 0.04),
   };
 };
+
+const logoCenter = (
+  position: LogoPosition,
+  canvas: CanvasSize,
+  width: number,
+  height: number,
+) => {
+  const margins = marginsOf(canvas);
+  const isRight = position === "top-right" || position === "bottom-right";
+  const isBottom = position === "bottom-left" || position === "bottom-right";
+  return {
+    x: isRight
+      ? canvas.width - margins.right - width / 2
+      : margins.left + width / 2,
+    y: isBottom
+      ? canvas.height - margins.bottom - height / 2
+      : margins.top + height / 2,
+  };
+};
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
 
 const logoObject = (
   plan: ReadyPlan,
@@ -111,13 +141,17 @@ const logoObject = (
 ): ImageObject => {
   const { canvas } = plan;
   const logo = plan.kit.logo!;
+  const scale = clamp(plan.kit.logoScale ?? 1, 0.6, 1.6);
+  const baseWidth = Math.min(canvas.width, canvas.height) * 0.18 * scale;
+  const keepSize = Boolean(before && !plan.repositionLogo);
   // A tall logo is held to a share of the height; the ratio is always its own.
   const width = Math.min(
-    before?.width ?? Math.min(canvas.width, canvas.height) * 0.18,
-    (canvas.height * 0.12 * logo.width) / logo.height,
+    keepSize ? before!.width : baseWidth,
+    (canvas.height * 0.12 * scale * logo.width) / logo.height,
   );
   const height = (width * logo.height) / logo.width;
-  const margins = marginsOf(canvas);
+  const position = plan.kit.logoPosition ?? "top-left";
+  const target = logoCenter(position, canvas, width, height);
   return {
     id: before?.id ?? crypto.randomUUID(),
     kind: "image",
@@ -126,11 +160,12 @@ const logoObject = (
     src: logo.src,
     width,
     height,
-    // Where the user moved it, it stays.
-    x: before?.x ?? margins.left + width / 2,
-    y: before?.y ?? margins.top + height / 2,
+    // Where the user moved it, it stays unless placement/scale was explicitly changed.
+    x: keepSize ? before!.x : target.x,
+    y: keepSize ? before!.y : target.y,
     rotation: before?.rotation ?? 0,
     ...BASE_DEFAULTS,
+    opacity: clamp(plan.kit.logoOpacity ?? 1, 0.3, 1),
     start: 0,
     duration,
   };
@@ -162,8 +197,8 @@ const orderObject = (
   const contact = kit.order?.channel === "dm" ? "" : kit.order?.contact;
   const content: CardContent = {
     variant: "order",
-    title: words.order,
-    text: [contact, kit.handle].filter(Boolean).join(" · "),
+    title: kit.ctaText?.trim() || words.order,
+    text: [kit.shopName?.trim(), contact, kit.handle].filter(Boolean).join(" · "),
     note: kit.delivery,
     unit: words.unit,
     offLabel: words.offLabel,
@@ -174,8 +209,9 @@ const orderObject = (
   );
   const margins = marginsOf(canvas);
   const low = canvas.height - margins.bottom - size.height / 2;
-  // Captions are low: up to the top, under the logo.
-  const under = logo ? logo.y + logo.height / 2 + canvas.height * GAP : 0;
+  // Captions are low: up to the top, under a top logo.
+  const logoIsTop = logo && logo.y < canvas.height / 2;
+  const under = logoIsTop ? logo.y + logo.height / 2 + canvas.height * GAP : 0;
   const y = overlaps(captionBands, low, size.height)
     ? Math.max(margins.top, under) + size.height / 2
     : low;
@@ -200,9 +236,10 @@ const priceObject = (
   plan: ReadyPlan,
   duration: number,
   before: CardObject | undefined,
-  strip: CardObject,
+  strip: CardObject | undefined,
 ): CardObject => {
-  const { kit, canvas, words, product } = plan;
+  const { kit, canvas, words } = plan;
+  const product = plan.product!;
   const content: CardContent = {
     variant: product.oldPrice === undefined ? "price" : "discount",
     title: product.title,
@@ -218,6 +255,7 @@ const priceObject = (
   const whole = { role: "price" as const, start: 0, duration };
   if (before) return { ...withContent(before, content), ...look, ...whole };
   const card = createCardObject(content, look, canvas, whole);
+  if (!strip) return { ...card, ...whole };
   const gap = canvas.height * GAP;
   const stripBottom = strip.y + strip.height / 2;
   const covered =
@@ -252,22 +290,26 @@ export const applyReady =
     const { duration } = draft;
 
     const oldLogo = find<ImageObject>("logo");
-    const logo = plan.kit.logo
-      ? logoObject(plan, duration, oldLogo)
-      : undefined;
+    const wantLogo = plan.includeLogo !== false && Boolean(plan.kit.logo);
+    const logo = wantLogo ? logoObject(plan, duration, oldLogo) : undefined;
     put(oldLogo, logo);
 
     // An earlier version put the page's name alone; the strip says it now.
     put(find("handle"), undefined);
     const oldStrip = find<CardObject>("order");
-    const strip = orderObject(plan, duration, oldStrip, logo);
+    const wantOrder = plan.includeOrder !== false;
+    const strip = wantOrder
+      ? orderObject(plan, duration, oldStrip, logo)
+      : undefined;
     put(oldStrip, strip);
 
-    if (plan.product.price === undefined) {
-      put(find("price"), undefined);
-    } else {
-      const oldPrice = priceCardOf(draft.objects);
-      put(oldPrice, priceObject(plan, duration, oldPrice, strip));
+    if (plan.product !== undefined) {
+      if (plan.product.price === undefined) {
+        put(find("price"), undefined);
+      } else {
+        const oldPrice = priceCardOf(draft.objects);
+        put(oldPrice, priceObject(plan, duration, oldPrice, strip));
+      }
     }
 
     if (!plan.captions) return;

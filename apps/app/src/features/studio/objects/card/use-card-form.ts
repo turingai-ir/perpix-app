@@ -19,7 +19,11 @@ const written = (price: number | undefined) =>
   price === undefined ? "" : formatPrice(price);
 
 /** What is typed into a card's form, the card content it makes, and what is wrong with it. */
-export function useCardForm(initial: CardObject | undefined, words: Words) {
+export function useCardForm(
+  initial: CardObject | undefined,
+  words: Words,
+  maxSeconds = MAX_SECONDS,
+) {
   const [variant, setVariant] = useState(initial?.variant ?? "price");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [price, setPrice] = useState(written(initial?.price));
@@ -52,7 +56,9 @@ export function useCardForm(initial: CardObject | undefined, words: Words) {
     if (variant === "discount" && !(before > now)) return "old";
     if (initial) return null;
     const length = parseSide(seconds);
-    return length >= 1 && length <= MAX_SECONDS ? null : "seconds";
+    return length >= 1 && length <= Math.max(MAX_SECONDS, Math.ceil(maxSeconds))
+      ? null
+      : "seconds";
   };
 
   /** True when the card can be made; else the field at fault is marked. */

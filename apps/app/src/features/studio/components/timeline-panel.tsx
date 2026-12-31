@@ -14,6 +14,7 @@ import {
   openingZoom,
 } from "../model/timeline-layout";
 import { FIXED_PLAYHEAD } from "../model/timeline-style";
+import { useTimelineReach } from "../hooks/use-timeline-reach";
 import { TimelineHeader } from "./timeline-header";
 import { TimelineTools } from "./timeline-tools";
 import { TimelineTracks } from "./timeline-tracks";
@@ -59,6 +60,7 @@ export function TimelinePanel({
   actions,
 }: TimelinePanelProps) {
   const { t } = useAppTranslate();
+  const reach = useTimelineReach(playhead, actions);
   // Pulling the timeline and holding a clip cannot be seen, so they are said until the timeline is first touched.
   const [hinting, setHinting] = useState(hintWanted);
   const learnt = () => {
@@ -96,6 +98,7 @@ export function TimelinePanel({
         playhead={playhead}
         duration={duration}
         zoom={shownZoom}
+        reach={reach}
         onZoomChange={setZoom}
         onFit={fit}
         onClose={onClose}

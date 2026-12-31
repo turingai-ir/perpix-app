@@ -4,6 +4,7 @@ import {
   ClapperboardIcon,
   PlusIcon,
   SettingsIcon,
+  StoreIcon,
 } from "@animateicons/react/lucide";
 
 import { Button } from "@perpix/ui/components/button";
@@ -27,6 +28,7 @@ import {
   requestCaptions,
   type SpeechOptions,
 } from "../objects/caption/caption-request";
+import { BrandSettingsPanel } from "./brand/brand-settings-panel";
 import { CreateDesignPanel } from "./create-design-panel";
 import { DeleteDesignPanel } from "./delete-design-panel";
 import { DesignGrid, DesignGridSkeleton } from "./design-grid";
@@ -47,6 +49,7 @@ export function StudioHome() {
   const { startVideo, isReady, clearStartVideo } = useStartVideo();
   const [creating, setCreating] = useState(startVideo !== null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [brandOpen, setBrandOpen] = useState(false);
   const [opening, setOpening] = useState(false);
   const [renaming, setRenaming] = useState<DesignSummary | null>(null);
   const [deleting, setDeleting] = useState<DesignSummary | null>(null);
@@ -101,6 +104,17 @@ export function StudioHome() {
         // The empty page has its own create button; settings stay reachable either way.
         actions={
           <div className="flex items-center gap-2">
+            <Button
+              variant="subtle"
+              size="sm"
+              aria-label={t("features.studio.brand.title")}
+              onClick={() => setBrandOpen(true)}
+            >
+              <StoreIcon aria-hidden />
+              <span className="hidden sm:inline">
+                {t("features.studio.brand.title")}
+              </span>
+            </Button>
             <Button
               variant="ghost"
               size="icon-sm"
@@ -173,6 +187,7 @@ export function StudioHome() {
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
       />
+      <BrandSettingsPanel open={brandOpen} onOpenChange={setBrandOpen} />
     </div>
   );
 }
