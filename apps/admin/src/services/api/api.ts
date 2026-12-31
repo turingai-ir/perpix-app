@@ -3593,7 +3593,18 @@ export interface components {
       readonly is_secret: boolean;
       readonly is_set: boolean;
       /** @enum {string} */
-      readonly kind: "text" | "address" | "money" | "percent" | "switch";
+      readonly kind:
+        | "text"
+        | "address"
+        | "money"
+        | "percent"
+        | "switch"
+        | "number"
+        | "origins";
+      /** Format: int64 */
+      readonly least?: number;
+      /** Format: int64 */
+      readonly most?: number;
       readonly name: string;
       readonly value: string;
     };

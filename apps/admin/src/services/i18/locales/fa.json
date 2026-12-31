@@ -1651,6 +1651,22 @@
         "title": "گزارش خطا",
         "description": "ارسال خطاها به Sentry",
         "checked": "رویداد آزمایشی فرستاده شد. رسیدن آن را در Sentry بررسی کنید."
+      },
+      "web": {
+        "title": "دسترسی مرورگر (CORS)",
+        "description": "سایت‌هایی که اجازه دارند از مرورگر به API وصل شوند"
+      },
+      "login": {
+        "title": "ورود و نشست",
+        "description": "کد تأیید، سقف درخواست‌ها و عمر نشست"
+      },
+      "llm_limits": {
+        "title": "سقف مدل‌های زبانی",
+        "description": "سقف درخواست‌های هر کاربر و نگه‌داشتن مبلغ"
+      },
+      "uploads": {
+        "title": "بارگذاری فایل",
+        "description": "ظرفیت و زمان پردازش فایل‌هایی که بارگذاری می‌شوند"
       }
     },
     "fields": {
@@ -1664,6 +1680,10 @@
         "test_phone": {
           "label": "شمارهٔ دریافت پیامک آزمایشی",
           "hint": "فقط برای آزمایش؛ ذخیره نمی‌شود."
+        },
+        "template": {
+          "label": "شمارهٔ قالب پیامک",
+          "hint": "قالبی در سامانهٔ پیامک که جای کد دارد."
         }
       },
       "storage": {
@@ -1726,8 +1746,93 @@
         "environment": {
           "label": "نام محیط"
         }
+      },
+      "web": {
+        "allowed_origins": {
+          "label": "سایت‌های مجاز",
+          "hint": "با ویرگول جدا کنید، مثل https://a.example. نشانی برنامهٔ اصلی و localhost همیشه مجازند."
+        }
+      },
+      "login": {
+        "code_valid_minutes": {
+          "label": "اعتبار کد (دقیقه)"
+        },
+        "code_resend_seconds": {
+          "label": "فاصلهٔ ارسال دوباره (ثانیه)"
+        },
+        "code_max_attempts": {
+          "label": "تعداد تلاش برای هر کد"
+        },
+        "codes_per_5_minutes": {
+          "label": "سقف ارسال کد در ۵ دقیقه",
+          "hint": "برای هر شماره."
+        },
+        "codes_per_hour": {
+          "label": "سقف ارسال کد در ساعت",
+          "hint": "برای هر شماره."
+        },
+        "checks_per_minute": {
+          "label": "سقف بررسی کد در دقیقه",
+          "hint": "برای هر شماره."
+        },
+        "checks_per_hour": {
+          "label": "سقف بررسی کد در ساعت",
+          "hint": "برای هر شماره."
+        },
+        "session_days": {
+          "label": "عمر نشست (روز)"
+        }
+      },
+      "llm_limits": {
+        "requests_per_minute": {
+          "label": "درخواست در دقیقه",
+          "hint": "صفر یعنی بدون سقف."
+        },
+        "concurrent_requests": {
+          "label": "درخواست هم‌زمان",
+          "hint": "صفر یعنی بدون سقف."
+        },
+        "hold_seconds": {
+          "label": "زمان نگه‌داشتن مبلغ (ثانیه)"
+        },
+        "reaper_batch": {
+          "label": "تعداد آزادسازی در هر نوبت"
+        }
+      },
+      "uploads": {
+        "simple_upload_capacity": {
+          "label": "بارگذاری هم‌زمان"
+        },
+        "body_timeout_seconds": {
+          "label": "مهلت دریافت فایل (ثانیه)"
+        },
+        "image_capacity": {
+          "label": "پردازش هم‌زمان تصویر"
+        },
+        "av_capacity": {
+          "label": "پردازش هم‌زمان صدا و ویدیو"
+        },
+        "max_image_pixels": {
+          "label": "بیشترین پیکسل تصویر"
+        },
+        "probe_timeout_seconds": {
+          "label": "مهلت بررسی فایل (ثانیه)"
+        },
+        "probe_output_bytes": {
+          "label": "سقف خروجی بررسی (بایت)"
+        },
+        "probe_error_bytes": {
+          "label": "سقف خطای بررسی (بایت)"
+        },
+        "audio_extract_capacity": {
+          "label": "استخراج صدای هم‌زمان"
+        },
+        "audio_extract_timeout_seconds": {
+          "label": "مهلت استخراج صدا (ثانیه)"
+        }
       }
-    }
+    },
+    "range": "از {{least}} تا {{most}}."
   },
   "backgroundJobs": {
     "title": "کارهای پس‌زمینه",

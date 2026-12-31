@@ -31,6 +31,15 @@ describe("changedValues", () => {
   });
 });
 
+describe("changedValues of numbers", () => {
+  it("reads Persian digits", () => {
+    const fields = [field("session_days", { kind: "number", value: "30" })];
+    expect(changedValues(fields, { session_days: "۱۵" })).toEqual({
+      session_days: "15",
+    });
+  });
+});
+
 describe("toPhone", () => {
   it("writes an Iranian number with its country code", () => {
     expect(toPhone("۰۹۱۲۳۴۵۶۷۸۹")).toBe("+989123456789");

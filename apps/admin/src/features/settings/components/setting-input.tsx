@@ -6,6 +6,7 @@ import {
 import { Input } from "@perpix/ui/components/input";
 import { Switch } from "@perpix/ui/components/switch";
 import { useAppTranslate } from "@/hooks";
+import { isNumeric } from "../model/changes";
 import type { SettingsField } from "../services/settings-api";
 
 export function SettingInput({
@@ -39,7 +40,16 @@ export function SettingInput({
     );
   }
 
-  const hint = t(`${key}.hint`, { defaultValue: "" });
+  const range =
+    field.kind === "number"
+      ? t("serviceSettings.range", {
+          least: field.least ?? 0,
+          most: field.most,
+        })
+      : "";
+  const hint = [t(`${key}.hint`, { defaultValue: "" }), range]
+    .filter(Boolean)
+    .join(" ");
   return (
     <Field>
       <FieldLabel>{t(`${key}.label`)}</FieldLabel>
@@ -47,11 +57,7 @@ export function SettingInput({
         dir="ltr"
         type={field.is_secret ? "password" : "text"}
         autoComplete={field.is_secret ? "new-password" : "off"}
-        inputMode={
-          field.kind === "money" || field.kind === "percent"
-            ? "numeric"
-            : undefined
-        }
+        inputMode={isNumeric(field) ? "numeric" : undefined}
         placeholder={
           field.is_secret && field.is_set
             ? t("serviceSettings.secretKept")

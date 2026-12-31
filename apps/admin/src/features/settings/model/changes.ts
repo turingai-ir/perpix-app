@@ -1,5 +1,14 @@
 import type { SettingsField } from "../services/settings-api";
 
+const numericKinds: readonly SettingsField["kind"][] = [
+  "money",
+  "percent",
+  "number",
+];
+
+export const isNumeric = (field: SettingsField) =>
+  numericKinds.includes(field.kind);
+
 export type Draft = Record<string, string>;
 
 const persianDigits = /[۰-۹٠-٩]/g;
@@ -19,8 +28,7 @@ export function changedValues(
   for (const field of fields) {
     const typed = draft[field.name];
     if (typed === undefined) continue;
-    const isNumber = field.kind === "money" || field.kind === "percent";
-    const value = isNumber ? latinDigits(typed.trim()) : typed.trim();
+    const value = isNumeric(field) ? latinDigits(typed.trim()) : typed.trim();
     if (field.is_secret ? value !== "" : value !== field.value)
       changes[field.name] = value;
   }
