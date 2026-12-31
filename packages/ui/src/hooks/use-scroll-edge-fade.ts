@@ -13,8 +13,10 @@ type Edges = { toStart: boolean; toEnd: boolean; rtl: boolean };
 function useScrollEdgeFade<T extends HTMLElement>(): {
   ref: (node: T | null) => void;
   style: CSSProperties | undefined;
+  scrollable: boolean;
 } {
   const [node, setNode] = useState<T | null>(null);
+  const [scrollable, setScrollable] = useState(false);
   const [edges, setEdges] = useState<Edges>({
     toStart: false,
     toEnd: false,
@@ -27,6 +29,7 @@ function useScrollEdgeFade<T extends HTMLElement>(): {
       const max = node.scrollWidth - node.clientWidth;
       // scrollLeft is 0 at the logical start and runs negative in RTL; its size is the distance scrolled.
       const scrolled = Math.abs(node.scrollLeft);
+      setScrollable(max > 1);
       setEdges({
         // A pinned column already marks its edge, and a fade there would dissolve the column itself.
         toStart: scrolled > 1 && !node.querySelector("[data-sticky=start]"),
@@ -59,7 +62,7 @@ function useScrollEdgeFade<T extends HTMLElement>(): {
     return maskImage ? { maskImage, WebkitMaskImage: maskImage } : undefined;
   }, [edges]);
 
-  return { ref: setNode, style };
+  return { ref: setNode, style, scrollable };
 }
 
 export { useScrollEdgeFade };

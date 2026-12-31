@@ -143,11 +143,18 @@ function CardHeader({ className, ...props }: CardHeaderProps) {
   );
 }
 
-type CardTitleProps = ComponentProps<"h3">;
+type CardTitleProps = ComponentProps<"h3"> & {
+  /** The heading level in the page's outline; the look stays the same. */
+  as?: "h2" | "h3";
+};
 
-function CardTitle({ className, ...props }: CardTitleProps) {
+function CardTitle({
+  className,
+  as: Heading = "h3",
+  ...props
+}: CardTitleProps) {
   return (
-    <h3
+    <Heading
       data-slot="card-title"
       className={cn(
         "m-0 text-headline font-semibold text-foreground",

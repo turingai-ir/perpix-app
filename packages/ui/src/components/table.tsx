@@ -104,7 +104,11 @@ function Table({
 }: TableProps) {
   const resolvedVariant = variant ?? "default";
   const resolvedDensity = density ?? "default";
-  const fade = useScrollEdgeFade<HTMLDivElement>();
+  const {
+    ref: setScroller,
+    style: fadeStyle,
+    scrollable,
+  } = useScrollEdgeFade<HTMLDivElement>();
 
   return (
     <TableContext.Provider value={{ density: resolvedDensity }}>
@@ -115,13 +119,16 @@ function Table({
         className={tableVariants({ variant: resolvedVariant })}
       >
         <div
-          ref={fade.ref}
-          style={fade.style}
+          ref={setScroller}
+          style={fadeStyle}
           data-slot="table-container"
           data-variant={resolvedVariant}
           data-density={resolvedDensity}
+          // A table wider than its place must be scrollable from the keyboard too.
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={scrollable ? 0 : undefined}
           className={cn(
-            "w-full overflow-x-auto overscroll-x-contain",
+            "w-full overflow-x-auto overscroll-x-contain focus-ring",
             containerClassName,
           )}
         >
