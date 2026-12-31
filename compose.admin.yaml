@@ -8,8 +8,18 @@ services:
   perpix-admin-panel:
     image: perpix-admin-panel:latest
     build:
-      context: ../..
+      context: .
       dockerfile: apps/admin/Dockerfile
+      args:
+        PNPM_VERSION: ${PNPM_VERSION:-11.4.0}
+        PACKAGE_REGISTRY: ${PACKAGE_REGISTRY:-https://registry.npmjs.org}
+        VITE_PERPIX_API_URL: ${VITE_PERPIX_API_URL}
+        VITE_OBJECT_STORAGE_PUBLIC_ENDPOINT: ${VITE_OBJECT_STORAGE_PUBLIC_ENDPOINT}
+        VITE_APP_FONT_BASE_URL: ${VITE_APP_FONT_BASE_URL:-/fonts}
+        VITE_PERPIX_ADMIN_URL: ${VITE_PERPIX_ADMIN_URL:-}
+        VITE_PERPIX_APP_URL: ${VITE_PERPIX_APP_URL:-}
+        VITE_PERPIX_MAIN_URL: ${VITE_PERPIX_MAIN_URL:-https://perpixai.ir}
+        VITE_ADMIN_SENTRY_DSN: ${VITE_ADMIN_SENTRY_DSN:-}
     ports:
       - "${PERPIX_ADMIN_PORT:-5175}:8080"
     read_only: true

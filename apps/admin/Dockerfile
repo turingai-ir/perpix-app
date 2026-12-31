@@ -16,7 +16,7 @@ ENV NPM_CONFIG_REGISTRY=${PACKAGE_REGISTRY}
 
 RUN npm install --global --force "pnpm@${PNPM_VERSION}"
 
-# The build context is the repository root (see compose.yaml); install from every workspace manifest so the
+# The build context is the repository root (see compose.admin.yaml); install from every workspace manifest so the
 # lockfile stays valid, but only for the admin panel and the packages it uses.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/app/package.json apps/app/
@@ -35,8 +35,23 @@ COPY . .
 
 ENV NODE_ENV=production
 
-# Vite loads VITE_* values from apps/admin/.env (copied above by `COPY . .`;
-# Komodo writes that file next to this app's compose.yaml). No ARG/ENV needed.
+ARG VITE_PERPIX_API_URL
+ARG VITE_OBJECT_STORAGE_PUBLIC_ENDPOINT
+ARG VITE_APP_FONT_BASE_URL=/fonts
+ARG VITE_PERPIX_ADMIN_URL
+ARG VITE_PERPIX_APP_URL
+ARG VITE_PERPIX_MAIN_URL
+ARG VITE_ADMIN_SENTRY_DSN
+
+ENV VITE_PERPIX_API_URL=${VITE_PERPIX_API_URL} \
+    VITE_OBJECT_STORAGE_PUBLIC_ENDPOINT=${VITE_OBJECT_STORAGE_PUBLIC_ENDPOINT} \
+    VITE_APP_FONT_BASE_URL=${VITE_APP_FONT_BASE_URL} \
+    VITE_PERPIX_ADMIN_URL=${VITE_PERPIX_ADMIN_URL} \
+    VITE_PERPIX_APP_URL=${VITE_PERPIX_APP_URL} \
+    VITE_PERPIX_MAIN_URL=${VITE_PERPIX_MAIN_URL} \
+    VITE_ADMIN_SENTRY_DSN=${VITE_ADMIN_SENTRY_DSN}
+
+RUN test -n "$VITE_PERPIX_API_URL" || { echo "VITE_PERPIX_API_URL is required" >&2; exit 1; }
 
 RUN pnpm --filter perpix-admin-panel build
 

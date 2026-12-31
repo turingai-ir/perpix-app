@@ -20,7 +20,7 @@ RUN corepack enable && \
     corepack prepare "pnpm@${PNPM_VERSION}" --activate || \
     npm install --global "pnpm@${PNPM_VERSION}"
 
-# The build context is the repository root (see compose.yaml); install from every workspace manifest so the
+# The build context is the repository root (see compose.app.yaml); install from every workspace manifest so the
 # lockfile stays valid, but only for the app and the packages it uses.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/app/package.json apps/app/

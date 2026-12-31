@@ -33,9 +33,9 @@ Put it in `packages/<name>` with a `package.json` named `@perpix/<name>`, depend
 
 ## Docker and deployment
 
-Each app keeps its `Dockerfile` and `compose.yaml` in `apps/<name>/`. The **build context is the repository root** (`context: ../..` in the compose file, `docker build -f apps/<name>/Dockerfile .`), so an image can use the packages. Environment files (`.env`, `.env.prod`) stay next to each app's `compose.yaml`: `apps/app/.env`, `apps/admin/.env`.
+Each app keeps its `Dockerfile` in `apps/<name>/` and its compose file at the repository root (`compose.app.yaml`, `compose.admin.yaml`). The **build context is the repository root** (`context: .` in the compose file, `docker build -f apps/<name>/Dockerfile .`), so an image can use the packages and tools like Arcane with Sync Files copy the whole repository root. Both apps pass `VITE_*` variables through `build.args` from the `.env` next to the compose file.
 
-Anything that deploys these apps (Komodo stacks, CI) must point at `apps/<name>/compose.yaml` and keep the repository root as the build context.
+Anything that deploys these apps (Arcane stacks, CI) must point at `compose.app.yaml` or `compose.admin.yaml` at the repository root.
 
 ## Linting and formatting
 
