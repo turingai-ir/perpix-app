@@ -834,6 +834,134 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/admin/v1/job-schedules": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Times of the Regular Work */
+    readonly get: operations["admin_job_schedules"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/job-schedules/{kind}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly kind: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /** Change a Schedule */
+    readonly put: operations["admin_job_schedules_set"];
+    readonly post?: never;
+    /** Reset a Schedule */
+    readonly delete: operations["admin_job_schedules_reset"];
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/job-schedules/{kind}/run": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly kind: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Run Work Now */
+    readonly post: operations["admin_job_schedules_run"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/jobs": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Background Jobs */
+    readonly get: operations["admin_jobs"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/jobs/counts": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Count the Jobs */
+    readonly get: operations["admin_jobs_counts"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/jobs/{id}/cancel": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly id: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Cancel a Job */
+    readonly post: operations["admin_jobs_cancel"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/jobs/{id}/retry": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly id: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Run a Job Again */
+    readonly post: operations["admin_jobs_retry"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/admin/v1/llm-gateway/links/{link_id}/pricing": {
     readonly parameters: {
       readonly query?: never;
@@ -986,6 +1114,61 @@ export interface paths {
     readonly get: operations["admin_payment_get_payments"];
     readonly put?: never;
     readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/settings": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Settings of the services */
+    readonly get: operations["admin_settings"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/settings/{section}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly section: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /** Change Settings */
+    readonly put: operations["admin_settings_save"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/settings/{section}/check": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly section: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Test the Connection */
+    readonly post: operations["admin_settings_check"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
@@ -1790,6 +1973,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    readonly AccessAnswerBody: {
+      readonly access_token: string;
+      /**
+       * Format: int64
+       * @description Seconds
+       */
+      readonly expires_in: number;
+      /** @enum {string} */
+      readonly token_type: "bearer";
+    };
     readonly ActivateInputBody: {
       /** Format: uuid */
       readonly plan_uuid: string;
@@ -2115,6 +2308,52 @@ export interface components {
       /** Format: uuid */
       readonly uuid: string;
     };
+    readonly BackgroundJob: {
+      /** Format: int64 */
+      readonly attempt: number;
+      /** Format: date-time */
+      readonly attempted_at: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      readonly failures:
+        | readonly components["schemas"]["BackgroundJobFailure"][]
+        | null;
+      /** Format: date-time */
+      readonly finalized_at: string | null;
+      /** Format: int64 */
+      readonly id: number;
+      readonly kind: string;
+      /** Format: int64 */
+      readonly max_attempts: number;
+      readonly queue: string;
+      readonly refs: {
+        readonly [key: string]: string;
+      };
+      /** Format: date-time */
+      readonly scheduled_at: string;
+      readonly state: string;
+    };
+    readonly BackgroundJobCount: {
+      /** Format: int64 */
+      readonly count: number;
+      readonly kind: string;
+      readonly state: string;
+    };
+    readonly BackgroundJobCounts: {
+      readonly counts:
+        | readonly components["schemas"]["BackgroundJobCount"][]
+        | null;
+    };
+    readonly BackgroundJobFailure: {
+      /** Format: date-time */
+      readonly at: string;
+      /** Format: int64 */
+      readonly attempt: number;
+      readonly error: string;
+    };
+    readonly BackgroundJobList: {
+      readonly jobs: readonly components["schemas"]["BackgroundJob"][] | null;
+    };
     readonly Base: {
       readonly fill: components["schemas"]["Fill"];
       readonly font: components["schemas"]["Font"];
@@ -2131,6 +2370,14 @@ export interface components {
       readonly padding: number;
       /** Format: double */
       readonly radius: number;
+    };
+    readonly ChallengeAnswerBody: {
+      /** Format: uuid */
+      readonly challenge_id: string;
+      /** Format: date-time */
+      readonly expires_at: string;
+      /** Format: date-time */
+      readonly resend_available_at: string;
     };
     readonly Coded: {
       readonly code: string;
@@ -2166,6 +2413,9 @@ export interface components {
       };
       /** Format: uuid */
       readonly user_uuid: string;
+    };
+    readonly CsrfAnswerBody: {
+      readonly csrf_token: string;
     };
     readonly DeactivateInputBody: {
       /**
@@ -2377,6 +2627,32 @@ export interface components {
       /** Format: double */
       readonly y: number;
     };
+    readonly JobSchedule: {
+      /** Format: int64 */
+      readonly at_seconds: number;
+      readonly by_clock: boolean;
+      readonly changed: boolean;
+      /** Format: int64 */
+      readonly default_at_seconds: number;
+      /** Format: int64 */
+      readonly default_every_seconds: number;
+      readonly enabled: boolean;
+      /** Format: int64 */
+      readonly every_seconds: number;
+      readonly kind: string;
+      /** Format: date-time */
+      readonly next_at: string | null;
+      readonly queue: string;
+      /** Format: int64 */
+      readonly shortest_seconds: number;
+      /** Format: date-time */
+      readonly updated_at: string | null;
+    };
+    readonly JobScheduleList: {
+      readonly schedules:
+        | readonly components["schemas"]["JobSchedule"][]
+        | null;
+    };
     readonly KeyBody: {
       /** Format: uuid */
       readonly id: string;
@@ -2467,6 +2743,12 @@ export interface components {
       readonly offset: number;
       /** Format: int64 */
       readonly total_count: number;
+    };
+    readonly LoginRequest: {
+      /** Format: password */
+      readonly password: string;
+      /** @example +989123456789 */
+      readonly phone_number: string;
     };
     readonly MessageRow: {
       /** Format: uuid */
@@ -2759,7 +3041,7 @@ export interface components {
       readonly upstream_model: string;
     };
     readonly NewProvider: {
-      /** @description In the order in which they are tried. Only GOOGLE takes more than one */
+      /** @description In the order in which they are tried */
       readonly api_keys?: readonly components["schemas"]["SentKey"][];
       readonly base_api_url?: string | null;
       /**
@@ -2821,6 +3103,80 @@ export interface components {
       /** Format: int64 */
       readonly output: number;
     };
+    readonly NewTokenBody: {
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: int64 */
+      readonly daily_limit_usdmicro: number | null;
+      /** Format: date-time */
+      readonly expires_at: string;
+      readonly key_last4: string | null;
+      /** Format: date-time */
+      readonly last_used_at: string | null;
+      /** Format: int64 */
+      readonly monthly_limit_usdmicro: number | null;
+      readonly name: string;
+      /** Format: date-time */
+      readonly revoked_at: string | null;
+      readonly scopes: readonly (
+        | "ai_registry:read"
+        | "ai_task:read"
+        | "ai_task:write"
+        | "file_manager:read"
+        | "file_manager:write"
+        | "llm_gateway:write"
+        | "studio:read"
+        | "studio:write"
+      )[];
+      /** Format: int64 */
+      readonly spend_limit_usdmicro: number | null;
+      /** Format: int64 */
+      readonly spent_usdmicro: number;
+      /** @description The key, which is told only now */
+      readonly token: string;
+      /** @enum {string} */
+      readonly token_type: "bearer";
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly NewTokenRequest: {
+      /**
+       * Format: int64
+       * @description Starts again at midnight in Tehran
+       */
+      readonly daily_limit_usdmicro?: number | null;
+      /**
+       * Format: int64
+       * @default 30
+       */
+      readonly expires_in_days: number;
+      /**
+       * Format: int64
+       * @description Starts again on the first of the Persian month, in Tehran
+       */
+      readonly monthly_limit_usdmicro?: number | null;
+      /**
+       * @description 1 to 100 characters; the spaces around it are taken away
+       * @example AI worker
+       */
+      readonly name: string;
+      /** @description Each only once */
+      readonly scopes: readonly (
+        | "ai_registry:read"
+        | "ai_task:read"
+        | "ai_task:write"
+        | "file_manager:read"
+        | "file_manager:write"
+        | "llm_gateway:write"
+        | "studio:read"
+        | "studio:write"
+      )[];
+      /**
+       * Format: int64
+       * @description What the key may spend in all on the LLM gateway, in micro-dollars
+       */
+      readonly spend_limit_usdmicro?: number | null;
+    };
     readonly OperationRow: {
       /** Format: uuid */
       readonly actor_uuid: string;
@@ -2832,6 +3188,12 @@ export interface components {
       readonly user_uuid: string;
       /** Format: uuid */
       readonly uuid: string;
+    };
+    readonly PasswordInputBody: {
+      /** Format: password */
+      readonly current_password: string;
+      /** Format: password */
+      readonly new_password: string;
     };
     readonly PaymentRow: {
       /** Format: date-time */
@@ -3102,6 +3464,14 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    readonly RegisterInputBody: {
+      /** Format: uuid */
+      readonly challenge_id: string;
+      /** @example 123456 */
+      readonly otp_code: string;
+      /** Format: password */
+      readonly password: string;
+    };
     readonly ReportBucket: {
       readonly amount_irr: number;
       readonly amount_usdmicro: number;
@@ -3109,6 +3479,14 @@ export interface components {
       /** Format: int64 */
       readonly count: number;
       readonly key: string;
+    };
+    readonly ResetInputBody: {
+      /** Format: uuid */
+      readonly challenge_id: string;
+      /** Format: password */
+      readonly new_password: string;
+      /** @example 123456 */
+      readonly otp_code: string;
     };
     readonly RoleRule: {
       readonly role: string;
@@ -3149,6 +3527,13 @@ export interface components {
       /** @description Up to 128 characters */
       readonly label?: string | null;
     };
+    readonly ServiceSettings: {
+      readonly applies_after_restart: boolean;
+      readonly can_check: boolean;
+      readonly fields: readonly components["schemas"]["SettingsField"][] | null;
+      readonly is_stored: boolean;
+      readonly name: string;
+    };
     readonly SessionBody: {
       /** Format: date-time */
       readonly created_at: string;
@@ -3188,8 +3573,40 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    readonly SetScheduleRequestBody: {
+      /** Format: int64 */
+      readonly at_seconds: number;
+      readonly enabled: boolean;
+      /** Format: int64 */
+      readonly every_seconds: number;
+    };
     readonly SettingsBody: {
       readonly studio: components["schemas"]["StudioBody"];
+    };
+    readonly SettingsChanges: {
+      readonly values: {
+        readonly [key: string]: string;
+      };
+    };
+    readonly SettingsField: {
+      readonly is_required: boolean;
+      readonly is_secret: boolean;
+      readonly is_set: boolean;
+      /** @enum {string} */
+      readonly kind: "text" | "address" | "money" | "percent" | "switch";
+      readonly name: string;
+      readonly value: string;
+    };
+    readonly SettingsList: {
+      readonly sections:
+        | readonly components["schemas"]["ServiceSettings"][]
+        | null;
+    };
+    readonly SettingsTrial: {
+      readonly target?: string;
+      readonly values: {
+        readonly [key: string]: string;
+      };
     };
     readonly Shadow: {
       /** Format: double */
@@ -3261,6 +3678,19 @@ export interface components {
        * @example 1.23456789
        */
       readonly value: string;
+    };
+    readonly StartAnswerBody: {
+      /** Format: uuid */
+      readonly challenge_id?: string;
+      /** Format: date-time */
+      readonly expires_at?: string;
+      /**
+       * @description With registration the other fields are there too
+       * @enum {string}
+       */
+      readonly next_step: "password" | "registration";
+      /** Format: date-time */
+      readonly resend_available_at?: string;
     };
     readonly StateStyle: {
       readonly color?: string | null;
@@ -3507,6 +3937,52 @@ export interface components {
       /** Format: int64 */
       readonly from_amount_usdmicro: number;
     };
+    readonly TokenBody: {
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: int64 */
+      readonly daily_limit_usdmicro: number | null;
+      /** Format: date-time */
+      readonly expires_at: string;
+      readonly key_last4: string | null;
+      /** Format: date-time */
+      readonly last_used_at: string | null;
+      /** Format: int64 */
+      readonly monthly_limit_usdmicro: number | null;
+      readonly name: string;
+      /** Format: date-time */
+      readonly revoked_at: string | null;
+      readonly scopes: readonly (
+        | "ai_registry:read"
+        | "ai_task:read"
+        | "ai_task:write"
+        | "file_manager:read"
+        | "file_manager:write"
+        | "llm_gateway:write"
+        | "studio:read"
+        | "studio:write"
+      )[];
+      /** Format: int64 */
+      readonly spend_limit_usdmicro: number | null;
+      /** Format: int64 */
+      readonly spent_usdmicro: number;
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly TokenChange: {
+      /**
+       * Format: int64
+       * @description null takes the limit away
+       */
+      readonly daily_limit_usdmicro?: number | null;
+      /**
+       * Format: int64
+       * @description null takes the limit away
+       */
+      readonly monthly_limit_usdmicro?: number | null;
+      /** @description 1 to 100 characters; the spaces around it are taken away */
+      readonly name?: string | null;
+    };
     readonly TokenRates: {
       /**
        * Format: int64
@@ -3560,6 +4036,10 @@ export interface components {
       readonly input: number;
       /** Format: int64 */
       readonly output: number;
+    };
+    readonly TokensAnswerBody: {
+      readonly has_next: boolean;
+      readonly items: readonly components["schemas"]["TokenBody"][];
     };
     readonly TransactionBody: {
       /**
@@ -3693,192 +4173,6 @@ export interface components {
       /** Format: uuid */
       readonly uuid: string;
     };
-    readonly AccessAnswerBody: {
-      readonly access_token: string;
-      /**
-       * Format: int64
-       * @description Seconds
-       */
-      readonly expires_in: number;
-      /** @enum {string} */
-      readonly token_type: "bearer";
-    };
-    readonly ChallengeAnswerBody: {
-      /** Format: uuid */
-      readonly challenge_id: string;
-      /** Format: date-time */
-      readonly expires_at: string;
-      /** Format: date-time */
-      readonly resend_available_at: string;
-    };
-    readonly CsrfAnswerBody: {
-      readonly csrf_token: string;
-    };
-    readonly LoginRequest: {
-      /** Format: password */
-      readonly password: string;
-      /** @example +989123456789 */
-      readonly phone_number: string;
-    };
-    readonly NewTokenBody: {
-      /** Format: date-time */
-      readonly created_at: string;
-      /** Format: int64 */
-      readonly daily_limit_usdmicro: number | null;
-      /** Format: date-time */
-      readonly expires_at: string;
-      readonly key_last4: string | null;
-      /** Format: date-time */
-      readonly last_used_at: string | null;
-      /** Format: int64 */
-      readonly monthly_limit_usdmicro: number | null;
-      readonly name: string;
-      /** Format: date-time */
-      readonly revoked_at: string | null;
-      readonly scopes: readonly (
-        | "ai_registry:read"
-        | "ai_task:read"
-        | "ai_task:write"
-        | "file_manager:read"
-        | "file_manager:write"
-        | "llm_gateway:write"
-        | "studio:read"
-        | "studio:write"
-      )[];
-      /** Format: int64 */
-      readonly spend_limit_usdmicro: number | null;
-      /** Format: int64 */
-      readonly spent_usdmicro: number;
-      /** @description The key, which is told only now */
-      readonly token: string;
-      /** @enum {string} */
-      readonly token_type: "bearer";
-      /** Format: uuid */
-      readonly uuid: string;
-    };
-    readonly NewTokenRequest: {
-      /**
-       * Format: int64
-       * @description Starts again at midnight in Tehran
-       */
-      readonly daily_limit_usdmicro?: number | null;
-      /**
-       * Format: int64
-       * @default 30
-       */
-      readonly expires_in_days: number;
-      /**
-       * Format: int64
-       * @description Starts again on the first of the Persian month, in Tehran
-       */
-      readonly monthly_limit_usdmicro?: number | null;
-      /**
-       * @description 1 to 100 characters; the spaces around it are taken away
-       * @example AI worker
-       */
-      readonly name: string;
-      /** @description Each only once */
-      readonly scopes: readonly (
-        | "ai_registry:read"
-        | "ai_task:read"
-        | "ai_task:write"
-        | "file_manager:read"
-        | "file_manager:write"
-        | "llm_gateway:write"
-        | "studio:read"
-        | "studio:write"
-      )[];
-      /**
-       * Format: int64
-       * @description What the key may spend in all on the LLM gateway, in micro-dollars
-       */
-      readonly spend_limit_usdmicro?: number | null;
-    };
-    readonly PasswordInputBody: {
-      /** Format: password */
-      readonly current_password: string;
-      /** Format: password */
-      readonly new_password: string;
-    };
-    readonly RegisterInputBody: {
-      /** Format: uuid */
-      readonly challenge_id: string;
-      /** @example 123456 */
-      readonly otp_code: string;
-      /** Format: password */
-      readonly password: string;
-    };
-    readonly ResetInputBody: {
-      /** Format: uuid */
-      readonly challenge_id: string;
-      /** Format: password */
-      readonly new_password: string;
-      /** @example 123456 */
-      readonly otp_code: string;
-    };
-    readonly StartAnswerBody: {
-      /** Format: uuid */
-      readonly challenge_id?: string;
-      /** Format: date-time */
-      readonly expires_at?: string;
-      /**
-       * @description With registration the other fields are there too
-       * @enum {string}
-       */
-      readonly next_step: "password" | "registration";
-      /** Format: date-time */
-      readonly resend_available_at?: string;
-    };
-    readonly TokenBody: {
-      /** Format: date-time */
-      readonly created_at: string;
-      /** Format: int64 */
-      readonly daily_limit_usdmicro: number | null;
-      /** Format: date-time */
-      readonly expires_at: string;
-      readonly key_last4: string | null;
-      /** Format: date-time */
-      readonly last_used_at: string | null;
-      /** Format: int64 */
-      readonly monthly_limit_usdmicro: number | null;
-      readonly name: string;
-      /** Format: date-time */
-      readonly revoked_at: string | null;
-      readonly scopes: readonly (
-        | "ai_registry:read"
-        | "ai_task:read"
-        | "ai_task:write"
-        | "file_manager:read"
-        | "file_manager:write"
-        | "llm_gateway:write"
-        | "studio:read"
-        | "studio:write"
-      )[];
-      /** Format: int64 */
-      readonly spend_limit_usdmicro: number | null;
-      /** Format: int64 */
-      readonly spent_usdmicro: number;
-      /** Format: uuid */
-      readonly uuid: string;
-    };
-    readonly TokenChange: {
-      /**
-       * Format: int64
-       * @description null takes the limit away
-       */
-      readonly daily_limit_usdmicro?: number | null;
-      /**
-       * Format: int64
-       * @description null takes the limit away
-       */
-      readonly monthly_limit_usdmicro?: number | null;
-      /** @description 1 to 100 characters; the spaces around it are taken away */
-      readonly name?: string | null;
-    };
-    readonly TokensAnswerBody: {
-      readonly has_next: boolean;
-      readonly items: readonly components["schemas"]["TokenBody"][];
-    };
   };
   responses: never;
   parameters: never;
@@ -3886,6 +4180,7 @@ export interface components {
   headers: never;
   pathItems: never;
 }
+export type SchemaAccessAnswerBody = components["schemas"]["AccessAnswerBody"];
 export type SchemaActivateInputBody =
   components["schemas"]["ActivateInputBody"];
 export type SchemaAdminFileBody = components["schemas"]["AdminFileBody"];
@@ -3929,11 +4224,23 @@ export type SchemaArrangeModelsInputBody =
   components["schemas"]["ArrangeModelsInputBody"];
 export type SchemaArrangeRequest = components["schemas"]["ArrangeRequest"];
 export type SchemaAuditRow = components["schemas"]["AuditRow"];
+export type SchemaBackgroundJob = components["schemas"]["BackgroundJob"];
+export type SchemaBackgroundJobCount =
+  components["schemas"]["BackgroundJobCount"];
+export type SchemaBackgroundJobCounts =
+  components["schemas"]["BackgroundJobCounts"];
+export type SchemaBackgroundJobFailure =
+  components["schemas"]["BackgroundJobFailure"];
+export type SchemaBackgroundJobList =
+  components["schemas"]["BackgroundJobList"];
 export type SchemaBase = components["schemas"]["Base"];
 export type SchemaBox = components["schemas"]["Box"];
+export type SchemaChallengeAnswerBody =
+  components["schemas"]["ChallengeAnswerBody"];
 export type SchemaCoded = components["schemas"]["Coded"];
 export type SchemaCreditAnswerBody = components["schemas"]["CreditAnswerBody"];
 export type SchemaCreditInputBody = components["schemas"]["CreditInputBody"];
+export type SchemaCsrfAnswerBody = components["schemas"]["CsrfAnswerBody"];
 export type SchemaDeactivateInputBody =
   components["schemas"]["DeactivateInputBody"];
 export type SchemaDecoration = components["schemas"]["Decoration"];
@@ -3953,6 +4260,8 @@ export type SchemaGradient = components["schemas"]["Gradient"];
 export type SchemaImportedLink = components["schemas"]["ImportedLink"];
 export type SchemaImportedModel = components["schemas"]["ImportedModel"];
 export type SchemaJitter = components["schemas"]["Jitter"];
+export type SchemaJobSchedule = components["schemas"]["JobSchedule"];
+export type SchemaJobScheduleList = components["schemas"]["JobScheduleList"];
 export type SchemaKeyBody = components["schemas"]["KeyBody"];
 export type SchemaLayout = components["schemas"]["Layout"];
 export type SchemaLetter = components["schemas"]["Letter"];
@@ -3960,6 +4269,7 @@ export type SchemaLinkChange = components["schemas"]["LinkChange"];
 export type SchemaLinkPricing = components["schemas"]["LinkPricing"];
 export type SchemaLinksBody = components["schemas"]["LinksBody"];
 export type SchemaListAnswerBody = components["schemas"]["ListAnswerBody"];
+export type SchemaLoginRequest = components["schemas"]["LoginRequest"];
 export type SchemaMessageRow = components["schemas"]["MessageRow"];
 export type SchemaModeDefinition = components["schemas"]["ModeDefinition"];
 export type SchemaModelChange = components["schemas"]["ModelChange"];
@@ -3973,7 +4283,11 @@ export type SchemaNewPricing = components["schemas"]["NewPricing"];
 export type SchemaNewProvider = components["schemas"]["NewProvider"];
 export type SchemaNewRates = components["schemas"]["NewRates"];
 export type SchemaNewTier = components["schemas"]["NewTier"];
+export type SchemaNewTokenBody = components["schemas"]["NewTokenBody"];
+export type SchemaNewTokenRequest = components["schemas"]["NewTokenRequest"];
 export type SchemaOperationRow = components["schemas"]["OperationRow"];
+export type SchemaPasswordInputBody =
+  components["schemas"]["PasswordInputBody"];
 export type SchemaPaymentRow = components["schemas"]["PaymentRow"];
 export type SchemaPhoneRequest = components["schemas"]["PhoneRequest"];
 export type SchemaPlanBody = components["schemas"]["PlanBody"];
@@ -3988,24 +4302,35 @@ export type SchemaProviderChange = components["schemas"]["ProviderChange"];
 export type SchemaProviderRow = components["schemas"]["ProviderRow"];
 export type SchemaProviderUsage = components["schemas"]["ProviderUsage"];
 export type SchemaRefusal = components["schemas"]["Refusal"];
+export type SchemaRegisterInputBody =
+  components["schemas"]["RegisterInputBody"];
 export type SchemaReportBucket = components["schemas"]["ReportBucket"];
+export type SchemaResetInputBody = components["schemas"]["ResetInputBody"];
 export type SchemaRoleRule = components["schemas"]["RoleRule"];
 export type SchemaRoleStyle = components["schemas"]["RoleStyle"];
 export type SchemaSelector = components["schemas"]["Selector"];
 export type SchemaSentKey = components["schemas"]["SentKey"];
+export type SchemaServiceSettings = components["schemas"]["ServiceSettings"];
 export type SchemaSessionBody = components["schemas"]["SessionBody"];
 export type SchemaSessionRow = components["schemas"]["SessionRow"];
 export type SchemaSessionsAnswerBody =
   components["schemas"]["SessionsAnswerBody"];
 export type SchemaSetGenerationCost =
   components["schemas"]["SetGenerationCost"];
+export type SchemaSetScheduleRequestBody =
+  components["schemas"]["SetScheduleRequestBody"];
 export type SchemaSettingsBody = components["schemas"]["SettingsBody"];
+export type SchemaSettingsChanges = components["schemas"]["SettingsChanges"];
+export type SchemaSettingsField = components["schemas"]["SettingsField"];
+export type SchemaSettingsList = components["schemas"]["SettingsList"];
+export type SchemaSettingsTrial = components["schemas"]["SettingsTrial"];
 export type SchemaShadow = components["schemas"]["Shadow"];
 export type SchemaSharedPresetBody = components["schemas"]["SharedPresetBody"];
 export type SchemaSharedPresetsAnswerBody =
   components["schemas"]["SharedPresetsAnswerBody"];
 export type SchemaSharedRequest = components["schemas"]["SharedRequest"];
 export type SchemaShown = components["schemas"]["Shown"];
+export type SchemaStartAnswerBody = components["schemas"]["StartAnswerBody"];
 export type SchemaStateStyle = components["schemas"]["StateStyle"];
 export type SchemaStates = components["schemas"]["States"];
 export type SchemaStroke = components["schemas"]["Stroke"];
@@ -4019,9 +4344,12 @@ export type SchemaTaskRow = components["schemas"]["TaskRow"];
 export type SchemaTemplate = components["schemas"]["Template"];
 export type SchemaTestAnswerBody = components["schemas"]["TestAnswerBody"];
 export type SchemaTierBody = components["schemas"]["TierBody"];
+export type SchemaTokenBody = components["schemas"]["TokenBody"];
+export type SchemaTokenChange = components["schemas"]["TokenChange"];
 export type SchemaTokenRates = components["schemas"]["TokenRates"];
 export type SchemaTokenRow = components["schemas"]["TokenRow"];
 export type SchemaTokenTier = components["schemas"]["TokenTier"];
+export type SchemaTokensAnswerBody = components["schemas"]["TokensAnswerBody"];
 export type SchemaTransactionBody = components["schemas"]["TransactionBody"];
 export type SchemaTransactionRow = components["schemas"]["TransactionRow"];
 export type SchemaTransactionsAnswerBody =
@@ -4031,22 +4359,6 @@ export type SchemaUsageReport = components["schemas"]["UsageReport"];
 export type SchemaUserRow = components["schemas"]["UserRow"];
 export type SchemaUserUsage = components["schemas"]["UserUsage"];
 export type SchemaWalletRow = components["schemas"]["WalletRow"];
-export type SchemaAccessAnswerBody = components["schemas"]["AccessAnswerBody"];
-export type SchemaChallengeAnswerBody =
-  components["schemas"]["ChallengeAnswerBody"];
-export type SchemaCsrfAnswerBody = components["schemas"]["CsrfAnswerBody"];
-export type SchemaLoginRequest = components["schemas"]["LoginRequest"];
-export type SchemaNewTokenBody = components["schemas"]["NewTokenBody"];
-export type SchemaNewTokenRequest = components["schemas"]["NewTokenRequest"];
-export type SchemaPasswordInputBody =
-  components["schemas"]["PasswordInputBody"];
-export type SchemaRegisterInputBody =
-  components["schemas"]["RegisterInputBody"];
-export type SchemaResetInputBody = components["schemas"]["ResetInputBody"];
-export type SchemaStartAnswerBody = components["schemas"]["StartAnswerBody"];
-export type SchemaTokenBody = components["schemas"]["TokenBody"];
-export type SchemaTokenChange = components["schemas"]["TokenChange"];
-export type SchemaTokensAnswerBody = components["schemas"]["TokensAnswerBody"];
 export type $defs = Record<string, never>;
 export interface operations {
   readonly admin_ai_gateway_list_generations: {
@@ -7758,6 +8070,517 @@ export interface operations {
       };
     };
   };
+  readonly admin_job_schedules: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["JobScheduleList"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_job_schedules_set: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly kind: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SetScheduleRequestBody"];
+      };
+    };
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_job_schedules_reset: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly kind: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_job_schedules_run: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly kind: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_jobs: {
+    readonly parameters: {
+      readonly query?: {
+        readonly state?:
+          | "available"
+          | "cancelled"
+          | "completed"
+          | "discarded"
+          | "pending"
+          | "retryable"
+          | "running"
+          | "scheduled";
+        readonly kind?: string;
+        readonly ref?: string;
+        readonly before?: number;
+        readonly limit?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["BackgroundJobList"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_jobs_counts: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["BackgroundJobCounts"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_jobs_cancel: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly id: number;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_jobs_retry: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly id: number;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
   readonly admin_llm_gateway_set_link_pricing_route: {
     readonly parameters: {
       readonly query?: never;
@@ -8348,6 +9171,202 @@ export interface operations {
         content: {
           readonly "application/json": components["schemas"]["PaymentRow"];
         };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_settings: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SettingsList"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_settings_save: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly section: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SettingsChanges"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["ServiceSettings"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_settings_check: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly section: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SettingsTrial"];
+      };
+    };
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Unauthorized */
       readonly 401: {
@@ -12038,6 +13057,18 @@ export const pathsApiAdminV1FileManagerReportsContentTypesGetParametersQuerySort
 export const pathsApiAdminV1FileManagerReportsDailyGetParametersQuerySortValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/admin/v1/file-manager/reports/daily"]["get"]["parameters"]["query"]["sort"]
 > = ["-created_at", "created_at"];
+export const pathsApiAdminV1JobsGetParametersQueryStateValues: ReadonlyArray<
+  FlattenedDeepRequired<paths>["/api/admin/v1/jobs"]["get"]["parameters"]["query"]["state"]
+> = [
+  "available",
+  "cancelled",
+  "completed",
+  "discarded",
+  "pending",
+  "retryable",
+  "running",
+  "scheduled",
+];
 export const pathsApiAdminV1PaymentReportsDailyGetParametersQuerySortValues: ReadonlyArray<
   FlattenedDeepRequired<paths>["/api/admin/v1/payment/reports/daily"]["get"]["parameters"]["query"]["sort"]
 > = ["-created_at", "created_at"];
@@ -12215,6 +13246,9 @@ export const pathsApiAdminV1WalletsWallet_uuidTransactionsGetParametersQuerySour
   "llm_gateway_request",
   "subscription",
 ];
+export const accessAnswerBodyToken_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["AccessAnswerBody"]["token_type"]
+> = ["bearer"];
 export const adminModelSupported_inputsValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["AdminModel"]["supported_inputs"][number]
 > = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
@@ -12398,6 +13432,33 @@ export const newPricingProtocolsValues: ReadonlyArray<
 export const newProviderNameValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["NewProvider"]["name"]
 > = ["RUNWARE", "AIMLAPI", "KIE", "OPENAI", "GOOGLE", "OPENROUTER"];
+export const newTokenBodyScopesValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewTokenBody"]["scopes"][number]
+> = [
+  "ai_registry:read",
+  "ai_task:read",
+  "ai_task:write",
+  "file_manager:read",
+  "file_manager:write",
+  "llm_gateway:write",
+  "studio:read",
+  "studio:write",
+];
+export const newTokenBodyToken_typeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewTokenBody"]["token_type"]
+> = ["bearer"];
+export const newTokenRequestScopesValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["NewTokenRequest"]["scopes"][number]
+> = [
+  "ai_registry:read",
+  "ai_task:read",
+  "ai_task:write",
+  "file_manager:read",
+  "file_manager:write",
+  "llm_gateway:write",
+  "studio:read",
+  "studio:write",
+];
 export const planBodyCurrencyValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["PlanBody"]["currency"]
 > = ["IRR"];
@@ -12439,6 +13500,9 @@ export const selectorStatesValues: ReadonlyArray<
 export const sessionRowStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SessionRow"]["status"]
 > = ["active", "revoked", "expired"];
+export const settingsFieldKindValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["SettingsField"]["kind"]
+> = ["text", "address", "money", "percent", "switch"];
 export const sharedRequestSchema_versionValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SharedRequest"]["schema_version"]
 > = [1];
@@ -12448,6 +13512,9 @@ export const shownFrom_currencyValues: ReadonlyArray<
 export const shownTo_currencyValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Shown"]["to_currency"]
 > = ["USD", "IRR", "USDMICRO"];
+export const startAnswerBodyNext_stepValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["StartAnswerBody"]["next_step"]
+> = ["password", "registration"];
 export const subscriptionRowKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SubscriptionRow"]["kind"]
 > = ["core", "caption"];
@@ -12484,45 +13551,6 @@ export const templateVersionValues: ReadonlyArray<
 export const testAnswerBodyStatusValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["TestAnswerBody"]["status"]
 > = ["queued"];
-export const tokenRowStatusValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["TokenRow"]["status"]
-> = ["active", "revoked", "expired"];
-export const transactionBodyTypeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["TransactionBody"]["type"]
-> = ["DEPOSIT", "WITHDRAW", "REFUND"];
-export const accessAnswerBodyToken_typeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["AccessAnswerBody"]["token_type"]
-> = ["bearer"];
-export const newTokenBodyScopesValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["NewTokenBody"]["scopes"][number]
-> = [
-  "ai_registry:read",
-  "ai_task:read",
-  "ai_task:write",
-  "file_manager:read",
-  "file_manager:write",
-  "llm_gateway:write",
-  "studio:read",
-  "studio:write",
-];
-export const newTokenBodyToken_typeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["NewTokenBody"]["token_type"]
-> = ["bearer"];
-export const newTokenRequestScopesValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["NewTokenRequest"]["scopes"][number]
-> = [
-  "ai_registry:read",
-  "ai_task:read",
-  "ai_task:write",
-  "file_manager:read",
-  "file_manager:write",
-  "llm_gateway:write",
-  "studio:read",
-  "studio:write",
-];
-export const startAnswerBodyNext_stepValues: ReadonlyArray<
-  FlattenedDeepRequired<components>["schemas"]["StartAnswerBody"]["next_step"]
-> = ["password", "registration"];
 export const tokenBodyScopesValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["TokenBody"]["scopes"][number]
 > = [
@@ -12535,3 +13563,9 @@ export const tokenBodyScopesValues: ReadonlyArray<
   "studio:read",
   "studio:write",
 ];
+export const tokenRowStatusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TokenRow"]["status"]
+> = ["active", "revoked", "expired"];
+export const transactionBodyTypeValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["TransactionBody"]["type"]
+> = ["DEPOSIT", "WITHDRAW", "REFUND"];

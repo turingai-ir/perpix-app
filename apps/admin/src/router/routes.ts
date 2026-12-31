@@ -1,4 +1,6 @@
 export const APP_ROUTES_KEY = {
+  jobs: { path: "/jobs", meta: { title: "کارهای پس‌زمینه | پرپیکس" } },
+  settings: { path: "/settings", meta: { title: "تنظیمات سرویس‌ها | پرپیکس" } },
   smsTest: { path: "/sms-test", meta: { title: "تست پیامک | پرپیکس" } },
   overview: {
     path: "/overview",

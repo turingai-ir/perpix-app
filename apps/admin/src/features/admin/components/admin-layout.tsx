@@ -40,6 +40,8 @@ import {
   KeyRoundIcon,
   ShieldAlertIcon,
   XIcon,
+  SettingsIcon,
+  WorkflowIcon,
 } from "@animateicons/react/lucide";
 import { useMutation } from "@tanstack/react-query";
 import type { Hue } from "@perpix/ui/lib/hue";
@@ -211,6 +213,16 @@ const navGroups: readonly NavGroup[] = [
   {
     sectionKey: "navigation.tools",
     items: [
+      {
+        path: APP_ROUTES_KEY.settings.path,
+        label: "serviceSettings.title",
+        icon: SettingsIcon,
+      },
+      {
+        path: APP_ROUTES_KEY.jobs.path,
+        label: "backgroundJobs.title",
+        icon: WorkflowIcon,
+      },
       {
         path: APP_ROUTES_KEY.smsTest.path,
         label: "smsTest.title",
@@ -425,9 +437,9 @@ export function AdminLayout() {
       >
         {sidebarBody()}
       </aside>
-      <div className="min-w-0 flex-1">
+      <main className="min-w-0 flex-1">
         <Outlet />
-      </div>
+      </main>
     </div>
   );
 }

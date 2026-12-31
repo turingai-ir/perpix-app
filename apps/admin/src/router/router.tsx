@@ -1,4 +1,6 @@
 import { AdminLayout } from "@/features/admin";
+import { SettingsPage } from "@/features/settings";
+import { JobsPage } from "@/features/jobs";
 import { SmsTestPage } from "@/features/sms-test";
 import { createBrowserRouter, Navigate } from "react-router";
 
@@ -202,6 +204,16 @@ export const router = createBrowserRouter([
             path: APP_ROUTES_KEY.security.audit.path,
             element: <AuditEventsListPage />,
             handle: { title: APP_ROUTES_KEY.security.audit.meta.title },
+          },
+          {
+            path: APP_ROUTES_KEY.settings.path,
+            element: <SettingsPage />,
+            handle: { title: APP_ROUTES_KEY.settings.meta.title },
+          },
+          {
+            path: APP_ROUTES_KEY.jobs.path,
+            element: <JobsPage />,
+            handle: { title: APP_ROUTES_KEY.jobs.meta.title },
           },
           {
             path: APP_ROUTES_KEY.smsTest.path,
