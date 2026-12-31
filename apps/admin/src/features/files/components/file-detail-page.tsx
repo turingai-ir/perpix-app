@@ -4,7 +4,7 @@ import { useParams, useNavigate } from "react-router";
 import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
 import {
   FileTextIcon,
-  ImageIcon as ImageIcon,
+  ImageIcon,
   MusicIcon,
   VideoIcon,
   FileIcon,

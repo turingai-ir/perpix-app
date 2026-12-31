@@ -152,7 +152,12 @@ export function DataTable<T>({
           <TableRow>
             {columns.map((col) => (
               <TableHead key={col.id} className={col.headerClassName}>
-                {col.header}
+                {col.header || (
+                  // The actions column has no visible title.
+                  <span className="sr-only">
+                    {t("common.table.actions", { defaultValue: "عملیات" })}
+                  </span>
+                )}
               </TableHead>
             ))}
           </TableRow>

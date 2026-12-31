@@ -42,6 +42,7 @@ import {
 import { useAppTranslate } from "@/hooks";
 import type { AdminReportBucket, AdminSort } from "../model/types";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
+import { daysBefore } from "../../../utils/date";
 
 const faNumber = (val: number) => new Intl.NumberFormat("fa-IR").format(val);
 
@@ -69,9 +70,7 @@ export function SubscriptionOperationsPage() {
   const dateFilter = useMemo(() => {
     if (daysRange === "all") return {};
     const days = parseInt(daysRange, 10);
-    const d = new Date();
-    d.setDate(d.getDate() - days);
-    return { created_from: d.toISOString() };
+    return { created_from: daysBefore(days) };
   }, [daysRange]);
 
   const { page, limit, offset, sort, filters, setPage, setLimit } =

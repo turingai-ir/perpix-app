@@ -120,7 +120,7 @@ export function LoginPage() {
             </Alert>
           ) : null}
           {login.isSuccess ? (
-            <Alert variant="success" role="status">
+            <Alert variant="success">
               <AlertDescription>{t("adminLogin.success")}</AlertDescription>
             </Alert>
           ) : null}

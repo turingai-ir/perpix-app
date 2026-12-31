@@ -76,10 +76,14 @@ function FileEditForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 py-2 text-body">
       <div>
-        <label className="mb-1 block text-footnote font-semibold text-foreground">
+        <label
+          htmlFor="file-edit-1"
+          className="mb-1 block text-footnote font-semibold text-foreground"
+        >
           {t("features.files.fileName", { defaultValue: "نام فایل" })} *
         </label>
         <Input
+          id="file-edit-1"
           value={fileName}
           onChange={(e) => setFileName(e.target.value)}
           placeholder="image.png"
@@ -89,12 +93,16 @@ function FileEditForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-footnote font-semibold text-foreground">
+        <label
+          htmlFor="file-edit-2"
+          className="mb-1 block text-footnote font-semibold text-foreground"
+        >
           {t("features.files.metaJson", {
             defaultValue: "متادیتای JSON (اختیاری)",
           })}
         </label>
         <Textarea
+          id="file-edit-2"
           rows={4}
           value={metaJson}
           onChange={(e) => {

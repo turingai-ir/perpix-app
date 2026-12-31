@@ -44,6 +44,7 @@ import {
   parseUsdmicro,
 } from "@/utils/usdmicro";
 import { UsdmicroInput } from "@/components/custom/usdmicro-input";
+import { daysBefore } from "../../../utils/date";
 
 type ReportBucket = components["schemas"]["ReportBucket"];
 
@@ -83,9 +84,7 @@ export function ExchangeRatePage() {
   const dateFilter = useMemo(() => {
     if (daysRange === "all") return {};
     const days = parseInt(daysRange, 10);
-    const d = new Date();
-    d.setDate(d.getDate() - days);
-    return { created_from: d.toISOString() };
+    return { created_from: daysBefore(days) };
   }, [daysRange]);
 
   const {
@@ -165,7 +164,7 @@ export function ExchangeRatePage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
       {/* Top Header */}
       <PageHeader
         title={
@@ -319,7 +318,7 @@ export function ExchangeRatePage() {
       {/* Quick Calculator Widget */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle as="h2" className="flex items-center gap-2">
             <ArrowRightLeftIcon className="size-4 text-primary" />
             {t("features.finance.exchangeRate.calculatorTitle", {
               defaultValue: "تبدیل و محاسبه‌گر سریع ارز",
@@ -538,7 +537,7 @@ export function ExchangeRatePage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -564,7 +563,7 @@ function ReportBucketTable({
   return (
     <Card padding="none">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 p-inset">
-        <CardTitle>{title}</CardTitle>
+        <CardTitle as="h2">{title}</CardTitle>
         <span className="font-mono text-footnote text-muted-foreground">
           {items.length ? `${faNumber(items.length)} مورد` : ""}
         </span>

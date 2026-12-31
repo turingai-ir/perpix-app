@@ -171,7 +171,7 @@ const collectEnumMaps = async (
   const schemas = content?.components?.schemas ?? {};
   const enums: EnumDef[] = [];
 
-  Object.entries(schemas).forEach(([name, schema]: [string, any]) => {
+  Object.entries<SchemaLike>(schemas).forEach(([name, schema]) => {
     const values = schema?.enum;
     if (!isEnumValueList(values)) {
       return;

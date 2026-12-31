@@ -94,13 +94,17 @@ function CaptionPresetFormContent({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 py-2">
       <div className="space-y-2">
-        <label className="text-footnote font-semibold text-foreground">
+        <label
+          htmlFor="caption-preset-form-1"
+          className="text-footnote font-semibold text-foreground"
+        >
           {t("features.studio.captionPresets.form.name", {
             defaultValue: "نام قالب",
           })}{" "}
           <span className="text-destructive">*</span>
         </label>
         <Input
+          id="caption-preset-form-1"
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={MAX_PRESET_NAME_LENGTH}
@@ -116,12 +120,16 @@ function CaptionPresetFormContent({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="caption-preset-form-2"
+            className="text-footnote font-semibold text-foreground"
+          >
             {t("features.studio.captionPresets.form.sortOrder", {
               defaultValue: "ترتیب نمایش",
             })}
           </label>
           <Input
+            id="caption-preset-form-2"
             type="number"
             min={0}
             max={MAX_SORT_ORDER}

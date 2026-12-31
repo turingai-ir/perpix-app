@@ -234,13 +234,17 @@ function PlanFormContent({
     <form onSubmit={handleSubmit} className="space-y-4 py-2">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="plan-form-1"
+            className="text-footnote font-semibold text-foreground"
+          >
             {t("features.subscriptions.plans.fields.name", {
               defaultValue: "نام سیستمی پلن",
             })}{" "}
             <span className="text-destructive">*</span>
           </label>
           <Input
+            id="plan-form-1"
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={isEdit}
@@ -251,12 +255,16 @@ function PlanFormContent({
         </div>
 
         <div className="space-y-2">
-          <label className="text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="plan-form-2"
+            className="text-footnote font-semibold text-foreground"
+          >
             {t("features.subscriptions.plans.fields.displayName", {
               defaultValue: "نام نمایشی پلن",
             })}
           </label>
           <Input
+            id="plan-form-2"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="پلن حرفه‌ای ماهانه"
@@ -265,12 +273,16 @@ function PlanFormContent({
       </div>
 
       <div className="space-y-2">
-        <label className="text-footnote font-semibold text-foreground">
+        <label
+          htmlFor="plan-form-3"
+          className="text-footnote font-semibold text-foreground"
+        >
           {t("features.subscriptions.plans.fields.description", {
             defaultValue: "توضیحات پلن",
           })}
         </label>
         <Input
+          id="plan-form-3"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="دسترسی نامحدود به مدل‌های پیشرفته..."
@@ -279,13 +291,17 @@ function PlanFormContent({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="plan-form-4"
+            className="text-footnote font-semibold text-foreground"
+          >
             {t("features.subscriptions.plans.fields.durationDays", {
               defaultValue: "مدت اعتبار (روز)",
             })}{" "}
             <span className="text-destructive">*</span>
           </label>
           <Input
+            id="plan-form-4"
             type="number"
             min={1}
             value={durationDays}
@@ -326,12 +342,16 @@ function PlanFormContent({
         </div>
 
         <div className="space-y-2">
-          <label className="text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="plan-form-5"
+            className="text-footnote font-semibold text-foreground"
+          >
             {t("features.subscriptions.plans.fields.giftAmountUsd", {
               defaultValue: "مبلغ شارژ اولیهٔ کیف پول (میکرودلار)",
             })}
           </label>
           <UsdmicroInput
+            id="plan-form-5"
             value={giftAmountUsdmicro}
             onValueChange={(v) => setGiftAmountUsdmicro(v)}
           />
@@ -341,12 +361,16 @@ function PlanFormContent({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="plan-form-6"
+            className="text-footnote font-semibold text-foreground"
+          >
             {t("features.subscriptions.plans.fields.basePriceUsd", {
               defaultValue: "قیمت پایه (میکرودلار)",
             })}
           </label>
           <UsdmicroInput
+            id="plan-form-6"
             value={basePriceUsdmicro}
             onValueChange={(v) => setBasePriceUsdmicro(v)}
           />
@@ -354,12 +378,16 @@ function PlanFormContent({
         </div>
 
         <div className="space-y-2">
-          <label className="text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="plan-form-7"
+            className="text-footnote font-semibold text-foreground"
+          >
             {t("features.subscriptions.plans.fields.discountedPriceUsd", {
               defaultValue: "قیمت با تخفیف (میکرودلار)",
             })}
           </label>
           <UsdmicroInput
+            id="plan-form-7"
             value={discountedPriceUsdmicro}
             onValueChange={(v) => setDiscountedPriceUsdmicro(v)}
           />
@@ -368,12 +396,16 @@ function PlanFormContent({
       </div>
 
       <div className="space-y-2">
-        <label className="text-footnote font-semibold text-foreground">
+        <label
+          htmlFor="plan-form-8"
+          className="text-footnote font-semibold text-foreground"
+        >
           {t("features.subscriptions.plans.fields.scopes", {
             defaultValue: "دسترسی‌ها (با کاما جدا کنید)",
           })}
         </label>
         <Input
+          id="plan-form-8"
           value={scopesStr}
           onChange={(e) => setScopesStr(e.target.value)}
           placeholder="ai:chat, ai:image"
@@ -389,12 +421,16 @@ function PlanFormContent({
 
       {isDefault && kind === "core" && (
         <div className="space-y-2">
-          <label className="text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="plan-form-9"
+            className="text-footnote font-semibold text-foreground"
+          >
             {t("features.subscriptions.plans.fields.allowedModels", {
               defaultValue: "مدل‌های مجاز کاربر رایگان (با کاما جدا کنید)",
             })}
           </label>
           <Textarea
+            id="plan-form-9"
             rows={3}
             value={allowedModelsStr}
             onChange={(e) => setAllowedModelsStr(e.target.value)}
@@ -466,7 +502,10 @@ function PlanFormContent({
           </p>
 
           <div className="space-y-2">
-            <label className="text-footnote font-semibold text-foreground">
+            <label
+              htmlFor="plan-form-10"
+              className="text-footnote font-semibold text-foreground"
+            >
               {t(
                 "features.subscriptions.plans.settings.studio.exportMaxMinutes",
                 {
@@ -475,6 +514,7 @@ function PlanFormContent({
               )}
             </label>
             <Input
+              id="plan-form-10"
               type="number"
               min={0}
               step={1}
@@ -494,7 +534,10 @@ function PlanFormContent({
           </div>
 
           <div className="space-y-2">
-            <label className="text-footnote font-semibold text-foreground">
+            <label
+              htmlFor="plan-form-11"
+              className="text-footnote font-semibold text-foreground"
+            >
               {t(
                 "features.subscriptions.plans.settings.studio.exportDailyLimit",
                 {
@@ -503,6 +546,7 @@ function PlanFormContent({
               )}
             </label>
             <Input
+              id="plan-form-11"
               type="number"
               min={0}
               step={1}
@@ -522,7 +566,10 @@ function PlanFormContent({
           </div>
 
           <div className="space-y-2">
-            <label className="text-footnote font-semibold text-foreground">
+            <label
+              htmlFor="plan-form-12"
+              className="text-footnote font-semibold text-foreground"
+            >
               {t(
                 "features.subscriptions.plans.settings.studio.captionPresetLimit",
                 {
@@ -531,6 +578,7 @@ function PlanFormContent({
               )}
             </label>
             <Input
+              id="plan-form-12"
               type="number"
               min={0}
               step={1}
@@ -550,7 +598,10 @@ function PlanFormContent({
           </div>
 
           <div className="space-y-2">
-            <label className="text-footnote font-semibold text-foreground">
+            <label
+              htmlFor="plan-form-13"
+              className="text-footnote font-semibold text-foreground"
+            >
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptDailyLimit",
                 {
@@ -559,6 +610,7 @@ function PlanFormContent({
               )}
             </label>
             <Input
+              id="plan-form-13"
               type="number"
               min={0}
               step={1}
@@ -578,7 +630,10 @@ function PlanFormContent({
           </div>
 
           <div className="space-y-2">
-            <label className="text-footnote font-semibold text-foreground">
+            <label
+              htmlFor="plan-form-14"
+              className="text-footnote font-semibold text-foreground"
+            >
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptMaxMinutes",
                 {
@@ -588,6 +643,7 @@ function PlanFormContent({
               )}
             </label>
             <Input
+              id="plan-form-14"
               type="number"
               min={0}
               step={1}
@@ -607,7 +663,10 @@ function PlanFormContent({
           </div>
 
           <div className="space-y-2">
-            <label className="text-footnote font-semibold text-foreground">
+            <label
+              htmlFor="plan-form-15"
+              className="text-footnote font-semibold text-foreground"
+            >
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptDailyMinutes",
                 {
@@ -616,6 +675,7 @@ function PlanFormContent({
               )}
             </label>
             <Input
+              id="plan-form-15"
               type="number"
               min={0}
               step={1}
@@ -635,7 +695,10 @@ function PlanFormContent({
           </div>
 
           <div className="space-y-2">
-            <label className="text-footnote font-semibold text-foreground">
+            <label
+              htmlFor="plan-form-16"
+              className="text-footnote font-semibold text-foreground"
+            >
               {t(
                 "features.subscriptions.plans.settings.studio.transcriptMonthlyMinutes",
                 {
@@ -644,6 +707,7 @@ function PlanFormContent({
               )}
             </label>
             <Input
+              id="plan-form-16"
               type="number"
               min={0}
               step={1}

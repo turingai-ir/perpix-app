@@ -21,12 +21,9 @@ export function ReportPanel({
     <section className="min-w-0 rounded-card glass-flat p-6">
       <h2 className="mb-6 font-semibold">{title}</h2>
       {pending ? (
-        <p
-          role="status"
-          className="py-12 text-center text-body text-muted-foreground"
-        >
+        <output className="block py-12 text-center text-body text-muted-foreground">
           {t("overview.loading")}
-        </p>
+        </output>
       ) : error ? (
         <div role="alert" className="space-y-4 py-8 text-center">
           <p className="text-body text-muted-foreground">

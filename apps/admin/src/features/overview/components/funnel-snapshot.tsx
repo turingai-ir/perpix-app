@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { listLink } from "../../../utils/list-link";
 
 import { useAppTranslate } from "@/hooks";
 import type { components } from "@/services/api/api";
@@ -13,6 +14,7 @@ const faPercent = (part: number, total: number) =>
   total > 0 ? `${faNumber(Math.round((part / total) * 1000) / 10)}٪` : "—";
 
 interface FunnelSnapshotProps {
+  range: { created_from: string; created_to: string };
   usersCount: number;
   usersLoading: boolean;
   usersError: boolean;
@@ -32,6 +34,7 @@ interface FunnelSnapshotProps {
 }
 
 export function FunnelSnapshot({
+  range,
   usersCount,
   usersLoading,
   usersError,
@@ -89,7 +92,7 @@ export function FunnelSnapshot({
           </p>
         </div>
         <Link
-          to="/finance/payments"
+          to={listLink("/finance/payments", range)}
           className="text-footnote font-medium text-primary underline-offset-4 hover:underline"
         >
           {t("overview.funnel.viewPayments")}
@@ -181,9 +184,15 @@ export function FunnelSnapshot({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/60 pt-3 text-footnote text-muted-foreground">
-        <span className="tabular-nums">
+        <Link
+          to={listLink("/finance/payments", {
+            financial_status: "FAILED",
+            ...range,
+          })}
+          className="tabular-nums underline underline-offset-4 focus-ring"
+        >
           {t("overview.funnel.failed", { count: faNumber(failedCount) })}
-        </span>
+        </Link>
         <span className="tabular-nums">
           {t("overview.funnel.pending", { count: faNumber(pendingCount) })}
         </span>

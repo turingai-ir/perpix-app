@@ -5,7 +5,7 @@ import { LocalStorageAdapter, type WebStorage } from "./web-storage";
 
 type SyncStorage<Value> = ReturnType<typeof createJSONStorage<Value>>;
 
-type AtomConfig<T = any> = {
+type AtomConfig<T = unknown> = {
   atom: ReturnType<typeof atomWithStorage<T>>;
   key: string;
   defaultValue: T;
@@ -14,12 +14,15 @@ type AtomConfig<T = any> = {
 
 const atomConfigs = new Map<string, AtomConfig>();
 
-const storageCache = new WeakMap<WebStorage, SyncStorage<any>>();
+const storageCache = new WeakMap<WebStorage, SyncStorage<unknown>>();
 
 const getDefaultStorage = <Value>(): SyncStorage<Value> => {
   const defaultAdapter = new LocalStorageAdapter();
   if (!storageCache.has(defaultAdapter)) {
-    storageCache.set(defaultAdapter, createSyncJotaiStorage(defaultAdapter));
+    storageCache.set(
+      defaultAdapter,
+      createSyncJotaiStorage<unknown>(defaultAdapter),
+    );
   }
   return storageCache.get(defaultAdapter)! as SyncStorage<Value>;
 };
@@ -55,11 +58,11 @@ export const createSyncJotaiStorage = <Value>(
     },
   }));
 
-  storageCache.set(storage, jotaiStorage);
+  storageCache.set(storage, jotaiStorage as SyncStorage<unknown>);
   return jotaiStorage;
 };
 
-function isObject(value: unknown): value is Record<string, any> {
+function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -104,19 +107,22 @@ export const atomWithSyncStorage = <Value>(
   storage: SyncStorage<Value> = getDefaultStorage<Value>(),
 ): ReturnType<typeof atomWithStorage<Value>> => {
   if (atomConfigs.has(key)) {
-    return atomConfigs.get(key)!.atom;
+    return atomConfigs.get(key)!.atom as ReturnType<
+      typeof atomWithStorage<Value>
+    >;
   }
 
   const storageAtom = atomWithStorage(key, defaultValue, storage, {
     getOnInit: false,
   });
 
+  // The map holds atoms of every value type; each is read back only under its own key.
   atomConfigs.set(key, {
     atom: storageAtom,
     key,
     defaultValue,
     storage,
-  });
+  } as unknown as AtomConfig);
 
   return storageAtom;
 };

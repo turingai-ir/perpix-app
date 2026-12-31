@@ -60,6 +60,9 @@ export function TopupTiersEditor({ tiers, profitPercent, onChange }: Props) {
               })}
             </span>
             <UsdmicroInput
+              aria-label={t("features.finance.topupPolicy.tierFrom", {
+                defaultValue: "از مبلغ شارژ (میکرودلار)",
+              })}
               value={tier.fromUsdmicro}
               disabled={index === 0}
               onValueChange={(v) => update(index, { fromUsdmicro: v })}
@@ -73,6 +76,9 @@ export function TopupTiersEditor({ tiers, profitPercent, onChange }: Props) {
               })}
             </span>
             <Input
+              aria-label={t("features.finance.topupPolicy.tierDiscount", {
+                defaultValue: "تخفیف روی سود ما (٪)",
+              })}
               dir="ltr"
               inputMode="numeric"
               value={tier.discountPercent}

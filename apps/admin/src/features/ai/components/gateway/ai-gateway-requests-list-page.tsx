@@ -41,10 +41,8 @@ import { useAppTranslate } from "@/hooks";
 import { UsdmicroAmount } from "@/components/custom/usdmicro-amount";
 import { cn } from "@/lib/utils";
 import type { AdminSort, GenerationStatusEnum } from "../../model/types";
-import {
-  GENERATION_STATUS_LABELS,
-  GenerationStatusBadge,
-} from "./generation-status-badge";
+import { GenerationStatusBadge } from "./generation-status-badge";
+import { GENERATION_STATUS_LABELS } from "./generation-status-labels";
 import { pinnedEndColumn } from "@/lib/table";
 
 export function AiGatewayRequestsListPage() {

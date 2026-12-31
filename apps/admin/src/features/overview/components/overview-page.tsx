@@ -22,6 +22,7 @@ import {
 } from "@animateicons/react/lucide";
 import { Link } from "react-router";
 import { useOverview } from "../hooks/use-overview";
+import { listLink } from "../../../utils/list-link";
 import { FunnelSnapshot } from "./funnel-snapshot";
 import { ReportPanel } from "./report-panel";
 import type { components } from "@/services/api/api";
@@ -57,7 +58,7 @@ export function OverviewPage() {
       icon: CreditCardIcon,
       query: data.payments,
       hue: AREA_HUES.finance,
-      href: "/finance/payments",
+      href: listLink("/finance/payments", data.range),
     },
     {
       key: "tasks",
@@ -96,7 +97,7 @@ export function OverviewPage() {
   const total = statuses.reduce((sum, item) => sum + item.count, 0);
   return (
     <div>
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
         <PageHeader
           title={t("overview.title")}
           icon={<LayoutDashboardIcon />}
@@ -136,6 +137,7 @@ export function OverviewPage() {
           }
         />
         <FunnelSnapshot
+          range={data.range}
           usersCount={data.users.data?.total_count ?? 0}
           usersLoading={data.users.isPending}
           usersError={data.users.isError}
@@ -255,7 +257,14 @@ export function OverviewPage() {
           >
             <div className="space-y-5">
               {statuses.map((item, index) => (
-                <div key={item.key}>
+                <Link
+                  key={item.key}
+                  to={listLink("/ai/gateway-requests", {
+                    status: item.key,
+                    ...data.range,
+                  })}
+                  className="block rounded-control focus-ring"
+                >
                   <div className="mb-2 flex justify-between text-body">
                     <span>
                       {t(`overview.statusLabels.${item.key}`, {
@@ -280,7 +289,7 @@ export function OverviewPage() {
                       }}
                     />
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </ReportPanel>
@@ -339,7 +348,7 @@ export function OverviewPage() {
         <p className="text-center text-footnote text-muted-foreground">
           {t("overview.footer")}
         </p>
-      </main>
+      </div>
     </div>
   );
 }

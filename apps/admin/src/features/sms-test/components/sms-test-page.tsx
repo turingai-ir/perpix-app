@@ -58,7 +58,7 @@ export function SmsTestPage() {
   const sms = useSmsTest();
   const kind = sms.error instanceof SmsTestError ? sms.error.kind : "server";
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       <PageHeader
         icon={<MessageSquareTextIcon />}
         title={t("smsTest.title")}
@@ -70,7 +70,9 @@ export function SmsTestPage() {
         className="max-w-xl"
       >
         <CardHeader>
-          <CardTitle id="sms-form-title">{t("smsTest.formTitle")}</CardTitle>
+          <CardTitle as="h2" id="sms-form-title">
+            {t("smsTest.formTitle")}
+          </CardTitle>
           <CardDescription>{t("smsTest.hint")}</CardDescription>
         </CardHeader>
         <form
@@ -106,7 +108,7 @@ export function SmsTestPage() {
             </Alert>
           )}
           {sms.isSuccess && (
-            <Alert variant="success" role="status">
+            <Alert variant="success">
               <AlertDescription>
                 {t("smsTest.success", { phone: sms.variables?.phone_number })}
               </AlertDescription>
@@ -130,6 +132,6 @@ export function SmsTestPage() {
       <p className="max-w-xl text-footnote leading-7 text-muted-foreground">
         {t("smsTest.budget")}
       </p>
-    </main>
+    </div>
   );
 }

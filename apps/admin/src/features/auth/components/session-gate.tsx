@@ -65,9 +65,9 @@ export function SessionGate({ children }: PropsWithChildren) {
     );
   if (status === "initializing" || !identity.isSuccess)
     return (
-      <p role="status" dir="rtl" className="p-10 text-center">
+      <output dir="rtl" className="block p-10 text-center">
         {t("overview.loading")}
-      </p>
+      </output>
     );
   return children;
 }

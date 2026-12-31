@@ -1,15 +1,11 @@
 import { useMemo, useState } from "react";
 import { useReactQueryApi } from "@/hooks";
+import { lastDays } from "../../../utils/date";
 
 export function useOverview() {
   const api = useReactQueryApi();
   const [days, setDays] = useState(7);
-  const range = useMemo(() => {
-    const end = new Date();
-    const start = new Date(end);
-    start.setDate(start.getDate() - days);
-    return { created_from: start.toISOString(), created_to: end.toISOString() };
-  }, [days]);
+  const range = useMemo(() => lastDays(days), [days]);
   const params = { params: { query: { ...range, limit: 1 } } };
   const options = { staleTime: 60_000, retry: false };
   const users = api.useQuery("get", "/api/admin/v1/users", params, options);
@@ -96,6 +92,7 @@ export function useOverview() {
   return {
     days,
     setDays,
+    range,
     users,
     payments,
     tasks,

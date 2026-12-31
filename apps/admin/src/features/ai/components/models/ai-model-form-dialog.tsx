@@ -190,13 +190,17 @@ function AiModelFormContent({
     <form onSubmit={handleSubmit} className="space-y-4 py-2 text-body">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="ai-model-form-1"
+            className="mb-1 block text-footnote font-semibold text-foreground"
+          >
             {t("features.ai.models.name", {
               defaultValue: "نام شناسه (کد مدل)",
             })}{" "}
             *
           </label>
           <Input
+            id="ai-model-form-1"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="gpt-4o"
@@ -206,12 +210,16 @@ function AiModelFormContent({
         </div>
 
         <div>
-          <label className="mb-1 block text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="ai-model-form-2"
+            className="mb-1 block text-footnote font-semibold text-foreground"
+          >
             {t("features.ai.models.displayName", {
               defaultValue: "نام نمایشی",
             })}
           </label>
           <Input
+            id="ai-model-form-2"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="GPT-4o (Omni)"
@@ -220,12 +228,16 @@ function AiModelFormContent({
       </div>
 
       <div>
-        <label className="mb-1 block text-footnote font-semibold text-foreground">
+        <label
+          htmlFor="ai-model-form-3"
+          className="mb-1 block text-footnote font-semibold text-foreground"
+        >
           {t("features.ai.models.description", {
             defaultValue: "توضیحات مدل",
           })}
         </label>
         <Input
+          id="ai-model-form-3"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="مدل هوشمند چندحالته پرسرعت..."
@@ -257,12 +269,16 @@ function AiModelFormContent({
         </div>
 
         <div>
-          <label className="mb-1 block text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="ai-model-form-4"
+            className="mb-1 block text-footnote font-semibold text-foreground"
+          >
             {t("features.ai.models.iconUrl", {
               defaultValue: "آدرس آیکون (URL)",
             })}
           </label>
           <Input
+            id="ai-model-form-4"
             value={iconUrl}
             onChange={(e) => setIconUrl(e.target.value)}
             placeholder="https://..."
@@ -273,11 +289,11 @@ function AiModelFormContent({
 
       {/* Supported Inputs */}
       <div>
-        <label className="mb-2 block text-footnote font-semibold text-foreground">
+        <span className="mb-2 block text-footnote font-semibold text-foreground">
           {t("features.ai.models.supportedInputs", {
             defaultValue: "ورودی‌های پشتیبانی‌شده",
           })}
-        </label>
+        </span>
         <div className="flex flex-wrap gap-2">
           {SUPPORTED_TYPES.map((type) => {
             const isSelected = selectedInputs.includes(type);
@@ -300,11 +316,11 @@ function AiModelFormContent({
 
       {/* Supported Outputs */}
       <div>
-        <label className="mb-2 block text-footnote font-semibold text-foreground">
+        <span className="mb-2 block text-footnote font-semibold text-foreground">
           {t("features.ai.models.supportedOutputs", {
             defaultValue: "خروجی‌های پشتیبانی‌شده",
           })}
-        </label>
+        </span>
         <div className="flex flex-wrap gap-2">
           {SUPPORTED_TYPES.map((type) => {
             const isSelected = selectedOutputs.includes(type);
@@ -326,12 +342,16 @@ function AiModelFormContent({
       </div>
 
       <div>
-        <label className="mb-1 block text-footnote font-semibold text-foreground">
+        <label
+          htmlFor="ai-model-form-5"
+          className="mb-1 block text-footnote font-semibold text-foreground"
+        >
           {t("features.ai.models.tags", {
             defaultValue: "برچسب‌ها (با کاما جدا کنید)",
           })}
         </label>
         <Input
+          id="ai-model-form-5"
           value={tagsStr}
           onChange={(e) => setTagsStr(e.target.value)}
           placeholder="fast, vision, reasoning"

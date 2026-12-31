@@ -440,7 +440,7 @@ export function UserDetailPage() {
           {/* UserIcon Profile Card */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle as="h2" className="flex items-center gap-2">
                 <UserIcon className="size-4 text-primary" />
                 {t("features.users.profile.title", {
                   defaultValue: "مشخصات حساب کاربری",
@@ -634,7 +634,9 @@ export function UserDetailPage() {
           {/* Related Sections Quick Links */}
           <Card>
             <CardHeader>
-              <CardTitle>دسترسی سریع به سوابق و بخش‌های مرتبط کاربر</CardTitle>
+              <CardTitle as="h2">
+                دسترسی سریع به سوابق و بخش‌های مرتبط کاربر
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

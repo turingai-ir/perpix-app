@@ -7,19 +7,26 @@ import ts from "typescript";
  *   type: string, format: binary  → File
  *   type: array, items.format: binary → File[]
  */
+type SchemaShape = {
+  type?: unknown;
+  format?: string;
+  nullable?: boolean;
+  items?: SchemaShape;
+};
+
 export function makeBinaryTransform(target: "File" | "Blob" = "File") {
   const TARGET = ts.factory.createTypeReferenceNode(target);
   const NULL = ts.factory.createLiteralTypeNode(ts.factory.createNull());
 
-  const isBinaryString = (s: any) =>
+  const isBinaryString = (s: SchemaShape) =>
     s?.type === "string" && s?.format === "binary";
 
-  const isBinaryArray = (s: any) =>
+  const isBinaryArray = (s: SchemaShape) =>
     s?.type === "array" &&
     s?.items?.type === "string" &&
     s?.items?.format === "binary";
 
-  return function transform(schema: any): ts.TypeNode | undefined {
+  return function transform(schema: SchemaShape): ts.TypeNode | undefined {
     // string($binary) → File | File | null
     if (isBinaryString(schema)) {
       return schema.nullable

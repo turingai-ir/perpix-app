@@ -39,16 +39,13 @@ export function ReportBucketList({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle as="h2">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p
-            role="status"
-            className="py-6 text-center text-footnote text-muted-foreground"
-          >
+          <output className="block py-6 text-center text-footnote text-muted-foreground">
             در حال دریافت آمار...
-          </p>
+          </output>
         ) : rows.length === 0 ? (
           <p className="py-6 text-center text-footnote text-muted-foreground">
             داده‌ای برای نمایش موجود نیست.

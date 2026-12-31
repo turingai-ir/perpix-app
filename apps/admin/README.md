@@ -7,27 +7,45 @@ pnpm scripts:generate-api
 pnpm dev
 ```
 
-The overview at `/overview` opens after login; other URLs redirect there.
-Anonymous visitors return to `/login`. The overview checks the admin identity
-and shows period-filtered counts, daily payment activity, AI request statuses
-and recent payments from the generated API client. Login uses the same
-phone/password, cookie, CSRF and in-memory access-token session flow as
-`perpix-app`. Successful login redirects to the overview.
-No registration or password-reset UI is included.
+Run the Go core from `perpix-core-api/core-go` and point `VITE_PERPIX_API_URL`
+at it.
 
-The shared admin sidebar links to `/overview` and `/sms-test`, with a
-collapsible menu on mobile. The protected SMS test page posts to
-`/api/admin/v1/auth/sms-tests`, normalizes Iranian phone numbers, and displays
-queue acceptance separately from delivery. Sending has no automatic mutation
-retries; rate limits respect `Retry-After` before enabling another send.
+## Sign-in
+
+`/overview` opens after login; unknown URLs redirect there and anonymous visitors
+return to `/login`. Login uses the same phone/password, cookie, CSRF and
+in-memory access-token session flow as `perpix-app`. There is no registration or
+password-reset screen.
+
+## Pages
+
+| Area          | Pages                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Overview      | `/overview`: counts for a period, payment activity, AI request statuses, recent payments                            |
+| Users         | `/users`                                                                                                            |
+| Finance       | `/finance/payments`, `/finance/wallets`, `/finance/transactions`, `/finance/topup-policy`, `/finance/exchange-rate` |
+| Subscriptions | `/subscriptions`, `/subscription-plans`, `/subscription-operations`                                                 |
+| AI            | `/ai/tasks`, `/ai/gateway-requests`, `/ai/models`, `/ai/providers`, `/ai/llm-usage`                                 |
+| Studio        | `/studio/caption-presets`                                                                                           |
+| Files         | `/files`                                                                                                            |
+| Security      | `/auth/sessions`, `/auth/api-tokens`, `/auth/audit-events`                                                          |
+| Tools         | `/settings`, `/jobs`, `/sms-test`                                                                                   |
+
+`/settings` and `/jobs` are for superadmins. `/settings` configures and tests the
+connections to outside services; a Sentry change applies after the core restarts.
+`/jobs` lists queued jobs, retries or cancels them and sets how often the
+periodic ones run.
+
+The SMS test page normalizes Iranian phone numbers and shows that a message was
+queued separately from its delivery. Sending is never retried on its own.
 
 ## API workflow
 
 Set `VITE_PERPIX_API_URL` to the backend URL. `OPENAPI_URL` optionally overrides
 the admin schema URL, and `PUBLIC_OPENAPI_URL` overrides the public schema URL
-used to include authentication contracts. Generation first loads the backend
-schemas, then tries the sibling `perpix-core-api` Python environment, then an
-existing cached schema containing the login contract (with a warning).
+used to include authentication contracts. Keep the Go core running while you
+generate: when it cannot be reached, the script falls back to the switched-off
+Python core and then to a cached schema, which may both be out of date.
 
 `pnpm scripts:generate-api` filters admin/auth paths, resolves referenced schemas,
 and generates immutable types and enum maps in `src/services/api/api.ts`.
@@ -56,7 +74,8 @@ The backend must allow credentials and expose `X-CSRF-TOKEN` through CORS.
 ## Checks
 
 ```sh
-pnpm build
+pnpm typecheck
 pnpm lint
-pnpm exec tsx --test scripts/generate-api/admin-schema.test.ts scripts/generate-api/public-schema.test.ts
+pnpm exec vp test run
+pnpm build
 ```

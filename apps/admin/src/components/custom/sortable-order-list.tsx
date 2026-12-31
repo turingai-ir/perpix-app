@@ -75,6 +75,8 @@ export function SortableOrderList<T>({
         const isDragOver = overIndex === index && dragIndex !== index;
 
         return (
+          // Dragging is a shortcut for the pointer: the position select does the same from the keyboard.
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
           <li
             key={key}
             draggable={!disabled}

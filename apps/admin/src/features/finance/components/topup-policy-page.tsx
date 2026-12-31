@@ -1,5 +1,5 @@
 import { AREA_HUES } from "@/lib/area-hues";
-import { useState } from "react";
+import { useState, useId } from "react";
 import { LoaderCircleIcon, PercentIcon } from "@animateicons/react/lucide";
 
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
@@ -42,14 +42,18 @@ function Field({
 }: {
   label: string;
   hint?: string;
-  children: React.ReactNode;
+  children: (id: string) => React.ReactNode;
 }) {
+  const id = useId();
   return (
     <div className="space-y-2">
-      <label className="text-footnote font-semibold text-foreground">
+      <label
+        htmlFor={id}
+        className="text-footnote font-semibold text-foreground"
+      >
         {label}
       </label>
-      {children}
+      {children(id)}
       {hint ? (
         <p className="text-caption text-muted-foreground">{hint}</p>
       ) : null}
@@ -75,7 +79,7 @@ function PolicyForm({ initial }: { initial: TopupPolicyForm }) {
     >
       <Card>
         <CardHeader>
-          <CardTitle>
+          <CardTitle as="h2">
             {t("features.finance.topupPolicy.limitsTitle", {
               defaultValue: "سود و بازهٔ مجاز شارژ",
             })}
@@ -87,41 +91,54 @@ function PolicyForm({ initial }: { initial: TopupPolicyForm }) {
               defaultValue: "سود ما روی شارژ (٪)",
             })}
           >
-            <Input
-              dir="ltr"
-              inputMode="numeric"
-              value={form.profitPercent}
-              onChange={(e) => set({ profitPercent: e.target.value })}
-            />
+            {(id) => (
+              <Input
+                id={id}
+                dir="ltr"
+                inputMode="numeric"
+                value={form.profitPercent}
+                onChange={(e) => set({ profitPercent: e.target.value })}
+              />
+            )}
           </Field>
           <Field
             label={t("features.finance.topupPolicy.min", {
               defaultValue: "کف شارژ (میکرودلار)",
             })}
           >
-            <UsdmicroInput
-              value={form.minUsdmicro}
-              onValueChange={(v) => set({ minUsdmicro: v })}
-            />
-            <UsdmicroInputHint value={form.minUsdmicro} />
+            {(id) => (
+              <>
+                <UsdmicroInput
+                  id={id}
+                  value={form.minUsdmicro}
+                  onValueChange={(v) => set({ minUsdmicro: v })}
+                />
+                <UsdmicroInputHint value={form.minUsdmicro} />
+              </>
+            )}
           </Field>
           <Field
             label={t("features.finance.topupPolicy.max", {
               defaultValue: "سقف شارژ (میکرودلار)",
             })}
           >
-            <UsdmicroInput
-              value={form.maxUsdmicro}
-              onValueChange={(v) => set({ maxUsdmicro: v })}
-            />
-            <UsdmicroInputHint value={form.maxUsdmicro} />
+            {(id) => (
+              <>
+                <UsdmicroInput
+                  id={id}
+                  value={form.maxUsdmicro}
+                  onValueChange={(v) => set({ maxUsdmicro: v })}
+                />
+                <UsdmicroInputHint value={form.maxUsdmicro} />
+              </>
+            )}
           </Field>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>
+          <CardTitle as="h2">
             {t("features.finance.topupPolicy.tiersTitle", {
               defaultValue: "لیگ‌های تخفیف",
             })}

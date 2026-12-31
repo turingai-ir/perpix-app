@@ -189,11 +189,11 @@ export function AiModelProviderLinkDialog({
           ) : (
             <>
               <div>
-                <label className="mb-1 block text-footnote font-semibold text-foreground">
+                <span className="mb-1 block text-footnote font-semibold text-foreground">
                   {t("features.ai.models.workflowModes", {
                     defaultValue: "حالت‌های Workflow",
                   })}
-                </label>
+                </span>
                 {editedServedModes.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {editedServedModes.map((mode) => {

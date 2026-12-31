@@ -297,12 +297,16 @@ function AiProviderFormContent({
         </div>
 
         <div>
-          <label className="mb-1 block text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="ai-provider-form-1"
+            className="mb-1 block text-footnote font-semibold text-foreground"
+          >
             {t("features.ai.providers.displayName", {
               defaultValue: "نام نمایشی",
             })}
           </label>
           <Input
+            id="ai-provider-form-1"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="OpenAI Main Gateway"
@@ -311,12 +315,16 @@ function AiProviderFormContent({
       </div>
 
       <div>
-        <label className="mb-1 block text-footnote font-semibold text-foreground">
+        <label
+          htmlFor="ai-provider-form-2"
+          className="mb-1 block text-footnote font-semibold text-foreground"
+        >
           {t("features.ai.providers.baseApiUrl", {
             defaultValue: "آدرس Base API URL (اختیاری)",
           })}
         </label>
         <Input
+          id="ai-provider-form-2"
           value={baseApiUrl}
           onChange={(e) => setBaseApiUrl(e.target.value)}
           placeholder="https://api.openai.com/v1"
@@ -325,7 +333,7 @@ function AiProviderFormContent({
       </div>
 
       <div className="space-y-2">
-        <label className="block text-footnote font-semibold text-foreground">
+        <span className="block text-footnote font-semibold text-foreground">
           {multiKey
             ? t("features.ai.providers.apiKeys", {
                 defaultValue: "کلیدهای دسترسی (API Key)",
@@ -333,7 +341,7 @@ function AiProviderFormContent({
             : t("features.ai.providers.apiKey", {
                 defaultValue: "کلید دسترسی (API Key)",
               })}
-        </label>
+        </span>
         <p className="text-caption leading-5 text-muted-foreground">
           {multiKey
             ? "کلیدها به ترتیب همین فهرست امتحان می‌شوند. اگر ارائه‌دهنده کلیدی را به‌خاطر موجودی یا اعتبار رد کند، درخواست به کلید بعدی می‌رود. مقدار کلیدهای ثبت‌شده نمایش داده نمی‌شود؛ برای حفظ مقدار، خالی بگذارید."
@@ -447,12 +455,16 @@ function AiProviderFormContent({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="ai-provider-form-3"
+            className="mb-1 block text-footnote font-semibold text-foreground"
+          >
             {t("features.ai.providers.rateLimit", {
               defaultValue: "سقف درخواست در دقیقه (Rate Limit)",
             })}
           </label>
           <Input
+            id="ai-provider-form-3"
             type="number"
             value={rateLimitPerMin}
             onChange={(e) => setRateLimitPerMin(e.target.value)}
@@ -462,12 +474,16 @@ function AiProviderFormContent({
         </div>
 
         <div>
-          <label className="mb-1 block text-footnote font-semibold text-foreground">
+          <label
+            htmlFor="ai-provider-form-4"
+            className="mb-1 block text-footnote font-semibold text-foreground"
+          >
             {t("features.ai.providers.costMicro", {
               defaultValue: "ارزش هر واحد به میکرودلار (usdmicro)",
             })}
           </label>
           <Input
+            id="ai-provider-form-4"
             type="number"
             value={costToUsdmicro}
             onChange={(e) => setCostToUsdmicro(e.target.value)}

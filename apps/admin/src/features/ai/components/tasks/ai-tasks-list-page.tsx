@@ -12,7 +12,7 @@ import {
   ChartNoAxesColumnIcon,
   ListFilterIcon,
   FileTextIcon,
-  ImageIcon as ImageIcon,
+  ImageIcon,
   MusicIcon,
   VideoIcon,
 } from "@animateicons/react/lucide";

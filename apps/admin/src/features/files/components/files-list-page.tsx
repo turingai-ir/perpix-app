@@ -5,7 +5,7 @@ import { ActiveEntityFilterBanner } from "@/components/custom/entity-link";
 import { APP_ROUTES_KEY } from "@/router/routes";
 import {
   FileTextIcon,
-  ImageIcon as ImageIcon,
+  ImageIcon,
   MusicIcon,
   VideoIcon,
   FileIcon,
