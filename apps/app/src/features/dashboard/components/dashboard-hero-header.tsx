@@ -1,0 +1,131 @@
+import type { FC } from "react";
+import { Link as RouterLink } from "react-router";
+
+import { Button } from "@perpix/ui/components/button";
+import { Skeleton } from "@perpix/ui/components/skeleton";
+import { Typography } from "@perpix/ui/components/typography";
+import { APP_ROUTES_KEY } from "@/app/router/routes";
+import { PlanBadges, usePricingFeature } from "@/features/pricing";
+import type {
+  SchemaTask,
+  SchemaListAnswerBody2,
+  SchemaWalletAnswerBody,
+  SchemaProfileBody,
+  SchemaSubscriptionBody,
+} from "@/shared/api";
+import { useAppTranslate } from "@/shared/hooks";
+import { APP_I18_KEYS } from "@/shared/i18n";
+import { resolveSmartTitleKey } from "../model/dashboard-hero-copy";
+
+const getRemainingDays = (expiresAt?: string | null): number | null => {
+  if (!expiresAt) return null;
+  const diffMs = new Date(expiresAt).getTime() - Date.now();
+  if (Number.isNaN(diffMs) || diffMs <= 0) return null;
+  return Math.ceil(diffMs / 86_400_000);
+};
+
+interface DashboardHeroHeaderProps {
+  user?: SchemaProfileBody;
+  wallet?: SchemaWalletAnswerBody;
+  subscription?: SchemaSubscriptionBody;
+  captionSubscription?: SchemaSubscriptionBody;
+  tasks: readonly SchemaTask[];
+  files: readonly SchemaListAnswerBody2["files"][number][];
+  isOnline: boolean;
+  isUserLoading: boolean;
+  isWalletLoading: boolean;
+  isWorking: boolean;
+}
+
+export const DashboardHeroHeader: FC<DashboardHeroHeaderProps> = ({
+  user,
+  wallet,
+  subscription,
+  captionSubscription,
+  tasks,
+  files,
+  isOnline,
+  isUserLoading,
+  isWalletLoading,
+  isWorking,
+}) => {
+  const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const { openPricingFeature } = usePricingFeature();
+
+  const rawName = user?.name?.trim() ?? "";
+  const firstName = rawName.split(/\s+/)[0] || "";
+  const hasName = firstName.length > 0;
+  const displayName = hasName
+    ? firstName
+    : t("pages.root.dashboard.welcome.defaultName");
+
+  const isPaidPlan = Boolean(subscription && !subscription.plan.is_default);
+  const hasCaptionPlan = Boolean(
+    captionSubscription && !captionSubscription.plan.is_default,
+  );
+  const balanceUsdmicro = wallet?.balance_usdmicro ?? 0;
+  const daysRemaining = isPaidPlan
+    ? getRemainingDays(subscription?.expires_at)
+    : null;
+  const isExpiringSoon = daysRemaining !== null && daysRemaining <= 5;
+
+  const titleKey = resolveSmartTitleKey({
+    isOnline,
+    isWorking,
+    isPaidPlan,
+    hasCaptionPlan,
+    isWalletLoading,
+    balanceUsdmicro,
+    daysRemaining,
+    tasks,
+    files,
+    captionSubscription,
+  });
+
+  return (
+    <header className="flex flex-col gap-1 px-1">
+      <div className="flex flex-wrap items-center gap-2">
+        {isUserLoading ? (
+          <Skeleton className="h-7 w-36 rounded-control" />
+        ) : (
+          <Typography variant="title-1" render={<h1 />}>
+            {t("pages.root.dashboard.welcome.greeting", {
+              name: displayName,
+            })}
+          </Typography>
+        )}
+
+        <PlanBadges />
+
+        {!isUserLoading && !hasName && (
+          <RouterLink
+            to={APP_ROUTES_KEY.profile.settings.path}
+            prefetch="intent"
+            viewTransition
+            className="inline-flex min-h-touch pressable items-center rounded-control px-1 text-caption font-medium text-primary focus-ring hover-capable:hover:underline"
+          >
+            {t("pages.root.dashboard.welcome.completeName")}
+          </RouterLink>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Typography variant="subhead" tone="muted">
+          {t(`pages.root.dashboard.welcome.smartTitle.${titleKey}`, {
+            days: daysRemaining ?? 0,
+          })}
+        </Typography>
+        {isPaidPlan && isExpiringSoon && (
+          <Button
+            type="button"
+            variant="plain"
+            size="sm"
+            onClick={() => openPricingFeature()}
+          >
+            {t("pages.root.dashboard.welcome.renewCta")}
+          </Button>
+        )}
+      </div>
+    </header>
+  );
+};

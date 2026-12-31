@@ -1,0 +1,50 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  perpix-admin-panel:
+    image: perpix-admin-panel:latest
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      args:
+        PNPM_VERSION: ${PNPM_VERSION:-11.4.0}
+        PACKAGE_REGISTRY: ${PACKAGE_REGISTRY:-https://registry.npmjs.org}
+        VITE_PERPIX_API_URL: ${VITE_PERPIX_API_URL}
+        VITE_OBJECT_STORAGE_PUBLIC_ENDPOINT: ${VITE_OBJECT_STORAGE_PUBLIC_ENDPOINT}
+        VITE_APP_FONT_BASE_URL: ${VITE_APP_FONT_BASE_URL:-/fonts}
+        VITE_PERPIX_ADMIN_URL: ${VITE_PERPIX_ADMIN_URL:-}
+        VITE_PERPIX_APP_URL: ${VITE_PERPIX_APP_URL:-}
+        VITE_PERPIX_MAIN_URL: ${VITE_PERPIX_MAIN_URL:-https://perpixai.ir}
+        VITE_ADMIN_SENTRY_DSN: ${VITE_ADMIN_SENTRY_DSN:-}
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/cache/nginx:size=16m,mode=755,uid=101,gid=101
+      - /var/run:size=4m,mode=755,uid=101,gid=101
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 128m
+    cpus: "0.20"
+    healthcheck:
+      test:
+        ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz | grep -q ok"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging: *default-logging
+    restart: unless-stopped
+    pull_policy: build
+    networks:
+      - perpix
+
+networks:
+  perpix:
+    external: true

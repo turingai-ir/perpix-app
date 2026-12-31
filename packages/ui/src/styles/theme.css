@@ -1,0 +1,920 @@
+/* Maps tokens to Tailwind utilities (@theme) and shared variants. */
+@custom-variant hover-capable (@media (hover: hover) and (pointer: fine));
+/*
+ * A phone on its side: wide enough for tablet breakpoints, but with room for one bar only. `html` makes it win
+ * over `sm:`/`md:`, which match there too.
+ */
+@custom-variant short {
+  @media (max-height: 30rem) and (orientation: landscape) {
+    html & {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-selection: var(--selection);
+  --color-selection-foreground: var(--selection-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-magenta-brand: var(--magenta-brand);
+  --color-violet-brand: var(--violet-brand);
+  --color-blue-brand: var(--blue-brand);
+  --color-cyan-brand: var(--cyan-brand);
+  --color-accent-violet: var(--accent-violet);
+  --color-accent-pink: var(--accent-pink);
+  --color-accent-gold: var(--accent-gold);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-sky: var(--accent-sky);
+  --color-plan: var(--plan-accent);
+  --color-plan-soft: var(--plan-accent-soft);
+  --color-plan-ring: var(--plan-ring);
+  --color-plan-crown: var(--plan-crown);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-rose: var(--accent-rose);
+  --color-accent-emerald: var(--accent-emerald);
+  --color-accent-teal: var(--accent-teal);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-review: var(--review);
+  --color-review-foreground: var(--review-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-on-accent: var(--on-accent);
+  --color-image-accent: var(--image-accent);
+  --color-video-accent: var(--video-accent);
+  --color-night: var(--night);
+  --color-night-foreground: var(--night-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-glass-edge-light: var(--glass-edge-light);
+  --color-glass-border: var(--glass-border);
+  --color-glass-highlight: var(--glass-highlight);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-heading: var(--font-sans);
+  --font-sans: "Dastkhat", sans-serif;
+  --radius-2xl: calc(var(--radius) + 0.75rem);
+  --radius-3xl: calc(var(--radius) + 1.25rem);
+  --radius-4xl: calc(var(--radius) + 1.75rem);
+  --animate-blink-cursor: blink-cursor 1.2s step-end infinite;
+  @keyframes blink-cursor {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+  --animate-indeterminate-progress: indeterminate-progress 1.6s ease-in-out
+    infinite;
+  @keyframes indeterminate-progress {
+    0% {
+      transform: translateX(calc(var(--motion-dir) * -40%)) scaleX(0.4);
+    }
+    50% {
+      transform: translateX(calc(var(--motion-dir) * 25%)) scaleX(0.6);
+    }
+    100% {
+      transform: translateX(calc(var(--motion-dir) * 100%)) scaleX(0.4);
+    }
+  }
+  --animate-shimmer: shimmer 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  @keyframes shimmer {
+    0% {
+      transform: translateX(calc(var(--motion-dir) * -100%));
+    }
+    100% {
+      transform: translateX(calc(var(--motion-dir) * 100%));
+    }
+  }
+}
+
+/*
+ * Type roles (Apple HIG names, density-adapted). Utilities: text-large-title … text-caption.
+ * Size, line-height and tracking belong to the role; weight stays a `font-*` class.
+ * Mirrored in `extendTailwindMerge` (shared/lib/utils.ts): keep both lists in sync.
+ */
+@theme {
+  --text-large-title: 2.125rem;
+  --text-large-title--line-height: 1.2;
+  --text-large-title--letter-spacing: -0.02em;
+  --text-title-1: 1.75rem;
+  --text-title-1--line-height: 1.25;
+  --text-title-1--letter-spacing: -0.015em;
+  --text-title-2: 1.375rem;
+  --text-title-2--line-height: 1.3;
+  --text-title-2--letter-spacing: -0.01em;
+  --text-title-3: 1.125rem;
+  --text-title-3--line-height: 1.4;
+  --text-title-3--letter-spacing: -0.005em;
+  --text-headline: 0.9375rem;
+  --text-headline--line-height: 1.4;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.5;
+  --text-subhead: 0.8125rem;
+  --text-subhead--line-height: 1.45;
+  --text-footnote: 0.75rem;
+  --text-footnote--line-height: 1.4;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1.35;
+}
+
+/* On phones the smallest role goes up a step: 11px Persian is hard to read at arm's length. */
+@media (pointer: coarse) {
+  :root {
+    --text-caption: 0.75rem;
+  }
+}
+
+/*
+ * Role aliases for shape, elevation and spacing: pick the role, not the step.
+ * Radius: control (button, input), card (tile, popover), overlay (dialog, sheet).
+ * Elevation: raised (floating chrome), overlay (popover, menu), modal (dialog, sheet, toast).
+ * Highlight: inset-shadow-highlight-sm|highlight|highlight-lg, the lit top edge of glass; combine with a shadow-* level.
+ * Spacing: inset-* = padding inside a surface; group/block/section = gap between siblings.
+ */
+@theme inline {
+  --radius-control: var(--radius-lg);
+  --radius-card: var(--radius-xl);
+  --radius-overlay: var(--radius-2xl);
+  /* Glass panels (dialog, sheet): one step rounder than cards; moderate for B2C and B2B alike. */
+  /* 28px: with 16px padding the controls inside are concentric with the panel (28 - 16 = 12). */
+  --radius-panel: calc(var(--radius) + 1rem);
+
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-modal: var(--elevation-modal);
+
+  --inset-shadow-highlight-sm: var(--highlight-sm);
+  --inset-shadow-highlight: var(--highlight);
+  --inset-shadow-highlight-lg: var(--highlight-lg);
+
+  /*
+   * Size grid. The base is 1rem (the browser's 16px root, which the kit never overrides); the unit is a quarter
+   * of it (4px). Width, height, padding, margin, gap, inset and size are whole multiples of the unit (p-4 = 1
+   * base, h-10 = 2.5 bases), with no fractional steps (p-1.5) and no px. Arbitrary values stay multiples of
+   * 0.25rem; only hairlines (borders, rings, 1-2px) may be finer. components-audit.test.mjs enforces this.
+   */
+  --spacing: 0.25rem;
+  /*
+   * Touch targets are deliberately compact (the studio is a dense tool): touch = 10 units (40px, the desktop
+   * default control) and touch-lg = 12 units (48px, the desktop large control). That clears WCAG 2.2 AA (24px)
+   * but is below Apple's 44px advice for the default size; a decision of the product owner, see perpix-ui-kit.
+   */
+  --spacing-touch: 2.5rem;
+  --spacing-touch-lg: 3rem;
+  --spacing-inset-sm: 0.75rem;
+  --spacing-inset: 1rem;
+  --spacing-inset-lg: 1.5rem;
+  --spacing-group: 0.5rem;
+  --spacing-block: 1rem;
+  --spacing-section: 1.5rem;
+}
+
+/* Glass surface tokens and accessibility variants shared by page layouts. */
+@custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
+
+/*
+ * Liquid Glass is the language of the whole app. Floating chrome (top bar, tab bar, menu, popover,
+ * dialog, sheet, toast) uses `glass`; content (cards, rows, tiles, chips) uses `glass-flat`, the
+ * same look without backdrop filter, sitting directly on the Backdrop. Never nest glass in glass,
+ * and keep at most ~3 blurred layers on screen. Dense data (tables, form fields) stays solid.
+ * glass = blurred backdrop; glass-flat = same look without backdrop filter (also used over
+ * playing video or a canvas being dragged). Both fall back to a solid surface for
+ * reduced transparency, increased contrast and forced colours. A `data-canvas-busy` ancestor turns
+ * every glass layer flat while the studio plays, scrubs or drags.
+ */
+@utility border-glass-edge-light {
+  border-color: var(--glass-edge-light);
+  /* A white hairline disappears on white. */
+  @media (prefers-contrast: more) {
+    border-color: var(--foreground);
+  }
+}
+
+@utility glass-flat {
+  background-color: var(--liquid-fill-flat);
+  border: 1px solid var(--material-edge);
+  box-shadow: var(--glass-flat-shadow);
+  color: var(--foreground);
+  /* Secondary text on translucent glass sits closer to the foreground so it keeps 4.5:1 over
+     saturated backdrops. */
+  --muted-foreground: color-mix(in oklch, var(--foreground) 80%, transparent);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--card);
+  }
+  @media (prefers-contrast: more) {
+    background-color: var(--card);
+    border-color: var(--foreground);
+  }
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}
+@utility glass {
+  @apply glass-flat;
+  border-color: var(--glass-edge-light);
+  box-shadow: var(--glass-shine), var(--glass-rim), var(--glass-shadow);
+  /* A pressed pane catches the light. Instant, so nothing is animated. */
+  &:where(button, a):active {
+    filter: brightness(1.08);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: var(--liquid-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  }
+  @media (prefers-reduced-transparency: reduce),
+    (prefers-contrast: more),
+    (forced-colors: active) {
+    background-color: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (prefers-contrast: more) {
+    border-color: var(--foreground);
+  }
+  @media (forced-colors: active) {
+    background-color: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  /* Busy canvas or the lite visual tier (`<html data-fx>`, set by the app): no blur layer at all. */
+  [data-canvas-busy] &,
+  [data-fx="lite"] & {
+    background-color: var(--glass-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* No glass on glass: inside a glass surface or a card this is a plain fill. Tinted and brand keep their colour. */
+  :where(
+      [data-slot="card"],
+      [data-slot="alert"],
+      [data-slot="sheet-content"],
+      [data-slot="dialog-content"]:not([data-variant="bare"]),
+      [data-slot="alert-dialog-content"],
+      [data-slot="popover-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="select-content"],
+      [data-slot="toolbar"]:not([data-variant="plain"]),
+      [data-slot="bottom-navigation"],
+      [data-glass]
+    )
+    & {
+    /* The no-blur rule above is stronger and reads this, so the plain fill holds there too. */
+    --glass-surface: var(--glass-nested-fill);
+    background-color: var(--glass-nested-fill);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* The glass of a large surface over the page (sheet, dialog, menu): frostier, with more blur. */
+@utility glass-thick {
+  @apply glass;
+  --liquid-fill: var(--liquid-fill-thick);
+  --glass-surface: var(--glass-surface-strong);
+  --glass-blur: var(--glass-blur-thick);
+  /* Coloured text on a see-through surface needs the darker step to keep 4.5:1. */
+  --primary: var(--primary-strong);
+}
+/* Clear glass, only over photos and video, with bold light content. No blur, so video stays cheap. */
+@utility glass-clear {
+  background-color: var(--liquid-clear);
+  border: 1px solid oklch(1 0 0 / 14%);
+  color: var(--night-foreground);
+  --muted-foreground: color-mix(
+    in oklch,
+    var(--night-foreground) 80%,
+    transparent
+  );
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background-color: var(--night);
+  }
+  @media (forced-colors: active) {
+    background-color: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}
+/*
+ * On, chosen, current: a soft fill, the primary colour and a 2px inner ring. The ring keeps 3:1 against
+ * the surface and does not rely on colour alone. Tint (a solid fill) stays for the primary action.
+ */
+/*
+ * A hue says which part of the product something belongs to. `hue-<name>` only sets `--hue`, `--hue-ink`, `--hue-soft`,
+ * `--hue-edge` and `--hue-wash` for what is inside it; components with a `hue` prop paint with them.
+ */
+@utility hue-base {
+  --hue-soft: color-mix(
+    in oklch,
+    var(--hue-fill) var(--hue-soft-share),
+    transparent
+  );
+  --hue-edge: color-mix(
+    in oklch,
+    var(--hue-fill) var(--hue-edge-share),
+    transparent
+  );
+  --hue-wash: color-mix(
+    in oklch,
+    var(--hue-fill) var(--hue-wash-share),
+    transparent
+  );
+}
+@utility hue-violet {
+  --hue: var(--hue-violet);
+  --hue-ink: var(--hue-violet-ink);
+  --hue-fill: var(--hue-violet-fill);
+  @apply hue-base;
+}
+@utility hue-magenta {
+  --hue: var(--hue-magenta);
+  --hue-ink: var(--hue-magenta-ink);
+  --hue-fill: var(--hue-magenta-fill);
+  @apply hue-base;
+}
+@utility hue-cyan {
+  --hue: var(--hue-cyan);
+  --hue-ink: var(--hue-cyan-ink);
+  --hue-fill: var(--hue-cyan-fill);
+  @apply hue-base;
+}
+@utility hue-green {
+  --hue: var(--hue-green);
+  --hue-ink: var(--hue-green-ink);
+  --hue-fill: var(--hue-green-fill);
+  @apply hue-base;
+}
+@utility hue-amber {
+  --hue: var(--hue-amber);
+  --hue-ink: var(--hue-amber-ink);
+  --hue-fill: var(--hue-amber-fill);
+  @apply hue-base;
+}
+/* A breath of the hue from the corner where reading starts. Paint only, no blur: fine in long lists. */
+@utility hue-wash {
+  background-image: radial-gradient(
+    110% 130% at calc(50% - var(--motion-dir, 1) * 50%) 0%,
+    var(--hue-wash),
+    transparent 70%
+  );
+
+  @media (prefers-contrast: more) {
+    background-image: none;
+  }
+}
+@utility selected-state {
+  background-color: color-mix(in oklch, var(--primary) 16%, transparent);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
+  color: var(--primary);
+
+  @media (forced-colors: active) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+/* Content under a floating bar fades into the page. A gradient, not a blur. */
+@utility scroll-edge-top {
+  pointer-events: none;
+  background-image: linear-gradient(
+    to bottom,
+    var(--background),
+    color-mix(in oklch, var(--background) 82%, transparent) 55%,
+    transparent
+  );
+}
+@utility scroll-edge-bottom {
+  pointer-events: none;
+  background-image: linear-gradient(
+    to top,
+    var(--background),
+    color-mix(in oklch, var(--background) 82%, transparent) 55%,
+    transparent
+  );
+}
+/* Tinted glass for the primary action; glass-tint-{colour} swaps the tint (e.g. destructive). */
+@utility glass-tinted {
+  @apply glass;
+  color: var(--liquid-tint-foreground);
+  border-color: var(--glass-tint-border, oklch(1 0 0 / 22%));
+  box-shadow:
+    var(--glass-tint-shine, inset 0 1px 0 oklch(1 0 0 / 28%)),
+    var(--glass-shadow);
+  background-color: var(--glass-tint, var(--liquid-tint));
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: color-mix(
+      in srgb,
+      var(--glass-tint, var(--liquid-tint)) 92%,
+      transparent
+    );
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background-color: var(--glass-tint, var(--liquid-tint));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-canvas-busy] &,
+  [data-fx="lite"] & {
+    background-color: var(--glass-tint, var(--liquid-tint));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (forced-colors: active) {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+    box-shadow: none;
+  }
+}
+@utility glass-tint-* {
+  --glass-tint: --value(--color-*);
+}
+/* Brand gradient hero glass with specular top sheen */
+@utility glass-brand {
+  @apply glass;
+  background-image: var(--plan-cta-gradient, var(--brand-gradient));
+  color: var(--night-foreground);
+  border-color: var(--glass-brand-border, oklch(1 0 0 / 26%));
+  box-shadow:
+    var(--glass-brand-shine, inset 0 1px 0 oklch(1 0 0 / 30%)),
+    var(--glass-shadow);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: transparent;
+  }
+  @media (forced-colors: active) {
+    background: Highlight;
+    color: HighlightText;
+    border-color: HighlightText;
+  }
+}
+/* Crisp crystal outline glass for secondary actions */
+@utility glass-outline {
+  @apply glass-flat;
+  background-color: transparent;
+  border: 1px solid var(--outline-edge);
+  box-shadow: none;
+  color: var(--foreground);
+  &:hover {
+    background-color: var(--glass-nested-fill);
+  }
+}
+/* A quiet fill for secondary controls. Content material, so no blur. */
+@utility glass-subtle {
+  background-color: var(--glass-subtle-fill);
+  border: 1px solid var(--glass-subtle-border, oklch(1 0 0 / 10%));
+  box-shadow: var(--glass-subtle-shine, inset 0 1px 0 oklch(1 0 0 / 12%));
+  color: var(--foreground);
+  &:hover {
+    background-color: var(--glass-subtle-hover);
+  }
+}
+/* Dimming layer behind modal glass (dialog, sheet). */
+@utility glass-scrim {
+  background-color: var(--liquid-scrim);
+}
+
+/* The ring around a subscriber's avatar; nothing for everyone else. */
+@utility plan-ring {
+  [data-plan-tier="active"] &,
+  [data-plan-tier="top"] & {
+    outline: 2px solid var(--plan-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* A still, colourful field for glass to refract; content stays solid on top of it. */
+@utility backdrop-mesh {
+  background:
+    radial-gradient(
+      ellipse 60% 40% at 80% 0%,
+      var(--backdrop-mesh-1),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 10% 20%,
+      var(--backdrop-mesh-3),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 55% at 85% 85%,
+      var(--backdrop-mesh-2),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 40% at 20% 75%,
+      var(--backdrop-mesh-4),
+      transparent 65%
+    ),
+    var(--background);
+}
+
+/*
+ * Overlay motion for Base UI popups (CSS transitions on data-starting-style / data-ending-style; no JS).
+ * motion-fade: backdrops. motion-pop: menu, popover, tooltip, dialog (scales from the anchor via
+ * Base UI's --transform-origin). motion-sheet: slides from its data-side with the spring curve.
+ * Exits are shorter and accelerate. Reduced motion keeps a short fade so state change stays visible.
+ */
+@utility motion-fade {
+  transition: opacity var(--duration-enter) var(--ease-enter);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+  &[data-ending-style] {
+    transition-duration: var(--duration-exit);
+    transition-timing-function: var(--ease-exit);
+  }
+}
+@utility motion-pop {
+  transform-origin: var(--transform-origin, center);
+  transition:
+    opacity var(--duration-enter) var(--ease-enter),
+    transform var(--duration-enter) var(--ease-enter);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  &[data-ending-style] {
+    transition-duration: var(--duration-exit);
+    transition-timing-function: var(--ease-exit);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+    }
+  }
+}
+@utility motion-sheet {
+  /* The extra 1rem takes an inset sheet fully off the screen. */
+  --sheet-from: translateY(calc(100% + 1rem));
+  /* `translate` carries the finger offset while dragging (useSheetDrag); `transform` the enter/exit. */
+  transition:
+    transform var(--duration-sheet) var(--ease-spring),
+    translate var(--duration-sheet) var(--ease-spring);
+  &[data-dragging] {
+    transition: none;
+  }
+  &[data-side="top"] {
+    --sheet-from: translateY(-100%);
+  }
+  &[data-side="inline-end"] {
+    --sheet-from: translateX(100%);
+  }
+  &[data-side="inline-start"] {
+    --sheet-from: translateX(-100%);
+  }
+  &:dir(rtl)[data-side="inline-end"] {
+    --sheet-from: translateX(-100%);
+  }
+  &:dir(rtl)[data-side="inline-start"] {
+    --sheet-from: translateX(100%);
+  }
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: var(--sheet-from);
+  }
+  &[data-ending-style] {
+    transition-duration: var(--duration-exit);
+    transition-timing-function: var(--ease-exit);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--duration-exit) linear;
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+      opacity: 0;
+    }
+  }
+}
+
+/* Focus ring: an outline (not a box-shadow) so it survives forced-colours mode. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* The same ring drawn inside, for full-width rows in a container that clips (lists, accordions). */
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+/* Tap feedback for buttons and tappable rows: a short press-in, no bounce; off for reduced motion. */
+@utility pressable {
+  transition: transform var(--duration-tap) var(--ease-enter);
+  &:active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+@theme inline {
+  --color-glass: color-mix(in srgb, var(--card) 76%, transparent);
+  --color-glass-strong: color-mix(in srgb, var(--card) 88%, transparent);
+  --color-glass-edge: color-mix(in srgb, var(--foreground) 13%, transparent);
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Easing roles: enter decelerates, exit accelerates, spring settles with a ~3% overshoot
+     (sheets, drawers). linear() is ignored by old engines, which keep the cubic fallback. */
+  --ease-enter: var(--ease-out-quint);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: var(--spring-curve, var(--ease-out-quint));
+  --animate-card-arrival: card-arrival 260ms var(--ease-out-quint) both;
+  /* A halo that opens once behind a new plan's crown and stays, faintly. */
+  --animate-plan-halo: plan-halo 900ms var(--ease-out-quint) both;
+
+  @keyframes plan-halo {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.6;
+      transform: none;
+    }
+  }
+
+  @keyframes card-arrival {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@theme inline {
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-rise: rise 320ms var(--ease-out-quint) backwards;
+  --animate-message-arrival: message-arrival 500ms cubic-bezier(0.16, 1, 0.3, 1)
+    both;
+  --animate-intro-enter: intro-enter 380ms var(--ease-out-quint) both;
+  --animate-portal-enter: portal-enter 360ms var(--ease-out-quint) both;
+  --animate-drift: drift 900ms var(--ease-out-quint) both;
+  --animate-reveal: reveal 280ms ease-out both;
+  /* The mark of a model owner, once per hover or choice. */
+  --animate-mark-turn: mark-turn 700ms var(--ease-out-quint);
+  --animate-mark-sway: mark-sway 600ms ease-in-out;
+  --animate-mark-pop: mark-pop 360ms var(--ease-out-quint);
+
+  @keyframes mark-turn {
+    from {
+      transform: rotate(-180deg);
+    }
+  }
+
+  @keyframes mark-sway {
+    30% {
+      transform: rotate(-10deg) translateY(-1px);
+    }
+    70% {
+      transform: rotate(7deg);
+    }
+  }
+
+  @keyframes mark-pop {
+    40% {
+      transform: scale(1.16);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes message-arrival {
+    from {
+      opacity: 0;
+      transform: translateY(0.65rem);
+    }
+  }
+
+  @keyframes intro-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes portal-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.98);
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translate3d(-8%, -5%, 0) scale(0.95);
+    }
+    to {
+      transform: translate3d(10%, 8%, 0) scale(1.08);
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring-curve: linear(
+      0,
+      0.04 1.6%,
+      0.17 3.8%,
+      0.39 7%,
+      0.66 11.2%,
+      0.86 15.6%,
+      0.97 20.4%,
+      1.02 25.6%,
+      1.03 30.8%,
+      1.02 38%,
+      1.005 50%,
+      1
+    );
+  }
+}
+
+/*
+ * Page transitions (View Transitions API; React Router `viewTransition`, or startViewTransition()).
+ * Keep persistent shell chrome (`root`, `app-sidebar`, `app-bottom-nav`) stationary so only
+ * `page-content` fades and rises during route changes.
+ */
+::view-transition-group(root),
+::view-transition-group(app-sidebar),
+::view-transition-group(app-bottom-nav),
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-new(app-sidebar),
+::view-transition-new(app-bottom-nav) {
+  animation: none;
+}
+::view-transition-old(app-sidebar),
+::view-transition-old(app-bottom-nav) {
+  display: none;
+}
+::view-transition-old(page-content) {
+  animation: var(--duration-exit) var(--ease-exit) both vt-fade-out;
+}
+::view-transition-new(page-content) {
+  animation: var(--duration-page) var(--ease-enter) both vt-fade-in;
+}
+::view-transition-group(page-content) {
+  animation-duration: var(--duration-page);
+  animation-timing-function: var(--ease-enter);
+}
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(page-content),
+  ::view-transition-old(page-content),
+  ::view-transition-new(page-content) {
+    animation-duration: var(--duration-exit);
+  }
+  ::view-transition-new(page-content) {
+    animation-name: vt-fade-in-flat;
+  }
+}
+@keyframes vt-fade-in-flat {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Lite tier: decorative looping art (CSS-module scenes, orbits, floats) stops after one pass so a
+ * weak phone is not repainting idle scenes. Functional loops (spinners, cursor, progress) are kept;
+ * opt another loop out with `data-keep-motion`.
+ */
+[data-fx="lite"]
+  *:not(
+    .animate-spin,
+    .animate-blink-cursor,
+    [role="progressbar"],
+    [role="progressbar"] *,
+    [data-keep-motion],
+    [data-keep-motion] *
+  ),
+[data-fx="lite"]
+  *:not(
+    .animate-spin,
+    .animate-blink-cursor,
+    [role="progressbar"],
+    [role="progressbar"] *,
+    [data-keep-motion],
+    [data-keep-motion] *
+  )::before,
+[data-fx="lite"]
+  *:not(
+    .animate-spin,
+    .animate-blink-cursor,
+    [role="progressbar"],
+    [role="progressbar"] *,
+    [data-keep-motion],
+    [data-keep-motion] *
+  )::after {
+  animation-iteration-count: 1 !important;
+}
+
+/* Direction sign for transform-based motion (transforms have no logical axes). */
+:root {
+  --motion-dir: 1;
+}
+[dir="rtl"] {
+  --motion-dir: -1;
+}

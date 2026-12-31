@@ -1,0 +1,98 @@
+<!doctype html>
+<html dir="rtl" lang="fa" class="dark" style="background: #08090d">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="PerPix" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta
+      name="theme-color"
+      content="#08090d"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content="#f5f6fb"
+      media="(prefers-color-scheme: light)"
+    />
+    <script>
+      // The saved theme, before the first paint (same key and shape as `globalAtom`).
+      try {
+        var saved = JSON.parse(localStorage.getItem("global-state") || "{}").theme;
+        var resolved =
+          saved === "light" ||
+          ((!saved || saved === "system") &&
+            !window.matchMedia("(prefers-color-scheme: dark)").matches)
+            ? "light"
+            : "dark";
+        if (saved === "obsidian") {
+          document.documentElement.dataset.surface = saved;
+        }
+        // The plan's colours as last seen (shared/lib/plan-look); the app corrects them once it has asked.
+        var look = JSON.parse(localStorage.getItem("perpix:plan-look") || "null");
+        if (look) {
+          document.documentElement.dataset.planKind = look.kind;
+          document.documentElement.dataset.planTier = look.tier;
+        }
+        var color = resolved === "light" ? "#f5f6fb" : "#08090d";
+        document.documentElement.style.colorScheme = resolved;
+        if (resolved === "light") {
+          document.documentElement.classList.replace("dark", "light");
+          document.documentElement.style.background = color;
+        }
+        var themeMetas = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < themeMetas.length; i++) {
+          themeMetas[i].setAttribute("content", color);
+        }
+        var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (schemeMeta) schemeMeta.setAttribute("content", resolved);
+      } catch {}
+    </script>
+    <meta
+      name="description"
+      content="با پرپیکس ایده‌ات رو به عکس یا ویدیو تبدیل کن، زیرنویس فارسی خودکار بساز و با API به مدل‌های زبانی وصل شو."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:site_name" content="PerPix" />
+    <meta
+      property="og:title"
+      content="PerPix — استودیوی هوش مصنوعی، زیرنویس فارسی و API"
+    />
+    <meta
+      property="og:description"
+      content="با پرپیکس ایده‌ات رو به عکس یا ویدیو تبدیل کن، زیرنویس فارسی خودکار بساز و با API به مدل‌های زبانی وصل شو."
+    />
+    <meta property="og:image" content="/android-chrome-512x512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="PerPix — استودیوی هوش مصنوعی، زیرنویس فارسی و API"
+    />
+    <meta
+      name="twitter:description"
+      content="با پرپیکس ایده‌ات رو به عکس یا ویدیو تبدیل کن، زیرنویس فارسی خودکار بساز و با API به مدل‌های زبانی وصل شو."
+    />
+    <meta name="twitter:image" content="/android-chrome-512x512.png" />
+    <title>PerPix</title>
+  </head>
+  <body>
+    <div id="root" translate="no"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,158 @@
+import type { FC } from "react";
+import {
+  ChevronsUpDownIcon,
+  CrownIcon,
+  LogOutIcon,
+  UserRoundIcon,
+} from "@animateicons/react/lucide";
+import AppLayoutSidebarUserAvatar from "./user-avatar";
+import { IconTile } from "./sidebar-parts";
+
+import { Badge } from "@perpix/ui/components/badge";
+import { Button } from "@perpix/ui/components/button";
+import { Skeleton } from "@perpix/ui/components/skeleton";
+import { cn } from "@perpix/ui/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@perpix/ui/components/dropdown-menu";
+import { isStoreBuild } from "@/shared/lib/app-store";
+import { useSidebarUserProfile } from "../../hooks/use-sidebar-user-profile";
+
+const MENU_ITEM_CLASS =
+  "min-h-touch cursor-pointer gap-2 rounded-control px-2 py-2 text-footnote font-semibold data-highlighted:bg-primary/12 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
+
+const MENU_ICON_CLASS =
+  "size-8 rounded-control border-transparent bg-primary/10 text-primary";
+
+type ProfileTextProps = {
+  title: string;
+  subtitle: string;
+  /** Shown as a badge: in the plan's colours, or plain for a free user. */
+  badge?: "plan" | "subtle";
+  loading?: boolean;
+};
+
+const ProfileText: FC<ProfileTextProps> = ({
+  title,
+  subtitle,
+  badge,
+  loading,
+}) => (
+  <div className="flex min-w-0 flex-1 flex-col items-start gap-1 text-start">
+    <span className="w-full truncate text-footnote font-bold">{title}</span>
+    {loading ? (
+      <Skeleton className="mt-1 h-4 w-20 rounded-full" />
+    ) : badge ? (
+      <Badge variant={badge} size="sm" className="max-w-full">
+        {badge === "plan" ? <CrownIcon aria-hidden="true" /> : null}
+        <span className="truncate">{subtitle}</span>
+      </Badge>
+    ) : (
+      <small className="w-full truncate text-caption text-muted-foreground">
+        {subtitle}
+      </small>
+    )}
+  </div>
+);
+
+const AppLayoutSidebarUserProfileMenu: FC = () => {
+  const {
+    t,
+    isPlanLoading,
+    planName,
+    hasPaidPlan,
+    navigateToProfile,
+    handleOpenPricing,
+    handleSignOut,
+    isSignOutPending,
+  } = useSidebarUserProfile();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className="mt-auto"
+        render={
+          <Button
+            variant="glass"
+            size="lg"
+            className="group/profile h-auto min-h-13 w-full justify-start gap-3 rounded-control px-3 py-2 text-foreground [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/30 [&_[data-slot=avatar]]:bg-primary/14"
+          />
+        }
+      >
+        <AppLayoutSidebarUserAvatar />
+        <ProfileText
+          title={t("pages.app.layout.sidebar.user.account")}
+          subtitle={planName}
+          loading={isPlanLoading}
+        />
+        <ChevronsUpDownIcon
+          className="size-4 flex-none text-muted-foreground transition-transform duration-200 group-data-popup-open/profile:rotate-180 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        positionerClassName="z-70"
+        className="z-70 w-(--anchor-width) min-w-56 p-2"
+        side="top"
+        align="end"
+        sideOffset={8}
+      >
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="rounded-control bg-primary/8 p-3">
+            <div className="flex items-center gap-2 [&_[data-slot=avatar]]:border [&_[data-slot=avatar]]:border-primary/25 [&_[data-slot=avatar]]:bg-primary/12">
+              <AppLayoutSidebarUserAvatar />
+              <ProfileText
+                title={t("pages.app.layout.sidebar.user.membership")}
+                subtitle={planName}
+                badge={hasPaidPlan ? "plan" : "subtle"}
+                loading={isPlanLoading}
+              />
+            </div>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuGroup className="mt-2 grid gap-1">
+          <DropdownMenuItem
+            className={MENU_ITEM_CLASS}
+            onClick={navigateToProfile}
+          >
+            <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
+              <UserRoundIcon aria-hidden="true" />
+            </IconTile>
+            <span>{t("pages.app.layout.sidebar.user.manageAccount")}</span>
+          </DropdownMenuItem>
+          {isStoreBuild() ? null : (
+            <DropdownMenuItem
+              className={MENU_ITEM_CLASS}
+              onClick={handleOpenPricing}
+            >
+              <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
+                <CrownIcon aria-hidden="true" />
+              </IconTile>
+              <span>{t("pages.app.layout.sidebar.user.plan.manage")}</span>
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem
+            className={cn(
+              MENU_ITEM_CLASS,
+              "mt-1 text-destructive data-highlighted:bg-destructive/12 [&_[data-slot=icon-tile]]:border-destructive/25 [&_[data-slot=icon-tile]]:bg-destructive/10 [&_[data-slot=icon-tile]]:text-destructive",
+            )}
+            disabled={isSignOutPending}
+            onClick={handleSignOut}
+          >
+            <IconTile data-slot="icon-tile" className={MENU_ICON_CLASS}>
+              <LogOutIcon aria-hidden="true" />
+            </IconTile>
+            <span>{t("pages.app.layout.sidebar.user.logout")}</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+export default AppLayoutSidebarUserProfileMenu;

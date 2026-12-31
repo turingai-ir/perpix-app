@@ -1,0 +1,32 @@
+{
+  "name": "perpix-storybook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "perpix-i18n compile --outdir ./i18n/paraglide && storybook build -o dist",
+    "typecheck": "perpix-i18n compile --outdir ./i18n/paraglide && tsrs --noEmit",
+    "lint": "vp lint .",
+    "lint:fix": "vp lint --fix .",
+    "format": "vp fmt --write .",
+    "format:check": "vp fmt --check ."
+  },
+  "devDependencies": {
+    "@perpix/tooling": "workspace:*",
+    "@perpix/ui": "workspace:*",
+    "@storybook/react-vite": "11.0.0-rc.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "11.0.0-rc.1",
+    "tailwindcss": "^4.3.5",
+    "tsrs": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "dependencies": {
+    "@animateicons/react": "^0.13.1",
+    "@perpix/i18n": "workspace:*"
+  }
+}

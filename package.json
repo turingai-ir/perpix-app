@@ -1,0 +1,24 @@
+{
+  "name": "perpix-web",
+  "private": true,
+  "scripts": {
+    "dev": "vp run -r --parallel --no-cache dev",
+    "dev:app": "vp run --no-cache perpix-app#dev",
+    "dev:admin": "vp run --no-cache perpix-admin-panel#dev",
+    "build": "vp run -r build",
+    "lint": "vp lint .",
+    "typecheck": "vp run -r typecheck",
+    "test": "vp run -r test",
+    "storybook": "vp run --no-cache perpix-storybook#dev",
+    "lint:fix": "vp lint --fix .",
+    "format": "vp fmt --write .",
+    "format:check": "vp fmt --check .",
+    "test:tooling": "vp run @perpix/tooling#test"
+  },
+  "devDependencies": {
+    "@perpix/tooling": "workspace:*",
+    "tsrs": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "pnpm@11.4.0"
+}

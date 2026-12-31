@@ -1,0 +1,20 @@
+import type { SchemaFinishBody } from "@/shared/api/api";
+const completions = new Map<
+  string,
+  SchemaFinishBody
+>();
+export const uploadKey = (scope: string, file: File) =>
+  `${scope}:${file.name}:${file.size}:${file.lastModified}`;
+export const getCompletion = (key: string) => completions.get(key);
+export function saveCompletion(
+  key: string,
+  body: SchemaFinishBody,
+) {
+  completions.set(key, body);
+}
+export function forgetCompletion(key: string) {
+  completions.delete(key);
+}
+export function clearUploadSession() {
+  completions.clear();
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@perpix/tooling",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./oxlint": "./oxlint.mjs",
+    "./oxfmt": "./oxfmt.mjs",
+    "./format-source": "./format-source.mjs",
+    "./vite": {
+      "types": "./vite.d.mts",
+      "default": "./vite.mjs"
+    }
+  },
+  "scripts": {
+    "test": "vp test run --testTimeout=120000",
+    "lint": "vp lint .",
+    "format": "vp fmt --write .",
+    "format:check": "vp fmt --check ."
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tsrs": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

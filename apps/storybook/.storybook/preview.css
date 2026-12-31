@@ -1,0 +1,76 @@
+.story-preview {
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  padding: 3rem 1.5rem;
+  background: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.2s ease;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Liquid Glass requires rich backdrops to refract and showcase blur, highlights, and saturation.
+   Using a fixed pseudo-element instead of `background-attachment: fixed` eliminates GPU composite
+   tiling jitter, flickering, and blocky rendering artifacts under `backdrop-filter` in Dialogs/Sheets. */
+.story-preview::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--background);
+  transition: background 0.2s ease;
+}
+
+.story-preview[data-backdrop="mesh"]::before {
+  background:
+    radial-gradient(
+      ellipse 65% 55% at 15% 20%,
+      oklch(0.6358 0.2659 330.2744 / 35%) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 70% 60% at 85% 75%,
+      oklch(0.6757 0.1475 237.589 / 35%) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 55% 50% at 50% 45%,
+      oklch(0.5435 0.2248 307.3128 / 30%) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 40% 40% at 75% 20%,
+      oklch(0.5367 0.1657 253.6122 / 25%) 0%,
+      transparent 60%
+    ),
+    var(--background);
+}
+
+.story-preview[data-backdrop="photo"]::before {
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      oklch(0.5435 0.2248 307.3128 / 20%),
+      transparent 70%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 39px,
+      color-mix(in srgb, var(--border) 45%, transparent) 39px,
+      color-mix(in srgb, var(--border) 45%, transparent) 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 39px,
+      color-mix(in srgb, var(--border) 45%, transparent) 39px,
+      color-mix(in srgb, var(--border) 45%, transparent) 40px
+    ),
+    var(--background);
+}
+
+.story-preview[data-backdrop="plain"]::before {
+  background: var(--background);
+}

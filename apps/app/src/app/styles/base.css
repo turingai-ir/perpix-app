@@ -1,0 +1,66 @@
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* No body background: it would paint over the app backdrop (a `-z-10` layer). The page colour comes
+     from the backdrop itself, and `<html>` carries the pre-CSS colour from index.html. */
+  body {
+    @apply text-foreground;
+  }
+  ::selection {
+    background: var(--selection);
+    color: var(--selection-foreground);
+  }
+  :is(input, textarea) {
+    caret-color: var(--primary);
+  }
+  html {
+    @apply font-sans antialiased;
+    scrollbar-color: var(--border) var(--background);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Native feel: interface chrome is not selectable text; content (prompts, results) stays selectable. */
+  :is(
+    button,
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    nav
+  ) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* Installed app: no pull-to-refresh or rubber-band bounce on the page; inner scrollers still scroll. */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+/* Windows High Contrast / forced colours: keep a visible focus indicator. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Shared primitives (dialog, sheet, drawer, popover, select, dropdown, tooltip)
+ * use tw-animate enter/exit animations through variant classes such as
+ * `data-open:animate-in`. Honour reduced motion for all of them in one place.
+ * Unlayered so it wins over the layered utilities; popups unmount immediately
+ * when the exit animation is `none`.
+ */
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-in"],
+  [class*="animate-out"] {
+    animation: none;
+  }
+}

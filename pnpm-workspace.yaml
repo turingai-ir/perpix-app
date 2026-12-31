@@ -1,0 +1,26 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  core-js: true
+  esbuild: true
+overrides:
+  fast-uri@3: 3.1.8
+  source-map-js@<1.2.2: 1.2.2
+  vite@*: "catalog:"
+minimumReleaseAgeExclude:
+  - framer-motion@14.4.0
+  - motion-dom@14.4.0
+  - motion@14.4.0
+  - shadcn@4.22.1
+  - '@capacitor/android@9.2.1'
+  - '@capacitor/core@9.2.1'
+  - '@capacitor/cli@9.2.1'
+
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  "@vitejs/plugin-react": 6.3.0
+  "@tailwindcss/vite": 4.3.5
+  tsrs: 7.1.0-beta.tsrs4
+  vite-plus: 1.8.0

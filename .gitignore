@@ -1,0 +1,59 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.env*
+
+_output
+dev-dist
+
+# Playwright
+**/test-results/
+**/playwright-report/
+**/blob-report/
+**/playwright/.cache/
+**/playwright/.auth/
+
+
+
+
+graphify-out
+
+# Local development tooling and generated artifacts
+.artifacts/
+apps/app/deploy/test.env
+/.codex/skills/
+/.codex/higgsfield-video.png
+.impeccable/
+/.agents/skills/ui-ux-pro-max/
+
+# Claude Code skills link (created by scripts/setup-ai-tools)
+/.claude/skills
+# Personal Claude Code settings (team settings live in .claude/settings.json)
+/.claude/settings.local.json
+
+# Turborepo
+.turbo
+
+# Frontend QA mode cache (PERPIX_FRONTEND_QA=1)
+.qa-cache/

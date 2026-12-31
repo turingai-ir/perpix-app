@@ -1,0 +1,23 @@
+/* Motion duration roles (tokens.css). Pair with an explicit transition-* property class. */
+@utility duration-press {
+  transition-duration: var(--duration-press);
+}
+
+@utility duration-enter {
+  transition-duration: var(--duration-enter);
+}
+
+@utility duration-page {
+  transition-duration: var(--duration-page);
+}
+
+@custom-variant hover-capable (@media (hover: hover) and (pointer: fine));
+
+/* The gallery page hides its parent scroll-area bar on small screens. */
+@media (max-width: 767px) {
+  [data-slot="scroll-area"]:has([data-gallery-page])
+    > [data-slot="scroll-area-scrollbar"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

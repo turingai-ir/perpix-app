@@ -1,0 +1,111 @@
+import { useEffect, useState } from "react";
+import { ClockIcon, HourglassIcon } from "@animateicons/react/lucide";
+
+import { IconWell } from "@perpix/ui/components/icon-well";
+import { Button } from "@perpix/ui/components/button";
+import { Progress } from "@perpix/ui/components/progress";
+import { Typography } from "@perpix/ui/components/typography";
+import { useAppTranslate } from "@/shared/hooks";
+import { formatClock, formatCount } from "@/shared/utils/persian-format";
+import { isSameDay, timeUntil, type TranscriptQuota } from "./transcript-quota";
+
+const TICK_MS = 30_000;
+
+/** The time now, moved on while a user waits at the limit, so "in 3 hours" stays true on a panel left open. */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), TICK_MS);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
+/** What is left of a wait, in the user's words: "3 hours and 20 minutes", "40 minutes". */
+function useWaitText(resetsAt: string, now: number): string {
+  const { t } = useAppTranslate();
+  const { hours, minutes } = timeUntil(resetsAt, now);
+  const params = { hours: formatCount(hours), minutes: formatCount(minutes) };
+  if (hours === 0) return t("features.studio.caption.quota.minutes", params);
+  if (minutes === 0) return t("features.studio.caption.quota.hours", params);
+  return t("features.studio.caption.quota.hoursMinutes", params);
+}
+
+function ReachedBody({
+  quota,
+  resetsAt,
+}: {
+  quota: TranscriptQuota;
+  resetsAt: string;
+}) {
+  const { t } = useAppTranslate();
+  const now = useNow();
+  const wait = useWaitText(resetsAt, now);
+  const when = t(
+    isSameDay(resetsAt, now)
+      ? "features.studio.caption.quota.resetsToday"
+      : "features.studio.caption.quota.resetsTomorrow",
+    { time: formatClock(resetsAt) },
+  );
+
+  return (
+    <>
+      <Typography variant="subhead" tone="muted" className="text-balance">
+        {t("features.studio.caption.quota.reachedBody", {
+          limit: formatCount(quota.daily_limit ?? 0),
+        })}
+      </Typography>
+      <Progress aria-hidden size="xs" variant="warning" value={100} />
+      <div className="flex items-center gap-2 rounded-card glass-flat px-inset py-3">
+        <HourglassIcon className="size-4 shrink-0 text-warning" aria-hidden />
+        <Typography variant="subhead" className="min-w-0">
+          {t("features.studio.caption.quota.reachedWhen", { when, wait })}
+        </Typography>
+      </div>
+      <Typography variant="footnote" tone="muted">
+        {t("features.studio.caption.quota.reachedKeep")}
+      </Typography>
+    </>
+  );
+}
+
+/**
+ * What the panel shows instead of its options once the day's subtitles are used up: why, when it frees up, and
+ * that nothing already made is lost. The user is told before spending an upload, not turned away after it.
+ */
+export function QuotaLimitView({
+  quota,
+  onUpgrade,
+}: {
+  quota: TranscriptQuota;
+  onUpgrade?: () => void;
+}) {
+  const { t } = useAppTranslate();
+
+  return (
+    <output className="flex flex-col gap-block rounded-card glass-flat p-inset">
+      <div className="flex items-center gap-2">
+        <IconWell tone="warning">
+          <ClockIcon className="size-5 text-warning" aria-hidden />
+        </IconWell>
+        <Typography variant="headline" className="text-balance">
+          {t("features.studio.caption.quota.reachedTitle")}
+        </Typography>
+      </div>
+      {quota.resets_at ? (
+        <ReachedBody quota={quota} resetsAt={quota.resets_at} />
+      ) : (
+        <Typography variant="subhead" tone="muted" className="text-balance">
+          {t("features.studio.caption.quota.reachedBody", {
+            limit: formatCount(quota.daily_limit ?? 0),
+          })}
+        </Typography>
+      )}
+      {onUpgrade ? (
+        <Button variant="tinted" className="self-start" onClick={onUpgrade}>
+          {t("features.studio.caption.quota.upgrade")}
+        </Button>
+      ) : null}
+    </output>
+  );
+}

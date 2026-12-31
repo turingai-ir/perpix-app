@@ -1,0 +1,135 @@
+import {
+  createBrowserRouter,
+  redirect,
+  type LoaderFunctionArgs,
+  type MiddlewareFunction,
+} from "react-router";
+
+import { editionRoutes } from "#edition/routes";
+import { salesRoutes } from "#sales/routes";
+
+import { lazyPage } from "./lazy-page";
+import { requireSession } from "./require-session";
+import { APP_ROUTES_KEY } from "./routes";
+import { RouteErrorFallback } from "./route-error-fallback";
+
+import RootLayout from "@/pages/(root)/layout";
+import { AppLayout } from "@/features/app-layout";
+import {
+  bootstrapSession,
+  getLoginPath,
+  getPostLoginPath,
+  sessionStore,
+} from "@/features/auth";
+import { userQueryOptions } from "@/features/user/hooks/user-queries";
+import { queryClient } from "@/shared/lib/react-query";
+
+const requireSessionMiddleware: MiddlewareFunction = async (
+  { request },
+  next,
+) => {
+  const status = sessionStore.getStatus();
+  if (status !== "authenticated") {
+    const resolved =
+      status === "initializing" ? await bootstrapSession() : status;
+    if (resolved === "anonymous") {
+      const url = new URL(request.url);
+      throw redirect(getLoginPath(url.pathname + url.search + url.hash));
+    }
+  }
+
+  void queryClient.query(userQueryOptions()).catch(() => undefined);
+  return next();
+};
+
+const shouldRevalidateSession = () =>
+  sessionStore.getStatus() !== "authenticated";
+
+const redirectIfAuthenticated = async ({ request }: LoaderFunctionArgs) => {
+  const status = sessionStore.getStatus();
+  if (status === "anonymous") {
+    return null;
+  }
+  const resolved =
+    status === "initializing" ? await bootstrapSession() : status;
+  if (resolved === "authenticated") {
+    throw redirect(getPostLoginPath(new URL(request.url).search));
+  }
+
+  return null;
+};
+
+export const router = createBrowserRouter([
+  {
+    Component: RootLayout,
+    errorElement: <RouteErrorFallback />,
+    hydrateFallbackElement: null,
+    children: [
+      {
+        path: APP_ROUTES_KEY.app.path,
+        Component: AppLayout,
+        middleware: [requireSessionMiddleware],
+        shouldRevalidate: shouldRevalidateSession,
+        children: [
+          ...editionRoutes.app,
+          {
+            path: APP_ROUTES_KEY.profile.root.path,
+            lazy: lazyPage(() => import("@/pages/profile/layout")),
+            children: [
+              {
+                index: true,
+                loader: () => redirect(APP_ROUTES_KEY.profile.settings.path),
+              },
+              {
+                path: APP_ROUTES_KEY.profile.settings.path,
+                lazy: lazyPage(() => import("@/pages/profile/settings/page")),
+                handle: {
+                  title: APP_ROUTES_KEY.profile.settings.meta.title,
+                },
+              },
+              {
+                path: APP_ROUTES_KEY.profile.preferences.path,
+                // Its one setting is on the account page.
+                loader: () => redirect(APP_ROUTES_KEY.profile.settings.path),
+              },
+              {
+                path: APP_ROUTES_KEY.profile.payments.path,
+                lazy: lazyPage(() => import("@/pages/profile/payments/page")),
+                handle: {
+                  title: APP_ROUTES_KEY.profile.payments.meta.title,
+                },
+              },
+              ...editionRoutes.profile,
+            ],
+          },
+          ...salesRoutes.app,
+          {
+            path: APP_ROUTES_KEY.studio.path,
+            lazy: lazyPage(() => import("@/pages/studio/page")),
+            handle: { title: APP_ROUTES_KEY.studio.meta.title },
+          },
+        ],
+      },
+      ...editionRoutes.standalone,
+      ...salesRoutes.standalone,
+      {
+        path: APP_ROUTES_KEY.studio.design.path,
+        lazy: lazyPage(() => import("@/pages/studio/design/page")),
+        loader: requireSession,
+        handle: { title: APP_ROUTES_KEY.studio.design.meta.title },
+      },
+      {
+        path: APP_ROUTES_KEY.auth.login.path,
+        lazy: lazyPage(() => import("@/pages/auth/login/page")),
+        loader: redirectIfAuthenticated,
+        handle: {
+          title: APP_ROUTES_KEY.auth.login.meta.title,
+        },
+      },
+      {
+        path: "*",
+        loader: () => redirect(APP_ROUTES_KEY.app.path),
+      },
+    ],
+  },
+]);

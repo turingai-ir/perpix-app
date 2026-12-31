@@ -1,0 +1,212 @@
+import type { FC } from "react";
+import { DownloadIcon, ImageIcon, VideoIcon } from "@animateicons/react/lucide";
+
+import { buttonVariants } from "@perpix/ui/components/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@perpix/ui/components/dialog";
+import { MediaFrame } from "@perpix/ui/components/media-frame";
+import { iconAnimationProps } from "@perpix/ui/lib/icon-animation";
+import { useAppTranslate } from "@/shared/hooks";
+import { cn } from "@perpix/ui/lib/utils";
+import { APP_I18_KEYS } from "@/shared/i18n";
+import { MediaUnavailableState } from "./media-unavailable-state";
+import { useMediaPreview } from "../../hooks/use-media-preview";
+
+type MediaType = "image" | "video";
+
+interface MediaPreviewItemProps {
+  alt?: string;
+  aspectRatio?: string;
+  fileId: string;
+  fit?: "cover" | "contain";
+  index?: number;
+  type: MediaType;
+  compact?: boolean;
+  showRetentionInfo?: boolean;
+  onMissingChange?: (missing: boolean) => void;
+  onMissingAction?: () => void;
+  missingActionLabel?: string;
+}
+
+export const MediaPreviewItem: FC<MediaPreviewItemProps> = ({
+  alt,
+  aspectRatio = "1 / 1",
+  fileId,
+  fit = "cover",
+  index,
+  type,
+  compact = false,
+  showRetentionInfo = false,
+  onMissingChange,
+  onMissingAction,
+  missingActionLabel,
+}) => {
+  const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
+  const {
+    downloadUrl,
+    handleDownload,
+    isDownloading,
+    isError,
+    isMissing,
+    isPreviewLoading,
+    isRefreshing,
+    markMediaFailed,
+    mediaUrl,
+    retryPreview,
+  } = useMediaPreview(fileId, onMissingChange);
+  const mediaLabel = type === "image" ? t("common.image") : t("common.video");
+  const conciseDescription = alt?.trim();
+  const previewLabel =
+    index === undefined && conciseDescription && conciseDescription.length <= 80
+      ? t("common.mediaPreview.described", {
+          mediaType: mediaLabel,
+          description: conciseDescription,
+        })
+      : t("common.mediaPreview.indexed", {
+          mediaType: mediaLabel,
+          index: (index ?? 0) + 1,
+        });
+  let frameStatus: "ready" | "loading" | "empty" | "error" = "ready";
+  if (!mediaUrl) frameStatus = isPreviewLoading ? "loading" : "empty";
+  if (isError) frameStatus = isMissing ? "empty" : "error";
+
+  return (
+    <Dialog>
+      <MediaFrame
+        status={frameStatus}
+        className={compact ? "h-full rounded-control" : undefined}
+        style={{ aspectRatio }}
+      >
+        {!isError && mediaUrl ? (
+          <DialogTrigger
+            render={
+              <button
+                type="button"
+                className="group relative h-full w-full cursor-zoom-in overflow-hidden text-start focus-ring-inset outline-none"
+                aria-label={previewLabel}
+              />
+            }
+          >
+            {type === "image" ? (
+              <img
+                className={cn(
+                  "h-full w-full motion-safe:transition-transform motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.02]",
+                  fit === "contain" ? "object-contain" : "object-cover",
+                )}
+                src={mediaUrl}
+                alt={alt ?? `${mediaLabel} ${(index ?? 0) + 1}`}
+                onError={() => markMediaFailed(mediaUrl)}
+              />
+            ) : (
+              <>
+                <video
+                  className={cn(
+                    "h-full w-full motion-safe:transition-transform motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.02]",
+                    fit === "contain" ? "object-contain" : "object-cover",
+                  )}
+                  src={mediaUrl}
+                  preload="metadata"
+                  muted
+                  onError={() => markMediaFailed(mediaUrl)}
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-night/10 text-night-foreground">
+                  <VideoIcon className="size-8 drop-shadow" />
+                </span>
+              </>
+            )}
+          </DialogTrigger>
+        ) : null}
+
+        {isError && (
+          <MediaUnavailableState
+            kind={isMissing ? "missing" : "temporary"}
+            compact={compact}
+            showRetentionInfo={showRetentionInfo}
+            onAction={onMissingAction}
+            actionLabel={missingActionLabel}
+            onRetry={() => void retryPreview()}
+            isRefreshing={isRefreshing}
+          />
+        )}
+
+        {!isPreviewLoading && !isError && !mediaUrl && (
+          <EmptyMediaPreview type={type} />
+        )}
+      </MediaFrame>
+
+      <DialogContent
+        size="screen"
+        variant="bare"
+        className="flex flex-col gap-block bg-background/95"
+        closeLabel={t("common.close")}
+      >
+        <DialogTitle className="sr-only">{mediaLabel}</DialogTitle>
+        <DialogDescription className="sr-only">{mediaLabel}</DialogDescription>
+
+        <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+          {isError ? (
+            <MediaUnavailableState
+              kind={isMissing ? "missing" : "temporary"}
+              showRetentionInfo={showRetentionInfo}
+              onAction={onMissingAction}
+              actionLabel={missingActionLabel}
+              onRetry={() => void retryPreview()}
+              isRefreshing={isRefreshing}
+            />
+          ) : type === "image" ? (
+            <img
+              className="max-h-full max-w-full rounded-control object-contain"
+              src={mediaUrl}
+              alt={alt ?? `${mediaLabel} ${(index ?? 0) + 1}`}
+              onError={() => markMediaFailed(mediaUrl)}
+            />
+          ) : (
+            // oxlint-disable-next-line jsx-a11y/media-has-caption
+            <video
+              className="max-h-full max-w-full rounded-control"
+              src={mediaUrl}
+              controls
+              autoPlay
+              onError={() => markMediaFailed(mediaUrl)}
+            />
+          )}
+        </div>
+
+        {!isError && (
+          <div className="flex w-full shrink-0 items-center justify-center gap-3 pb-2">
+            <a
+              href={downloadUrl ?? "#"}
+              download
+              aria-disabled={!downloadUrl || isDownloading}
+              onClick={handleDownload}
+              {...iconAnimationProps(!downloadUrl || isDownloading)}
+              className={cn(
+                buttonVariants({ variant: "tinted", size: "lg" }),
+                (!downloadUrl || isDownloading) &&
+                  "pointer-events-none opacity-50",
+              )}
+            >
+              <DownloadIcon aria-hidden="true" />
+              {t("common.download")}
+            </a>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const EmptyMediaPreview: FC<{ type: MediaType }> = ({ type }) => {
+  const Icon = type === "image" ? ImageIcon : VideoIcon;
+
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground">
+      <Icon className="size-6 opacity-40" />
+    </div>
+  );
+};
