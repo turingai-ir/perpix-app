@@ -6,7 +6,7 @@ import {
 import { Input } from "@perpix/ui/components/input";
 import { Switch } from "@perpix/ui/components/switch";
 import { useAppTranslate } from "@/hooks";
-import { isNumeric } from "../model/changes";
+import { rangeOf, takesDigitsOnly } from "../model/changes";
 import type { SettingsField } from "../services/settings-api";
 
 export function SettingInput({
@@ -28,25 +28,24 @@ export function SettingInput({
   const shown = value ?? field.value;
 
   if (field.kind === "switch") {
+    const about = t(`${key}.hint`, { defaultValue: "" });
     return (
-      <Field className="flex-row items-center justify-between">
-        <FieldLabel>{t(`${key}.label`)}</FieldLabel>
-        <Switch
-          checked={shown === "true"}
-          disabled={disabled}
-          onCheckedChange={(checked) => onChange(String(checked))}
-        />
+      <Field>
+        <div className="flex items-center justify-between gap-4">
+          <FieldLabel>{t(`${key}.label`)}</FieldLabel>
+          <Switch
+            checked={shown === "true"}
+            disabled={disabled}
+            onCheckedChange={(checked) => onChange(String(checked))}
+          />
+        </div>
+        {about && <FieldDescription>{about}</FieldDescription>}
       </Field>
     );
   }
 
-  const range =
-    field.kind === "number"
-      ? t("serviceSettings.range", {
-          least: field.least ?? 0,
-          most: field.most,
-        })
-      : "";
+  const limits = rangeOf(field);
+  const range = limits ? t("serviceSettings.range", limits) : "";
   const hint = [t(`${key}.hint`, { defaultValue: "" }), range]
     .filter(Boolean)
     .join(" ");
@@ -57,7 +56,7 @@ export function SettingInput({
         dir="ltr"
         type={field.is_secret ? "password" : "text"}
         autoComplete={field.is_secret ? "new-password" : "off"}
-        inputMode={isNumeric(field) ? "numeric" : undefined}
+        inputMode={takesDigitsOnly(field) ? "numeric" : undefined}
         placeholder={
           field.is_secret && field.is_set
             ? t("serviceSettings.secretKept")

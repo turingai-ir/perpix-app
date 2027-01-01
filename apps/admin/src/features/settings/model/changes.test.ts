@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { SettingsField } from "../services/settings-api";
-import { changedValues, toPhone } from "./changes";
+import { changedValues, rangeOf, takesDigitsOnly, toPhone } from "./changes";
 
 const field = (name: string, extra: Partial<SettingsField> = {}) => ({
   name,
@@ -43,5 +43,30 @@ describe("changedValues of numbers", () => {
 describe("toPhone", () => {
   it("writes an Iranian number with its country code", () => {
     expect(toPhone("۰۹۱۲۳۴۵۶۷۸۹")).toBe("+989123456789");
+  });
+});
+
+describe("number fields", () => {
+  const count = field("count", { kind: "number", least: 0, most: 60 });
+  // The id of a Telegram group is negative.
+  const chat = field("chat_id", {
+    kind: "number",
+    least: -9_999_999_999_999,
+    most: -1,
+  });
+
+  it("shows the range of a count", () => {
+    expect(rangeOf(count)).toEqual({ least: 0, most: 60 });
+    expect(takesDigitsOnly(count)).toBe(true);
+  });
+
+  it("lets a negative id be typed and shows no range for it", () => {
+    expect(rangeOf(chat)).toBeUndefined();
+    expect(takesDigitsOnly(chat)).toBe(false);
+  });
+
+  it("has no range for text", () => {
+    expect(rangeOf(field("name"))).toBeUndefined();
+    expect(takesDigitsOnly(field("name"))).toBe(false);
   });
 });

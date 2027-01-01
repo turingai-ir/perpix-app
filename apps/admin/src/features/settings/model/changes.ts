@@ -9,6 +9,15 @@ const numericKinds: readonly SettingsField["kind"][] = [
 export const isNumeric = (field: SettingsField) =>
   numericKinds.includes(field.kind);
 
+/** The range to tell an admin. A negative number is an id, which has no range worth telling. */
+export function rangeOf({ kind, least = 0, most }: SettingsField) {
+  return kind === "number" && least >= 0 ? { least, most } : undefined;
+}
+
+/** A keyboard of digits has no minus sign. */
+export const takesDigitsOnly = (field: SettingsField) =>
+  isNumeric(field) && (field.least ?? 0) >= 0;
+
 export type Draft = Record<string, string>;
 
 const persianDigits = /[۰-۹٠-٩]/g;
