@@ -239,12 +239,22 @@ function BottomNavigationList({
       setHue(HUES.find((name) => name === activeItem.dataset.hue));
       const listRect = listEl.getBoundingClientRect();
       const itemRect = activeItem.getBoundingClientRect();
-      setPillRect({
+      const next = {
         x: itemRect.left - listRect.left,
         y: itemRect.top - listRect.top,
         width: itemRect.width,
         height: itemRect.height,
-      });
+      };
+      // The same box keeps the same state, or every render of the parent would cost a second one.
+      setPillRect((current) =>
+        current &&
+        current.x === next.x &&
+        current.y === next.y &&
+        current.width === next.width &&
+        current.height === next.height
+          ? current
+          : next,
+      );
     };
 
     measure();

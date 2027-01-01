@@ -21,6 +21,13 @@ import { appLayoutAtom } from "../model/app-layout-state";
 
 const MENU_VALUE = "__menu__";
 
+// Built once: the same element lets React skip the animated icon when the bar renders again.
+const TABS = edition.tabs.map(({ Icon, ...tab }) => ({
+  ...tab,
+  icon: <Icon aria-hidden className="[&_svg]:size-5" />,
+}));
+const MENU_ICON = <MenuIcon aria-hidden className="[&_svg]:size-5" />;
+
 export const MobileBottomNav: FC = () => {
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { pathname } = useLocation();
@@ -58,12 +65,12 @@ export const MobileBottomNav: FC = () => {
       className="max-lg:[view-transition-name:app-bottom-nav] lg:hidden [html[data-keyboard]_&]:hidden"
     >
       <BottomNavigationList>
-        {edition.tabs.map(({ key, href, label, Icon, hue }) => (
+        {TABS.map(({ key, href, label, icon, hue }) => (
           <BottomNavigationItem
             key={key}
             value={href}
             hue={hue}
-            icon={<Icon aria-hidden className="[&_svg]:size-5" />}
+            icon={icon}
             label={t(label)}
             onPointerDown={() => preloadRoute(href)}
             render={<RouterLink to={href} prefetch="intent" viewTransition />}
@@ -71,7 +78,7 @@ export const MobileBottomNav: FC = () => {
         ))}
         <BottomNavigationItem
           value={MENU_VALUE}
-          icon={<MenuIcon aria-hidden className="[&_svg]:size-5" />}
+          icon={MENU_ICON}
           label={t("pages.app.layout.sidebar.toggle.menu")}
           aria-expanded={appLayoutState.isSidebarOpen}
           onClick={() =>

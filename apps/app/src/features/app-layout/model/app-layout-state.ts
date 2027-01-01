@@ -9,4 +9,8 @@ export const appLayoutAtom = atom<AppLayoutState>({
   isSidebarOpen: false,
 });
 
+/** Hands back the same state when already closed, so that no subscriber renders again. */
+export const closeSidebar = (state: AppLayoutState): AppLayoutState =>
+  state.isSidebarOpen ? { ...state, isSidebarOpen: false } : state;
+
 export default appLayoutAtom;
