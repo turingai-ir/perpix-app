@@ -1,13 +1,13 @@
 import type Ajv from "ajv";
+import type { UISchemaElement } from "@jsonforms/core";
+
+import type { JsonConfigMeta, JsonFormsUiSchemaControl } from "./form-types";
 import {
   evalVisibility,
   isControlElement,
   isLayout,
   toDataPath,
-  type UISchemaElement,
-} from "@jsonforms/core";
-
-import type { JsonConfigMeta, JsonFormsUiSchemaControl } from "./form-types";
+} from "./ui-rules";
 
 type JsonFormsControlEntry = {
   control: JsonFormsUiSchemaControl;
@@ -82,7 +82,7 @@ export function getJsonFormsHiddenFields(
 
   for (const { control, fieldName } of getJsonFormsControlEntries(configMeta)) {
     if (!fieldNames.has(fieldName) || !control.rule) continue;
-    if (!evalVisibility(control, values, "", ajv, {})) {
+    if (!evalVisibility(control, values, ajv)) {
       hiddenFields.add(fieldName);
     }
   }
