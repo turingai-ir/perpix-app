@@ -10,7 +10,8 @@ export type AdminPageTransactionsRow =
 export type ChargeWalletRequest = components["schemas"]["CreditInputBody"];
 export type CreateWalletTransactionResponse =
   components["schemas"]["CreditAnswerBody"];
-export type CurrencyExchangeRateRefreshResponse = components["schemas"]["Shown"];
+export type CurrencyExchangeRateRefreshResponse =
+  components["schemas"]["Shown"];
 export type AdminReportBucket = components["schemas"]["ReportBucket"];
 export type AdminPageAdminReportBucket =
   components["schemas"]["AdminPageReportBucket"];
@@ -55,6 +56,7 @@ export interface PaymentsFilterParams {
   financial_status?: FinancialStatusEnum | null;
   fulfillment_status?: FulfillmentStatusEnum | null;
   target_type?: string | null;
+  needs_action?: boolean;
 }
 
 export interface WalletsFilterParams {

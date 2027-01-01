@@ -23,6 +23,7 @@ export function usePaymentsList(params: PaymentsFilterParams) {
           financial_status: params.financial_status || undefined,
           fulfillment_status: params.fulfillment_status || undefined,
           target_type: params.target_type || undefined,
+          needs_action: params.needs_action,
         },
       },
     },

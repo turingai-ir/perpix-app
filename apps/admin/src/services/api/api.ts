@@ -1101,6 +1101,50 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/admin/v1/payments/{intent_uuid}/redeliver": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly intent_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Redeliver Purchase
+     * @description Tries once more to deliver a paid purchase that waits for a person.
+     */
+    readonly post: operations["admin_payment_redeliver"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/admin/v1/payments/{intent_uuid}/resolve": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly intent_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Resolve Purchase
+     * @description Takes a paid purchase that waits for a person out of the review, after the user was compensated in another way. What the user sees of it stays.
+     */
+    readonly post: operations["admin_payment_resolve"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/admin/v1/payments/{resource_uuid}": {
     readonly parameters: {
       readonly query?: never;
@@ -2426,6 +2470,20 @@ export interface components {
       /** Format: uuid */
       readonly user_uuid: string;
     };
+    readonly DecidedPurchase: {
+      /** @enum {string} */
+      readonly fulfillment_status:
+        | "NOT_READY"
+        | "PENDING"
+        | "SUCCEEDED"
+        | "NEEDS_REVIEW";
+      /** Format: uuid */
+      readonly uuid: string;
+    };
+    readonly DecisionInputBody: {
+      /** @description Kept with the decision */
+      readonly reason: string;
+    };
     readonly Decoration: {
       readonly color: string;
       /**
@@ -3202,6 +3260,17 @@ export interface components {
       readonly expires_at: string;
       readonly financial_status: string;
       readonly fulfillment_status: string;
+      /** @description Why what was paid for could not be given */
+      readonly refusal_reason: string | null;
+      /** @description What the admin said */
+      readonly resolution: string | null;
+      /**
+       * Format: date-time
+       * @description When an admin resolved it
+       */
+      readonly resolved_at: string | null;
+      /** @description Why a person has to look at the answer of the bank */
+      readonly review_reason: string | null;
       readonly target_id: string;
       readonly target_type: string;
       /** Format: int64 */
@@ -4254,6 +4323,9 @@ export type SchemaCreditInputBody = components["schemas"]["CreditInputBody"];
 export type SchemaCsrfAnswerBody = components["schemas"]["CsrfAnswerBody"];
 export type SchemaDeactivateInputBody =
   components["schemas"]["DeactivateInputBody"];
+export type SchemaDecidedPurchase = components["schemas"]["DecidedPurchase"];
+export type SchemaDecisionInputBody =
+  components["schemas"]["DecisionInputBody"];
 export type SchemaDecoration = components["schemas"]["Decoration"];
 export type SchemaDecorationSelect = components["schemas"]["DecorationSelect"];
 export type SchemaDeleteInputBody = components["schemas"]["DeleteInputBody"];
@@ -8940,7 +9012,7 @@ export interface operations {
         readonly created_to?: string;
         readonly resource_uuid?: string;
         readonly user_uuid?: string;
-        /** @description A part of the UUID or of target_id */
+        /** @description Part of UUID, target or tracking code */
         readonly search?: string;
         readonly financial_status?: "PENDING" | "SUCCEEDED" | "CLOSED";
         readonly fulfillment_status?:
@@ -8951,6 +9023,8 @@ export interface operations {
         readonly target_type?: string;
         readonly amount_min_usdmicro?: number;
         readonly amount_max_usdmicro?: number;
+        /** @description Unresolved: not delivered, or paid twice */
+        readonly needs_action?: boolean;
       };
       readonly header?: never;
       readonly path?: never;
@@ -9018,7 +9092,7 @@ export interface operations {
         readonly created_to?: string;
         readonly resource_uuid?: string;
         readonly user_uuid?: string;
-        /** @description A part of the UUID or of target_id */
+        /** @description Part of UUID, target or tracking code */
         readonly search?: string;
         readonly financial_status?: "PENDING" | "SUCCEEDED" | "CLOSED";
         readonly fulfillment_status?:
@@ -9029,6 +9103,8 @@ export interface operations {
         readonly target_type?: string;
         readonly amount_min_usdmicro?: number;
         readonly amount_max_usdmicro?: number;
+        /** @description Unresolved: not delivered, or paid twice */
+        readonly needs_action?: boolean;
       };
       readonly header?: never;
       readonly path?: never;
@@ -9096,7 +9172,7 @@ export interface operations {
         readonly created_to?: string;
         readonly resource_uuid?: string;
         readonly user_uuid?: string;
-        /** @description A part of the UUID or of target_id */
+        /** @description Part of UUID, target or tracking code */
         readonly search?: string;
         readonly financial_status?: "PENDING" | "SUCCEEDED" | "CLOSED";
         readonly fulfillment_status?:
@@ -9107,6 +9183,8 @@ export interface operations {
         readonly target_type?: string;
         readonly amount_min_usdmicro?: number;
         readonly amount_max_usdmicro?: number;
+        /** @description Unresolved: not delivered, or paid twice */
+        readonly needs_action?: boolean;
       };
       readonly header?: never;
       readonly path?: never;
@@ -9135,6 +9213,168 @@ export interface operations {
       };
       /** @description Forbidden */
       readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_payment_redeliver: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly intent_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["DecisionInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["DecidedPurchase"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Internal Server Error */
+      readonly 500: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+    };
+  };
+  readonly admin_payment_resolve: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly intent_uuid: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["DecisionInputBody"];
+      };
+    };
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly "Cache-Control"?: string;
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["DecidedPurchase"];
+        };
+      };
+      /** @description Unauthorized */
+      readonly 401: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Forbidden */
+      readonly 403: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["Refusal"];
+        };
+      };
+      /** @description Conflict */
+      readonly 409: {
         headers: {
           readonly [name: string]: unknown;
         };
@@ -13291,6 +13531,9 @@ export const animatorTriggerValues: ReadonlyArray<
 export const deactivateInputBodyKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["DeactivateInputBody"]["kind"]
 > = ["core", "caption"];
+export const decidedPurchaseFulfillment_statusValues: ReadonlyArray<
+  FlattenedDeepRequired<components>["schemas"]["DecidedPurchase"]["fulfillment_status"]
+> = ["NOT_READY", "PENDING", "SUCCEEDED", "NEEDS_REVIEW"];
 export const decorationKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["Decoration"]["kind"]
 > = [
@@ -13513,7 +13756,7 @@ export const sessionRowStatusValues: ReadonlyArray<
 > = ["active", "revoked", "expired"];
 export const settingsFieldKindValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SettingsField"]["kind"]
-> = ["text", "address", "money", "percent", "switch"];
+> = ["text", "address", "money", "percent", "switch", "number", "origins"];
 export const sharedRequestSchema_versionValues: ReadonlyArray<
   FlattenedDeepRequired<components>["schemas"]["SharedRequest"]["schema_version"]
 > = [1];

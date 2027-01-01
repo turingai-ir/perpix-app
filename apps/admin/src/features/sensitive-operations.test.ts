@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { chargeWallet } from "./finance/services/finance-service";
+import {
+  chargeWallet,
+  decidePayment,
+} from "./finance/services/finance-service";
 import { deleteBulkFiles } from "./files/services/file-service";
 import { revokeUserSession } from "./security/services/security-service";
 import {
@@ -68,6 +71,29 @@ describe("wallet charge", () => {
   test("a charge the ledger already holds says so", async () => {
     client.POST.mockRejectedValueOnce(refused(409));
     await expect(chargeWallet("wallet-e", charge)).rejects.toThrow("قبلاً");
+  });
+});
+
+describe("decision on a paid purchase that was not delivered", () => {
+  test.each(["redeliver", "resolve"] as const)(
+    "%s names the purchase and the reason",
+    async (decision) => {
+      await decidePayment("intent-1", decision, "the account was opened again");
+      expect(client.POST).toHaveBeenCalledExactlyOnceWith(
+        `/api/admin/v1/payments/{intent_uuid}/${decision}`,
+        {
+          params: { path: { intent_uuid: "intent-1" } },
+          body: { reason: "the account was opened again" },
+        },
+      );
+    },
+  );
+
+  test("a purchase somebody else already handled says so", async () => {
+    client.POST.mockRejectedValueOnce(refused(409));
+    await expect(decidePayment("intent-1", "resolve", "a")).rejects.toThrow(
+      "قبلاً",
+    );
   });
 });
 

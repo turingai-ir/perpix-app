@@ -41,6 +41,7 @@ import type {
   FinancialStatusEnum,
   FulfillmentStatusEnum,
   PaymentTargetTypeEnum,
+  PaymentsFilterParams,
 } from "../model/types";
 import { pinnedEndColumn } from "@/lib/table";
 
@@ -80,6 +81,7 @@ export function PaymentsListPage() {
     financial_status?: FinancialStatusEnum;
     fulfillment_status?: FulfillmentStatusEnum;
     target_type?: PaymentTargetTypeEnum;
+    needs_action?: "true";
     user_uuid?: string;
     created_from?: string;
     created_to?: string;
@@ -89,14 +91,15 @@ export function PaymentsListPage() {
   });
 
   const queryParams = useMemo(
-    () => ({
+    (): PaymentsFilterParams => ({
       offset,
       limit,
       sort: sort as AdminSort,
-      tracking_code: search || undefined,
+      search: search || undefined,
       financial_status: filters.financial_status,
       fulfillment_status: filters.fulfillment_status,
       target_type: filters.target_type,
+      needs_action: filters.needs_action ? true : undefined,
       user_uuid: filters.user_uuid,
       created_from: filters.created_from,
       created_to: filters.created_to,
@@ -118,6 +121,7 @@ export function PaymentsListPage() {
     filters.financial_status ||
     filters.fulfillment_status ||
     filters.target_type ||
+    filters.needs_action ||
     filters.user_uuid ||
     filters.created_from ||
     filters.created_to ||
@@ -292,6 +296,8 @@ export function PaymentsListPage() {
                 defaultValue: item.fulfillment_status,
               },
             )}
+            {item.resolved_at &&
+              ` · ${t("features.finance.payments.review.resolvedShort")}`}
           </span>
         ),
       },
@@ -348,7 +354,7 @@ export function PaymentsListPage() {
       {/* Filter and Search Bar */}
       <div className="space-y-3 rounded-card glass-flat p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {/* Tracking code search */}
+          {/* Search by payment or target id */}
           <div>
             <SearchInput
               value={search}
@@ -356,7 +362,7 @@ export function PaymentsListPage() {
               placeholder={t(
                 "features.finance.payments.filters.searchPlaceholder",
                 {
-                  defaultValue: "جستجو بر اساس کد پیگیری...",
+                  defaultValue: "کد پیگیری، شناسه",
                 },
               )}
             />
@@ -483,6 +489,18 @@ export function PaymentsListPage() {
             />
           </div>
         </div>
+
+        <Button
+          variant="outline"
+          size="sm"
+          aria-pressed={Boolean(filters.needs_action)}
+          onClick={() =>
+            setFilter("needs_action", filters.needs_action ? "all" : "true")
+          }
+        >
+          <TriangleAlertIcon className="size-4" />
+          {t("features.finance.payments.review.needsAction")}
+        </Button>
 
         <DateRangeFilter
           from={filters.created_from}

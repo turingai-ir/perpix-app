@@ -18,6 +18,7 @@ import {
   TriangleAlertIcon,
 } from "@animateicons/react/lucide";
 import { usePaymentDetail } from "../hooks/use-payment-detail";
+import { PaymentReviewCard } from "./payment-review-card";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
 import {
   Card,
@@ -183,6 +184,7 @@ export function PaymentDetailPage() {
     >
       {payment && (
         <div className="space-y-6">
+          <PaymentReviewCard payment={payment} />
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

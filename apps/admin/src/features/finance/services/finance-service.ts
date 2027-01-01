@@ -135,3 +135,41 @@ export async function updateTopupPolicy(
     handleFetchError(error);
   }
 }
+
+export type PaymentDecision = "redeliver" | "resolve";
+
+/** What an admin decides about a paid purchase that was not delivered. */
+export async function decidePayment(
+  intentUuid: string,
+  decision: PaymentDecision,
+  reason: string,
+) {
+  const options = {
+    params: { path: { intent_uuid: intentUuid } },
+    body: { reason },
+  };
+  try {
+    const result =
+      decision === "redeliver"
+        ? await apiClient.POST(
+            "/api/admin/v1/payments/{intent_uuid}/redeliver",
+            options,
+          )
+        : await apiClient.POST(
+            "/api/admin/v1/payments/{intent_uuid}/resolve",
+            options,
+          );
+    if (result.error) {
+      throw new FinanceActionError("server");
+    }
+    return result.data;
+  } catch (error) {
+    if (error instanceof FetchHttpError && error.response.status === 409) {
+      throw new FinanceActionError(
+        "validation",
+        "این پرداخت دیگر منتظر بررسی نیست یا قبلاً رسیدگی شده است.",
+      );
+    }
+    handleFetchError(error);
+  }
+}
