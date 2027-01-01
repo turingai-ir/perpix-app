@@ -67,3 +67,17 @@ test("normal and forced scrolling consult the current reduced-motion preference"
     }
   }
 });
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("the shell uses the browser's own scrolling", async ({ page }) => {
+    await page.goto("/");
+    const area = page.locator('main > [data-slot="scroll-area"]');
+    const viewport = area.locator('> [data-slot="scroll-area-viewport"]');
+
+    await expect(viewport).toBeVisible();
+    await expect(viewport).toHaveCSS("overflow-y", "auto");
+    await expect(area.locator('> [data-slot="scroll-area-scrollbar"]')).toHaveCount(0);
+  });
+});

@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import { useSyncExternalStore, type Ref } from "react";
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import { useScrollEdgeFade } from "@perpix/ui/hooks/use-scroll-edge-fade";
 import { cn } from "@perpix/ui/lib/utils";
@@ -18,9 +18,21 @@ type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
   overscroll?: "auto" | "contain";
 };
 
+const COARSE_POINTER = "(pointer: coarse)";
+
+function subscribeToPointer(onChange: () => void) {
+  const query = window.matchMedia(COARSE_POINTER);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+const isCoarsePointer = () => window.matchMedia(COARSE_POINTER).matches;
+
 /**
  * Cross-platform custom scroll area with Liquid Glass scrollbars for studio panels.
  * Uses logical positioning so vertical scrollbars sit at inline-end in both LTR and RTL.
+ * A touch screen gets the browser's own scrolling: the drawn scrollbar measures the page on every
+ * scroll event, which costs frames on a phone and shows nothing its native bar does not.
  */
 function ScrollArea({
   className,
@@ -32,6 +44,11 @@ function ScrollArea({
   ...props
 }: ScrollAreaProps) {
   const fade = useScrollEdgeFade<HTMLDivElement>();
+  const isTouch = useSyncExternalStore(
+    subscribeToPointer,
+    isCoarsePointer,
+    () => false,
+  );
   const scrollsSideways =
     orientation === "horizontal" || orientation === "both";
   const overscrollClass =
@@ -41,6 +58,42 @@ function ScrollArea({
         ? "overscroll-x-contain overscroll-y-auto"
         : "overscroll-auto";
 
+  const setViewport = (node: HTMLDivElement | null) => {
+    fade.ref(node);
+    if (typeof viewportRef === "function") viewportRef(node);
+    else if (viewportRef) viewportRef.current = node;
+  };
+  const viewportStyle = scrollsSideways ? fade.style : undefined;
+  const viewportClasses = cn(
+    "size-full rounded-[inherit] focus-ring",
+    overscrollClass,
+    viewportClassName,
+  );
+  const contentStyle = scrollsSideways
+    ? { minWidth: "fit-content" }
+    : { minWidth: 0 };
+
+  if (isTouch) {
+    return (
+      <ScrollAreaPrimitive.Root
+        data-slot="scroll-area"
+        className={cn("relative overflow-hidden", className)}
+        {...props}
+      >
+        <div
+          ref={setViewport}
+          style={viewportStyle}
+          data-slot="scroll-area-viewport"
+          className={cn(viewportClasses, "overflow-auto")}
+        >
+          <div data-slot="scroll-area-content" style={contentStyle}>
+            {children}
+          </div>
+        </div>
+      </ScrollAreaPrimitive.Root>
+    );
+  }
+
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
@@ -48,18 +101,10 @@ function ScrollArea({
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
-        ref={(node) => {
-          fade.ref(node);
-          if (typeof viewportRef === "function") viewportRef(node);
-          else if (viewportRef) viewportRef.current = node;
-        }}
-        style={scrollsSideways ? fade.style : undefined}
+        ref={setViewport}
+        style={viewportStyle}
         data-slot="scroll-area-viewport"
-        className={cn(
-          "size-full rounded-[inherit] focus-ring",
-          overscrollClass,
-          viewportClassName,
-        )}
+        className={viewportClasses}
       >
         {/* Base UI gives the content `min-width: fit-content`, so one long row would widen a vertical area and
             push everything in it past the edge. */}

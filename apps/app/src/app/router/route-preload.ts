@@ -50,7 +50,10 @@ export function preloadRoute(pathname: string): void {
   preloadChunk(key, load);
 }
 
-/** Warms core tabs & modals on idle, then heavy studio editor chunks on fast connections. */
+/**
+ * Warms core tabs on idle. A computer also gets the studio and the dialogs, and on a fast connection the
+ * editor; on a phone, parsing them ahead of time stalls the page the person is using.
+ */
 export function scheduleIdleRoutePreload(): void {
   if (import.meta.env.DEV || idleScheduled || typeof window === "undefined") {
     return;
@@ -63,6 +66,7 @@ export function scheduleIdleRoutePreload(): void {
   const warmTier1 = () => {
     editionPreloads.idle.forEach(preloadRoute);
     preloadRoute(APP_ROUTES_KEY.profile.root.path);
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     preloadRoute(APP_ROUTES_KEY.studio.path);
     preloadLazyModals();
 
