@@ -19,26 +19,28 @@ export const AccountRow: FC = () => {
       className="flex min-h-touch-lg min-w-0 flex-1 pressable items-center gap-3 rounded-control text-foreground no-underline focus-ring"
     >
       <AppLayoutSidebarUserAvatar />
-      <span className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="text-headline font-semibold whitespace-nowrap">
-          {t("pages.app.layout.sidebar.user.account")}
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <span className="flex max-w-full items-center gap-1 text-headline font-semibold whitespace-nowrap">
+          <span className="truncate">
+            {t("pages.app.layout.sidebar.user.account")}
+          </span>
+          <ChevronRightIcon
+            aria-hidden
+            className="flex-none text-muted-foreground rtl:rotate-180 [&_svg]:size-4"
+          />
         </span>
         {isPlanLoading ? (
-          <Skeleton className="h-5 w-16 rounded-full" />
+          <Skeleton className="h-5 w-24 rounded-full" />
         ) : (
           <Badge
             variant={hasPaidPlan ? "plan" : "subtle"}
             size="sm"
-            className="min-w-0"
+            className="max-w-full min-w-0 shrink"
           >
             {hasPaidPlan ? <CrownIcon aria-hidden /> : null}
             <span className="truncate">{planName}</span>
           </Badge>
         )}
-        <ChevronRightIcon
-          aria-hidden
-          className="flex-none text-muted-foreground rtl:rotate-180 [&_svg]:size-4"
-        />
       </span>
     </Link>
   );
