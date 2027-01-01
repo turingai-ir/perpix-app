@@ -216,6 +216,16 @@
   color-scheme: light;
 }
 
+/* A finger waits on the motion it started, on a slower processor: everything that follows a tap is shorter. */
+@media (pointer: coarse) {
+  :root {
+    --duration-exit: 120ms;
+    --duration-enter: 200ms;
+    --duration-sheet: 250ms;
+    --duration-page: 200ms;
+  }
+}
+
 .dark {
   /* Dark surfaces step up with elevation: background < card < popover. */
   --background: oklch(0.18 0.02 285);

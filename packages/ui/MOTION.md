@@ -29,6 +29,8 @@ The values live in `src/styles/tokens.css` and `theme.css`. Use the tokens, neve
 | Sheet or drawer               | `--duration-sheet` 320ms | `--ease-spring` (`linear()` spring, ~3% overshoot) |
 | Page change                   | `--duration-page` 380ms  | `--ease-enter`                                     |
 
+On a touch screen (`pointer: coarse`) these are shorter: closing 120ms, opening 200ms, sheet 250ms, page 200ms.
+
 ## Utilities
 
 | Class          | For                                                                  |
