@@ -26,7 +26,9 @@ test("shows the whole privacy policy inside the app before the phone number is s
   await page.getByRole("button", { name: "سیاست حریم خصوصی" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("اطلاعاتی که جمع‌آوری می‌کنیم");
-  await expect(dialog).toContainText("support@perpixai.ir");
+  await expect(dialog).toContainText(
+    process.env.VITE_APP_SUPPORT_EMAIL?.trim() || "app.perpixai@gmail.com",
+  );
   await expect(page).toHaveURL(/\/auth\/login/);
 });
 

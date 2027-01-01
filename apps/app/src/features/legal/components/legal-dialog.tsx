@@ -12,6 +12,7 @@ import { Typography } from "@perpix/ui/components/typography";
 import { useAppTranslate } from "@/shared/hooks";
 
 import { LEGAL_SECTIONS, type LegalDocument } from "../model/documents";
+import { SUPPORT_EMAIL } from "../model/support";
 
 interface LegalDialogProps {
   document: LegalDocument;
@@ -47,7 +48,7 @@ export const LegalDialog: FC<LegalDialogProps> = ({
                 tone="muted"
                 className="whitespace-pre-line"
               >
-                {t(`${key}.sections.${id}.body`)}
+                {t(`${key}.sections.${id}.body`, { email: SUPPORT_EMAIL })}
               </Typography>
             </section>
           ))}
