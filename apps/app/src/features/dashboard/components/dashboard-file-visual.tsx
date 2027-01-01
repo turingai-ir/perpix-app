@@ -20,10 +20,14 @@ export function DashboardFileVisual({
   file,
   preview,
 }: DashboardFileVisualProps) {
-  if (file.content_type.startsWith("image/") && preview?.preview_url) {
+  const isImage = file.content_type.startsWith("image/");
+  const isVideo = file.content_type.startsWith("video/");
+  const picture =
+    preview?.thumbnail_url || (isImage ? preview?.preview_url : undefined);
+  if ((isImage || isVideo) && picture) {
     return (
       <img
-        src={preview.preview_url}
+        src={picture}
         alt=""
         loading="lazy"
         decoding="async"
@@ -31,7 +35,7 @@ export function DashboardFileVisual({
       />
     );
   }
-  if (file.content_type.startsWith("video/") && preview?.preview_url) {
+  if (isVideo && preview?.preview_url) {
     return (
       <video
         src={preview.preview_url}

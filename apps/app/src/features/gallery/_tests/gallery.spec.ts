@@ -552,3 +552,43 @@ test.describe("video thumbnails", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 });
+
+const pixel = (fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${fill}"/></svg>`)}`;
+
+async function mockThumbnail(page: Page, thumbnailUrl: string) {
+  await page.route("**/api/v1/file-manager/files/presigned-urls", (route) =>
+    route.fulfill({
+      json: {
+        files: [0, 1, 2].map((index) => ({
+          file_uuid: `file-${index}`,
+          preview_url: pixel("red"),
+          download_url: "data:text/plain,test",
+          thumbnail_url: thumbnailUrl,
+        })),
+      },
+    }),
+  );
+  await page.reload();
+}
+
+test("shows the small picture on a card and the file itself in the viewer", async ({
+  page,
+}) => {
+  await mockThumbnail(page, pixel("blue"));
+  const card = page.getByRole("button", { name: "Aurora.png", exact: true });
+  await expect(card.locator("img")).toHaveAttribute("src", pixel("blue"));
+  await card.click();
+  await expect(page.getByRole("dialog").locator("img")).toHaveAttribute(
+    "src",
+    pixel("red"),
+  );
+});
+
+test("shows the file itself when its small picture does not load", async ({
+  page,
+}) => {
+  await mockThumbnail(page, "data:image/png;base64,broken");
+  const card = page.getByRole("button", { name: "Aurora.png", exact: true });
+  await expect(card.locator("img")).toHaveAttribute("src", pixel("red"));
+});

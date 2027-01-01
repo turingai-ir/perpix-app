@@ -52,6 +52,7 @@ export const GalleryFileCard = memo(function GalleryFileCard({
             key={previewUrls.preview_url}
             mediaType={mediaType}
             previewUrl={previewUrls.preview_url}
+            thumbnailUrl={previewUrls.thumbnail_url}
             fileName={name}
             compact={compact}
             eager={index < 4}
@@ -69,14 +70,9 @@ export const GalleryFileCard = memo(function GalleryFileCard({
           className="pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-60% to-night/16"
         />
       </button>
-      <div
-        className={cn(cardBodyClass, compact && "max-sm:justify-center")}
-      >
+      <div className={cn(cardBodyClass, compact && "max-sm:justify-center")}>
         <div
-          className={cn(
-            "min-w-0 max-md:contents",
-            compact && "max-sm:hidden",
-          )}
+          className={cn("min-w-0 max-md:contents", compact && "max-sm:hidden")}
         >
           <h2
             className="truncate text-subhead font-semibold max-md:w-full"

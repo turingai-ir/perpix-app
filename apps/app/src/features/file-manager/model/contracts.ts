@@ -40,6 +40,8 @@ export const previewListSchema = z.object({
       file_uuid: z.string().min(1),
       preview_url: z.string().url(),
       download_url: z.string().url(),
+      // A small picture for lists; missing until the server has made it.
+      thumbnail_url: z.string().url().nullable().optional(),
       expire_at: z.string().datetime({ offset: true }).nullable().optional(),
     }),
   ),

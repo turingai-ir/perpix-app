@@ -38,6 +38,7 @@ export const UserFileCard: FC<UserFileCardProps> = ({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { ref, getFilePreviewState } = useVisibleFilePreview(file.uuid);
   const previewUrl = getFilePreviewState.data?.preview_url;
+  const thumbnailUrl = getFilePreviewState.data?.thumbnail_url;
   const isPreviewError = getFilePreviewState.isError;
   const isPreviewLoading = getFilePreviewState.isPending;
   const unavailable = !canUseFileForGeneration(file);
@@ -68,17 +69,23 @@ export const UserFileCard: FC<UserFileCardProps> = ({
       )}
     >
       <div className="relative aspect-square w-full overflow-hidden bg-muted">
-        {!isPreviewError && previewUrl && previewType === "image" ? (
+        {!isPreviewError &&
+        previewUrl &&
+        (previewType === "image" ||
+          (previewType === "video" && thumbnailUrl)) ? (
           <img
             loading="lazy"
             decoding="async"
-            src={previewUrl}
+            src={thumbnailUrl || previewUrl}
             alt={fileName}
             className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-200 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105"
           />
         ) : null}
 
-        {!isPreviewError && previewUrl && previewType === "video" ? (
+        {!isPreviewError &&
+        previewUrl &&
+        previewType === "video" &&
+        !thumbnailUrl ? (
           <video
             src={previewUrl}
             className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-200 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105"
