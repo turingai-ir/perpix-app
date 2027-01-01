@@ -104,6 +104,11 @@ export const router = createBrowserRouter([
           },
           ...salesRoutes.app,
           {
+            path: APP_ROUTES_KEY.support.path,
+            lazy: lazyPage(() => import("@/pages/support/page")),
+            handle: { title: APP_ROUTES_KEY.support.meta.title },
+          },
+          {
             path: APP_ROUTES_KEY.studio.path,
             lazy: lazyPage(() => import("@/pages/studio/page")),
             handle: { title: APP_ROUTES_KEY.studio.meta.title },

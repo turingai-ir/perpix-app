@@ -15,7 +15,7 @@ import { useSignOutActions } from "@/features/auth";
 import { useAppTranslate } from "@/shared/hooks";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { PHONE_PLACES } from "../../model/phone-places";
-import { supportLink } from "../../model/support-link";
+import { useSupportEntry } from "../../hooks/use-support-entry";
 import AppLayoutSidebarPlanCard from "../sidebar/plan-card";
 import { AccountRow } from "./account-row";
 import { ExternalTile, PlaceTile } from "./place-tile";
@@ -33,6 +33,16 @@ const PhoneMenuBody = memo(function PhoneMenuBody({
   const { t } = useAppTranslate(APP_I18_KEYS.RESOURCES.MAIN);
   const { signOut, isPending } = useSignOutActions();
   const title = t("pages.app.layout.sidebar.toggle.menu");
+  const support = useSupportEntry();
+  const supportTile = {
+    href: support.href,
+    icon: <SendIcon aria-hidden />,
+    children: support.unread
+      ? t("pages.app.layout.phoneMenu.supportUnread", {
+          count: support.unread.toLocaleString("fa-IR"),
+        })
+      : t("pages.app.layout.phoneMenu.support"),
+  };
 
   return (
     <>
@@ -73,12 +83,11 @@ const PhoneMenuBody = memo(function PhoneMenuBody({
                 ),
               )}
               <li className="min-w-0">
-                <ExternalTile
-                  href={supportLink().href}
-                  icon={<SendIcon aria-hidden />}
-                >
-                  {t("pages.app.layout.phoneMenu.support")}
-                </ExternalTile>
+                {support.inApp ? (
+                  <PlaceTile {...supportTile} />
+                ) : (
+                  <ExternalTile {...supportTile} />
+                )}
               </li>
             </ul>
           </nav>

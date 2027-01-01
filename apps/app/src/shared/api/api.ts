@@ -1372,6 +1372,98 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/support/events": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Stream the news of the support chat of the user
+         * @description Tells of each reply of the team, and of its photo once it is here, as a `support_changed` event with the message. Only for a session, in the Authorization header. Nothing is repeated, and there is no Last-Event-ID: connect, wait for the comment `connected`, then read the state, and read again after each event. Every 15 seconds comes a comment, and the session is checked: once it is over, an `auth_error` event (token_expired or token_revoked) comes and the stream ends.
+         */
+        readonly get: operations["support_events"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/support/messages": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** List the support chat of the user */
+        readonly get: operations["support_messages"];
+        readonly put?: never;
+        /** Write to the support */
+        readonly post: operations["support_send"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/support/messages/read": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /** Mark the replies as seen */
+        readonly post: operations["support_read"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/support/unread": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** Count the replies that the user has not seen */
+        readonly get: operations["support_unread"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/v1/support/uploads": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /**
+         * Simple Upload
+         * @description Takes a JPEG, PNG or WebP picture of up to 10 MiB in one request.
+         */
+        readonly post: operations["support_uploads_simple_upload"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/v1/user/edit-info": {
         readonly parameters: {
             readonly query?: never;
@@ -2173,6 +2265,8 @@ export interface components {
             readonly file_uuid: string;
             /** @description A browser shows the file */
             readonly preview_url: string;
+            /** @description A small picture of it, once made */
+            readonly thumbnail_url: string | null;
         };
         readonly LinksInputBody: {
             readonly file_uuids: readonly string[];
@@ -2204,6 +2298,14 @@ export interface components {
             readonly password: string;
             /** @example +989123456789 */
             readonly phone_number: string;
+        };
+        readonly MessageListAnswerBody: {
+            /** @description Whether users may write */
+            readonly enabled: boolean;
+            /** @description Whether there are older ones */
+            readonly has_next: boolean;
+            /** @description The newest first */
+            readonly items: readonly components["schemas"]["SupportMessageBody"][];
         };
         readonly ModeBody: {
             /** @description JSON Schema of its settings; null when nobody serves it */
@@ -2740,6 +2842,20 @@ export interface components {
             /** @description None is every state. Only words have one */
             readonly states: readonly ("upcoming" | "active" | "spoken")[];
         };
+        readonly SendInputBody: {
+            /**
+             * Format: uuid
+             * @description The same when the message is sent again
+             */
+            readonly client_key: string;
+            /**
+             * Format: uuid
+             * @description A photo of the support uploads
+             */
+            readonly file_uuid?: string | null;
+            /** @description What to say, or what to say under the photo */
+            readonly text?: string;
+        };
         readonly SettingsAnswerBody: {
             readonly brand: {
                 readonly [key: string]: unknown;
@@ -2950,6 +3066,24 @@ export interface components {
         readonly SuggestionsAnswerBody: {
             /** @description Corrections that are worth to be remembered */
             readonly suggestions: readonly components["schemas"]["SuggestionBody"][];
+        };
+        readonly SupportMessageBody: {
+            /** Format: uuid */
+            readonly client_key: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /**
+             * Format: uuid
+             * @description The photo, which expires
+             */
+            readonly file_uuid: string | null;
+            /** @enum {string|null} */
+            readonly photo_status: "pending" | "ready" | "failed" | null;
+            /** @enum {string} */
+            readonly sender: "user" | "team";
+            readonly text: string;
+            /** Format: uuid */
+            readonly uuid: string;
         };
         readonly Task: {
             /** Format: date-time */
@@ -3324,6 +3458,15 @@ export interface components {
             /** @description One for each file that has any: the current one, or else the last that failed */
             readonly items: readonly components["schemas"]["TranscriptSummary"][];
         };
+        readonly UnreadRepliesAnswerBody: {
+            /**
+             * Format: int64
+             * @description The replies that the user has not seen
+             */
+            readonly count: number;
+            /** @description Whether users may write */
+            readonly enabled: boolean;
+        };
         readonly WalletAnswerBody: {
             /** Format: int64 */
             readonly balance_usdmicro: number;
@@ -3420,6 +3563,7 @@ export type SchemaListAnswerBody1 = components['schemas']['ListAnswerBody1'];
 export type SchemaListAnswerBody2 = components['schemas']['ListAnswerBody2'];
 export type SchemaListAnswerBody3 = components['schemas']['ListAnswerBody3'];
 export type SchemaLoginRequest = components['schemas']['LoginRequest'];
+export type SchemaMessageListAnswerBody = components['schemas']['MessageListAnswerBody'];
 export type SchemaModeBody = components['schemas']['ModeBody'];
 export type SchemaModelSummary = components['schemas']['ModelSummary'];
 export type SchemaNewDesign = components['schemas']['NewDesign'];
@@ -3455,6 +3599,7 @@ export type SchemaRoleRule = components['schemas']['RoleRule'];
 export type SchemaRoleStyle = components['schemas']['RoleStyle'];
 export type SchemaSavedDesign = components['schemas']['SavedDesign'];
 export type SchemaSelector = components['schemas']['Selector'];
+export type SchemaSendInputBody = components['schemas']['SendInputBody'];
 export type SchemaSettingsAnswerBody = components['schemas']['SettingsAnswerBody'];
 export type SchemaSettingsBody = components['schemas']['SettingsBody'];
 export type SchemaSettingsChange = components['schemas']['SettingsChange'];
@@ -3474,6 +3619,7 @@ export type SchemaSubtitlesRequest = components['schemas']['SubtitlesRequest'];
 export type SchemaSuggestRequest = components['schemas']['SuggestRequest'];
 export type SchemaSuggestionBody = components['schemas']['SuggestionBody'];
 export type SchemaSuggestionsAnswerBody = components['schemas']['SuggestionsAnswerBody'];
+export type SchemaSupportMessageBody = components['schemas']['SupportMessageBody'];
 export type SchemaTask = components['schemas']['Task'];
 export type SchemaTaskError = components['schemas']['TaskError'];
 export type SchemaTaskMessage = components['schemas']['TaskMessage'];
@@ -3496,6 +3642,7 @@ export type SchemaTranscriptSummary = components['schemas']['TranscriptSummary']
 export type SchemaTranscriptWhole = components['schemas']['TranscriptWhole'];
 export type SchemaTranscriptWord = components['schemas']['TranscriptWord'];
 export type SchemaTranscriptsAnswerBody = components['schemas']['TranscriptsAnswerBody'];
+export type SchemaUnreadRepliesAnswerBody = components['schemas']['UnreadRepliesAnswerBody'];
 export type SchemaWalletAnswerBody = components['schemas']['WalletAnswerBody'];
 export type SchemaWordBody = components['schemas']['WordBody'];
 export type SchemaWordsAnswerBody = components['schemas']['WordsAnswerBody'];
@@ -9033,6 +9180,357 @@ export interface operations {
             };
         };
     };
+    readonly support_events: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Server-sent events */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/event-stream": string;
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Internal Server Error */
+            readonly 500: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+        };
+    };
+    readonly support_messages: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description The oldest message that the app has */
+                readonly before?: string;
+                readonly limit?: number;
+            };
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly "Cache-Control"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["MessageListAnswerBody"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Internal Server Error */
+            readonly 500: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+        };
+    };
+    readonly support_send: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["SendInputBody"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["SupportMessageBody"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Too Many Requests */
+            readonly 429: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Internal Server Error */
+            readonly 500: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+        };
+    };
+    readonly support_read: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Internal Server Error */
+            readonly 500: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+        };
+    };
+    readonly support_unread: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly "Cache-Control"?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["UnreadRepliesAnswerBody"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Internal Server Error */
+            readonly 500: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+        };
+    };
+    readonly support_uploads_simple_upload: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "multipart/form-data": {
+                    /** Format: binary */
+                    readonly file: File;
+                };
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["FileBody"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Request Timeout */
+            readonly 408: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            readonly 415: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Too Many Requests */
+            readonly 429: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Internal Server Error */
+            readonly 500: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["Refusal"];
+                };
+            };
+        };
+    };
     readonly user_edit_info_legacy: {
         readonly parameters: {
             readonly query?: never;
@@ -9877,6 +10375,8 @@ export const selectorPositionValues: ReadonlyArray<FlattenedDeepRequired<compone
 export const selectorScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Selector"]["scope"]> = ["page", "line", "word", "char"];
 export const selectorStatesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Selector"]["states"][number]> = ["upcoming", "active", "spoken"];
 export const startAnswerBodyNext_stepValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StartAnswerBody"]["next_step"]> = ["password", "registration"];
+export const supportMessageBodyPhoto_statusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupportMessageBody"]["photo_status"]> = ["pending", "ready", "failed"];
+export const supportMessageBodySenderValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupportMessageBody"]["sender"]> = ["user", "team"];
 export const taskTask_typeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Task"]["task_type"]> = ["TEXT", "IMAGE", "AUDIO", "VIDEO"];
 export const taskErrorActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TaskError"]["action"]> = ["MODIFY_INPUT", "RETRY_LATER", "RETRY_NOW", "CONTACT_SUPPORT"];
 export const taskErrorReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TaskError"]["reason"]> = ["CONTENT_POLICY", "INVALID_INPUT", "RATE_LIMITED", "PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT", "PROVIDER_OUT_OF_CREDIT", "PROVIDER_AUTH_FAILED", "PLATFORM_CONFIGURATION", "PROVIDER_FAILED", "INTERNAL", "OPERATOR"];

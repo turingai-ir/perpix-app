@@ -133,6 +133,12 @@ export const APP_ROUTES_KEY = {
       },
     },
   },
+  support: {
+    path: "/support",
+    meta: {
+      title: "pages.support.title",
+    },
+  },
   studio: {
     path: "/studio",
     meta: {

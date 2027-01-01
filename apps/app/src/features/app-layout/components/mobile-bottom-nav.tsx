@@ -17,6 +17,7 @@ import { useKeyboardViewport } from "@/shared/hooks/use-keyboard-viewport";
 import { APP_I18_KEYS } from "@/shared/i18n";
 import { useFxScene } from "@/shared/fx/use-fx-scene";
 import { inkBubbleScene } from "@/shared/fx/scenes/ink-bubble";
+import { useSupportEntry } from "../hooks/use-support-entry";
 import { appLayoutAtom } from "../model/app-layout-state";
 
 const MENU_VALUE = "__menu__";
@@ -34,6 +35,7 @@ export const MobileBottomNav: FC = () => {
   // Keeps `data-keyboard` on <html>, which hides the bar while someone types.
   useKeyboardViewport();
   const [appLayoutState, setAppLayoutState] = useAtom(appLayoutAtom);
+  const { unread } = useSupportEntry();
 
   const active = appLayoutState.isSidebarOpen
     ? MENU_VALUE
@@ -79,6 +81,7 @@ export const MobileBottomNav: FC = () => {
         <BottomNavigationItem
           value={MENU_VALUE}
           icon={MENU_ICON}
+          badge={unread ? unread.toLocaleString("fa-IR") : undefined}
           label={t("pages.app.layout.sidebar.toggle.menu")}
           aria-expanded={appLayoutState.isSidebarOpen}
           onClick={() =>

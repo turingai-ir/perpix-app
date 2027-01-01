@@ -29,6 +29,7 @@ const ROUTE_CHUNKS: Record<string, () => Promise<unknown>> = {
       import("@/pages/profile/payments/page"),
     ]),
   [APP_ROUTES_KEY.studio.path]: () => import("@/pages/studio/page"),
+  [APP_ROUTES_KEY.support.path]: () => import("@/pages/support/page"),
 };
 
 function preloadLazyModals(): void {

@@ -1,4 +1,10 @@
-import { memo, useCallback, useEffect, type CSSProperties, type FC } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  type CSSProperties,
+  type FC,
+} from "react";
 import { Outlet } from "react-router";
 import { RefreshCwIcon, TriangleAlertIcon } from "@animateicons/react/lucide";
 
@@ -25,6 +31,7 @@ import { scheduleIdleRoutePreload } from "@/app/router/route-preload";
 import { PaymentRedirectPortal } from "@/features/payment";
 import { usePlanLook } from "@/features/pricing";
 import { AiTaskEventsProvider } from "@/features/ai-task-events";
+import { SupportEvents } from "@/features/support";
 
 import { ShellPullRefresh } from "./shell-pull-refresh";
 import { ShellScrollRestoration } from "./shell-scroll-restoration";
@@ -108,6 +115,7 @@ const AppLayoutBase: FC = () => {
       <ShellScrollRestoration />
       <PaymentRedirectPortal />
       <AiTaskEventsProvider />
+      <SupportEvents />
 
       <main
         className="grid h-dvh w-full min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[var(--sidebar-width,0px)_minmax(0,calc(100%-var(--sidebar-width,0px)))]"
