@@ -92,7 +92,7 @@ export interface paths {
     readonly put?: never;
     /**
      * Fail Generation
-     * @description Ends a generation in review as failed. The user pays nothing.
+     * @description Ends a generation in review, or one older than an hour that no worker holds, as failed. The user pays nothing.
      */
     readonly post: operations["admin_ai_gateway_generation_fail"];
     readonly delete?: never;

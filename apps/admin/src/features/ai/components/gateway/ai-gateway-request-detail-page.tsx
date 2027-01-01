@@ -10,6 +10,7 @@ import {
   RefreshCwIcon,
 } from "@animateicons/react/lucide";
 import { useAiGatewayRequestDetail } from "../../hooks/use-ai-gateway-request-detail";
+import { isStuckGeneration } from "../../model/stuck-generation";
 import { DetailPageLayout } from "@/components/custom/detail-page-layout";
 import { Badge } from "@perpix/ui/components/badge";
 import { Button } from "@perpix/ui/components/button";
@@ -205,6 +206,14 @@ export function AiGatewayRequestDetailPage() {
               <GenerationManualActions
                 generationUuid={generation.uuid}
                 reviewReason={generation.review_reason}
+                onDone={() => void refetch()}
+              />
+            )}
+            {generation && isStuckGeneration(generation) && (
+              <GenerationManualActions
+                isStuck
+                generationUuid={generation.uuid}
+                reviewReason={null}
                 onDone={() => void refetch()}
               />
             )}

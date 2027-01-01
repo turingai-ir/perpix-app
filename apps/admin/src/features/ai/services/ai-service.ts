@@ -45,6 +45,12 @@ function handleFetchError(error: unknown): never {
     if (status === 404) {
       throw new AiActionError("not_found", "منبع مورد نظر یافت نشد.");
     }
+    if (status === 409) {
+      throw new AiActionError(
+        "validation",
+        "درخواست این اقدام را نمی‌پذیرد؛ وضعیتش عوض شده یا یک worker آن را در دست دارد.",
+      );
+    }
     if (status === 422) {
       throw new AiActionError("validation", "اطلاعات ارسالی معتبر نیست.");
     }

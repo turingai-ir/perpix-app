@@ -61,54 +61,65 @@ interface GenerationManualActionsProps {
   generationUuid: string;
   reviewReason: GenerationReviewReasonEnum | null;
   onDone: () => void;
+  /** Unfinished for over an hour: it can only be failed. */
+  isStuck?: boolean;
 }
 
-/** Operator actions for a generation that needs manual review. */
+/** Operator actions for a generation that needs manual review or is stuck. */
 export function GenerationManualActions({
   generationUuid,
   reviewReason,
   onDone,
+  isStuck = false,
 }: GenerationManualActionsProps) {
   const [kind, setKind] = useState<GenerationActionKind | null>(null);
   const { run, isPending } = useAiGenerationActions(generationUuid);
 
-  const hint =
+  const stuckHint = isStuck
+    ? "بیش از یک ساعت است که تمام نشده. شاید ارائه‌دهنده هزینه گرفته باشد؛ پیش از ناموفق کردن، پنل ارائه‌دهنده را ببینید."
+    : null;
+  const reviewHint =
     reviewReason === "COST_UNRESOLVED"
       ? "هزینهٔ واقعی مشخص نیست؛ پیشنهاد: ثبت هزینهٔ واقعی."
       : reviewReason === "RESULT_UNREADABLE"
         ? "نتیجه خوانده نمی‌شود؛ پیشنهاد: ثبت شناسهٔ وظیفه یا ناموفق کردن."
         : null;
+  const hint = stuckHint ?? reviewHint;
 
   return (
     <Card className="border-warning/30">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <TriangleAlertIcon className="size-4 text-warning" />
-          نیاز به بررسی دستی
+          {isStuck ? "درخواست گیر کرده" : "نیاز به بررسی دستی"}
         </CardTitle>
         {hint && <p className="text-footnote text-muted-foreground">{hint}</p>}
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
-        <Button
-          variant="outline"
-          aria-pressed={reviewReason === "COST_UNRESOLVED"}
-          size="sm"
-          className="justify-start"
-          onClick={() => setKind("cost")}
-        >
-          <CoinsIcon className="size-4" />
-          ثبت هزینهٔ واقعی
-        </Button>
-        <Button
-          variant="outline"
-          aria-pressed={reviewReason === "RESULT_UNREADABLE"}
-          size="sm"
-          className="justify-start"
-          onClick={() => setKind("external-task")}
-        >
-          <LinkIcon className="size-4" />
-          ثبت شناسهٔ وظیفهٔ ارائه‌دهنده
-        </Button>
+        {!isStuck && (
+          <>
+            <Button
+              variant="outline"
+              aria-pressed={reviewReason === "COST_UNRESOLVED"}
+              size="sm"
+              className="justify-start"
+              onClick={() => setKind("cost")}
+            >
+              <CoinsIcon className="size-4" />
+              ثبت هزینهٔ واقعی
+            </Button>
+            <Button
+              variant="outline"
+              aria-pressed={reviewReason === "RESULT_UNREADABLE"}
+              size="sm"
+              className="justify-start"
+              onClick={() => setKind("external-task")}
+            >
+              <LinkIcon className="size-4" />
+              ثبت شناسهٔ وظیفهٔ ارائه‌دهنده
+            </Button>
+          </>
+        )}
         <Button
           variant="outline"
           size="sm"
