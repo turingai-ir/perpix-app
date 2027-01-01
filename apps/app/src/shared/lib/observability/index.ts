@@ -11,7 +11,7 @@ if (IS_SENTRY_ENABLED && !SENTRY_DSN) {
   throw Error("SENTRY_DSN env is required");
 }
 
-type SentryModule = typeof import("@sentry/react");
+type SentryModule = typeof import("./sdk");
 
 let sentryModulePromise: Promise<SentryModule> | undefined;
 
@@ -86,7 +86,7 @@ async function getSentry() {
     return null;
   }
 
-  sentryModulePromise ??= import("@sentry/react").then((Sentry) => {
+  sentryModulePromise ??= import("./sdk").then((Sentry) => {
     Sentry.init({
       dsn: SENTRY_DSN,
       release: __APP_RELEASE__,
