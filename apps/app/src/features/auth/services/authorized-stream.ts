@@ -174,6 +174,9 @@ export async function runAuthorizedStream(
       continue;
     }
 
+    // It may have been stopped while we waited. A connection opened now would never be closed.
+    if (options.signal.aborted) return;
+
     connection.openedAt = null;
     const end = await runAttempt(token, tracked, isReconnect);
     if (options.signal.aborted || end === "forbidden") return;

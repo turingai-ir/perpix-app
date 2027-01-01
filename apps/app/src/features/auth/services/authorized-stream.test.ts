@@ -64,3 +64,14 @@ it("tries again after a refresh that failed for want of a network", async () => 
   await stream;
   expect(mocks.connect).toHaveBeenCalledTimes(2);
 });
+
+it("does not connect when it was stopped while the token was read", async () => {
+  let give: (token: string) => void = () => {};
+  mocks.token.mockReturnValue(new Promise((resolve) => (give = resolve)));
+  mocks.connect.mockImplementation(async () => {});
+  const stream = run();
+  page.abort();
+  give("token");
+  await stream;
+  expect(mocks.connect).not.toHaveBeenCalled();
+});
